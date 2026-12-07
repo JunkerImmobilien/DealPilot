@@ -2202,9 +2202,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-06",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.dortmund.de/themen/wohnen/mietspiegel/ ('qualifizierten Mietspiegel im Sinne des § 558d', veröffentlicht in den Dortmunder Bekanntmachungen am 20.12.2024, 'Laufzeit bis zum 31.12.2026'); PDF https://www.dortmund.de/dortmund/projekte/rathaus/verwaltung/amt-fuer-wohnen/downloads/mietspiegel/mietspiegel-dortmund-2025_2026.pdf S. 1 '(Fortschreibung des Mietspiegels 2023/2024)', S. 6 Abschnitt 6 Laufzeit 'gilt ab dem 01.01.2025 … bis zum 31.12.2026', S. 3 ff. Zu-/Abschläge",
-   "hinweis": "Fortschreibung des Mietspiegels 2023/2024. Nachfolger: neuer qualifizierter Mietspiegel, Befragung gestartet laut Pressemitteilung der Stadt vom 08.06.2026 (https://www.dortmund.de/newsroom/nachrichten-dortmund.de/befragungen-fuer-den-neuen-mietspiegel-starten-jetzt.html: 'Mit dem 1. Januar des kommenden Jahres' in Kraft, Geltung zwei Jahre, Auswertung EMA-Institut). Auf der Mietspiegelseite am 2026-11-09 noch nicht veröffentlicht. Läuft in diesem Verzeichnis zum 31.12.2026 aus — Anfang 2027 nachernten. 26.11.2026: Stadtseite verlinkt weiter nur den Mietspiegel 2025/2026 (Laufzeit bis 31.12.2026); Nachfolger ab 01.01.2027 noch nicht veröffentlicht 06.12.2026: Stadtseite verlinkt weiter nur den Mietspiegel 2025/2026 (PDF-Stand 26.01.2026); der neue qualifizierte Mietspiegel ab 01.01.2027 ist noch nicht veröffentlicht, Anfang Januar 2027 erneut prüfen."
+   "hinweis": "Fortschreibung des Mietspiegels 2023/2024. Nachfolger: neuer qualifizierter Mietspiegel, Befragung gestartet laut Pressemitteilung der Stadt vom 08.06.2026 (https://www.dortmund.de/newsroom/nachrichten-dortmund.de/befragungen-fuer-den-neuen-mietspiegel-starten-jetzt.html: 'Mit dem 1. Januar des kommenden Jahres' in Kraft, Geltung zwei Jahre, Auswertung EMA-Institut). Auf der Mietspiegelseite am 2026-11-09 noch nicht veröffentlicht. Läuft in diesem Verzeichnis zum 31.12.2026 aus — Anfang 2027 nachernten. 26.11.2026: Stadtseite verlinkt weiter nur den Mietspiegel 2025/2026 (Laufzeit bis 31.12.2026); Nachfolger ab 01.01.2027 noch nicht veröffentlicht 06.12.2026: Stadtseite verlinkt weiter nur den Mietspiegel 2025/2026 (PDF-Stand 26.01.2026); der neue qualifizierte Mietspiegel ab 01.01.2027 ist noch nicht veröffentlicht, Anfang Januar 2027 erneut prüfen. 07.12.2026: Stadtseite verlinkt weiter nur 2025/2026, Nachfolger nicht veröffentlicht."
   },
   {
    "ags": "05113000",
@@ -2638,9 +2638,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-06",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://serviceportal.herne.de/detail/-/vr-bis-detail/dokument/1188449/download (identisch https://herne.de/PDF/mietspiegel/mietspiegel.pdf): Titel 'Qualifizierter Mietspiegel 2025 … Gültig ab 1. Januar 2025, Erhebungsstand: 1. Januar 2024', S. 3 'entspricht den Anforderungen der Mietspiegelverordnung (MsV) für die Erstellung von Regressionsmietspiegeln … qualifizierten Mietspiegel (§ 558d Abs. 1 …)', S. 4 'Laufzeit bis zum 31. Dezember 2026', S. 6 Tabelle 1 Basistabelle (Baualter × Wohnungsgröße) + Zu-/Abschläge",
-   "hinweis": "Qualifizierter Mietspiegel 2025 (erster qualifizierter, Regressionsverfahren nach MsV), als Basistabelle Baualter × Größe mit €/m²-Zuschlägen veröffentlicht (werte/05916000.json); Spanne −13,4/+13,8 %. Laufzeit bis 31.12.2026 — Nachfolger am 26.11.2026 nicht veröffentlicht (Websuche, herne.de). Gilt auch für DHH/Reihenhäuser, freistehende EFH/ZFH nur zur Orientierung. 06.12.2026: unter https://herne.de/PDF/mietspiegel/mietspiegel.pdf liegt weiter der Mietspiegel 2025 (gültig ab 01.01.2025, bis 31.12.2026); kein Nachfolger veröffentlicht, Anfang Januar 2027 prüfen."
+   "hinweis": "Qualifizierter Mietspiegel 2025 (erster qualifizierter, Regressionsverfahren nach MsV), als Basistabelle Baualter × Größe mit €/m²-Zuschlägen veröffentlicht (werte/05916000.json); Spanne −13,4/+13,8 %. Laufzeit bis 31.12.2026 — Nachfolger am 26.11.2026 nicht veröffentlicht (Websuche, herne.de). Gilt auch für DHH/Reihenhäuser, freistehende EFH/ZFH nur zur Orientierung. 06.12.2026: unter https://herne.de/PDF/mietspiegel/mietspiegel.pdf liegt weiter der Mietspiegel 2025 (gültig ab 01.01.2025, bis 31.12.2026); kein Nachfolger veröffentlicht, Anfang Januar 2027 prüfen. 07.12.2026: herne.de/PDF/mietspiegel/mietspiegel.pdf ist weiter die Ausgabe 2025 (gültig ab 01.01.2025, Erhebungsstand 01.01.2024)."
   },
   {
    "ags": "05162024",
@@ -3102,9 +3102,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.gladbeck.de/Rathaus_Politik/Rathaus/Rathaus_kompakt/Aemter_von_A_bis_Z.asp?id=36&seite=oe (Ingenieuramt führt 'Qualifizierter Mietspiegel 2024'); Mietspiegelseite mit PDF-Download",
-   "hinweis": "Fortschreibung des qualifizierten Mietspiegels 2022 (Faktor 1,1213, Sekundärangabe); Fassung 01.09.2024 nur Sekundärangabe; Laufzeit regulär bis ca. 2026 – Nachfolger nicht gefunden; 05.12.2026: Ausgabe 2022 mit Speicherverbot gelesen (Gruppe a, Stadt Gladbeck); die Fortschreibung 2024 ist auf gladbeck.de nicht mehr abrufbar (Seite 404), daher kein Kalibrier-Raster",
+   "hinweis": "Fortschreibung des qualifizierten Mietspiegels 2022 (Faktor 1,1213, Sekundärangabe); Fassung 01.09.2024 nur Sekundärangabe; Laufzeit regulär bis ca. 2026 – Nachfolger nicht gefunden; 05.12.2026: Ausgabe 2022 mit Speicherverbot gelesen (Gruppe a, Stadt Gladbeck); die Fortschreibung 2024 ist auf gladbeck.de nicht mehr abrufbar (Seite 404), daher kein Kalibrier-Raster 07.12.2026 (Runde 8): gladbeck.de/Leben_Wohnen/Bauen_Wohnen/Mietspiegel.asp liefert 404; das von einer Suche angebotene Pflichtexemplar ULB Münster 1037555 ist der Grundstücksmarktbericht 2024 des GAA Kreis Recklinghausen, nicht der Mietspiegel. Fortschreibung 2024 weiter nicht abrufbar, kein Kalibrier-Raster.",
    "werte_nutzung": "verboten",
    "werte_nutzung_grund": "Speicherung in elektronischen Systemen nur mit Genehmigung",
    "werte_nutzung_beleg": "Mietspiegel 2022 (Pflichtexemplar ULB Münster https://epflicht.ulb.uni-muenster.de/download/pdf/995872), PDF-Seite 15 (Impressum): „Copyright beim Herausgeber: 2022 Stadt Gladbeck. Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“"
@@ -3991,9 +3991,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.huellhorst.de/ (Startseite und Volltextsuche 'Mietspiegel': keine Treffer); Mietspiegel-Liste des Haus & Grund-Verbands OWL (https://www.hausundgrund.de/verband/owl/leistungen-services/vermieten-verwalten/ihk-mietpreisatlas-ostwestfalen-gewerberaum) nennt Hüllhorst nicht",
-   "hinweis": "Gemeinde unter 50.000 EW, keine Pflicht nach § 558c Abs. 4 BGB. Kein Mietspiegel gefunden, aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt — daher 'unklar'. Nächste amtliche Vergleichsgrundlage: Mietspiegel der Nachbarstädte (Bad Oeynhausen, Minden) nur als Vergleichsgemeinde nach § 558a Abs. 4 BGB. Nachgeprüft 05.12.2026: unverändert, keine Pflichtgemeinde."
+   "hinweis": "Gemeinde unter 50.000 EW, keine Pflicht nach § 558c Abs. 4 BGB. Kein Mietspiegel gefunden, aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt — daher 'unklar'. Nächste amtliche Vergleichsgrundlage: Mietspiegel der Nachbarstädte (Bad Oeynhausen, Minden) nur als Vergleichsgemeinde nach § 558a Abs. 4 BGB. Nachgeprüft 05.12.2026: unverändert, keine Pflichtgemeinde. 07.12.2026 (Runde 8): wie Lübbecke, nichts Amtliches."
   },
   {
    "ags": "07315000",
@@ -4060,9 +4060,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "PDF-Seite 6: „Stichtag der Erhebung: 30.06.2024 · Gültigkeit vom 01.01.2025 – 31.12.2026“; „zur privaten Nutzung“ kostenlos unter mietspiegel.koblenz.de, Druck 6 €",
-   "hinweis": "Alter PDF-Link (statistikstelle/mietspiegel-koblenz-2025-2026.pdf?cid=3e28) liefert HTML; neuer Pfad unter bauen-und-wohnen/mietspiegel/. Neuerstellung zum 01.01.2027 (Erhebung 2026 läuft). Keine Wertedatei (Speicherverbot).",
+   "hinweis": "Alter PDF-Link (statistikstelle/mietspiegel-koblenz-2025-2026.pdf?cid=3e28) liefert HTML; neuer Pfad unter bauen-und-wohnen/mietspiegel/. Neuerstellung zum 01.01.2027 (Erhebung 2026 läuft). Keine Wertedatei (Speicherverbot). 07.12.2026: Ausgabe 2027 noch nicht veröffentlicht (nur Hinweise zur Mietspiegelerhebung 2026 auf koblenz.de).",
    "werte_nutzung": "verboten",
    "werte_nutzung_grund": "Einspeisen in elektronische Systeme für gewerbliche Zwecke nur mit Genehmigung",
    "werte_nutzung_beleg": "Mietspiegel 2025/2026 PDF-Seite 6 (Impressum): „© 2024 Stadt Koblenz. Der Mietspiegel ist urheberrechtlich geschützt. Die Stadt Koblenz behält sich daher alle Rechte hieran vor. Es ist nicht gestattet, ohne ausdrückliche Genehmigung der Fachdienststelle für Kommunalstatistik und Stadtforschung der Stadt Koblenz, diese Veröffentlichung oder Teile daraus für gewerbliche Zwecke zu Vervielfältigen – insbesondere Fotokopien – oder in elektronische Systeme einzuspeisen und diese zu verbreiten.“"
@@ -12208,9 +12208,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite ohne Mietspiegel; Protokoll der Stadtverordnetenversammlung Oktober 2021 https://bensheim.de/wp-content/uploads/2024/07/2021_Oktober_STVV_Protokoll.pdf (Auftrag an den Magistrat, Kosten und Nutzen eines qualifizierten und eines einfachen Mietspiegels zu prüfen, Landesförderprogramm)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). 2021 hat die Stadtverordnetenversammlung eine Prüfung (einfach/qualifiziert) beauftragt, ein Ergebnis wurde nicht gefunden. Nachgesucht 05.12.2026 (Runde 6): Websuche auf bensheim.de: nur das Protokoll Oktober 2021 (Prüfauftrag); Beschlussprotokoll STVV 05.10.2023 ohne Mietspiegel. Weiter unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). 2021 hat die Stadtverordnetenversammlung eine Prüfung (einfach/qualifiziert) beauftragt, ein Ergebnis wurde nicht gefunden. Nachgesucht 05.12.2026 (Runde 6): Websuche auf bensheim.de: nur das Protokoll Oktober 2021 (Prüfauftrag); Beschlussprotokoll STVV 05.10.2023 ohne Mietspiegel. Weiter unklar. 07.12.2026 (Runde 8): Stadtverordnetenversammlung 07.10.2021, TOP 26.a (https://bensheim.de/wp-content/uploads/2024/07/2021_Oktober_STVV_Protokoll.pdf): Prüfauftrag „Kosten und Nutzen eines qualifizierten sowie eines einfachen Mietspiegels … zu untersuchen“. Ein Ergebnis ist nicht veröffentlicht (Protokolle März 2022 und Juni 2026 ohne „Mietspiegel“). Kein Mietspiegel gefunden."
   },
   {
    "ags": "06431011",
@@ -12230,9 +12230,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite heppenheim.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale, auf heppenheim.de nur der Gemeindesteckbrief 2025 ohne Mietangaben."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale, auf heppenheim.de nur der Gemeindesteckbrief 2025 ohne Mietangaben. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06431013",
@@ -12252,9 +12252,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite „Mieten & Kaufen“ und lampertheim.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Volltextsuche lampertheim.de (https://www.lampertheim.de/de/search/?searchTerm=mietspiegel): „Es konnten keine Ergebnisse gefunden werden“. Keine Aussage der Stadt."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Volltextsuche lampertheim.de (https://www.lampertheim.de/de/search/?searchTerm=mietspiegel): „Es konnten keine Ergebnisse gefunden werden“. Keine Aussage der Stadt. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06431020",
@@ -12296,9 +12296,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "griesheim.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Im Landkreis Darmstadt-Dieburg gibt es eine Mietwertübersicht des Gutachterausschusses (seit 2005, laut Stadt Groß-Umstadt), die kein Mietspiegel ist. Nachgesucht 05.12.2026 (Runde 6): griesheim.de Suche „mietspiegel“ ohne Treffer."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Im Landkreis Darmstadt-Dieburg gibt es eine Mietwertübersicht des Gutachterausschusses (seit 2005, laut Stadt Groß-Umstadt), die kein Mietspiegel ist. Nachgesucht 05.12.2026 (Runde 6): griesheim.de Suche „mietspiegel“ ohne Treffer. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06432010",
@@ -12340,9 +12340,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "pfungstadt.de per Websuche ohne Mietspiegel; im Ratsinformationssystem eine Anfrage zur Mietpreisbremse (28.09.2026) (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Im Landkreis Darmstadt-Dieburg gibt es eine Mietwertübersicht des Gutachterausschusses, die kein Mietspiegel ist. Nachgesucht 05.12.2026 (Runde 6): pfungstadt.de Suche „mietspiegel“ ohne Treffer."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Im Landkreis Darmstadt-Dieburg gibt es eine Mietwertübersicht des Gutachterausschusses, die kein Mietspiegel ist. Nachgesucht 05.12.2026 (Runde 6): pfungstadt.de Suche „mietspiegel“ ohne Treffer. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06433006",
@@ -12362,9 +12362,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "gross-gerau.de per Websuche ohne Mietspiegel (nur Zweitwohnungsteuer-Seite mit allgemeinem Verweis auf „ortsübliche Vergleichsmiete (Mietspiegel)“) (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Suche gross-gerau.de nach „mietspiegel“: nur die Zweitwohnungsteuer-Leistung mit dem allgemeinen Verweis auf die ortsübliche Vergleichsmiete; kein Mietspiegel, keine Aussage der Stadt."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Suche gross-gerau.de nach „mietspiegel“: nur die Zweitwohnungsteuer-Leistung mit dem allgemeinen Verweis auf die ortsübliche Vergleichsmiete; kein Mietspiegel, keine Aussage der Stadt. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06433011",
@@ -12406,9 +12406,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.friedrichsdorf.de/leistungsuebersicht/mietspiegel-erhalten-und-durchsehen-8975575 (nur allgemeiner Text des Landesportals, keine Aussage zur Stadt, gelesen 05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Die Leistungsseite der Stadt trägt nur den allgemeinen Landestext. Nachgesucht 05.12.2026 (Runde 6): Websuche auf friedrichsdorf.de und hochtaunuskreis.de: nur die Leistungsseite mit dem Landestext und Mietobergrenzen des Kreises (Kosten der Unterkunft). Weiter unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Die Leistungsseite der Stadt trägt nur den allgemeinen Landestext. Nachgesucht 05.12.2026 (Runde 6): Websuche auf friedrichsdorf.de und hochtaunuskreis.de: nur die Leistungsseite mit dem Landestext und Mietobergrenzen des Kreises (Kosten der Unterkunft). Weiter unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06435010",
@@ -12428,9 +12428,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.gelnhausen.de/buergerservice/leistungen/HES:entry:8975575:064350010010/mietspiegel-erhalten-und-durchsehen/ (nur allgemeiner Text des Landesportals, keine Aussage zur Stadt, gelesen 05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Die Leistungsseite der Stadt trägt nur den allgemeinen Landestext; der Hanauer Verbände-Mietspiegel gilt nicht für Gelnhausen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf gelnhausen.de und mkk.de: nur die Leistungsseite mit dem Landestext. Das Wohnraumversorgungskonzept des Main-Kinzig-Kreises, Fortschreibung 2021 (Institut Wohnen und Umwelt, https://www.mkk.de/media/resources/pdf/mkk_de_1/buergerservice_1/lebenslagen_1/bauen_und_wohnen_1/63_bauordnungsamt_1/wohnraumkonzept_institut_wohnen__und_umwelt_darmstadt.pdf) sagt PDF-S. 34: „… besitzen lediglich Hanau (gültig ebenfalls für die umliegenden Gemeinden …) und Maintal einen Mietspiegel“ und PDF-S. 48: „Ein Mietspiegel ist nur für die Städte Hanau und Maintal verfügbar. Einen kreisweiten Mietspiegel gibt es nicht.“ Aussage eines Kreisgutachtens von 2021, nicht der Stadt selbst. Weiter unklar (Kandidat für „keiner“)."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Die Leistungsseite der Stadt trägt nur den allgemeinen Landestext; der Hanauer Verbände-Mietspiegel gilt nicht für Gelnhausen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf gelnhausen.de und mkk.de: nur die Leistungsseite mit dem Landestext. Das Wohnraumversorgungskonzept des Main-Kinzig-Kreises, Fortschreibung 2021 (Institut Wohnen und Umwelt, https://www.mkk.de/media/resources/pdf/mkk_de_1/buergerservice_1/lebenslagen_1/bauen_und_wohnen_1/63_bauordnungsamt_1/wohnraumkonzept_institut_wohnen__und_umwelt_darmstadt.pdf) sagt PDF-S. 34: „… besitzen lediglich Hanau (gültig ebenfalls für die umliegenden Gemeinden …) und Maintal einen Mietspiegel“ und PDF-S. 48: „Ein Mietspiegel ist nur für die Städte Hanau und Maintal verfügbar. Einen kreisweiten Mietspiegel gibt es nicht.“ Aussage eines Kreisgutachtens von 2021, nicht der Stadt selbst. Weiter unklar (Kandidat für „keiner“). 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06436001",
@@ -12450,9 +12450,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Main-Taunus-Kreis, Leistungsseite „Mietspiegel erhalten und durchsehen“ https://www.mtk.org/leistungen/8975575: „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ (gelesen 05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Aussage des Kreises (nicht der Stadt selbst), dass keine Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat; der Kreis verweist zur Orientierung auf den Frankfurter Mietspiegel. Kandidat für „keiner“, sobald die Stadt es selbst sagt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf bad-soden.de ohne eigene Aussage der Stadt (nur Wohnungssuche, Haushalt). Weiter unklar, Aussage des Kreises bleibt."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Aussage des Kreises (nicht der Stadt selbst), dass keine Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat; der Kreis verweist zur Orientierung auf den Frankfurter Mietspiegel. Kandidat für „keiner“, sobald die Stadt es selbst sagt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf bad-soden.de ohne eigene Aussage der Stadt (nur Wohnungssuche, Haushalt). Weiter unklar, Aussage des Kreises bleibt. 07.12.2026 (Runde 8): Die Leistungsseite „Mietspiegel erhalten und durchsehen“ (Leistung 8975575) des Main-Taunus-Kreises und von Kelkheim sagt laut Suchtreffer sinngemäß, dass keine Stadt und Gemeinde im Kreis einen Mietspiegel hat (Orientierung: Mietspiegel Frankfurt am Main). Die Seiten selbst lieferten 404 bzw. 403, der Wortlaut ist deshalb nicht belegt; bleibt unklar, bis die Aussage wörtlich vorliegt. Die Domain-Suche der Stadt fand keinen Mietspiegel. KdU-Sozialberichte des Kreises sind „in keiner Weise als Mietspiegel anzusehen“."
   },
   {
    "ags": "06436003",
@@ -12472,9 +12472,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Main-Taunus-Kreis, Leistungsseite „Mietspiegel erhalten und durchsehen“ https://www.mtk.org/leistungen/8975575: „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ (gelesen 05.12.2026)",
-   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Gemeinde unter 50.000 Einwohnern, keine Pflicht. Der Main-Taunus-Kreis (amtliche Stelle) sagt ausdrücklich, dass keine Stadt oder Gemeinde im Kreis einen Mietspiegel hat, und verweist zur Orientierung auf den Frankfurter Mietspiegel. Damit „keiner“ (amtliche Aussage mit Zitat). Zusammenführung Runde 6: Die Aussage stammt vom Main-Taunus-Kreis, nicht von der Gemeinde selbst; nach README (keiner = die Gemeinde sagt es selbst oder verweist nur auf Dritte) deshalb weiter unklar."
+   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Gemeinde unter 50.000 Einwohnern, keine Pflicht. Der Main-Taunus-Kreis (amtliche Stelle) sagt ausdrücklich, dass keine Stadt oder Gemeinde im Kreis einen Mietspiegel hat, und verweist zur Orientierung auf den Frankfurter Mietspiegel. Damit „keiner“ (amtliche Aussage mit Zitat). Zusammenführung Runde 6: Die Aussage stammt vom Main-Taunus-Kreis, nicht von der Gemeinde selbst; nach README (keiner = die Gemeinde sagt es selbst oder verweist nur auf Dritte) deshalb weiter unklar. 07.12.2026 (Runde 8): Die Leistungsseite „Mietspiegel erhalten und durchsehen“ (Leistung 8975575) des Main-Taunus-Kreises und von Kelkheim sagt laut Suchtreffer sinngemäß, dass keine Stadt und Gemeinde im Kreis einen Mietspiegel hat (Orientierung: Mietspiegel Frankfurt am Main). Die Seiten selbst lieferten 404 bzw. 403, der Wortlaut ist deshalb nicht belegt; bleibt unklar, bis die Aussage wörtlich vorliegt. Die Domain-Suche der Stadt fand keinen Mietspiegel. KdU-Sozialberichte des Kreises sind „in keiner Weise als Mietspiegel anzusehen“."
   },
   {
    "ags": "06436004",
@@ -12494,9 +12494,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Main-Taunus-Kreis, Leistungsseite „Mietspiegel erhalten und durchsehen“ https://www.mtk.org/leistungen/8975575: „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ (gelesen 05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Aussage des Kreises (nicht der Stadt selbst), dass keine Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat; der Kreis verweist zur Orientierung auf den Frankfurter Mietspiegel. Kandidat für „keiner“, sobald die Stadt es selbst sagt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf floersheim-main.de ohne eigene Aussage der Stadt (nur Mietpreisrichtlinie für städtische Räume, Wohngeld, Wohnungsaufsicht). Weiter unklar, Aussage des Kreises bleibt."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Aussage des Kreises (nicht der Stadt selbst), dass keine Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat; der Kreis verweist zur Orientierung auf den Frankfurter Mietspiegel. Kandidat für „keiner“, sobald die Stadt es selbst sagt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf floersheim-main.de ohne eigene Aussage der Stadt (nur Mietpreisrichtlinie für städtische Räume, Wohngeld, Wohnungsaufsicht). Weiter unklar, Aussage des Kreises bleibt. 07.12.2026 (Runde 8): Die Leistungsseite „Mietspiegel erhalten und durchsehen“ (Leistung 8975575) des Main-Taunus-Kreises und von Kelkheim sagt laut Suchtreffer sinngemäß, dass keine Stadt und Gemeinde im Kreis einen Mietspiegel hat (Orientierung: Mietspiegel Frankfurt am Main). Die Seiten selbst lieferten 404 bzw. 403, der Wortlaut ist deshalb nicht belegt; bleibt unklar, bis die Aussage wörtlich vorliegt. Die Domain-Suche der Stadt fand keinen Mietspiegel. KdU-Sozialberichte des Kreises sind „in keiner Weise als Mietspiegel anzusehen“."
   },
   {
    "ags": "06436005",
@@ -12516,9 +12516,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Main-Taunus-Kreis, Leistungsseite „Mietspiegel erhalten und durchsehen“ https://www.mtk.org/leistungen/8975575: „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ (gelesen 05.12.2026); Zweitwohnungsteuersatzung der Stadt: ortsübliche Miete = von der Stadt ermittelter Durchschnittswert aller Mietwohnungen (laut Suchauszug)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Aussage des Kreises (nicht der Stadt selbst), dass keine Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat; der Kreis verweist zur Orientierung auf den Frankfurter Mietspiegel. Kandidat für „keiner“, sobald die Stadt es selbst sagt. Nachgesucht 05.12.2026 (Runde 6): Aussage des Main-Taunus-Kreises am 05.12.2026 erneut gelesen (https://www.mtk.org/leistungen/8975575): „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ Volltextsuche hattersheim.de ohne Treffer. Bleibt unklar, weil die Stadt es nicht selbst sagt (README: keiner = Gemeinde sagt selbst); nach Auftrag (amtliche Stelle) wäre keiner vertretbar, Entscheidung offen."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Aussage des Kreises (nicht der Stadt selbst), dass keine Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat; der Kreis verweist zur Orientierung auf den Frankfurter Mietspiegel. Kandidat für „keiner“, sobald die Stadt es selbst sagt. Nachgesucht 05.12.2026 (Runde 6): Aussage des Main-Taunus-Kreises am 05.12.2026 erneut gelesen (https://www.mtk.org/leistungen/8975575): „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ Volltextsuche hattersheim.de ohne Treffer. Bleibt unklar, weil die Stadt es nicht selbst sagt (README: keiner = Gemeinde sagt selbst); nach Auftrag (amtliche Stelle) wäre keiner vertretbar, Entscheidung offen. 07.12.2026 (Runde 8): Die Leistungsseite „Mietspiegel erhalten und durchsehen“ (Leistung 8975575) des Main-Taunus-Kreises und von Kelkheim sagt laut Suchtreffer sinngemäß, dass keine Stadt und Gemeinde im Kreis einen Mietspiegel hat (Orientierung: Mietspiegel Frankfurt am Main). Die Seiten selbst lieferten 404 bzw. 403, der Wortlaut ist deshalb nicht belegt; bleibt unklar, bis die Aussage wörtlich vorliegt. Die Domain-Suche der Stadt fand keinen Mietspiegel. KdU-Sozialberichte des Kreises sind „in keiner Weise als Mietspiegel anzusehen“."
   },
   {
    "ags": "06436007",
@@ -12538,9 +12538,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Main-Taunus-Kreis, Leistungsseite „Mietspiegel erhalten und durchsehen“ https://www.mtk.org/leistungen/8975575: „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ (gelesen 05.12.2026); Leistungsseite der Stadt https://www.hofheim.de/dienstleistung-finder/lokale-anliegen/anliegen/mietspiegel-erhalten-und-durchsehen-8975575/ nur mit allgemeinem Landestext",
-   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Gemeinde unter 50.000 Einwohnern, keine Pflicht. Der Main-Taunus-Kreis (amtliche Stelle) sagt ausdrücklich, dass keine Stadt oder Gemeinde im Kreis einen Mietspiegel hat, und verweist zur Orientierung auf den Frankfurter Mietspiegel; die Leistungsseite der Stadt Hofheim führt nur den allgemeinen Landestext. Damit „keiner“ (amtliche Aussage mit Zitat). Zusammenführung Runde 6: Die Aussage stammt vom Main-Taunus-Kreis, nicht von der Gemeinde selbst; nach README (keiner = die Gemeinde sagt es selbst oder verweist nur auf Dritte) deshalb weiter unklar."
+   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Gemeinde unter 50.000 Einwohnern, keine Pflicht. Der Main-Taunus-Kreis (amtliche Stelle) sagt ausdrücklich, dass keine Stadt oder Gemeinde im Kreis einen Mietspiegel hat, und verweist zur Orientierung auf den Frankfurter Mietspiegel; die Leistungsseite der Stadt Hofheim führt nur den allgemeinen Landestext. Damit „keiner“ (amtliche Aussage mit Zitat). Zusammenführung Runde 6: Die Aussage stammt vom Main-Taunus-Kreis, nicht von der Gemeinde selbst; nach README (keiner = die Gemeinde sagt es selbst oder verweist nur auf Dritte) deshalb weiter unklar. 07.12.2026 (Runde 8): Die Leistungsseite „Mietspiegel erhalten und durchsehen“ (Leistung 8975575) des Main-Taunus-Kreises und von Kelkheim sagt laut Suchtreffer sinngemäß, dass keine Stadt und Gemeinde im Kreis einen Mietspiegel hat (Orientierung: Mietspiegel Frankfurt am Main). Die Seiten selbst lieferten 404 bzw. 403, der Wortlaut ist deshalb nicht belegt; bleibt unklar, bis die Aussage wörtlich vorliegt. Die Domain-Suche der Stadt fand keinen Mietspiegel. KdU-Sozialberichte des Kreises sind „in keiner Weise als Mietspiegel anzusehen“."
   },
   {
    "ags": "06436008",
@@ -12560,9 +12560,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Main-Taunus-Kreis, Leistungsseite „Mietspiegel erhalten und durchsehen“ https://www.mtk.org/leistungen/8975575: „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ (gelesen 05.12.2026); Leistungsseite der Stadt kelkheim.de zeigt laut Suchauszug denselben Kreistext, Seite verweigert den Abruf (HTTP 403)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Aussage des Kreises (nicht der Stadt selbst), dass keine Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat; der Kreis verweist zur Orientierung auf den Frankfurter Mietspiegel. Kandidat für „keiner“, sobald die Stadt es selbst sagt. Nachgesucht 05.12.2026 (Runde 6): Aussage des Main-Taunus-Kreises am 05.12.2026 erneut gelesen (https://www.mtk.org/leistungen/8975575): „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ kelkheim.de: Leistungsseite 8975575 ohne Text, Suche (mod_search) HTTP 500. Bleibt unklar, weil die Stadt es nicht selbst sagt; nach Auftrag (amtliche Stelle) wäre keiner vertretbar, Entscheidung offen."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Aussage des Kreises (nicht der Stadt selbst), dass keine Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat; der Kreis verweist zur Orientierung auf den Frankfurter Mietspiegel. Kandidat für „keiner“, sobald die Stadt es selbst sagt. Nachgesucht 05.12.2026 (Runde 6): Aussage des Main-Taunus-Kreises am 05.12.2026 erneut gelesen (https://www.mtk.org/leistungen/8975575): „Da keine Stadt oder Gemeinde im Main-Taunus-Kreis einen Mietspiegel hat, verweisen wir als Orientierungshilfe auf den Mietspiegel der Stadt Frankfurt.“ kelkheim.de: Leistungsseite 8975575 ohne Text, Suche (mod_search) HTTP 500. Bleibt unklar, weil die Stadt es nicht selbst sagt; nach Auftrag (amtliche Stelle) wäre keiner vertretbar, Entscheidung offen. 07.12.2026 (Runde 8): Die Leistungsseite „Mietspiegel erhalten und durchsehen“ (Leistung 8975575) des Main-Taunus-Kreises und von Kelkheim sagt laut Suchtreffer sinngemäß, dass keine Stadt und Gemeinde im Kreis einen Mietspiegel hat (Orientierung: Mietspiegel Frankfurt am Main). Die Seiten selbst lieferten 404 bzw. 403, der Wortlaut ist deshalb nicht belegt; bleibt unklar, bis die Aussage wörtlich vorliegt. Die Domain-Suche der Stadt fand keinen Mietspiegel. KdU-Sozialberichte des Kreises sind „in keiner Weise als Mietspiegel anzusehen“."
   },
   {
    "ags": "06438001",
@@ -12604,9 +12604,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "dreieich.de per Websuche ohne Mietspiegel (nur Zweitwohnungsteuer-Seite mit allgemeinem Verweis) (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Sitemap dreieich.de (964 Adressen) ohne Mietspiegel, nur Vereinsseite „Mieterverein Dreieich und Umgebung e. V.“; Suche der Stadtseite nur per Skript, nicht abrufbar. Eine Websuche: nur Portale (ein Anwaltsportal nennt eine Fassung vom 01.08.1997, nicht amtlich belegt)."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Sitemap dreieich.de (964 Adressen) ohne Mietspiegel, nur Vereinsseite „Mieterverein Dreieich und Umgebung e. V.“; Suche der Stadtseite nur per Skript, nicht abrufbar. Eine Websuche: nur Portale (ein Anwaltsportal nennt eine Fassung vom 01.08.1997, nicht amtlich belegt). 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06438008",
@@ -12626,9 +12626,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "muehlheim.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (eines schreibt, kein Mietspiegel der Stadt verifizierbar — kein amtlicher Beleg). Bleibt unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (eines schreibt, kein Mietspiegel der Stadt verifizierbar — kein amtlicher Beleg). Bleibt unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06438009",
@@ -12648,9 +12648,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "neu-isenburg.de per Websuche ohne Mietspiegel (nur mietrechtliche Beratung) (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf neu-isenburg.de und kreis-offenbach.de: das Kreisportal führt für Neu-Isenburg die Dienstleistung „Mietwerttabelle (Mietspiegel)“, die Seite (https://www.kreis-offenbach.de/index.php?object=tx,4013.2.1&ModID=10&FID=350.293.1) enthält aber nur den allgemeinen Text ohne Dokument. Weiter unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf neu-isenburg.de und kreis-offenbach.de: das Kreisportal führt für Neu-Isenburg die Dienstleistung „Mietwerttabelle (Mietspiegel)“, die Seite (https://www.kreis-offenbach.de/index.php?object=tx,4013.2.1&ModID=10&FID=350.293.1) enthält aber nur den allgemeinen Text ohne Dokument. Weiter unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06438011",
@@ -12736,9 +12736,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "bad-nauheim.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf wetteraukreis.de und den Stadtseiten Bad Nauheim, Friedberg, Butzbach: nur Mietobergrenzen des Kreises (Kosten der Unterkunft, Vergleichsraum 4), kein Mietspiegel. Weiter unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf wetteraukreis.de und den Stadtseiten Bad Nauheim, Friedberg, Butzbach: nur Mietobergrenzen des Kreises (Kosten der Unterkunft, Vergleichsraum 4), kein Mietspiegel. Weiter unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06440004",
@@ -12758,9 +12758,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche auf buedingen.de ohne Treffer (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Stadtseite ohne abrufbare Suche; nicht weiter geprüft."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Stadtseite ohne abrufbare Suche; nicht weiter geprüft. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06440005",
@@ -12780,9 +12780,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche auf butzbach.de ohne Treffer (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf wetteraukreis.de und butzbach.de: nur Mietobergrenzen des Kreises (Kosten der Unterkunft, Vergleichsraum 1), kein Mietspiegel. Weiter unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf wetteraukreis.de und butzbach.de: nur Mietobergrenzen des Kreises (Kosten der Unterkunft, Vergleichsraum 1), kein Mietspiegel. Weiter unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06440008",
@@ -12802,9 +12802,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "friedberg-hessen.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf wetteraukreis.de und friedberg-hessen.de: nur Mietobergrenzen des Kreises (Kosten der Unterkunft), kein Mietspiegel. Weiter unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf wetteraukreis.de und friedberg-hessen.de: nur Mietobergrenzen des Kreises (Kosten der Unterkunft), kein Mietspiegel. Weiter unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06440012",
@@ -12824,9 +12824,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "karben.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Volltextsuche karben.de ohne Treffer."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Volltextsuche karben.de ohne Treffer. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06532006",
@@ -12846,9 +12846,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "dillenburg.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf dillenburg.de und lahn-dill-kreis.de ohne Mietspiegel. Weiter unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Websuche auf dillenburg.de und lahn-dill-kreis.de ohne Mietspiegel. Weiter unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06532012",
@@ -12868,9 +12868,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.herborn.de/verwaltung/service/dienstleistungen-von-a-z/dienstleistung/mietspiegel-erhalten-und-durchsehen-8975575/ (nur allgemeiner Text des Landesportals, keine Aussage zur Stadt, gelesen 05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Die Leistungsseite der Stadt trägt nur den allgemeinen Landestext. Nachgesucht 05.12.2026 (Runde 6): herborn.de Suche ohne Treffer."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Die Leistungsseite der Stadt trägt nur den allgemeinen Landestext. Nachgesucht 05.12.2026 (Runde 6): herborn.de Suche ohne Treffer. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06534018",
@@ -12912,9 +12912,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "bad-hersfeld.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (eines schreibt, die Stadt habe keinen offiziellen Mietspiegel veröffentlicht — kein amtlicher Beleg). Bleibt unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (eines schreibt, die Stadt habe keinen offiziellen Mietspiegel veröffentlicht — kein amtlicher Beleg). Bleibt unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06633003",
@@ -12934,9 +12934,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "baunatal.de per Websuche ohne Mietspiegel; ein Dokument der Stadt (Siedlungsentwicklung) verlinkt nur ein Portal (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Der qualifizierte Mietspiegel Kassel gilt nur für die Stadt Kassel. Nachgesucht 05.12.2026 (Runde 6): baunatal.de ohne erreichbare Suche (404), Startseite ohne Verweis."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Der qualifizierte Mietspiegel Kassel gilt nur für die Stadt Kassel. Nachgesucht 05.12.2026 (Runde 6): baunatal.de ohne erreichbare Suche (404), Startseite ohne Verweis. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "06635015",
@@ -12956,9 +12956,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "korbach.de per Websuche ohne Mietspiegel (05.12.2026)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (ein Rechtsportal schreibt „für Korbach liegt derzeit kein offizieller Mietspiegel vor“ — kein amtlicher Beleg) und das KdU-Konzept 2024 des Landkreises Waldeck-Frankenberg (kein Mietspiegel). Bleibt unklar."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern, keine Pflicht. Kein Mietspiegel und keine Aussage der Stadt gefunden (Stadtseite per Websuche, gesucht 05.12.2026); Treffer nur bei Portalen (kein Beleg). Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (ein Rechtsportal schreibt „für Korbach liegt derzeit kein offizieller Mietspiegel vor“ — kein amtlicher Beleg) und das KdU-Konzept 2024 des Landkreises Waldeck-Frankenberg (kein Mietspiegel). Bleibt unklar. 07.12.2026 (Runde 8): nichts Amtliches gefunden (Websuche, Stadtseite; nur Portale). Laut Landesliste „Mietspiegel in Hessen“ (Stand Februar 2026) nicht geführt; laut Wohnraumförderbericht Hessen 2023 S. 82 hatten bis dahin nur Darmstadt und Frankfurt einen qualifizierten Mietspiegel. Weiter nur per Anfrage an die Stadt."
   },
   {
    "ags": "03151009",
@@ -14241,7 +14241,7 @@
    "gemeinde": "Erkrath",
    "land": "NW",
    "einwohner_ca": 43555,
-   "art": "unklar",
+   "art": "einfach",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -14249,21 +14249,21 @@
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": "https://www.erkrath.de/search?keywords=mietspiegel",
-   "zugang": null,
-   "preis": null,
+   "ersteller": "Mieterbund Rheinisch-Bergisches Land e. V. und Haus und Grund Niederberg e. V. (gemeinsame Mietwerttabelle Erkrath, Haan, Mettmann, Wülfrath)",
+   "url": "https://e-pflicht.ulb.hhu.de/download/pdf/428301",
+   "zugang": "kostenpflichtig",
+   "preis": "Schutzgebühr bei den Vereinen (Höhe nicht genannt)",
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "https://www.erkrath.de/search?keywords=mietspiegel",
-   "hinweis": "Volltextsuche auf erkrath.de ohne Treffer zu einem Wohnungs-Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Im Kreis Mettmann geben teils Verbände (Ratingen, Velbert), teils Städte (Hilden, Langenfeld) Mietspiegel heraus; für Erkrath nichts belegt. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche erkrath.de erneut ohne Treffer; Websuche (Mettmann/Erkrath) nur Portale und Gewerbemietspiegel der IHK; Haus & Grund Niederberg (zuständig für Mettmann, Haan, Erkrath, Wülfrath) führt auf seiner Seite keinen Mietspiegel."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktbericht 2025 des Gutachterausschusses im Kreis Mettmann (Pflichtexemplar ULB Düsseldorf https://e-pflicht.ulb.hhu.de/download/pdf/428301), PDF-Seite 84 Abschnitt 9.1: „Im Zuständigkeitsbereich des Gutachterausschusses werden insgesamt vier Mietwerttabellen für frei finanzierte Wohnungen veröffentlicht. Sie können bei folgenden Vereinen gegen eine Schutzgebühr erworben werden.“ Bereich Erkrath, Haan, Mettmann, Wülfrath.",
+   "hinweis": "Volltextsuche auf erkrath.de ohne Treffer zu einem Wohnungs-Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Im Kreis Mettmann geben teils Verbände (Ratingen, Velbert), teils Städte (Hilden, Langenfeld) Mietspiegel heraus; für Erkrath nichts belegt. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche erkrath.de erneut ohne Treffer; Websuche (Mettmann/Erkrath) nur Portale und Gewerbemietspiegel der IHK; Haus & Grund Niederberg (zuständig für Mettmann, Haan, Erkrath, Wülfrath) führt auf seiner Seite keinen Mietspiegel. 07.12.2026 (Runde 8): Verbands-Mietwerttabelle (einfach hergeleitet, nur Verbände), gegen Schutzgebühr, kein Dokument online gefunden, keine Seite der Stadt. Verbands-Mietspiegel nur notiert (Marcel entscheidet je Fall)."
   },
   {
    "ags": "05158008",
    "gemeinde": "Haan",
    "land": "NW",
    "einwohner_ca": 29973,
-   "art": "unklar",
+   "art": "einfach",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -14271,43 +14271,47 @@
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": "https://www.haan.de/?NavID=3431.11&qs=mietspiegel",
-   "zugang": null,
-   "preis": null,
+   "ersteller": "Mieterbund Rheinisch-Bergisches Land e. V. und Haus und Grund Niederberg e. V. (gemeinsame Mietwerttabelle Erkrath, Haan, Mettmann, Wülfrath)",
+   "url": "https://e-pflicht.ulb.hhu.de/download/pdf/428301",
+   "zugang": "kostenpflichtig",
+   "preis": "Schutzgebühr bei den Vereinen (Höhe nicht genannt)",
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "https://www.haan.de/?NavID=3431.11&qs=mietspiegel",
-   "hinweis": "Volltextsuche auf haan.de findet nur den gewerblichen Mietspiegel der IHK, keinen Wohnungs-Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Websuche auf haan.de, heiligenhaus.de, monheim.de, kreis-mettmann.de: nur der gewerbliche Mietspiegel der IHK und Kreistagsunterlagen (Haan, Heiligenhaus, Wülfrath im Zusammenhang mit empirischen Mietspiegeln, ältere Vorlage), kein Wohnungsmietspiegel. Weiter unklar."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktbericht 2025 des Gutachterausschusses im Kreis Mettmann (https://e-pflicht.ulb.hhu.de/download/pdf/428301), PDF-Seite 84 Abschnitt 9.1: „Im Zuständigkeitsbereich des Gutachterausschusses werden insgesamt vier Mietwerttabellen für frei finanzierte Wohnungen veröffentlicht. Sie können bei folgenden Vereinen gegen eine Schutzgebühr erworben werden.“ Bereich Erkrath, Haan, Mettmann, Wülfrath.",
+   "hinweis": "Volltextsuche auf haan.de findet nur den gewerblichen Mietspiegel der IHK, keinen Wohnungs-Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Websuche auf haan.de, heiligenhaus.de, monheim.de, kreis-mettmann.de: nur der gewerbliche Mietspiegel der IHK und Kreistagsunterlagen (Haan, Heiligenhaus, Wülfrath im Zusammenhang mit empirischen Mietspiegeln, ältere Vorlage), kein Wohnungsmietspiegel. Weiter unklar. 07.12.2026 (Runde 8): Verbands-Mietwerttabelle gegen Schutzgebühr (wie Erkrath), nur notiert."
   },
   {
    "ags": "05158012",
    "gemeinde": "Heiligenhaus",
    "land": "NW",
    "einwohner_ca": 25844,
-   "art": "unklar",
-   "stand": null,
+   "art": "einfach",
+   "stand": "2025-02-01",
    "erhebungsstichtag": null,
-   "gueltig_ab": null,
+   "gueltig_ab": "2025-02-01",
    "gueltig_bis": null,
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": "https://www.heiligenhaus.de/suche/?tx_kesearch_pi1%5Bsword%5D=mietspiegel",
-   "zugang": null,
-   "preis": null,
-   "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "https://www.heiligenhaus.de/suche/?tx_kesearch_pi1%5Bsword%5D=mietspiegel",
-   "hinweis": "Volltextsuche auf heiligenhaus.de ohne Treffer. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Websuche auf heiligenhaus.de und kreis-mettmann.de ohne Wohnungsmietspiegel (Kreistagsunterlage nennt Heiligenhaus nur im Zusammenhang mit empirischen Mietspiegeln, ältere Vorlage). Weiter unklar."
+   "ersteller": "vereinbart zwischen Mieterverein Velbert und Umgebung e. V., Haus & Grund Velbert, Haus- und Grundbesitzverein Heiligenhaus e. V. und Mieterverein Wuppertal (nur Verbände)",
+   "url": "https://www.mieterverein-velbert.de/pdf/Mietspiegel_Heiligenhaus_2025.pdf",
+   "zugang": "kostenpflichtig",
+   "preis": "Schutzgebühr 3 € (PDF beim Mieterverein abrufbar)",
+   "form": "tabelle",
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "PDF https://www.mieterverein-velbert.de/pdf/Mietspiegel_Heiligenhaus_2025.pdf Seite 1: „vom 01. Februar 2025“, „vereinbart zwischen“ den Verbänden; GMB 2025 Kreis Mettmann PDF-S. 84 (Mietwerttabelle Heiligenhaus, Bezug bei den Vereinen gegen Schutzgebühr)",
+   "hinweis": "Volltextsuche auf heiligenhaus.de ohne Treffer. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Websuche auf heiligenhaus.de und kreis-mettmann.de ohne Wohnungsmietspiegel (Kreistagsunterlage nennt Heiligenhaus nur im Zusammenhang mit empirischen Mietspiegeln, ältere Vorlage). Weiter unklar. 07.12.2026 (Runde 8): Art nicht ausdrücklich genannt, einfach hergeleitet (nur Verbände). Form 4 Größenklassen (bis 40, 40–70, 70–90, über 90 m²) × 5 Ausstattungsstufen × 8 Baualtersgruppen × 3 Lagen, nur Spannen; Faktor „*1,025“ neben Zeile A ohne Erklärung. Kein Rechenbeispiel.",
+   "werte_nutzung": "vorbehalt",
+   "werte_nutzung_grund": "Vervielfältigungsverbot der Verbände, Verbands-Mietspiegel (Gruppe b)",
+   "werte_nutzung_beleg": "„Für den Erwerb des Mietspiegels wird eine Schutzgebühr in Höhe von 3,- € erhoben. Vervielfältigungen sind nicht erlaubt.“ (Seite 1, rechte Spalte)",
+   "werte_ohne_datei": "Verbands-Mietspiegel (Gruppe b) mit Vorbehalt, keine Seite der Stadt; nur notiert, Marcel entscheidet je Fall"
   },
   {
    "ags": "05158024",
    "gemeinde": "Mettmann",
    "land": "NW",
    "einwohner_ca": 39595,
-   "art": "unklar",
+   "art": "einfach",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -14315,21 +14319,21 @@
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": null,
-   "zugang": null,
-   "preis": null,
+   "ersteller": "Mieterbund Rheinisch-Bergisches Land e. V. und Haus und Grund Niederberg e. V. (gemeinsame Mietwerttabelle Erkrath, Haan, Mettmann, Wülfrath)",
+   "url": "https://e-pflicht.ulb.hhu.de/download/pdf/428301",
+   "zugang": "kostenpflichtig",
+   "preis": "Schutzgebühr bei den Vereinen (Höhe nicht genannt)",
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "mettmann.de ohne Volltextsuche/Sitemap-Treffer. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): mettmann.de ohne erreichbare Suche (404); Websuche nur Portale; Haus & Grund Niederberg ohne Mietspiegel."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktbericht 2025 des Gutachterausschusses im Kreis Mettmann (https://e-pflicht.ulb.hhu.de/download/pdf/428301), PDF-Seite 84 Abschnitt 9.1: „Im Zuständigkeitsbereich des Gutachterausschusses werden insgesamt vier Mietwerttabellen für frei finanzierte Wohnungen veröffentlicht. Sie können bei folgenden Vereinen gegen eine Schutzgebühr erworben werden.“ Bereich Erkrath, Haan, Mettmann, Wülfrath.",
+   "hinweis": "mettmann.de ohne Volltextsuche/Sitemap-Treffer. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): mettmann.de ohne erreichbare Suche (404); Websuche nur Portale; Haus & Grund Niederberg ohne Mietspiegel. 07.12.2026 (Runde 8): Verbands-Mietwerttabelle gegen Schutzgebühr (wie Erkrath), nur notiert."
   },
   {
    "ags": "05158026",
    "gemeinde": "Monheim am Rhein",
    "land": "NW",
    "einwohner_ca": 43716,
-   "art": "unklar",
+   "art": "einfach",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -14337,21 +14341,21 @@
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": null,
-   "zugang": null,
-   "preis": null,
+   "ersteller": "Mieterbund Monheim-Langenfeld e. V. und Haus & Grund Langenfeld-Monheim (gemeinsame Mietwerttabelle Langenfeld/Monheim a. R.)",
+   "url": "https://e-pflicht.ulb.hhu.de/download/pdf/428301",
+   "zugang": "kostenpflichtig",
+   "preis": "Schutzgebühr bei den Vereinen (Höhe nicht genannt)",
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "monheim.de: Sitemap (521 Seiten) und Suche ohne Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Prüfen: Haus- und Grundeigentümer Langenfeld/Monheim e. V. (Mitwirkender beim Mietspiegel Langenfeld). Nachgesucht 05.12.2026 (Runde 6): Websuche (Portale ausgeschlossen) ohne amtlichen Treffer, nur Makler- und Analyseseiten mit widersprüchlichen Angaben. Weiter unklar."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktbericht 2025 des Gutachterausschusses im Kreis Mettmann (https://e-pflicht.ulb.hhu.de/download/pdf/428301), PDF-Seite 84 Abschnitt 9.1: „Im Zuständigkeitsbereich des Gutachterausschusses werden insgesamt vier Mietwerttabellen für frei finanzierte Wohnungen veröffentlicht. Sie können bei folgenden Vereinen gegen eine Schutzgebühr erworben werden.“ Bereich Langenfeld, Monheim a. R.",
+   "hinweis": "monheim.de: Sitemap (521 Seiten) und Suche ohne Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Prüfen: Haus- und Grundeigentümer Langenfeld/Monheim e. V. (Mitwirkender beim Mietspiegel Langenfeld). Nachgesucht 05.12.2026 (Runde 6): Websuche (Portale ausgeschlossen) ohne amtlichen Treffer, nur Makler- und Analyseseiten mit widersprüchlichen Angaben. Weiter unklar. 07.12.2026 (Runde 8): Verbands-Mietwerttabelle gegen Schutzgebühr, nur notiert. Langenfeld hat inzwischen einen eigenen qualifizierten Mietspiegel der Stadt, der Monheim laut Recherche nicht abdeckt (nicht selbst nachgelesen)."
   },
   {
    "ags": "05158036",
    "gemeinde": "Wülfrath",
    "land": "NW",
    "einwohner_ca": 20704,
-   "art": "unklar",
+   "art": "einfach",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -14359,36 +14363,40 @@
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": null,
-   "zugang": null,
-   "preis": null,
+   "ersteller": "Mieterbund Rheinisch-Bergisches Land e. V. und Haus und Grund Niederberg e. V. (gemeinsame Mietwerttabelle Erkrath, Haan, Mettmann, Wülfrath)",
+   "url": "https://e-pflicht.ulb.hhu.de/download/pdf/428301",
+   "zugang": "kostenpflichtig",
+   "preis": "Schutzgebühr bei den Vereinen (Höhe nicht genannt)",
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "wuelfrath.de war am 05.12.2026 technisch nicht erreichbar (TLS-Fehler, auch per Abruf-Werkzeug). Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Stadtseite jetzt unter https://www.wuelfrath.net erreichbar (www.wuelfrath.de mit TLS-Fehler, per http umgeleitet). Suche nach „mietspiegel“: nur die Wirtschaftsseite mit dem „Gewerblichen Mietspiegel der Stadt Wülfrath (IHK Düsseldorf)“ für Gewerbeflächen; kein Wohnungsmietspiegel, keine Aussage der Stadt."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktbericht 2025 des Gutachterausschusses im Kreis Mettmann (https://e-pflicht.ulb.hhu.de/download/pdf/428301), PDF-Seite 84 Abschnitt 9.1: „Im Zuständigkeitsbereich des Gutachterausschusses werden insgesamt vier Mietwerttabellen für frei finanzierte Wohnungen veröffentlicht. Sie können bei folgenden Vereinen gegen eine Schutzgebühr erworben werden.“ Bereich Erkrath, Haan, Mettmann, Wülfrath.",
+   "hinweis": "wuelfrath.de war am 05.12.2026 technisch nicht erreichbar (TLS-Fehler, auch per Abruf-Werkzeug). Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Stadtseite jetzt unter https://www.wuelfrath.net erreichbar (www.wuelfrath.de mit TLS-Fehler, per http umgeleitet). Suche nach „mietspiegel“: nur die Wirtschaftsseite mit dem „Gewerblichen Mietspiegel der Stadt Wülfrath (IHK Düsseldorf)“ für Gewerbeflächen; kein Wohnungsmietspiegel, keine Aussage der Stadt. 07.12.2026 (Runde 8): Verbands-Mietwerttabelle gegen Schutzgebühr (wie Erkrath), nur notiert."
   },
   {
    "ags": "05162012",
    "gemeinde": "Jüchen",
    "land": "NW",
    "einwohner_ca": 23901,
-   "art": "unklar",
-   "stand": null,
+   "art": "einfach",
+   "stand": "2024-01-01",
    "erhebungsstichtag": null,
-   "gueltig_ab": null,
+   "gueltig_ab": "2024-01-01",
    "gueltig_bis": null,
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": null,
-   "zugang": null,
+   "ersteller": "Haus- und Grundbesitzerverein Grevenbroich und Umgebung e. V. und Mieterbüro Neuss (Mieterverein Düsseldorf e. V.), Grevenbroicher Mietspiegel mit Abschlag für Jüchen",
+   "url": "https://hausundgrund-grevenbroich.de/wp-content/uploads/2023/12/Mietspiegel-2024.pdf",
+   "zugang": "frei",
    "preis": null,
-   "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "juechen.de (Bauen und Wohnen) ohne Mietspiegel-Seite gefunden. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Im Rhein-Kreis Neuss geben Haus & Grund Neuss und der Mieterverein Verbands-Mietspiegel heraus (Neuss, Kaarst, Korschenbroich, Dormagen); für Jüchen nichts belegt. Nachgesucht 05.12.2026 (Runde 6): Solr-Suche juechen.de „mietspiegel“ ohne Treffer."
+   "form": "tabelle",
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Mietspiegel Grevenbroich 2024 Seite 4: „… im Bereich der Stadt Jüchen und der Gemeinde Rommerskirchen angewendet werden. Für Wohnungen in der Stadt Jüchen ergeben sich Abschläge in Höhe von rund 4 %“; Serviceportal der Stadt Grevenbroich (Leistung 14907): Mietspiegel für Grevenbroich, Jüchen und Rommerskirchen (laut Recherche, Seite selbst nicht geöffnet)",
+   "hinweis": "juechen.de (Bauen und Wohnen) ohne Mietspiegel-Seite gefunden. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Im Rhein-Kreis Neuss geben Haus & Grund Neuss und der Mieterverein Verbands-Mietspiegel heraus (Neuss, Kaarst, Korschenbroich, Dormagen); für Jüchen nichts belegt. Nachgesucht 05.12.2026 (Runde 6): Solr-Suche juechen.de „mietspiegel“ ohne Treffer. 07.12.2026 (Runde 8): Jüchen ist im Grevenbroicher Mietspiegel 2024 mitgeregelt (rund −4 % auf die Grevenbroicher Werte). Zum Vergleich Bj 1970–1979, mittlere Lage, 61–100 m²: Grevenbroich 7,11 (6,41–7,81) €/m², mit −4 % rund 6,83 €/m² (gerechnet, nicht gedruckt).",
+   "werte_nutzung": "vorbehalt",
+   "werte_nutzung_grund": "Veröffentlichungsvorbehalt der Vereine, Verbands-Mietspiegel (Gruppe b)",
+   "werte_nutzung_beleg": "„Eine Veröffentlichung des Mietspiegels ist ohne Genehmigung der o.g. Vereine nicht gestattet.“ (Titelseite, Seite 1)",
+   "werte_ohne_datei": "Verbands-Mietspiegel (Gruppe b) einer Nachbarstadt mit pauschalem Abschlag rund 4 % für Jüchen; keine Seite der Stadt Jüchen; nur notiert, Marcel entscheidet (Grevenbroich selbst hat eine gesperrte Wertedatei)"
   },
   {
    "ags": "05166012",
@@ -14566,7 +14574,7 @@
    "gemeinde": "Baesweiler",
    "land": "NW",
    "einwohner_ca": 29038,
-   "art": "unklar",
+   "art": "keiner",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -14579,9 +14587,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "baesweiler.de: Sitemap (4.259 Seiten) ohne Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Websuche auf baesweiler.de und staedteregion-aachen.de: kein Mietspiegel; das KdU-Konzept 2026 der StädteRegion (https://www.staedteregion-aachen.de/fileadmin/user_upload/A_50/Dateien/501_KdU_schluessiges_Konzept_2026.pdf) nutzt für Vergleichsraum II (u. a. Baesweiler) eine eigene Mietwerterhebung, weil keine Mietspiegeldaten vorlagen. Im Nachbarort Alsdorf gibt die Stadt einen einfachen Mietspiegel heraus (Runde 6). Weiter unklar."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktbericht 2026 des Gutachterausschusses für Grundstückswerte in der StädteRegion Aachen (Pflichtexemplar ULB Bonn https://epflicht.ulb.uni-bonn.de/download/pdf/817403), PDF-Seite 119 (Übersicht der Mietspiegel): „für die Stadt Baesweiler ist kein Mietspiegel veröffentlicht worden“",
+   "hinweis": "baesweiler.de: Sitemap (4.259 Seiten) ohne Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Websuche auf baesweiler.de und staedteregion-aachen.de: kein Mietspiegel; das KdU-Konzept 2026 der StädteRegion (https://www.staedteregion-aachen.de/fileadmin/user_upload/A_50/Dateien/501_KdU_schluessiges_Konzept_2026.pdf) nutzt für Vergleichsraum II (u. a. Baesweiler) eine eigene Mietwerterhebung, weil keine Mietspiegeldaten vorlagen. Im Nachbarort Alsdorf gibt die Stadt einen einfachen Mietspiegel heraus (Runde 6). Weiter unklar. 07.12.2026 (Runde 8): „keiner“ nach der ausdrücklichen Aussage des Gutachterausschusses StädteRegion Aachen (Marcels Regel 06.12.2026, Kreisaussage reicht)."
   },
   {
    "ags": "05334016",
@@ -14601,9 +14609,9 @@
    "zugang": "auf_anfrage",
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtmeldung 04.10.2023 https://www.herzogenrath.de/aktuelles/2023/oktober/neuausgabe-des-mietspiegels-fuer-die-stadt-herzogenrath/: „… haben in Zusammenarbeit mit der Stadtverwaltung Herzogenrath den ausgelaufenen Mietspiegel fortgeschrieben. Der neu erstellte Mietspiegel ist gültig für den Zeitraum vom 01.10.2023 – 30.09.2025.“",
-   "hinweis": "Verbände-Mietspiegel, abgelaufen am 30.09.2025; keine neue Ausgabe gefunden (gesucht 05.12.2026, Stadtseite und Downloads). Art „einfach“ hergeleitet (von Mieter- und Vermieterverbänden gemeinsam, 2-Jahres-Turnus, § 558c), Dokument nicht online gefunden."
+   "hinweis": "Verbände-Mietspiegel, abgelaufen am 30.09.2025; keine neue Ausgabe gefunden (gesucht 05.12.2026, Stadtseite und Downloads). Art „einfach“ hergeleitet (von Mieter- und Vermieterverbänden gemeinsam, 2-Jahres-Turnus, § 558c), Dokument nicht online gefunden. 07.12.2026 (Runde 8): weiter keine neue Ausgabe gefunden (Websuche, nur Portale)."
   },
   {
    "ags": "05334036",
@@ -14674,9 +14682,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite https://www.mechernich.de/buergerportal/bauen-wohnen (Download Mietspiegel_2025.pdf); Pressemeldung 27.08.2025 https://www.mechernich.de/detail/neuer-mietspiegel-fuer-mechernich („Mietspiegel 2025“ fortgeschrieben, kostenlos als PDF); PDF-S. 1 „Stand: 01.08.2025“ (im Druck „SStand: 01.08.20255“), „Zusammengestellt durch: Haus-, Wohnungs- und Grundeigentümerverein Euskirchen und Umgebung e. V. und Mieterverein Köln e. V.“, „dient als Richtlinie zur Ermittlung ortsüblicher Vergleichsmieten (§ 558 BGB)“",
-   "hinweis": "Verbände-Mietspiegel (einfach), Baujahresgruppen I–VII (bis 1969 … ab 2020) × Lage, Spannen; Einfamilienhäuser nicht erfasst. Nach Meldung 2021 gilt er auch im Bezirk des Amtsgerichts Schleiden. Kein Rechtevorbehalt im Dokument gefunden. Das Dokument nennt die Art nicht ausdrücklich; „einfach“ hergeleitet (von Mieter- und Vermieterverband gemeinsam zusammengestellt, § 558c, keine Erhebung genannt)."
+   "hinweis": "Verbände-Mietspiegel (einfach), Baujahresgruppen I–VII (bis 1969 … ab 2020) × Lage, Spannen; Einfamilienhäuser nicht erfasst. Nach Meldung 2021 gilt er auch im Bezirk des Amtsgerichts Schleiden. Kein Rechtevorbehalt im Dokument gefunden. Das Dokument nennt die Art nicht ausdrücklich; „einfach“ hergeleitet (von Mieter- und Vermieterverband gemeinsam zusammengestellt, § 558c, keine Erhebung genannt). 07.12.2026 (Runde 8) nachgelesen, Korrektur: Die Ausgabe Stand 01.08.2025 hat SECHS Gruppen (I bis 1960, II 1961–1975, III 1976–1989, IV 1990–2004, V 2005–2017, VI ab 2018), nicht „I–VII bis 1969“. Spalten „um 40 / um 60 / um 80 / um 100 m² Größe“ je mittlere und gute Wohnlage, Zeilen A (mit Heizung, Bad/WC) und B (besondere Ausstattung, nur Gruppen III–VI), nur Spannen ohne Mittelwert (PDF-S. 2). Keine Wertedatei: die Flächen sind Stützpunkte („um … m²“) ohne Klassengrenzen und ohne Interpolationsregel, dieselbe Bauart wie Emden und Aurich (Entscheidung bei Marcel). Zum Vergleich Bj 1975, mittlere Lage, A: um 60 m² 5,51–6,41, um 80 m² 5,41–6,41 €/m². Einfache Wohnlagen und Randlagen „Abschläge bis zu 10 %“. Verbands-Mietspiegel, von der Stadt veröffentlicht, kein Rechtevorbehalt."
   },
   {
    "ags": "05366044",
@@ -14808,9 +14816,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "uebach-palenberg.de: Sitemap (916 Seiten) und Suche ohne Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche uebach-palenberg.de erneut: nur Kontaktadresse der Stadt, kein Mietspiegel."
+   "hinweis": "uebach-palenberg.de: Sitemap (916 Seiten) und Suche ohne Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche uebach-palenberg.de erneut: nur Kontaktadresse der Stadt, kein Mietspiegel. 07.12.2026 (Runde 8): GMB 2024 GAA Kreis Heinsberg S. 60 nennt Bezugsstellen für Mietspiegel (Haus & Grund Aachen, Mieterschutzverein Aachen, Städte Erkelenz, Gangelt, Geilenkirchen, Heinsberg, Hückelhoven, Wegberg), Übach-Palenberg nicht. Eher keiner, aber keine ausdrückliche Aussage."
   },
   {
    "ags": "05370040",
@@ -14990,9 +14998,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "alfter.de: Sitemap (571 Seiten) ohne Mietspiegel; Haus & Grund Bonn/Rhein-Sieg führt Mietspiegel nur für Bonn, Hennef, Sankt Augustin, Siegburg, Troisdorf. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche alfter.de nach „mietspiegel“: „Keine Ergebnisse gefunden.“; kein Serviceportal gefunden."
+   "hinweis": "alfter.de: Sitemap (571 Seiten) ohne Mietspiegel; Haus & Grund Bonn/Rhein-Sieg führt Mietspiegel nur für Bonn, Hennef, Sankt Augustin, Siegburg, Troisdorf. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche alfter.de nach „mietspiegel“: „Keine Ergebnisse gefunden.“; kein Serviceportal gefunden. 07.12.2026 (Runde 8): nichts Amtliches (wie Königswinter)."
   },
   {
    "ags": "05382008",
@@ -15012,9 +15020,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "bad-honnef.de ohne Sitemap/Suche-Treffer; nicht unter den Mietspiegeln von Haus & Grund Bonn/Rhein-Sieg. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Websuche auf bad-honnef.de und rhein-sieg-kreis.de ohne Mietspiegel. Weiter unklar."
+   "hinweis": "bad-honnef.de ohne Sitemap/Suche-Treffer; nicht unter den Mietspiegeln von Haus & Grund Bonn/Rhein-Sieg. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Websuche auf bad-honnef.de und rhein-sieg-kreis.de ohne Mietspiegel. Weiter unklar. 07.12.2026 (Runde 8): nichts Amtliches (wie Königswinter)."
   },
   {
    "ags": "05382012",
@@ -15034,9 +15042,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-06",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.bornheim.de/suche?q=mietspiegel",
-   "hinweis": "Volltextsuche bornheim.de findet nur den Ratsantrag SPD/Grüne vom 07.09.2022 „Erstellung eines Mietspiegels für die Stadt Bornheim“, keinen Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Einwohner knapp unter 50.000 — bei Überschreiten Pflicht nach § 558c Abs. 4. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche bornheim.de erneut: 7 Treffer, nur der Antrag SPD/Grüne vom 07.09.2022, Tagesordnung Amtsblatt KW 45/2022 (Antrag auf der Ratssitzung) und Zweitwohnungsteuer-Satzung; kein Ratsbeschluss, kein Mietspiegel. Haushaltsrede 2024 nennt keinen Mietspiegel. Eine Websuche: nur Portale. Bleibt unklar; die Stadt liegt laut Antrag selbst über 50.000 EW (Pflicht), eine Ausgabe ist nicht belegt. Nachgeprüft 06.12.2026: Volltextsuche bornheim.de (Mietspiegel, Vergleichsmiete) weiter nur der Antrag vom 07.09.2022; ein Ratsinformationssystem ist von bornheim.de aus nicht verlinkt und unter den üblichen Adressen nicht erreichbar. Haus & Grund Bonn/Rhein-Sieg führt unter „Mietspiegel der Region“ nur Bonn, Hennef, Sankt Augustin, Siegburg und Troisdorf, nicht Bornheim. Zwei Websuchen: nur Portale. Kein amtlicher Beleg für einen Mietspiegel und keine ausdrückliche Aussage von Stadt oder Kreis, dass es keinen gibt — bleibt unklar. Einwohner Destatis 31.12.2024: 47.890 (unter der Pflichtgrenze 50.000)."
+   "hinweis": "Volltextsuche bornheim.de findet nur den Ratsantrag SPD/Grüne vom 07.09.2022 „Erstellung eines Mietspiegels für die Stadt Bornheim“, keinen Mietspiegel. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Einwohner knapp unter 50.000 — bei Überschreiten Pflicht nach § 558c Abs. 4. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche bornheim.de erneut: 7 Treffer, nur der Antrag SPD/Grüne vom 07.09.2022, Tagesordnung Amtsblatt KW 45/2022 (Antrag auf der Ratssitzung) und Zweitwohnungsteuer-Satzung; kein Ratsbeschluss, kein Mietspiegel. Haushaltsrede 2024 nennt keinen Mietspiegel. Eine Websuche: nur Portale. Bleibt unklar; die Stadt liegt laut Antrag selbst über 50.000 EW (Pflicht), eine Ausgabe ist nicht belegt. Nachgeprüft 06.12.2026: Volltextsuche bornheim.de (Mietspiegel, Vergleichsmiete) weiter nur der Antrag vom 07.09.2022; ein Ratsinformationssystem ist von bornheim.de aus nicht verlinkt und unter den üblichen Adressen nicht erreichbar. Haus & Grund Bonn/Rhein-Sieg führt unter „Mietspiegel der Region“ nur Bonn, Hennef, Sankt Augustin, Siegburg und Troisdorf, nicht Bornheim. Zwei Websuchen: nur Portale. Kein amtlicher Beleg für einen Mietspiegel und keine ausdrückliche Aussage von Stadt oder Kreis, dass es keinen gibt — bleibt unklar. Einwohner Destatis 31.12.2024: 47.890 (unter der Pflichtgrenze 50.000). 07.12.2026 (Runde 8): weiter nichts Amtliches; Haus & Grund Bonn/Rhein-Sieg führt nur Bonn, Hennef, Sankt Augustin, Siegburg, Troisdorf; GMB 2024 GAA Rhein-Sieg ohne Mietspiegel-Liste."
   },
   {
    "ags": "05382024",
@@ -15056,9 +15064,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "koenigswinter.de ohne Sitemap/Suche-Treffer; nicht unter den Mietspiegeln von Haus & Grund Bonn/Rhein-Sieg. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Suche koenigswinter.de/de/suche.html „mietspiegel“ ohne Treffer."
+   "hinweis": "koenigswinter.de ohne Sitemap/Suche-Treffer; nicht unter den Mietspiegeln von Haus & Grund Bonn/Rhein-Sieg. Recherche 05.12.2026 nur über die eigenen Seiten der Stadt (Volltextsuche/Sitemap), das Websuch-Kontingent der Sitzung war erschöpft. Nachgesucht 05.12.2026 (Runde 6): Suche koenigswinter.de/de/suche.html „mietspiegel“ ohne Treffer. 07.12.2026 (Runde 8): nichts Amtliches; nicht in der Liste von Haus & Grund Bonn/Rhein-Sieg (nur Bonn, Hennef, Sankt Augustin, Siegburg, Troisdorf); GMB 2024 GAA Rhein-Sieg ohne Mietspiegel-Liste."
   },
   {
    "ags": "05382028",
@@ -15122,9 +15130,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale (immoportal, mietpreise.info, ohne-makler); Haus & Grund Bonn/Rhein-Sieg führt Mietspiegel nur für Bonn, Troisdorf, Sankt Augustin, Siegburg, Hennef (https://www.hausundgrund.de/verein/bonn-rhein-sieg/leistungen/mietspiegel-der-region/mietspiegel-bonn).",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf neunkirchen-seelscheid.de und rhein-sieg-kreis.de ohne Mietspiegel. Weiter unklar."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf neunkirchen-seelscheid.de und rhein-sieg-kreis.de ohne Mietspiegel. Weiter unklar. 07.12.2026 (Runde 8): nichts Amtliches (wie Königswinter)."
   },
   {
    "ags": "05382044",
@@ -15144,9 +15152,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; ein Portal schreibt, die Stadt biete weder einfachen noch qualifizierten Mietspiegel an (kein amtlicher Beleg); Haus & Grund Bonn/Rhein-Sieg führt Niederkassel nicht.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (eines schreibt, die Stadt habe keinen eigenen Mietspiegel — kein amtlicher Beleg); Website-Suche niederkassel.de ohne Mietspiegel-Link. Bleibt unklar."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (eines schreibt, die Stadt habe keinen eigenen Mietspiegel — kein amtlicher Beleg); Website-Suche niederkassel.de ohne Mietspiegel-Link. Bleibt unklar. 07.12.2026 (Runde 8): nichts Amtliches (wie Königswinter)."
   },
   {
    "ags": "05382048",
@@ -15166,9 +15174,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; Haus & Grund Bonn/Rhein-Sieg führt Rheinbach nicht.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche rheinbach.de (https://www.rheinbach.de/suche?tx_kesearch_pi1%5Bsword%5D=mietspiegel): „Leider haben wir zu Ihrer Suchanfrage keine Ergebnisse gefunden.“; Sitemap (246 Adressen) ohne Mietspiegel."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche rheinbach.de (https://www.rheinbach.de/suche?tx_kesearch_pi1%5Bsword%5D=mietspiegel): „Leider haben wir zu Ihrer Suchanfrage keine Ergebnisse gefunden.“; Sitemap (246 Adressen) ohne Mietspiegel. 07.12.2026 (Runde 8): nichts Amtliches (wie Königswinter)."
   },
   {
    "ags": "05382060",
@@ -15188,9 +15196,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://siegburg.de/buergerservice-views/leistungen/NRW:entry:41989-VLR/mietspiegel/ (Stand 17.04.2026): „Im Januar 2023 trat erstmals ein qualifizierter Mietspiegel für Siegburg in Kraft. … fortgeschrieben. Die Anerkennung des Mietspiegels im Sinne des § 558 d BGB erfolgte am 15.10.2024 durch den Mieterbund Bonn / Rhein-Sieg / Ahr e.V. und den Haus-, Wohnungs- und Grundeigentümerverein für Siegburg und Umgebung e.V. Der Mietspiegel gilt vom 01.01.2025 bis zum 31.12.2026.“ und „Zur Erstellung des neuen Mietspiegels, gültig ab dem 1. Januar 2027, wurden am 6. April 2026 Fragebögen an 3.500 zufällig ausgewählte Haushalte versendet“",
-   "hinweis": "Qualifizierter Mietspiegel 2025 (Fortschreibung des Mietspiegels 2023), gültig bis 31.12.2026; Neuerstellung ab 01.01.2027 angekündigt (Befragung April/Mai 2026). Mietspiegel, Straßenverzeichnis und Online-Mietenberechner laut Stadtseite; die bekannte PDF-Adresse (serviceportal.siegburg.de/downloads/7E3978E9…/Siegburger_Mietspiegel_2025.pdf) lieferte am 05.12.2026 nur eine 404-Seite, deshalb Form und Rechte nicht gelesen. Werte nicht geerntet (Dokument nicht abrufbar, läuft in 26 Tagen aus)."
+   "hinweis": "Qualifizierter Mietspiegel 2025 (Fortschreibung des Mietspiegels 2023), gültig bis 31.12.2026; Neuerstellung ab 01.01.2027 angekündigt (Befragung April/Mai 2026). Mietspiegel, Straßenverzeichnis und Online-Mietenberechner laut Stadtseite; die bekannte PDF-Adresse (serviceportal.siegburg.de/downloads/7E3978E9…/Siegburger_Mietspiegel_2025.pdf) lieferte am 05.12.2026 nur eine 404-Seite, deshalb Form und Rechte nicht gelesen. Werte nicht geerntet (Dokument nicht abrufbar, läuft in 26 Tagen aus). 07.12.2026 (Runde 8): beide Adressen (serviceportal.siegburg.de/downloads/… und siegburg.de/serviceportal-a-z/downloads/…/Siegburger_Mietspiegel_2025.pdf) liefern die 404-Seite der Stadt; die Leistungsseite verlinkt nur noch E-Mail. Mietspiegel 2027 nicht veröffentlicht. Anfang Januar 2027 erneut prüfen."
   },
   {
    "ags": "05382072",
@@ -15219,29 +15227,29 @@
    "gemeinde": "Ahaus",
    "land": "NW",
    "einwohner_ca": 40183,
-   "art": "unklar",
-   "stand": null,
+   "art": "einfach",
+   "stand": "2023-04-01",
    "erhebungsstichtag": null,
    "gueltig_ab": null,
    "gueltig_bis": null,
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": null,
-   "zugang": null,
+   "ersteller": "Stadt Ahaus (Fachbereich Arbeit und Soziales) in Zusammenarbeit mit Haus & Grund Ahaus und Mieterverein Münster (so in der Ausgabe 2019)",
+   "url": "https://epflicht.ulb.uni-muenster.de/download/pdf/567359",
+   "zugang": "frei",
    "preis": null,
-   "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "Grundstücksmarktbericht 2026 des Gutachterausschusses Kreis Borken (https://gutachterausschuss.kreis-borken.de/fileadmin/user_upload/GMB_30200_2026.pdf, Abschnitt 9.1, wie im Verzeichnissatz Gronau zitiert): „Einen Mietspiegel … gibt es im Zuständigkeitsbereich des Gutachterausschusses für Grundstückswerte im Kreis Borken nur in der Stadt Ahaus (aktueller Mietspiegel mit Stand 01.04.2023).“ Websuche 05.12.2026: nur ältere Ausgaben der Stadt (Stand 01.01.2011, 01.01.2013, 01.01.2019, Pflichtexemplare ULB Münster, Abruf dort hinter einer Bot-Prüfung) und Portale; die Stadtseite (ahaus.de) lieferte keinen Treffer.",
-   "hinweis": "Ahaus hat laut amtlichem Grundstücksmarktbericht 2026 des Kreises Borken einen Mietspiegel (Stand 01.04.2023); das Dokument selbst und seine Art (einfach/qualifiziert) waren am 05.12.2026 nicht auffindbar. Frühere Ausgaben gab die Stadt (Sozialamt) mit dem Haus-, Wohnungs- und Grundeigentümerverein Ahaus bzw. dem Mieterverein Münster heraus. Nachfrage bei der Stadt Ahaus nötig. Nachgesucht 05.12.2026 (Runde 6): ahaus.de ist ein Stadtportal mit Inhalten nur per JavaScript (Suche ?q=mietspiegel und /mietspiegel liefern nur das Gerüst); eine Websuche: amtlich nur eine ältere Ausgabe „Stand: 1. Januar 2013 … STADT AHAUS“ (mit dem örtlichen Haus- und Grundeigentümerverein) in einem Suchtreffer, nicht abrufbar geprüft; ein Rechtsportal nennt eine „Fassung vom 01.03.2026“ (kein Beleg). Bleibt unklar; Weg: Stadt Ahaus bzw. Haus & Grund Ahaus."
+   "form": "tabelle",
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "GMB 2026 GAA Kreis Borken https://gutachterausschuss.kreis-borken.de/fileadmin/user_upload/GMB_30200_2026.pdf, PDF-Seite 203: „nur in der Stadt Ahaus (aktueller Mietspiegel mit Stand 01.04.2023). Nach der Veröffentlichung der Stadt Ahaus handelt es sich bei diesem Mietspiegel um einen sog. einfachen Mietspiegel.“ Ältere Ausgabe Stand 01.01.2019 als Pflichtexemplar ULB Münster 567359 („einfachen Mietspiegel nach § 558 c Abs. 1 BGB“, kein Rechtevorbehalt).",
+   "hinweis": "Ahaus hat laut amtlichem Grundstücksmarktbericht 2026 des Kreises Borken einen Mietspiegel (Stand 01.04.2023); das Dokument selbst und seine Art (einfach/qualifiziert) waren am 05.12.2026 nicht auffindbar. Frühere Ausgaben gab die Stadt (Sozialamt) mit dem Haus-, Wohnungs- und Grundeigentümerverein Ahaus bzw. dem Mieterverein Münster heraus. Nachfrage bei der Stadt Ahaus nötig. Nachgesucht 05.12.2026 (Runde 6): ahaus.de ist ein Stadtportal mit Inhalten nur per JavaScript (Suche ?q=mietspiegel und /mietspiegel liefern nur das Gerüst); eine Websuche: amtlich nur eine ältere Ausgabe „Stand: 1. Januar 2013 … STADT AHAUS“ (mit dem örtlichen Haus- und Grundeigentümerverein) in einem Suchtreffer, nicht abrufbar geprüft; ein Rechtsportal nennt eine „Fassung vom 01.03.2026“ (kein Beleg). Bleibt unklar; Weg: Stadt Ahaus bzw. Haus & Grund Ahaus. 07.12.2026 (Runde 8): Art geklärt (einfach, Stadt Ahaus mit Verbänden). Die geltende Ausgabe Stand 01.04.2023 ist online nicht gefunden, nur die Ausgabe 2019 (5 Baualtersgruppen × mittlere/gute Lage × Größen um 50/65/80/ab 95 m², Spannen). Keine Wertedatei: veraltete Ausgabe und Größen als Stützpunkte („um … m²“). Die url zeigt auf die Ausgabe 2019. Ausgabe 2023 bei der Stadt anfragen."
   },
   {
    "ags": "05554012",
    "gemeinde": "Borken",
    "land": "NW",
    "einwohner_ca": 43170,
-   "art": "unklar",
+   "art": "keiner",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -15254,16 +15262,16 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Grundstücksmarktbericht 2026 des Gutachterausschusses für Grundstückswerte im Kreis Borken https://gutachterausschuss.kreis-borken.de/fileadmin/user_upload/GMB_30200_2026.pdf, Abschnitt 9.1 Mietwertrahmen (S. 194 lt. Inhaltsverzeichnis): „Einen Mietspiegel (für nicht preisgebundenen Wohnraum) gibt es im Zuständigkeitsbereich des Gutachterausschusses für Grundstückswerte im Kreis Borken nur in der Stadt Ahaus (aktueller Mietspiegel mit Stand 01.04.2023).“ Volltextsuche borken.de (https://www.borken.de/de/search/?searchTerm=mietspiegel): „Es konnten keine Ergebnisse gefunden werden“ (05.12.2026).",
-   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Kein Mietspiegel: der Gutachterausschuss Kreis Borken (amtliche Stelle) sagt ausdrücklich, dass es in seinem Bereich nur in Ahaus einen gibt; die Volltextsuche der Stadt Borken findet nichts. Der Gutachterausschuss veröffentlicht Mietwertrahmen (kein Mietspiegel). Gemeinde unter 50.000 Einwohnern, keine Pflicht. Zusammenführung Runde 6: Die Aussage stammt vom Gutachterausschuss Kreis Borken, nicht von der Gemeinde selbst; nach README (keiner = die Gemeinde sagt es selbst oder verweist nur auf Dritte) deshalb weiter unklar."
+   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Kein Mietspiegel: der Gutachterausschuss Kreis Borken (amtliche Stelle) sagt ausdrücklich, dass es in seinem Bereich nur in Ahaus einen gibt; die Volltextsuche der Stadt Borken findet nichts. Der Gutachterausschuss veröffentlicht Mietwertrahmen (kein Mietspiegel). Gemeinde unter 50.000 Einwohnern, keine Pflicht. Zusammenführung Runde 6: Die Aussage stammt vom Gutachterausschuss Kreis Borken, nicht von der Gemeinde selbst; nach README (keiner = die Gemeinde sagt es selbst oder verweist nur auf Dritte) deshalb weiter unklar. 07.12.2026 (Runde 8): nach Marcels Regel vom 06.12.2026 (Kreisaussage reicht, wie Gronau) jetzt „keiner“. GMB 2026 GAA Kreis Borken, PDF-S. 203: „… nur in der Stadt Ahaus (aktueller Mietspiegel mit Stand 01.04.2023)“, am Dokument nachgelesen."
   },
   {
    "ags": "05554056",
    "gemeinde": "Stadtlohn",
    "land": "NW",
    "einwohner_ca": 20856,
-   "art": "unklar",
+   "art": "keiner",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -15276,16 +15284,16 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "Grundstücksmarktbericht 2026 des Gutachterausschusses Kreis Borken (https://gutachterausschuss.kreis-borken.de/fileadmin/user_upload/GMB_30200_2026.pdf, Abschnitt 9.1, wie im Verzeichnissatz Gronau zitiert): „Einen Mietspiegel … gibt es im Zuständigkeitsbereich des Gutachterausschusses für Grundstückswerte im Kreis Borken nur in der Stadt Ahaus (aktueller Mietspiegel mit Stand 01.04.2023).“ Websuche 05.12.2026: nur Portale.",
-   "hinweis": "Laut amtlichem Grundstücksmarktbericht 2026 des Kreises Borken gibt es im Kreis nur in Ahaus einen Mietspiegel, also keinen für Stadtlohn; eine eigene Aussage der Stadt fehlt, deshalb unklar statt keiner. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche stadtlohn.de: nur Ratsdokumente (Sitzungsvorlage 186-2013 „Antrag der FDP-Fraktion auf Erstellung eines Mietspiegels für Stadtlohn“, Rat 18.12.2013; Haupt- und Finanzausschuss 27.09.2006); das Ratsinformationssystem liefert eine Bot-Prüfung, nicht umgangen. Ergebnis des Antrags daher ungeprüft; laut Grundstücksmarktbericht 2026 Kreis Borken gibt es heute keinen."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktbericht 2026 des Gutachterausschusses für Grundstückswerte im Kreis Borken https://gutachterausschuss.kreis-borken.de/fileadmin/user_upload/GMB_30200_2026.pdf, PDF-Seite 203 (Abschnitt 9.1): „Einen Mietspiegel (für nicht preisgebundenen Wohnraum) gibt es im Zuständigkeitsbereich des Gutachterausschusses für Grundstückswerte im Kreis Borken nur in der Stadt Ahaus (aktueller Mietspiegel mit Stand 01.04.2023).“",
+   "hinweis": "Laut amtlichem Grundstücksmarktbericht 2026 des Kreises Borken gibt es im Kreis nur in Ahaus einen Mietspiegel, also keinen für Stadtlohn; eine eigene Aussage der Stadt fehlt, deshalb unklar statt keiner. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche stadtlohn.de: nur Ratsdokumente (Sitzungsvorlage 186-2013 „Antrag der FDP-Fraktion auf Erstellung eines Mietspiegels für Stadtlohn“, Rat 18.12.2013; Haupt- und Finanzausschuss 27.09.2006); das Ratsinformationssystem liefert eine Bot-Prüfung, nicht umgangen. Ergebnis des Antrags daher ungeprüft; laut Grundstücksmarktbericht 2026 Kreis Borken gibt es heute keinen. 07.12.2026 (Runde 8): „keiner“ nach der Kreisaussage des Gutachterausschusses Kreis Borken (Marcels Regel 06.12.2026, wie Gronau)."
   },
   {
    "ags": "05554068",
    "gemeinde": "Vreden",
    "land": "NW",
    "einwohner_ca": 23083,
-   "art": "unklar",
+   "art": "keiner",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -15298,9 +15306,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "Grundstücksmarktbericht 2026 des Gutachterausschusses Kreis Borken (https://gutachterausschuss.kreis-borken.de/fileadmin/user_upload/GMB_30200_2026.pdf, Abschnitt 9.1, wie im Verzeichnissatz Gronau zitiert): „Einen Mietspiegel … gibt es im Zuständigkeitsbereich des Gutachterausschusses für Grundstückswerte im Kreis Borken nur in der Stadt Ahaus (aktueller Mietspiegel mit Stand 01.04.2023).“ Websuche 05.12.2026: nur Portale.",
-   "hinweis": "Laut amtlichem Grundstücksmarktbericht 2026 des Kreises Borken gibt es im Kreis nur in Ahaus einen Mietspiegel, also keinen für Vreden; eine eigene Aussage der Stadt fehlt, deshalb unklar statt keiner. Nachgesucht 05.12.2026 (Runde 6): vreden.de Suche ohne Treffer."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktbericht 2026 des Gutachterausschusses für Grundstückswerte im Kreis Borken https://gutachterausschuss.kreis-borken.de/fileadmin/user_upload/GMB_30200_2026.pdf, PDF-Seite 203 (Abschnitt 9.1): „Einen Mietspiegel (für nicht preisgebundenen Wohnraum) gibt es im Zuständigkeitsbereich des Gutachterausschusses für Grundstückswerte im Kreis Borken nur in der Stadt Ahaus (aktueller Mietspiegel mit Stand 01.04.2023).“",
+   "hinweis": "Laut amtlichem Grundstücksmarktbericht 2026 des Kreises Borken gibt es im Kreis nur in Ahaus einen Mietspiegel, also keinen für Vreden; eine eigene Aussage der Stadt fehlt, deshalb unklar statt keiner. Nachgesucht 05.12.2026 (Runde 6): vreden.de Suche ohne Treffer. 07.12.2026 (Runde 8): „keiner“ nach der Kreisaussage des Gutachterausschusses Kreis Borken (Marcels Regel 06.12.2026, wie Gronau). Der Gutachterausschuss veröffentlicht Mietwertrahmen, das ist kein Mietspiegel."
   },
   {
    "ags": "05562008",
@@ -15342,9 +15350,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite https://www.haltern-am-see.de/bso?seite=angebot&id=782 („Der Mietspiegel für freifinanzierten (nicht preisgebundenen) Wohnraum dient als Richtlinie …“, Link auf die PDF); PDF S. 2 (Druckseite 1): „ortsüblichen Mieten - gemäß § 558 c Bürgerliches Gesetzbuch (BGB) … Das Mietspiegelgremium hat am 25.11.2024 den Mietspiegel 2024 beschlossen. Der Mietspiegel gilt bis zum 31.10.2026. … Wird keine Einigung über eine Fortschreibung erzielt, bleibt der Mietspiegel bis zum 31.01.2027 gültig und tritt dann außer Kraft.“; PDF S. 5: Ersteller",
-   "hinweis": "Einfacher Mietspiegel 2024 (§ 558c BGB). Tabelle (PDF-S. 4): Gruppen I–IX × normale/gute Wohnlage mit Unter-, Mittel-, Oberwert. Erster Ablauf 31.10.2026, ohne Einigung auf Fortschreibung gültig bis 31.01.2027; eine Fortschreibung war am 05.12.2026 auf der Stadtseite nicht veröffentlicht. Der Link der Stadtseite zeigt auf bsorelaunch260/…, die PDF liefert bsointer160/… mit gleicher id. Kein Rechtevorbehalt. Wertedatei 05.12.2026."
+   "hinweis": "Einfacher Mietspiegel 2024 (§ 558c BGB). Tabelle (PDF-S. 4): Gruppen I–IX × normale/gute Wohnlage mit Unter-, Mittel-, Oberwert. Erster Ablauf 31.10.2026, ohne Einigung auf Fortschreibung gültig bis 31.01.2027; eine Fortschreibung war am 05.12.2026 auf der Stadtseite nicht veröffentlicht. Der Link der Stadtseite zeigt auf bsorelaunch260/…, die PDF liefert bsointer160/… mit gleicher id. Kein Rechtevorbehalt. Wertedatei 05.12.2026. 07.12.2026 (Runde 8): keine Fortschreibung gefunden (Websuche, nur Portale); gilt ohne Einigung bis 31.01.2027."
   },
   {
    "ags": "05562028",
@@ -15408,9 +15416,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; laut Portalen gab es zuletzt einen Mietspiegel der Stadt Greven mit Stand 01.06.2005 (kein amtlicher Beleg); greven.net ohne Treffer.",
-   "hinweis": "Letzter bekannter Mietspiegel Stand 01.06.2005 (nur über Portale belegt), danach nicht fortgeschrieben. Eine aktuelle Aussage der Stadt fehlt. Nachgesucht 05.12.2026 (Runde 6): greven.net Suche (suche.php) ohne Treffer; Websuche nur Portale (nennen wieder nur die Fassung 01.06.2005, kein amtlicher Beleg)."
+   "hinweis": "Letzter bekannter Mietspiegel Stand 01.06.2005 (nur über Portale belegt), danach nicht fortgeschrieben. Eine aktuelle Aussage der Stadt fehlt. Nachgesucht 05.12.2026 (Runde 6): greven.net Suche (suche.php) ohne Treffer; Websuche nur Portale (nennen wieder nur die Fassung 01.06.2005, kein amtlicher Beleg). 07.12.2026 (Runde 8): Einziger amtlicher Fund ist der qualifizierte Mietspiegel Stand 01.06.2005 (GAA Kreis Steinfurt mit Verbänden und Stadt, https://www.greven.net/vv/Mietspiegel_2005.06.pdf), seit Jahren abgelaufen; keine neuere Ausgabe gefunden. Bleibt unklar (kein geltender Mietspiegel belegt, keine Aussage, dass es keinen gibt)."
   },
   {
    "ags": "05566016",
@@ -15430,9 +15438,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; hoerstel.de ohne Treffer.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf hoerstel.de ohne Mietspiegel. Im Kreis Steinfurt geben u. a. Steinfurt (einfach, Stadt) und Lengerich/Ibbenbüren (mit dem Gutachterausschuss) eigene Mietspiegel heraus; für Hörstel nichts gefunden. Weiter unklar."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf hoerstel.de ohne Mietspiegel. Im Kreis Steinfurt geben u. a. Steinfurt (einfach, Stadt) und Lengerich/Ibbenbüren (mit dem Gutachterausschuss) eigene Mietspiegel heraus; für Hörstel nichts gefunden. Weiter unklar. 07.12.2026 (Runde 8): wie Ochtrup, nichts Amtliches."
   },
   {
    "ags": "05566040",
@@ -15474,9 +15482,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; ochtrup.de (Startseite, Bauen) ohne Mietspiegel.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (eines schreibt, die Mieten würden in Ochtrup nicht von der Stadt festgelegt — kein Beleg) und der gewerbliche IHK-Mietpreisspiegel. Bleibt unklar."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale (eines schreibt, die Mieten würden in Ochtrup nicht von der Stadt festgelegt — kein Beleg) und der gewerbliche IHK-Mietpreisspiegel. Bleibt unklar. 07.12.2026 (Runde 8): GAA Kreis Steinfurt erstellt Mietwertübersichten (gefunden nur Emsdetten, Ibbenbüren, Greven), für Ochtrup nichts."
   },
   {
    "ags": "05566084",
@@ -15611,9 +15619,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; warburg.de (Bauen-Wohnen) ohne Mietspiegel.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche warburg.de ohne Treffer."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche warburg.de ohne Treffer. 07.12.2026 (Runde 8): Nur die Mietwertübersicht im GMB 2025 GAA Kreis Höxter S. 122 („Orientierungshilfe … unverbindlich“, kein Mietspiegel). Ein „Warburger Mietspiegel 01.01.2024“ steht nur bei einem Portal, amtlich nicht belegt."
   },
   {
    "ags": "05766040",
@@ -15680,9 +15688,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; espelkamp.de (Stadtinfo Wohnen) ohne Mietspiegel.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Serviceportal der Stadt, Dienstleistung „Mietspiegel“ (https://serviceportal.espelkamp.de/detail/-/vr-bis-detail/dienstleistung/10007/show, zuständig Betriebswirtschaftliches Gebäudemanagement): „Ein qualifizierter Mietspiegel existiert derzeit nicht!“ Ob es einen einfachen Mietspiegel gibt, sagt die Seite nicht, keine Downloads. Weiter unklar (Aussage betrifft nur den qualifizierten)."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Serviceportal der Stadt, Dienstleistung „Mietspiegel“ (https://serviceportal.espelkamp.de/detail/-/vr-bis-detail/dienstleistung/10007/show, zuständig Betriebswirtschaftliches Gebäudemanagement): „Ein qualifizierter Mietspiegel existiert derzeit nicht!“ Ob es einen einfachen Mietspiegel gibt, sagt die Seite nicht, keine Downloads. Weiter unklar (Aussage betrifft nur den qualifizierten). 07.12.2026 (Runde 8): wie Lübbecke, nichts Amtliches."
   },
   {
    "ags": "05770020",
@@ -15702,9 +15710,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; luebbecke.de Suche ohne Treffer.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf luebbecke.de und minden-luebbecke.de: nur Mietrichtwerte/Mietobergrenzen des Kreises für Kosten der Unterkunft („grundsicherungsrelevanter Mietspiegel“, kein Mietspiegel nach §§ 558c/d BGB). Weiter unklar."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Websuche auf luebbecke.de und minden-luebbecke.de: nur Mietrichtwerte/Mietobergrenzen des Kreises für Kosten der Unterkunft („grundsicherungsrelevanter Mietspiegel“, kein Mietspiegel nach §§ 558c/d BGB). Weiter unklar. 07.12.2026 (Runde 8): Haus & Grund Minden führt nur den Mindener Mietspiegel; ein „Mietspiegel Altkreis Lübbecke 01.07.2008“ nur bei einem Portal, amtlich nicht belegt."
   },
   {
    "ags": "05774016",
@@ -15746,9 +15754,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; delbrueck.de am 05.12.2026 nicht erreichbar (Zeitüberschreitung), stadt-delbrueck.de ohne Treffer.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Die Stadtseite „Bauen und Wohnen“ (https://www.stadt-delbrueck.de/de/rathaus-online/bauen-und-wohnen.php) führt nur den Eintrag „Mietwertübersicht (extern)“; er leitet auf die Mietwertübersicht des Gutachterausschusses im Kreis Paderborn weiter (https://www.kreis-paderborn.de/gutachterausschuss/Produkte/Mietwertubersicht/mietwertubersicht.html, Stand 01.01.2026, Auszug aus dem Grundstücksmarktbericht, unverbindliche Orientierungshilfe, kein Mietspiegel nach §§ 558c/d BGB). Die Stadt verweist damit nur auf Dritte, sagt aber nicht ausdrücklich, dass es keinen Mietspiegel gibt. Weiter unklar (Kandidat für „keiner“)."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Die Stadtseite „Bauen und Wohnen“ (https://www.stadt-delbrueck.de/de/rathaus-online/bauen-und-wohnen.php) führt nur den Eintrag „Mietwertübersicht (extern)“; er leitet auf die Mietwertübersicht des Gutachterausschusses im Kreis Paderborn weiter (https://www.kreis-paderborn.de/gutachterausschuss/Produkte/Mietwertubersicht/mietwertubersicht.html, Stand 01.01.2026, Auszug aus dem Grundstücksmarktbericht, unverbindliche Orientierungshilfe, kein Mietspiegel nach §§ 558c/d BGB). Die Stadt verweist damit nur auf Dritte, sagt aber nicht ausdrücklich, dass es keinen Mietspiegel gibt. Weiter unklar (Kandidat für „keiner“). 07.12.2026 (Runde 8): Nur die Mietwertübersicht des GAA Kreis Paderborn (GMB 2026 S. 57), die selbst sagt „Die Mietwertübersicht ist kein Mietspiegel gem. § 558c oder 558d BGB.“ Kein Mietspiegel gefunden, aber auch keine Aussage, dass es keinen gibt."
   },
   {
    "ags": "05774036",
@@ -15768,9 +15776,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Websuche 05.12.2026: nur Portale; salzkotten.de (Bauen und Wohnen) ohne Mietspiegel.",
-   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Suche salzkotten.de (suche.php) ohne Treffer."
+   "hinweis": "Websuche am 05.12.2026 ohne amtlichen Treffer (nur Portale); Stadtseite durchsucht ohne Fundstelle; das Suchbudget der Sitzung war danach erschöpft — eine Aussage der Stadt, dass es keinen Mietspiegel gibt, fehlt. Nachgesucht 05.12.2026 (Runde 6): Suche salzkotten.de (suche.php) ohne Treffer. 07.12.2026 (Runde 8): wie Delbrück, nur Mietwertübersicht des GAA Kreis Paderborn („kein Mietspiegel gem. § 558c oder 558d BGB“)."
   },
   {
    "ags": "05954008",
@@ -15790,9 +15798,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf (auf der Seite der Stadt Breckerfeld) S. 1: „Vergleichsmietentabelle für die Städte Gevelsberg, Ennepetal, Breckerfeld und Schwelm“, Kopf mit den drei Verbänden, „Stand: 01. Januar 2024“; S. 2 „Die Tabelle über Vergleichsmieten (Mietpreisspiegel) … dient als Richtlinie zur Ermittlung der ortsüblichen Vergleichsmiete“",
-   "hinweis": "Gemeinsame Vergleichsmietentabelle der Vermieter- und Mieterverbände für Gevelsberg, Ennepetal, Breckerfeld und Schwelm (Mietspiegel nach § 558c Abs. 1 BGB, von Verbänden gemeinsam erstellt; nennt weder § 558c noch § 558d) → einfach. Tabelle Baujahr (bis 1967 … ab 2024) × Wohnlage a/b/c, drei Zeilen ohne Beschriftung. Auf den Seiten von Gevelsberg, Ennepetal und Schwelm am 05.12.2026 kein Mietspiegel gefunden; die PDF liegt bei der Stadt Breckerfeld. Kein Rechtevorbehalt im Dokument. Neuere Ausgabe als 01.01.2024 nicht gefunden."
+   "hinweis": "Gemeinsame Vergleichsmietentabelle der Vermieter- und Mieterverbände für Gevelsberg, Ennepetal, Breckerfeld und Schwelm (Mietspiegel nach § 558c Abs. 1 BGB, von Verbänden gemeinsam erstellt; nennt weder § 558c noch § 558d) → einfach. Tabelle Baujahr (bis 1967 … ab 2024) × Wohnlage a/b/c, drei Zeilen ohne Beschriftung. Auf den Seiten von Gevelsberg, Ennepetal und Schwelm am 05.12.2026 kein Mietspiegel gefunden; die PDF liegt bei der Stadt Breckerfeld. Kein Rechtevorbehalt im Dokument. Neuere Ausgabe als 01.01.2024 nicht gefunden. 07.12.2026 (Runde 8): reiner Verbands-Mietspiegel, auf den Seiten von Ennepetal nicht veröffentlicht (PDF nur bei der Stadt Breckerfeld); nur notiert, Marcel entscheidet."
   },
   {
    "ags": "05954012",
@@ -15812,9 +15820,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf (auf der Seite der Stadt Breckerfeld) S. 1: „Vergleichsmietentabelle für die Städte Gevelsberg, Ennepetal, Breckerfeld und Schwelm“, Kopf mit den drei Verbänden, „Stand: 01. Januar 2024“; S. 2 „Die Tabelle über Vergleichsmieten (Mietpreisspiegel) … dient als Richtlinie zur Ermittlung der ortsüblichen Vergleichsmiete“",
-   "hinweis": "Gemeinsame Vergleichsmietentabelle der Vermieter- und Mieterverbände für Gevelsberg, Ennepetal, Breckerfeld und Schwelm (Mietspiegel nach § 558c Abs. 1 BGB, von Verbänden gemeinsam erstellt; nennt weder § 558c noch § 558d) → einfach. Tabelle Baujahr (bis 1967 … ab 2024) × Wohnlage a/b/c, drei Zeilen ohne Beschriftung. Auf den Seiten von Gevelsberg, Ennepetal und Schwelm am 05.12.2026 kein Mietspiegel gefunden; die PDF liegt bei der Stadt Breckerfeld. Kein Rechtevorbehalt im Dokument. Neuere Ausgabe als 01.01.2024 nicht gefunden."
+   "hinweis": "Gemeinsame Vergleichsmietentabelle der Vermieter- und Mieterverbände für Gevelsberg, Ennepetal, Breckerfeld und Schwelm (Mietspiegel nach § 558c Abs. 1 BGB, von Verbänden gemeinsam erstellt; nennt weder § 558c noch § 558d) → einfach. Tabelle Baujahr (bis 1967 … ab 2024) × Wohnlage a/b/c, drei Zeilen ohne Beschriftung. Auf den Seiten von Gevelsberg, Ennepetal und Schwelm am 05.12.2026 kein Mietspiegel gefunden; die PDF liegt bei der Stadt Breckerfeld. Kein Rechtevorbehalt im Dokument. Neuere Ausgabe als 01.01.2024 nicht gefunden. 07.12.2026 (Runde 8): reiner Verbands-Mietspiegel, auf den Seiten von Gevelsberg nicht veröffentlicht (PDF nur bei der Stadt Breckerfeld); nur notiert, Marcel entscheidet."
   },
   {
    "ags": "05954020",
@@ -15825,7 +15833,7 @@
    "stand": "2024-12-01",
    "erhebungsstichtag": null,
    "gueltig_ab": "2024-12-01",
-   "gueltig_bis": null,
+   "gueltig_bis": "2028-11-30",
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
@@ -15834,9 +15842,9 @@
    "zugang": "frei",
    "preis": "gedruckt bei den Vereinen gegen Gebühr, elektronisch kostenlos",
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite Herdecke https://www.herdecke.de/buergerservice/dienstleistungen/mietspiegel-900000115-0.html (05.12.2026): „Der Mietspiegel bildet die Vergleichsmietentabelle für die Städte Wetter (Ruhr) und Herdecke ab. Der Mietspiegel für Herdecke und Wetter wurde vom Verein Haus & Grund Wetter unter Mitwirkung des Mietervereins und des Vereins Haus & Grund Herdecke sowie der Städte Wetter (Ruhr) und Herdecke erstellt.“ Download https://www.herdecke.de/downloads/datei/YzBkMmFhOThjMmVhNWU2ZTI5Y01Zdk1ETHhMdkNtZEhLdm81VDZIRGJYd0VIMThGY3pGZVQ0SzBHemxuSDJQV0tTMkpaWlFRY21YbEw2Zkg2L0JSbDFxbHZDZDg4aklJeS9SVlpIakYwOHp1Mml1T0Iwc2hyUWVicWYxQ1E5ME4xa0xYdTkyY0s3TEhtRDF2cVBYcE0wQ3I3aGwzWFdhM25oREQ0QlVKNzZPM3Z1UHl1OW5XdGVSMG1WMD0 (Vergleichsmietentabelle, Bild-PDF, S. 1 „gültig ab 01.12.2024“, Tabelle Baujahr bis 1949 … ab 2016 × Ausstattung a/b/c, Spannen mit hervorgehobenem Wert; S. 2 Zu- und Abschläge, Wohnlage).",
-   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Verbands-Mietspiegel (Vergleichsmietentabelle) für Wetter (Ruhr) und Herdecke gemeinsam, gültig ab 01.12.2024, über die Dienstleistungsseite der Stadt Herdecke gefunden. Das Dokument nennt weder § 558c noch § 558d, Herausgeber ist laut Stadt der Verein Haus & Grund Wetter → einfach. Bild-PDF (Scan, keine Textschicht), am Seitenbild gelesen (S. 1 Tabelle, S. 2 Zu-/Abschläge). Elektronische Fassung laut Stadt auch unter https://hausundgrund-wetter.de/mietspiegel (Abruf 05.12.2026 ohne Antwort).",
+   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Verbands-Mietspiegel (Vergleichsmietentabelle) für Wetter (Ruhr) und Herdecke gemeinsam, gültig ab 01.12.2024, über die Dienstleistungsseite der Stadt Herdecke gefunden. Das Dokument nennt weder § 558c noch § 558d, Herausgeber ist laut Stadt der Verein Haus & Grund Wetter → einfach. Bild-PDF (Scan, keine Textschicht), am Seitenbild gelesen (S. 1 Tabelle, S. 2 Zu-/Abschläge). Elektronische Fassung laut Stadt auch unter https://hausundgrund-wetter.de/mietspiegel (Abruf 05.12.2026 ohne Antwort). 07.12.2026 (Runde 8): Wertedatei werte/05954020.json (frei, gleicher Inhalt wie Wetter). PDF-S. 3 „Dokumentation gemäß § 4 Mietspiegelverordnung“: „als einfacher Mietspiegel“, „Die beteiligten Vereine sowie die Städte Wetter und Herdecke haben den Mietspiegel anerkannt, er hat eine Laufzeit von vier Jahren“. Die Zeilen a/b/c sind laut Erläuterung S. 1 Wohnlagen. Kein Rechtevorbehalt. Zensuszeilen fehlen noch in naeherung-zensus.json (nur per `--holen`).",
    "werte_ohne_datei": "keine Wertedatei: Verbands-Mietspiegel (Herausgeber Haus & Grund Wetter e.V.), dazu Bild-PDF"
   },
   {
@@ -15857,9 +15865,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf (auf der Seite der Stadt Breckerfeld) S. 1: „Vergleichsmietentabelle für die Städte Gevelsberg, Ennepetal, Breckerfeld und Schwelm“, Kopf mit den drei Verbänden, „Stand: 01. Januar 2024“; S. 2 „Die Tabelle über Vergleichsmieten (Mietpreisspiegel) … dient als Richtlinie zur Ermittlung der ortsüblichen Vergleichsmiete“",
-   "hinweis": "Gemeinsame Vergleichsmietentabelle der Vermieter- und Mieterverbände für Gevelsberg, Ennepetal, Breckerfeld und Schwelm (Mietspiegel nach § 558c Abs. 1 BGB, von Verbänden gemeinsam erstellt; nennt weder § 558c noch § 558d) → einfach. Tabelle Baujahr (bis 1967 … ab 2024) × Wohnlage a/b/c, drei Zeilen ohne Beschriftung. Auf den Seiten von Gevelsberg, Ennepetal und Schwelm am 05.12.2026 kein Mietspiegel gefunden; die PDF liegt bei der Stadt Breckerfeld. Kein Rechtevorbehalt im Dokument. Neuere Ausgabe als 01.01.2024 nicht gefunden."
+   "hinweis": "Gemeinsame Vergleichsmietentabelle der Vermieter- und Mieterverbände für Gevelsberg, Ennepetal, Breckerfeld und Schwelm (Mietspiegel nach § 558c Abs. 1 BGB, von Verbänden gemeinsam erstellt; nennt weder § 558c noch § 558d) → einfach. Tabelle Baujahr (bis 1967 … ab 2024) × Wohnlage a/b/c, drei Zeilen ohne Beschriftung. Auf den Seiten von Gevelsberg, Ennepetal und Schwelm am 05.12.2026 kein Mietspiegel gefunden; die PDF liegt bei der Stadt Breckerfeld. Kein Rechtevorbehalt im Dokument. Neuere Ausgabe als 01.01.2024 nicht gefunden. 07.12.2026 (Runde 8): reiner Verbands-Mietspiegel, auf den Seiten von Schwelm nicht veröffentlicht (PDF nur bei der Stadt Breckerfeld); nur notiert, Marcel entscheidet."
   },
   {
    "ags": "05954028",
@@ -15879,9 +15887,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.sprockhoevel.de/familien-und-soziales/wohnungswesen/mietspiegel-2023.pdf?cid=2ca S. 1: „Mietspiegel Sprockhövel · Gültig vom 1.1.2023 bis 31.12.2025 · Herausgeber: Stadt Sprockhövel, Fachbereich Bauen und Wohnen …“, Abschnitt 1: „Es handelt sich um einen sogenannten einfachen Mietspiegel.“; S. 2 Abschnitt 9: „Der Mietspiegel gilt bis zum 31.12.2025 … und wird anschließend von den Herausgebern erneuert oder fortgeschrieben.“",
-   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Einfacher Mietspiegel der Stadt mit Vermieter- und Mieterverein, am 31.12.2025 abgelaufen; die angekündigte Fortschreibung war am 05.12.2026 nicht veröffentlicht (Sitemap sprockhoevel.de mit 1.348 Adressen: nur die Ausgabe 2023; Serviceportal ohne Suchformular). Gefunden in der Sitemap der Stadt. Kein Rechtevorbehalt: Wertedatei werte/05954028.json (Mittelwert und Spanne, Zu- und Abschläge in €/m²). Neu prüfen, sobald die Fortschreibung erscheint.",
+   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Einfacher Mietspiegel der Stadt mit Vermieter- und Mieterverein, am 31.12.2025 abgelaufen; die angekündigte Fortschreibung war am 05.12.2026 nicht veröffentlicht (Sitemap sprockhoevel.de mit 1.348 Adressen: nur die Ausgabe 2023; Serviceportal ohne Suchformular). Gefunden in der Sitemap der Stadt. Kein Rechtevorbehalt: Wertedatei werte/05954028.json (Mittelwert und Spanne, Zu- und Abschläge in €/m²). Neu prüfen, sobald die Fortschreibung erscheint. 07.12.2026 (Runde 8): Websuche findet weiter nur die Ausgabe 2023 der Stadt; keine Fortschreibung veröffentlicht.",
    "werte_datei": "werte/05954028.json (frei)"
   },
   {
@@ -15893,7 +15901,7 @@
    "stand": "2024-12-01",
    "erhebungsstichtag": null,
    "gueltig_ab": "2024-12-01",
-   "gueltig_bis": null,
+   "gueltig_bis": "2028-11-30",
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
@@ -15902,9 +15910,9 @@
    "zugang": "frei",
    "preis": "gedruckt bei den Vereinen gegen Gebühr, elektronisch kostenlos",
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite Herdecke https://www.herdecke.de/buergerservice/dienstleistungen/mietspiegel-900000115-0.html (05.12.2026): „Der Mietspiegel bildet die Vergleichsmietentabelle für die Städte Wetter (Ruhr) und Herdecke ab. Der Mietspiegel für Herdecke und Wetter wurde vom Verein Haus & Grund Wetter unter Mitwirkung des Mietervereins und des Vereins Haus & Grund Herdecke sowie der Städte Wetter (Ruhr) und Herdecke erstellt.“ Download https://www.herdecke.de/downloads/datei/YzBkMmFhOThjMmVhNWU2ZTI5Y01Zdk1ETHhMdkNtZEhLdm81VDZIRGJYd0VIMThGY3pGZVQ0SzBHemxuSDJQV0tTMkpaWlFRY21YbEw2Zkg2L0JSbDFxbHZDZDg4aklJeS9SVlpIakYwOHp1Mml1T0Iwc2hyUWVicWYxQ1E5ME4xa0xYdTkyY0s3TEhtRDF2cVBYcE0wQ3I3aGwzWFdhM25oREQ0QlVKNzZPM3Z1UHl1OW5XdGVSMG1WMD0 (Vergleichsmietentabelle, Bild-PDF, S. 1 „gültig ab 01.12.2024“, Tabelle Baujahr bis 1949 … ab 2016 × Ausstattung a/b/c, Spannen mit hervorgehobenem Wert; S. 2 Zu- und Abschläge, Wohnlage).",
-   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Verbands-Mietspiegel (Vergleichsmietentabelle) für Wetter (Ruhr) und Herdecke gemeinsam, gültig ab 01.12.2024, über die Dienstleistungsseite der Stadt Herdecke gefunden. Das Dokument nennt weder § 558c noch § 558d, Herausgeber ist laut Stadt der Verein Haus & Grund Wetter → einfach. Bild-PDF (Scan, keine Textschicht), am Seitenbild gelesen (S. 1 Tabelle, S. 2 Zu-/Abschläge). Elektronische Fassung laut Stadt auch unter https://hausundgrund-wetter.de/mietspiegel (Abruf 05.12.2026 ohne Antwort). Stadtseite stadt-wetter.de selbst ohne Treffer zur Suche „mietspiegel“.",
+   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Verbands-Mietspiegel (Vergleichsmietentabelle) für Wetter (Ruhr) und Herdecke gemeinsam, gültig ab 01.12.2024, über die Dienstleistungsseite der Stadt Herdecke gefunden. Das Dokument nennt weder § 558c noch § 558d, Herausgeber ist laut Stadt der Verein Haus & Grund Wetter → einfach. Bild-PDF (Scan, keine Textschicht), am Seitenbild gelesen (S. 1 Tabelle, S. 2 Zu-/Abschläge). Elektronische Fassung laut Stadt auch unter https://hausundgrund-wetter.de/mietspiegel (Abruf 05.12.2026 ohne Antwort). Stadtseite stadt-wetter.de selbst ohne Treffer zur Suche „mietspiegel“. 07.12.2026 (Runde 8): Wertedatei werte/05954032.json (frei). PDF-S. 3 „Dokumentation gemäß § 4 Mietspiegelverordnung“: „als einfacher Mietspiegel“, Fragebogenversand durch die Städte Wetter und Herdecke, „Die beteiligten Vereine sowie die Städte Wetter und Herdecke haben den Mietspiegel anerkannt, er hat eine Laufzeit von vier Jahren und soll nach zwei Jahren der Marktentwicklung angepasst werden“. Die Zeilen a/b/c sind laut Erläuterung S. 1 Wohnlagen (einfach/mittel/gut), nicht Ausstattung. Kein Rechtevorbehalt auf allen drei Seiten (am Druckbild gelesen). Zensuszeilen fehlen noch in naeherung-zensus.json (nur per `--holen` von Staging, in dieser Runde ohne Server nicht gelesen).",
    "werte_ohne_datei": "keine Wertedatei: Verbands-Mietspiegel (Herausgeber Haus & Grund Wetter e.V.), dazu Bild-PDF"
   },
   {
@@ -16022,9 +16030,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite https://www.warstein.de/rathaus-politik/stadtverwaltung-a-bis-z/dienstleistungen-a-z/detailseite/dienstleistung/show/mietspiegel (05.12.2026): „Hier hilft Ihnen der Mietspiegel - erstellt von \"Haus und Grund\" sowie dem Mieterverein - weiter. Der Mietspiegel -er gilt nicht für preisgebundene Wohnungen im Bereich der Stadt Warstein- wird erstellt durch: DMB Mieterverein des Kreises Soest und Umgebung e.V. … und Haus & Grund Warstein e.V.“; Mietspiegel-Seite des Vereins https://www.hausundgrund.de/verein/warstein/warsteiner-mietspiegel-20262027: „Warsteiner Mietspiegel 2026/2027 – gültig ab 01.03.2026 – Der Mietspiegel gilt für freifinanzierte Wohnungen im Gebiet der Stadt Warstein einschließlich aller Ortsteile.“ PDF https://www.hausundgrund.de/verein/warstein/sites/default/files/ov/downloads/mietspiegel20262027.pdf (Scan ohne Textschicht).",
-   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Verbands-Mietspiegel 2026/2027 (Haus & Grund Warstein und Mieterverein Kreis Soest), gültig ab 01.03.2026, über die Dienstleistungsseite der Stadt gefunden. Nennt weder § 558c noch § 558d („Orientierungshilfe“) → einfach. Form: Spannen je Baujahresklasse (bis 1948 … ab 2021) für Normalwohnlage, einfache Lage bis −10 %, gute bis +10 %, Wohnungen 40–100 m², über 100 m² −10 % auf die Mehrfläche; Häuser: „In Ein-, Zweifamilien- und Reihenhäusern liegen die Mieten bis 5 %, in freistehenden Häusern bis 10 % über den Tabellenwerten.“ Ältere Ausgaben 2020/21, 2022/23, 2024/25 ebenfalls beim Verein.",
+   "hinweis": "Nachgesucht 05.12.2026 (Runde 6): Verbands-Mietspiegel 2026/2027 (Haus & Grund Warstein und Mieterverein Kreis Soest), gültig ab 01.03.2026, über die Dienstleistungsseite der Stadt gefunden. Nennt weder § 558c noch § 558d („Orientierungshilfe“) → einfach. Form: Spannen je Baujahresklasse (bis 1948 … ab 2021) für Normalwohnlage, einfache Lage bis −10 %, gute bis +10 %, Wohnungen 40–100 m², über 100 m² −10 % auf die Mehrfläche; Häuser: „In Ein-, Zweifamilien- und Reihenhäusern liegen die Mieten bis 5 %, in freistehenden Häusern bis 10 % über den Tabellenwerten.“ Ältere Ausgaben 2020/21, 2022/23, 2024/25 ebenfalls beim Verein. 07.12.2026 (Runde 8): Verbands-Mietspiegel (nur Haus & Grund und Mieterverein; die Stadt verweist nur darauf), deshalb nach Auftrag nur notiert, keine Wertedatei. Marcel entscheidet (wie Voerde/Würselen: Stadt nennt ihn, ist aber nicht Mitersteller).",
    "werte_ohne_datei": "keine Wertedatei: Verbands-Mietspiegel (Herausgeber Haus & Grund Warstein e.V. und DMB Mieterverein Kreis Soest)"
   },
   {
@@ -16067,9 +16075,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-06",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.landau.de/Verwaltung-Politik/Mietspiegel.php?object=tx%2C1815.23.1&FID=288.1215.1&NavID=2644.3&ort=288.1 (Dienstleistungsseite „Mietspiegel“ der Stadt: nur allgemeine Erläuterung und Verweis auf das Landesportal bus.rlp.de, kein Landauer Mietspiegel, kein Download); https://www.rheinpfalz.de/lokal/landau_artikel,-wohnungsnot-kommt-ein-mietpreisspiegel-_arid,5819426.html (06.10.2025: „Die SPD will nun einen Mietpreisspiegel einführen, um den Markt transparenter zu machen.“)",
-   "hinweis": "Kein aktueller Mietspiegel der Stadt gefunden (Stand 06.12.2026). Die Stadtseite nennt keinen Landauer Mietspiegel, sagt aber auch nicht ausdrücklich, dass es keinen gibt; ein Rechtsportal nennt eine alte Fassung vom 01.12.2007 (nicht amtlich belegt, nicht berücksichtigt). Antrag der SPD-Fraktion auf einen qualifizierten Mietspiegel im Stadtrat (Rheinpfalz 06.10.2025), Ergebnis der Abstimmung nicht gefunden. Gemeinde unter 50.000 Einwohnern, nicht nach § 558c Abs. 4 BGB verpflichtet; laut Artikel Gebiet mit angespanntem Wohnungsmarkt (Mietpreisbremse). Portale nicht berücksichtigt."
+   "hinweis": "Kein aktueller Mietspiegel der Stadt gefunden (Stand 06.12.2026). Die Stadtseite nennt keinen Landauer Mietspiegel, sagt aber auch nicht ausdrücklich, dass es keinen gibt; ein Rechtsportal nennt eine alte Fassung vom 01.12.2007 (nicht amtlich belegt, nicht berücksichtigt). Antrag der SPD-Fraktion auf einen qualifizierten Mietspiegel im Stadtrat (Rheinpfalz 06.10.2025), Ergebnis der Abstimmung nicht gefunden. Gemeinde unter 50.000 Einwohnern, nicht nach § 558c Abs. 4 BGB verpflichtet; laut Artikel Gebiet mit angespanntem Wohnungsmarkt (Mietpreisbremse). Portale nicht berücksichtigt. 07.12.2026 (Runde 8): weiter keiner gefunden; der Ratsbeschluss über den SPD-Antrag (qualifizierter Mietspiegel) ist öffentlich nicht auffindbar (Presseartikel hinter Bezahlschranke, Ratsinfo ohne Treffer)."
   },
   {
    "ags": "09361000",
@@ -16155,9 +16163,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-06",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Suche am 06.12.2026 auf neunkirchen.de und landkreis-neunkirchen.de (Websuche mit Domänenfilter und Seitensuche „mietspiegel“): kein Mietspiegel-Dokument, keine Dienstleistungsseite zum Mietspiegel gefunden.",
-   "hinweis": "Kein Mietspiegel der Kreisstadt oder des Landkreises Neunkirchen gefunden; anders als im Saarpfalz-Kreis gibt es offenbar auch keinen Kreis-Mietspiegel. Eine ausdrückliche Aussage der Stadt, dass es keinen gibt, fehlt. Gemeinde unter 50.000 Einwohnern, nicht verpflichtet. Portale nicht berücksichtigt (eines behauptet, die Stadt stelle keinen eigenen Mietspiegel zur Verfügung, ohne Beleg)."
+   "hinweis": "Kein Mietspiegel der Kreisstadt oder des Landkreises Neunkirchen gefunden; anders als im Saarpfalz-Kreis gibt es offenbar auch keinen Kreis-Mietspiegel. Eine ausdrückliche Aussage der Stadt, dass es keinen gibt, fehlt. Gemeinde unter 50.000 Einwohnern, nicht verpflichtet. Portale nicht berücksichtigt (eines behauptet, die Stadt stelle keinen eigenen Mietspiegel zur Verfügung, ohne Beleg). 07.12.2026 (Runde 8): weiter nichts auf neunkirchen.de oder beim Landkreis gefunden."
   },
   {
    "ags": "10045114",
@@ -16177,9 +16185,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-06",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.homburg.de/media/kkzfakrk/mietspiegel_2020.pdf („Qualifizierter Mietspiegel 2020 für den Saarpfalz-Kreis“, Titel PDF-S. 1 „Stand: 08.01.2021“; Vorbemerkungen PDF-S. 6: Fortschreibung des Mietspiegels 2018 mit dem Verbraucherpreisindex, Befragung Mitte Oktober 2017 bis Ende Februar 2018; Abschnitt 5.2 PDF-S. 9: „Die Anerkennung erfolgte mit dem letzten Beschluss am 17.12.2020, die Neuerstellung muss jedoch spätestens zwei Jahre nach dem ersten Beschluss vom 09.12.2020 durchgeführt sein.“; Impressum PDF-S. 23). Stadtseite https://www.homburg.de/service/services/mietspiegel/ („Der Mietspiegel hat am 9. Dezember 2022 seine Qualifizierung verloren“, seitdem einfacher Mietspiegel, nur Orientierungshilfe). Kreisseite https://www.saarpfalz-kreis.de/buergerservice-views/leistungen/SAL:entry:269293-VLR/mietspiegel/ (Downloads Mietspiegel 2018 und 2020) und Pressemitteilung 16.07.2025 https://www.saarpfalz-kreis.de/aktuelles/pressemitteilungen/2025/juli/saarpfalz-kreis-erstellt-kreisweiten-mietspiegel/ (Erhebung ab August 2025, neuer Mietspiegel „voraussichtlich ab Anfang 2026“).",
-   "hinweis": "Kreis-Mietspiegel Saarpfalz-Kreis 2020 (Fortschreibung des qualifizierten Mietspiegels 2018 per Verbraucherpreisindex, Daten Oktober 2017 bis Februar 2018), gilt für alle sieben Kreisgemeinden; Homburg mit Zuschlag +0,7 % (Tabelle 4, PDF-S. 14). Laut Stadt seit 09.12.2022 nur noch einfacher Mietspiegel. Aufbau: Tabelle 3 (PDF-S. 13, Großformat Anlage 3) Wohnlage A–E nach Punkten aus dem Straßenverzeichnis (Anlage 1) × Wohnfläche über 32 bis 155 m² × Baujahr 1900–2017 × Ausstattungsklasse I–V nach Punkten (Tabelle 1/2), Modellmittelwert mit 2/3-Konfidenzintervall, dazu Zu-/Abschläge in % (Gemeinde, Zimmer, Etagen u. a.). Die Textschicht der Tabelle 3 ist zerschossen (Werte springen zwischen Zeilen), das PDF ist verschlüsselt (Kopieren gesperrt). Keine Wertedatei: Stand 2020 auf Daten 2017/18, Qualifizierung verloren, Neuerstellung 2026 angekündigt (Kreisseite am 06.12.2026 noch ohne Mietspiegel 2026), vgl. Oranienburg. Schutzgebühr der gedruckten Broschüre 2,50 € (Impressum), PDF kostenlos.",
+   "hinweis": "Kreis-Mietspiegel Saarpfalz-Kreis 2020 (Fortschreibung des qualifizierten Mietspiegels 2018 per Verbraucherpreisindex, Daten Oktober 2017 bis Februar 2018), gilt für alle sieben Kreisgemeinden; Homburg mit Zuschlag +0,7 % (Tabelle 4, PDF-S. 14). Laut Stadt seit 09.12.2022 nur noch einfacher Mietspiegel. Aufbau: Tabelle 3 (PDF-S. 13, Großformat Anlage 3) Wohnlage A–E nach Punkten aus dem Straßenverzeichnis (Anlage 1) × Wohnfläche über 32 bis 155 m² × Baujahr 1900–2017 × Ausstattungsklasse I–V nach Punkten (Tabelle 1/2), Modellmittelwert mit 2/3-Konfidenzintervall, dazu Zu-/Abschläge in % (Gemeinde, Zimmer, Etagen u. a.). Die Textschicht der Tabelle 3 ist zerschossen (Werte springen zwischen Zeilen), das PDF ist verschlüsselt (Kopieren gesperrt). Keine Wertedatei: Stand 2020 auf Daten 2017/18, Qualifizierung verloren, Neuerstellung 2026 angekündigt (Kreisseite am 06.12.2026 noch ohne Mietspiegel 2026), vgl. Oranienburg. Schutzgebühr der gedruckten Broschüre 2,50 € (Impressum), PDF kostenlos. 07.12.2026 (Runde 8): Leistungsseite des Saarpfalz-Kreises führt weiter nur 2018 und 2020, die Ausgabe 2026 ist nicht veröffentlicht (Verweis auf Pressemitteilung 16.07.2025).",
    "werte_nutzung": "vorbehalt",
    "werte_nutzung_grund": "Rechtevorbehalt des Herausgebers (Nachdruck, Vervielfältigung und Wiedergabe nur mit Genehmigung) ohne ausdrückliches Speicherverbot",
    "werte_nutzung_beleg": "„Nachdruck, Vervielfältigung und Wiedergabe auch nur von Teilen des Mietspiegels sind nur mit Genehmigung des Herausgebers gestattet. Der Mietspiegel ist in allen Teilen urheberrechtlich geschützt.“ (Mietspiegel 2020 für den Saarpfalz-Kreis, Impressum, PDF-Seite 23)",
@@ -16271,7 +16279,7 @@
    "form": "punkte",
    "quelle_geprueft_am": "2026-12-07",
    "beleg": "Kreis-Mietspiegel Saarpfalz-Kreis 2020 (Stand 08.01.2021), gilt für alle sieben Kreisgemeinden; Pressemitteilung des Kreises 16.07.2025: kreisweiter Mietspiegel 2026 in Erstellung",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern. Gleicher Kreis-Mietspiegel wie Homburg (Daten 2017/18, Fortschreibung 2020), als qualifizierter abgelaufen; Neuerstellung 2026 angekündigt (geprüft 07.12.2026, Runde 7).",
+   "hinweis": "Gemeinde unter 50.000 Einwohnern. Gleicher Kreis-Mietspiegel wie Homburg (Daten 2017/18, Fortschreibung 2020), als qualifizierter abgelaufen; Neuerstellung 2026 angekündigt (geprüft 07.12.2026, Runde 7). 07.12.2026 (Runde 8): Ausgabe 2026 des Kreises weiter nicht veröffentlicht.",
    "werte_nutzung": "vorbehalt",
    "werte_nutzung_grund": "Rechtevorbehalt des Herausgebers, kein ausdrückliches Speicherverbot",
    "werte_nutzung_beleg": "„Nachdruck, Vervielfältigung und Wiedergabe auch nur von Teilen des Mietspiegels sind nur mit Genehmigung des Herausgebers gestattet. Der Mietspiegel ist in allen Teilen urheberrechtlich geschützt.“ (Impressum, Seite 23)",
