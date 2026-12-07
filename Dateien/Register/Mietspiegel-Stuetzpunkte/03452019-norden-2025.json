@@ -1,0 +1,32 @@
+{
+ "status": "nur geliefert, nichts entschieden (Runde 9, 07.12.2026): gleiche Bauart wie Aurich und Emden (Gutachterausschuss Aurich), wartet auf dieselbe Entscheidung",
+ "offene_entscheidung": "Baujahr UND Wohnfläche sind Stützpunkte (Einzelwerte ohne Klassengrenzen). Der Kern kann seit 07.12. nur die Fläche zwischen zwei Stützpunkten linear interpolieren (tabelle.wfl_stuetzpunkte), nicht das Baujahr. Ohne Entscheidung für die Baujahrsachse gibt es nur für die acht Stützjahre einen Wert.",
+ "interpolationsregel_im_dokument": false,
+ "interpolation_wortlaut_gesucht": "Volltext (8 Seiten) ohne „interpol“, „zwischen“, „Stützpunkt“, „nächst“",
+ "ausstattung_wortlaut": "S. 3: „Die im Mietspiegel veröffentlichten mittleren Mieten beziehen sich auf Mietobjekte mit einer überwiegend mittleren baujahrstypischen Ausstattung (Zentralheizung, Isolierverglasung, normale sanitäre Einrichtungen).“",
+ "lizenz": "kein Rechtevorbehalt im Dokument (alle 8 Seiten gelesen, 07.12.2026)",
+ "gelesen_am": "2026-12-07",
+ "gemeinde": "Norden",
+ "ags": "03452019",
+ "art": "einfach",
+ "ausgabe": "Mietspiegel 2025 für die Stadt Norden (Mieten 01.01.2019 bis 31.12.2024)",
+ "herausgeber": "Stadt Norden im Einvernehmen mit Haus-, Wohnungs- und Grundeigentümerverein Norden e. V. und Mieterverein Ostfriesland e. V., Auswertung Geschäftsstelle des Gutachterausschusses Aurich (S. 1)",
+ "geltungsbereich": "S. 2: städtischer Bereich, Süderneuland I und II tlw., Bargebur, Tidofeld; „nicht unmittelbar anwendbar für Wohnraum in den ländlichen Bereichen der Ortsteile“; Norddeich S. 8 (Wohnungen Median +13 %, RH/DHH +23 %, keine multiple Auswertung)",
+ "quelle_url": "https://www.norden.de/loadDocument.phtml?FID=3170.3723.1&Ext=PDF",
+ "seiten": "S. 5 Einfamilienhäuser (BRW 30–260, keine Lageabhängigkeit), S. 6 Reihenhäuser/Doppelhaushälften, S. 7 Wohnungen in Mehrfamilienhäusern, S. 4 Energiebedarf ±3 %",
+ "tabellen": [
+  {
+   "titel": "Wohnungen in Mehrfamilienhaeusern",
+   "seite": 7,
+   "achse_baujahr": [1955, 1965, 1975, 1985, 1995, 2005, 2015, 2020],
+   "achse_wohnflaeche_qm": [40, 60, 80, 100, 120],
+   "mittel_eur_qm": [[7.10, 6.35, 5.75, 5.35, 5.00], [7.50, 6.70, 6.10, 5.60, 5.25], [7.95, 7.05, 6.40, 5.90, 5.50], [8.45, 7.45, 6.80, 6.25, 5.80], [9.00, 7.90, 7.15, 6.60, 6.10], [9.55, 8.40, 7.60, 6.95, 6.45], [10.20, 8.95, 8.05, 7.35, 6.80], [10.55, 9.25, 8.30, 7.60, 7.00]],
+   "spanne_2_3": "durchweg Mittelwert ± 1,20 €/m² (am Druckbild S. 7 geprüft)",
+   "normlage_brw_eur_qm": 170,
+   "lage_wortlaut": { "minder": { "brw": 60, "prozent": -6 }, "besser": { "brw": 300, "prozent": 8 }, "brw_stichtag": "2024-01-01" },
+   "stichprobe": "613 Mietangaben, BRW 45–500 (Median 170), modifiziertes Baujahr 1950–2023 (Median 1994), 21–157 m² (Median 68)",
+   "beispiel_1975_70qm": "nur Flächeninterpolation nötig (1975 ist Stützjahr): 60 m² 7,05 (5,85–8,25), 80 m² 6,40 (5,20–7,60), linear 70 m² = 6,73 (5,53–7,93); DealPilot-Rechnung, keine Aussage des Dokuments"
+  }
+ ],
+ "nicht_uebertragen": "Tafeln S. 5 (EFH, 8 × 6, 80–180 m²) und S. 6 (RH/DHH, 8 × 4, 60–120 m², Normlage BRW 120, −5 % / +11 %): Textschicht verschoben, erst nach Entscheidung am Druckbild übertragen"
+}

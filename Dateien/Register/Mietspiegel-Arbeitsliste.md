@@ -2,7 +2,7 @@
 
 Erzeugt am 2026-12-07 mit `node tools/mietspiegel-arbeitsliste.mjs` aus `marktbericht/backend/src/lib/mietspiegel/verzeichnis.json` (alle Gemeinden ab 50.000 Einwohnern, Destatis 31.12.2024, dazu die Demo-Orte) und dem Ordner `werte/`.
 
-**Gesamt:** 723 Gemeinden · verboten 130 · fertig 268 · unklar 153 · kein 71 · gesperrt 55 · offen 12 · ohne_datei 32 · nicht_frei 2
+**Gesamt:** 723 Gemeinden · verboten 130 · fertig 269 · unklar 147 · kein 75 · gesperrt 55 · offen 11 · ohne_datei 34 · nicht_frei 2
 
 Status: **fertig** = Wertedatei frei nutzbar · **gesperrt** = Wertedatei mit Rechtevorbehalt (`freigabe: gesperrt`, nur Staging) · **verboten** = Speicherverbot im Dokument, nie eine Datei · **ohne_datei** = bewusst keine Wertedatei (Grund in `werte_ohne_datei`, z. B. Raster nur lokal) · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · **unklar** = Art erst klären · **kein** = Gemeinde hat keinen.
 
@@ -67,7 +67,7 @@ Wortlaut des Dokuments, `gilt_fuer_herkunft: "wortlaut"`. Ist er unklar (nur „
 ohne „freistehend“ umfasst das Einfamilienhaus auch Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG, AG Hanau),
 Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `gilt_fuer_begruendung`.
 
-## Region Nord (SH, HH, NI, HB, MV) · verboten 16, fertig 43, unklar 45, kein 11, gesperrt 1, offen 4
+## Region Nord (SH, HH, NI, HB, MV) · verboten 16, fertig 44, unklar 39, kein 15, gesperrt 1, offen 3, ohne_datei 2
 
 ### Schleswig-Holstein · 11 Gemeinden · verboten 3, fertig 4, unklar 1, kein 3
 
@@ -91,7 +91,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 |---|---|---:|---|---|---|---|---|---|
 | Hamburg | 02000000 | 1.862.565 | qualifiziert | tabelle | frei | nächste 2027 | fertig | [Quelle](https://dokumente.hamburg.de/resource/blob/1125234/4c27733314ff7c3144a31415cea3924c/d-mietenspiegel-broschuere-2025-data.pdf) |
 
-### Niedersachsen · 100 Gemeinden · fertig 34, verboten 9, gesperrt 1, offen 4, unklar 44, kein 8
+### Niedersachsen · 100 Gemeinden · fertig 35, verboten 9, gesperrt 1, offen 3, kein 12, unklar 38, ohne_datei 2
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -116,7 +116,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Peine | 03157006 | 50.987 | qualifiziert | tabelle | frei | 2028-02-28 | fertig | [Quelle](https://www.peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende/Broschuere-Mietspiegel-2026-Fortschreibung_ohne_leere_Seite.pdf) |
 | Cuxhaven | 03352011 | 49.697 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hwg-cuxhaven.de/wp/wp-content/uploads/2026/02/Mietspiegel-Cuxhaven-u-Landkreis-Hochformat-ab-2026.pdf) |
 | Emden | 03402000 | 49.202 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.emden.de/fileadmin/media/stadtemden/PDF/FB_300/FD_361/Mietspiegel-Emden_Fortschreibung_2023.pdf) |
-| Stade | 03359038 | 48.699 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Stade | 03359038 | 48.699 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Goslar | 03153017 | 47.454 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Melle | 03459024 | 46.396 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hausundgrund.de/verein/osnabrueck/sites/default/files/downloads/mietpreisspiegel-melle-2026-2027.pdf) |
 | Neustadt am Rübenberge | 03241012 | 44.668 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/644661/file/Mietspiegel_Neustadt_am_Ruebenberge_2025.pdf) |
@@ -147,19 +147,19 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Weyhe | 03251047 | 31.004 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.weyhe.de/portal/seiten/weyhe-als-kommune-mit-angespanntem-wohnungsmarkt-900000429-21850.html) |
 | Walsrode | 03358024 | 30.942 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Wedemark | 03241019 | 29.803 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/542201/file/Mietspiegel_Wedemark_2025.pdf) |
-| Osterholz-Scharmbeck | 03356007 | 29.757 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Osterholz-Scharmbeck | 03356007 | 29.757 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Bad Zwischenahn | 03451002 | 29.613 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Einbeck | 03155013 | 29.472 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.einbeck.de/buergerservice/dienstleistungen/mietpreisspiegel-900001169-30110.html?myMedium=1) |
 | Springe | 03241017 | 28.669 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/651035/file/Mietspiegel_Springe_2025.pdf) |
 | Lohne (Oldenburg) | 03460006 | 28.114 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Bramsche | 03459014 | 27.864 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.bramsche.de/bauen-wirtschaft/bauen-wohnen/mietpreisspiegel/) |
-| Verden (Aller) | 03361012 | 27.273 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Verden (Aller) | 03361012 | 27.273 | einfach | unbekannt | auf_anfrage |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: nur wenn Stadt oder Landkreis ihn v | [Quelle](https://www.gag.niedersachsen.de/download/210964) |
 | Northeim | 03155011 | 27.174 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Nordenham | 03461007 | 25.759 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Nordenham | 03461007 | 25.759 | einfach | tabelle | frei |  | fertig | [Quelle](https://wesermarsch.de/wp-content/uploads/2024/07/Einfacher-Mietspiegel-2024.pdf) |
 | Rinteln | 03257031 | 25.382 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Syke | 03251041 | 25.301 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Helmstedt | 03154028 | 25.048 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Norden | 03452019 | 24.978 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.norden.de/loadDocument.phtml?FID=3170.3723.1&Ext=PDF) |
+| Norden | 03452019 | 24.978 | einfach | tabelle | frei |  | ohne Datei: keine Wertedatei: Baujahr und Wohnfläche sind Stützpunkte ohne Klassengrenzen wie Aurich u | [Quelle](https://www.norden.de/loadDocument.phtml?FID=3170.3723.1&Ext=PDF) |
 | Varel | 03455026 | 24.635 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Haren (Ems) | 03454018 | 24.175 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Isernhagen | 03241008 | 24.074 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/541292/file/Mietspiegel_Isernhagen_2025.pdf) |
@@ -171,7 +171,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Hann. Münden | 03159017 | 23.367 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Moormerland | 03457014 | 23.357 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Walsrode | 03358022 | 23.262 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Rotenburg (Wümme) | 03357039 | 23.211 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Rotenburg (Wümme) | 03357039 | 23.211 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Helmstedt | 03154010 | 23.129 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Rastede | 03451005 | 22.936 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Friesoythe | 03453007 | 22.806 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
@@ -188,7 +188,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Duderstadt | 03152007 | 20.702 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Burgwedel | 03241004 | 20.379 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/542198/file/Mietspiegel_Burgwedel_2025.pdf) |
 | Duderstadt | 03159010 | 20.173 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Lilienthal | 03356005 | 20.148 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Lilienthal | 03356005 | 20.148 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Uetze | 03241018 | 20.064 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/644663/file/Mietspiegel_Uetze_2025.pdf) |
 | Hemmingen | 03241007 | 18.932 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/533041/file/Mietspiegel_Hemmingen_2025.pdf) |
 | Gehrden | 03241006 | 15.301 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/544628/file/Mietspiegel_Gehrden_2025.pdf) |

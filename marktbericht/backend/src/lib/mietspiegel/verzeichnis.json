@@ -2037,9 +2037,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-09",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.nordhorn.de/portal/meldungen/nordhorner-mietspiegel-aktualisiert-900004058-26710.html (Fortschreibung in Kraft 1. Januar 2026, zwei Jahre gültig); Erstausgabe 2024: https://portal.nordhorn.de/dienstleistungen/-/egov-bis-detail/dokument/32301/download S. 5 (qualifiziert § 558d, Stichtag 01.05.2023)",
-   "hinweis": "Indexfortschreibung 2026 des qualifizierten Mietspiegels 2024; keine Werte für Neubauten 2024/2025; zusätzlich Mietspiegel-Rechner der Stadt",
+   "hinweis": "Indexfortschreibung 2026 des qualifizierten Mietspiegels 2024; keine Werte für Neubauten 2024/2025; zusätzlich Mietspiegel-Rechner der Stadt. Runde 9 (07.12.2026): Broschüre 2026 gelesen (Fortschreibung per Stichprobe § 558d Abs. 2 BGB, Stichtag 01.05.2025, elf Tabellen nach Stadtgebiet 5.1–5.11, 6 Baualtersklassen × 4 Größenklassen); Speicherverbot auch in der Ausgabe 2026 (Impressum PDF-S. 2). Kalibrier-Raster lokal (Gruppe a, M7/M8), Standard Stadtgebiet Innenstadt (Kernstadt, Rathaus), Bj 1975/70 m² 6,63 (5,94–7,42).",
    "werte_nutzung": "verboten",
    "werte_nutzung_grund": "Speicherung nur mit Genehmigung des Herausgebers",
    "werte_nutzung_beleg": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung des Herausgebers“ (Impressum, PDF-Seite 2)"
@@ -13007,9 +13007,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "AGS aus der Liste ist der Schlüssel vor der Kreisfusion Göttingen/Osterode (2016), gleicher Ort wie 03159010. Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Göttingen nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und die Landeskirchen-Zusammenstellung Sprengel Hildesheim-Göttingen (Grundstücksmarktberichte). Bleibt unklar."
+   "hinweis": "AGS aus der Liste ist der Schlüssel vor der Kreisfusion Göttingen/Osterode (2016), gleicher Ort wie 03159010. Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Göttingen nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und die Landeskirchen-Zusammenstellung Sprengel Hildesheim-Göttingen (Grundstücksmarktberichte). Bleibt unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Northeim (download/210960) sagen nur allgemein, die Mietübersichten seien „keine amtlichen Mietspiegel im Sinne der §§ 558 ff BGB“, und nennen nicht einmal den Mietspiegel Göttingen; kein Negativbeleg. Bleibt unklar."
   },
   {
    "ags": "03152016",
@@ -13029,9 +13029,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "AGS aus der Liste ist der Schlüssel vor der Kreisfusion Göttingen/Osterode (2016), gleicher Ort wie 03159017. Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Göttingen nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und die Landeskirchen-Zusammenstellung Sprengel Hildesheim-Göttingen (Grundstücksmarktberichte). Bleibt unklar."
+   "hinweis": "AGS aus der Liste ist der Schlüssel vor der Kreisfusion Göttingen/Osterode (2016), gleicher Ort wie 03159017. Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Göttingen nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und die Landeskirchen-Zusammenstellung Sprengel Hildesheim-Göttingen (Grundstücksmarktberichte). Bleibt unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Northeim (download/210960) sagen nur allgemein, die Mietübersichten seien „keine amtlichen Mietspiegel im Sinne der §§ 558 ff BGB“, und nennen nicht einmal den Mietspiegel Göttingen; kein Negativbeleg. Bleibt unklar."
   },
   {
    "ags": "03153017",
@@ -13161,9 +13161,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "AGS aus der Liste ist der Schlüssel vor der Kreisfusion Göttingen/Osterode (2016), gleicher Ort wie 03159026. Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Altkreis Osterode am Harz („Mietübersicht für den Altkreis Osterode am Harz“) nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche osterode.de erneut ohne Treffer (nur Ratsinformation ohne Fundstelle)."
+   "hinweis": "AGS aus der Liste ist der Schlüssel vor der Kreisfusion Göttingen/Osterode (2016), gleicher Ort wie 03159026. Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Altkreis Osterode am Harz („Mietübersicht für den Altkreis Osterode am Harz“) nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche osterode.de erneut ohne Treffer (nur Ratsinformation ohne Fundstelle). 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Northeim (download/210960) sagen nur allgemein, die Mietübersichten seien „keine amtlichen Mietspiegel im Sinne der §§ 558 ff BGB“, und nennen nicht einmal den Mietspiegel Göttingen; kein Negativbeleg. Bleibt unklar."
   },
   {
    "ags": "03157009",
@@ -13183,9 +13183,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche, 05.12.2026), keine ausdrückliche Aussage der Gemeinde. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers führen im Landkreis Peine nur den Mietspiegel der Stadt Peine (2026), für die übrigen Gemeinden nichts. Der Peiner Mietspiegel gilt nicht für Ilsede (eigene Gemeinde). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf ilsede.de ohne Mietspiegel. Weiter unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche, 05.12.2026), keine ausdrückliche Aussage der Gemeinde. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers führen im Landkreis Peine nur den Mietspiegel der Stadt Peine (2026), für die übrigen Gemeinden nichts. Der Peiner Mietspiegel gilt nicht für Ilsede (eigene Gemeinde). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf ilsede.de ohne Mietspiegel. Weiter unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Braunschweig-Wolfsburg (https://www.gag.niedersachsen.de/download/210957, Stand 13.02.2025, PDF-S. 45): „Der Gutachterausschuss für Grundstückswerte führt für den Bereich des Landkreises Peine keine eigenen Mietpreisübersichten. Es wird an dieser Stelle auf den ‚qualifizierten Mietspiegel der Stadt Peine‘ verwiesen … Dieser Mietspiegel ist nur für die Stadt Peine anzuwenden.“ Sagt nicht ausdrücklich, dass es im Kreis keinen weiteren gibt; Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03159010",
@@ -13205,9 +13205,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Göttingen außerhalb der Stadt Göttingen nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf duderstadt.de ohne Mietspiegel. Weiter unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Göttingen außerhalb der Stadt Göttingen nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf duderstadt.de ohne Mietspiegel. Weiter unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Northeim (download/210960) sagen nur allgemein, die Mietübersichten seien „keine amtlichen Mietspiegel im Sinne der §§ 558 ff BGB“, und nennen nicht einmal den Mietspiegel Göttingen; kein Negativbeleg. Bleibt unklar."
   },
   {
    "ags": "03159017",
@@ -13227,9 +13227,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Göttingen außerhalb der Stadt Göttingen nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche hann.muenden.de ohne Treffer."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Göttingen außerhalb der Stadt Göttingen nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche hann.muenden.de ohne Treffer. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Northeim (download/210960) sagen nur allgemein, die Mietübersichten seien „keine amtlichen Mietspiegel im Sinne der §§ 558 ff BGB“, und nennen nicht einmal den Mietspiegel Göttingen; kein Negativbeleg. Bleibt unklar."
   },
   {
    "ags": "03159026",
@@ -13249,9 +13249,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Altkreis Osterode am Harz nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Volltextsuche osterode.de (portal/suche.html, 05.12.2026) ohne Mietspiegel. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche osterode.de erneut ohne Treffer."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Altkreis Osterode am Harz nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Volltextsuche osterode.de (portal/suche.html, 05.12.2026) ohne Mietspiegel. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche osterode.de erneut ohne Treffer. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Northeim (download/210960) sagen nur allgemein, die Mietübersichten seien „keine amtlichen Mietspiegel im Sinne der §§ 558 ff BGB“, und nennen nicht einmal den Mietspiegel Göttingen; kein Negativbeleg. Bleibt unklar."
   },
   {
    "ags": "03251037",
@@ -13271,9 +13271,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.stuhr.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Der Gutachterausschuss Sulingen-Verden veröffentlicht eine Mietübersicht für Stuhr/Syke/Weyhe (Grundstücksmarktbericht). Nachgesucht 05.12.2026 (Runde 6): Volltextsuche stuhr.de erneut ohne Treffer."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.stuhr.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Der Gutachterausschuss Sulingen-Verden veröffentlicht eine Mietübersicht für Stuhr/Syke/Weyhe (Grundstücksmarktbericht). Nachgesucht 05.12.2026 (Runde 6): Volltextsuche stuhr.de erneut ohne Treffer. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Sulingen-Verden (https://www.gag.niedersachsen.de/download/210964): Mietübersichten „keinen amtlichen Mietspiegel i.S.d. §§ 558 ff BGB“; als Mietspiegel wird nur der Verbands-Mietspiegel Verden genannt. Keine Aufzählung, bleibt unklar."
   },
   {
    "ags": "03251041",
@@ -13293,9 +13293,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.syke.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Der Gutachterausschuss Sulingen-Verden veröffentlicht eine Mietübersicht für Stuhr/Syke/Weyhe (Grundstücksmarktbericht). Nachgesucht 05.12.2026 (Runde 6): Websuche auf syke.de (gemeinsam mit weiteren niedersächsischen Stadtseiten) ohne Mietspiegel, nur Zweitwohnungssteuer (Bemessung „ortsübliche Vergleichsmiete (Mietspiegel)“ als allgemeiner Satz). Weiter unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.syke.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Der Gutachterausschuss Sulingen-Verden veröffentlicht eine Mietübersicht für Stuhr/Syke/Weyhe (Grundstücksmarktbericht). Nachgesucht 05.12.2026 (Runde 6): Websuche auf syke.de (gemeinsam mit weiteren niedersächsischen Stadtseiten) ohne Mietspiegel, nur Zweitwohnungssteuer (Bemessung „ortsübliche Vergleichsmiete (Mietspiegel)“ als allgemeiner Satz). Weiter unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Sulingen-Verden (https://www.gag.niedersachsen.de/download/210964): Mietübersichten „keinen amtlichen Mietspiegel i.S.d. §§ 558 ff BGB“; als Mietspiegel wird nur der Verbands-Mietspiegel Verden genannt. Keine Aufzählung, bleibt unklar."
   },
   {
    "ags": "03251047",
@@ -13337,9 +13337,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.nienburg.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche nienburg.de erneut ohne Treffer."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.nienburg.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche nienburg.de erneut ohne Treffer. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Sulingen-Verden (https://www.gag.niedersachsen.de/download/210964): Mietübersichten „keinen amtlichen Mietspiegel i.S.d. §§ 558 ff BGB“; als Mietspiegel wird nur der Verbands-Mietspiegel Verden genannt. Keine Aufzählung, bleibt unklar."
   },
   {
    "ags": "03257031",
@@ -13359,9 +13359,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Schaumburg nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und das KdU-Konzept Landkreis Schaumburg 2026 (kein Mietspiegel). Bleibt unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Schaumburg nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und das KdU-Konzept Landkreis Schaumburg 2026 (kein Mietspiegel). Bleibt unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Hameln-Hannover (https://www.gag.niedersachsen.de/download/210958, Stand 14.05.2025) nennen Mietspiegel nur für die Region Hannover, Hameln und Hildesheim; für den Landkreis Schaumburg nur die Mietübersicht des Ausschusses („keinen amtlichen qualifizierten Mietspiegel i. S. d. 558d BGB … mit einem einfachen Mietspiegel i. S. d. § 558c BGB vergleichbar“, PDF-S. 115, Tabelle Stadthagen S. 124). Eine Mietübersicht des Ausschusses ist kein Mietspiegel der Gemeinde. Bleibt unklar."
   },
   {
    "ags": "03257035",
@@ -13381,9 +13381,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Hildesheim-Goettingen.pdf-e361fd8dd99801c92f0d19ab1db2d221.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Schaumburg nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale. Bleibt unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Hildesheim-Göttingen der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Schaumburg nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale. Bleibt unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Hameln-Hannover (https://www.gag.niedersachsen.de/download/210958, Stand 14.05.2025) nennen Mietspiegel nur für die Region Hannover, Hameln und Hildesheim; für den Landkreis Schaumburg nur die Mietübersicht des Ausschusses („keinen amtlichen qualifizierten Mietspiegel i. S. d. 558d BGB … mit einem einfachen Mietspiegel i. S. d. § 558c BGB vergleichbar“, PDF-S. 115, Tabelle Stadthagen S. 124). Eine Mietübersicht des Ausschusses ist kein Mietspiegel der Gemeinde. Bleibt unklar."
   },
   {
    "ags": "03352062",
@@ -13425,9 +13425,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Lueneburg.pdf-ea7031c36a63f7d0cce9604330da0bdb.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Lüneburg der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Harburg (Region Hamburger Umland) nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Volltextsuche neu-wulmstorf.de ohne Mietspiegel. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche neu-wulmstorf.de erneut ohne Treffer."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Lüneburg der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Harburg (Region Hamburger Umland) nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Volltextsuche neu-wulmstorf.de ohne Mietspiegel. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche neu-wulmstorf.de erneut ohne Treffer. 07.12.2026 (Runde 9): GAA Lüneburg 2025 ohne Mietenkapitel, 2024 nur „keinen Mietspiegel im Sinne der §§ 558c und 558d BGB“ zur eigenen Übersicht; kein Negativbeleg. Bleibt unklar."
   },
   {
    "ags": "03353031",
@@ -13456,7 +13456,7 @@
    "gemeinde": "Lilienthal",
    "land": "NI",
    "einwohner_ca": 20148,
-   "art": "unklar",
+   "art": "keiner",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -13465,20 +13465,20 @@
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
    "ersteller": null,
-   "url": null,
+   "url": "https://www.gag.niedersachsen.de/download/210963",
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Stade.pdf-5fb0c06085499c9023870cef8e83e400.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Stade der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Osterholz nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Volltextsuche lilienthal.de ohne Mietspiegel. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche lilienthal.de: 1 Treffer (Zweitwohnungssteuer, wird nicht erhoben), kein Mietspiegel."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "https://www.gag.niedersachsen.de/download/210963 (Grundstücksmarktdaten 2025 GAA Otterndorf, Abschnitt Mieten): „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … · Landkreis Cuxhaven · Hansestadt Buxtehude“, Seite 42 (PDF)",
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Stade der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Osterholz nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Volltextsuche lilienthal.de ohne Mietspiegel. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche lilienthal.de: 1 Treffer (Zweitwohnungssteuer, wird nicht erhoben), kein Mietspiegel. 07.12.2026 (Runde 9): nach der Regel „Kreisaussage reicht, wenn aktuell und nicht nur auf qualifizierte bezogen“ (wie GAA Kreis Borken) jetzt „keiner“. Grundstücksmarktdaten 2025 des Gutachterausschusses für Grundstückswerte Otterndorf (Stand 27.02.2025), Kapitel Mieten: „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … · Landkreis Cuxhaven · Hansestadt Buxtehude. Die nachfolgenden Übersichten für die Landkreise Osterholz, Rotenburg (Wümme) und Stade stellen keine Mietspiegel im Sinne der §§ 558 c und d und auch keine Mietdatenbank nach § 558 e des Bürgerlichen Gesetzbuches dar“ (PDF-S. 42). Der Landkreis Osterholz fehlt in der Aufzählung; die Aussage ist allgemein („ein Mietspiegel“), nicht nur zum qualifizierten. Neue Ausgabe des Berichts 2026 war nicht abrufbar (gag.niedersachsen.de 503)."
   },
   {
    "ags": "03356007",
    "gemeinde": "Osterholz-Scharmbeck",
    "land": "NI",
    "einwohner_ca": 29757,
-   "art": "unklar",
+   "art": "keiner",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -13487,20 +13487,20 @@
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
    "ersteller": null,
-   "url": null,
+   "url": "https://www.gag.niedersachsen.de/download/210963",
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Stade.pdf-5fb0c06085499c9023870cef8e83e400.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Stade der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Osterholz nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Volltextsuche osterholz-scharmbeck.de ohne Mietspiegel. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche osterholz-scharmbeck.de: nur Ratsdokumente 2015–2021 (Zweitwohnungssteuer, Obdachlosengebühren, Planung), die das Wort Mietspiegel enthalten; das Ratsinformationssystem (osterholz-scharmbeck.ratsinfomanagement.net) liefert statt der PDFs eine Bot-Prüfung („Verifying Browser“), nicht umgangen. Inhalt der Fundstellen daher ungeprüft."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "https://www.gag.niedersachsen.de/download/210963 (Grundstücksmarktdaten 2025 GAA Otterndorf, Abschnitt Mieten): „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … · Landkreis Cuxhaven · Hansestadt Buxtehude“, Seite 42 (PDF)",
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Stade der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Osterholz nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Volltextsuche osterholz-scharmbeck.de ohne Mietspiegel. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche osterholz-scharmbeck.de: nur Ratsdokumente 2015–2021 (Zweitwohnungssteuer, Obdachlosengebühren, Planung), die das Wort Mietspiegel enthalten; das Ratsinformationssystem (osterholz-scharmbeck.ratsinfomanagement.net) liefert statt der PDFs eine Bot-Prüfung („Verifying Browser“), nicht umgangen. Inhalt der Fundstellen daher ungeprüft. 07.12.2026 (Runde 9): nach der Regel „Kreisaussage reicht, wenn aktuell und nicht nur auf qualifizierte bezogen“ (wie GAA Kreis Borken) jetzt „keiner“. Grundstücksmarktdaten 2025 des Gutachterausschusses für Grundstückswerte Otterndorf (Stand 27.02.2025), Kapitel Mieten: „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … · Landkreis Cuxhaven · Hansestadt Buxtehude. Die nachfolgenden Übersichten für die Landkreise Osterholz, Rotenburg (Wümme) und Stade stellen keine Mietspiegel im Sinne der §§ 558 c und d und auch keine Mietdatenbank nach § 558 e des Bürgerlichen Gesetzbuches dar“ (PDF-S. 42). Der Landkreis Osterholz fehlt in der Aufzählung; die Aussage ist allgemein („ein Mietspiegel“), nicht nur zum qualifizierten. Neue Ausgabe des Berichts 2026 war nicht abrufbar (gag.niedersachsen.de 503)."
   },
   {
    "ags": "03357039",
    "gemeinde": "Rotenburg (Wümme)",
    "land": "NI",
    "einwohner_ca": 23211,
-   "art": "unklar",
+   "art": "keiner",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -13509,13 +13509,13 @@
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
    "ersteller": null,
-   "url": null,
+   "url": "https://www.gag.niedersachsen.de/download/210963",
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Stade.pdf-5fb0c06085499c9023870cef8e83e400.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Stade der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Rotenburg (Wümme) nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf rotenburg-wuemme.de ohne Mietspiegel (nur Zweitwohnungssteuer). Weiter unklar."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "https://www.gag.niedersachsen.de/download/210963 (Grundstücksmarktdaten 2025 GAA Otterndorf, Abschnitt Mieten): „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … · Landkreis Cuxhaven · Hansestadt Buxtehude“, Seite 42 (PDF)",
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Stade der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Rotenburg (Wümme) nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf rotenburg-wuemme.de ohne Mietspiegel (nur Zweitwohnungssteuer). Weiter unklar. 07.12.2026 (Runde 9): nach der Regel „Kreisaussage reicht, wenn aktuell und nicht nur auf qualifizierte bezogen“ (wie GAA Kreis Borken) jetzt „keiner“. Grundstücksmarktdaten 2025 des Gutachterausschusses für Grundstückswerte Otterndorf (Stand 27.02.2025), Kapitel Mieten: „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … · Landkreis Cuxhaven · Hansestadt Buxtehude. Die nachfolgenden Übersichten für die Landkreise Osterholz, Rotenburg (Wümme) und Stade stellen keine Mietspiegel im Sinne der §§ 558 c und d und auch keine Mietdatenbank nach § 558 e des Bürgerlichen Gesetzbuches dar“ (PDF-S. 42). Der Landkreis Rotenburg (Wümme) fehlt in der Aufzählung; die Aussage ist allgemein („ein Mietspiegel“), nicht nur zum qualifizierten. Neue Ausgabe des Berichts 2026 war nicht abrufbar (gag.niedersachsen.de 503)."
   },
   {
    "ags": "03358021",
@@ -13535,9 +13535,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Lueneburg.pdf-ea7031c36a63f7d0cce9604330da0bdb.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Lüneburg der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Heidekreis nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf soltau.de ohne Mietspiegel. Weiter unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Lüneburg der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Heidekreis nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf soltau.de ohne Mietspiegel. Weiter unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Sulingen-Verden (https://www.gag.niedersachsen.de/download/210964): Mietübersichten „keinen amtlichen Mietspiegel i.S.d. §§ 558 ff BGB“; als Mietspiegel wird nur der Verbands-Mietspiegel Verden genannt. Keine Aufzählung, bleibt unklar."
   },
   {
    "ags": "03358022",
@@ -13557,9 +13557,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Lueneburg.pdf-ea7031c36a63f7d0cce9604330da0bdb.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Doppel in der Liste zu 03358024 (Walsrode, Stadt), AGS vermutlich älterer Schlüssel (vor der Eingemeindung Bomlitz 2020). Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Lüneburg der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Heidekreis nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale; ein Portal behauptet, die Stadt weise ausdrücklich darauf hin, dass sie keinen Mietspiegel führe, und verlinkt die Dienstleistungsseite der Stadt (https://www.stadt-walsrode.de/Wir-f%C3%BCr-Sie/Service/Dienst-leistungen/Mietspiegel.php) — die Seite zeigt nur die leere Dienstleistungssuche („Ihre Suche nach \"Mietspiegel\" ergab leider keine Treffer!“), eine ausdrückliche Aussage der Stadt ist dort nicht zu lesen. Bleibt unklar (kein Beleg für „keiner“)."
+   "hinweis": "Doppel in der Liste zu 03358024 (Walsrode, Stadt), AGS vermutlich älterer Schlüssel (vor der Eingemeindung Bomlitz 2020). Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Lüneburg der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Heidekreis nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale; ein Portal behauptet, die Stadt weise ausdrücklich darauf hin, dass sie keinen Mietspiegel führe, und verlinkt die Dienstleistungsseite der Stadt (https://www.stadt-walsrode.de/Wir-f%C3%BCr-Sie/Service/Dienst-leistungen/Mietspiegel.php) — die Seite zeigt nur die leere Dienstleistungssuche („Ihre Suche nach \"Mietspiegel\" ergab leider keine Treffer!“), eine ausdrückliche Aussage der Stadt ist dort nicht zu lesen. Bleibt unklar (kein Beleg für „keiner“). 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Sulingen-Verden (https://www.gag.niedersachsen.de/download/210964): Mietübersichten „keinen amtlichen Mietspiegel i.S.d. §§ 558 ff BGB“; als Mietspiegel wird nur der Verbands-Mietspiegel Verden genannt. Keine Aufzählung, bleibt unklar."
   },
   {
    "ags": "03358024",
@@ -13579,16 +13579,16 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Lueneburg.pdf-ea7031c36a63f7d0cce9604330da0bdb.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Lüneburg der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Heidekreis nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): walsrode.de am 05.12.2026 nicht erreichbar (Verbindungsfehler); nicht weiter geprüft."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Lüneburg der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Heidekreis nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): walsrode.de am 05.12.2026 nicht erreichbar (Verbindungsfehler); nicht weiter geprüft. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Sulingen-Verden (https://www.gag.niedersachsen.de/download/210964): Mietübersichten „keinen amtlichen Mietspiegel i.S.d. §§ 558 ff BGB“; als Mietspiegel wird nur der Verbands-Mietspiegel Verden genannt. Keine Aufzählung, bleibt unklar."
   },
   {
    "ags": "03359038",
    "gemeinde": "Stade",
    "land": "NI",
    "einwohner_ca": 48699,
-   "art": "unklar",
+   "art": "keiner",
    "stand": null,
    "erhebungsstichtag": null,
    "gueltig_ab": null,
@@ -13597,13 +13597,13 @@
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
    "ersteller": null,
-   "url": null,
+   "url": "https://www.gag.niedersachsen.de/download/210963",
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-06",
-   "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Stade.pdf-5fb0c06085499c9023870cef8e83e400.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Stade der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Stade außerhalb Buxtehudes nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): stade.de Startseite ohne Mietspiegel-Verweis, Suchseite nicht direkt abrufbar (404); Websuche nur Portale und ein Landesdokument, das die Tabellen der Landkreise Osterholz und Stade ausdrücklich nicht als Mietspiegel einstuft (Suchauszug gag.niedersachsen.de/download/186488). Nachgesucht 06.12.2026: Websuche „Hansestadt Stade Mietspiegel“ nur Portale und andere Städte; stade.de ohne Suchfunktion per Abruf (404), Startseite ohne Mietspiegel-Verweis. Weiter unklar."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "https://www.gag.niedersachsen.de/download/210963 (Grundstücksmarktdaten 2025 GAA Otterndorf, Abschnitt Mieten): „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … · Landkreis Cuxhaven · Hansestadt Buxtehude“, Seite 42 (PDF)",
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche und Stadtseite, 05.12.2026), aber auch keine ausdrückliche Aussage der Gemeinde, dass es keinen gibt. Die Mietwertgrundlagen 2026 Sprengel Stade der Ev.-luth. Landeskirche Hannovers (Zusammenstellung der amtlichen Mietspiegel und Grundstücksmarktberichte je Landkreis) führt für den Landkreis Stade außerhalb Buxtehudes nur die Mietübersicht des Gutachterausschusses (GMB), keinen Mietspiegel. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): stade.de Startseite ohne Mietspiegel-Verweis, Suchseite nicht direkt abrufbar (404); Websuche nur Portale und ein Landesdokument, das die Tabellen der Landkreise Osterholz und Stade ausdrücklich nicht als Mietspiegel einstuft (Suchauszug gag.niedersachsen.de/download/186488). Nachgesucht 06.12.2026: Websuche „Hansestadt Stade Mietspiegel“ nur Portale und andere Städte; stade.de ohne Suchfunktion per Abruf (404), Startseite ohne Mietspiegel-Verweis. Weiter unklar. 07.12.2026 (Runde 9): nach der Regel „Kreisaussage reicht, wenn aktuell und nicht nur auf qualifizierte bezogen“ (wie GAA Kreis Borken) jetzt „keiner“. Grundstücksmarktdaten 2025 des Gutachterausschusses für Grundstückswerte Otterndorf (Stand 27.02.2025), Kapitel Mieten: „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … · Landkreis Cuxhaven · Hansestadt Buxtehude. Die nachfolgenden Übersichten für die Landkreise Osterholz, Rotenburg (Wümme) und Stade stellen keine Mietspiegel im Sinne der §§ 558 c und d und auch keine Mietdatenbank nach § 558 e des Bürgerlichen Gesetzbuches dar“ (PDF-S. 42). Der Landkreis Stade fehlt in der Aufzählung; die Aussage ist allgemein („ein Mietspiegel“), nicht nur zum qualifizierten. Neue Ausgabe des Berichts 2026 war nicht abrufbar (gag.niedersachsen.de 503)."
   },
   {
    "ags": "03360025",
@@ -13654,22 +13654,23 @@
    "gemeinde": "Verden (Aller)",
    "land": "NI",
    "einwohner_ca": 27273,
-   "art": "unklar",
-   "stand": null,
+   "art": "einfach",
+   "stand": "2024-01-01",
    "erhebungsstichtag": null,
-   "gueltig_ab": null,
+   "gueltig_ab": "2024-01-01",
    "gueltig_bis": null,
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": null,
-   "zugang": null,
+   "ersteller": "Verein der Haus- und Wohnungseigentümer Verden e. V. und Deutscher Mieterbund, Mieterverein Verden und Umgebung e. V.",
+   "url": "https://www.gag.niedersachsen.de/download/210964",
+   "zugang": "auf_anfrage",
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GAG-und-MSP-nach-Sprengeln-2026---Sprengel-Stade.pdf-5fb0c06085499c9023870cef8e83e400.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Die Mietwertgrundlagen 2026 (und 2024) Sprengel Stade der Ev.-luth. Landeskirche Hannovers führen für „Stadt Verden (Aller) (einschl. Dauelsen, Hönisch, Borstel, Eitze) und Umlandgemeinden … sowie die Gemeinden Dörverden, Kirchlinteln und Langwedel“ einen Mietspiegel (MSP, Stand 2024, Spannen nach Baujahr × Wohnfläche), „nicht für Thedinghausen, Achim, Oyten und Ottersberg“. Das Dokument selbst, sein Herausgeber und seine Art waren nicht auffindbar: Volltextsuche verden.de ohne Treffer („Mietspiegel“ lieferte keine Inhalte, 05.12.2026), Haus & Grund Verden ohne Download. Weg: bei der Stadt Verden bzw. Haus & Grund Verden / Mieterverein anfragen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur die Zusammenstellungen der Landeskirche (Sprengel Stade 2023/2024) und Portale; Herausgeber und Art des Verdener Mietspiegels weiter nicht amtlich belegt. Bleibt unklar."
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "Grundstücksmarktdaten 2025 GAA Sulingen-Verden https://www.gag.niedersachsen.de/download/210964: „Neben den hier veröffentlichten Mietpreisübersichten des Gutachterausschusses für Grundstückswerte Sulingen-Verden hat der Verein der Haus- und Wohnungseigentümer Verden e.V. und der Deutsche Mieterbund, Mieterverein Verden und Umgebung e.V. zum 01.01.2024 einen Mietspiegel für die Stadt Verden und die Umlandgemeinden veröffentlicht.“ (Hinweis im Kapitel Mieten)",
+   "hinweis": "Die Mietwertgrundlagen 2026 (und 2024) Sprengel Stade der Ev.-luth. Landeskirche Hannovers führen für „Stadt Verden (Aller) (einschl. Dauelsen, Hönisch, Borstel, Eitze) und Umlandgemeinden … sowie die Gemeinden Dörverden, Kirchlinteln und Langwedel“ einen Mietspiegel (MSP, Stand 2024, Spannen nach Baujahr × Wohnfläche), „nicht für Thedinghausen, Achim, Oyten und Ottersberg“. Das Dokument selbst, sein Herausgeber und seine Art waren nicht auffindbar: Volltextsuche verden.de ohne Treffer („Mietspiegel“ lieferte keine Inhalte, 05.12.2026), Haus & Grund Verden ohne Download. Weg: bei der Stadt Verden bzw. Haus & Grund Verden / Mieterverein anfragen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur die Zusammenstellungen der Landeskirche (Sprengel Stade 2023/2024) und Portale; Herausgeber und Art des Verdener Mietspiegels weiter nicht amtlich belegt. Bleibt unklar. 07.12.2026 (Runde 9): Herausgeber und Art geklärt: Verbands-Mietspiegel von Haus- und Wohnungseigentümerverein Verden und Mieterverein Verden zum 01.01.2024 für Stadt Verden und Umlandgemeinden (GAA Sulingen-Verden, Grundstücksmarktdaten 2025). Die Landeskirche führt dieselbe Tabelle (7 Baualters- × 7 Größenklassen). Kein Online-Original, die Stadt veröffentlicht oder bestätigt ihn nicht: nur notiert. Weg: Haus & Grund Verden oder Mieterverein Verden.",
+   "werte_ohne_datei": "Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: nur wenn Stadt oder Landkreis ihn veröffentlicht oder bestätigt; belegt ist er nur über den Gutachterausschuss und die Landeskirche, die Stadt Verden nennt ihn nicht); Dokument nicht online"
   },
   {
    "ags": "03451002",
@@ -13689,9 +13690,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche bad-zwischenahn.de (https://www.bad-zwischenahn.de/de/search/?searchTerm=mietspiegel): „Es konnten keine Ergebnisse gefunden werden“."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche bad-zwischenahn.de (https://www.bad-zwischenahn.de/de/search/?searchTerm=mietspiegel): „Es konnten keine Ergebnisse gefunden werden“. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03451004",
@@ -13711,9 +13712,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und eine Mietübersicht des Gutachterausschusses (kein Mietspiegel). Bleibt unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und eine Mietübersicht des Gutachterausschusses (kein Mietspiegel). Bleibt unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03451005",
@@ -13733,9 +13734,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Suche rastede.de (https://www.rastede.de/?s=mietspiegel): „No Posts to display“."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Suche rastede.de (https://www.rastede.de/?s=mietspiegel): „No Posts to display“. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03451007",
@@ -13755,9 +13756,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.westerstede.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf westerstede.de und ammerland.de ohne Mietspiegel. Weiter unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.westerstede.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf westerstede.de und ammerland.de ohne Mietspiegel. Weiter unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03452019",
@@ -13777,9 +13778,10 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite https://www.norden.de/Planen-Bauen/Planen/Mietspiegel/ („Die Stadt Norden veröffentlicht im Turnus von 4-5 Jahren einen sogenannten einfachen Mietspiegel“, Datenerhebung Sommer 2024); PDF „Mietspiegel 2025 für die Stadt Norden“ S. 1 (Herausgeber, Rechtsgrundlage § 558c BGB, Mieten 01.01.2019–31.12.2024)",
-   "hinweis": "Einfacher Mietspiegel (Stadtseite). Getrennte Tafeln für Einfamilienhäuser (S. 5), Reihenhäuser/Doppelhaushälften (S. 6) und Wohnungen in Mehrfamilienhäusern (S. 7), jeweils Stützpunkte nach Baujahr (1955–2020) × Wohnfläche mit 2/3-Spanne; Lage-Zu-/Abschläge über Bodenrichtwert, Energiebedarf ±3 %. Gilt für das Kerngebiet (Stadt, Süderneuland I/II tlw., Bargebur, Tidofeld), nicht unmittelbar für ländliche Ortsteile; Norddeich im Median +13 % (Wohnungen, S. 8). Kein Rechtevorbehalt im Dokument. Nächste Ausgabe nach Turnus etwa 2029/2030."
+   "hinweis": "Einfacher Mietspiegel (Stadtseite). Getrennte Tafeln für Einfamilienhäuser (S. 5), Reihenhäuser/Doppelhaushälften (S. 6) und Wohnungen in Mehrfamilienhäusern (S. 7), jeweils Stützpunkte nach Baujahr (1955–2020) × Wohnfläche mit 2/3-Spanne; Lage-Zu-/Abschläge über Bodenrichtwert, Energiebedarf ±3 %. Gilt für das Kerngebiet (Stadt, Süderneuland I/II tlw., Bargebur, Tidofeld), nicht unmittelbar für ländliche Ortsteile; Norddeich im Median +13 % (Wohnungen, S. 8). Kein Rechtevorbehalt im Dokument. Nächste Ausgabe nach Turnus etwa 2029/2030.",
+   "werte_ohne_datei": "keine Wertedatei: Baujahr und Wohnfläche sind Stützpunkte ohne Klassengrenzen wie Aurich und Emden (gleicher Gutachterausschuss), Entscheidung bei Marcel; Stützpunkte in Dateien/Register/Mietspiegel-Stuetzpunkte/03452019-norden-2025.json"
   },
   {
    "ags": "03453004",
@@ -13799,9 +13801,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.cloppenburg.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche cloppenburg.de erneut ohne Treffer."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.cloppenburg.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Volltextsuche cloppenburg.de erneut ohne Treffer. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03453007",
@@ -13821,9 +13823,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: die Volltextsuche der Stadtseite (www.friesoythe.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) meldet „Der Suchbegriff \"Mietspiegel\" lieferte keine Inhalte“; keine ausdrückliche Aussage der Stadt. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Nicht erneut geprüft (Stand der Vorrunde)."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: die Volltextsuche der Stadtseite (www.friesoythe.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) meldet „Der Suchbegriff \"Mietspiegel\" lieferte keine Inhalte“; keine ausdrückliche Aussage der Stadt. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Nicht erneut geprüft (Stand der Vorrunde). 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03454018",
@@ -13887,9 +13889,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.schortens.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Nicht erneut geprüft (Stand der Vorrunde)."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.schortens.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Nicht erneut geprüft (Stand der Vorrunde). 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Aurich (https://www.gag.niedersachsen.de/download/210956, Stand 11.02.2025, PDF-S. 62) führen Mietspiegel nur für die Städte Aurich, Emden, Norden und Wilhelmshaven; für die Landkreise Aurich, Friesland, Leer und Wittmund nur Mietübersichten des Ausschusses (Leer ohne Stadt Leer und Borkum S. 71, Schortens S. 66). Keine ausdrückliche Negativaussage, Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03455026",
@@ -13909,9 +13911,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.varel.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Nicht erneut geprüft (Stand der Vorrunde)."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: Websuche ohne amtlichen Treffer, die Volltextsuche der Gemeindeseite (www.varel.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) ergibt keinen Mietspiegel; keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Nicht erneut geprüft (Stand der Vorrunde). 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Aurich (https://www.gag.niedersachsen.de/download/210956, Stand 11.02.2025, PDF-S. 62) führen Mietspiegel nur für die Städte Aurich, Emden, Norden und Wilhelmshaven; für die Landkreise Aurich, Friesland, Leer und Wittmund nur Mietübersichten des Ausschusses (Leer ohne Stadt Leer und Borkum S. 71, Schortens S. 66). Keine ausdrückliche Negativaussage, Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03457013",
@@ -13931,9 +13933,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GMB-und-MSP-nach-Sprengeln-2025---Sprengel-Ostfriesland-Ems.pdf-a3f7524308a0089b33fc1891dc507d65.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Stadt gefunden; die Seite „Mieten“ der Stadt Leer (https://www.leer.de/Leben/Wohnen-und-Bauen/Mieten/, 05.12.2026) nennt keinen. Die Mietwertgrundlagen 2025 Sprengel Ostfriesland der Ev.-luth. Landeskirche Hannovers führen für die Stadt Leer nur „mittlere Angebotsmieten“ aus dem Grundstücksmarktbericht (GMB). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und die Mietübersichten des Gutachterausschusses (Landkreis und Stadt Leer, kein Mietspiegel); ein Treffer leer.de/media/custom/2586_3312_1.PDF lieferte HTML statt PDF. Bleibt unklar."
+   "hinweis": "Kein Mietspiegel der Stadt gefunden; die Seite „Mieten“ der Stadt Leer (https://www.leer.de/Leben/Wohnen-und-Bauen/Mieten/, 05.12.2026) nennt keinen. Die Mietwertgrundlagen 2025 Sprengel Ostfriesland der Ev.-luth. Landeskirche Hannovers führen für die Stadt Leer nur „mittlere Angebotsmieten“ aus dem Grundstücksmarktbericht (GMB). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Eine Websuche: nur Portale und die Mietübersichten des Gutachterausschusses (Landkreis und Stadt Leer, kein Mietspiegel); ein Treffer leer.de/media/custom/2586_3312_1.PDF lieferte HTML statt PDF. Bleibt unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Aurich (https://www.gag.niedersachsen.de/download/210956, Stand 11.02.2025, PDF-S. 62) führen Mietspiegel nur für die Städte Aurich, Emden, Norden und Wilhelmshaven; für die Landkreise Aurich, Friesland, Leer und Wittmund nur Mietübersichten des Ausschusses (Leer ohne Stadt Leer und Borkum S. 71, Schortens S. 66). Keine ausdrückliche Negativaussage, Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03457014",
@@ -13953,9 +13955,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GMB-und-MSP-nach-Sprengeln-2025---Sprengel-Ostfriesland-Ems.pdf-a3f7524308a0089b33fc1891dc507d65.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden. Die Mietwertgrundlagen 2025 Sprengel Ostfriesland der Ev.-luth. Landeskirche Hannovers führen für den „Landkreis Leer ohne Stadt Leer und Borkum“ nur die Mietübersicht des Gutachterausschusses (GMB). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Suche moormerland.de nach „mietspiegel“ ohne erkennbaren Treffer (Ergebnisliste nicht auswertbar)."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden. Die Mietwertgrundlagen 2025 Sprengel Ostfriesland der Ev.-luth. Landeskirche Hannovers führen für den „Landkreis Leer ohne Stadt Leer und Borkum“ nur die Mietübersicht des Gutachterausschusses (GMB). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Suche moormerland.de nach „mietspiegel“ ohne erkennbaren Treffer (Ergebnisliste nicht auswertbar). 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Aurich (https://www.gag.niedersachsen.de/download/210956, Stand 11.02.2025, PDF-S. 62) führen Mietspiegel nur für die Städte Aurich, Emden, Norden und Wilhelmshaven; für die Landkreise Aurich, Friesland, Leer und Wittmund nur Mietübersichten des Ausschusses (Leer ohne Stadt Leer und Borkum S. 71, Schortens S. 66). Keine ausdrückliche Negativaussage, Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03457022",
@@ -13975,9 +13977,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://cdn.landeskirche-hannovers.de/damfiles/default/landeskirche/landeskirchenamt-dokumente/abteilung-7/dienstrecht/dienstwohnungsrecht/Zusammenstellung-GMB-und-MSP-nach-Sprengeln-2025---Sprengel-Ostfriesland-Ems.pdf-a3f7524308a0089b33fc1891dc507d65.pdf (Liste je Landkreis, MSP = Mietspiegel, GMB = Grundstücksmarktbericht)",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden. Die Mietwertgrundlagen 2025 Sprengel Ostfriesland der Ev.-luth. Landeskirche Hannovers führen für den „Landkreis Leer ohne Stadt Leer und Borkum“ nur die Mietübersicht des Gutachterausschusses (GMB). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): westoverledingen.de Suche „mietspiegel“ ohne Treffer."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden. Die Mietwertgrundlagen 2025 Sprengel Ostfriesland der Ev.-luth. Landeskirche Hannovers führen für den „Landkreis Leer ohne Stadt Leer und Borkum“ nur die Mietübersicht des Gutachterausschusses (GMB). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): westoverledingen.de Suche „mietspiegel“ ohne Treffer. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Aurich (https://www.gag.niedersachsen.de/download/210956, Stand 11.02.2025, PDF-S. 62) führen Mietspiegel nur für die Städte Aurich, Emden, Norden und Wilhelmshaven; für die Landkreise Aurich, Friesland, Leer und Wittmund nur Mietübersichten des Ausschusses (Leer ohne Stadt Leer und Borkum S. 71, Schortens S. 66). Keine ausdrückliche Negativaussage, Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03458005",
@@ -14019,9 +14021,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: die Volltextsuche der Stadtseite (www.wildeshausen.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) meldet „Der Suchbegriff \"Mietspiegel\" lieferte keine Inhalte“; keine ausdrückliche Aussage der Stadt. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Nicht erneut geprüft (Stand der Vorrunde)."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden: die Volltextsuche der Stadtseite (www.wildeshausen.de/portal/suche.html?suchbegriff=Mietspiegel, 05.12.2026) meldet „Der Suchbegriff \"Mietspiegel\" lieferte keine Inhalte“; keine ausdrückliche Aussage der Stadt. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Nicht erneut geprüft (Stand der Vorrunde). 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03459014",
@@ -14041,9 +14043,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite https://www.bramsche.de/bauen-wirtschaft/bauen-wohnen/mietpreisspiegel/ (Download „Broschüre_Mietpreisspiegel 2020“, Erhebungsbogen); Mietpreisspiegel 2019/2020 der Stadt Bramsche (https://www.hausundgrund.de/verein/osnabrueck/sites/default/files/downloads/mietspiegel-bramsche-2019-2020.pdf): „Herausgeber des Mietpreisspiegels ist die Stadt Bramsche“",
-   "hinweis": "Neueste auffindbare Ausgabe ist der Mietpreisspiegel 2019/2020 (Stand 05.12.2026, auf Stadtseite und bei Haus und Grund Osnabrück); Anpassung nach § 558c Abs. 3 BGB überfällig. Gleicher Aufbau wie Melle und Wallenhorst (Vorlage Haus und Grund Osnabrück). Keine Werte geerntet, weil veraltet."
+   "hinweis": "Neueste auffindbare Ausgabe ist der Mietpreisspiegel 2019/2020 (Stand 05.12.2026, auf Stadtseite und bei Haus und Grund Osnabrück); Anpassung nach § 558c Abs. 3 BGB überfällig. Gleicher Aufbau wie Melle und Wallenhorst (Vorlage Haus und Grund Osnabrück). Keine Werte geerntet, weil veraltet. 07.12.2026 (Runde 9): weiter nur 2019/2020 (Stadtseite und Haus und Grund Osnabrück); die Stadtseite bittet mit einem Online-Fragebogen um Daten „Für die Aktualisierung des Mietpreisspiegels“, eine Neuauflage ist also in Arbeit, aber nicht erschienen."
   },
   {
    "ags": "03459019",
@@ -14129,9 +14131,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf lohne.de und landkreis-vechta.de ohne Mietspiegel (Ortsrecht, Amtsblatt, Zahlenspiegel). Weiter unklar."
+   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Websuche auf lohne.de und landkreis-vechta.de ohne Mietspiegel (Ortsrecht, Amtsblatt, Zahlenspiegel). Weiter unklar. 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03460009",
@@ -14151,31 +14153,32 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Stadt gefunden (Startseite und Seite „Bauen & Wohnen“ der Stadt Vechta, 05.12.2026, nennen keinen). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Suche vechta.de per Formular nur per Skript, kein verwertbares Ergebnis; nicht weiter geprüft (Websuch-Kontingent geschont)."
+   "hinweis": "Kein Mietspiegel der Stadt gefunden (Startseite und Seite „Bauen & Wohnen“ der Stadt Vechta, 05.12.2026, nennen keinen). Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): Suche vechta.de per Formular nur per Skript, kein verwertbares Ergebnis; nicht weiter geprüft (Websuch-Kontingent geschont). 07.12.2026 (Runde 9): Grundstücksmarktdaten 2025 GAA Oldenburg-Cloppenburg (https://www.gag.niedersachsen.de/download/210961, Stand 21.03.2025, Kapitel 11.1) nennen Mietspiegel nur für die Städte Delmenhorst und Oldenburg (PDF-S. 49) und den Landkreis Wesermarsch (PDF-S. 53: „Für den Landkreis Wesermarsch wurde ein einfacher Mietspiegel vom Landkreis Wesermarsch (Stand 24.07.2024) herausgegeben.“); für diesen Landkreis nur die Mietübersicht des Ausschusses. Keine ausdrückliche Negativaussage (keine Aufzählung „nur für …“), Tendenz keiner, bleibt unklar."
   },
   {
    "ags": "03461007",
    "gemeinde": "Nordenham",
    "land": "NI",
    "einwohner_ca": 25759,
-   "art": "unklar",
-   "stand": null,
+   "art": "einfach",
+   "stand": "2024-07-24",
    "erhebungsstichtag": null,
    "gueltig_ab": null,
    "gueltig_bis": null,
    "naechste_anpassung": null,
    "vermutung_bis": null,
    "vermutung_bis_herleitung": null,
-   "ersteller": null,
-   "url": null,
-   "zugang": null,
+   "ersteller": "Landkreis Wesermarsch, Fachdienst Soziales (Herausgeber); Berechnung Analyse & Konzepte immo.consult GmbH",
+   "url": "https://wesermarsch.de/wp-content/uploads/2024/07/Einfacher-Mietspiegel-2024.pdf",
+   "zugang": "frei",
    "preis": null,
-   "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-05",
-   "beleg": "keine amtliche Fundstelle (Suche 05.12.2026, Gemeindeseite), siehe hinweis",
-   "hinweis": "Kein Mietspiegel der Gemeinde gefunden (Websuche bis zur Erschöpfung des Suchkontingents, danach Startseite der Gemeinde nach „Mietspiegel“ durchsucht, 05.12.2026); keine ausdrückliche Aussage der Gemeinde. Mietübersichten der Gutachterausschüsse sind kein Mietspiegel im Sinne der §§ 558c/d BGB. Gemeinde unter 50.000 Einwohnern, keine Pflicht nach § 558c Abs. 4 BGB; Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. Nachgesucht 05.12.2026 (Runde 6): nordenham.de Suche „mietspiegel“ ohne Treffer."
+   "form": "tabelle",
+   "quelle_geprueft_am": "2026-12-07",
+   "beleg": "PDF-S. 1: „Einfacher Mietspiegel 2024 für die Netto-Kaltmiete des nicht preisgebundenen Wohnraumes im Bereich des Landkreises Wesermarsch · Stand: 24. Juli 2024 · Herausgeber: Landkreis Wesermarsch Fachdienst Soziales“; S. 3: „Der Mietspiegel ist anwendbar für frei finanzierte Mietwohnungen im Landkreis Wesermarsch.“; S. 7 Tabelle Zeile „Stadt Nordenham“",
+   "hinweis": "Runde 9 (07.12.2026): Kreisweiter einfacher Mietspiegel des Landkreises Wesermarsch, Herausgeber der Landkreis selbst (Fachdienst Soziales), Erhebung des Kreises 12/2021–02/2022 (5.522 Mietdaten), Indexfortschreibung zum 01.12.2023. Tabelle Kommune × 6 Größenklassen, eigene Zeile „Stadt Nordenham“, keine Baualtersklassen. Kein Rechtevorbehalt. Herausgeber ist weder Gemeinde noch Verbände (§ 558c Abs. 1 BGB nennt Gemeinde oder Interessenvertreter); nach der Regel 07.12.2026 (Landkreis veröffentlicht) genutzt, im hinweis der Wertedatei vermerkt. Keine neuere Fassung gefunden, Anpassung nach zwei Jahren seit Mitte 2026 fällig. Früher (05.12.2026): Suche auf nordenham.de ohne Treffer, weil der Mietspiegel beim Landkreis liegt.",
+   "werte_datei": "werte/03461007.json"
   },
   {
    "ags": "05154008",
@@ -16069,9 +16072,9 @@
    "zugang": null,
    "preis": null,
    "form": "unbekannt",
-   "quelle_geprueft_am": "2026-12-06",
+   "quelle_geprueft_am": "2026-12-07",
    "beleg": "https://www.pinneberg.de/ (Startseite und Rubriken Rathaus/Anliegen, Online-Dienste ohne Mietspiegel; nur Wohngeld), https://www.pinneberg.de/fileadmin/user_upload/stadt_pinneberg_einwohnerversammlung_2026.pdf (Einwohnerversammlung 2026, Wort „Miet“ kommt nicht vor)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 44.865), keine Pflicht nach § 558c Abs. 4 BGB. Kein Mietspiegel der Stadt gefunden (Stadtseite, Websuche 06.12.2026: nur Portale; Portale behaupten, es gebe keinen amtlichen – kein Beleg), aber auch keine ausdrückliche Aussage der Stadt oder des Kreises Pinneberg, dass es keinen gibt. Haus & Grund Pinneberg führt online keinen Mietspiegel. Nachbarstadt Elmshorn hat einen qualifizierten Mietspiegel (gilt nicht für Pinneberg); Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 44.865), keine Pflicht nach § 558c Abs. 4 BGB. Kein Mietspiegel der Stadt gefunden (Stadtseite, Websuche 06.12.2026: nur Portale; Portale behaupten, es gebe keinen amtlichen – kein Beleg), aber auch keine ausdrückliche Aussage der Stadt oder des Kreises Pinneberg, dass es keinen gibt. Haus & Grund Pinneberg führt online keinen Mietspiegel. Nachbarstadt Elmshorn hat einen qualifizierten Mietspiegel (gilt nicht für Pinneberg); Vergleichsgemeinde nach § 558a Abs. 4 BGB prüfen. 07.12.2026 (Runde 9): Immobilienmarktinformation 2025 des GAA Kreis Pinneberg (schleswig-holstein.de, gaMUeb2025Pinneberg.pdf) sagt nichts zu Mietspiegeln; der Ausschuss wirkt nur am qualifizierten Mietspiegel Elmshorn mit. Bleibt unklar."
   },
   {
    "ags": "07313000",
