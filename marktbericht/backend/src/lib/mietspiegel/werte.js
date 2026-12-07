@@ -217,8 +217,13 @@ export function hausAnwenden(werte, objektart, merkmale) {
   /* D9 · Prüfbericht D8 Befund 4: das ZFH bekommt bei „keine Angabe“ denselben Ansatz wie die anderen Häuser. Die eigenen
      ZFH-Werte der freien Mietspiegel (haus-zuschlag.json familien.zfh): 6 Familien, Median 7,35 %, 5 von 6 positiv
      (D10, Prüfbericht D9 Befund 8; hier stand „+8 %, 7 von 8“). Wegen n < 10 gilt „wie Einfamilienhaus“. Kein Ansatz bei 'gilt'. */
+  /* ms-emden-aurich-1207 · eigene Tabelle für diese Bauform (haus_tabellen): sie gilt unmittelbar, kein Hauszuschlag */
+  if (werte.haus_tabellen && werte.haus_tabellen[ht]) {
+    const t = werte.haus_tabellen[ht];
+    return { regel: 'gilt', hinweis: 'Der Mietspiegel hat eine eigene Tabelle' + (t.titel ? ' („' + t.titel + '“' + (t.seite ? ', S. ' + t.seite : '') + ')' : '') + ', gerechnet mit ihr' };
+  }
   if (!H || !H.regel) return { regel: 'unbekannt', hinweis: 'Der Mietspiegel sagt nichts zu Häusern' };
-  const gilt = Array.isArray(H.gilt_fuer) ? H.gilt_fuer : H.fuer;   /* v5080: gilt_fuer (Wortlaut bzw. Rechtslage), fuer = alter Name */
+  const gilt =Array.isArray(H.gilt_fuer) ? H.gilt_fuer : H.fuer;   /* v5080: gilt_fuer (Wortlaut bzw. Rechtslage), fuer = alter Name */
   if (Array.isArray(gilt) && gilt.length && gilt.indexOf(ht) < 0) {
     /* D7 · Rückfall: die Haus-Regel der Datei betrifft diese Bauform nicht, ihre Mieten stecken in den Daten (z. B. ZFH in
        Löhne, DHH in Trier). Dann gilt der Mietspiegel unmittelbar, ohne Hauszuschlag. */
@@ -359,6 +364,24 @@ function spanneAnwenden(sp, mittel, bj, n, hinweise, objekt) {
   return { unten: null, oben: null, text: '' };
 }
 
+/* ms-emden-aurich-1207 · Stützpunkt-Achse (von = bis = Punkt): die beiden Nachbarpunkte um x → { a, b, t } | null.
+   Tragen die Nachbarn verschiedene `abschnitt` (zwei Tabellen des Dokuments, z. B. Emden „Baujahre vor 1950“ bis 1940 und
+   die Haupttabelle ab 1955), wird nicht über die Lücke interpoliert → { luecke: true, a, b }. */
+function stuetzSuchen(liste, x) {
+  let a = -1, b = -1;
+  liste.forEach((k, j) => {
+    const p = num(k && k.von);
+    if (p === null || p !== num(k.bis)) return;
+    if (p < x && (a < 0 || p > num(liste[a].von))) a = j;
+    if (p > x && (b < 0 || p < num(liste[b].von))) b = j;
+  });
+  if (a < 0 || b < 0) return null;
+  if ((liste[a].abschnitt || null) !== (liste[b].abschnitt || null)) return { luecke: true, a, b };
+  const pa = num(liste[a].von), pb = num(liste[b].von);
+  return { a, b, t: (x - pa) / (pb - pa) };
+}
+const AUSWAHL_ACHSEN = { lage: 'Lage', ausstattung: 'Ausstattung', vermieter: 'Vermieter' };   /* vermieter: ms-emden-aurich-1207 */
+
 /* ── Tabelle ───────────────────────────────────────────────────────────── */
 function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   const T = w.tabelle || {}, A = T.achsen || {};
@@ -368,11 +391,22 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   if (g) return leer(hinweise.concat(g), { ende: endeGeltung(T.geltung, bj, wflT) });   /* D8 */
 
   const wahl = {}; const teile = [];
+  /* ms-emden-aurich-1207 · Marcel 07.12.2026: Emden und Aurich führen Baujahr UND Wohnfläche als Stützpunkte (1955, 1965 …;
+     40, 60 … m²), ohne Klassengrenzen und ohne Interpolationsregel im Dokument. T.bj_stuetzpunkte = true: dieselbe Regel wie
+     wfl_stuetzpunkte auf der Baujahrsachse (zwischen zwei Stützpunkten linear, auf dem Stützpunkt exakt, außerhalb kein
+     Wert). Liegen beide Achsen zwischen Stützpunkten, bilinear aus vier Feldern; fehlt eines, kein Wert. */
+  let stuetzBj = null;
   if (Array.isArray(A.baujahr) && A.baujahr.length) {
     if (bj === null) return leer(hinweise.concat('Baujahr fehlt, der Mietspiegel ordnet nach Baualtersklassen'));
-    const i = klasseFinden(A.baujahr, bj);
+    let i = klasseFinden(A.baujahr, bj);
+    if (i < 0 && T.bj_stuetzpunkte === true) {
+      const s = stuetzSuchen(A.baujahr, bj);
+      if (s && s.luecke) return leer(hinweise.concat('Baujahr ' + bj + ' liegt zwischen zwei Tabellen des Mietspiegels (' + klasseText(A.baujahr[s.a]) + ' und ' + klasseText(A.baujahr[s.b]) + '), dazwischen nennt er keinen Wert'));
+      if (s) { stuetzBj = s; i = s.a; }
+    }
     if (i < 0) return leer(hinweise.concat('Baujahr ' + bj + ' liegt außerhalb der Baualtersklassen des Mietspiegels, dort endet die Rechnung'), { ende: endeKlassen(A.baujahr, 'baujahr') });   /* D8 */
-    wahl.baujahr = i; teile.push('Baujahr ' + klasseText(A.baujahr[i]));
+    wahl.baujahr = i;
+    teile.push(stuetzBj ? 'Baujahr ' + bj + ' zwischen ' + klasseText(A.baujahr[stuetzBj.a]) + ' und ' + klasseText(A.baujahr[stuetzBj.b]) : 'Baujahr ' + klasseText(A.baujahr[i]));
   }
   let stuetz = null;   /* ms-standard-1207 · { a, b, t }: Wohnfläche zwischen zwei Stützpunkten */
   if (Array.isArray(A.wfl) && A.wfl.length) {
@@ -382,27 +416,17 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
        Flächenachse sind Stützpunkte (von = bis = Punkt), keine Klassen. Zwischen zwei Stützpunkten linear interpoliert,
        außerhalb nie extrapoliert (kein Wert, Weg zum Tabellenende wie sonst). */
     if (i < 0 && T.wfl_stuetzpunkte === true) {
-      let a = -1, b = -1;
-      A.wfl.forEach((k, j) => {
-        const p = num(k && k.von);
-        if (p === null || p !== num(k.bis)) return;
-        if (p < wflT && (a < 0 || p > num(A.wfl[a].von))) a = j;
-        if (p > wflT && (b < 0 || p < num(A.wfl[b].von))) b = j;
-      });
-      if (a >= 0 && b >= 0) {
-        const pa = num(A.wfl[a].von), pb = num(A.wfl[b].von);
-        stuetz = { a, b, t: (wflT - pa) / (pb - pa) };
-        i = a;
-      }
+      const s = stuetzSuchen(A.wfl, wflT);
+      if (s && !s.luecke) { stuetz = s; i = s.a; }
     }
     if (i < 0) return leer(hinweise.concat('Wohnfläche ' + zahlText(wfl, wfl % 1 ? 1 : 0) + ' m² liegt außerhalb der Größenklassen des Mietspiegels, dort endet die Rechnung'), { ende: endeKlassen(A.wfl, 'wfl') });   /* D8 */
     wahl.wfl = i;
     if (stuetz) teile.push(zahlText(wflT, wflT % 1 ? 1 : 0) + ' m² zwischen ' + klasseText(A.wfl[stuetz.a]) + ' und ' + klasseText(A.wfl[stuetz.b]));
     else teile.push(klasseText(A.wfl[i]) + (/m²/.test(klasseText(A.wfl[i])) ? '' : ' m²'));
   }
-  for (const ax of ['lage', 'ausstattung']) {
+  for (const ax of Object.keys(AUSWAHL_ACHSEN)) {
     if (!Array.isArray(A[ax]) || !A[ax].length) continue;
-    const name = ax === 'lage' ? 'Lage' : 'Ausstattung';
+    const name = AUSWAHL_ACHSEN[ax];
     const r = auswahlFinden(A[ax], objekt[ax]);
     if (!r) return leer(hinweise.concat(name + ' nicht angegeben, der Mietspiegel unterscheidet sie, ohne Angabe kein Wert'));
     if (r.unbekannt) return leer(hinweise.concat(name + ' „' + objekt[ax] + '“ kennt der Mietspiegel nicht (' + A[ax].map(e => e.label || e.schluessel).join(', ') + ')'));
@@ -413,7 +437,7 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   const passt = (z) => {
     if (wahl.baujahr !== undefined && z.baujahr !== undefined && z.baujahr !== null && num(z.baujahr) !== wahl.baujahr) return false;
     if (wahl.wfl !== undefined && z.wfl !== undefined && z.wfl !== null && num(z.wfl) !== wahl.wfl) return false;
-    for (const ax of ['lage', 'ausstattung']) {
+    for (const ax of Object.keys(AUSWAHL_ACHSEN)) {
       if (!wahl[ax] || z[ax] === undefined || z[ax] === null) continue;
       if (typeof z[ax] === 'number' ? z[ax] !== wahl[ax].index : norm(z[ax]) !== norm(wahl[ax].eintrag.schluessel)) return false;
     }
@@ -421,17 +445,25 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   };
   let zelle = (T.zellen || []).find(passt);
   const zelleText = teile.join(' · ');
-  if (zelle && stuetz) {
-    /* ms-standard-1207 · zweiter Stützpunkt: beide Felder müssen belegt sein, sonst kein Wert */
-    wahl.wfl = stuetz.b;
-    const zb = (T.zellen || []).find(passt);
-    wahl.wfl = stuetz.a;
-    if (!zb) zelle = null;
+  if (zelle && (stuetz || stuetzBj)) {
+    /* ms-standard-1207 · zweiter Stützpunkt: alle beteiligten Felder müssen belegt sein, sonst kein Wert.
+       ms-emden-aurich-1207 · beide Achsen zwischen Stützpunkten: vier Felder, Gewicht (1 − t) bzw. t je Achse (bilinear). */
+    const bjs = stuetzBj ? [[stuetzBj.a, 1 - stuetzBj.t], [stuetzBj.b, stuetzBj.t]] : [[wahl.baujahr, 1]];
+    const wfs = stuetz ? [[stuetz.a, 1 - stuetz.t], [stuetz.b, stuetz.t]] : [[wahl.wfl, 1]];
+    const bj0 = wahl.baujahr, wf0 = wahl.wfl, ecken = [];
+    for (const [ib, gb] of bjs) for (const [iw, gw] of wfs) {
+      wahl.baujahr = ib; wahl.wfl = iw;
+      ecken.push({ z: (T.zellen || []).find(passt), g: gb * gw });
+    }
+    wahl.baujahr = bj0; wahl.wfl = wf0;
+    if (ecken.some(e => !e.z)) zelle = null;
     else {
-      const ip = (k) => (num(zelle[k]) === null || num(zb[k]) === null) ? null : num(zelle[k]) + (num(zb[k]) - num(zelle[k])) * stuetz.t;
-      zelle = { unten: ip('unten'), mittel: ip('mittel'), oben: ip('oben'), seite: zelle.seite || zb.seite || null,
-        stuetz_text: [zelle.unten, zelle.mittel, zelle.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' und '
-          + [zb.unten, zb.mittel, zb.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' €/m², linear interpoliert' };
+      const ip = (k) => ecken.some(e => num(e.z[k]) === null) ? null : ecken.reduce((s, e) => s + num(e.z[k]) * e.g, 0);
+      const txt = (z) => [z.unten, z.mittel, z.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ');
+      zelle = { unten: ip('unten'), mittel: ip('mittel'), oben: ip('oben'), seite: ecken.map(e => e.z.seite).find(Boolean) || null,
+        stuetz_text: ecken.length === 2
+          ? ecken.map(e => txt(e.z)).join(' und ') + ' €/m², linear interpoliert'
+          : ecken.map(e => txt(e.z)).join(', ') + ' €/m², zwischen Baujahr und Wohnfläche linear interpoliert' };
     }
   }
   if (!zelle) return leer(hinweise.concat('Tabellenfeld ' + zelleText + ' ist im Mietspiegel leer (zu wenige Fälle), kein Wert'), { zelle: zelleText });
@@ -446,6 +478,8 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   const lageStandardZ = lageAngabe ? null : ((T.zuschlaege || []).find(z => z && z.standard === true && /^lage:/.test(z.merkmal || '')) || null);
   for (const z of (T.zuschlaege || [])) {
     if (!bedingungErfuellt(z.bedingung, bj)) continue;
+    /* ms-emden-aurich-1207 · bedingung.vermieter: der Zuschlag gehört zur Tabelle einer Vermietergruppe (Emden S. 6 / S. 7) */
+    if (z.bedingung && z.bedingung.vermieter && (!wahl.vermieter || norm(z.bedingung.vermieter) !== norm(wahl.vermieter.eintrag.schluessel))) continue;
     let wert = null;
     if (Array.isArray(z.wfl_klassen)) {
       const i = klasseFinden(z.wfl_klassen, wflT);
@@ -457,6 +491,15 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
       const namen = [k].concat(Array.isArray(z.aliase) ? z.aliase.map(norm) : []);
       if (lageStandardZ) { if (z !== lageStandardZ) continue; }
       else if (!lageAngabe || !namen.includes(lageAngabe)) continue;
+      wert = num(z.wert);
+    } else if (/^vermieter:/.test(z.merkmal || '')) {
+      /* ms-emden-aurich-1207 · Zuschlag je Vermietergruppe (Emden: „Zuschlag für private Vermieter + 6 %“ / „+ 8 %“) greift
+         bei der gewählten Vermieter-Achse (Angabe oder Standard) */
+      if (!wahl.vermieter || norm(z.merkmal.slice(10)) !== norm(wahl.vermieter.eintrag.schluessel)) continue;
+      wert = num(z.wert);
+    } else if (z.immer === true) {
+      /* ms-emden-aurich-1207 · Zuschlag, der für die ganze (Haus-)Tabelle gilt (Emden: freistehendes Einfamilienhaus + 8 % auf
+         die Tabelle der Reihenhäuser und Doppelhaushälften) */
       wert = num(z.wert);
     } else {
       /* MT2 · 01.12.2026: dieselbe Regel wie in der Näherung. Ein Modernisierungs-Merkmal des Mietspiegels (energetische
@@ -675,7 +718,15 @@ export function mietspiegelWerteFuer(werte, objekt) {
   const wflOk = wfl !== null && wfl > 0 ? wfl : null;
   const n = num(w.rundung) !== null ? num(w.rundung) : 2;
   let r;
+  /* ms-emden-aurich-1207 · eigene Tabelle des Mietspiegels je Bauform (w.haus_tabellen: { efh, dhh, rh } → tabelle), gewählt
+     über objekt.objektart. Ohne Objektart oder ohne eigene Tabelle gilt w.tabelle (Wohnungen). */
+  const htyp = hausTyp(o.objektart), htab = htyp && w.haus_tabellen && w.haus_tabellen[htyp] ? w.haus_tabellen[htyp] : null;
   if (w.einheit && w.einheit !== 'eur_qm_nettokalt') r = leer(['Einheit ' + w.einheit + ' wird nicht gerechnet']);
+  else if (w.form === 'tabelle' && htab) {
+    r = tabelleRechnen(Object.assign({}, w, { tabelle: htab }), o, bj, wflOk, n, hinweise);
+    r.haus_tabelle = htyp;
+    if (r.rechnung) r.rechnung = (htab.titel ? htab.titel + ': ' : '') + r.rechnung;
+  }
   else if (w.form === 'tabelle') r = tabelleRechnen(w, o, bj, wflOk, n, hinweise);
   else if (w.form === 'regression') r = regressionRechnen(w, o, bj, wflOk, n, hinweise);
   else if (w.form === 'formel') r = formelRechnen(w, o, bj, wflOk, n, hinweise);
@@ -802,12 +853,14 @@ export function mietspiegelMitWerten(satz, q, ordner, opts) {
   if (w && w.tabelle) {
     const A = w.tabelle.achsen || {}, Z = Array.isArray(w.tabelle.zuschlaege) ? w.tabelle.zuschlaege : [];
     const opt = (L) => (Array.isArray(L) ? L : []).map(e => ({ schluessel: e.schluessel, label: e.label || e.schluessel, standard: !!e.standard }));
-    const lageZ = Z.filter(z => /^lage:/.test(z.merkmal || '')).map(z => ({ schluessel: z.merkmal.slice(5), label: z.label || z.merkmal.slice(5), standard: z.standard === true }));
+    const lageGes = {};   /* ms-emden-aurich-1207 · dieselbe Lage mit Zuschlägen je Baujahr/Vermieter nur einmal anbieten */
+    const lageZ = Z.filter(z => /^lage:/.test(z.merkmal || '') && (lageGes[z.merkmal] ? false : (lageGes[z.merkmal] = true))).map(z => ({ schluessel: z.merkmal.slice(5), label: z.label || z.merkmal.slice(5), standard: z.standard === true }));
     const gesehen = {};
-    const merk = Z.filter(z => z.merkmal && !/^lage:/.test(z.merkmal) && !Array.isArray(z.wfl_klassen) && !/^(baujahr|wohnflaeche|wohnungsgroesse)$/.test(z.merkmal))
+    const merk = Z.filter(z => z.merkmal && !/^(lage|vermieter):/.test(z.merkmal) && z.immer !== true && !Array.isArray(z.wfl_klassen) && !/^(baujahr|wohnflaeche|wohnungsgroesse)$/.test(z.merkmal))
       .filter(z => (gesehen[z.merkmal] ? false : (gesehen[z.merkmal] = true)))
       .map(z => ({ merkmal: z.merkmal, label: z.label || z.merkmal, art: z.art === 'pct' ? 'pct' : 'eur', wert: aw.einzelwert ? null : num(z.wert) }));   /* M8 · keine Liste aus gesperrten Mietspiegeln */
     satz.auswahl = { lage: opt(A.lage), lage_gebiet: lageZ, ausstattung: opt(A.ausstattung), merkmale: merk };
+    if (Array.isArray(A.vermieter) && A.vermieter.length) satz.auswahl.vermieter = opt(A.vermieter);   /* ms-emden-aurich-1207 */
   } else if (w && lageStufen(w).length) {
     /* v5910 · Regressions-Mietspiegel mit Lage-Faktor (Frankfurt 2026: Lage 1 bis 10 je Adresse). Die App bot die Lage bisher
        nicht an (auswahl nur für Tabellen), der Mietspiegel rechnete ohne sie nie. Nur die Stufen, keine Beträge (M8). */
@@ -826,7 +879,7 @@ export function mietspiegelMitWerten(satz, q, ordner, opts) {
       if (i > 0) merkmale[x.slice(0, i).trim()] = x.slice(i + 1).trim(); else merkmale[x] = true;
     });
     const haus = hausAnwenden(w, q.objektart, merkmale);
-    satz.werte = mietspiegelWerteFuer(w, { baujahr: q.baujahr, wfl: q.wfl, lage: (lageWahl && lageWahl.lage) || q.lage || null /* v5910 */, ausstattung: q.ausstattung || null, merkmale, mod_punkte: q.mod_punkte != null ? q.mod_punkte : null /* MT2 */ });
+    satz.werte = mietspiegelWerteFuer(w, { objektart: q.objektart || null /* ms-emden-aurich-1207 · haus_tabellen */, baujahr: q.baujahr, wfl: q.wfl, lage: (lageWahl && lageWahl.lage) || q.lage || null /* v5910 */, ausstattung: q.ausstattung || null, vermieter: q.vermieter || null, merkmale, mod_punkte: q.mod_punkte != null ? q.mod_punkte : null /* MT2 */ });
     hausWerteAnwenden(satz.werte, haus, q.objektart, num(w.rundung), num(q.einheiten));   /* D7 · eine Stelle, D10 · Wohnungszahl */
     /* D9 · endet der Mietspiegel vor dem Objekt (Wohnfläche oder Baujahr), bleibt es OHNE Wert; die Antwort trägt den Weg
        dorthin (werte_ende_text). Keine Näherung (Option B, Prüfbericht D8 Befund 1). */

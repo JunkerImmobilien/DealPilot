@@ -281,6 +281,12 @@ schreibt, muss nichts davon kennen.
 | Route `merkmale=name:wert` (v3261) | Route | neben Schaltern `a,b` auch `name:wert` für Auswahl-Merkmale und Beträge (Dezimalpunkt) | `merkmale=waermedaemmung:2_seit_2016,aufzug` |
 | `pruefbeispiele[].art` | alle | zusätzlich `rechenweg`: kein Zahlenbeispiel im Dokument, nach seinem Rechenweg aus den Tabellen gerechnet (mit `anmerkung`) | Leipzig |
 | `spanne.lage` (M5, 01.12.2026) | beide | Spanne je Lage: `{ schluessel: { unten_abs, oben_abs } }` (oder `_pct`), greift, wenn `objekt.lage` den Schlüssel (oder einen Namen aus `spanne.lage_aliase`) trifft; sonst gilt die Grundspanne des Blocks | München: zentrale Lagen −3,71/+3,80 statt −2,81/+2,77 |
+| `wfl_stuetzpunkte: true` (07.12.2026) | `tabelle` | Flächenachse aus Stützpunkten (`von` = `bis`): zwischen zwei Stützpunkten linear, außerhalb kein Wert (Regel Marcel 07.12.2026) | Mechernich „um 40/60/80/100 m²“ |
+| `bj_stuetzpunkte: true` (07.12.2026) | `tabelle` | dasselbe auf der Baujahrsachse; beide Achsen zwischen Stützpunkten = bilinear aus vier Feldern, fehlt eines, kein Wert | Emden, Aurich |
+| `achsen.baujahr[].abschnitt` / `achsen.wfl[].abschnitt` | `tabelle` | Stützpunkte verschiedener Tabellen des Dokuments: zwischen zwei Abschnitten wird nicht interpoliert (kein Wert) | Emden 1940 (vor 1950) / 1955 |
+| `achsen.vermieter` (wie `lage`), Zelle `vermieter`, Zuschlag `vermieter:<schluessel>`, `bedingung.vermieter` | `tabelle` | getrennte Tabellen bzw. Zuschläge je Vermietergruppe; ohne Angabe gilt der Eintrag mit `standard: true`; Route `&vermieter=` | Emden privat (Standard) / Genossenschaft |
+| `zuschlaege[].immer: true` | `tabelle` | Zuschlag gilt ohne Merkmal für die ganze Tabelle | Emden Einfamilienhaus +8 % auf die Tabelle Reihenhäuser/DHH |
+| `haus_tabellen: { efh, dhh, rh }` | Kopf | eigene Tabelle (Aufbau wie `tabelle`, dazu `titel`, `seite`) je Bauform, gewählt über `objekt.objektart`; `hausAnwenden` gibt dann `gilt`, kein Hauszuschlag | Emden S. 5, Aurich S. 4 |
 | `kalibrierung: false` + `kalibrierung_grund` (M5) | Kopf | Die Datei rechnet ganz normal, zählt aber nicht als Kalibrierpunkt des DealPilot-Mietmodells (`tools/mietmodell-regional-ableiten.mjs`), weil der Wert ohne Merkmale kein typischer Wert der Stadt ist (Basis einer Zuschlagsrechnung) | München (Grundpreis), Heidelberg (Lagetyp 5) |
 
 **Formel-Mietspiegel (M5, 01.12.2026):** Die Liste „Regression/Online-Rechner“ der Lückenliste (53 Städte ab 50.000 Einwohnern)
