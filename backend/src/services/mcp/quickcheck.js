@@ -55,6 +55,14 @@ const STANDARD = {
     let m = r.rowCount ? r.rows[0].m : null; if (typeof m === 'string') m = JSON.parse(m);
     return m && m.angenommen ? m : null;
   },
+  /* marktvergleich-2 · gespeicherter Verkehrswert eines eigenen Objekts (Gutachten, Bank, Stufe 3) fürs Urteil, nur lesend */
+  objektVerkehrswert: async (uid, id) => {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ''))) return { gefunden: false };
+    const r = await require('../../db/pool').query('SELECT seq_no, data FROM objects WHERE id = $1 AND user_id = $2', [id, uid]);
+    if (!r.rowCount) return { gefunden: false };
+    let d = r.rows[0].data; if (typeof d === 'string') d = JSON.parse(d);
+    return { gefunden: true, objektnummer: r.rows[0].seq_no || null, vw: require('../objektRechnung').verkehrswertAus(d || {}) };
+  },
   faktorOhne: async (uid) => {
     try {
       const r = await require('../../db/pool').query("SELECT wert FROM user_settings WHERE user_id = $1 AND schluessel = 'browser_vorgaben'", [uid]);
@@ -142,7 +150,8 @@ const PARAMETER = { type: 'object', additionalProperties: false, properties: {  
   miete_stellplatz_monat: { type: 'number', description: 'davon Stellplatz oder Garage im Monat in Euro (Mietvergleich nur mit der Wohnungsmiete)' },
   miete_kueche_monat: { type: 'number', description: 'davon Küche im Monat in Euro' },
   miete_sonstiges_monat: { type: 'number', description: 'davon Sonstiges im Monat in Euro' },
-  akquise_vorgang: { type: 'string', description: 'v6130 · vorgang aus akquise_expose: nimmt die dort gespeicherte Marktpreisindikation (Marktspanne) mit, kostet nichts' }
+  akquise_vorgang: { type: 'string', description: 'v6130 · vorgang aus akquise_expose: nimmt die dort gespeicherte Marktpreisindikation (Marktspanne) mit, kostet nichts' },
+  objekt_id: { type: 'string', maxLength: 40, description: 'Objekt-UUID aus objekte_liste, wenn ein bestehendes Objekt geprüft wird: das Urteil (Preis über Markt, also verhandeln) misst den Kaufpreis dann an dessen gespeichertem Verkehrswert (Gutachten, Bank oder DealPilot-Bewertung), sonst am Durchschnitt der Gegend. Nichts wird gespeichert' }
 } };
 
 /* Was der Quick-Check als Pflicht führt (QcEngine FIELDS required): Rückfrage statt Annahme */
@@ -256,6 +265,12 @@ async function quickcheck_auswertung(ctx, args, opt) {
     try { const g = await _deps.akquiseMiete(ctx.userId, a.akquise_vorgang); if (require('./mietannahme').gilt(g, a.nettokaltmiete_monat)) mieteVorgang = g; } catch (e) { mieteVorgang = null; }
   }
   delete a.akquise_vorgang;
+  /* marktvergleich-2 · Marcel 07.12.2026: ein Quick-Check zu einem bestehenden Objekt bekommt dessen gespeicherten Verkehrswert
+     mit, das Urteil misst den Kaufpreis daran. Ohne objekt_id (oder ohne Verkehrswert am Objekt) alles wie bisher. */
+  const objektId = a.objekt_id ? String(a.objekt_id) : null;
+  delete a.objekt_id;
+  let vwObj = null;
+  if (objektId && _deps.objektVerkehrswert) { try { vwObj = await _deps.objektVerkehrswert(ctx.userId, objektId); } catch (e) { vwObj = { gefunden: false, fehler: true }; } }
   const fehlt = pflichtPruefen(a);
   if (fehlt.length) {
     return { ok: false, art: 'quickcheck', rueckfrage: true, fehlt: fehlt.map((x) => x.feld), fragen: fehlt.map((x) => x.frage), eingaben: a,
@@ -367,14 +382,29 @@ async function quickcheck_auswertung(ctx, args, opt) {
   const S = rk().schwellenAus({ min_dscr: ipGet(ip, 'min_dscr'), max_ltv: ipGet(ip, 'max_ltv'), min_cashflow_vor_st: ipGet(ip, 'min_cashflow_vor_st') });
   const pc = QA.prosCons(sc.kpi, { S: S, zielBmr: zielBmr, lageklasse: lk, mitte: null, card: card });
   const mwK = marktwertAusKarte(K.QcHeuristik, card);
-  const D = QA.urteilDaten(sc, i, sc.kpi, { mw: mwK.mw, mwGrund: mwK.mwGrund, zielBmr: zielBmr, kpCf0: kpCf0 });
+  const vwO = vwObj && vwObj.vw && vwObj.vw.wert > 0 ? vwObj.vw : null;
+  if (objektId) annahmen.push(vwO ? (vwO.art === 'gutachten' ? 'Verkehrswert laut Gutachten' : vwO.art === 'bank' ? 'Verkehrswert laut Bankbewertung' : 'Verkehrswert (indikativ, DealPilot-Bewertung)')
+      + ' ' + eur(vwO.wert) + ' aus dem gespeicherten Objekt' + (vwObj.objektnummer ? ' ' + vwObj.objektnummer : '') + ': das Urteil misst den Kaufpreis daran'
+    : (vwObj && vwObj.gefunden ? 'Am Objekt ist kein Verkehrswert gespeichert (kein Gutachten, keine Bankbewertung, keine DealPilot-Bewertung): das Urteil misst den Kaufpreis am Durchschnitt der Gegend'
+      : 'Das Objekt wurde nicht gefunden: das Urteil misst den Kaufpreis am Durchschnitt der Gegend'));
+  const D = QA.urteilDaten(sc, i, sc.kpi, { mw: mwK.mw, mwGrund: mwK.mwGrund, zielBmr: zielBmr, kpCf0: kpCf0,
+    vw: vwO ? vwO.wert : null, vwArt: vwO ? vwO.art : null });   /* marktvergleich-2 */
   const u = QA.urteil(D, pc.cons);
   const B = QA.bewertung(sc, i, u, pc.pros, pc.cons, { D: D, span: card ? card.mw : null, modernisierung: modern, rnd: card ? card.rnd || null : null, zielBmr: zielBmr, S: S, mp: mp });
 
   const mieteAngenommen = opt && opt.mieteAngenommen ? opt.mieteAngenommen : mieteVorgang;   /* v6130/v6170 · akquise.js bzw. gespeichert am Akquise-Vorgang */
   if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
-  return ergebnisBauen({ a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
+  const erg0 = ergebnisBauen({ a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
     bestand: !!(opt && opt.bestand), mieteAngenommen });
+  /* marktvergleich-2 · woran das Urteil den Preis misst, mit dem fertigen Satz (wörtlich übernehmen) */
+  if (objektId) {
+    erg0.eingaben.objekt_id = objektId;
+    const vgl = vwO ? K.QcHeuristik.vergleichAussage(kp, { verkehrswert: vwO.wert, verkehrswert_art: vwO.art, durchschnitt: mwK.mw || null,
+      durchschnitt_qm: mwK.mw && wfl > 0 ? Math.round(mwK.mw / wfl) : null }) : null;
+    erg0.verkehrswert_objekt = { objekt_id: objektId, gefunden: !!(vwObj && vwObj.gefunden), wert: vwO ? vwO.wert : null, art: vwO ? vwO.art : null,
+      urteil_gegen: u.kern && u.kern.urteil_basis ? u.kern.urteil_basis : null, kaufpreis_zum_verkehrswert: vgl ? vgl.satz : null };
+  }
+  return erg0;
 }
 
 /** Ausgabe: Struktur der Karte als Text (ohne HTML), Kennzahlen, Teilscores, Annahmen, Übernahme-Argumente. */
@@ -515,7 +545,8 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   kennzahlen: { type: 'object' }, teilscores: { type: 'array' }, eingaben: { type: 'object' }, annahmen: { type: 'array', items: { type: 'string' } },
   entfaellt: { type: 'array', items: { type: 'string' } }, so_sagen: S,
   verhandlung: { type: ['object', 'null'] }, marktpreisindikation: { type: ['object', 'null'] },   /* v6130 */
-  miete_annahme: { type: ['object', 'null'] }   /* v6170 */
+  miete_annahme: { type: ['object', 'null'] },   /* v6170 */
+  verkehrswert_objekt: { type: ['object', 'null'] }   /* marktvergleich-2 */
 } };
 
 const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung', uri: UI_URI,

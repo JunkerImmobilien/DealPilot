@@ -20,6 +20,16 @@
       Marktpreisindikation, pilot-analyse-v4.js liest ihn
    G  Gegenprobe: der Stand vor marktvergleich-1 (git origin/staging~
       bzw. --alt=<Datei>) fällt in C durch
+   U  marktvergleich-2 (Marcel 07.12.2026 „ja“): das URTEIL („Preis über
+      Markt, also VERHANDELN statt KAUFEN“) misst am Verkehrswert, wo es
+      einen gibt, sonst wie bisher am Durchschnitt der Gegend. Fälle mit
+      Verkehrswert über/unter dem Kaufpreis, Gutachten/Bank, Solide,
+      Finanzierung; ohne Verkehrswert Zahl für Zahl gleich dem Stand vor
+      marktvergleich-2 (Gitter, Commit 4d0a9baac); Score unberührt;
+      objektRechnung.verkehrswertAus == rechnen().verkehrswert; Connector
+      quickcheck_auswertung mit objekt_id (Abhängigkeiten ersetzt, ohne DB);
+      Gegenprobe: der alte Kern sagt mit Verkehrswert unter dem Kaufpreis
+      weiter KAUFEN (U wäre rot)
 
    Aufruf: node tools/marktvergleich-pruefen.mjs [--alt=<qc-heuristik.js>]
    RC=0 sauber, RC=1 rot.
@@ -86,7 +96,7 @@ ok(!/Wertpuffer ab dem ersten Tag/.test(e2.text) && !/Marktwert/.test(e2.text), 
 const e3 = Q.empfehlung(Object.assign({}, basisD, { marktwert: 250000 }));
 ok(e3.verdict === 'VERHANDELN' && /über dem Durchschnitt der Gegend von 250\.000 €/.test(e3.text) && !/Marktwert/.test(e3.text), 'über dem Durchschnitt: VERHANDELN mit „über dem Durchschnitt der Gegend“ (Urteil wie vorher)');
 const e4 = Q.empfehlung(Object.assign({}, basisD, { marktwert: 250000, verkehrswert: 400000 }));
-ok(e4.verdict === 'VERHANDELN' && e4.wert && e4.wert.basis === 'verkehrswert', 'Urteil rechnet weiter gegen den Durchschnitt (offene Frage an Marcel), Wertpuffer gegen den Verkehrswert');
+ok(e4.verdict === 'KAUFEN' && e4.wert && e4.wert.basis === 'verkehrswert', 'marktvergleich-2: Urteil gegen den Verkehrswert (400.000 € über dem Kaufpreis): KAUFEN, obwohl über dem Durchschnitt (250.000 €), Wertpuffer gegen den Verkehrswert');
 
 /* ── C ─────────────────────────────────────────────────────────────── */
 console.log('C · Überschrift des Urteils (Quick-Check, Connector)');
@@ -141,7 +151,7 @@ ok(!!zeile && /_svwBelastbar/.test(zeile) && /ertragswert\|sachwert\|vergleichsw
 const pa = lies(path.join(JS, 'pilot-analyse-v4.js'));
 ok(/State\.verkehrswert_vergleich/.test(pa) && /vergleichAussage\(kp,/.test(pa) && /dem Durchschnitt der Gegend'/.test(pa), 'pilot-analyse-v4.js: Kachel am Verkehrswert, Rückfall „Durchschnitt der Gegend“');
 const idx = lies(path.join(WURZEL, 'frontend/index.html'));
-ok(/js\/qc-heuristik\.js\?v=marktvergleich-1/.test(idx) && /js\/calc\.js\?v=marktvergleich-1/.test(idx) && /js\/pilot-analyse-v4\.js\?v=marktvergleich-1/.test(idx), 'Buster in index.html gezogen');
+ok(/js\/qc-heuristik\.js\?v=marktvergleich-\d/.test(idx) && /js\/calc\.js\?v=marktvergleich-1/.test(idx) && /js\/pilot-analyse-v4\.js\?v=marktvergleich-1/.test(idx), 'Buster in index.html gezogen');
 
 /* ── G · Gegenprobe ────────────────────────────────────────────────── */
 console.log('G · Gegenprobe (Stand vor marktvergleich-1)');
@@ -158,6 +168,101 @@ if (altH && altA) {
   const g2 = lauf(KA.QcAuswertung, { mw: 700000, vw: 900000 });
   ok(!/Verkehrswert/.test(g2.ueberschrift), 'alter Stand kennt keinen Verkehrswert, C wäre rot');
 } else ok(false, 'Gegenprobe: alter Stand nicht lesbar (git show)');
+
+/* ── U · marktvergleich-2: Urteil gegen den Verkehrswert ───────────────── */
+console.log('U · Urteil (über Markt, also verhandeln) gegen den Verkehrswert');
+const nackt = (t) => String(t || '').replace(/<\/?strong>/g, '');
+const u1 = Q.empfehlung(Object.assign({}, basisD, { marktwert: 250000, verkehrswert: 400000 }));
+ok(u1.verdict === 'KAUFEN' && u1.urteil_basis === 'verkehrswert' && /Der Preis liegt auch nicht über dem Verkehrswert \(indikativ\)\./.test(u1.text) && !/über dem Durchschnitt der Gegend/.test(u1.text),
+  'Verkehrswert 400.000 € über Kaufpreis 300.000 €, Durchschnitt 250.000 € darunter: KAUFEN, „nicht über dem Verkehrswert (indikativ)“');
+const u2 = Q.empfehlung(Object.assign({}, basisD, { marktwert: 360000, verkehrswert: 270000 }));
+ok(u2.verdict === 'VERHANDELN' && u2.urteil_basis === 'verkehrswert', 'Verkehrswert 270.000 € unter Kaufpreis 300.000 €, Durchschnitt 360.000 € darüber: VERHANDELN (' + u2.verdict + ')');
+ok(/300\.000 € liegen 11 % über dem Verkehrswert \(indikativ\) von 270\.000 €/.test(nackt(u2.text)) && !/Durchschnitt der Gegend von/.test(u2.text),
+  'Wortlaut „liegen 11 % über dem Verkehrswert (indikativ) von 270.000 €“, Prozent auf den Verkehrswert (' + (nackt(u2.text).match(/liegen [^.]*\.[^.]*\./) || [''])[0] + ')');
+ok(u2.ziel_kp === 270000 && /auf 270\.000 € oder darunter verhandeln/.test(nackt(u2.text)), 'Zielpreis höchstens der Verkehrswert (auf 1.000 € abgerundet): ' + u2.ziel_kp);
+const u3 = Q.empfehlung(Object.assign({}, basisD, { verkehrswert: 280000, verkehrswert_art: 'gutachten' }));
+ok(u3.verdict === 'VERHANDELN' && /über dem Verkehrswert laut Gutachten von 280\.000 €/.test(nackt(u3.text)), 'Gutachten 280.000 €, ohne Durchschnitt: VERHANDELN „über dem Verkehrswert laut Gutachten“');
+const u3b = Q.empfehlung(Object.assign({}, basisD, { verkehrswert: 320000, verkehrswert_art: 'bank' }));
+ok(u3b.verdict === 'KAUFEN' && /nicht über dem Verkehrswert laut Bankbewertung/.test(u3b.text), 'Bank 320.000 € über dem Kaufpreis: KAUFEN „nicht über dem Verkehrswert laut Bankbewertung“');
+const u4 = Q.empfehlung(Object.assign({}, basisD, { score: 60, marktwert: 360000, verkehrswert: 270000 }));
+ok(u4.verdict === 'VERHANDELN' && u4.ziel_kp <= 270000, 'Solide (60), Verkehrswert unter dem Kaufpreis: VERHANDELN, Zielpreis ' + u4.ziel_kp + ' höchstens Verkehrswert');
+const u5 = Q.empfehlung(Object.assign({}, basisD, { score: 60, marktwert: 250000, verkehrswert: 400000, nkm: 2500, cfMon: 300 }));
+ok(u5.verdict === 'VERHANDELN' && u5.ziel_kp === 250000, 'Solide (60): der Durchschnitt bleibt Obergrenze des Zielpreises (zielKaufpreis unverändert), nur das Urteil „über Markt“ wechselt die Basis (' + u5.verdict + ', ' + u5.ziel_kp + ')');
+const finD = Object.assign({}, basisD, { score: 30, cfMon: -200, nkm: 1500, bmr: 6, zielBmr: 5, lageklasse: 'B', annuitaetPct: 6 });
+const u6a = Q.empfehlung(Object.assign({}, finD, { marktwert: 250000, verkehrswert: 400000 }));
+ok(u6a.finanzierung && u6a.verdict === 'PRUEFEN' && /der Preis liegt nicht über dem Verkehrswert \(indikativ\)/.test(u6a.text), 'Finanzierung: Verkehrswert über dem Kaufpreis, Durchschnitt darunter: PRUEFEN „nicht über dem Verkehrswert (indikativ)“ (' + u6a.verdict + ')');
+const u6b = Q.empfehlung(Object.assign({}, finD, { marktwert: 360000, verkehrswert: 270000 }));
+ok(!u6b.finanzierung, 'Finanzierung: Verkehrswert unter dem Kaufpreis, kein „Objekt passt“ (Preis über dem Verkehrswert)');
+/* Ohne Verkehrswert: Zahl für Zahl wie vor marktvergleich-2 */
+let altK = null;
+try { altK = kerne(execSync('git show 4d0a9baac:frontend/js/qc-heuristik.js', { cwd: WURZEL, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }), lies(path.join(JS, 'qc-auswertung.js'))); } catch (e) { altK = null; }
+if (altK) {
+  let n = 0, abw = 0, beispiel = '';
+  const ohne = (e) => { const c = Object.assign({}, e); delete c.urteil_basis; return JSON.stringify(c); };
+  for (const score of [20, 38, 45, 55, 65, 72, 80, 92]) for (const kp of [150000, 300000, 600000]) for (const mwF of [null, 0.8, 0.95, 1.05, 1.3])
+    for (const cf of [-250, 0, 180]) for (const lk of [null, 'B']) for (const best of [false, true]) {
+      const d = { score, kp, nkm: kp * 0.055 / 12, bmr: 5.5, nmr: 4, cfMon: cf, dscr: 1.15, ltv: 85, ekr: 6, bewirtPctNkm: 22, zielBmr: lk ? 5 : null, lageklasse: lk,
+        objektart: 'ETW', marktwert: mwF == null ? null : kp * mwF, annuitaetPct: 5.5, bestand: best, durchschnitt_qm: 2500 };
+      n++;
+      const a = ohne(Q.empfehlung(Object.assign({}, d))), b = JSON.stringify(altK.QcHeuristik.empfehlung(Object.assign({}, d)));
+      if (a !== b) { abw++; if (!beispiel) beispiel = JSON.stringify(d); }
+    }
+  ok(abw === 0, 'ohne Verkehrswert: ' + n + ' Fälle Zahl für Zahl gleich dem Stand vor marktvergleich-2 (Urteil, Text, Zielpreis, Wertpuffer, Lage, Finanzierung)' + (abw ? ', ' + abw + ' abweichend, z. B. ' + beispiel : ''));
+  const g = altK.QcHeuristik.empfehlung(Object.assign({}, basisD, { marktwert: 360000, verkehrswert: 270000 }));
+  ok(g.verdict === 'KAUFEN', 'Gegenprobe: der alte Kern sagt mit Verkehrswert 270.000 € unter Kaufpreis 300.000 € weiter KAUFEN, U wäre rot (' + g.verdict + ')');
+} else ok(false, 'Stand vor marktvergleich-2 nicht lesbar (git show 4d0a9baac)');
+/* Score unberührt: dealscore2/dealscore lesen weder den Urteil-Verkehrswert noch die Empfehlung */
+const ds2 = lies(path.join(JS, 'dealscore2.js')), dsc = lies(path.join(JS, 'dealscore.js'));
+ok(!/verkehrswert_vergleich|vergleichAussage|urteil_basis/.test(ds2 + dsc), 'Score-Kerne (dealscore.js, dealscore2.js) lesen den Urteil-Verkehrswert nicht: Score und Teilnoten unverändert');
+if (OR) {
+  const faelle = [{ _wert_anker: { wert: 380000, art: 'ertragswert' } }, { _wert_anker: { wert: 380000, art: 'mpi_mit' } }, { _wert_anker: { wert: 380000, art: 'aufteiler' } },
+    { svwert: '400.000', svw_herkunft: 'gutachten' }, { svwert: '400.000', svw_herkunft: 'eigene' }, { svwert: '400.000', svw_herkunft: 'indikation', _wert_anker: { wert: 390000, art: 'sachwert' } },
+    { bankval: '410000' }, {}];
+  const ergV = () => ({ vorhanden: {}, vom_nutzer: { d1z: 4, d1t: 2 }, vorschlag: {}, fehlt: [] });
+  const gleich = faelle.every((f) => { const o = Object.assign({ kp: '300000', nkm: '1500', wfl: '100', hg_nul: '150' }, f);
+    return JSON.stringify(OR.verkehrswertAus(o)) === JSON.stringify(OR.rechnen(o, { erg: ergV() }).verkehrswert); });
+  ok(typeof OR.verkehrswertAus === 'function' && gleich, 'objektRechnung.verkehrswertAus == rechnen().verkehrswert (' + faelle.length + ' Fälle: Stufe 3, MPI, Aufteiler, Gutachten, eigene, Indikation, Bank, leer)');
+  const rU = OR.rechnen({ kp: '300000', nkm: '1500', wfl: '100', hg_nul: '150', _wert_anker: { wert: 270000, art: 'ertragswert' } }, { erg: ergV() });
+  const hU = OR.bewerten(rU, 78, { marktBasis: 360000 }).H.empfehlung;
+  ok(hU && hU.verdict === 'VERHANDELN' && /über dem Verkehrswert \(indikativ\) von/.test(hU.text), 'Telegram/Flow (objektRechnung.bewerten): Anker 270.000 € unter Kaufpreis, VERHANDELN gegen den Verkehrswert');
+}
+/* Connector: quickcheck_auswertung mit objekt_id, Abhängigkeiten ersetzt (keine DB, kein Netz) */
+{
+  const Module = require('module');
+  const POOL = { query: async () => ({ rowCount: 0, rows: [] }) };
+  const origLoad = Module._load;
+  Module._load = function (req) { if (/[\\/]db[\\/]pool(\.js)?$/.test(req) || (req.startsWith('.') && /[\\/]pool$/.test(req))) return POOL; return origLoad.apply(this, arguments); };
+  let QCM = null;
+  try { const w = console.warn; console.warn = () => {}; QCM = require(path.join(WURZEL, 'backend/src/services/mcp/quickcheck.js')); console.warn = w; } catch (e) { ok(false, 'Connector quickcheck.js ladbar (' + e.message + ')'); }
+  if (QCM) {
+    const OID = '11111111-2222-4333-8444-555555555555';
+    let vwStub = { gefunden: true, objektnummer: '2026-043', vw: { wert: 120000, art: 'indikativ' } };
+    QCM._setzeDeps({ profil: async () => ({ investment: {}, lage: { klassen: { B: { ziel_bmr: 5 } } }, ds: {}, schwellen: {} }), bauzins: async () => null, ags: async () => null,
+      mietspiegel: async () => null, faktorOhne: async () => null, objektVerkehrswert: async (uid, id) => (id === OID ? vwStub : { gefunden: false }) });
+    const ctx = { userId: 'u1' };
+    const args = { kaufpreis: 150000, nettokaltmiete_monat: 1000, wohnflaeche: 70, plz: '33602', ort: 'Bielefeld', objektart: 'ETW', zustand: 'keine_angabe',
+      hausgeld_monat: 200, nicht_umlagefaehig_prozent: 30, zins: 3.5, tilgung: 2, eigenkapital: 40000 };
+    const q0 = await QCM.quickcheck_auswertung(ctx, Object.assign({}, args));
+    const qv = await QCM.quickcheck_auswertung(ctx, Object.assign({}, args, { objekt_id: OID }));
+    vwStub = { gefunden: true, objektnummer: '2026-043', vw: { wert: 200000, art: 'gutachten' } };
+    const qk = await QCM.quickcheck_auswertung(ctx, Object.assign({}, args, { objekt_id: OID }));
+    vwStub = { gefunden: true, objektnummer: '2026-043', vw: null };
+    const qn = await QCM.quickcheck_auswertung(ctx, Object.assign({}, args, { objekt_id: OID }));
+    const s0 = q0.ersteinschaetzung || {}, sv = qv.ersteinschaetzung || {}, sk = qk.ersteinschaetzung || {}, sn = qn.ersteinschaetzung || {};
+    ok(q0.ok && s0.score >= 70 && s0.urteil === 'KAUFEN' && !q0.verkehrswert_objekt, 'Connector ohne objekt_id: Score ' + s0.score + ', ' + s0.urteil + ', kein verkehrswert_objekt' + (q0.ok ? '' : ' (' + q0.hinweis + ')'));
+    ok(qv.ok && sv.score === s0.score && sv.urteil === 'VERHANDELN' && qv.verkehrswert_objekt && qv.verkehrswert_objekt.urteil_gegen === 'verkehrswert'
+      && /Verkehrswert \(indikativ\) 120\.000 €, der Kaufpreis liegt 25 % darüber\./.test(qv.verkehrswert_objekt.kaufpreis_zum_verkehrswert || ''),
+      'Connector mit objekt_id, Verkehrswert 120.000 € unter Kaufpreis: ' + sv.urteil + ', Score gleich (' + sv.score + '), Satz „' + (qv.verkehrswert_objekt && qv.verkehrswert_objekt.kaufpreis_zum_verkehrswert) + '“');
+    ok(qv.ok && qv.annahmen.some((t) => /Verkehrswert \(indikativ, DealPilot-Bewertung\) 120\.000 € aus dem gespeicherten Objekt 2026-043/.test(t)) && qv.eingaben.objekt_id === OID && !(qv.eigene || []).includes('objekt_id'),
+      'Annahme nennt den Verkehrswert aus dem Objekt, eingaben trägt objekt_id für das Neurechnen');
+    ok(qk.ok && sk.urteil === 'KAUFEN' && qk.verkehrswert_objekt.art === 'gutachten' && /nicht über dem Verkehrswert laut Gutachten/.test(sk.begruendung || ''), 'Connector, Gutachten 200.000 € über dem Kaufpreis: KAUFEN „nicht über dem Verkehrswert laut Gutachten“');
+    ok(qn.ok && sn.urteil === s0.urteil && sn.begruendung === s0.begruendung && qn.verkehrswert_objekt.wert === null && qn.annahmen.some((t) => /kein Verkehrswert gespeichert/.test(t)),
+      'Connector, Objekt ohne Verkehrswert: Urteil und Text wie ohne objekt_id, die Annahme sagt es');
+    ok(!!QCM.WERKZEUG.parameter.properties.objekt_id && !!QCM.WERKZEUG.ausgabe.properties.verkehrswert_objekt, 'Werkzeug-Schema: Parameter objekt_id und Ausgabe verkehrswert_objekt');
+    QCM._setzeDeps(null);
+  }
+  Module._load = origLoad;
+}
 
 console.log('\n' + gruen + ' grün, ' + rot + ' rot');
 process.exit(rot ? 1 : 0);
