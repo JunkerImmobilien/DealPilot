@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ Prod-Rollout release-1207g (ms-norddeich, marktvergleich-2, v6430 Connector-Hilfe, v6440 Pilot-Suchkern, Film-Skripte) · FERTIG 07.12.2026, Prod 81a30911d
+Merge von staging c37de0ac2 auf origin/main, Hückelhoven und Staging-Demos wie main. Mietableitungen ohne Hückelhoven (135 Raster): miete behalten (Median 7,0 → 7,1, schlechter), regional/form unverändert. `_pruefsummen.json` neu geschrieben (CRLF-Falle, diesmal `hilfe-suche-kern.js`). Alle Prüfer RC 0, Register SOLL = IST 6.515, Norden 6,73 / Norddeich 7,60 Prod = Staging, Greifswald 6,67, Hückelhoven ohne Werte, `SERVER_VERSION` 6430, App lädt Pilot-Suchkern `v6440` und `qc-heuristik` `marktvergleich-2`, gold-audit RC 0. Einzelheiten Rollout-Journal release-1207g.
+
 ## ✓ v6440 Pilot (F1) sucht wie der Connector, EIN Suchkern hilfe-suche-kern.js · FERTIG 07.12.2026, Staging 59cf5f1c3 (nicht Prod)
 Befund: Pilot und Connector hatten zwei Suchen. Im Piloten fanden Mietpreisbremse und Spekulationsfrist nichts, Kappungsgrenze traf die 15%-Grenze, keine Lernvideos, kein Glossar. Jetzt EIN Kern `frontend/js/hilfe-suche-kern.js` (Browser direkt, Backend gespiegelt über rechenkerne-spiegeln), Daten `pilot-hilfe-daten.js` aus frontend-konstanten.mjs, Pilot mit Glossar-Karte, Lernvideos mit Kapitel-Sprung, Atlas-Stationen, Rubriken, Ausblenden, Kompaktmodus und Support bleiben. Drei Korrekturen im Kern (Objekte löschen, Wetter, Preisfrage). Prüfer `pilot-pruefen` F (Gleichlauf über 56 Fragen mit und ohne Vorschau), `mcp-hilfe-pruefen` D, `tools/hilfe-fragen.mjs`, `tools/pilot-fachfragen-messen.mjs` (Bilder `Dateien/Demos/pilot-fachfragen-2026-12-07/`). Einzelheiten `wissen/2026-12-07.md` Abschnitt v6440. Rest: Marcel testet im Piloten, dann Prod.
 
