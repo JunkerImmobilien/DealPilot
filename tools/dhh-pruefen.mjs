@@ -122,10 +122,11 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   if (g14.qm > g8.qm) ok('G 14 Punkte heben mehr als 8'); else fehl('G 14 Punkte nicht über 8');
 }
 {
-  const qcs = qc.replace(/\r\n/g, '\n');
-  if (/function _qcModPunkte\(i\)/.test(qcs) && /mb\.herkunft === 'eigene' \|\| mb\.herkunft === 'zustand' \|\| mb\.herkunft === 'abgeleitet'/.test(qcs)) ok('G Quick-Check nimmt nur echte Angaben (eigene, Zustand, Ableitung)'); else fehl('G Quick-Check: Herkunftsregel der Punkte fehlt');
+  /* release-1207 · seit v6090 stehen Punkte-Regel und Mietspiegel-Anfrage in js/qc-auswertung.js (modPunkte, mietspiegelAnfrage), die Seite ruft sie */
+  const qcs = qc.replace(/\r\n/g, '\n') + '\n' + fs.readFileSync(path.join(wurzel, 'frontend/js/qc-auswertung.js'), 'utf8').replace(/\r\n/g, '\n');
+  if (/function (_qcModPunkte\(i\)|modPunkte\(mb\))/.test(qcs) &&/mb\.herkunft === 'eigene' \|\| mb\.herkunft === 'zustand' \|\| mb\.herkunft === 'abgeleitet'/.test(qcs)) ok('G Quick-Check nimmt nur echte Angaben (eigene, Zustand, Ableitung)'); else fehl('G Quick-Check: Herkunftsregel der Punkte fehlt');
   if (/'&mod_punkte=' \+ mp/.test(qcs)) ok('G Quick-Check übergibt mod_punkte an die Route'); else fehl('G Quick-Check übergibt mod_punkte nicht');
-  if (/_qcMsFuer\(_ags, bjQ, wfl, _art, _qcModPunkte\(i\), _einh\)/.test(qcs)) ok('G Quick-Check ruft die Mietkette mit den Punkten'); else fehl('G Mietkette ohne Punkte gerufen');
+  if (/_qcMsFuer\(_ags, bjQ, wfl, _art, _qcModPunkte\(i\), _einh\)|_qcMsFuer\(anf\.ags, anf\.bj, anf\.wfl, anf\.objart, anf\.mod_punkte, anf\.einheiten\)/.test(qcs)) ok('G Quick-Check ruft die Mietkette mit den Punkten'); else fehl('G Mietkette ohne Punkte gerufen');
   if (/\+ '\|' \+ mp \+ '\|' \+ eh;/.test(qcs)) ok('G Zwischenspeicher trennt nach Punkten und Wohnungen'); else fehl('G Zwischenspeicher mischt Punkte');
 }
 
@@ -232,7 +233,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const rE = ri({ objart: 'Einfamilienhaus mit Einliegerwohnung', wfl: '195' });
   if (rE.units === 2) ok('I Mapper: Einfamilienhaus mit Einliegerwohnung ohne Angabe = 2 Wohnungen'); else fehl('I Mapper Einlieger: units ' + rE.units);
   /* Quick-Check-Verdrahtung (Prüfer 2: unbewacht) */
-  const qcs = qc.replace(/\r\n/g, '\n'), qb = rd('frontend/js/qc-bridge.js'), mfh = rd('frontend/js/mfh-einheiten.js'), bwk = rd('frontend/js/bwk-profil.js');
+  const qcs = qc.replace(/\r\n/g, '\n') + '\n' + rd('frontend/js/qc-auswertung.js').replace(/\r\n/g, '\n'), qb = rd('frontend/js/qc-bridge.js'), mfh = rd('frontend/js/mfh-einheiten.js'), bwk = rd('frontend/js/bwk-profil.js');
   if (/\['qc_einheiten', ''\]/.test(qb)) ok('I Träger qc_einheiten in qc-bridge.js'); else fehl('I qc-bridge ohne qc_einheiten');
   if (/\{ id: 'einheiten', required: false \}/.test(qcs)) ok('I Feld einheiten in den FIELDS des Quick-Checks'); else fehl('I FIELDS ohne einheiten');
   if (/if \(!\/\^\(MFH\|ZFH\|DHH\|EFH\)\$\/\.test\(_art\)\) _einh = 0;/.test(qcs)) ok('I Quick-Check: Reihenhaus ohne alte Wohnungszahl'); else fehl('I Quick-Check: _einh beim RH');

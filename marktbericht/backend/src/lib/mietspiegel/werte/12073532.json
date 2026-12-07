@@ -19,7 +19,15 @@
  "rundung": 2,
  "hinweis": "Tabelle ohne Wohnflächenachse: Baualtersklasse × Lage (Kernstadt/Ortsteile) × Modernisierungsgrad × Balkon/Terrasse × Aufzug × energetische Beschaffenheit (S. 6–7). Die vier Merkmale Modernisierungsgrad, Balkon, Aufzug und energetische Beschaffenheit sind als EINE Ausstattungsachse mit zusammengesetztem Schlüssel abgebildet (nur die im Dokument belegten Kombinationen); Lage und Ausstattung haben keinen Standard, ohne Angabe kein Wert. Leerfelder „–“ (unter 13 Mietwerte) nicht eingetragen. Mit * markiert (unter 30 Datensätze, „Aussage eingeschränkt“): bis 1955 kernstadt vollmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut; bis 1955 kernstadt vollmodernisiert, Balkon/Terrasse nein, Aufzug ja, energetische Beschaffenheit sehr gut; bis 1955 kernstadt vollmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit sehr gut; bis 1955 kernstadt geringmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit gut; 1956–1989 kernstadt geringmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut; 1956–1989 ortsteile vollmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit gut; 1956–1989 ortsteile vollmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut. Die Klasse „einfache energetische Beschaffenheit“ (EEK F bis H, S. 10) hat kein besetztes Feld. Feld 2004–2025/Kernstadt/voll/Balkon ja/Aufzug ja/gut: Mittelwert 7,88 gleich Spannenobergrenze 7,88, so gedruckt (Druckbild geprüft). Mittelwert = arithmetisches Mittel, Spanne = zwei Drittel der Mieten (S. 5). Werte am Druckbild (PDF-S. 8–9) abgelesen und mit der Textschicht abgeglichen (gleich). Nur Wohnungen in Mehrfamilienhäusern, Wohn- und Geschäftshäusern und Geschosswohnungsbau mit drei oder mehr Wohneinheiten (S. 4). Umfassend kernsanierte Altbauten werden einer jüngeren Baualtersklasse zugeordnet (S. 9).",
  "haus": {
-  "regel": "ausgeschlossen",
+  "regel": "orientierung",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "hinweis": "Ein- und Zweifamilienhäuser fehlen nur in der Erhebung, kein Ausschluss des Geltungsbereichs (Maßstab D7)",
   "beleg": "S. 4 Abschnitt 6: „Nicht in den Mietspiegel aufgenommen wurden: Wohnungen in Ein- und Zweifamilienhäusern“"
  },
  "tabelle": {

@@ -122,6 +122,14 @@ export const EINTRAEGE = [
     antwort: 'Ja, mit derselben Auswertung und als Ansicht: Ersteinschätzung mit Score und Stufe, Prüfsteine und Verhandlungsempfehlung. Gefällt dir das Ergebnis, legt Claude daraus ein Objekt an oder überträgt die Werte auf ein vorhandenes, erst nach deinem Ja.',
     sagen: 'Mach einen Quick-Check für die Wohnung in Bielefeld und leg sie danach an.', werkzeuge: ['quickcheck_auswertung', 'quickcheck_uebernehmen', 'quickcheck_zuordnen'],
     prompts: ['objekt_pruefen_und_anlegen'], worte: 'quick check quickcheck ersteinschaetzung pruefsteine verhandlung uebernehmen' },
+  { id: 'quickcheck_gefuehrt', rubriken: ['rechnen', 'ansichten'], frage: 'Kann Claude mich die Zahlen für einen Quick-Check abfragen?',
+    antwort: 'Ja. Claude fragt die sechs Angaben nacheinander ab, also Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ und Ort, Hausgeld und den nicht umlagefähigen Anteil, oder nimmt alle auf einmal. Dann rechnet Claude wie die App und zeigt Score, Stufe und Ampeln. Gespeichert wird erst nach deinem Ja.',
+    sagen: 'Mach einen Quick-Check mit mir und frag mich die Zahlen ab.', werkzeuge: ['quickcheck_gefuehrt'],
+    worte: 'quick check quickcheck abfragen fragen schritt fuer schritt gefuehrt zahlen eingeben' },
+  { id: 'objekt_neu', rubriken: ['aendern'], frage: 'Wie lege ich mit Claude ein neues Objekt an?',
+    antwort: 'Wie in der App fragt Claude zuerst, was du vorhast, und schlägt dann den passenden Weg vor: einen Quick-Check oder das komplette Objekt Schritt für Schritt. Dabei wird noch nichts gespeichert.',
+    sagen: 'Ich habe eine Wohnung gefunden, leg ein neues Objekt an.', werkzeuge: ['objekt_neu'],
+    worte: 'neues objekt anlegen gefunden wohnung haus vorhaben vermieten' },
   { id: 'was_waere_wenn', rubriken: ['rechnen'], frage: 'Kann Claude durchspielen, was wäre wenn?',
     antwort: 'Ja. Claude rechnet ein gespeichertes Objekt mit anderen Werten durch, etwa Kaufpreis, Miete, Zins, Tilgung oder Eigenkapital, und zeigt vorher und nachher. Am Objekt ändert sich dabei nichts.',
     sagen: 'Was bringt bei der Westerfeldstraße eine Tilgung von 1 statt 2 Prozent?', werkzeuge: ['was_waere_wenn'], worte: 'was waere wenn szenario durchspielen simulieren anders annahme' },
@@ -228,6 +236,15 @@ export const EINTRAEGE = [
     antwort: 'Ja, wenn dein ImmoMetrica-Konto in DealPilot hinterlegt ist: deine Suchaufträge, neue Treffer und Preissenkungen. Ein passendes Angebot legt Claude nach deinem Ja als Objekt in Prüfung an.',
     sagen: 'Gibt es neue Treffer in meinen ImmoMetrica-Suchen?', werkzeuge: ['immometrica_treffer', 'immometrica_uebernehmen'],
     worte: 'immometrica suchauftrag suchauftraege treffer suche preissenkung neue angebote' },
+  { id: 'immometrica_angebote', rubriken: ['akquise', 'ansichten'], frage: 'Kann Claude die Angebote einer ImmoMetrica-Suche abrufen?',
+    antwort: 'Ja. Claude ruft die Angebote einer Suche ab und zeigt sie in einer Ansicht, auf Wunsch nur neue oder nach Rendite sortiert. Jeder Abruf zählt auf dein ImmoMetrica-Kontingent, deshalb fragt Claude vorher, außer du hast den Abruf ohne Rückfrage eingeschaltet. Den Stand des Kontingents zeigt Claude dir jederzeit.',
+    sagen: 'Zeig mir die neuen Angebote meiner Suche Bielefeld, die mit der besten Rendite zuerst.', kosten: 'Jeder Abruf zählt auf dein ImmoMetrica-Kontingent.',
+    werkzeuge: ['immometrica_angebote', 'immometrica_kontingent', 'immometrica_abruf_automatik'],
+    worte: 'immometrica angebote abrufen kontingent verbrauch abruf rueckfrage automatisch rendite neue liste' },
+  { id: 'einrichtung_gefuehrt', rubriken: ['verbinden'], frage: 'Kann Claude mich durch die Einrichtung von DealPilot führen?',
+    antwort: 'Ja. Claude startet mit einer Übersicht, was du als Nächstes tun kannst, und führt dich Schritt für Schritt durch die Einrichtung: deine Daten, Anlegerprofil, Steuer, Bewertung und Verbindungen. Schritte, die du nicht brauchst, lässt du aus. Gespeichert wird erst nach deinem Ja.',
+    sagen: 'Richte DealPilot mit mir ein.', werkzeuge: ['dealpilot_start', 'einrichtung_gefuehrt', 'einrichtung_speichern'], prompts: ['dealpilot_starten'],
+    worte: 'einrichtung einrichten start starten anfangen erste schritte anlegerprofil steuer bewertung verbindungen gefuehrt' },
 
   /* ── Aufgaben und Termine ── */
   { id: 'tagesplan', rubriken: ['aufgaben', 'ansichten'], hub: true, frage: 'Zeigt Claude meine Termine und Aufgaben?',
@@ -319,7 +336,8 @@ export const EINTRAEGE = [
 
 /* Werkzeuge im Code, die der Kunde hier nicht als eigene Fähigkeit sieht, mit Grund. Jede Zeile braucht einen Grund. */
 export const INTERN = {
-  vermoegen_lesen: 'nur mit Vorschau-Freigabe „vermoegen“ (Vermögen & Haushalt), für Kunden nicht sichtbar'
+  vermoegen_lesen: 'nur mit Vorschau-Freigabe „vermoegen“ (Vermögen & Haushalt), für Kunden nicht sichtbar',
+  haus_check: 'nur mit Vorschau-Freigabe „eigennutzer“ (Selbst nutzen), für Kunden nicht sichtbar'
 };
 
 /* Synonymgruppen für die Freitextsuche (normalisiert: klein, ä=ae, ß=ss). Jedes Wort einer Gruppe findet die anderen. */

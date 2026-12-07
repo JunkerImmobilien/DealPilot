@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 111,
- "eintraege": 73,
+ "werkzeuge": 122,
+ "eintraege": 78,
  "rubriken": [
   {
    "id": "ansichten",
@@ -445,6 +445,29 @@ window.DpClaudePilotWissen = {
    "worte": "vivi hausverwaltung verwaltung handwerker vorgaenge schadensmeldung mieterportal buchungen"
   },
   {
+   "id": "vivi_abrechnung",
+   "rubriken": [
+    "verbinden",
+    "lesen"
+   ],
+   "frage": "Kann Claude mit DealPilot und ViVi zusammen meine Abrechnungen vorbereiten?",
+   "antwort": "Ja. Mit dem Skill für Abrechnungen mit ViVi (unten im Abschnitt zum Herunterladen) oder dem Ablauf „Abrechnung mit ViVi“ prüft Claude die Nebenkostenabrechnung, bereitet die Anlage V vor, gleicht Mieteingänge gegen das Soll ab und macht den Jahresabschluss je Objekt. Am besten verbindest du dazu auch den Connector von ViVi. Claude liest und rechnet, geändert wird nur nach deinem Ja. Keine Steuer- und keine Rechtsberatung.",
+   "sagen": "Prüf meine Nebenkostenabrechnung 2025 für die Lindenallee.",
+   "kosten": "ViVi gibt es ab dem Paket Investor.",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "vivi_belege",
+    "vivi_einheiten",
+    "mieterhoehung_berechnen",
+    "mieterhoehung_eintragen"
+   ],
+   "worte": "skill abrechnung nebenkosten nebenkostenabrechnung betriebskosten anlage v mieteingaenge mietrueckstand rueckstand jahresabschluss vivi"
+  },
+  {
    "id": "track_record",
    "rubriken": [
     "lesen",
@@ -526,6 +549,45 @@ window.DpClaudePilotWissen = {
     "quickcheck_zuordnen"
    ],
    "worte": "quick check quickcheck ersteinschaetzung pruefsteine verhandlung uebernehmen"
+  },
+  {
+   "id": "quickcheck_gefuehrt",
+   "rubriken": [
+    "rechnen",
+    "ansichten"
+   ],
+   "frage": "Kann Claude mich die Zahlen für einen Quick-Check abfragen?",
+   "antwort": "Ja. Claude fragt die sechs Angaben nacheinander ab, also Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ und Ort, Hausgeld und den nicht umlagefähigen Anteil, oder nimmt alle auf einmal. Dann rechnet Claude wie die App und zeigt Score, Stufe und Ampeln. Gespeichert wird erst nach deinem Ja.",
+   "sagen": "Mach einen Quick-Check mit mir und frag mich die Zahlen ab.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "quickcheck_gefuehrt"
+   ],
+   "worte": "quick check quickcheck abfragen fragen schritt fuer schritt gefuehrt zahlen eingeben"
+  },
+  {
+   "id": "objekt_neu",
+   "rubriken": [
+    "aendern"
+   ],
+   "frage": "Wie lege ich mit Claude ein neues Objekt an?",
+   "antwort": "Wie in der App fragt Claude zuerst, was du vorhast, und schlägt dann den passenden Weg vor: einen Quick-Check oder das komplette Objekt Schritt für Schritt. Dabei wird noch nichts gespeichert.",
+   "sagen": "Ich habe eine Wohnung gefunden, leg ein neues Objekt an.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "objekt_neu"
+   ],
+   "worte": "neues objekt anlegen gefunden wohnung haus vorhaben vermieten"
   },
   {
    "id": "was_waere_wenn",
@@ -618,7 +680,7 @@ window.DpClaudePilotWissen = {
    "hub": false,
    "fragtVorher": false,
    "kostet": false,
-   "ansicht": false,
+   "ansicht": true,
    "pdf": false,
    "werkzeuge": [
     "objekt_gefuehrt"
@@ -1049,6 +1111,49 @@ window.DpClaudePilotWissen = {
     "immometrica_uebernehmen"
    ],
    "worte": "immometrica suchauftrag suchauftraege treffer suche preissenkung neue angebote"
+  },
+  {
+   "id": "immometrica_angebote",
+   "rubriken": [
+    "akquise",
+    "ansichten"
+   ],
+   "frage": "Kann Claude die Angebote einer ImmoMetrica-Suche abrufen?",
+   "antwort": "Ja. Claude ruft die Angebote einer Suche ab und zeigt sie in einer Ansicht, auf Wunsch nur neue oder nach Rendite sortiert. Jeder Abruf zählt auf dein ImmoMetrica-Kontingent, deshalb fragt Claude vorher, außer du hast den Abruf ohne Rückfrage eingeschaltet. Den Stand des Kontingents zeigt Claude dir jederzeit.",
+   "sagen": "Zeig mir die neuen Angebote meiner Suche Bielefeld, die mit der besten Rendite zuerst.",
+   "kosten": "Jeder Abruf zählt auf dein ImmoMetrica-Kontingent.",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "immometrica_angebote",
+    "immometrica_kontingent",
+    "immometrica_abruf_automatik"
+   ],
+   "worte": "immometrica angebote abrufen kontingent verbrauch abruf rueckfrage automatisch rendite neue liste"
+  },
+  {
+   "id": "einrichtung_gefuehrt",
+   "rubriken": [
+    "verbinden"
+   ],
+   "frage": "Kann Claude mich durch die Einrichtung von DealPilot führen?",
+   "antwort": "Ja. Claude startet mit einer Übersicht, was du als Nächstes tun kannst, und führt dich Schritt für Schritt durch die Einrichtung: deine Daten, Anlegerprofil, Steuer, Bewertung und Verbindungen. Schritte, die du nicht brauchst, lässt du aus. Gespeichert wird erst nach deinem Ja.",
+   "sagen": "Richte DealPilot mit mir ein.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "dealpilot_start",
+    "einrichtung_gefuehrt",
+    "einrichtung_speichern"
+   ],
+   "worte": "einrichtung einrichten start starten anfangen erste schritte anlegerprofil steuer bewertung verbindungen gefuehrt"
   },
   {
    "id": "tagesplan",

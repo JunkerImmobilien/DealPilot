@@ -322,7 +322,8 @@ zeile = Object.assign({}, zeile, { data: Object.assign({}, zeile.data, { _jahre:
 /* Frontend: Absprung mit Jahr */
 const sp = fs.readFileSync(path.join(WURZEL, 'frontend/js/sprung.js'), 'utf8'), jag = fs.readFileSync(path.join(WURZEL, 'frontend/js/jahresabgleich.js'), 'utf8'), ixh = fs.readFileSync(path.join(WURZEL, 'frontend/index.html'), 'utf8');
 ok(/'datei', 'jahr'\]/.test(sp) && /DpJahresabgleich\.jahrWaehlen\(J\)/.test(sp) && /DpJahresabschluss\.oeffnen\(J\)/.test(sp) && /jahrWaehlen: jahrWaehlen/.test(jag), 'sprung.js: &jahr= wählt das Jahr im Jahresabgleich, &fenster=jahresabschluss öffnet den Assistenten')
-ok(/js\/sprung\.js\?v=v6210/.test(ixh) && /js\/jahresabgleich\.js\?v=v6210/.test(ixh), 'Cache-Buster sprung.js und jahresabgleich.js auf v6210');
+/* release-1207 · jahresabgleich.js trägt seit v6310 (Mieterhöhung) einen neueren Buster: ab v6210 genügt, die Frische prüft buster-ebenen-pruefen */
+ok(/js\/sprung\.js\?v=v6(2[1-9]|[3-9]\d)\d[a-z]?"/.test(ixh) && /js\/jahresabgleich\.js\?v=v6(2[1-9]|[3-9]\d)\d[a-z]?"/.test(ixh), 'Cache-Buster sprung.js und jahresabgleich.js ab v6210');
 
 /* Fälle für die Ansicht (erfundene Daten): ein Objekt, Portfolio mit drei Objekten, fehlende Anlage V */
 const pfFall = JSON.parse(JSON.stringify(e3));
