@@ -2,7 +2,7 @@
 
 Erzeugt am 2026-12-07 mit `node tools/mietspiegel-arbeitsliste.mjs` aus `marktbericht/backend/src/lib/mietspiegel/verzeichnis.json` (alle Gemeinden ab 50.000 Einwohnern, Destatis 31.12.2024, dazu die Demo-Orte) und dem Ordner `werte/`.
 
-**Gesamt:** 716 Gemeinden · verboten 129 · fertig 265 · unklar 162 · kein 63 · gesperrt 55 · offen 40 · nicht_frei 2
+**Gesamt:** 716 Gemeinden · verboten 130 · fertig 265 · unklar 159 · kein 66 · gesperrt 55 · offen 39 · nicht_frei 2
 
 Status: **fertig** = Wertedatei frei nutzbar · **gesperrt** = Wertedatei mit Rechtevorbehalt (`freigabe: gesperrt`, nur Staging) · **verboten** = Speicherverbot im Dokument, nie eine Datei · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · **unklar** = Art erst klären · **kein** = Gemeinde hat keinen.
 
@@ -591,9 +591,9 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Homburg | 10045114 | 43.382 | einfach | tabelle | frei | nächste 2026 | OFFEN | [Quelle](https://www.homburg.de/media/kkzfakrk/mietspiegel_2020.pdf) |
 | St. Ingbert | 10045117 | 35.453 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.homburg.de/media/kkzfakrk/mietspiegel_2020.pdf) |
 
-## Region Süd (BW, BY) · verboten 72, gesperrt 18, fertig 16, kein 20, unklar 56, offen 12
+## Region Süd (BW, BY) · verboten 73, gesperrt 18, fertig 16, kein 23, unklar 53, offen 11
 
-### Baden-Württemberg · 115 Gemeinden · verboten 49, gesperrt 13, fertig 6, kein 10, unklar 25, offen 12
+### Baden-Württemberg · 115 Gemeinden · verboten 50, gesperrt 13, fertig 6, kein 11, unklar 24, offen 11
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -634,7 +634,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Weinheim | 08226096 | 45.919 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Rottenburg am Neckar | 08416036 | 45.579 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Bietigheim-Bissingen | 08118079 | 43.354 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.bietigheim-bissingen.de/fileadmin/user_upload_stadtverwaltung/seitenstruktur/buergerservice-rathaus-politik/bauen-und-wohnen/wohnen-mietspiegel/Mietspiegel_2026.pdf) |
-| Schwäbisch Hall | 08127076 | 42.705 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Schwäbisch Hall | 08127076 | 42.705 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://buergerservice.schwaebischhall.de/kontakt-info/faq) |
 | Kirchheim unter Teck | 08116033 | 42.382 | qualifiziert | regression | frei | 2028-11-30 | verboten (Speicherverbot) | [Quelle](https://www.gutachterausschuss-lkes.de/fileadmin/Dateien/Website/Dateien/Mietspiegel/Qualifizierter_Mietspiegel_2026_ZV_GuA_im_LKR_ES.pdf) |
 | Schorndorf | 08119067 | 41.469 | qualifiziert | regression | frei | 2027-07-14 | verboten (Speicherverbot) | [Quelle](https://www.schorndorf.de/ceasy/resource/?id=25691&download=1) |
 | Leinfelden-Echterdingen | 08116078 | 41.448 | qualifiziert | regression | frei |  | fertig | [Quelle](https://a.storyblok.com/f/330605/x/e3fc3147b4/mietspiegelfilderstadt_le-2026.pdf) |
@@ -700,7 +700,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Rheinstetten | 08215108 | 21.267 | einfach | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.rheinstetten.de/site/Rheinstetten/get/params_E1004696904/1995458/mietspiegelbroschuere_rheinstetten_2022.pdf) |
 | Bad Waldsee | 08436009 | 20.838 | qualifiziert | regression | frei | 2027-07-31 | verboten (Speicherverbot) | [Quelle](https://www.bad-waldsee.de/fileadmin/Dateien/Website/Dateien/Buerger/Bauen___Wohnen/2025-07-31_01_Bad_Waldsee_2025_Mietspiegel_V0__clean.pdf) |
 | Tettnang | 08435057 | 20.522 | qualifiziert | regression | frei | 2028-07-31 | verboten (Speicherverbot) | [Quelle](https://www.tettnang.de/de/entwickeln/gutachterausschuss/mietpreisspiegel/tettnang-2026-mietspiegel.pdf?cid=15zj) |
-| Schramberg | 08325053 | 20.415 | qualifiziert | unbekannt | frei | 2028-05-31 | OFFEN | [Quelle](https://www.schramberg.de/de/stadt/bauen-wohnen/mietspiegel.php) |
+| Schramberg | 08325053 | 20.415 | qualifiziert | regression | frei | 2028-05-31 | verboten (Speicherverbot) | [Quelle](https://www.hardt-online.de/fileadmin/Website/Dateien/Wohnen_und_Leben/Mietspiegel/Schramberg_2026_Mietspiegel_V7.pdf) |
 | Müllheim im Markgräflerland | 08315074 | 20.241 | qualifiziert | regression | frei | 2027-12-31 | verboten (Speicherverbot) | [Quelle](https://www.muellheim.de/media/mietspiegel-stadt-muellheim-i-m-2025.pdf) |
 | Schopfheim | 08336081 | 20.198 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Pfullingen | 08415059 | 20.032 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.mietspiegel-pfullingen.de/Mietspiegel_Pfullingen_2025.pdf) |
@@ -713,7 +713,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Altlußheim | 08226003 | 6.317 | einfach | punkte | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hockenheim.de/site/Hockenheim/get/params_E639528925_Dattachment/1628441/Mietu%CC%88bersicht%20als%20Mietspiegel%20anerkannt.pdf) |
 | Reichenau | 08335066 | 5.189 | qualifiziert | regression | frei 5,00 € Schutzgebühr Druckfassung | 2027-11-30 | verboten (Speicherverbot) | [Quelle](https://www.konstanz.de/site/Konstanz/get/params_E754801905_Dattachment/725454/Gemeinsamer%20Mietspiegel%20Konstanz%20Allensbach%20Reichenau%202025.pdf) |
 
-### Bayern · 79 Gemeinden · gesperrt 5, verboten 23, fertig 10, unklar 31, kein 10
+### Bayern · 79 Gemeinden · gesperrt 5, verboten 23, fertig 10, unklar 29, kein 12
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -786,12 +786,12 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Karlsfeld | 09174126 | 21.425 | qualifiziert | regression | frei | 2028-03-31 | verboten (Speicherverbot) | [Quelle](https://www.karlsfeld.de/mietspiegelbroschuere-karlsfeld-2026) |
 | Günzburg | 09774135 | 21.291 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Neufahrn bei Freising | 09178145 | 21.066 | keiner | unbekannt |  |  | kein Mietspiegel |  |
-| Traunstein | 09189155 | 20.977 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.traunstein.com/assets/gutachterausschuss/auswertung_mieten_verkaufte_eigentumswohnungen.pdf) |
+| Traunstein | 09189155 | 20.977 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.traunstein.com/assets/gutachterausschuss/auswertung_mieten_verkaufte_eigentumswohnungen.pdf) |
 | Dingolfing | 09279112 | 20.890 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Puchheim | 09179145 | 20.858 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.puchheim.de/puchheim/web.nsf/gfx/med_fdih-dcvbtm_2df0b3/$file/Mietspiegel%202024%20der%20Stadt%20Puchheim%20(g%C3%BCltig%20ab%201.%20Januar%202025).pdf) |
 | Lichtenfels | 09478139 | 20.452 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Nördlingen | 09779194 | 20.442 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Traunreut | 09189154 | 20.381 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Traunreut | 09189154 | 20.381 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.traunstein.com/assets/gutachterausschuss/auswertung_mieten_verkaufte_eigentumswohnungen.pdf) |
 | Moosburg an der Isar | 09178143 | 20.107 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Donauwörth | 09779131 | 20.024 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Garching b. München | 09184119 | 17.656 | qualifiziert | tabelle | frei | 2028-11-30 | fertig | [Quelle](https://www.garching.de/Qualifizierter-Mietspiegel/_/Garching_2026_Mietspiegel_V10_clean.pdf) |
