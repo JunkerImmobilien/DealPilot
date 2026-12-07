@@ -46981,3 +46981,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Nachweis:** `mieterhoehung-schreiben-pruefen` 93, live am Demokonto (2026-032 Whg. 1, 604,80 € ab 01.03.2027, Name nur im PDF, aufgeräumt), App headless im PDF-Container, alle `mcp-*` RC 0.
 - **Rest:** Mietspiegel-Route des Backends ohne Merkmale weicht von der App ab (Rückfrage 654,00 gegen Brief 604,80 €), Prod-Rollout mit PDF-Dienst.
 
+## Rollout-Journal · 07.12.2026 · v6520 Connector: Partner-Cockpit (nur Staging)
+
+- **Was:** `services/mcp/partner.js` mit `partner_cockpit`, `partner_kunde` (Ansicht `ui://dealpilot/partner-v6520.html`), `partner_anmerkung_schreiben`, `partner_rueckmeldung_senden`, `partner_objekt_uebergeben` (Bestätigungstor, Vorschau fn), Rechte nur Partner-Paket bzw. Berater (tools/list in mcpRpc und mcpKanal gefiltert), Kunden nur als „Kunde n“, App `?zu=partner&tab=` (sprung.js), Anleitung (19), SERVER_VERSION 6520.
+- **Commit:** `592393dc2` (v6520), `b83e8e48c` (v6520a Straße in Freitexten), auf `staging` gepusht, Backend auf Staging neu gebaut.
+- **Nachweis:** `mcp-partner-pruefen` 75 (Browser, Bilder `Dateien/MCP/ansichten-partner/`), `mcp-partner-pruefen.live.cjs` auf Staging alles grün (Partner-Testkonto, Geschriebenes abgeräumt), info@ nur gelesen, alle `mcp-*`, `claude-pilot`, `pilot`, `partner-anmerkungen`, `objekt-uebergabe` RC 0.
+- **Rest:** `?zu=partner` im angemeldeten Browser abnehmen. Prod nicht.
