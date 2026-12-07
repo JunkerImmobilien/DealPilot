@@ -46973,3 +46973,11 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** a03fa8387, ff3fc6391, d26290daa, a5bec85bd, 50a3ee44a auf `staging` (nur Frontend). Buster messe-drehbuch.js vid-1207d, startbereich.js vid-1207, RH_BUSTER vid-1207.
 - **Nachweis:** `ValuationService.compute` offline mit den alten Eingaben = 860.000 €, live 860.000 €. Headless-Prüfläufe (Konto videoreihe@): Ü2 22 Zeilen, 343 s, Marktbewertung gespielt, 0 KI, Kopie gelöscht; Einrichten 12 Zeilen, 236 s, nur puls + 1 Objekt angelegt/gelöscht, Einstellungen unverändert. 42 Objekte md5-gleich mit der Sicherung `vid1207-videoreihe-objekte-vor-20261207-1716.json.gz`. buster-ebenen SAUBER. Ü1-Mischung mit Teststimme: −16,0 bis −16,8 LUFS je Zeile, Pausen-Median 3,8 s.
 - **Rest:** Aufnahmen Ü2 und Ü0 (Freigabe ausstehend), Vertonung Ü1/Ü2/Ü0 mit Klon (Higgsfield), danach `videos.json` (Vorlage im Ordner), Poster, scp auf beide Server, YouTube. Prod: 19 Altberichte ohne `angebot_abschlag` (≤ 13.10.) bekommen beim Öffnen den Satz über den ganzen Wert. Kaufpreis 545.000 € gegen MPI 860.000 € fachlich ansehen (Marcel).
+
+## Rollout-Journal · 07.12.2026 · v6510 Mieterhöhungsschreiben § 558a BGB, App und Connector (nur Staging)
+
+- **Was:** Brief als PDF (js/mieterhoehung-schreiben.js, Knopf in der Mietleiter), Kern `fristen558b`/`verlangen558`/`letzteAenderung` (gespiegelt), PDF-Art `dok_mieterhoehung` (PDF-Dienst, telegramPdfService), Connector `mieterhoehung_schreiben` mit Tor, Knopf in der Ansicht Mietpotenzial (`mietpotenzial-v6510.html`). SERVER_VERSION 6510. Buster mietpotenzial-kern/potenzial/mfh-einheiten/dp-dokumente v6510, mieterhoehung-schreiben v6510c.
+- **Commit:** auf `staging` (v6480 umbenannt in v6510, v6510a Warten auf Mietspiegel und Absender vorab, v6510b Betrag des Briefes zurück, v6510c Stand nicht doppelt). Backend und PDF-Dienst auf Staging neu gebaut.
+- **Nachweis:** `mieterhoehung-schreiben-pruefen` 93, live am Demokonto (2026-032 Whg. 1, 604,80 € ab 01.03.2027, Name nur im PDF, aufgeräumt), App headless im PDF-Container, alle `mcp-*` RC 0.
+- **Rest:** Mietspiegel-Route des Backends ohne Merkmale weicht von der App ab (Rückfrage 654,00 gegen Brief 604,80 €), Prod-Rollout mit PDF-Dienst.
+
