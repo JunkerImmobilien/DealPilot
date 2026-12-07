@@ -46987,3 +46987,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `592393dc2` (v6520), `b83e8e48c` (v6520a Straße in Freitexten), auf `staging` gepusht, Backend auf Staging neu gebaut.
 - **Nachweis:** `mcp-partner-pruefen` 75 (Browser, Bilder `Dateien/MCP/ansichten-partner/`), `mcp-partner-pruefen.live.cjs` auf Staging alles grün (Partner-Testkonto, Geschriebenes abgeräumt), info@ nur gelesen, alle `mcp-*`, `claude-pilot`, `pilot`, `partner-anmerkungen`, `objekt-uebergabe` RC 0.
 - **Rest:** `?zu=partner` im angemeldeten Browser abnehmen. Prod nicht.
+
+## Rollout-Journal · 07.12.2026 · v6540 Altbericht ohne Angebotsabschlag (nur Staging)
+
+- **Was:** Berichte vor v2367 (ohne `market_value.angebot_abschlag`) werden in Karte, Profi-Bericht und Zielbild nicht mehr nachträglich abgeschlagen, sondern als „ohne Abschlag auf Angebotspreise, älterer Bericht, bitte neu abrufen“ gekennzeichnet (`marktwert-abschlag.js altbericht/anwenden(card, mv)`, `dealpilot-mb.js`, `dealpilot-mb-qc.js`, `marktbericht-profi-daten.js` gespiegelt, `wert-zielbild.js`). Begründung und Messung: `wissen/2026-12-07.md` Abschnitt v6540.
+- **Commit:** `25d97277c` (v6540), `e914621c7` (Frontend-Konstanten), auf `staging`, Backend auf Staging neu gebaut.
+- **Nachweis:** Bericht 538 auf Staging: Karte 935.000 € wie der Bericht statt 881.000 € (5,8 % pauschal), Profi „ohne Abschlag“. `altbericht-abschlag-pruefen` 22 grün, Gegenprobe 12 rot, Wert-, KI-Text-, Karten-, MCP-Prüfer RC 0.
+- **Rest:** Hinweiszeile an einem geöffneten Objekt mit Altkarte abnehmen, Messe-Mitschnitte ohne Abschlag vor der nächsten Aufnahme neu erzeugen. Prod nicht.

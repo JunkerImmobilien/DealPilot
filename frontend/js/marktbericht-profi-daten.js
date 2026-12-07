@@ -20,7 +20,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 (function (wurzel) {
   'use strict';
-  var VERSION = 'v6200';
+  var VERSION = 'v6540';   /* v6540 · Altbericht ohne Abschlag: kein „bereinigt“ */
 
   /* ── kleine Helfer (wie bisher in marktbericht-profi.js) ───────────── */
   function istZahl(v) { return v !== null && v !== undefined && v !== '' && isFinite(Number(v)); }
@@ -83,7 +83,10 @@
     if (irw.verfuegbar && istZahl(irw.vergleichswert_eur)) liste.push({ id: 'vergleichswert', name: 'Vergleichswert (Immobilienrichtwert)', wert: irw.vergleichswert_eur, recht: '§§ 24–26 ImmoWertV', tag: 'amtlich · Stufe ' + (irw.stufe || 'A'), voll: true });
     else if (rvf.verfuegbar && istZahl(rvf.vergleichswert_eur)) liste.push({ id: 'vergleichswert', name: 'Vergleichswert (Vergleichsfaktor)', wert: rvf.vergleichswert_eur, recht: '§ 20 ImmoWertV', tag: 'amtlich', voll: true });
     if (istZahl(ew.value_eur)) liste.push({ id: 'ertragswert', name: 'Ertragswert', wert: ew.value_eur, recht: '§§ 27–34 ImmoWertV', tag: 'Zins Stufe ' + (ew.liegenschaftszins_stufe || '–'), voll: true });
-    if (istZahl(mv.estimated)) liste.push({ id: 'angebote', name: 'Marktpreisindikation aus Angeboten', wert: mv.estimated, recht: 'bereinigt um den Angebotsabschlag', tag: (p.sale && p.sale.sample_size ? p.sale.sample_size + ' Angebote' : 'Angebote'), voll: true, low: mv.low, high: mv.high,
+    /* mb-altabschlag (07.12.2026) · Bericht vor v2367 (18.10.2026): ohne angebot_abschlag ist der Wert das Angebotsniveau.
+       Bis hierher stand dort trotzdem „bereinigt um den Angebotsabschlag“. Kein Abschlag wird nachgerechnet. */
+    var _mvAlt = istZahl(mv.estimated) && !mv.angebot_abschlag;
+    if (istZahl(mv.estimated)) liste.push({ id: 'angebote', name: 'Marktpreisindikation aus Angeboten', wert: mv.estimated, recht: _mvAlt ? 'ohne Abschlag auf Angebotspreise (älterer Bericht, bitte neu abrufen)' : 'bereinigt um den Angebotsabschlag', alt: _mvAlt, tag: (p.sale && p.sale.sample_size ? p.sale.sample_size + ' Angebote' : 'Angebote'), voll: true, low: mv.low, high: mv.high,
       abschlag: mv.angebot_abschlag || null });
 
     var vw = c.verfahrenswahl || {};
@@ -197,6 +200,7 @@
       var w = Number(x.wert) || 0, zus = '';
       if (x.id === 'angebote') {
         if (istZahl(x.low) && istZahl(x.high)) zus += 'Spanne ' + eur(x.low) + ' bis ' + eur(x.high) + '. ';
+        if (x.alt) zus += 'Der Bericht stammt aus der Zeit vor dem Angebotsabschlag und steht auf Angebotsniveau. Ein neuer Abruf rechnet den Abschlag nur auf den Anteil aus Angebotspreisen. ';
         if (x.abschlag && istZahl(x.abschlag.pct)) zus += 'Angebotsabschlag ' + zahl(x.abschlag.pct, 1) + ' %' + (x.abschlag.roh && istZahl(x.abschlag.roh.estimated) ? ' auf ' + eur(x.abschlag.roh.estimated) : '') + '.';
       }
       return { id: x.id, name: x.name, fuehrend: !!x.fuehrend, stuetzend: !!x.stuetzend, abw: x.abw != null ? x.abw : null, wert: w,
@@ -352,7 +356,7 @@
     if (istZahl(y.rent_multiplier)) kz.push(['Kaufpreisfaktor', zahl(y.rent_multiplier, 1) + '-fach']);
     var h = p.market_history;
     return {
-      sub: 'Aktueller Marktdurchschnitt vergleichbarer Angebote im Umkreis von ' + zahl((s.used_radius_m || 0) / 1000, 0) + ' km. Angebotspreise sind keine Kaufpreise, sie werden um den Angebotsabschlag bereinigt.',
+      sub: 'Aktueller Marktdurchschnitt vergleichbarer Angebote im Umkreis von ' + zahl((s.used_radius_m || 0) / 1000, 0) + ' km. Angebotspreise sind keine Kaufpreise, ' + (istZahl(mv.estimated) && !mv.angebot_abschlag ? 'dieser ältere Bericht ist noch ohne Abschlag gerechnet, ein neuer Abruf bereinigt ihn.' : 'sie werden um den Angebotsabschlag bereinigt.'),
       quartile: quartile,
       entwicklung: [
         ['Preisentwicklung', istZahl(p.price_trend_pct) ? (p.price_trend_pct > 0 ? '+' : '') + zahl(p.price_trend_pct, 1) + ' %' : '–'],
