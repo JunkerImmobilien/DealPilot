@@ -47001,3 +47001,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `c22da7721` (v6530), Merge `de27961ad` auf `staging` gepusht, Backend auf Staging neu gebaut.
 - **Nachweis:** `partner-kunden-pruefen` 170/170, `--live` 34 grün; objekt-uebergabe, partner-anmerkungen, alle `mcp-*-pruefen.mjs`, flow-berechnen, score-ketten RC 0. Staging-Container nur lesend: drei Konten mit Kundenständen, Anschriften im Klartext 7 → 2, 4 → 1, 54 → 52; ImmoMetrica-Treffer 3 → 2, 4 → 1, 52 → 50. Prod nur lesend gezählt: 0 Kundenstände, 0 Freigaben, 0 Partner-Kunden.
 - **Rest:** Prod mit dem nächsten regulären Rollout (kein Hotfix nötig, Prod hat keine Kundenstände); muss vor dem ersten echten Partner mit Kundenständen dort sein.
+
+## Rollout-Journal · 07.12.2026 · vid-1207f Videothek: Ü0 Einrichten neu, Ü2 neu aufgenommen, Ü1 und Ü2 neu vertont (nur Staging)
+
+- **Was:** Ü0 „Einrichten: die ersten Schritte“ (reihe-einrichten) und Ü2 (Mitschnitt Bericht 702, 860.000 €) headless aufgenommen, Ü0, Ü1 und Ü2 mit Marcels Klon in Absätzen vertont (Transkriptionsprüfung je Zeile), videos.json mit Ü0 vor Ü1, Poster, Buster landing-videothek-29. Ü2-Sprechtext neutral (aus Angeboten 860.000 €, amtliche Gegenprobe 710.000 €).
+- **Commit:** 9023c6b58, d8cb723f5 auf `staging`; Videos per scp nach `/opt/dealpilot/frontend/landing/medien/videothek/` (Staging), Backend Staging neu gebaut (frontend-konstanten).
+- **Nachweis:** 5 MP4 + 2 Poster HTTP 200, md5 gleich, Dauer 221,6 / 354,1 / 331,6 s; Videothek Ü0 vor Ü1; Startkachel zeigt Einrichten, Quick-Check, Vom neuen Objekt; buster-ebenen RC 0; videoreihe@ 42 Objekte md5-gleich, 0 KI. Higgsfield 46,05 Credits.
+- **Rest:** Prod (Videos scp + videos.json) und YouTube offen; Kaufpreisfrage Ü2 (545.000 € gegen 860.000 €, Band „Deutlich unter Markt“) bei Marcel.
