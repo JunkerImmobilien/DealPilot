@@ -620,15 +620,26 @@ window.QcHeuristik = (function () {
     if (ziel < kp) ziel = _rund1000(ziel);                /* qc-v2450 */
     var liste = _pruefliste(d.objektart);
     var markt = +d.marktwert;
-    var ueberMarkt = (isFinite(markt) && markt > 0 && kp > markt);
+    /* marktvergleich-2 · Marcel 07.12.2026 („ja“): das Urteil „Preis über Markt, also VERHANDELN statt KAUFEN“ misst den
+       Kaufpreis am Verkehrswert des Objekts (d.verkehrswert: Gutachten, Bank oder Stufe 3, vom Aufrufer als Parameter), wo es
+       einen gibt. Ohne ihn wie bisher gegen den Durchschnitt der Gegend (d.marktwert), Zahl für Zahl unverändert. Liegt der
+       Kaufpreis über dem Verkehrswert, ist der Verkehrswert (auf 1.000 € abgerundet) die Obergrenze des Zielpreises. Der Score
+       und seine Teilnoten (Faktor vs. Markt, Wertpuffer) bleiben gegen den Durchschnitt, sie lesen diese Stelle nicht. */
+    var vwU = +d.verkehrswert, mitVwU = isFinite(vwU) && vwU > 0;
+    var vwUName = !mitVwU ? '' : (d.verkehrswert_art === 'gutachten' ? 'Verkehrswert laut Gutachten'
+      : d.verkehrswert_art === 'bank' ? 'Verkehrswert laut Bankbewertung' : 'Verkehrswert (indikativ)');
+    var urteilBasis = mitVwU ? vwU : markt;
+    var ueberMarkt = (isFinite(urteilBasis) && urteilBasis > 0 && kp > urteilBasis);
+    if (mitVwU && ueberMarkt && _rund1000(vwU) < ziel) ziel = _rund1000(vwU);
     var verdict, farbklasse, advice;
 
     if (score >= SCHWELLE.kaufen && !ueberMarkt) {
       verdict = 'KAUFEN';
       farbklasse = 'qc-rec-green';
       advice = 'Die Kennzahlen passen — Kauf bei ' + b(_fmtEur(kp)) + ' ist gerechtfertigt. ' +
-               (isFinite(markt) && markt > 0
-                 ? 'Der Preis liegt auch nicht über dem Durchschnitt der Gegend. ' : '') +   /* marktvergleich-1 */
+               (mitVwU ? 'Der Preis liegt auch nicht über dem ' + vwUName + '. '   /* marktvergleich-2 */
+                 : (isFinite(markt) && markt > 0
+                 ? 'Der Preis liegt auch nicht über dem Durchschnitt der Gegend. ' : '')) +   /* marktvergleich-1 */
                'Vor dem Kaufvertrag noch: Finanzierungszusage einholen und ' + liste + ' prüfen.';
     } else if (score >= SCHWELLE.kaufen && ueberMarkt) {
       /* ── v1939 · DER SCORE SAGT JA, DER MARKT SAGT ZU TEUER ──────────
@@ -649,10 +660,11 @@ window.QcHeuristik = (function () {
        * nimmt den Markt dazu. */
       verdict = 'VERHANDELN';
       farbklasse = 'qc-rec-gold';
-      var ueber = Math.round((kp / markt - 1) * 100);
+      var ueber = mitVwU ? Math.round((kp - vwU) / vwU * 100) : Math.round((kp / markt - 1) * 100);
       advice = 'Die Kennzahlen passen — aber der Preis nicht: ' + _fmtEur(kp) + ' liegen ' +
-               ueber + ' % über dem Durchschnitt der Gegend von ' + b(_fmtEur(markt)) + '. ' +   /* marktvergleich-1 */
-               (d.marktwert_grund ? d.marktwert_grund + ' ' : '') +
+               (mitVwU ? ueber + ' % über dem ' + vwUName + ' von ' + b(_fmtEur(vwU)) + '. '   /* marktvergleich-2 */
+                 : ueber + ' % über dem Durchschnitt der Gegend von ' + b(_fmtEur(markt)) + '. ' +   /* marktvergleich-1 */
+               (d.marktwert_grund ? d.marktwert_grund + ' ' : '')) +
                'Der laufende Ertrag trägt das, der Wiederverkauf nicht. ' +
                'Empfehlung: auf ' + b(_fmtEur(ziel)) + ' oder darunter verhandeln, ' +
                'bei diesen Kennzahlen hast du das Argument auf deiner Seite.';
@@ -711,7 +723,8 @@ window.QcHeuristik = (function () {
         var schwach = _schwachSatz(d, na);
         advice = 'Solide Kennzahlen, und der Preis ist nicht das Problem — er liegt schon ' +
                  'unter dem, was dieser Deal tragen würde' +
-                 ((isFinite(markt) && markt > 0) ? ' und auch nicht über dem Durchschnitt der Gegend' : '') + '. ' +   /* marktvergleich-1 */
+                 (mitVwU ? ' und auch nicht über dem ' + vwUName   /* marktvergleich-2 */
+                   : (isFinite(markt) && markt > 0) ? ' und auch nicht über dem Durchschnitt der Gegend' : '') + '. ' +   /* marktvergleich-1 */
                  'Der Score bleibt trotzdem im Mittelfeld, ' +
                  (schwach ? 'Punkte kosten vor allem ' + b(schwach) : 'weil keine Teilnote heraussticht — es ist das Zusammenspiel') + '. ' +
                  _hebel(d, na) +
@@ -834,7 +847,8 @@ window.QcHeuristik = (function () {
       farbklasse = 'qc-rec-gold';
       var pctT = function (x) { return (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %'; };
       advice = 'Das Objekt passt: ' + b(pctT(lage.ist)) + ' brutto erfüllen dein Ziel für die ' + lage.klasse + '-Lage' +
-               ((isFinite(markt) && markt > 0) ? ', und der Preis liegt nicht über dem Durchschnitt der Gegend' : '') + '. ' +   /* marktvergleich-1 */
+               (mitVwU ? ', und der Preis liegt nicht über dem ' + vwUName   /* marktvergleich-2 */
+                 : (isFinite(markt) && markt > 0) ? ', und der Preis liegt nicht über dem Durchschnitt der Gegend' : '') + '. ' +   /* marktvergleich-1 */
                'Es scheitert an der Finanzierung: Cashflow ' + _eurMon(cfMon) +
                (finanzierung.dscr ? ', DSCR ' + finanzierung.dscr.toFixed(2).replace('.', ',') : '') + '. ' +
                (ekMehr ? 'Mit rund ' + b(_fmtEur(ekMehr)) + ' mehr Eigenkapital trägt sich das Objekt selbst (Cashflow null). ' : '') +
@@ -843,7 +857,8 @@ window.QcHeuristik = (function () {
 
     /* marktvergleich-1 · Marcel 07.12.2026: der Wertpuffer misst sich am Verkehrswert des Objekts (d.verkehrswert, Stufe 3 bzw.
        Gutachten/Bank), nicht am Durchschnitt der Gegend. Ohne Verkehrswert bleibt der Abstand zum Durchschnitt (d.marktwert)
-       und heißt so, nie Wertpuffer und nie Marktwert. Das Urteil oben (ueberMarkt) rechnet unverändert gegen d.marktwert. */
+       und heißt so, nie Wertpuffer und nie Marktwert. Das Urteil oben (ueberMarkt) rechnet seit marktvergleich-2 gegen den
+       Verkehrswert, wo es einen gibt, sonst gegen d.marktwert. */
     var wert = null;
     var vwD = +d.verkehrswert, mitVw = isFinite(vwD) && vwD > 0;
     var bas = mitVw ? vwD : markt;
@@ -871,7 +886,8 @@ window.QcHeuristik = (function () {
                      : 'Ein Preis klar unter dem Durchschnitt der Gegend ist ein zusätzliches Argument für den Kauf.'));
     }
 
-    return { verdict: verdict, farbklasse: farbklasse, text: advice, ziel_kp: ziel, lage: lage, wert: wert, finanzierung: finanzierung, vergleich: vgl };
+    return { verdict: verdict, farbklasse: farbklasse, text: advice, ziel_kp: ziel, lage: lage, wert: wert, finanzierung: finanzierung, vergleich: vgl,
+      urteil_basis: mitVwU ? 'verkehrswert' : ((isFinite(markt) && markt > 0) ? 'durchschnitt' : null) };   /* marktvergleich-2 */
   }
 
   /* ── 4 · DER SATZ ZUR STUFE ─────────────────────────────────────────────

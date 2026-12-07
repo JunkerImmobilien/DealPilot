@@ -28,6 +28,7 @@ const ABSCHNITTE = [
   { id: 'pricing', name: 'Preise' },
   { id: 'workflow', name: 'Ablauf' },
   { id: 'einlesen', name: 'Einlesen' },
+  { id: 'claude', name: 'Claude und ChatGPT' },   /* landing-connector-1 legte den Abschnitt an, ohne ihn hier einzutragen (landing-zaehlen-pruefen F1 rot) */
   { id: 'live', name: 'Live' },
   { id: 'daten', name: 'Daten' },
   { id: 'fuer-partner', name: 'Für Partner' },

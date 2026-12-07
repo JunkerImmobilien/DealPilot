@@ -61,7 +61,7 @@ const WANN = {
   feld_katalog: ['vor felder_aendern oder objekte_felder, wenn die Feld-Id oder erlaubte Auswahlwerte unbekannt sind', 'für Werte eines Objekts (objekt_felder_liste)'],
   anlage_luecken: ['beim Anlegen eines Objekts, um die nächsten fehlenden Angaben zu erfragen', 'für ein bereits gespeichertes Objekt'],
   objekt_anlegen: ['wenn der Nutzer ein Objekt ausdrücklich speichern will', 'nur zum Durchrechnen (schnellcheck) oder wenn es schon existiert (duplikate_finden, felder_aendern)'],
-  hilfe_suchen: ['bei Fragen zur Bedienung von DealPilot („wie mache ich“, „wo finde ich“, „was bedeutet“)', 'für Zahlen eines Objekts. Keine Bedienung erfinden'],
+  hilfe_suchen: ['bei Fragen zur Bedienung von DealPilot („wie mache ich“, „wo finde ich“) und bei Fachfragen rund um die Immobilie („was ist“, „was bedeutet“, „wie funktioniert“)', 'für Zahlen eines Objekts. Keine Bedienung erfinden'],
   marktbericht_preis: ['IMMER vor marktbericht_abrufen und bei „was kostet eine Bewertung?“', 'für eine Adresse ohne Objekt (marktpreis_ohne_objekt)'],
   marktbericht_preis_alle: ['bei Bewertungen für alle Objekte zusammen', 'für ein einzelnes Objekt (marktbericht_preis)'],
   marktbericht_abrufen: ['nur nach marktbericht_preis und dem ausdrücklichen Ja des Nutzers zu Stufe und Preis', 'ohne Preisansage oder ohne Ja. Kostet Kontingent'],

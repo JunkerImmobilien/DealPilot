@@ -1,0 +1,158 @@
+{
+ "stand": {
+  "skripte": [
+   "feld-hilfe.js?v=pilot-eins-1a",
+   "pilot-hilfe-daten.js?v=v6440",
+   "hilfe-suche-kern.js?v=v6440",
+   "pilot-eins.js?v=v6440"
+  ],
+  "version": "v6440",
+  "kern": true,
+  "daten": true
+ },
+ "fragen": {
+  "mietpreisbremse": {
+   "an": true,
+   "erste": "Glossar: GLOSSAR Mietpotenzial",
+   "antwort": "GLOSSAR Mietpotenzial Der Abstand zwischen der heutigen Miete und der Miete, die rechtlich zulässig ist. Begrenzt durch die ortsübliche Vergleichsmiete (§ 558 A",
+   "treffer": 4,
+   "videos": [
+    "Miete und Mietvertrag Mietrecht an dieser Adresse · ab 2:37",
+    "Quick-Check Vom Exposé zum ersten Urteil, in wenigen Minuten.",
+    "Der Deal-Check Unterlagen rein, Urteil raus. Ohne Anmeldung."
+   ],
+   "videoZiele": [
+    "{\"video\":\"modul-07-miete-und-mietvertrag\",\"t\":157}",
+    "{\"video\":\"ueberblick-1-quick-boarding\",\"t\":0}",
+    "{\"video\":\"modul-36-deal-check\",\"t\":0}"
+   ],
+   "atlas": [],
+   "app": [],
+   "nichts": false,
+   "ticket": false,
+   "ueberlauf": false,
+   "text": "GEFUNDEN\nGLOSSAR\nMietpotenzial\n\nDer Abstand zwischen der heutigen Miete und der Miete, die rechtlich zulässig ist. Begrenzt durch die ortsübliche Vergleichsmiete (§ 558 Abs. 1 BGB), die Kappungsgrenze von 20 oder 15 Prozent in drei Jahren (§ 558 Abs. 3 BGB) und in manchen Gebieten die Mietpreisbremse bei Neuvermietung (§ 556d BGB).\n\nIm Glossar lesen\nQUICK-CHECK (QUICK BOARDING)\nDie Bewertung: eine Karte, drei Prüfsteine\nQUICK-CHECK (QUICK BOARDING)\nMiete, Mietpotenzial und Mietrecht\nMIETERHÖHUNG UND ZIELBILD\nDie Mietleiter: was geht und wann\nMIETERHÖHUNG UND ZIELBILD\nMietrecht an dieser Adresse\nLERNVIDEOS\nMiete und Mietvertrag\nMietrecht an dieser Adresse · ab 2:37\nQuick-Check\nVom Exposé zum ersten Urteil, in wenigen Minuten.\nDer Deal-Check\nUnterlagen rein, Urteil raus. Ohne Anmeldung."
+  },
+  "spekulationsfrist": {
+   "an": true,
+   "erste": "FELDER ERKLÄRT Exitstrategie",
+   "antwort": "Wie lange willst du das Objekt halten? \"Langfristig halten\" = klassischer Buy-and-Hold. \"10 Jahre Spekulationsfrist\" = Verkauf steuerfrei nach 10 Jahren (§ 23 E",
+   "treffer": 5,
+   "videos": [
+    "Bewertung und KPIs Gesamturteil, Investment und Finanzierung, und jede Kennzahl dahinter.",
+    "EK-Rendite und Hebel Vier Stufen, ein Klick, und was der Hebel macht."
+   ],
+   "videoZiele": [
+    "{\"video\":\"modul-12-bewertung-und-kpis\",\"t\":0}",
+    "{\"video\":\"modul-34-ek-rendite-und-hebel\",\"t\":0}"
+   ],
+   "atlas": [],
+   "app": [
+    "Zeig mir das Feld"
+   ],
+   "nichts": false,
+   "ticket": false,
+   "ueberlauf": false,
+   "text": "GEFUNDEN\nFELDER ERKLÄRT\nExitstrategie\n\nWie lange willst du das Objekt halten? \"Langfristig halten\" = klassischer Buy-and-Hold. \"10 Jahre Spekulationsfrist\" = Verkauf steuerfrei nach 10 Jahren (§ 23 EStG). \"Kurzfristig flippen\" = nicht steuerfrei und ggf. gewerblich.\n\n§ 23 EStG\nZeig mir das Feld\nFrag den Co-Pilot (KI)\nKENNZAHLEN VERSTEHEN\nNettomietrendite, der ehrlichere Renditewert\nKENNZAHLEN VERSTEHEN\nAfA, Abschreibung als Steuer-Hebel\nFELDER ERKLÄRT\nSteuer: Art\nFELDER ERKLÄRT\nSteuer: Jahr der Verwendung\nLERNVIDEOS\nBewertung und KPIs\nGesamturteil, Investment und Finanzierung, und jede Kennzahl dahinter.\nEK-Rendite und Hebel\nVier Stufen, ein Klick, und was der Hebel macht."
+  },
+  "kappungsgrenze": {
+   "an": true,
+   "erste": "Glossar: GLOSSAR Mietpotenzial",
+   "antwort": "GLOSSAR Mietpotenzial Der Abstand zwischen der heutigen Miete und der Miete, die rechtlich zulässig ist. Begrenzt durch die ortsübliche Vergleichsmiete (§ 558 A",
+   "treffer": 5,
+   "videos": [
+    "Komplettbeispiel Mehrfamilienhaus Mieterhöhung je Wohnung · ab 28:01",
+    "Miete und Mietvertrag Mietrecht an dieser Adresse · ab 2:37",
+    "Mieterhöhung und Zielbild Der Vorschlag von DealPilot · ab 3:28"
+   ],
+   "videoZiele": [
+    "{\"video\":\"ueberblick-3-komplettbeispiel-mehrfamilienhaus\",\"t\":1681}",
+    "{\"video\":\"modul-07-miete-und-mietvertrag\",\"t\":157}",
+    "{\"video\":\"modul-26-mieterhoehung-und-zielbild\",\"t\":208}"
+   ],
+   "atlas": [],
+   "app": [],
+   "nichts": false,
+   "ticket": false,
+   "ueberlauf": false,
+   "text": "GEFUNDEN\nGLOSSAR\nMietpotenzial\n\nDer Abstand zwischen der heutigen Miete und der Miete, die rechtlich zulässig ist. Begrenzt durch die ortsübliche Vergleichsmiete (§ 558 Abs. 1 BGB), die Kappungsgrenze von 20 oder 15 Prozent in drei Jahren (§ 558 Abs. 3 BGB) und in manchen Gebieten die Mietpreisbremse bei Neuvermietung (§ 556d BGB).\n\nIm Glossar lesen\nFELDER ERKLÄRT\nZulässig nach § 558 BGB\nFELDER ERKLÄRT\nMiete unter Markt, noch (Jahre)\nFELDER ERKLÄRT\nMietsteigerung p.a.\nFELDER ERKLÄRT\n15%-Grenze (§ 6 Abs. 1 Nr. 1a EStG)\nQUICK-CHECK (QUICK BOARDING)\nDer Score und seine fünf Teilnoten\nLERNVIDEOS\nKomplettbeispiel Mehrfamilienhaus\nMieterhöhung je Wohnung · ab 28:01\nMiete und Mietvertrag\nMietrecht an dieser Adresse · ab 2:37\nMieterhöhung und Zielbild\nDer Vorschlag von DealPilot · ab 3:28"
+  },
+  "liegenschaftszins": {
+   "an": true,
+   "erste": "Glossar: GLOSSAR Liegenschaftszinssatz",
+   "antwort": "GLOSSAR Liegenschaftszinssatz Der Zinssatz, mit dem Verkehrswerte von Grundstücken im Durchschnitt marktüblich verzinst werden (§ 21 Abs. 2 ImmoWertV). Die Guta",
+   "treffer": 5,
+   "videos": [
+    "Komplettbeispiel Mehrfamilienhaus Der Liegenschaftszins · ab 23:25",
+    "Bodenrichtwert und Unterlagen Die Wertkacheln · ab 1:20",
+    "Der Marktbericht Wertermittlung · Stufe 3 · ab 2:14"
+   ],
+   "videoZiele": [
+    "{\"video\":\"ueberblick-3-komplettbeispiel-mehrfamilienhaus\",\"t\":1405}",
+    "{\"video\":\"modul-24-bodenrichtwert-und-unterlagen\",\"t\":80}",
+    "{\"video\":\"modul-39-marktbericht\",\"t\":134}"
+   ],
+   "atlas": [],
+   "app": [],
+   "nichts": false,
+   "ticket": false,
+   "ueberlauf": false,
+   "text": "GEFUNDEN\nGLOSSAR\nLiegenschaftszinssatz\n\nDer Zinssatz, mit dem Verkehrswerte von Grundstücken im Durchschnitt marktüblich verzinst werden (§ 21 Abs. 2 ImmoWertV). Die Gutachterausschüsse leiten ihn aus Kaufpreisen ab. Er ist die zentrale Größe im Ertragswertverfahren.\n\nIm Glossar lesen\nMARKTBERICHT UND WERTERMITTLUNG\nEigener Liegenschaftszins und Sachwertfaktor\nMARKTBERICHT UND WERTERMITTLUNG\nBerlin: Liegenschaftszins je Gebietsgruppe\nHÄUFIGE FRAGEN\nWarum steht beim Liegenschaftszins „gesetzlicher Auffangwert“?\nKENNZAHLEN VERSTEHEN\nZinsrisiko, was die Anschlussfinanzierung kostet\nKENNZAHLEN VERSTEHEN\nZwei Scores: Investment und Finanzierung\nLERNVIDEOS\nKomplettbeispiel Mehrfamilienhaus\nDer Liegenschaftszins · ab 23:25\nBodenrichtwert und Unterlagen\nDie Wertkacheln · ab 1:20\nDer Marktbericht\nWertermittlung · Stufe 3 · ab 2:14"
+  },
+  "jahresabschluss": {
+   "an": true,
+   "erste": "DEALPILOT FÜR CLAUDE Macht Claude mit mir den Jahresabschluss?",
+   "antwort": "Ja, je Objekt oder für das ganze Portfolio, als Ansicht: Einnahmen und Ausgaben bis zum Ergebnis der Anlage V, Steuerwirkung, Cashflow, Ist gegen Plan und der S",
+   "treffer": 6,
+   "videos": [
+    "Jahresabgleich in vier Schritten Miete, Wert, Haus und Steuer, Jahr für Jahr."
+   ],
+   "videoZiele": [
+    "{\"video\":\"modul-32-jahresabgleich\",\"t\":0}"
+   ],
+   "atlas": [
+    "Im Prozess-Atlas zeigen"
+   ],
+   "app": [],
+   "nichts": false,
+   "ticket": false,
+   "ueberlauf": false,
+   "text": "GEFUNDEN\nDEALPILOT FÜR CLAUDE\nMacht Claude mit mir den Jahresabschluss?\n\nJa, je Objekt oder für das ganze Portfolio, als Ansicht: Einnahmen und Ausgaben bis zum Ergebnis der Anlage V, Steuerwirkung, Cashflow, Ist gegen Plan und der Stand der Schritte. Im Portfolio kommen Summen, Rendite, DSCR, Leerstand und der Fortschritt je Objekt dazu. Claude führt dich durch die offenen Schritte und fragt fehlende Werte nacheinander ab, etwa Ist-Miete, Schuldzinsen und Nebenkosten. Gespeichert und festgeschrieben wird nur nach deinem Ja. Was nur DealPilot rechnen kann, öffnest du per Absprung an der richtigen Stelle.\n\nSAG ZUM BEISPIEL IN CLAUDE:\n„Zeig mir den Jahresabschluss 2025 für mein Portfolio und geh dann die offenen Schritte mit mir durch.“\nANSICHT\nFRAGT VORHER\nIm Prozess-Atlas zeigen\nFrag den Co-Pilot (KI)\nFELDER ERKLÄRT\nKennzahlen des Jahres sichern\nDEALPILOT FÜR CLAUDE\nSteuer eines Jahres mit Claude durchgehen\nDEALPILOT FÜR CLAUDE\nKann Claude mit DealPilot und ViVi zusammen meine Abrechnungen vorbereiten?\nDEALPILOT FÜR CLAUDE\nKann ich mit Claude und ViVi meine Buchhaltung machen?\nPORTFOLIO-COCKPIT\nSteuer-Mappe für GmbH und UG\nLERNVIDEOS\nJahresabgleich in vier Schritten\nMiete, Wert, Haus und Steuer, Jahr für Jahr."
+  }
+ },
+ "handy": {
+  "an": true,
+  "erste": "Glossar: GLOSSAR Mietpotenzial",
+  "antwort": "GLOSSAR Mietpotenzial Der Abstand zwischen der heutigen Miete und der Miete, die rechtlich zulässig ist. Begrenzt durch die ortsübliche Vergleichsmiete (§ 558 A",
+  "treffer": 4,
+  "videos": [
+   "Miete und Mietvertrag Mietrecht an dieser Adresse · ab 2:37",
+   "Quick-Check Vom Exposé zum ersten Urteil, in wenigen Minuten.",
+   "Der Deal-Check Unterlagen rein, Urteil raus. Ohne Anmeldung."
+  ],
+  "videoZiele": [
+   "{\"video\":\"modul-07-miete-und-mietvertrag\",\"t\":157}",
+   "{\"video\":\"ueberblick-1-quick-boarding\",\"t\":0}",
+   "{\"video\":\"modul-36-deal-check\",\"t\":0}"
+  ],
+  "atlas": [],
+  "app": [],
+  "nichts": false,
+  "ticket": false,
+  "ueberlauf": false,
+  "text": "GEFUNDEN\nGLOSSAR\nMietpotenzial\n\nDer Abstand zwischen der heutigen Miete und der Miete, die rechtlich zulässig ist. Begrenzt durch die ortsübliche Vergleichsmiete (§ 558 Abs. 1 BGB), die Kappungsgrenze von 20 oder 15 Prozent in drei Jahren (§ 558 Abs. 3 BGB) und in manchen Gebieten die Mietpreisbremse bei Neuvermietung (§ 556d BGB).\n\nIm Glossar lesen\nQUICK-CHECK (QUICK BOARDING)\nDie Bewertung: eine Karte, drei Prüfsteine\nQUICK-CHECK (QUICK BOARDING)\nMiete, Mietpotenzial und Mietrecht\nMIETERHÖHUNG UND ZIELBILD\nDie Mietleiter: was geht und wann\nMIETERHÖHUNG UND ZIELBILD\nMietrecht an dieser Adresse\nLERNVIDEOS\nMiete und Mietvertrag\nMietrecht an dieser Adresse · ab 2:37\nQuick-Check\nVom Exposé zum ersten Urteil, in wenigen Minuten.\nDer Deal-Check\nUnterlagen rein, Urteil raus. Ohne Anmeldung."
+ },
+ "start": {
+  "rubriken": 20,
+  "chips": [
+   "Prozess-Atlas öffnen",
+   "Problem melden",
+   "Feedback geben",
+   "App-Tour",
+   "Videothek",
+   "Einstiegsvideos"
+  ],
+  "ausblenden": true
+ },
+ "abgewiesen": 2
+}

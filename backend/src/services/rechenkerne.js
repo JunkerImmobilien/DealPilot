@@ -118,6 +118,7 @@ const GEBRAUCHT = [
   ['DpQcScore', 'rechne'], ['DpMietpotenzial', 'zulaessig'], ['DealPilotSchwellen', 'get'], ['QcAuswertung', 'bewertung'],   /* v6090 · Quick-Check-Auswertung */
   ['DpProfiDaten', 'bericht'],   /* v6200 · Datenaufbereitung des Profi-Marktberichts */
   ['DealPilotUeberfuehrungKern', 'paragraph23'],   /* v6410 · § 23 EStG für Verkauf und Exit im Connector */
+  ['DpHilfeSuche', 'erstelle'],   /* v6440 · die Suche der Hilfe, dieselbe wie im Piloten (services/hilfeSuche.js) */
   /* v2071 — der RND-Kern. `DealPilotRND_GND` stellt die
      Gesamtnutzungsdauer-Tabelle und muss VOR `DealPilotRND` stehen. */
   ['DpModernisierung', 'bestimmen'],   /* v3660 · vor rnd-calc.js */
@@ -390,6 +391,13 @@ function ueberfuehrungKern() {
   return U;
 }
 
+/** v6440 · Die Suche der Hilfe (js/hilfe-suche-kern.js, gespiegelt): derselbe Kern wie der Pilot auf F1. Für services/hilfeSuche.js. */
+function hilfeSucheKern() {
+  const k = _oder_wirf(), H = k._ctx.DpHilfeSuche;
+  if (!H || typeof H.erstelle !== 'function') throw new Error('DpHilfeSuche fehlt in der Spiegelung (node tools/rechenkerne-spiegeln.mjs)');
+  return H;
+}
+
 /** Welche Quellen gespiegelt sind und wann — fuer Auskunft und Pruefung. */
 function herkunft() {
   _laden();
@@ -406,6 +414,7 @@ module.exports = {
   qcKerne, schwellenAus,   /* v6090 */
   profiDaten,   /* v6200 */
   ueberfuehrungKern,   /* v6410 · Verkauf und Exit im Connector */
+  hilfeSucheKern,   /* v6440 · Suche der Hilfe, Pilot und Connector */
   eigennutzerKern, ds2Presets,   /* v6370 · Einrichtung, Haus-Check im Connector */
   kpis, dscr, score, stufe, heuristik,
   scoreGewichte,               /* v3289 · Flow Investor */

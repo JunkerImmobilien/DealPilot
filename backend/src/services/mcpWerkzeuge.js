@@ -764,7 +764,8 @@ const INHALT_WERKZEUGE = { dokument_lesen: true, belege_liste: true, objekt_unte
 require('./mcp/dokumente').registrieren(EIGENE, INHALT_WERKZEUGE);   /* v5980 · Unterlagen hochladen, auslesen, übernehmen (services/mcp/dokumente.js) */
 
 /* Bot-Werkzeuge, die hier ein eigenes ersetzen oder nicht passen */
-const AUSGELASSEN = { pdf_erstellen: 'eigenes pdf_erstellen (nur neues Design, Link statt Telegram-Datei)' };
+const AUSGELASSEN = { pdf_erstellen: 'eigenes pdf_erstellen (nur neues Design, Link statt Telegram-Datei)',
+  hilfe_suchen: 'eigenes hilfe_suchen: die ganze Hilfe mit Ansicht (services/mcp/hilfe.js, v6430), das des Bots bleibt für Telegram' };
 /* Schreibende Werkzeuge, die vorhandene Werte überschreiben */
 const UEBERSCHREIBT = { felder_aendern: true, vorgaben_setzen: true };
 require('./mcp/weitere').registrieren(EIGENE, AUSGELASSEN);   /* v6000 · Lücken der Funktionsmatrix, felder_aendern mit Schutz vor Überschreiben (services/mcp/weitere.js) */
@@ -776,6 +777,7 @@ require('./mcp/mieterhoehung').registrieren(EIGENE);   /* v6240 · Mietleiter un
 require('./mcp/pipeline').registrieren(EIGENE);   /* v6150 · Akquise-Pipeline: Status setzen, verwerfen, Fall anlegen (services/mcp/pipeline.js) */
 require('./mcp/waechter').registrieren(EIGENE);   /* v6150 · ImmoMetrica-Wächter je Suchauftrag (services/mcp/waechter.js) */
 require('./mcp/linien').registrieren(EIGENE);
+require('./mcp/hilfe').registrieren(EIGENE);   /* v6430 · hilfe_suchen: ganze Hilfe, Glossar, Videos, Atlas, Sprünge, Ansicht (services/mcp/hilfe.js) */
 require('./mcp/objektfragen').registrieren(EIGENE);   /* v6410 · Verkauf und Exit, Termine und Fristen, Versicherungen, Energie je Objekt (services/mcp/objektfragen.js) */
 require('./mcp/einrichtung').registrieren(EIGENE);   /* v6370 · Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt (services/mcp/einrichtung.js) */   /* v6180 · Linien des Hubs lesen und abwählen (services/mcp/linien.js) */
 

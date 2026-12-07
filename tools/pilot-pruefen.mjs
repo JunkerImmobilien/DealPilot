@@ -19,6 +19,10 @@
       pilotprod-2: das alte Hilfe-Fenster ist weg (kein help-modal, helpAskAI, helpKiOben, _renderTopic, _buildHelpModal, kein
       Schalter dp_alte_hilfe, claude-pilot.js gelöscht, kein #dp-tower, keine .help-modal-Regel in style.css), pilot-tower.js als
       Brücke im iframe und als Ziel im Hauptfenster (rufen → DpPilot.f1) echt in einer vm.
+   F  v6440 · EIN Suchkern (frontend/js/hilfe-suche-kern.js) für Pilot und Connector: die 20 Fragen aus tools/hilfe-fragen.mjs am
+      Piloten (Antwort, Glossar, Videos mit Kapitel, Atlas, Sprung in den Reiter), Treffer für Treffer gleich services/hilfeSuche.js
+      (mit und ohne Vorschau-Freigabe), Daten aus demselben Lauf (pilot-hilfe-daten.js = frontend-konstanten.json), Kern gespiegelt,
+      Darstellung: Glossar-Karte, Lernvideos mit Kapitel-Sprung, Abläufe, Rubrik-Modus im Fenster „Mit Claude verbinden“ bleibt.
    E  Gegenprobe: Abschnitt fehlt → ROT, Semikolon → ROT, falsche Erwartung → ROT, Weiche aus showHelp entfernt → ROT,
       ein Rest des alten Fensters im Code → ROT.
    Aufruf:  node tools/pilot-pruefen.mjs      RC=0 sauber
@@ -43,6 +47,8 @@ ok(datei === B.text, 'frontend/js/pilot-wissen.js ist aktuell (sonst node tools/
 function ctxNeu(extra) { const c = Object.assign({ console: { log() {}, warn() {} }, innerWidth: 1280, setTimeout() {}, location: { search: '' } }, extra || {}); c.window = c; vm.createContext(c); return c; }
 const cx = ctxNeu({ DpVorschau: { istFrei: () => true }, document: { readyState: 'complete', addEventListener() {}, getElementById: () => null }, addEventListener() {} });
 vm.runInContext(datei, cx);
+vm.runInContext(lies('frontend/js/pilot-hilfe-daten.js'), cx);
+vm.runInContext(lies('frontend/js/hilfe-suche-kern.js'), cx);
 vm.runInContext(lies('frontend/js/pilot-eins.js'), cx);
 const W = cx.DpPilotWissen, P = cx.DpPilot;
 ok(!!(W && P && P.suche && P.mount), 'Wissensbasis und Pilot laufen ohne Browser');
@@ -122,16 +128,21 @@ console.log('C  Suche an der echten Datei (ohne KI)');
 const pq = lies('frontend/js/pilot-eins.js').replace(/\/\*[\s\S]*?\*\//g, '');
 ok(!/apiCall|fetch\(|\/ai\/|XMLHttpRequest/.test(pq), 'Pilot ruft keine KI und keine API (die Wissenssuche kostet nichts), KI nur über opts.onKi (Co-Pilot der Blase)');
 function passt(e, erw) { return !!e && erw.some((x) => x[0] === '@' ? e.frage.toLowerCase().indexOf(x.slice(1).toLowerCase()) >= 0 : x === e.id); }
+/* v6440 · ohne Rubrik zählt, was der Pilot zeigt: die Antwort des Kerns (DpPilot.hilfe), wie hilfe_suchen im Connector */
+function erste(q, opts) {
+  if (opts && opts.rubrik) { const t = P.suche(q, 3, opts); return t[0] && t[0].e; }
+  const r = P.hilfe(q), a = r && r.antwort;
+  return a ? { id: a.id, frage: a.titel } : null;
+}
 function testeFragen(TF, TL, quiet, opts) {
   let rot = 0;
   TF.forEach((f) => {
-    const t = P.suche(f.q, 3, opts);
-    const e = t[0] && t[0].e;
+    const e = erste(f.q, opts);
     const gut = passt(e, f.erwartet);
     if (!gut) rot++;
     if (!quiet) ok(gut, '„' + f.q + '“ → ' + (e ? e.id + ' ' + e.frage : 'nichts') + (gut ? '' : ' (erwartet ' + f.erwartet.join(' oder ') + ')'));
   });
-  TL.forEach((q) => { const t = P.suche(q, 3, opts); if (t.length) rot++; if (!quiet) ok(!t.length, '„' + q + '“ findet nichts' + (t.length ? ' (gefunden ' + t[0].e.id + ')' : '')); });
+  TL.forEach((q) => { const e = erste(q, opts); if (e) rot++; if (!quiet) ok(!e, '„' + q + '“ findet nichts' + (e ? ' (gefunden ' + e.id + ')' : '')); });
   return rot;
 }
 testeFragen(T.TESTFRAGEN, T.TESTFRAGEN_LEER, false);
@@ -181,8 +192,8 @@ ok(/\.dpb-wissen\{flex:1 1 auto;min-height:0;overflow:auto/.test(blase) && /heig
   'Blase: EIN Scrollbereich, nie höher als der Bildschirm, am Handy ein Blatt von unten');
 ok(!/window\.showHelp\(\)/.test(blase.replace(/if \(!angemeldet\(\)\) \{ try \{ if \(typeof window\.showHelp === 'function'\) window\.showHelp\(\); \} catch \(e\) \{\} return; \}/g, '')), 'Blase ruft showHelp nur noch ohne Anmeldung (dort öffnet sich nichts, pilotprod-2)');
 const idx = lies('frontend/index.html');
-const iW = idx.indexOf('js/pilot-wissen.js?v='), iE = idx.indexOf('js/pilot-eins.js?v='), iB = idx.indexOf('js/pilot-blase.js?v=');
-ok(iW > 0 && iE > iW && iB > iE, 'index.html lädt pilot-wissen.js und pilot-eins.js vor pilot-blase.js');
+const iW = idx.indexOf('js/pilot-wissen.js?v='), iD = idx.indexOf('js/pilot-hilfe-daten.js?v='), iK = idx.indexOf('js/hilfe-suche-kern.js?v='), iE = idx.indexOf('js/pilot-eins.js?v='), iB = idx.indexOf('js/pilot-blase.js?v=');
+ok(iW > 0 && iD > iW && iK > iD && iE > iK && iB > iE, 'index.html lädt pilot-wissen.js, pilot-hilfe-daten.js, hilfe-suche-kern.js und pilot-eins.js vor pilot-blase.js');
 ok(!/<script src="js\/claude-pilot(-wissen)?\.js/.test(idx), 'claude-pilot.js und claude-pilot-wissen.js werden nicht mehr geladen');
 /* jede Aufrufstelle der alten Hilfe-Wege, gezählt */
 const NAMEN = ['showHelp', 'DealPilotHilfe.oeffne', 'showFeedback', 'DealPilotPilot.rufen', 'helpAskAI', 'helpKiOben'];
@@ -225,6 +236,57 @@ ok(iframeCtx.DealPilotPilot && iframeCtx.DealPilotPilot.bruecke === true && f1Ru
   'pilot-tower.js: im iframe Brücke, im Hauptfenster rufen(von) → DpPilot.f1 (Feld aus Quick-Check), fliegeNach und Einstellungen bleiben');
 const einst = ohneKomm(lies('frontend/js/pilot-tower.js')).match(/function einstellungenHtml\(\)[\s\S]*?\n  \}/);
 ok(!!einst && !/Feld erklären|ganze Hilfe|Nur auf F1|data-pilot-ort/.test(einst[0]) && /Problem melden/.test(einst[0]), 'Einstellungen › Pilot nennt die Reiter Hilfe und Co-Pilot, nicht mehr „Feld erklären“ und „Hilfe öffnet die ganze Hilfe“');
+
+/* ── F · v6440 · EIN Suchkern für Pilot und Connector ── */
+console.log('F  Ein Suchkern: der Pilot sucht wie hilfe_suchen im Connector');
+{
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const S = req(path.join(WURZEL, 'backend', 'src', 'services', 'hilfeSuche.js'));
+  const HF = await import('file:///' + path.join(WURZEL, 'tools', 'hilfe-fragen.mjs').replace(/\\/g, '/'));
+  const K = req(path.join(WURZEL, 'backend', 'src', 'generated', 'frontend-konstanten.json'));
+  const D = cx.DpPilotHilfeDaten, HG = K.daten.hilfe_gesamt;
+  ok(!!(cx.DpHilfeSuche && D && P.hilfe), 'Kern (hilfe-suche-kern.js) und Daten (pilot-hilfe-daten.js) im Piloten geladen, DpPilot.hilfe da');
+  ok(JSON.stringify(D.atlas) === JSON.stringify(HG.atlas) && JSON.stringify(D.glossar) === JSON.stringify(HG.glossar) && JSON.stringify(D.videothek) === JSON.stringify(HG.videothek)
+    && JSON.stringify(D.fragen) === JSON.stringify(K.daten.landing_fragen) && JSON.stringify(W.eintraege) === JSON.stringify(HG.pilot.eintraege),
+    'dieselben Daten wie der Connector: Atlas ' + D.atlas.length + ', Glossar ' + D.glossar.length + ', Videos ' + D.videothek.length + ', Fragen der Website ' + D.fragen.length + ', Einträge ' + W.eintraege.length);
+  const einz = (x) => x.replace(/\r\n/g, '\n');
+  ok(einz(lies('frontend/js/hilfe-suche-kern.js')) === einz(lies('backend/src/generated/rechenkerne/hilfe-suche-kern.js')), 'Kern wörtlich ins Backend gespiegelt (tools/rechenkerne-spiegeln.mjs)');
+  /* die 20 Fragen am Piloten (ohne Connector-Werkzeug, Sprung in den Reiter als Feld reiter) */
+  const roh = (x) => JSON.parse(JSON.stringify(x));
+  const erg = {};
+  HF.FRAGEN.forEach((f) => {
+    const e = roh(P.hilfe(f.q)); erg[f.q] = e;
+    const g = HF.pruefeFrage(f, e, { ohneWerkzeug: true, ohneLink: true });
+    ok(!g.length, '„' + f.q + '“ → ' + (e.antwort ? e.antwort.id + ' (' + e.antwort.quelle + ': ' + e.antwort.titel + ')' : 'nichts') + ((e.videos || []).length ? ', Video ' + e.videos[0].id + (e.videos[0].kapitel ? ' ab ' + e.videos[0].kapitel.t + ' s' : '') : '')
+      + ((e.ablaeufe || []).length ? ', Atlas ' + e.ablaeufe[0].station : '') + (g.length ? '  FEHLT: ' + g.join(' | ') : ''));
+  });
+  ok(HF.FRAGEN.filter((f) => (erg[f.q].videos || []).length).length >= 15, 'mindestens 15 der 20 Fragen mit Lernvideo (' + HF.FRAGEN.filter((f) => (erg[f.q].videos || []).length).length + ')');
+  ok(HF.FRAGEN.some((f) => (erg[f.q].videos || []).some((v) => v.kapitel && v.kapitel.t > 0)) && HF.FRAGEN.some((f) => (erg[f.q].ablaeufe || []).length),
+    'Video-Kapitel-Sprung und Atlas-Sprung in den Ergebnissen');
+  /* Gleichlauf Treffer für Treffer, mit und ohne Vorschau-Freigabe */
+  const fragen = HF.FRAGEN.map((f) => f.q).concat(T.TESTFRAGEN.map((t) => t.q), T.TESTFRAGEN_LEER, ['Kappungsgrenze', 'Mietpreisbremse', 'Spekulationsfrist', 'Wie hoch sind die aktuellen Bauzinsen?']);
+  for (const [name, frei] of [['mit Vorschau', () => true], ['ohne Vorschau', () => false]]) {
+    cx.DpVorschau.istFrei = frei;
+    const ab = fragen.filter((q) => JSON.stringify(HF.abdruck(roh(P.hilfe(q)))) !== JSON.stringify(HF.abdruck(S.suchen(q, { frei: frei }))));
+    ok(!ab.length, name + ': ' + fragen.length + ' Fragen, Pilot und Connector gleich (Antwort, weitere Treffer, Glossar, Website, Videos mit Kapitel, Abläufe)' + (ab.length ? ': ' + ab.slice(0, 3).join(' | ') : ''));
+  }
+  cx.DpVorschau.istFrei = () => true;
+  /* vorher nicht gefunden, jetzt mit Erklärung */
+  const vorher = ['Was ist die Mietpreisbremse?', 'Wie funktioniert die Spekulationsfrist?', 'Wie funktioniert die Kappungsgrenze?'];
+  ok(vorher.every((q) => { const a = P.hilfe(q).antwort; return a && /Mietpreisbremse|Spekulationsfrist|Zehnjahresfrist|Kappung|558/.test(a.titel + ' ' + a.text); }), 'Mietpreisbremse, Spekulationsfrist, Kappungsgrenze: Antwort mit dem Begriff (vorher nichts bzw. 15%-Grenze)');
+  /* Darstellung in pilot-eins.js: die Bausteine der Antwort */
+  const pe = lies('frontend/js/pilot-eins.js');
+  ok(/var r = hilfe\(q\) \|\| \{\}/.test(pe) && /glossarKarte\(a\)/.test(pe) && /class="dpp-vid"[^\n]*zielAttr\(\{ video: v\.id, t: v\.kapitel \? v\.kapitel\.t : 0 \}\)/.test(pe)
+    && /zielAttr\(\{ atlas: s\.ablauf_id, station: s\.station_id \}\)/.test(pe) && /'&t=' \+ Math\.round\(z\.t\)/.test(pe),
+    'Darstellung: Glossar-Karte, Lernvideos mit Kapitel-Sprung (?v=&t=), Stationen im Prozess-Atlas, App-Sprung über den Eintrag (Feld, Reiter)');
+  ok(/if \(nur\) \{\s*var t = suche\(q, 8, \{ rubrik: nur \}\)/.test(pe), 'Fenster „Mit Claude verbinden“ (kompakt, Rubrik Claude): weiter die Liste der Rubrik');
+  ok(/data-dpp-flow="support" data-dpp-text=/.test(pe) && /if \(klingtNachProblem\(q\)\) h \+= ticketAngebot\(q\)/.test(pe), 'Support-Angebot bleibt in der Suche');
+  /* Gegenprobe: ein Kern ohne Daten findet nichts, eine abweichende Erwartung wird rot */
+  const leer = cx.DpHilfeSuche.erstelle(() => ({ gesamt: null, fragen: [] })).suchen('Was ist die Mietpreisbremse?', {});
+  ok(leer.ok === false && !leer.antwort, 'Gegenprobe: ohne Daten keine erfundene Antwort');
+  ok(HF.pruefeFrage(HF.FRAGEN[7], Object.assign({}, erg[HF.FRAGEN[7].q], { antwort: { id: 'h-falsch', titel: 'x', text: 'y' } }), { ohneWerkzeug: true, ohneLink: true }).length > 0, 'Gegenprobe: falsche Antwort wird rot');
+}
 
 /* ── E · Gegenprobe ── */
 console.log('E  Gegenprobe');
