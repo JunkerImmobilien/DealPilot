@@ -43,8 +43,62 @@ const LT={
  L7:{k:'07 · Portfolio',h:'Alle Objekte. <em>Ein Cockpit.</em>',u:'„Wie steht mein Portfolio?“'},
 };
 const FUSS_L='Echte Aufnahme aus Claude mit einem Demokonto, alle Daten erfunden. Ab dem Paket Investor.';
+/* Fassung v2 (07.12.2026 abends, schnitt-claude-v2.mjs): Marcel hat entschieden, die Herstellerlogos im Intro zu zeigen.
+   Nur offizielle, unveränderte Dateien aus logos-hersteller/ (Quelle: Dateien/Social-Media/2026-12-07-claude-film/QUELLEN-LOGOS.md),
+   nur skaliert, mit Schutzraum (mindestens halbe Zeichenbreite frei). Name als Beschriftung darunter, nicht im Logo. */
+LT.L8={k:'08 · Hilfe',h:'Die ganze Hilfe. <em>Direkt im Chat.</em>',u:'„Was ist der Liegenschaftszins? Erklär es mir mit der DealPilot-Hilfe.“'};
+LT.L9={k:'09 · Hilfe',h:'Kappungsgrenze. <em>Erklärt und gerechnet.</em>',u:'„Wie funktioniert die Kappungsgrenze? Zeig es mir in der DealPilot-Hilfe.“'};
+LT.L10={k:'10 · Daten von außen',h:'Aktuelle Bauzinsen. <em>Gleich mitgerechnet.</em>',u:'„Wie hoch sind die aktuellen Bauzinsen, und was heißt das für die Anschlussfinanzierung von 2026-039?“'};
+const MARKE='Claude ist eine Marke von Anthropic. ChatGPT ist eine Marke von OpenAI.';
+const LOGO_HER='logos-hersteller/';
 const zahl=(n,d)=>{const v=parseFloat(P.get(n));return isFinite(v)?v:d;};
-if(T==='Lintro'||T==='Lschluss'||LT[T]){
+if(T==='Vintro'){
+ /* oben DealPilot, zwei goldene Linien schräg auseinander, unten links ChatGPT, rechts Claude.
+    Die Blossom-Datei trägt rund 50 % Innenrand (Schutzraum), deshalb doppelt so groß gesetzt wie das sichtbare Zeichen. */
+ const g=F45?{logo:380,top:200,lin:170,sym:120,abst:560,lab:38,h:56,fs:17}:{logo:520,top:330,lin:250,sym:160,abst:620,lab:48,h:74,fs:19};
+ const mx=W/2,x1=mx-g.abst/2,x2=mx+g.abst/2;const box=g.sym*2;
+ C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;left:0;right:0;top:${g.top}px;display:flex;flex-direction:column;align-items:center;text-align:center">
+  <img src="${LOGO_RAHMEN}" style="width:${g.logo}px;display:block">
+  <svg width="${W}" height="${g.lin}" style="display:block;margin-top:${F45?18:30}px" viewBox="0 0 ${W} ${g.lin}">
+   <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8CC7A"/><stop offset="1" stop-color="#b8932f" stop-opacity=".85"/></linearGradient></defs>
+   <circle cx="${mx}" cy="6" r="6" fill="#C9A84C"/>
+   <path d="M${mx} 6 L${x1} ${g.lin-4}" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" fill="none"/>
+   <path d="M${mx} 6 L${x2} ${g.lin-4}" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+  <div style="position:relative;width:${W}px;height:${box*0.88+g.lab*1.4}px;margin-top:${-box*0.12}px">
+   <div style="position:absolute;left:${x1-box/2}px;width:${box}px;top:0;display:flex;flex-direction:column;align-items:center">
+    <img src="${LOGO_HER}openai-blossom-white.svg" style="width:${box}px;height:${box}px;display:block;margin-bottom:${-box*0.12}px">
+    <div style="font-family:var(--disp);font-weight:600;font-size:${g.lab}px;color:var(--cr)">ChatGPT</div></div>
+   <div style="position:absolute;left:${x2-box/2}px;width:${box}px;top:0;display:flex;flex-direction:column;align-items:center">
+    <div style="width:${box}px;height:${box}px;display:flex;align-items:center;justify-content:center;margin-bottom:${-box*0.12}px"><img src="${LOGO_HER}claude-spark-clay.svg" style="width:${g.sym*0.92}px;display:block"></div>
+    <div style="font-family:var(--disp);font-weight:600;font-size:${g.lab}px;color:var(--cr)">Claude</div></div>
+  </div>
+  <div class="h" style="font-size:${g.h}px;margin-top:${F45?40:90}px">Frag Claude oder ChatGPT.<br><em>DealPilot rechnet.</em></div></div>
+  <div class="fussz" style="left:60px;right:60px;bottom:${F45?40:250}px;font-size:${g.fs}px;text-align:center">${MARKE}</div>`;
+}else if(T==='Vschluss'){
+ C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 80px ${F45?60:220}px;text-align:center">
+  <img src="${LOGO_RAHMEN}" style="width:${F45?400:500}px;display:block">
+  <div class="h" style="font-size:${F45?60:70}px;margin-top:${F45?46:66}px">Die Immobiliensoftware<br><em>für Ankauf und Bestand.</em></div>
+  <div style="font-size:${F45?27:30}px;color:rgba(253,252,250,.82);margin-top:${F45?24:30}px;line-height:1.4">Mit Claude oder ChatGPT verbinden,<br>ab dem Paket Investor.</div>
+  <div style="font-family:var(--mono);font-size:${F45?38:44}px;color:var(--gh);margin-top:${F45?30:44}px;padding:18px 36px;border:1.5px solid rgba(201,168,76,.55);border-radius:999px">dealpilot.immo</div>
+  <p style="font-size:${F45?17:19}px;line-height:1.5;color:rgba(253,252,250,.62);margin-top:${F45?28:40}px;max-width:900px">Demokonto, alle Daten erfunden.<br>${MARKE}</p></div>`;
+}else if(T==='Lvivi'){
+ /* Tafel ohne Aufnahme: Skill und Buchhaltung mit ViVi. Keine Preise. */
+ const g=F45?{logo:190,lx:60,ly:40,top:230,hs:58,us:25,ks:18,kz:30,kp:28,gap:26}:{logo:260,lx:72,ly:150,top:300,hs:70,us:28,ks:21,kz:34,kp:32,gap:30};
+ const pkt=[['Belege zuordnen','Jeder Beleg landet bei der richtigen Zeile der Anlage V.'],['Jahresabschluss','Schritt für Schritt, mit Belegen und Steuer.'],['Erst nach deinem Ja','Gebucht wird nur, wenn du zustimmst.']];
+ C.innerHTML=`<div class="flaeche"></div>
+  <div style="position:absolute;left:${g.lx}px;top:${g.ly}px"><img src="${LOGO_RAHMEN}" style="width:${g.logo}px;display:block"></div>
+  <div style="position:absolute;left:${g.lx}px;right:${g.lx}px;top:${g.top}px">
+   <div class="kick" style="font-size:${g.ks}px">11 · Buchhaltung</div>
+   <div class="h" style="font-size:${g.hs}px;margin-top:16px">Mit dem Skill.<br><em>Auch die Buchhaltung mit ViVi.</em></div>
+   <div style="font-size:${g.us}px;line-height:1.4;color:rgba(253,252,250,.8);margin-top:20px">Der DealPilot-Skill verbindet Claude mit ViVi.</div>
+   <div style="display:flex;flex-direction:column;gap:${g.gap}px;margin-top:${F45?36:64}px">
+   ${pkt.map((p,i)=>`<div style="display:flex;gap:28px;align-items:flex-start;padding:${F45?24:34}px ${F45?28:36}px;border-radius:22px;background:rgba(253,252,250,.05);border:1.5px solid rgba(201,168,76,${i===2?'.75':'.35'})">
+     <div style="flex:0 0 auto;width:${g.kz*1.7}px;height:${g.kz*1.7}px;border-radius:50%;background:var(--rw);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:${g.kz}px;color:#050505">${i+1}</div>
+     <div><div style="font-family:var(--disp);font-weight:700;font-size:${g.kp+6}px;color:var(--cr)">${p[0]}</div>
+     <div style="font-size:${g.kp-4}px;line-height:1.35;color:rgba(253,252,250,.72);margin-top:8px">${p[1]}</div></div></div>`).join('')}
+   </div></div>
+  <div class="fussz" style="left:${g.lx}px;right:${g.lx}px;bottom:${F45?40:300}px;font-size:${F45?17:19}px">Allgemeine Information, keine Steuerberatung.</div>`;
+}else if(T==='Lintro'||T==='Lschluss'||LT[T]){
  const g=F45?{logo:190,lx:50,ly:40,top:118,hs:50,us:21,ks:18,fuss:60,fs:17}:{logo:260,lx:72,ly:150,top:250,hs:64,us:26,ks:21,fuss:300,fs:19};
  if(T==='Lintro'){
   C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 80px ${F45?60:200}px;text-align:center">
