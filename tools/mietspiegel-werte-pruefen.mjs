@@ -103,6 +103,15 @@ for (const f of liste) {
     if (ist < soll) warn.push(d + ': ' + ist + ' von ' + soll + ' Tabellenfeldern belegt (leere Felder im Dokument?)');
     (T.zuschlaege || []).forEach((z, i) => {
       if (!z.merkmal) F(d, 'zuschlaege[' + i + '].merkmal fehlt');
+      /* ms-norddeich-1207 · Gebiet ohne Aussage: nur lage:<x>, Grund und Beleg, kein Wert */
+      if (z.kein_wert === true) {
+        if (!/^lage:/.test(z.merkmal || '')) F(d, 'zuschlaege[' + i + '] kein_wert nur für lage:<x>');
+        if (!z.grund) F(d, 'zuschlaege[' + i + '] kein_wert ohne grund');
+        if (!z.beleg) F(d, 'zuschlaege[' + i + '].beleg fehlt');
+        return;
+      }
+      if (z.spanne_pct && !(isNum(z.spanne_pct.unten) && isNum(z.spanne_pct.oben) && z.spanne_pct.unten <= z.wert && z.wert <= z.spanne_pct.oben && z.art === 'pct'))
+        F(d, 'zuschlaege[' + i + '].spanne_pct braucht unten <= wert <= oben (Prozent)');
       if (!['eur_qm', 'pct'].includes(z.art)) F(d, 'zuschlaege[' + i + '].art muss eur_qm oder pct sein');
       if (!Array.isArray(z.wfl_klassen) && !isNum(z.wert)) F(d, 'zuschlaege[' + i + '].wert keine Zahl');
       if (!z.beleg) F(d, 'zuschlaege[' + i + '].beleg fehlt');
@@ -282,6 +291,21 @@ for (const f of liste) {
   K('B12 eigene Haustabelle mit Zuschlag immer nicht (8 × 1,1)', W(T1(true), { objektart: 'EFH', wfl: 90 }).mittel === 8.8);
   K('B13 Wohnung nimmt die Haustabelle', W(T1(true), { objektart: 'ETW', baujahr: 1960, wfl: 40 }).mittel === 6);
   K('B14 Haustabelle: Hausregel nicht „gilt“ ohne Zuschlag', (() => { const h = hausAnwenden(T1(true), 'EFH', {}); return h && h.regel === 'gilt'; })());
+  /* N · ms-norddeich-1207 (Marcel 07.12.2026, Norden S. 8): Gebiets-Zuschlag mit eigener Spanne auf den Tabellenwert
+     (spanne_pct) und Gebiet ohne Aussage (kein_wert). Ohne Wahl zählt keiner von beiden. */
+  const T2 = { ags: '00000000', form: 'tabelle', rundung: 2, tabelle: { achsen: { wfl: [{ von: null, bis: null }] }, zellen: [{ wfl: 0, unten: 8, mittel: 10, oben: 12 }],
+    zuschlaege: [{ merkmal: 'lage:mittel', art: 'pct', wert: 0, standard: true, label: 'mittel' }, { merkmal: 'lage:gut', art: 'pct', wert: 8, label: 'gut' },
+      { merkmal: 'lage:ort', art: 'pct', wert: 13, spanne_pct: { unten: -4, oben: 38 }, label: 'Ortsteil', aliase: ['ortsteil x'] }] },
+    haus_tabellen: { efh: { achsen: { wfl: [{ von: null, bis: null }] }, zellen: [{ wfl: 0, unten: 6, mittel: 7, oben: 8 }],
+      zuschlaege: [{ merkmal: 'lage:ort', kein_wert: true, grund: 'keine Aussage für das Gebiet', label: 'Ortsteil' }] } } };
+  const n1 = W(T2, { wfl: 70, lage: 'ort' }), n0 = W(T2, { wfl: 70 });
+  K('N1 Gebiets-Zuschlag mit eigener Spanne nicht 9,60 / 11,30 / 13,80 (' + n1.unten + '/' + n1.mittel + '/' + n1.oben + ')', n1.unten === 9.6 && n1.mittel === 11.3 && n1.oben === 13.8);
+  K('N2 ohne Wahl nicht der Tabellenwert 8 / 10 / 12', n0.unten === 8 && n0.mittel === 10 && n0.oben === 12);
+  K('N3 Alias des Gebiets nicht erkannt', W(T2, { wfl: 70, lage: 'Ortsteil X' }).mittel === 11.3);
+  K('N4 übrige Lage verschiebt die Tabellenspanne nicht mehr', (() => { const g = W(T2, { wfl: 70, lage: 'gut' }); return g.unten === 8.64 && g.mittel === 10.8 && g.oben === 12.96; })());
+  const n5 = W(T2, { objektart: 'EFH', wfl: 70, lage: 'ort' });
+  K('N5 Gebiet ohne Aussage liefert trotzdem einen Wert', n5.mittel === null && n5.unten === null && (n5.hinweise || []).some(h => /keine Aussage/.test(h)));
+  K('N6 Haus ohne Wahl nicht der Tabellenwert 7 bzw. mit Lage-Hinweis', (() => { const h = W(T2, { objektart: 'EFH', wfl: 70 }); return h.mittel === 7 && !(h.hinweise || []).some(x => /Lage/.test(x)); })());
   /* Struktur aller Dateien: höchstens ein Lage-Standard, Stützpunkte nur als von = bis */
   for (const f of liste) {
     let w; try { w = JSON.parse(fs.readFileSync(path.join(ORDNER, f), 'utf8')); } catch (e) { continue; }

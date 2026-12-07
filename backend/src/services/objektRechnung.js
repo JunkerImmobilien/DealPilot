@@ -53,6 +53,19 @@ function wertangabe(d) {
   return { wert: bv, herkunft: 'bank', anders: sv };
 }
 
+/** marktvergleich-1/-2 · Verkehrswert eines gespeicherten Objekts für den Marktvergleich und das Urteil (QcHeuristik):
+ *  Wertangabe aus Gutachten oder Bankbewertung, sonst der gespeicherte maßgebende Wert des Marktberichts (_wert_anker, nur ein
+ *  gerechnetes Verfahren: Ertrags-, Sach-, Vergleichswert), nie die Marktpreisindikation aus Angeboten. → { wert, art } oder null */
+function verkehrswertAus(d) {
+  d = d || {};
+  const wa = wertangabe(d);
+  if ((wa.wert || 0) > 0 && /^(gutachten|bank)$/.test(String(wa.herkunft || ''))) return { wert: wa.wert, art: wa.herkunft };
+  const an = d._wert_anker;
+  const w = an && an.art !== 'aufteiler' && Number(an.wert) > 0 ? Number(an.wert) : null;
+  if (w != null && /^(ertragswert|sachwert|vergleichswert)$/.test(String(an.art || ''))) return { wert: w, art: 'indikativ' };
+  return null;
+}
+
 /** v2143 · Zielrendite der Lageklasse aus dem Lage-Profil (user_settings lage_profil).
  *  Gelesen, nicht gerechnet. Fehlt etwas, null - dann gilt die feste Skala.
  *  `Number(null)` ist 0 und besteht isFinite: deshalb erst auf Abwesenheit pruefen. */
@@ -285,9 +298,7 @@ function rechnen(daten, opt) {
      Durchschnitt der Gegend. Verkehrswert = Wertangabe aus Gutachten oder Bankbewertung, sonst der gespeicherte maßgebende Wert
      des Marktberichts (_wert_anker, nur ein gerechnetes Verfahren, nie die Marktpreisindikation). Ohne beides null: dann spricht
      die Heuristik vom Durchschnitt der Gegend. Der Score bleibt unberührt. */
-  const _waArt = String((d._wert_anker && d._wert_anker.art) || '');
-  r.verkehrswert = (svw2 > 0 && /^(gutachten|bank)$/.test(String(wa2.herkunft || ''))) ? { wert: svw2, art: wa2.herkunft }
-    : (wak != null && /^(ertragswert|sachwert|vergleichswert)$/.test(_waArt)) ? { wert: wak, art: 'indikativ' } : null;
+  r.verkehrswert = verkehrswertAus(d);   /* marktvergleich-2 · eine Regel, auch für den Connector-Quick-Check mit objekt_id */
   r.wpAngenommen = !(svw2 > 0) && !svwIndikation;
 
   /* ── Der Deal-Score aus DealScore.computeFromKpis() — nur mit allem, was er braucht ── */
@@ -368,4 +379,4 @@ function _zielErreicht(ampel, bmy, ziel) {
   return ampel.map((x) => (x && x.am_ziel ? Object.assign({}, x, { ziel_erreicht: bmy >= ziel - 1e-9, ziel_pct: ziel }) : x));
 }
 
-module.exports = { rechnen, bewerten, wertangabe, zielBmrAusProfil, z, dez, KNK_POSTEN };
+module.exports = { rechnen, bewerten, wertangabe, verkehrswertAus, zielBmrAusProfil, z, dez, KNK_POSTEN };
