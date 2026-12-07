@@ -1,0 +1,418 @@
+{
+ "ags": "05170044",
+ "gemeinde": "Voerde (Niederrhein)",
+ "haus": {
+  "regel": "gilt",
+  "hinweis": "Zuschlag für Einfamilienhaus mit Gartennutzung wählbar",
+  "beleg": "PDF-S. 4 Nr. 7 d) Zu- und Abschläge: „Einfamilienhäuser mit Gartennutzung + 15 %“. Ohne Gartennutzung kein eigener Hausansatz, der Mietspiegel gilt dann wie für eine Wohnung gleicher Größe"
+ },
+ "art": "einfach",
+ "stand": "2026-01-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2026-01-01",
+ "gueltig_bis": "2027-12-31",
+ "quelle": {
+  "url": "https://www.voerde.de/system/files/2026-01/Mietspiegel_2026-2027.pdf",
+  "dokument": "Mietspiegel (2026 / 2027) für die Stadt Voerde, Stand 1. Januar 2026, gültig bis 31.12.2027 — erstellt von dem Haus-, Wohnungs- und Grundeigentümerverband Dinslaken e. V. und dem Mieterverein Dinslaken e. V. „gemäß § 558c BGB“; von der Stadt Voerde auf ihrer Seite veröffentlicht (Pressemitteilung 19.12.2025)",
+  "seite": "S. 5 (Tabelle, quer), S. 4 Nr. 7 (Zu- und Abschläge), S. 1 (Stand, Gültigkeit)",
+  "lizenz": "kein Rechtevorbehalt und keine Nutzungsbedingungen im Dokument (6 Seiten gesichtet), geprüft am 2026-12-07",
+  "abgerufen": "2026-12-07"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 07.12.2026 (Runde 7). Gleiche Verbände und gleicher Aufbau wie Dinslaken. Textschicht von PDF-S. 5 hat Zeile A verschoben, alle Werte deshalb am Druckbild abgelesen und mit der Textschicht abgeglichen (gleich). Je Feld Mittelwert (fett) und Spanne. Gruppen nach Bezugsfertigkeit; modernisierte Wohnungen „entsprechend dem Zeitpunkt der Modernisierung“ (S. 6) eingeordnet, das übergebene Baujahr gilt als Gruppe. Zu-/Abschläge laut S. 4 „jeweils nach dem Mittelwert“ (in %). Spannen-Zuschläge (Sonderausstattung bis +15 %, Dach-/Untergeschoss bis −8 %, Teilisolierung anteilig) nicht abgebildet. Verbands-Mietspiegel, von der Stadt als ihr Mietspiegel veröffentlicht (Verzeichnis-Beleg).",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1969,
+     "label": "I: bis 1969"
+    },
+    {
+     "von": 1970,
+     "bis": 1979,
+     "label": "II: 1970 bis 1979"
+    },
+    {
+     "von": 1980,
+     "bis": 1989,
+     "label": "III: 1980 bis 1989"
+    },
+    {
+     "von": 1990,
+     "bis": 1999,
+     "label": "IV: 1990 bis 1999"
+    },
+    {
+     "von": 2000,
+     "bis": 2009,
+     "label": "V: 2000 bis 2009"
+    },
+    {
+     "von": 2010,
+     "bis": 2019,
+     "label": "VI: 2010 bis 2019"
+    },
+    {
+     "von": 2020,
+     "bis": null,
+     "label": "VII: ab 2020"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 50,
+     "bis_inkl": false,
+     "label": "A: unter 50 m²"
+    },
+    {
+     "von": 50,
+     "bis": 70,
+     "bis_inkl": false,
+     "label": "B: 50 m² bis 69,99 m²"
+    },
+    {
+     "von": 70,
+     "bis": 90,
+     "bis_inkl": false,
+     "label": "C: 70 m² bis 89,99 m²"
+    },
+    {
+     "von": 90,
+     "bis": null,
+     "label": "D: ab 90 m²"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "unten": 5.5,
+    "mittel": 5.75,
+    "oben": 6.01,
+    "seite": "5"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "unten": 5.85,
+    "mittel": 6.17,
+    "oben": 6.5,
+    "seite": "5"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "unten": 6.43,
+    "mittel": 6.75,
+    "oben": 7.08,
+    "seite": "5"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "unten": 6.89,
+    "mittel": 7.22,
+    "oben": 7.56,
+    "seite": "5"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "unten": 7.29,
+    "mittel": 7.61,
+    "oben": 7.94,
+    "seite": "5"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "unten": 7.82,
+    "mittel": 8.16,
+    "oben": 8.49,
+    "seite": "5"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 0,
+    "unten": 8.34,
+    "mittel": 8.67,
+    "oben": 9,
+    "seite": "5"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "unten": 5.32,
+    "mittel": 5.51,
+    "oben": 5.7,
+    "seite": "5"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "unten": 5.59,
+    "mittel": 5.91,
+    "oben": 6.23,
+    "seite": "5"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "unten": 6.17,
+    "mittel": 6.49,
+    "oben": 6.81,
+    "seite": "5"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "unten": 6.72,
+    "mittel": 6.97,
+    "oben": 7.22,
+    "seite": "5"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "unten": 7.06,
+    "mittel": 7.37,
+    "oben": 7.68,
+    "seite": "5"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "unten": 7.6,
+    "mittel": 7.91,
+    "oben": 8.22,
+    "seite": "5"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 1,
+    "unten": 8.11,
+    "mittel": 8.42,
+    "oben": 8.74,
+    "seite": "5"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "unten": 4.99,
+    "mittel": 5.24,
+    "oben": 5.5,
+    "seite": "5"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "unten": 5.34,
+    "mittel": 5.66,
+    "oben": 5.97,
+    "seite": "5"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "unten": 5.85,
+    "mittel": 6.23,
+    "oben": 6.61,
+    "seite": "5"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "unten": 6.47,
+    "mittel": 6.72,
+    "oben": 6.98,
+    "seite": "5"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "unten": 6.83,
+    "mittel": 7.09,
+    "oben": 7.36,
+    "seite": "5"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "unten": 7.38,
+    "mittel": 7.64,
+    "oben": 7.91,
+    "seite": "5"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 2,
+    "unten": 7.9,
+    "mittel": 8.16,
+    "oben": 8.42,
+    "seite": "5"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "unten": 4.79,
+    "mittel": 4.98,
+    "oben": 5.16,
+    "seite": "5"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "unten": 5.08,
+    "mittel": 5.4,
+    "oben": 5.72,
+    "seite": "5"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "unten": 5.67,
+    "mittel": 5.98,
+    "oben": 6.29,
+    "seite": "5"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "unten": 6.2,
+    "mittel": 6.46,
+    "oben": 6.72,
+    "seite": "5"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "unten": 6.59,
+    "mittel": 6.85,
+    "oben": 7.11,
+    "seite": "5"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "unten": 7.14,
+    "mittel": 7.4,
+    "oben": 7.66,
+    "seite": "5"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 3,
+    "unten": 7.66,
+    "mittel": 7.92,
+    "oben": 8.18,
+    "seite": "5"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "lage:gut",
+    "art": "pct",
+    "wert": 10,
+    "beleg": "S. 4 Nr. 7",
+    "label": "gute Lage",
+    "aliase": [
+     "gute Wohnlage"
+    ]
+   },
+   {
+    "merkmal": "lage:einfach",
+    "art": "pct",
+    "wert": -10,
+    "beleg": "S. 4 Nr. 7",
+    "label": "einfache Lage",
+    "aliase": [
+     "einfache Wohnlage"
+    ]
+   },
+   {
+    "merkmal": "ohne_zentralheizung",
+    "art": "pct",
+    "wert": -10,
+    "beleg": "S. 4 Nr. 7",
+    "label": "Heizart ohne Zentralheizung"
+   },
+   {
+    "merkmal": "einfamilienhaus_mit_garten",
+    "art": "pct",
+    "wert": 15,
+    "beleg": "S. 4 Nr. 7",
+    "label": "Einfamilienhaus mit Gartennutzung"
+   },
+   {
+    "merkmal": "appartement_gehoben",
+    "art": "pct",
+    "wert": 15,
+    "beleg": "S. 4 Nr. 7",
+    "label": "Appartement bis 40 m² mit gehobener Ausstattung"
+   },
+   {
+    "merkmal": "ohne_isolierverglasung",
+    "art": "pct",
+    "wert": -10,
+    "beleg": "S. 4 Nr. 7",
+    "label": "Fensteranlagen ohne Isolierverglasung"
+   },
+   {
+    "merkmal": "ohne_aufzug_ueber_5_geschosse",
+    "art": "pct",
+    "wert": -10,
+    "beleg": "S. 4 Nr. 7",
+    "label": "ohne Aufzug in über 5-geschossigen Wohnanlagen ab Baujahr 1970",
+    "bedingung": {
+     "baujahr_von": 1970
+    }
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 60
+   },
+   "erwartet": {
+    "unten": 5.59,
+    "mittel": 5.91,
+    "oben": 6.23
+   },
+   "seite": "5",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2022,
+    "wfl": 95
+   },
+   "erwartet": {
+    "unten": 7.66,
+    "mittel": 7.92,
+    "oben": 8.18
+   },
+   "seite": "5",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1960,
+    "wfl": 45
+   },
+   "erwartet": {
+    "unten": 5.5,
+    "mittel": 5.75,
+    "oben": 6.01
+   },
+   "seite": "5",
+   "art": "tabellenzelle"
+  }
+ ]
+}

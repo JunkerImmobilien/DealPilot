@@ -1,13 +1,13 @@
 {
  "titel": "DealPilot-Näherung der ortsüblichen Vergleichsmiete (nie amtlich, nicht der Mietspiegel)",
  "version": "v3266",
- "stand": "2026-12-05",
+ "stand": "2026-12-07",
  "erzeugt_von": "tools/mietspiegel-naeherung-ableiten.mjs",
  "methode": "Mittelwert ≈ Faktor × Zensus-2022-Bestandsmiete der Gemeinde nach Baujahresklasse × nach Größenklasse / gesamt (Form klassen_faktor) bzw. Faktor × gesamt (gesamt_faktor); Faktor = Median der Quotienten Mietspiegel-Mittelwert / Zensus über alle Rasterpunkte der freien Mietspiegel. Kalibriert nur an freien Wertedateien (freigabe ≠ gesperrt); Mietspiegel mit Speicherverbot sind nicht im Register und gehen nie ein.",
  "modell": "klassen_faktor",
  "faktor": 1.116,
- "n_staedte": 239,
- "n_punkte": 4278,
+ "n_staedte": 241,
+ "n_punkte": 4313,
  "guete": {
   "verfahren": "Leave-one-Stadt-out über das Raster (Baujahr 1955–2005 × 50/70/90 m²)",
   "mape_pct": 8.6,
@@ -15,16 +15,16 @@
   "anteil_5_pct": 37,
   "anteil_10_pct": 67,
   "median_pct": 7,
-  "n": 4278
+  "n": 4313
  },
  "guete_normwohnung": {
   "objekt": "Baujahr 1975, 70 m²",
   "mape_pct": 6.4,
   "mae_eur": 0.43,
-  "anteil_5_pct": 51,
+  "anteil_5_pct": 50,
   "anteil_10_pct": 80,
   "median_pct": 4.9,
-  "n": 238
+  "n": 240
  },
  "guete_region": {
   "Mitte": {
@@ -39,61 +39,61 @@
   "Nord": {
    "staedte": 39,
    "mape_pct": 9.8,
-   "mae_eur": 0.74,
-   "anteil_5_pct": 31,
+   "mae_eur": 0.75,
+   "anteil_5_pct": 30,
    "anteil_10_pct": 62,
    "median_pct": 7.9,
    "n": 700
   },
   "Ost": {
-   "staedte": 13,
+   "staedte": 14,
    "mape_pct": 8.8,
-   "mae_eur": 0.59,
-   "anteil_5_pct": 37,
-   "anteil_10_pct": 62,
-   "median_pct": 7.1,
-   "n": 222
+   "mae_eur": 0.58,
+   "anteil_5_pct": 36,
+   "anteil_10_pct": 63,
+   "median_pct": 7.4,
+   "n": 239
   },
   "Süd": {
    "staedte": 15,
    "mape_pct": 8.5,
    "mae_eur": 0.64,
-   "anteil_5_pct": 46,
+   "anteil_5_pct": 45,
    "anteil_10_pct": 71,
    "median_pct": 6.1,
    "n": 261
   },
   "West": {
-   "staedte": 146,
+   "staedte": 147,
    "mape_pct": 8.4,
    "mae_eur": 0.53,
    "anteil_5_pct": 38,
    "anteil_10_pct": 68,
    "median_pct": 6.9,
-   "n": 2628
+   "n": 2646
   }
  },
  "marktmiete": {
-  "gewicht_gemeinde": 0,
+  "gewicht_gemeinde": 0.25,
   "gewicht_kreis": 0.25,
-  "g": 0.956,
+  "g": 0.957,
   "datei": "marktmiete-amtlich.json",
-  "staedte_mit_wert": 150,
+  "staedte_mit_wert": 151,
   "mape_ohne_pct": 8.7,
   "mape_mit_pct": 8.6
  },
  "spanne": {
-  "oben": 1.138,
-  "unten": 0.869,
-  "n": 3810,
+  "oben": 1.137,
+  "unten": 0.87,
+  "n": 3845,
   "verfahren": "Median oben/Mittel bzw. unten/Mittel der freien Mietspiegel über das Raster"
  },
  "verzerrung": {
   "mittel_vorher_median_pct": 0,
   "mittel_nachher_median_pct": 0,
   "oben_vorher_median_pct": -12.3,
-  "oben_nachher_median_pct": 0.2,
-  "anteil_unter_oben_vorher_pct": 82,
+  "oben_nachher_median_pct": 0.1,
+  "anteil_unter_oben_vorher_pct": 81,
   "anteil_unter_oben_nachher_pct": 50,
   "hinweis": "vorher rechnete die App mit dem Mittelwert der Näherung (oben fehlte), nachher mit Näherung × Spanne oben, wie beim Mietspiegel"
  },
@@ -101,11 +101,11 @@
   "zensus_roh": {
    "raster_mape_pct": 12.4,
    "raster_10_pct": 46,
-   "norm_mape_pct": 7.7
+   "norm_mape_pct": 7.6
   },
   "gesamt_faktor": {
    "raster_mape_pct": 10.7,
-   "raster_10_pct": 56,
+   "raster_10_pct": 55,
    "norm_mape_pct": 8.8
   },
   "klassen_faktor": {
@@ -119,7 +119,7 @@
    "norm_mape_pct": 6.5
   },
   "vpi_fortschreibung": {
-   "raster_mape_pct": 9,
+   "raster_mape_pct": 9.1,
    "raster_10_pct": 64,
    "norm_mape_pct": 6.5
   },
@@ -510,10 +510,10 @@
    "ags": "05124000",
    "gemeinde": "Wuppertal",
    "land": "NW",
-   "stand": "2024-11",
+   "stand": "2026-11",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.13
+   "quotient_median": 1.217
   },
   {
    "ags": "05154012",
@@ -676,6 +676,15 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 0.996
+  },
+  {
+   "ags": "05170044",
+   "gemeinde": "Voerde (Niederrhein)",
+   "land": "NW",
+   "stand": "2026-01-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.076
   },
   {
    "ags": "05170052",
@@ -2242,6 +2251,15 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 1.035
+  },
+  {
+   "ags": "14627230",
+   "gemeinde": "Riesa",
+   "land": "SN",
+   "stand": "2025-07-01",
+   "marktlage": "mittel",
+   "punkte": 17,
+   "quotient_median": 1.039
   },
   {
    "ags": "15084355",
