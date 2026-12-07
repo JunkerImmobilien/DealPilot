@@ -101,6 +101,12 @@ try {
     const bb = await js(`var r=document.getElementById('dp-blase').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height};`);
     const shot = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: bb.x, y: bb.y, width: bb.w, height: bb.h, scale: 1 } });
     fs.writeFileSync(path.join(BILDER, NAME + '-' + k + '-1440.png'), Buffer.from(shot.result.data, 'base64'));
+    /* zweites Bild: ans Ende der Blase gerollt (Lernvideos, Prozess-Atlas) */
+    if (await js(`var w=document.getElementById('dp-blase-wissen'); if (w.scrollHeight <= w.clientHeight + 4) return false; w.scrollTop = w.scrollHeight; return true;`)) {
+      await schlaf(300);
+      const s2 = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: bb.x, y: bb.y, width: bb.w, height: bb.h, scale: 1 } });
+      fs.writeFileSync(path.join(BILDER, NAME + '-' + k + '-1440-unten.png'), Buffer.from(s2.result.data, 'base64'));
+    }
   }
   /* Handy: eine Frage bei 390 px, Blatt von unten */
   await breite(390); await schlaf(600);
