@@ -47008,3 +47008,11 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** 9023c6b58, d8cb723f5 auf `staging`; Videos per scp nach `/opt/dealpilot/frontend/landing/medien/videothek/` (Staging), Backend Staging neu gebaut (frontend-konstanten).
 - **Nachweis:** 5 MP4 + 2 Poster HTTP 200, md5 gleich, Dauer 221,6 / 354,1 / 331,6 s; Videothek Ü0 vor Ü1; Startkachel zeigt Einrichten, Quick-Check, Vom neuen Objekt; buster-ebenen RC 0; videoreihe@ 42 Objekte md5-gleich, 0 KI. Higgsfield 46,05 Credits.
 - **Rest:** Prod (Videos scp + videos.json) und YouTube offen; Kaufpreisfrage Ü2 (545.000 € gegen 860.000 €, Band „Deutlich unter Markt“) bei Marcel.
+
+
+## Rollout-Journal · 07.12.2026 · v6510d Mieterhöhung: Gleichlauf Mietspiegel App/Connector, Absender Halter (nur Staging)
+
+- **Was:** EINE Abfrage der Mietspiegel-Route im Kern `mietpotenzial-kern.js` (`msMerkmalPaare`, `msFlaechePaare`, `msEinheitenZahl`), gerufen von `potenzial.js` und `mcp/mietspiegel.js routeAnfrage` (mieterhoehung, mietpotenzial, mietspiegel, miettabelle). Komma zu Punkt nur noch bei Zahlen (Merkmal-Listen gingen kaputt). Absender des Mieterhöhungsschreibens: Kern `briefAbsender`, Halter mit Anschrift vor Profil, Fenster mit Umschalten, Connector-Parameter `absender`. Hinweis „Abweichung“ entfernt. Buster v6510d (Kern, potenzial, dp-dokumente, mieterhoehung-schreiben, einzelcheck-Kette auf der Landing).
+- **Commit:** ac479172a, Merge e995f5150 auf `staging`. Backend und PDF-Dienst auf Staging neu gebaut.
+- **Nachweis:** live Rückfrage = Schreiben vorher 0/7, nachher 7/7 und 7/7 (2026-032 W1 oben 604,80 € beide). Absender live (Halter mit Anschrift im PDF, `absender: profil` ohne, Halter ohne Anschrift Hinweis) und Fenster headless 720/390 ohne Überlauf. Prüfer `mietspiegel-gleichlauf-pruefen` 37, `mieterhoehung-schreiben` 111, `mcp-mieterhoehung` 53, `mcp-mietpotenzial` 89, `mietpotenzial-pruefen` 352/352, alle `mcp-*-pruefen`, `buster-ebenen`, `vorschau` grün.
+- **Rest:** Prod (Backend + PDF-Dienst neu bauen). Die Mietpotenzial-Zahlen im Demokonto sind gesunken (Portfolio +603,55 statt +3.511,15 €/Monat), das ist die Korrektur, nicht ein neuer Fehler.
