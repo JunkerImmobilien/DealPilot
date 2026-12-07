@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ Prod-Rollout release-1207e (v6390/v6400 Connector-Ansichten, gemarkung-1, landing-connector-1, api-liste-1, api-auf-anfrage-1, datenschutz-chatgpt-1, Mietspiegel Runde 8) · FERTIG 07.12.2026, Prod dc5a46ce6
+Befund: Merge von staging d6fb1b823 auf main, Hückelhoven 05370020 und Staging-Demos wie main. Mietableitungen ohne Hückelhoven neu (Raster 134 = Prod 120 + 14), alle drei Schritte übernommen, Form beta 0,5. Register Prod SOLL = IST 6.515. Caddy: `X-Api-Key` aus den Zugriffsprotokollen gestrichen (Caddy-Neustart nötig, Einzeldatei-Mount liest sonst die alte Datei). **Offen:** Hückelhoven (Marcel), staging 8a81cf70d (Mietspiegel offen Runde 2) kam nach dem Merge und ist nicht auf Prod.
+
 ## ✓ KI-Schlüssel für alle Pakete, Claude ab Investor auf der Landing, Prod-Rollout release-1207d (v6380 ki-frei-1, start-ki-1/1a, Mietspiegel Runde 7, Register-Ernte Jahrgänge) · FERTIG 07.12.2026, Staging e9532f7a6 + 07cb698cc + 0cd3999e9, Prod 04a7aef3b
 Befund: Freischaltung über `vorschau_freigaben.fuer_alle` (Migration 151) wie mcp. Die MCP-Grenze ab Investor stand schon in Migration 146 und greift auf Prod (gemessen an `plans` und `mcpRechte.bereiche()`), die Landing sagte es nirgends. Mietableitungen auf dem Release-Baum ohne Hückelhoven neu, Form behalten. Register Prod SOLL = IST 6.352.
 
