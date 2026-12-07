@@ -170,6 +170,10 @@ console.log('B · objekt_verkauf');
   const ohne = await OF.objekt_verkauf(ctx(), { id: ID(4) });
   ok(ohne.wert === null && ohne.erloes_vor_steuer == null && ohne.fehlt.some((f) => /Verkaufspreis/.test(f.was) && /svwert/.test(f.link)), 'ohne Wert: fehlt mit Sprung ins Feld, kein Erlös');
   ok(!texte(ohne).some((t) => /250\.000 €/.test(t) && /Verkaufspreis/.test(t)) && ohne.kaufpreis === 250000 && ohne.wert === null, 'Gegenprobe: der Kaufpreis wird nie still als Verkaufspreis genommen');
+  const oh = OF.verkaufRechnen({ id: ID(9), data: { kp: '100.000', svwert: '150.000', kaufdat: '2022-01-01' } }, { heute: HEUTE, halter: 'privat' });
+  ok(oh.wert === null && oh.fehlt.some((f) => /Herkunft wählen/.test(f.wo)), 'Wertangabe ohne Herkunft wird nie genommen (Regel der App v4900), fehlt mit Weg zur Herkunft');
+  const ei = OF.verkaufRechnen({ id: ID(9), data: { kp: '100.000', svwert: '150.000', svw_herkunft: 'eigene', kaufdat: '2022-01-01' } }, { heute: HEUTE, halter: 'privat' });
+  ok(ei.wert && ei.wert.betrag === 150000 && ei.wert.herkunft === 'eigene Schätzung' && ei.wert.ist_verkehrswert === false, 'eigene Schätzung wird als solche beschriftet, kein Verkehrswert');
   const av = await OF.objekt_verkauf(ctx(), { id: ID(4), verkaufspreis: 300000 });
   ok(av.afa_bisher && /Anlage V/.test(av.afa_bisher.herkunft) && nah(av.afa_bisher.betrag, 1200 + 4000 * 11 / 12), 'Anlage V je Jahr vorrangig (1.200 + 4.000 × 11/12)');
   const mitNk = OF.verkaufRechnen({ id: ID(4), seq_no: 'x', data: Object.assign({}, OBJ[ID(4)].data, { gest_p: '6,5', notar_p: '1,5', gba_p: '0,5', makler_p: '0' }) },

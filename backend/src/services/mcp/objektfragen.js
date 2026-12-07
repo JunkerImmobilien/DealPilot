@@ -142,7 +142,8 @@ function wertAnsatz(d, preisArg) {
   if (wa.wert > 0 && (wa.herkunft === 'gutachten' || wa.herkunft === 'bank')) return { wert: wa.wert, art: wa.herkunft, text: WERT_TEXT[wa.herkunft], stand: null };
   const an = json(d._wert_anker);
   if (an && zahl(an.wert) > 0) return { wert: zahl(an.wert), art: an.art || 'anker', text: (WERT_TEXT[an.art] || 'maßgebender Wert der App') + (an.vor_bog ? ' vor besonderen objektspezifischen Grundstücksmerkmalen' : ''), stand: an.datum || null };
-  if (wa.wert > 0) return { wert: wa.wert, art: wa.herkunft || 'ohne', text: WERT_TEXT[wa.herkunft] || 'Wertangabe ohne Herkunft', stand: null };
+  /* eine Wertangabe ohne Herkunft nie (dashboard.js v4900), mit Herkunft nur so beschriftet, wie der Nutzer sie gewählt hat */
+  if (wa.wert > 0 && wa.herkunft && WERT_TEXT[wa.herkunft]) return { wert: wa.wert, art: wa.herkunft, text: WERT_TEXT[wa.herkunft], stand: null };
   return null;
 }
 /** AfA je Kalenderjahr ab AfA-Beginn: Anlage V der App (tax_records), sonst AfA-Grundlage und Satz der App (nur linear). */
@@ -170,7 +171,8 @@ function verkaufRechnen(z, x) {
   const halter = x.halter || 'privat';
   const kaufdat = isoTag(d.kaufdat);
   const L = (r, f) => link(x.basis, z.id, r, f);
-  if (!wert) fehlt.push({ was: 'Verkaufspreis bzw. Verkehrswert', wo: 'Reiter Objekt, Marktwert / Verkehrswert mit Herkunft, oder ein Marktbericht', link: L('objekt', 'svwert') });
+  if (!wert) fehlt.push({ was: 'Verkaufspreis bzw. Verkehrswert', wo: zahl(d.svwert) > 0 ? 'Reiter Objekt: beim eingetragenen Wert die Herkunft wählen (Gutachten, Bank, Marktbericht, eigene Schätzung), oder ein Marktbericht'
+    : 'Reiter Objekt, Marktwert / Verkehrswert mit Herkunft, oder ein Marktbericht', link: L('objekt', 'svwert') });
   if (!kaufdat) fehlt.push({ was: 'Kaufdatum', wo: 'Reiter Objekt, Kaufdatum', link: L('objekt', 'kaufdat') });
   const rest = sp && zahl(sp.restschuld_eur) != null ? zahl(sp.restschuld_eur) : null;
   if (rest == null && (zahl(d.d1) > 0 || zahl(d.d2) > 0)) fehlt.push({ was: 'Restschuld heute', wo: 'Objekt in DealPilot einmal öffnen und speichern, dann steht der Portfolio-Stand', link: L('finanzierung') });
