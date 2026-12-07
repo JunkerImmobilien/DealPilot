@@ -106,6 +106,12 @@ export const EINTRAEGE = [
     sagen: 'Prüf meine Nebenkostenabrechnung 2025 für die Lindenallee.', kosten: 'ViVi gibt es ab dem Paket Investor.',
     werkzeuge: ['vivi_belege', 'vivi_einheiten', 'mieterhoehung_berechnen', 'mieterhoehung_eintragen'], prompts: ['abrechnung_mit_vivi'],
     worte: 'skill abrechnung nebenkosten nebenkostenabrechnung betriebskosten anlage v mieteingaenge mietrueckstand rueckstand jahresabschluss vivi' },
+  /* v6430 · Buchhaltung mit ViVi im Skill (Marcel 07.12.2026) */
+  { id: 'buchhaltung_vivi', rubriken: ['steuer', 'verbinden'], frage: 'Kann ich mit Claude und ViVi meine Buchhaltung machen?',
+    antwort: 'Ja, mit dem Skill für Abrechnungen mit ViVi. Claude liest die Belege eines Jahres aus DealPilot und ViVi, ordnet sie den Zeilen der Anlage V zu, zeigt doppelte und fehlende Belege und führt dich durch den Jahresabschluss je Objekt. Belege reichst du direkt im Chat nach. Gebucht oder geändert wird nur nach deinem Ja, in ViVi nur über den Connector von ViVi und nur für Objekte, die in DealPilot mit ViVi verknüpft sind. Keine Steuerberatung.',
+    sagen: 'Ordne meine Belege 2025 für die Lindenallee der Anlage V zu.', kosten: 'ViVi gibt es ab dem Paket Investor.',
+    werkzeuge: ['belege_liste', 'vivi_belege', 'steuer_checkliste', 'jahresabschluss', 'unterlagen_hochladen'], prompts: ['abrechnung_mit_vivi'],
+    worte: 'buchhaltung buchen buchung buchungen belege zuordnen kontieren anlage v werbungskosten vivi jahresabschluss' },
   { id: 'track_record', rubriken: ['lesen', 'berichte'], frage: 'Kann Claude meinen Track Record zeigen?',
     antwort: 'Ja. Alle gewonnenen Objekte mit Kaufdatum, Kaufpreis, Fläche, Miete, Darlehen und Restschuld. Als PDF geht er auch.',
     sagen: 'Mach mir meinen Track Record als PDF.', werkzeuge: ['track_record_lesen'], worte: 'track record referenzen historie gekauft gewonnen' },
@@ -323,8 +329,13 @@ export const EINTRAEGE = [
     antwort: 'Ist dein Konto mit dem Makler-Hub verknüpft, kommen seine Werkzeuge im selben Connector dazu, etwa Tagesplan, Aufgaben und Termine. Welche es sind, entscheidet dein Hub-Paket.',
     sagen: 'Was steht heute an?', werkzeuge: [], worte: 'makler hub maklerhub verknuepft zusatz werkzeuge' },
   { id: 'hilfe', rubriken: ['verbinden'], frage: 'Kennt Claude die Hilfe von DealPilot?',
-    antwort: 'Ja. Bedienfragen beantwortet Claude aus derselben Hilfe wie das Hilfe-Fenster der App. Dazu gibt es geführte Abläufe, zum Beispiel Objekt prüfen und anlegen, Steuerjahr vorbereiten oder Unterlagen einlesen.',
+    antwort: 'Ja. Bedienfragen beantwortet Claude aus der ganzen Hilfe von DealPilot, derselben wie beim Piloten auf F1: Hilfe-Themen, Feld-Erklärungen, Prozess-Atlas, Glossar und Lernvideos. Die Antwort kommt mit Quelle, passendem Video und dem Sprung an die Stelle in der App. Dazu gibt es geführte Abläufe, zum Beispiel Objekt prüfen und anlegen, Steuerjahr vorbereiten oder Unterlagen einlesen.',
     sagen: 'Wie lege ich in DealPilot einen Steuerzeitraum an?', werkzeuge: ['hilfe_suchen'], worte: 'hilfe bedienung anleitung wie geht ablaeufe gefuehrt erklaeren' },
+  /* v6430 · Fachfragen und Daten von außen (Marcel 07.12.2026) */
+  { id: 'fachfragen', rubriken: ['verbinden', 'lesen'], frage: 'Beantwortet Claude Fachfragen rund um die Immobilie?',
+    antwort: 'Ja. Fragen wie „Was ist der Liegenschaftszins?“ oder „Wie funktioniert die Kappungsgrenze?“ beantwortet Claude aus der Hilfe von DealPilot, mit Glossar, Feld-Erklärung, Lernvideo und Sprung in die App. Für dein Objekt nennt Claude das Werkzeug, das die Zahl rechnet. Aktuelle Daten von außen, etwa Bauzinsen oder Nachrichten, darf Claude im Netz ergänzen und sagt dir dann, dass sie nicht aus DealPilot stammen. Die Zahlen aus DealPilot bleiben maßgeblich.',
+    sagen: 'Was ist der Liegenschaftszins?', werkzeuge: ['hilfe_suchen'],
+    worte: 'fachfrage fachfragen begriff begriffe glossar fachbegriff liegenschaftszins kappungsgrenze spekulationsfrist websuche internet extern bauzinsen nachrichten' },
 
   /* ── Sicherheit ── */
   { id: 'platzhalter', rubriken: ['sicherheit'], frage: 'Sieht Claude Namen und Bankdaten?',
@@ -418,7 +429,9 @@ export const TESTFRAGEN = [
   { q: 'Sieht Claude meine Bankdaten?', erwartet: ['platzhalter'] },
   { q: 'Kann Claude ViVi verbinden?', erwartet: ['integrationen', 'vivi'] },
   { q: 'Wie ist das mit dem Datenschutz?', erwartet: ['platzhalter', 'wer_sieht'] },
-  { q: 'Wo kann ich die Miete erhöhen?', erwartet: ['potenzial'] }
+  { q: 'Wo kann ich die Miete erhöhen?', erwartet: ['potenzial'] },
+  { q: 'Beantwortet Claude Fachfragen?', erwartet: ['fachfragen'] },
+  { q: 'Kann ich mit Claude meine Buchhaltung machen?', erwartet: ['buchhaltung_vivi'] }
 ];
 /* Fragen, die NICHTS finden dürfen (ehrliche Antwort statt Zufallstreffer) */
 export const TESTFRAGEN_LEER = ['Wie wird das Wetter morgen?', 'Kannst du mir ein Rezept für Pfannkuchen geben?'];

@@ -200,6 +200,8 @@ const BILDEN = {
 
   hilfe_suchen(e) {
     if (!e.treffer) return 'Dazu steht nichts in der Hilfe von DealPilot.';
+    /* v6430 · die Antwort der ganzen Hilfe (services/mcp/hilfe.js), sonst wie bisher der erste Abschnitt */
+    if (e.antwort && e.antwort.text) return _saetze([(e.antwort.quelle ? 'Laut ' + e.antwort.quelle + (e.antwort.thema && e.antwort.thema !== e.antwort.quelle ? ' unter ' + e.antwort.thema : '') : 'Laut Hilfe') + ': ' + _ersteSaetze(e.antwort.text, 2)]).slice(0, 400);
     const a = (e.abschnitte || [])[0] || {};
     return _saetze([(a.thema ? 'Laut Hilfe unter ' + a.thema : 'Laut Hilfe') + ': ' + _ersteSaetze(a.text, 2)]).slice(0, 400);
   },

@@ -15,6 +15,7 @@
    zu=einstellungen&tab=<data-tab> öffnet die Einstellungen auf dem Reiter
            (z. B. mandanten = Gesellschaften), mit &feld=<Element-ID> scrollt sie dorthin (v5990).
    zu=hilfe&thema=<id>&abschnitt=<Überschrift>   öffnet das Hilfe-Fenster an der Stelle (v5990).
+   zu=atlas&thema=<Ablauf-ID>&station=<Station-ID>   öffnet den Prozess-Atlas an der Station (v6430, hilfe_suchen in Claude).
    zu=datei&datei=<UUID>   eine Datei der Ablage (v6150, Werkzeug ablage_datei_oeffnen): Fenster mit „Ansehen oder herunterladen“
            und „In der Ablage bearbeiten“ (Explorer am Objekt bzw. Einstellungen › Dokumente). Nur eigene Dateien (Server prüft).
    jahr    JJJJ wählt im Jahresabgleich (Pilot-Analyse im Bestand) dieses Jahr, mit &fenster=jahresabschluss öffnet der
@@ -44,7 +45,7 @@
     var q = new URLSearchParams(location.search);
     if (q.has('zu')) {
       var s = {};
-      ['zu', 'obj', 'reiter', 'feld', 'tab', 'stufe', 'fenster', 'mandant', 'thema', 'abschnitt', 'konto', 'datei', 'jahr'].forEach(function (k) { if (q.has(k)) { s[k] = q.get(k); q.delete(k); } });
+      ['zu', 'obj', 'reiter', 'feld', 'tab', 'stufe', 'fenster', 'mandant', 'thema', 'abschnitt', 'konto', 'datei', 'jahr', 'station'].forEach(function (k) { if (q.has(k)) { s[k] = q.get(k); q.delete(k); } });
       sessionStorage.setItem(KEY, JSON.stringify(s));
       var rest = q.toString();
       history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
@@ -126,6 +127,12 @@
       }
       /* v5990 · &zu=hilfe&thema=<id>&abschnitt=<Überschrift>: das Hilfe-Fenster an dieser Stelle (Ressourcen aus Claude) */
       if (s.zu === 'datei' && s.datei) { await dateiOeffnen(String(s.datei)); return; }
+      /* v6430 · &zu=atlas&thema=<Ablauf-ID>&station=<Station-ID>: der Prozess-Atlas an dieser Station (hilfe_suchen in Claude) */
+      if (s.zu === 'atlas') {
+        if (window.DealPilotAtlas && typeof DealPilotAtlas.oeffne === 'function') DealPilotAtlas.oeffne(s.thema || null, s.station || null);
+        else hinweis('Der Prozess-Atlas ist gerade nicht geladen, lade die Seite bitte neu.');
+        return;
+      }
       if (s.zu === 'hilfe') {
         if (window.DealPilotHilfe && typeof DealPilotHilfe.oeffne === 'function') DealPilotHilfe.oeffne(s.thema || 'ablaeufe', s.abschnitt || undefined);
         else if (typeof window.showHelp === 'function') window.showHelp();

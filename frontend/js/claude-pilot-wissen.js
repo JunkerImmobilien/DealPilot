@@ -3,7 +3,7 @@
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
  "werkzeuge": 126,
- "eintraege": 82,
+ "eintraege": 84,
  "rubriken": [
   {
    "id": "ansichten",
@@ -466,6 +466,30 @@ window.DpClaudePilotWissen = {
     "mieterhoehung_eintragen"
    ],
    "worte": "skill abrechnung nebenkosten nebenkostenabrechnung betriebskosten anlage v mieteingaenge mietrueckstand rueckstand jahresabschluss vivi"
+  },
+  {
+   "id": "buchhaltung_vivi",
+   "rubriken": [
+    "steuer",
+    "verbinden"
+   ],
+   "frage": "Kann ich mit Claude und ViVi meine Buchhaltung machen?",
+   "antwort": "Ja, mit dem Skill für Abrechnungen mit ViVi. Claude liest die Belege eines Jahres aus DealPilot und ViVi, ordnet sie den Zeilen der Anlage V zu, zeigt doppelte und fehlende Belege und führt dich durch den Jahresabschluss je Objekt. Belege reichst du direkt im Chat nach. Gebucht oder geändert wird nur nach deinem Ja, in ViVi nur über den Connector von ViVi und nur für Objekte, die in DealPilot mit ViVi verknüpft sind. Keine Steuerberatung.",
+   "sagen": "Ordne meine Belege 2025 für die Lindenallee der Anlage V zu.",
+   "kosten": "ViVi gibt es ab dem Paket Investor.",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "belege_liste",
+    "vivi_belege",
+    "steuer_checkliste",
+    "jahresabschluss",
+    "unterlagen_hochladen"
+   ],
+   "worte": "buchhaltung buchen buchung buchungen belege zuordnen kontieren anlage v werbungskosten vivi jahresabschluss"
   },
   {
    "id": "track_record",
@@ -1571,18 +1595,38 @@ window.DpClaudePilotWissen = {
     "verbinden"
    ],
    "frage": "Kennt Claude die Hilfe von DealPilot?",
-   "antwort": "Ja. Bedienfragen beantwortet Claude aus derselben Hilfe wie das Hilfe-Fenster der App. Dazu gibt es geführte Abläufe, zum Beispiel Objekt prüfen und anlegen, Steuerjahr vorbereiten oder Unterlagen einlesen.",
+   "antwort": "Ja. Bedienfragen beantwortet Claude aus der ganzen Hilfe von DealPilot, derselben wie beim Piloten auf F1: Hilfe-Themen, Feld-Erklärungen, Prozess-Atlas, Glossar und Lernvideos. Die Antwort kommt mit Quelle, passendem Video und dem Sprung an die Stelle in der App. Dazu gibt es geführte Abläufe, zum Beispiel Objekt prüfen und anlegen, Steuerjahr vorbereiten oder Unterlagen einlesen.",
    "sagen": "Wie lege ich in DealPilot einen Steuerzeitraum an?",
    "kosten": "",
    "hub": false,
    "fragtVorher": false,
    "kostet": false,
-   "ansicht": false,
+   "ansicht": true,
    "pdf": false,
    "werkzeuge": [
     "hilfe_suchen"
    ],
    "worte": "hilfe bedienung anleitung wie geht ablaeufe gefuehrt erklaeren"
+  },
+  {
+   "id": "fachfragen",
+   "rubriken": [
+    "verbinden",
+    "lesen"
+   ],
+   "frage": "Beantwortet Claude Fachfragen rund um die Immobilie?",
+   "antwort": "Ja. Fragen wie „Was ist der Liegenschaftszins?“ oder „Wie funktioniert die Kappungsgrenze?“ beantwortet Claude aus der Hilfe von DealPilot, mit Glossar, Feld-Erklärung, Lernvideo und Sprung in die App. Für dein Objekt nennt Claude das Werkzeug, das die Zahl rechnet. Aktuelle Daten von außen, etwa Bauzinsen oder Nachrichten, darf Claude im Netz ergänzen und sagt dir dann, dass sie nicht aus DealPilot stammen. Die Zahlen aus DealPilot bleiben maßgeblich.",
+   "sagen": "Was ist der Liegenschaftszins?",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "hilfe_suchen"
+   ],
+   "worte": "fachfrage fachfragen begriff begriffe glossar fachbegriff liegenschaftszins kappungsgrenze spekulationsfrist websuche internet extern bauzinsen nachrichten"
   },
   {
    "id": "platzhalter",

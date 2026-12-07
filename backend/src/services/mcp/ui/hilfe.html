@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Hilfe</title>
+<!-- v6430 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für hilfe_suchen (services/mcp/hilfe.js, Suche services/hilfeSuche.js):
+       Antwort mit Quelle, weitere Treffer zum Aufklappen, Lernvideos mit Kapitel, Abläufe im Prozess-Atlas, Glossar und Fragen der Website,
+       das Werkzeug für die Zahl zum eigenen Objekt und der Hinweis zu aktuellen Daten von außen.
+     Kopf, Logo, Runway und die Brücke für Knöpfe (window.DPB) kommen aus services/mcp/ansichtStil.js. Keine externen Skripte, Schriften
+     oder Bilder. Texte nie als HTML (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+h2{font-size:17px;line-height:1.3;margin:6px 0 8px;overflow-wrap:anywhere}
+h3{font-size:14px;margin:0 0 8px}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.kopfz{margin-bottom:12px}
+.panel{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:var(--schatten);margin-top:12px}
+.panel.gold{border-top:3px solid var(--gold)}
+.antwort p{margin:0 0 8px;font-size:14px;overflow-wrap:anywhere}
+.antwort ul{margin:0 0 8px;padding-left:20px}
+.wo{font-size:12px;color:var(--tx2);margin-top:6px;overflow-wrap:anywhere}
+.chip{display:inline-block;font:600 10px/1.4 "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;border:1px solid var(--rand);color:var(--tx2);white-space:nowrap;margin:0 6px 3px 0}
+.chip.gold{border-color:var(--gold);color:var(--gold-lo)}
+:root[data-theme="dark"] .chip.gold{color:var(--gold-hi)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip.gold{color:var(--gold-hi)}}
+button{font:600 12px Inter,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.video{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--rand);border-radius:12px;padding:10px;background:var(--fl);min-width:0;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.video:hover{border-color:var(--gold)}
+.spiel{flex:0 0 auto;width:44px;height:44px;border-radius:10px;background:var(--obs);position:relative;border:1px solid var(--gold)}
+.spiel::after{content:"";position:absolute;left:17px;top:13px;border-left:13px solid var(--gold);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.video b{display:block;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.video small{display:block;color:var(--tx2);font-size:11.5px;margin-top:2px;overflow-wrap:anywhere}
+.station{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--rand)}
+.station:last-child{border-bottom:0}
+.station .t{font-size:13px;overflow-wrap:anywhere}
+.station .t b{font-weight:600}
+.station .t small{display:block;color:var(--tx2);font-size:12px;margin-top:2px}
+details{border:1px solid var(--rand);border-radius:12px;background:var(--fl);margin-bottom:8px}
+details[open]{border-color:var(--gold)}
+summary{cursor:pointer;padding:10px 12px;font-size:13px;font-weight:600;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;overflow-wrap:anywhere}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font:700 13px "JetBrains Mono",monospace;color:var(--gold-lo);width:12px;flex:0 0 auto}
+details[open] summary::before{content:"−"}
+.inhalt{padding:0 12px 12px 32px;font-size:13px}
+.inhalt p{margin:0 0 6px;overflow-wrap:anywhere}
+.zeile{padding:8px 0;border-bottom:1px solid var(--rand);font-size:13px;overflow-wrap:anywhere}
+.zeile:last-child{border-bottom:0}
+.zeile b{font-weight:600}
+.zeile .r{color:var(--tx2);display:block;margin-top:2px}
+.werkzeug{border:1px dashed var(--gold);background:var(--fl2)}
+.extern{border-left:3px solid var(--gold)}
+.leer{font-size:13px;color:var(--tx2);padding:14px;border:1px dashed var(--rand);border-radius:12px;text-align:center}
+.meldung{padding:12px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2);font-size:13px}
+.fuss{font-size:12px;color:var(--tx2);margin-top:14px;padding-top:10px;border-top:1px solid var(--rand)}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="marke"><i></i>DealPilot · Hilfe</div><div class="leer">Wird geladen.</div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null };
+  var app = document.getElementById('app');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* Text der Hilfe in Absätze und Listen, ohne HTML aus dem Text */
+  function absaetze(t) {
+    var z = String(t || '').split(/\n+/), h = '', liste = false;
+    z.forEach(function (x) {
+      x = x.trim(); if (!x) return;
+      if (/^- /.test(x)) { if (!liste) { h += '<ul>'; liste = true; } h += '<li>' + esc(x.slice(2)) + '</li>'; return; }
+      if (liste) { h += '</ul>'; liste = false; }
+      h += '<p>' + esc(x) + '</p>';
+    });
+    return h + (liste ? '</ul>' : '');
+  }
+  function kurz(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + ' …' : t; }
+  var aktionen = [];
+  function knopf(k, p) { aktionen.push(k); return '<button type="button" class="' + (p ? 'p' : '') + '" data-a="' + (aktionen.length - 1) + '">' + esc(k.titel) + '</button>'; }
+
+  function antwortBlock(e) {
+    var a = e.antwort;
+    if (!a) return '<div class="panel"><div class="meldung">Dazu steht nichts in der Hilfe von DealPilot.</div>'
+      + ((e.knoepfe || []).length ? '<div class="knoepfe">' + e.knoepfe.map(function (k, i) { return knopf(k, i === 0); }).join('') + '</div>' : '') + '</div>';
+    var h = '<div class="panel gold antwort"><span class="chip gold">' + esc(a.quelle) + '</span>' + (a.thema && a.thema !== a.quelle ? '<span class="chip">' + esc(a.thema) + '</span>' : '')
+      + (e.im_text ? '<span class="chip">im Text erwähnt</span>' : '')
+      + '<h2>' + esc(a.titel) + '</h2>' + absaetze(kurz(a.text, 2500)) + '<div class="wo">' + esc(a.wo || '') + '</div>';
+    var k = (e.knoepfe || []).slice();
+    if (a.so_fragen) k.splice(Math.min(1, k.length), 0, { titel: 'So fragen', nachricht: a.so_fragen });
+    if (k.length) h += '<div class="knoepfe">' + k.map(function (x, i) { return knopf(x, i === 0); }).join('') + '</div>';
+    return h + '</div>';
+  }
+  function videos(e) {
+    if (!(e.videos || []).length) return '';
+    return '<div class="panel"><h3>Lernvideos</h3><div class="raster">' + e.videos.map(function (v) {
+      aktionen.push({ titel: 'Video', link: v.url });
+      return '<button type="button" class="video" data-a="' + (aktionen.length - 1) + '"><span class="spiel" aria-hidden="true"></span><span><b>' + esc(v.titel) + '</b>'
+        + '<small>' + esc(v.kapitel ? 'Kapitel: ' + v.kapitel.titel : (v.unterzeile || '')) + '</small></span></button>';
+    }).join('') + '</div></div>';
+  }
+  function ablaeufe(e) {
+    if (!(e.ablaeufe || []).length) return '';
+    return '<div class="panel"><h3>Im Prozess-Atlas</h3>' + e.ablaeufe.map(function (x) {
+      return '<div class="station"><div class="t"><span class="chip gold">' + esc(x.ablauf) + '</span><b>' + esc(x.station) + '</b>' + (x.kurz ? ' · ' + esc(x.kurz) : '') + '<small>' + esc(kurz(x.text, 240)) + '</small></div>'
+        + (x.link ? knopf({ titel: 'Im Atlas zeigen', link: x.link }) : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function weitere(e) {
+    if (!(e.weitere || []).length) return '';
+    return '<div class="panel"><h3>Weitere Treffer in DealPilot</h3>' + e.weitere.map(function (x) {
+      return '<details><summary><span>' + esc(x.titel) + '</span><span class="chip">' + esc(x.quelle) + '</span></summary><div class="inhalt">' + absaetze(x.text)
+        + '<div class="wo">' + esc(x.wo || '') + '</div>' + ((x.link || x.app || x.so_fragen) ? '<div class="knoepfe">' + (x.app ? knopf(x.app, false) : '') + (x.link ? knopf({ titel: 'Im Piloten öffnen', link: x.link }, false) : '')
+        + (x.so_fragen ? knopf({ titel: 'So fragen', nachricht: x.so_fragen }, false) : '') + '</div>' : '') + '</div></details>';
+    }).join('') + '</div>';
+  }
+  function glossar(e) {
+    var g = (e.glossar || []).filter(function (x) { return !(e.antwort && e.antwort.id === 'glossar' && e.antwort.titel === x.begriff); });
+    var f = e.website || [];
+    if (!g.length && !f.length) return '';
+    return '<div class="panel"><h3>Glossar und Fragen der Website</h3>' + g.map(function (x) {
+      return '<div class="zeile"><span class="chip">Glossar</span><b>' + esc(x.begriff) + '</b><span class="r">' + esc(kurz(x.text, 320)) + '</span><div class="knoepfe">' + knopf({ titel: 'Im Glossar lesen', link: x.url }) + '</div></div>';
+    }).join('') + f.map(function (x) {
+      return '<div class="zeile"><span class="chip">Frage</span><b>' + esc(x.frage) + '</b><span class="r">' + esc(kurz(x.antwort, 320)) + '</span><div class="knoepfe">' + knopf({ titel: 'Auf der Website lesen', link: x.url }) + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function werkzeug(e) {
+    if (!e.werkzeug) return '';
+    return '<div class="panel werkzeug"><div class="lab">Für dein Objekt</div><div style="margin-top:4px;font-size:13px">Das passende Werkzeug in DealPilot zeigt ' + esc(e.werkzeug.wofuer) + ', gerechnet mit deinen gespeicherten Daten.</div>'
+      + '<div class="knoepfe">' + knopf({ titel: 'Für mein Objekt rechnen', nachricht: e.werkzeug.nachricht || ('Bitte nimm ' + e.werkzeug.name + ' für ' + e.werkzeug.wofuer + '. Meine Frage war: ' + e.frage) }, true) + '</div></div>';
+  }
+  function extern(e) {
+    if (!e.extern) return '';
+    return '<div class="panel extern"><div class="lab">Aktuelle Daten von außen</div><div style="margin-top:4px;font-size:13px">' + esc(e.extern.hinweis) + '</div></div>';
+  }
+
+  function zeigen(e) {
+    if (!e) return;
+    stand.e = e; aktionen = [];
+    var h = '<div class="marke"><i></i>DealPilot · Hilfe</div>';
+    if (e.ok === false) h += '<div class="meldung">' + esc(e.hinweis || 'Keine Hilfe gefunden.') + '</div>';
+    else {
+      h += '<div class="kopfz"><div class="lab">Deine Frage</div><h1>' + esc(e.frage) + '</h1></div>'
+        + antwortBlock(e) + werkzeug(e) + extern(e) + videos(e) + ablaeufe(e) + weitere(e) + glossar(e)
+        + '<div class="fuss">Aus der Hilfe von DealPilot. Die ganze Hilfe öffnest du in der App mit F1.</div>';
+    }
+    app.innerHTML = h;
+    melden();
+  }
+
+  app.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || !stand.e || !b.hasAttribute('data-a')) return;
+    var k = aktionen[+b.getAttribute('data-a')]; if (!k) return;
+    if (k.link) { (window.DPB ? window.DPB.link(k.link) : anfrage('ui/open-link', { url: k.link })).catch(function () { /* Kopierhilfe zeigt die Brücke */ }); return; }
+    if (k.nachricht) nachricht(k.nachricht).catch(function () { /* */ });
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie objektfragen.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) { /* */ } }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return Promise.resolve(window.openai.sendFollowUpMessage({ prompt: text }));
+    return anfrage('ui/message', { role: 'user', content: [{ type: 'text', text: text }] });
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  app.addEventListener('toggle', melden, true);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Hilfe', version: '6430' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__hilfeZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>

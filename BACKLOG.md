@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6430 Connector: hilfe_suchen mit der ganzen Hilfe, Ansicht Hilfe, Fachfragen, Websuche nur für Daten von außen, Skill Buchhaltung mit ViVi · FERTIG 07.12.2026, Staging (nicht Prod)
+Befund: hilfe_suchen las nur die 199 Abschnitte des Hilfe-Fensters, nicht Feld-Erklärungen, Claude-Einträge, Atlas, Glossar und Fragen der Website, Videothek. „Spekulationsfrist“ fand nichts, „Was kostet DealPilot?“ fand Zinsrisiko, keine Videos, keine Sprünge. Jetzt die Suche des Piloten über alle Quellen (`services/hilfeSuche.js`, gleich zu pilot-eins.js geprüft), Ansicht `hilfe-v6430` mit Quelle, Videos, Atlas, Werkzeug für die eigene Zahl, Anleitung (17) Websuche nur extern und gekennzeichnet, Skill Ablauf 6 Buchhaltung mit ViVi und Hilfe und Fachfragen, ZIP neu. Prüfer `mcp-hilfe-pruefen.mjs` (106 Punkte) und `.live.cjs`. Einzelheiten `wissen/2026-12-07.md` Abschnitt v6430. Rest: in Claude und ChatGPT selbst abnehmen (Filmfragen dort).
+
 ## ✓ Prod-Rollout release-1207f (marktvergleich-1/1a, v6410/v6410a, v6420 GModG, Mietspiegel Emden/Aurich/Norden/Nordenham, Raster Nordhorn, Runde 2 offen) · FERTIG 07.12.2026, Prod 1c8754905
 Merge von staging 6374fd059 auf origin/main, Hückelhoven und Staging-Demos wie main. Mietableitungen ohne Hückelhoven: miete behalten (n 243, neue Fassung schlechter), regional/form übernommen. Alle Prüfer RC 0, Register SOLL = IST 6.515, Miete der fünf neuen Orte Prod = Staging, Greifswald 6,67 unverändert. Journal „release-1207f“. Rest: Connector-Objektfragen nicht in Claude/ChatGPT auf Prod abgenommen, Hückelhoven wartet auf Marcel.
 
