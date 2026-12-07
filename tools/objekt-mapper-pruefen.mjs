@@ -111,7 +111,9 @@ const BASIS = {
   mv_befristet_bis: '2028-06', mv_kuendigungsverzicht_bis: '', mv_abw_jahre: '3',
   /* v2988 · Sanierungskosten, Kaufdatum (ab 12 Monaten gilt die Sanierung als ausgefuehrt)
      und das Kann-Feld „Sanierung ausgefuehrt am" (hier geplant, also Stau offen) */
-  san: '50000', kaufdat: '2025-01-15', san_ausgefuehrt: '2099-01-01'
+  san: '50000', kaufdat: '2025-01-15', san_ausgefuehrt: '2099-01-01',
+  /* vollgeschosse-feld · Haus: Zeile unter „Anzahl Etagen“ (Geschosszahl laut Modell des Ausschusses) */
+  vollgeschosse: '1'
 };
 
 /* Je Formularfeld ein ANDERER Wert — plausibel, aber verschieden. */
@@ -147,7 +149,8 @@ const ANDERS = {
   ds2_entwicklung: 'keine', ds2_mietausfall: 'hoch',
   ds2_marktmiete: '14.20', ds2_marktfaktor: '1.4',
   plz: '10115', ort: 'Berlin', str: 'Dorotheenstr.', hnr: '42',
-  mv_befristet_bis: '2030-12', mv_kuendigungsverzicht_bis: '2029-01', mv_abw_jahre: '7'   /* v2660 */
+  mv_befristet_bis: '2030-12', mv_kuendigungsverzicht_bis: '2029-01', mv_abw_jahre: '7',   /* v2660 */
+  vollgeschosse: '2'   /* vollgeschosse-feld */
 };
 
 /* ── WELCHE METHODEN ZAEHLEN ─────────────────────────────────────────

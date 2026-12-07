@@ -463,6 +463,57 @@ if (!NUR_DATEI) {
       if (r.ok || r.grund !== 'merkmal_fehlt' || ctx.annahmen.length) vf(`${s.gaa_name}: abweichende Zählweise, Ableitung darf nicht greifen (war ${r.ok ? 'Wert ' + r.uk : r.grund})`);
       else vok(`${String(s.gaa_name).replace(/^Der Gutachterausschuss für Grundstückswerte /, '')}: „${m.name}“ (Zählweise passt nicht oder ist nicht belegt) → keine Ableitung, merkmal_fehlt`);
     }
+    /* 6 · vollgeschosse-feld · Zeile unter „Anzahl Etagen“: sichtbar nur, wo das Haus-Modell die Geschosszahl
+       fuehrt (geschosseMerkmal), Beschriftung je Zaehlweise, Vorschlag nur mit Ableitungs-Freigabe;
+       Fehlt-Text beim Haus zeigt auf die neue Zeile, bei der Wohnung weiter auf „Etagen gesamt“. */
+    if (typeof V.geschosseMerkmal !== 'function' || typeof V.eingabeOrt !== 'function') vf('geschosseMerkmal/eingabeOrt fehlen im Kern');
+    else {
+      const soll = { '31700': ['vollgeschosse', 'davon Vollgeschosse', true], '31400': ['vollgeschosse', 'davon Vollgeschosse', true],
+        '28200': ['alle_geschosse', 'Geschosse laut Modell des Ausschusses', false], '11700': ['unbestimmt', 'Geschosse laut Modell des Ausschusses', false] };
+      const hausMitG = alleS.filter((s) => V.geschosseMerkmal(s));
+      const gefunden = hausMitG.map((s) => s.gasl).sort();
+      if (gefunden.join(',') !== Object.keys(soll).sort().join(',')) vf('Zeile „Geschosse“ würde erscheinen bei ' + gefunden.join(',') + ', erwartet ' + Object.keys(soll).sort().join(','));
+      else {
+        const abw = [];
+        for (const s of hausMitG) {
+          const [zw, lb, abl] = soll[s.gasl];
+          const g = V.geschosseMerkmal(s, { nhk_typ: '1.11' });
+          if (g.zaehlweise !== zw || g.label !== lb || g.ableitung_erlaubt !== abl) abw.push(s.gasl + ' ' + g.zaehlweise + '/' + g.label);
+          if (abl && !(g.vorschlag && g.vorschlag.wert === 2 && /1\.11/.test(g.hinweis))) abw.push(s.gasl + ' ohne Vorschlag aus NHK 1.11');
+          if (!abl && (g.vorschlag || !/rechnet .* nicht/.test(g.hinweis))) abw.push(s.gasl + ' darf keinen Vorschlag haben und muss sagen, dass ohne Angabe nichts rechnet');
+          if (/[–;]/.test(g.hinweis + g.label)) abw.push(s.gasl + ' Kundentext mit – oder ;');
+        }
+        const s282 = hausMitG.find((s) => s.gasl === '28200');
+        if (s282 && V.geschosseMerkmal(s282).werte.join(',') !== '2,3,4,5') abw.push('28200 Werte ' + V.geschosseMerkmal(s282).werte.join(','));
+        if (abw.length) vf('geschosseMerkmal: ' + abw.join(' · '));
+        else vok('Zeile unter „Anzahl Etagen“ nur bei 4 Haus-Modellen (31400, 31700 „davon Vollgeschosse“ mit Vorschlag aus NHK · 28200 alle Geschosse 2 bis 5 · 11700 Zählweise offen), kein ETW-Satz, keiner ohne Merkmal');
+      }
+      /* Gegenprobe: ETW-Satz mit Geschossen (Koeln u. a.) und ein Haus-Satz ohne Merkmal → keine Zeile */
+      const etwG = alleS.find((s) => s.zweig === 'etw' && s.formel && (s.formel.merkmale || []).some((m) => [].concat(m.eingabe || []).includes('geschosse')));
+      const hausOhne = alleS.find((s) => s.zweig === 'efh_zfh' && s.formel && !(s.formel.merkmale || []).some((m) => [].concat(m.eingabe || []).includes('geschosse')));
+      if (!etwG || !hausOhne || V.geschosseMerkmal(etwG) || V.geschosseMerkmal(hausOhne)) vf('Gegenprobe: ETW-Satz mit Geschossen bzw. Haus-Satz ohne Merkmal darf keine Zeile zeigen');
+      else vok(`Gegenprobe: ETW ${etwG.gasl} (Geschosse) und Haus ${hausOhne.gasl} ohne Merkmal → keine Zeile`);
+      /* Fehlt-Text */
+      const oH = V.eingabeOrt('geschosse', { haus: true, name: 'Anzahl der Vollgeschosse' });
+      const oH2 = V.eingabeOrt('geschosse', { haus: true, name: 'Anzahl der Geschosse' });
+      const oW = V.eingabeOrt('geschosse', { haus: false });
+      if (/Etagen gesamt/.test(oH) || !/^Vollgeschosse .*Anzahl Etagen/.test(oH) || !/^Geschosse laut Modell/.test(oH2) || oW !== V.EINGABE_ORT.geschosse)
+        vf('Fehlt-Text: Haus muss auf die Zeile unter „Anzahl Etagen“ zeigen, Wohnung auf „Etagen gesamt“ (' + oH + ' | ' + oW + ')');
+      else vok('Fehlt-Text: Haus → „' + oH + '“ · Wohnung → „' + oW + '“');
+      /* Wert kommt an: Minden mit eigener Angabe 2 (Eingang wie aus dem Reiter: ref.vollgeschosse) → UK 1,051, ohne Ableitung */
+      const miR = alleS.find((s) => s.gasl === '31700' && s.zweig === 'efh_zfh' && s.formel);
+      if (miR) {
+        const ab = miR.anwendungsbeispiel;
+        const o = V.objektAusRef({ property_type: 'efh', property_subtype: 'efh', nhk_typ: '1.01', vollgeschosse: 2, geschosse_gesamt: 3,
+          living_area: ab.objekt.wohnflaeche ?? 120, build_year: ab.objekt.baujahr, plot_area: ab.objekt.grundstuecksflaeche });
+        const basis = { ...ab.objekt, ...o, wohnflaeche: ab.objekt.wohnflaeche ?? 120 };
+        const tm = Number(Object.keys(V.TEILMAERKTE).find((c) => V.TEILMAERKTE[c] === miR.zweig));
+        const r = V.vergleichswertIrw({ irw: { verfuegbar: true, wert_qm: Number(ab.irw), gasl: miR.gasl, teilmarkt_code: tm, stichtag: '01.01.' + miR.jahrgang, roh: ab.norm_zone || {} }, objekt: basis, saetze: [miR] });
+        const f = r.verfuegbar && r.faktoren.find((x) => x.id === 'vollgeschosse');
+        if (o.geschosse !== 2 || !f || Math.abs(f.uk - 1.051) > 1e-9 || (r.abgeleitet || []).length) vf('Wert kommt nicht an: eigene Angabe 2 bei NHK 1.01 (Ableitung wäre 1) muss UK 1,051 ohne Stufe N ergeben');
+        else vok('Wert kommt an: eigene Angabe 2 (Etagen 3, NHK 1.01 → Ableitung wäre 1) → UK 1,051, nichts abgeleitet, „Anzahl Etagen“ unbeachtet');
+      }
+    }
   }
 }
 

@@ -461,6 +461,9 @@ export const DealPilotObjectMapper = {
       /* v2660 · E7 · „Anzahl Etagen" (Reiter Objekt) - die Umrechnung des Immobilienrichtwerts
          fuehrt bei Wohnungseigentum teils die Geschosszahl des Gebaeudes (Koeln, Feld ANZG). */
       geschosse_gesamt: num(pick(d, ['etagen_ges'])),
+      /* vollgeschosse-feld · 07.12.2026 · Haus: Zeile unter „Anzahl Etagen“ (Vollgeschosse bzw. Geschosse laut
+         Modell des Ausschusses). Eigene Angabe, schlaegt die Ableitung aus der NHK-Gebaeudeart (objektAusRef). */
+      vollgeschosse: (function () { const v = num(pick(d, ['vollgeschosse'])); return v != null && v >= 1 && v <= 10 ? Math.round(v) : null; })(),
       /* v2660 · E2 · Einzelobjekt ohne Wohnungsliste (ETW, EFH): Restlaufzeit der Mietabweichung.
          Mit Wohnungsliste reisen dieselben Felder je Wohnung (einheitenMieteAus). */
       mv_befristet_bis: (function () { const v = pick(d, ['mv_befristet_bis']); return v && /^\d{4}-\d{2}(-\d{2})?$/.test(String(v)) ? String(v) : null; })(),
