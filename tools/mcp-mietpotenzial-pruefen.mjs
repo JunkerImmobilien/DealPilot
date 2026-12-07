@@ -157,7 +157,7 @@ ok(k4.zulaessig_monat > k4.vorsichtig.monat, 'Grenze bleibt der Oberwert mit Kap
 ok(k4.neuvermietung && k4.neuvermietung.monat === r2(9.1 * 1.1 * 50) && /plus 10 %/.test(k4.neuvermietung.herkunft), 'Neuvermietung: Oberwert × 1,10 bei Mietpreisbremse (' + k4.neuvermietung.monat + ' €)');
 r = await MP.mietpotenzial_objekt(ctx(), { id: MFH });
 ok(/Investoren-Hochrechnung/.test(r.kennzeichnung) && /Mittelwert/.test(r.kennzeichnung) && r.rechtlich === 'Allgemeine Information, keine Rechtsberatung.', 'gekennzeichnet als Investoren-Hochrechnung, Hinweis keine Rechtsberatung');
-ok(/§ 558a/.test(r.offen) && /mieterhoehung_schreiben/.test(r.offen) && /bestätigung/i.test(r.offen) && !/keinen Brief/.test(r.offen), 'v6480: das Mieterhöhungsverlangen erstellt DealPilot als PDF (mieterhoehung_schreiben, nach Bestätigung)');
+ok(/§ 558a/.test(r.offen) && /Schreiben erstellen/.test(r.offen) && /bestätigung/i.test(r.offen) && !/keinen Brief/.test(r.offen), 'v6510: das Mieterhöhungsverlangen erstellt DealPilot als PDF (mieterhoehung_schreiben, nach Bestätigung)');
 DB[ETW].data.zb_vgl_qm = '8,5';
 r = await MP.mietpotenzial_objekt(ctx(), { id: ETW });
 ok(r.einheiten[0].vergleichsmiete.eigene_angabe === true && r.einheiten[0].vorsichtig === null, 'eigene Vergleichsmiete: kein Mittelwert-Zusatz');

@@ -1,6 +1,6 @@
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════════════
- * services/mcp/mieterhoehungSchreiben.js — v6480 · Mieterhöhungsverlangen nach § 558a BGB über den Connector
+ * services/mcp/mieterhoehungSchreiben.js — v6510 · Mieterhöhungsverlangen nach § 558a BGB über den Connector
  *
  * Marcel 07.12.2026: „ja“ zum Paket Mieterhöhungsschreiben, zuerst in der App, dann im Connector.
  *

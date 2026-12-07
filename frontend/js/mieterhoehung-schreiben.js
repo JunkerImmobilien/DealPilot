@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   mieterhoehung-schreiben.js · v6480 — Mieterhöhungsverlangen nach § 558a BGB als Brief (PDF)
+   mieterhoehung-schreiben.js · v6510 — Mieterhöhungsverlangen nach § 558a BGB als Brief (PDF)
 
    Marcel 07.12.2026: „ja“ zum eigenen Paket Mieterhöhungsschreiben, zuerst in der App, dann im Connector.
 
@@ -29,7 +29,7 @@
 (function (global) {
   'use strict';
   if (global.DpMhSchreiben) return;
-  var VERSION = 'v6480';
+  var VERSION = 'v6510';
   var ORDNER = 'Mietverträge/Mieterhöhung';
   var STUFEN = { mittel: 'Mittelwert', oben: 'oberer Spannenwert' };
   var MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];

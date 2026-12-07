@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   tools/mieterhoehung-schreiben-pruefen.mjs — v6480 · Mieterhöhungsverlangen nach § 558a BGB (App und Connector)
+   tools/mieterhoehung-schreiben-pruefen.mjs — v6510 · Mieterhöhungsverlangen nach § 558a BGB (App und Connector)
 
    Ohne Datenbank und ohne Netz. ECHT sind: der Kern js/mietpotenzial-kern.js (fristen558b, verlangen558, letzteAenderung,
    zulaessig, mietspiegelWert, mietspiegelAus) im Browser-Weg UND in der Spiegelung des Backends, dp-dokument.js (Design),
@@ -248,7 +248,7 @@ const kt = MP.karte(RS.zeilen[0], true);
 ok(kt.schreiben && kt.schreiben.werkzeug === 'mieterhoehung_schreiben' && kt.schreiben.einheit === '4' && kt.schreiben.stufe === 'mittel', 'Ansicht Mietpotenzial: Karte trägt den Knopf „Schreiben erstellen“');
 const UI = fs.readFileSync(B('services/mcp/ui/mietpotenzial.html'), 'utf8');
 ok(/data-w=/.test(UI) && /'mieterhoehung_schreiben'/.test(UI) && /Ja, erstellen/.test(UI) && !/mv_mieter|mieter_name/.test(UI), 'Ansicht: Knopf, Rückfrage „Ja, erstellen“, keine Mieterfelder');
-ok(MP.UI_URI === 'ui://dealpilot/mietpotenzial-v6480.html', 'neue Ansichts-Adresse (neuer Inhalt, neue Version)');
+ok(MP.UI_URI === 'ui://dealpilot/mietpotenzial-v6510.html', 'neue Ansichts-Adresse (neuer Inhalt, neue Version)');
 
 /* ── G · PDF ── */
 let pdfText = '';

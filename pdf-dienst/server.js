@@ -63,7 +63,7 @@ const ARTEN = {
   html: { objekt: false, name: 'Dokument' },   /* v3183 · fertiges HTML aus der App drucken */
   dok_trackrecord: { objekt: false, name: 'Track Record (einheitlich)' },
   dok_bankexport: { objekt: false, name: 'Bankexport (einheitlich)' },
-  dok_mieterhoehung: { objekt: true, name: 'Mieterhöhungsverlangen' }   /* v6480 · § 558a BGB, optionen { nr, stufe, zugang } */
+  dok_mieterhoehung: { objekt: true, name: 'Mieterhöhungsverlangen' }   /* v6510 · § 558a BGB, optionen { nr, stufe, zugang } */
 };
 
 /* Was die App schreiben darf, waehrend wir sie fernsteuern. */

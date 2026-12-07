@@ -4,7 +4,7 @@
    (mcpRpc.bearbeiten: Rechte, Tor, Pseudonymisierung, Ansicht). Echte Datenbank, echte Kerne, echte Mietspiegel-Route.
    Am Demokonto videoreihe@video-demo.dealpilot.test, Objekt 2026-039 (MFH Musterweg 3), mit einer EIGENEN, vorübergehenden Verbindung
    (mcp_clients, mcp_zugaenge), die im finally abgeräumt wird.
-   1  tools/list und resources/read: Ansicht ui://dealpilot/mietpotenzial-v6480.html an beiden Werkzeugen
+   1  tools/list und resources/read: Ansicht ui://dealpilot/mietpotenzial-v6510.html an beiden Werkzeugen
    2  mietpotenzial_objekt am MFH: je Einheit eine Karte, Summe gleich der Mietleiter, keine Mieternamen
    3  mietpotenzial_portfolio: nur Bestand, Sortierung, Filter jetzt möglich
    4  Schreibtest: Übernehmen = mieterhoehung_eintragen, erst Rückfrage (nichts geschrieben), nach dem Ja genau ein Eintrag, danach
@@ -17,7 +17,7 @@ if (String(process.env.APP_URL || '').indexOf('staging') < 0) { console.log('ROT
 const BASIS = String(process.env.APP_URL).replace(/\/+$/, '');
 const ok = (b, t) => console.log((b ? 'OK ' : 'ROT ') + t);
 const info = (t) => console.log('INFO ' + t);
-const URI = 'ui://dealpilot/mietpotenzial-v6480.html';
+const URI = 'ui://dealpilot/mietpotenzial-v6510.html';
 const STRICH = /[–—;]/;
 let rid = 0;
 async function rpc(z, method, params) { return RPC.bearbeiten({ jsonrpc: '2.0', id: ++rid, method: method, params: params || {} }, z, BASIS); }

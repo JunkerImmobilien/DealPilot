@@ -143,7 +143,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     Array.prototype.forEach.call(app.querySelectorAll('button[data-i]'), function (bt) {
       bt.onclick = function () { var k = ks[Number(bt.getAttribute('data-i'))]; setzen(e.id, k, e.adresse, bt); };
     });
-    Array.prototype.forEach.call(app.querySelectorAll('button[data-w]'), function (bt) {   /* v6480 · Mieterhöhungsschreiben */
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-w]'), function (bt) {   /* v6510 · Mieterhöhungsschreiben */
       bt.onclick = function () { var k = ks[Number(bt.getAttribute('data-w'))]; schreiben(e.id, k, e.adresse, bt); };
     });
   }
@@ -167,7 +167,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
       } else dialog((j && j.hinweis) || 'Nicht eingetragen.');
     }, function () { if (bt) bt.disabled = false; nachricht(bitte).catch(function () {}); });
   }
-  /* ══ v6480 · Schreiben erstellen: mieterhoehung_schreiben, erst Rückfrage des Tors, erstellt nur nach „Ja, erstellen“. Zurück kommt ein Link
+  /* ══ v6510 · Schreiben erstellen: mieterhoehung_schreiben, erst Rückfrage des Tors, erstellt nur nach „Ja, erstellen“. Zurück kommt ein Link
      in DealPilot (der Name des Mieters steht nur im PDF, nie in der Ansicht oder im Chat). ══ */
   function oeffnen(url) { return (window.DPB ? window.DPB.link(url) : anfrage('ui/open-link', { url: url })).catch(function () { try { window.open(url, '_blank', 'noopener'); } catch (x) {} }); }
   function schreiben(id, k, adr, bt) {

@@ -428,7 +428,7 @@
           + (sz ? ' · Zulässig ist die Vergleichsmiete der Wohnung, ' + eur2(sz.evm_qm) + '/m². Das Maximum ' + eur(so.miete) + '/Monat gilt, wenn Ausstattung, Lage und Zustand den Oberwert tragen (BGH VIII ZR 82/18). DealPilot rechnet im Zielbild mit dem Maximum.' : ''),   /* M1a */
         tag: eigenS ? 'eigene Angabe' : 'DealPilot rechnet vor',
         k: (eigenS || !f.sollSetzen) ? null : { lbl: sz ? 'Maximum übernehmen' : 'übernehmen', fn: function () { f.sollSetzen(so.miete, wirk); } },
-        /* v6480 · Mieterhöhungsverlangen nach § 558a BGB als PDF (mieterhoehung-schreiben.js), je Wohnung */
+        /* v6510 · Mieterhöhungsverlangen nach § 558a BGB als PDF (mieterhoehung-schreiben.js), je Wohnung */
         k2: (window.DpMhSchreiben && w.art !== 'gewerbe') ? { lbl: 'Mieterhöhungsschreiben', fn: function () { if (f.schreiben) f.schreiben(); else window.DpMhSchreiben.dialog({ modell: m, idx: idx }); } } : null });
     } else {
       /* v3860 · Marcel 19.11.2026 (Westerfeldstr. Whg. 1): „Warum steht da kein Spielraum? ... Mir ist ganz wichtig, dass immer
@@ -497,7 +497,7 @@
         + '<div class="dp-ml-txt"><span class="dp-ml-t">' + esc(r.t) + (r.tag ? ' <i>' + esc(r.tag) + '</i>' : '') + '</span>'
         + '<b class="dp-ml-v">' + esc(r.v) + '</b>' + (r.u ? '<span class="dp-ml-u">' + esc(r.u) + '</span>' : '') + '</div>'
         + ((r.k || r.k2) ? '<span class="dp-ml-ks">' + (r.k ? '<button type="button" class="dp-ml-k" data-ml="' + j + '">' + esc(r.k.lbl) + ' ›</button>' : '')
-          + (r.k2 ? '<button type="button" class="dp-ml-k dp-ml-k2" data-ml2="' + j + '">' + esc(r.k2.lbl) + ' ›</button>' : '') + '</span>' : '') + '</div>';   /* v6480 · k2 */
+          + (r.k2 ? '<button type="button" class="dp-ml-k dp-ml-k2" data-ml2="' + j + '">' + esc(r.k2.lbl) + ' ›</button>' : '') + '</span>' : '') + '</div>';   /* v6510 · k2 */
     }).join('') + '</div>' + (z._kapp ? '<p class="dp-ml-fuss">' + esc(z._kapp) + '</p>' : '');
   }
   function leiterBinden(host, z) {
@@ -505,7 +505,7 @@
       var r = z[+b.getAttribute('data-ml')];
       b.addEventListener('click', function () { if (r && r.k) r.k.fn(); });
     });
-    host.querySelectorAll('[data-ml2]').forEach(function (b) {   /* v6480 */
+    host.querySelectorAll('[data-ml2]').forEach(function (b) {   /* v6510 */
       var r = z[+b.getAttribute('data-ml2')];
       b.addEventListener('click', function () { if (r && r.k2) r.k2.fn(); });
     });
@@ -527,7 +527,7 @@
       '.dp-ml-bad .dp-ml-v{color:#B8625C}.dp-ml-bad .dp-ml-p{background:#B8625C}',
       '.dp-ml-warn .dp-ml-u{color:var(--wl-b8932f, #b8932f)}',   /* v3312 · begrenzte Zielmiete */
       '.dp-ml-k{border:1px solid var(--wl-c9a84c, #C9A84C);background:#fff;color:#2A2727;border-radius:7px;padding:5px 9px;font:500 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}',
-      '.dp-ml-ks{display:flex;flex-direction:column;gap:5px;align-items:flex-end}.dp-ml-k2{background:var(--wl-c9a84c, #C9A84C);color:#0a0a0a}',   /* v6480 */
+      '.dp-ml-ks{display:flex;flex-direction:column;gap:5px;align-items:flex-end}.dp-ml-k2{background:var(--wl-c9a84c, #C9A84C);color:#0a0a0a}',   /* v6510 */
       '.dp-ml-k:hover{background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 12%,#fff)}',
       '.dp-ml-fuss{font-size:11.5px;color:#8A8272;margin:6px 0 0;line-height:1.45}',
       /* v3071 · Balken Ist / nach Mieterhöhung / Zielbild */

@@ -15,7 +15,7 @@
  *     zulässigen Miete und dem frühesten Termin. Das geht durch das Bestätigungstor (bestaetigung.js): erst die Rückfrage mit alt und
  *     neu, geschrieben wird nur mit dem Einmal-Token nach dem Ja. Über der zulässigen Miete und vor dem Termin weist das Werkzeug ab.
  *     Mit Datum in der Zukunft steht die Erhöhung in der App unter geplant (vorgemerkt).
- *   · Ein Mieterhöhungsverlangen (§ 558a BGB) als Brief erzeugt seit v6480 die App (mieterhoehung-schreiben.js), der Connector über
+ *   · Ein Mieterhöhungsverlangen (§ 558a BGB) als Brief erzeugt seit v6510 die App (mieterhoehung-schreiben.js), der Connector über
  *     mieterhoehung_schreiben (services/mcp/mieterhoehungSchreiben.js, Knopf „Schreiben erstellen“ in der Ansicht, mit Rückfrage).
  *   · Mieternamen gehen nie an den Chat: je Einheit nur Nummer, Lage, Fläche und Zahlen.
  *
@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const MH = require('./mieterhoehung');
 
-const UI_URI = 'ui://dealpilot/mietpotenzial-v6480.html';   /* v6480 · neuer Inhalt (Knopf Schreiben erstellen), neue Adresse */
+const UI_URI = 'ui://dealpilot/mietpotenzial-v6510.html';   /* v6510 · neuer Inhalt (Knopf Schreiben erstellen), neue Adresse */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'mietpotenzial.html');
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-mietpotenzial', title: 'DealPilot Mietpotenzial', mimeType: UI_MIME,
@@ -91,7 +91,7 @@ function karte(z, mfh) {
   k.farbe = farbe(k);
   /* Schon vorgemerkt bzw. „ohne Erhöhung weiter“ (Kern erhoehungStand, dieselbe Regel wie der Jahresabgleich der App): kein zweites Übernehmen */
   const ne = z.naechste_erhoehung;
-  /* v6480 · Mieterhöhungsschreiben (mieterhoehung_schreiben): bei Luft nach § 558, die jetzt verlangt werden kann, oder bei einer vorgemerkten Erhöhung */
+  /* v6510 · Mieterhöhungsschreiben (mieterhoehung_schreiben): bei Luft nach § 558, die jetzt verlangt werden kann, oder bei einer vorgemerkten Erhöhung */
   const vorgemerkt558 = !!(ne && ne.erledigt && ne.stand === 'eingetragen');
   k.schreiben = !leer && !gew && zl.grund !== 'vertrag' && ((pot > 0.01 && zl.verlangbar_sofort === true) || vorgemerkt558)
     ? { einheit: mfh ? String(z.nr) : undefined, werkzeug: 'mieterhoehung_schreiben', stufe: 'mittel' } : null;
@@ -132,7 +132,7 @@ async function mietpotenzial_objekt(ctx, a) {
   return { ok: true, art: 'mietpotenzial', ansicht: 'objekt', id: r.o.id, objektnummer: r.o.objektnummer || undefined, adresse: adresse(d),
     objektart: d.objart || null, mfh: r.mfh, stand: r.heute, summe: summe(karten), einheiten: karten,
     kennzeichnung: INVESTOR, rechtlich: RECHT,
-    offen: 'Das Mieterhöhungsverlangen nach § 558a BGB (Textform, Begründung mit dem Mietspiegel, Fristen) erstellt DealPilot je Wohnung als PDF in die Ablage: Knopf „Schreiben erstellen“ bzw. mieterhoehung_schreiben, erst nach deiner Bestätigung. Musterschreiben, vor dem Versand prüfen. Den Versand machst du selbst.',
+    offen: 'Das Mieterhöhungsverlangen nach § 558a BGB (Textform, Begründung mit dem Mietspiegel, Fristen) erstellt DealPilot je Wohnung als PDF in die Ablage: Knopf „Schreiben erstellen“, erst nach deiner Bestätigung. Musterschreiben, vor dem Versand prüfen. Den Versand machst du selbst.',
     link: D.appLink(ctx, { zu: '1', obj: r.o.id, reiter: 'miete' }),
     hinweis: 'Zahlen aus dem Rechenkern der App, Beträge wörtlich übernehmen. Zeigt die Ansicht die Karten, wiederhole sie nicht Zeile für Zeile, '
       + 'nenne Summe, die Einheiten mit dem größten Potenzial und was jetzt möglich ist. Übernehmen einer Erhöhung nur mit mieterhoehung_eintragen '

@@ -765,7 +765,7 @@
         mv_beginn: e.mv_beginn, ziel_qm: e.ziel_qm, ziel_wann: e.ziel_wann,
         sollSetzen: function (miete, ab) { feldSetzen('soll', String(Math.round(miete))); if (ab) feldSetzen('soll_ab', ab); },
         zielSetzen: function (og) { feldSetzen('ziel_qm', og.toFixed(2).replace('.', ',')); if (!e.ziel_wann) feldSetzen('ziel_wann', 'bei Mieterwechsel'); },
-        /* v6480 · Mieterhöhungsschreiben mit dem Arbeitsstand des Fensters (Einheit e mit Mieter, Vertragsbeginn, Erhöhungen) */
+        /* v6510 · Mieterhöhungsschreiben mit dem Arbeitsstand des Fensters (Einheit e mit Mieter, Vertragsbeginn, Erhöhungen) */
         schreiben: window.DpMhSchreiben ? function () { window.DpMhSchreiben.dialog({ modell: m, idx: m.wohnungen.indexOf(w), einheit: e }); } : null
       });
       host.innerHTML = P.leiterHtml(z);

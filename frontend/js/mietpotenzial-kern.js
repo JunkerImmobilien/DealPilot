@@ -896,7 +896,7 @@
     return plusJahreIso(heute, 1);
   }
 
-  /* ══ v6480 · MIETERHÖHUNGSVERLANGEN NACH § 558a BGB: Fristen auf den TAG, Kappung über die Liste ══════════════════
+  /* ══ v6510 · MIETERHÖHUNGSVERLANGEN NACH § 558a BGB: Fristen auf den TAG, Kappung über die Liste ══════════════════
      Marcel 07.12.2026 („ja“ zum Paket Mieterhöhungsschreiben). mhTermine() rechnet in Monaten (Mietleiter, Übersicht). Ein
      Schreiben braucht den Tag: § 558 Abs. 1 Satz 2 (Verlangen frühestens ein Jahr nach der letzten Erhöhung), Satz 1 (Miete
      zum Wirksamwerden seit 15 Monaten unverändert), § 558b Abs. 1 (geschuldet mit Beginn des dritten Kalendermonats nach
@@ -986,7 +986,7 @@
   }
 
   g.DpMietpotenzial = {
-    fristen558b: fristen558b, verlangen558: verlangen558, letzteAenderung: letzteAenderung, isoPlusMonate: isoPlusMonate,   /* v6480 · Mieterhöhungsschreiben */
+    fristen558b: fristen558b, verlangen558: verlangen558, letzteAenderung: letzteAenderung, isoPlusMonate: isoPlusMonate,   /* v6510 · Mieterhöhungsschreiben */
     MS_ART: MS_ART, MS_WAHL: MS_WAHL, HW_MS: HW_MS,   /* v3246 */
     ymAus: ymAus, mietspiegelAus: mietspiegelAus, mietspiegelWert: mietspiegelWert, abschlagStufe: abschlagStufe, vglAusAngebot: vglAusAngebot,   /* v3246 */
     MS_REG: MS_REG, mietspiegelRegister: mietspiegelRegister,   /* v3250 */
