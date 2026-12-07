@@ -18306,7 +18306,7 @@
   "korrekturen": null,
   "modellansaetze": {
    "gesamtnutzungsdauer": 80,
-   "restnutzungsdauer_mittel": 4,
+   "restnutzungsdauer_mittel": 46,
    "bewirtschaftungskosten_quote": 20,
    "marktmiete_eur_qm": 7.7,
    "kaufpreis_eur_qm": 3422,
@@ -18314,7 +18314,8 @@
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_regel": "ohne_zahl",
    "rohertrag_pruefebene": "objekt",
-   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 38 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf): „Die Berechnung der Zinssätze erfolgte vorrangig (soweit vorhanden) auf Grundlage von tatsächlich erzielten Mieten, sofern der Mietspiegel deren Nachhaltigkeit bestätigte.“. Einordnung: Regel ohne_zahl. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 38 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf): „Die Berechnung der Zinssätze erfolgte vorrangig (soweit vorhanden) auf Grundlage von tatsächlich erzielten Mieten, sofern der Mietspiegel deren Nachhaltigkeit bestätigte.“. Einordnung: Regel ohne_zahl. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026.",
+   "restnutzungsdauer_beleg": "lzs.csv (Stand 24.11.2026) fuehrt efh_rnd = 4 — offensichtlich abgeschnitten. Der Grundstuecksmarktbericht 2026 der Stadt Paderborn druckt fuer das freistehende Einfamilienhaus RND 25–74 Jahre, Mittel 46, Median 46 (Kap. 9.3, Stichprobentabelle S. 39, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf); uebrige Kenndaten (Kaufpreis 3.422 EUR/m², Miete 7,70 EUR/m²) stimmen mit der CSV ueberein. Korrigiert 07.12.2026."
   },
   "geltungsbereich": {
    "objektart_bez": "Einfamilienhaeuser, freistehend",
