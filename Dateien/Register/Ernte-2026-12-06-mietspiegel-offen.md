@@ -63,3 +63,15 @@ Prüfer: `mietmodell-pruefen` SAUBER, `mietspiegel-verzeichnis-pruefen` RC 0. `m
 - `Dateien/Register/Mietspiegel-Arbeitsliste.md` neu erzeugt: 699 Gemeinden, verboten 129, fertig 263, gesperrt 54, offen 39, unklar 162, kein 60, nicht_frei 2.
 - `naeherung-regional.json` und `naeherung-form.json`: neu abgeleitet, inhaltlich gleich, nicht committet.
 - Es kam kein neues Raster hinzu, deshalb gab es keinen scp-Lauf.
+
+## Runde 2 (07.12.2026, Marcel „weiter“)
+
+Geprüft wurden 18 Orte: die acht NW-Orte, die auf staging als „OFFEN“ standen, und die nächsten zehn größten Gemeinden ohne Satz. Ins Verzeichnis gingen 10 Sätze, 7 davon neu. Neue Wertedateien gab es keine.
+
+- **Eigener Fehler, zurückgenommen:** Die Arbeitsliste führte Beckum, Jülich, Willich, Nettetal und Kempen als „OFFEN“. Grund: Das Werkzeug `mietspiegel-arbeitsliste.mjs` kannte das Feld `werte_ohne_datei` nicht (zuerst hatte ich auf eine veraltete Liste getippt, das stimmt nicht). Dabei sind die fünf längst erledigt: als lokales Kalibrier-Raster (Gruppe c, Rechtevorbehalt, Regel aus Runde 5 „Gemeinde-Mietspiegel mit Vorbehalt nur als Raster“). Die Agenten hatten für Beckum, Jülich, Willich, Nettetal und Kempen gesperrte Wertedateien angelegt. **Alle fünf sind wieder gelöscht**, die Raster bleiben unverändert. Beim Kreis Viersen (Willich, Nettetal, Kempen) wurden alle Rasterzellen erneut am Seitenbild bestätigt. **Behoben:** Das Werkzeug führt diese Orte jetzt unter dem eigenen Status `ohne_datei` mit Grund. Damit sinkt „offen“ von 38 auf 12 echte, „ohne_datei“ zählt 32.
+- Würselen und Voerde waren in Runde 7 schon erledigt. Beides sind Verbands-Mietspiegel, bestätigt von der Stadt, nicht vom Kreis. Offene Frage an Marcel: reicht die Bestätigung der Stadt?
+- **Siegburg:** bleibt ohne Datei. Das PDF 2025 liefert auf der Stadtseite 404, der Mieterbund bietet nur einen Online-Rechner an. Gültig bis 31.12.2026, im Januar 2027 neu prüfen.
+- **Königs Wusterhausen: keiner.** Der Gutachterausschuss im Landkreis Dahme-Spreewald schreibt in seiner Mietauswertung 2022–2024: „in keiner Stadt oder Gemeinde des Landkreises … ein geltender Mietspiegel“.
+- **Coburg: keiner** (Stadtseite, wörtlich). **Eberswalde** hat einen einfachen Mietspiegel von 2016 ohne Rechtevorbehalt, eine Datei gibt es wegen des Alters nicht (Entscheidung aus Runde 7 beibehalten).
+- **Ansbach:** Der Satz aus Runde 7 (`keiner`) bleibt unverändert. Der Agent schlug vor, ihn auf `unklar` herabzustufen, weil die Stadt nur sagt, ihre Angebotsliste sei „kein offizieller Mietspiegel“. Das ist eine Frage an Marcel und wurde nicht geändert.
+- **Unklar:** Pirmasens (nur ein schlüssiges Konzept für die KdU), Völklingen (der Saarbrücker Mietspiegel gilt laut S. 5 nur für Saarbrücken), Nordhausen, Eisenach, Ilmenau (Ratsinfo in Wartung) und Freital.
