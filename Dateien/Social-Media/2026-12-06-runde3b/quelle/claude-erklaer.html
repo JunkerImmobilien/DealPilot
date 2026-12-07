@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="file:///E:/DealPilot/repo/frontend/fonts/dp-fonts.css">
+<script src="basis.js"></script>
+<style>
+/* Erklärvideo „DealPilot in Claude und ChatGPT“ (07.12.2026, schnitt-erklaervideo.mjs).
+   Formate: fmt=169 (1920×1080, Text links, Aufnahme rechts) und fmt=916 (1080×1920, Text oben, Aufnahme Mitte, Untertitel unten).
+   Teile: Eintro (Logos), Eweg (Ankauf · Bestand · Strategie), Eschluss, E1..E9 (Szene mit Loch, art=eingabe|ansicht), ut (Untertitel, transparent).
+   Herstellerlogos nur im Intro, unverändert aus logos-hersteller/ (Quellen: 2026-12-07-claude-film/QUELLEN-LOGOS.md). */
+html,body{background:transparent!important}
+#c{background:transparent!important}
+.flaeche{position:absolute;inset:0;background:radial-gradient(ellipse 75% 42% at 82% 6%,rgba(201,168,76,.17),transparent 70%),#050505}
+.loch{position:absolute;border-radius:24px;box-shadow:0 0 0 9999px #050505,0 0 0 2px rgba(201,168,76,.55),0 30px 90px rgba(0,0,0,.6)}
+.fussz{position:absolute;font-size:17px;line-height:1.45;color:rgba(253,252,250,.6)}
+.ut{position:absolute;font-family:var(--body);font-weight:600;color:#FDFCFA;line-height:1.32;letter-spacing:-.005em}
+.ut span{background:rgba(5,5,5,.78);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.08em .32em;border-radius:8px}
+</style></head><body><div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search);const T=P.get('teil')||'Eintro';
+const QUER=P.get('fmt')!=='916';
+const W=QUER?1920:1080,H=QUER?1080:1920;const C=document.getElementById('c');C.style.width=W+'px';C.style.height=H+'px';
+const FUSS='Echte Aufnahme aus Claude mit einem Demokonto. Alle Objektdaten erfunden.';
+const MARKE='Claude ist eine Marke von Anthropic. ChatGPT ist eine Marke von OpenAI.';
+const LOGO_HER='logos-hersteller/';
+const zahl=(n,d)=>{const v=parseFloat(P.get(n));return isFinite(v)?v:d;};
+const ES={
+ E1:{k:'01 · Spracheingabe',h:'Einfach fragen. <em>Auch per Mikrofon.</em>',u:'„Was sind gerade die Bauzinsen laut DealPilot? Und wie hoch darf ich nach der Kappungsgrenze erhöhen?“'},
+ E2:{k:'02 · Ankauf',h:'Quick-Check. <em>Fehlt eine Zahl, wird nachgefragt.</em>',u:'„Mach mir einen Quick-Check: Eigentumswohnung in Bielefeld, 68 Quadratmeter. Frag mich nach dem, was fehlt.“'},
+ E3:{k:'03 · Steckbrief',h:'Ein Objekt. <em>Alle Scores.</em>',u:'„Zeig mir den Steckbrief von 2026-1041, Westerfeldstraße 140.“'},
+ E4:{k:'04 · Marktbericht',h:'Was ist es wert? <em>Mit Spanne.</em>',u:'„Zeig mir den neuesten Marktbericht zu 2026-1041.“'},
+ E5:{k:'05 · Bestand',h:'Plan gegen Ist. <em>Auf einen Blick.</em>',u:'„Wie läuft 2026-1041 im Jahr 2026 gegen den Plan?“',f:''},
+ E6:{k:'06 · Strategie',h:'Das Zielbild. <em>Mit Steuer und Exit.</em>',u:'„Zeig mir für 2026-1041 das Zielbild und die Steuer.“',f:'Allgemeine Information, keine Steuerberatung.'},
+ E7:{k:'07 · Mieterhöhung',h:'Mietpotenzial. <em>Das Schreiben gleich dazu.</em>',u:'„Wo kann ich bei 2026-1041 die Miete erhöhen?“',f:'Musterschreiben, keine Rechtsberatung.'},
+ E8:{k:'08 · Buchhaltung mit ViVi',h:'Gebucht gegen Soll. <em>Was noch fehlt.</em>',u:'„Gleich die ViVi-Buchhaltung von 2026-1188 mit DealPilot ab.“',f:'Allgemeine Information, keine Steuerberatung.'},
+ E9:{k:'09 · Für Partner',h:'Alle Kunden. <em>Ein Cockpit.</em>',u:'„Zeig mir mein Partner-Cockpit.“'},
+};
+const fuss=(extra)=>{const t=(extra?extra+' ':'')+FUSS;return QUER
+ ?`<div class="fussz" style="left:80px;width:700px;bottom:44px">${t}</div>`
+ :`<div class="fussz" style="left:60px;right:60px;bottom:70px;font-size:19px;text-align:center">${t}</div>`;};
+if(T==='Eintro'){
+ const g=QUER?{logo:440,top:130,lin:170,sym:118,abst:620,lab:38,h:56}:{logo:520,top:330,lin:250,sym:160,abst:620,lab:48,h:74};
+ const mx=W/2,x1=mx-g.abst/2,x2=mx+g.abst/2;const box=g.sym*2;
+ C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;left:0;right:0;top:${g.top}px;display:flex;flex-direction:column;align-items:center;text-align:center">
+  <img src="${LOGO_RAHMEN}" style="width:${g.logo}px;display:block">
+  <svg width="${W}" height="${g.lin}" style="display:block;margin-top:${QUER?18:30}px" viewBox="0 0 ${W} ${g.lin}">
+   <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8CC7A"/><stop offset="1" stop-color="#b8932f" stop-opacity=".85"/></linearGradient></defs>
+   <circle cx="${mx}" cy="6" r="6" fill="#C9A84C"/>
+   <path d="M${mx} 6 L${x1} ${g.lin-4}" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" fill="none"/>
+   <path d="M${mx} 6 L${x2} ${g.lin-4}" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+  <div style="position:relative;width:${W}px;height:${box*0.88+g.lab*1.4}px;margin-top:${-box*0.12}px">
+   <div style="position:absolute;left:${x1-box/2}px;width:${box}px;top:0;display:flex;flex-direction:column;align-items:center">
+    <img src="${LOGO_HER}openai-blossom-white.svg" style="width:${box}px;height:${box}px;display:block;margin-bottom:${-box*0.12}px">
+    <div style="font-family:var(--disp);font-weight:600;font-size:${g.lab}px;color:var(--cr)">ChatGPT</div></div>
+   <div style="position:absolute;left:${x2-box/2}px;width:${box}px;top:0;display:flex;flex-direction:column;align-items:center">
+    <div style="width:${box}px;height:${box}px;display:flex;align-items:center;justify-content:center;margin-bottom:${-box*0.12}px"><img src="${LOGO_HER}claude-spark-clay.svg" style="width:${g.sym*0.92}px;display:block"></div>
+    <div style="font-family:var(--disp);font-weight:600;font-size:${g.lab}px;color:var(--cr)">Claude</div></div>
+  </div>
+  <div class="h" style="font-size:${g.h}px;margin-top:${QUER?26:90}px">DealPilot in Claude <em>und ChatGPT.</em></div></div>
+  <div class="fussz" style="left:60px;right:60px;bottom:${QUER?18:90}px;font-size:${QUER?16:19}px;text-align:center">${MARKE}</div>`;
+}else if(T==='Eweg'){
+ /* Der Weg durch den Film: Ankauf → Bestand → Strategie, darunter die Themen */
+ const st=[['Ankauf','Quick-Check · Steckbrief · Marktbericht'],['Bestand','Ist-Soll · Mietpotenzial · Buchhaltung mit ViVi'],['Strategie','Zielbild · Steuer · Exit']];
+ const k=QUER?{logo:300,top:330,box:500,gap:60,hs:58,ts:44,us:23}:{logo:300,top:400,box:880,gap:34,hs:64,ts:52,us:28};
+ const karte=(s,i)=>`<div style="width:${k.box}px;padding:${QUER?'34px 34px':'34px 40px'};border-radius:24px;background:linear-gradient(180deg,#13110d,#0b0a08);border:1.5px solid rgba(201,168,76,${i===1?.7:.4})">
+   <div style="font-family:var(--mono);font-size:20px;letter-spacing:.2em;color:var(--g)">0${i+1}</div>
+   <div style="font-family:var(--disp);font-weight:700;font-size:${k.ts}px;color:var(--cr);margin-top:10px">${s[0]}</div>
+   <div style="font-size:${k.us}px;line-height:1.4;color:rgba(253,252,250,.72);margin-top:10px">${s[1]}</div></div>`;
+ const pfeil=QUER?`<div style="font-family:var(--disp);font-size:54px;color:var(--g)">→</div>`:`<div style="font-family:var(--disp);font-size:54px;color:var(--g);line-height:1">↓</div>`;
+ C.innerHTML=`<div class="flaeche"></div>
+  <div style="position:absolute;left:0;right:0;top:${QUER?80:150}px;display:flex;flex-direction:column;align-items:center;text-align:center">
+   <img src="${LOGO_RAHMEN}" style="width:${k.logo}px;display:block">
+   <div class="h" style="font-size:${k.hs}px;margin-top:${QUER?40:60}px">Eine Software. <em>Der ganze Weg.</em></div></div>
+  <div style="position:absolute;left:0;right:0;top:${k.top+(QUER?60:150)}px;display:flex;flex-direction:${QUER?'row':'column'};align-items:center;justify-content:center;gap:${k.gap/2}px">
+   ${st.map((s,i)=>karte(s,i)+(i<2?pfeil:'')).join('')}</div>`;
+}else if(T==='Eschluss'){
+ C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 80px ${QUER?120:260}px;text-align:center">
+  <img src="${LOGO_RAHMEN}" style="width:${QUER?420:500}px;display:block">
+  <div class="h" style="font-size:${QUER?64:70}px;margin-top:${QUER?40:66}px">Die Immobiliensoftware<br><em>für Ankauf und Bestand.</em></div>
+  <div style="font-size:${QUER?28:30}px;color:rgba(253,252,250,.82);margin-top:${QUER?22:30}px;line-height:1.4">Mit Claude oder ChatGPT verbinden,${QUER?' ':'<br>'}ab dem Paket Investor.</div>
+  <div style="font-family:var(--mono);font-size:${QUER?40:44}px;color:var(--gh);margin-top:${QUER?30:44}px;padding:16px 36px;border:1.5px solid rgba(201,168,76,.55);border-radius:999px">dealpilot.immo</div></div>
+  <div class="fussz" style="left:60px;right:60px;bottom:${QUER?18:90}px;font-size:${QUER?16:19}px;text-align:center">Demokonto, alle Objektdaten erfunden. ${MARKE}</div>`;
+}else if(T==='utm'){
+ /* Untertitel über Tafeln ohne Textspalte (Intro, Weg, Schluss): mittig unten */
+ const t=P.get('text')||'';
+ C.innerHTML=QUER
+  ?`<div class="ut" style="left:210px;right:210px;bottom:64px;font-size:34px;text-align:center"><span>${t}</span></div>`
+  :`<div class="ut" style="left:60px;right:60px;top:1408px;font-size:38px;text-align:center"><span>${t}</span></div>`;
+}else if(T==='ut'){
+ /* Untertitel: transparent, Position je Format. 16:9 in der linken Spalte unten, 9:16 unter der Aufnahme. */
+ const t=P.get('text')||'';
+ C.innerHTML=QUER
+  ?`<div class="ut" style="left:80px;width:690px;bottom:120px;font-size:33px"><span>${t}</span></div>`
+  :`<div class="ut" style="left:60px;right:60px;top:1408px;font-size:38px;text-align:center"><span>${t}</span></div>`;
+}else if(ES[T]){
+ const s=ES[T];const ein=P.get('art')==='eingabe';
+ const L={x:zahl('lx',0),y:zahl('ly',0),w:zahl('lw',100),h:zahl('lh',100)};
+ const loch=ein
+  ?`<div style="position:absolute;left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px;border-radius:8px;box-shadow:0 0 0 22px #fff,0 0 0 24px rgba(201,168,76,.6),0 0 0 9999px #050505"></div>
+    <div style="position:absolute;left:${L.x-22}px;top:${L.y-22-50}px;font-family:var(--mono);font-size:19px;letter-spacing:.2em;text-transform:uppercase;color:rgba(253,252,250,.6)">Deine Frage im Chat</div>`
+  :`<div class="loch" style="left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px"></div>`;
+ const g=QUER?{logo:220,lx:80,ly:64,top:210,hs:54,us:21,ks:19,w:690}:{logo:220,lx:80,ly:80,top:190,hs:54,us:22,ks:19,w:920};
+ C.innerHTML=`${loch}<div style="position:absolute;left:${g.lx}px;width:${g.w}px;top:${g.top}px">
+   <div class="kick" style="font-size:${g.ks}px">${s.k}</div><div class="h" style="font-size:${g.hs}px;margin-top:14px">${s.h}</div>
+   <div style="font-family:var(--mono);font-size:${g.us}px;line-height:1.4;color:var(--gh);margin-top:18px">${s.u}</div></div>
+   <div style="position:absolute;left:${g.lx}px;top:${g.ly}px"><img src="${LOGO_RAHMEN}" style="width:${g.logo}px;display:block"></div>
+   ${fuss(s.f)}`;
+}
+meldeFertig();
+</script></body></html>
