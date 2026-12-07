@@ -83,6 +83,7 @@ POOL._q = async (sql, args) => {
   args = args || [];
   if (/^\s*UPDATE objects SET data/i.test(sql)) { geschrieben.push({ sql, args }); if (args[3] !== zeile.version) return { rowCount: 0, rows: [] }; zeile = Object.assign({}, zeile, { data: JSON.parse(args[2]), version: zeile.version + 1 }); return { rowCount: 1, rows: [{ version: zeile.version }] }; }
   if (/FROM objects WHERE id = \$1 AND user_id = \$2/.test(sql)) return args[0] === OID && args[1] === 'u1' ? { rowCount: 1, rows: [Object.assign({}, zeile)] } : { rowCount: 0, rows: [] };
+  if (/SELECT data->>'str'/.test(sql)) return { rowCount: 1, rows: [{ str: 'Jahresweg', hnr: '5' }] };   /* v6530: vor dem Objekt-Zweig, die Anschriftenabfrage (eigeneObjekte.js) traegt jetzt auch den Ausschluss */
   if (/FROM objects WHERE user_id = \$1 AND kunden_freigabe_id IS NULL/.test(sql)) return { rowCount: 1, rows: [Object.assign({}, zeile)] };
   if (/FROM tax_records t JOIN objects o/.test(sql)) return { rowCount: TR.length, rows: TR.map((t) => Object.assign({}, t)) };
   if (/FROM tax_records WHERE user_id = \$1 AND year = \$2/.test(sql)) { const t = TR.find((x) => x.year === args[1]); return t ? { rowCount: 1, rows: [Object.assign({ object_id: OID }, t)] } : { rowCount: 0, rows: [] }; }

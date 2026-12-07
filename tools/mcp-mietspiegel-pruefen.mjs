@@ -33,7 +33,7 @@ ok(!!w && w.stufe === 'lesen' && typeof w.fn === 'function', 'Werkzeug mietspieg
 const mw = lies('backend/src/services/mcpWerkzeuge.js');
 ok((mw.match(/require\('\.\/mcp\/mietspiegel'\)\.WERKZEUGE/g) || []).length === 1, 'mcpWerkzeuge.js: genau eine Registrierungszeile');
 const rpc = lies('backend/src/services/mcpRpc.js');
-ok(/\(11\) Mietspiegel[^']*immer das Werkzeug mietspiegel, keine Websuche/.test(rpc), 'mcpRpc.js: Regel (11) in den Instruktionen');
+ok(/\(11\) Mietspiegel[^']*immer zuerst das Werkzeug mietspiegel, keine Websuche als Wert/.test(rpc) && /Miete aus dem Netz nennst du höchstens als Vergleich/.test(rpc), 'mcpRpc.js: Regel (11) in den Instruktionen (v6450: Netz nie als Wert, nur als Vergleich)');
 ok(/structuredContent: roh/.test(rpc) && /_darstellung\.markdown/.test(rpc), 'mcpRpc.js: Markdown, JSON und structuredContent');
 const aw = lies('backend/src/services/agentWerkzeuge.js');
 ok(/NICHT fuer Mietspiegel[\s\S]{0,200}Werkzeug mietspiegel/.test(aw), 'marktmiete verweist auf mietspiegel');

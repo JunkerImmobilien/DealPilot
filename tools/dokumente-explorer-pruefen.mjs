@@ -65,11 +65,12 @@ function neueDb() {
       sets.forEach((x) => { const m = x.match(/^(\w+) = \$(\d+)/); if (m) d[m[1]] = a[Number(m[2]) - 1]; });
       return rows([d]);
     }
-    if (/SELECT pfad FROM ablage_ordner WHERE user_id = \$1/.test(s)) return rows(db.ordner.filter((o) => o.user_id === a[0]).map((o) => ({ pfad: o.pfad })).sort((x, y) => x.pfad.localeCompare(y.pfad)));
-    if (/^INSERT INTO ablage_ordner/.test(s)) { if (!db.ordner.some((o) => o.user_id === a[0] && o.pfad === a[1])) db.ordner.push({ user_id: a[0], pfad: a[1] }); return rows([]); }
-    if (/^DELETE FROM ablage_ordner/.test(s)) { db.ordner = db.ordner.filter((o) => !(o.user_id === a[0] && o.pfad === a[1])); return rows([]); }
+    /* v6470 · ablage_ordner mit object_id (Migration 152) */
+    if (/SELECT pfad(, object_id)? FROM ablage_ordner WHERE user_id = \$1/.test(s)) return rows(db.ordner.filter((o) => o.user_id === a[0]).map((o) => ({ pfad: o.pfad, object_id: o.object_id || null })).sort((x, y) => x.pfad.localeCompare(y.pfad)));
+    if (/^INSERT INTO ablage_ordner/.test(s)) { const oid = a[2] || null; if (!db.ordner.some((o) => o.user_id === a[0] && o.pfad === a[1] && (o.object_id || null) === oid)) db.ordner.push({ user_id: a[0], pfad: a[1], object_id: oid }); return rows([]); }
+    if (/^DELETE FROM ablage_ordner/.test(s)) { const oid = a.length > 2 ? (a[2] || null) : undefined; db.ordner = db.ordner.filter((o) => !(o.user_id === a[0] && o.pfad === a[1] && (oid === undefined || (o.object_id || null) === oid))); return rows([]); }
     if (/SELECT DISTINCT ordner FROM dateien/.test(s)) return rows([...new Set(db.dateien.filter((d) => d.user_id === a[0] && aktiv(d)).map((d) => d.ordner))].map((o) => ({ ordner: o })));
-    if (/SELECT id, ordner FROM dateien/.test(s)) return rows(db.dateien.filter((d) => d.user_id === a[0] && aktiv(d)).map((d) => ({ id: d.id, ordner: d.ordner })));
+    if (/SELECT id, ordner(, object_id)? FROM dateien/.test(s)) return rows(db.dateien.filter((d) => d.user_id === a[0] && aktiv(d)).map((d) => ({ id: d.id, ordner: d.ordner, object_id: d.object_id || null })));
     if (/SELECT d\.id, d\.name, d\.ordner, d\.object_id/.test(s)) return rows(db.dateien.filter((d) => d.user_id === a[0] && aktiv(d)).map((d) => ({ id: d.id, name: d.name, ordner: d.ordner, object_id: d.object_id, objekt_name: null })));
     throw new Error('Mini-DB kennt die Abfrage nicht: ' + s.slice(0, 140));
   };
@@ -230,7 +231,7 @@ console.log('\nW  KI-Weg und Deckel');
 console.log('\nB  Frontend');
 {
   const idx = fs.readFileSync(P('frontend/index.html'), 'utf8');
-  pruef('B1 dokumente-explorer.js eingebunden, nach ablage-explorer.js', /js\/dokumente-explorer\.js\?v=v6340/.test(idx) && idx.indexOf('js/ablage-explorer.js') < idx.indexOf('js/dokumente-explorer.js'));
+  pruef('B1 dokumente-explorer.js eingebunden, nach ablage-explorer.js', /js\/dokumente-explorer\.js\?v=v6[3-9]\d0/.test(idx) && idx.indexOf('js/ablage-explorer.js') < idx.indexOf('js/dokumente-explorer.js'));
   const st = fs.readFileSync(P('frontend/js/settings.js'), 'utf8');
   pruef('B2 Einstellungen › Dokumente nimmt den Explorer', /window\.DpDokExplorer\.einbauen\(_dh\)/.test(st));
   const f = fs.readFileSync(P('frontend/js/dokumente-explorer.js'), 'utf8');

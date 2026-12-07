@@ -55,6 +55,7 @@ var WM_FIELDS = [
   'sachwertfaktor','uk_flaeche','wgfz_objekt','stellplatz_miete_monat','sonstige_jahr',   /* v2282: uk_flaeche, v2361: wgfz_objekt */
   'vgf_wohnlage','vgf_ausstattung',   /* v3008: Klassen des Gutachterausschusses (Vergleichsfaktor) */
   'gemarkung_eigen',   /* gemarkung-1: Gemarkung laut Grundbuch, Rueckfall fuer den Vergleichsfaktor je Gemarkung */
+  'vollgeschosse',     /* vollgeschosse-feld: Haus, Zeile unter „Anzahl Etagen“ (Geschosszahl laut Modell des Ausschusses) */
   'nhk_haus','nhk_geschosse','nhk_dach',
   'hinterland_qm','hinterland_eur_qm','hinterland_rentierlich',
   'garagen_bgf_qm','garagen_stufe','garagen_baujahr' /* v3043 */,'aussenanlagen_pct','aussenanlagen',

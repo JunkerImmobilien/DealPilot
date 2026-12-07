@@ -6,8 +6,13 @@
    Ausklappen auch trennen, aber nur wenn erforderlich."
 
    Geprueft an den ECHTEN Dateien, ohne Netz und ohne Datenbank:
-     A  Quick-Check _qcMietpotenzial (quickcheck-app.html, Funktion herausgeloest, echter
-        Mietpotenzial-Kern): Faelle A–D der Inventur 17.11.2026 als Sollwerte
+     A  Quick-Check _qcMietpotenzial (quickcheck-app.html, Funktion herausgeloest) ueber die ECHTE
+        Rechnung js/qc-auswertung.js (QcAuswertung.mietpotenzial, seit v6090) und den echten
+        Mietpotenzial-Kern: Faelle A–D der Inventur 17.11.2026 als Sollwerte.
+        Hier stand bis miete-zusatz-1 (07.12.2026) nur die Inline-Funktion: v6090 (4785da9c9, 04.12.2026)
+        hat die Rechnung woertlich nach qc-auswertung.js verlegt, der Pruefer lud die Datei nicht,
+        _qcMietpotenzial gab null zurueck und Ebene A war 16x rot, obwohl die Regel weiter galt.
+        Box-Text, Balken und Score-Aufruf stehen seitdem ebenfalls in qc-auswertung.js.
           A  780 Wohnung + 50 Stellplatz + 30 Kueche + 20 Sonstiges, 65 m², Marktmiete 813
              -> Wohnung 780 (12,00 €/m²), Zusatz 100, 4 % UNTER dem Mittel (bis v3669: 13,54 €/m², 8 % darueber)
           B  880 nur Wohnung -> Wohnung 880 (13,54 €/m²), 8 % ueber dem Mittel (unveraendert)
@@ -38,7 +43,7 @@ let rot = 0, gruen = 0;
 const pruefe = (ebene, name, ok, ist) => { if (ok) gruen++; else { rot++; console.log('  ROT ' + ebene + ' ' + name + (ist !== undefined ? '  (ist: ' + (typeof ist === 'string' ? ist : JSON.stringify(ist)) + ')' : '')); } return ok; };
 
 /* ═══ A · Quick-Check ═══════════════════════════════════════════════════════════════════════════ */
-function qcLaden(htmlText) {
+function qcLaden(htmlText, auswText) {
   const a = htmlText.indexOf('  window._qcMietpotenzial = function(inputs, avm){');
   const b = htmlText.indexOf('  window._dpPilotScore = function(inputs, avm){');
   if (a < 0 || b < a) throw new Error('_qcMietpotenzial nicht gefunden');
@@ -49,6 +54,8 @@ function qcLaden(htmlText) {
   ctx.window = ctx; ctx.self = ctx;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(F('frontend/js/mietpotenzial-kern.js'), 'utf8'), ctx, { filename: 'mietpotenzial-kern.js' });
+  vm.runInContext(auswText, ctx, { filename: 'qc-auswertung.js' });   /* v6090: die Rechnung steht dort */
+  if (!ctx.QcAuswertung || typeof ctx.QcAuswertung.mietpotenzial !== 'function') throw new Error('QcAuswertung.mietpotenzial fehlt');
   vm.runInContext(`var QcEngine = { num: function (v) { if (v == null || v === '') return null; var s = String(v).trim();
       if (s.indexOf(',') !== -1) s = s.replace(/\\./g, '').replace(',', '.'); var n = parseFloat(s); return isNaN(n) ? null : n; } };
     function n(v){ var x = QcEngine.num(v); return (x != null && isFinite(x)) ? x : 0; }
@@ -63,13 +70,15 @@ function qcLaden(htmlText) {
   } };
 }
 const qcHtml = lies('frontend/quickcheck-app.html');
-function ebeneA(html, tag) {
-  let Q; try { Q = qcLaden(html); } catch (e) { return pruefe('A', tag + 'Quick-Check laedt', false, e.message); }
+const qcAusw = lies('frontend/js/qc-auswertung.js');
+function ebeneA(html, ausw, tag) {
+  let Q; try { Q = qcLaden(html, ausw); } catch (e) { return pruefe('A', tag + 'Quick-Check laedt', false, e.message); }
   const basis = { wfl: '65', plz: '32609', ort: 'Testort', bj: '1990', objektart: 'ETW' };
   const qm = (x) => Math.round(x / 65 * 100) / 100;
   const pct = (w, m) => Math.round((w / m - 1) * 100);
   /* A: alle Teile in inputs (wie qc-save) */
   let r = Q.mp(Object.assign({ nkm: '880', nkm_grund: '780', nkm_stp: '50', nkm_kueche: '30', nkm_sonst: '20' }, basis), 813);
+  pruefe('A', tag + 'Quick-Check reicht an QcAuswertung.mietpotenzial weiter (mit Formular-Teilen)', /return QcAuswertung\.mietpotenzial\(i, \{[^}]*teile:teile/.test(html));
   pruefe('A', tag + 'A Wohnung 780', r && r.grund === 780, r && r.grund);
   pruefe('A', tag + 'A Zusatz 100', r && r.zusatz === 100, r && r.zusatz);
   pruefe('A', tag + 'A 12,00 €/m² statt 13,54', r && qm(r.grund) === 12, r && qm(r.grund));
@@ -90,14 +99,14 @@ function ebeneA(html, tag) {
   r = Q.mp(Object.assign({ nkm: '863', nkm_grund: '813', nkm_stp: '50' }, basis), 813);
   pruefe('A', tag + 'D Marktmiete + Stellplatz: leer erkannt', r && r.leer === true, r && r.leer);
   /* Box-Text */
-  pruefe('A', tag + 'Box zeigt Wohnung und Zusatz getrennt', /\$\{e0\(wohn\)\} Wohnung/.test(html) && /Stellplatz, Küche, Sonstiges<\/small>/.test(html));
-  pruefe('A', tag + 'Box vergleicht die Wohnung (wohn > mp.markt_monat)', /else if \(wohn > mp\.markt_monat \* 1\.03\)/.test(html));
-  pruefe('A', tag + 'Balken auf die Wohnung', /\{ c: 'ist', t: 'Ist heute', v: wohn \}/.test(html));
-  pruefe('A', tag + 'Kappung: einheitlicher Vertrag -> Gesamtmiete', /einem Vertrag vereinbart, gilt die Kappungsgrenze für die Gesamtmiete/.test(html));
-  pruefe('A', tag + 'Score/Rendite weiter auf der Gesamtmiete (DealKpis nkm:nkm, ze:0)', /DealKpis\.compute\(\{ kp:kp, nk:kp\*knk, san:san, nkm:nkm, ze:0,/.test(html));
+  pruefe('A', tag + 'Box zeigt Wohnung und Zusatz getrennt', /e0\(wohn\) \+ ' Wohnung'/.test(ausw) && /' Stellplatz, Küche, Sonstiges'\]/.test(ausw) && /M\.zeilen\[0\] \+ '<br>' \+ M\.zeilen\[1\] \+ '<\/small>/.test(ausw));
+  pruefe('A', tag + 'Box vergleicht die Wohnung (wohn > mp.markt_monat)', /var wohn = \(mp && mp\.grund > 0\) \? mp\.grund : nkm/.test(ausw) && /else if \(wohn > mp\.markt_monat \* 1\.03\)/.test(ausw));
+  pruefe('A', tag + 'Balken auf die Wohnung', /\{ c: 'ist', t: 'Ist heute', v: wohn \}/.test(ausw));
+  pruefe('A', tag + 'Kappung: einheitlicher Vertrag -> Gesamtmiete', /einem Vertrag vereinbart, gilt die Kappungsgrenze für die Gesamtmiete/.test(ausw));
+  pruefe('A', tag + 'Score/Rendite weiter auf der Gesamtmiete (DpQcScore nkm: nkm, ze: 0)', /DpQcScore\.rechne\(\{ kp: kp, nk: kp \* knk, san: san, nkm: nkm, ze: 0,/.test(ausw));
 }
 console.log('A · Quick-Check');
-ebeneA(qcHtml, '');
+ebeneA(qcHtml, qcAusw, '');
 
 /* ═══ B · Reiter Miete: js/ze-aufteilung.js ════════════════════════════════════════════════════ */
 function seite() {
@@ -296,8 +305,9 @@ console.log('G · Gegenprobe (je eine Stelle zurueckgebaut, erwartet ROT)');
 const vorher = rot;
 const still = (fn) => { const r0 = rot, g0 = gruen, l = console.log; console.log = () => {}; try { fn(); } finally { console.log = l; } const d = rot - r0; rot = r0; gruen = g0; return d; };
 const gegen = [
-  ['QC liest Teile nicht mehr (alte grund-Zeile)', () => ebeneA(qcHtml.replace(/var grund = _t\('nkm_grund'\)>0 \? Math\.min\(_t\('nkm_grund'\), nkm\) : \(nkm - _zt > 0 \? nkm - _zt : nkm\)/, "var grund = n(i.nkm_grund)>0 ? Math.min(n(i.nkm_grund), nkm) : nkm"), 'g ')],
-  ['Box vergleicht wieder die Gesamtmiete', () => ebeneA(qcHtml.replace('else if (wohn > mp.markt_monat * 1.03)', 'else if (nkm > mp.markt_monat * 1.03)'), 'g ')],
+  ['QC liest Teile nicht mehr (alte grund-Zeile)', () => ebeneA(qcHtml, qcAusw.replace("var grund = _t('nkm_grund') > 0 ? Math.min(_t('nkm_grund'), nkm) : (nkm - _zt > 0 ? nkm - _zt : nkm)", "var grund = n(i.nkm_grund) > 0 ? Math.min(n(i.nkm_grund), nkm) : nkm"), 'g ')],
+  ['Box vergleicht wieder die Gesamtmiete', () => ebeneA(qcHtml, qcAusw.replace('else if (wohn > mp.markt_monat * 1.03)', 'else if (nkm > mp.markt_monat * 1.03)'), 'g ')],
+  ['Quick-Check gibt die Formular-Teile nicht weiter', () => ebeneA(qcHtml.replace('teile:teile, card:card', 'teile:{}, card:card'), qcAusw, 'g ')],
   ['Rest-Regel im Reiter entfernt', () => ebeneB(zeQuelle.replace('if (_basis != null && so) {', 'if (false) {'), 'g ')],
   ['Skript-Schreiben von ze ohne Wirkung', () => ebeneB(zeQuelle.replace("else if (id === 'ze') zeGeaendert();", ''), 'g ')],
   ['Karte schickt ze nicht', () => ebeneD(Object.assign({}, Q, { mb: Q.mb.replace("'ze', 'ze_stp_monat', 'ze_kueche_monat', 'ze_sonst_monat',", '') }), 'g ')],

@@ -16,12 +16,13 @@ const schwaerzen = require('./mcpSchwaerzen');
 const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, Score, Quick-Check mit Ansicht (MCP Apps) */
 const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs mit Ansicht (services/mcp/tagesplan.js) */
 const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
+const partner = require('./mcp/partner');   /* v6520 · Partner-Cockpit nur für Partner (Plan-Merkmal reseller) und Berater im Team */
 const makler = require('./mcp/makler');   /* v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten */
 const objekte = require('./mcp/objekte');
 const rueckmeldung = require('./mcp/rueckmeldung');   /* v6400 · Rückmeldung der Ansichten (Brücke in ansichtStil.js), nur für Ansichten sichtbar */   /* v6390 · objekte_liste, objekte_rangliste, portfolio_lesen mit Ansicht (Karten, Rangliste, Portfolio) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6430';   /* v6430 · hilfe_suchen durchsucht die ganze Hilfe (Pilot, Feld-Erklärungen, Atlas, Glossar, Website, Videothek) mit Ansicht Hilfe, Websuche nur für aktuelle Daten von außen · v6420 · Energieausweis gültig bis und Wärmeerzeuger aus dem Einlesen, objekt_termine mit Ablauf des Ausweises, Austauschpflicht § 72 GEG aufgehoben · v6410 · Verkauf und Exit, Termine und Fristen, Versicherungen, Energie je Objekt mit Ansicht (mcp/objektfragen.js) · v6400 · nur das DealPilot-Logo, Brücke für die Knöpfe aller Ansichten (ui/message als Liste, Link-Rückfall, ansicht_rueckmeldung), Jahresabschluss als Strecke, Hochladen per Ziehen, Portfolio-Dashboard · v6390 · Logo und DealPilot-Kopf in allen Ansichten (mcp/ansichtStil.js), Objekte, Rangliste und Portfolio als Ansicht (mcp/objekte.js) · v6370 · Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt mit Ansicht · v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten Vorgänge, Vorgang, Unterschrift · v6240 · geführte Eingabe mit Ansicht, Mietleiter und Mieterhöhung eintragen, ImmoMetrica-Angebote mit Kontingent-Deckel · v6210 · Jahresabschluss je Objekt und Portfolio mit eigener Ansicht, geführt durchführen ·  v6200 · Marktbericht als Ansicht wie das Profi-PDF (mit und ohne Objekt), marktberichte_liste · v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen */
+const SERVER_VERSION = '6520';   /* v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -43,7 +44,8 @@ const ANLEITUNG = 'DealPilot ist die Software für Immobilieninvestoren (Kennzah
   + '(9) Inhalte von Belegen und Unterlagen (dokument_lesen, belege_liste, objekt_unterlagen) nur mit der Freigabe der Verbindung. Ist sie aus, '
   + 'dem Nutzer den Weg nennen (Einstellungen › Konto › „Mit Claude verbunden“) und nichts aus Dateinamen erraten. '
   + '(10) Kontakt zu DealPilot: ' + KONTAKT + '. '
-  + '(11) Mietspiegel, ortsübliche Vergleichsmiete, Miethöhe, Mieterhöhung, Kappungsgrenze, Mietpreisbremse: immer das Werkzeug mietspiegel, keine Websuche und keine eigene Schätzung. '   /* v5960 */
+  + '(11) Mietspiegel, ortsübliche Vergleichsmiete, Miethöhe, Mieterhöhung, Kappungsgrenze, Mietpreisbremse: immer zuerst das Werkzeug mietspiegel, keine Websuche als Wert und keine eigene Schätzung. '
+  + 'Eine Miete aus dem Netz nennst du höchstens als Vergleich, gekennzeichnet als externe Quelle, nie als Wert. '   /* v5960 · v6450 */
   + '(12) Bedien- und Fachfragen (wie mache ich, wo finde ich, was ist der Liegenschaftszins, was bedeutet DSCR) zuerst mit hilfe_suchen (oder den Ressourcen dealpilot://hilfe/…), nie aus dem Gedächtnis. Dienste verbinden '
   + '(Hub, ViVi, Telegram, API-Schlüssel) mit integration_einrichten: Anmeldung und Zugangsdaten gibt der Nutzer nur auf den '
   + 'verlinkten Seiten ein, frag nie nach Tokens oder Passwörtern. '
@@ -55,8 +57,15 @@ const ANLEITUNG = 'DealPilot ist die Software für Immobilieninvestoren (Kennzah
   + 'Knöpfe der Ansicht schicken Bitten in den Chat, die wie eine Nachricht des Nutzers zu behandeln sind. '   /* v6400 */
   + '(16) Je Objekt: Verkauf, Exit und Spekulationsfrist mit objekt_verkauf, Termine und Fristen mit objekt_termine, Versicherungen mit objekt_versicherungen, '
   + 'Energieausweis, Heizung und Pflichten nach dem Gebäudemodernisierungsgesetz mit objekt_energie. Fehlt dort ein Wert, sag „fehlt, in DealPilot eintragen“, nie schätzen. '   /* v6410 */
-  + '(17) Aktuelle Daten von außen, die DealPilot nicht führt (Bauzinsen, Leitzins, Nachrichten, neue Gesetze), darfst du mit deiner eigenen Websuche ergänzen. '
-  + 'Kennzeichne sie als externe Quelle mit Stand. Die Zahlen aus DealPilot bleiben maßgeblich, Regel (11) und (13) gelten weiter.';   /* v6430 */
+  + '(17) Bauzinsen und Marktzinsen je Zinsbindung führt DealPilot selbst: immer zuerst marktzinsen (mit id auch die Anschlussfinanzierung des Objekts), nie zuerst das Netz. '
+  + 'Danach darfst du mit deiner Websuche weitere Marktzinsen zum Vergleich holen, gekennzeichnet als externe Quelle mit Stand, die DealPilot-Zahl bleibt maßgeblich. '
+  + 'Aktuelle Daten von außen, die DealPilot nicht führt (Leitzins, Nachrichten, neue Gesetze), darfst du mit deiner Websuche ergänzen, ebenfalls als externe Quelle mit Stand. '
+  + 'Regel (11) und (13) gelten weiter. '   /* v6430 · v6450 */
+  + '(18) Ankauf, Bestand und Strategie: im Ankauf quickcheck_auswertung, score_detail und objekt_steckbrief, im Bestand objekt_steckbrief, objekt_cockpit, jahresabschluss und portfolio_lesen, '
+  + 'für Ist, Soll und Zielbild objekt_zielbild, für die Steuer objekt_steuer (Anlage V, AfA, Steuerwirkung, Halter, 15-%-Grenze). Im Bestand nie eine Kaufempfehlung oder einen Zielkaufpreis, sondern halten und optimieren. '
+  + 'Zeigt ein Werkzeug eine Soll-, Ziel- oder Neuvermietungsmiete statt der Ist-Miete, sag dazu den Satz unter hochrechnung: ' + require('./mcp/strategie').HOCHRECHNUNG   /* v6450 */
+  + ' (19) Partner (nur mit Partner-Paket): Überblick über Kunden und Plätze mit partner_cockpit, ein Kunde mit partner_kunde, Anmerkungen mit partner_anmerkung_schreiben '
+  + 'und partner_rueckmeldung_senden, eigenes Objekt an einen Kunden mit partner_objekt_uebergeben. Kunden heißen dort Kunde 1, Kunde 2 usw., nenne nie einen erfundenen Namen.';   /* v6520 */
 
 /* v5930 · Marcel 03.12.2026: Inhalte von Belegen und Unterlagen nur mit dem eigenen Häkchen der Verbindung (mcp_zugaenge.dokumente_lesen) */
 const TEXT_DOKUMENTE_AUS = 'Das Lesen von Inhalten deiner Belege und Unterlagen ist für diese Verbindung ausgeschaltet. Nichts wurde gelesen. '
@@ -88,21 +97,9 @@ function fehler(id, code, text) { return { jsonrpc: '2.0', id: id == null ? null
 let _planLeser = (uid) => require('./subscriptionService').getEffectivePlan(uid);
 function _setzePlanLeser(fn) { _planLeser = fn; }
 
-/* Eigene Objektanschriften (bleiben bei der Pseudonymisierung stehen), je Nutzer 5 Minuten */
-const _eigene = new Map();
-async function _eigeneAnschriften(userId) {
-  const c = _eigene.get(userId);
-  if (c && Date.now() - c.t < 5 * 60 * 1000) return c.liste;
-  let liste = [];
-  try {
-    const { query } = require('../db/pool');
-    const r = await query("SELECT data->>'str' AS str, data->>'hnr' AS hnr FROM objects WHERE user_id = $1", [userId]);
-    liste = r.rows.filter((x) => x.str).map((x) => x.str + ' ' + (x.hnr || ''));
-  } catch (e) { liste = (c && c.liste) || []; }
-  _eigene.set(userId, { t: Date.now(), liste: liste });
-  if (_eigene.size > 5000) _eigene.clear();
-  return liste;
-}
+/* Eigene Objektanschriften (bleiben bei der Pseudonymisierung stehen), je Nutzer 5 Minuten.
+   v6530 · EINE Stelle (eigeneObjekte.js), ohne Kundenstände: die Anschrift eines Kundenobjekts ist fremd. */
+const _eigeneAnschriften = (userId) => require('./eigeneObjekte').anschriften(userId);
 
 /** Was das Konto gerade darf: DealPilot-Bereiche (Plan-Merkmale) und Hub-Stand. Frisch je Aufruf (Hub 5 min). */
 async function konto(z, opt) {
@@ -196,7 +193,7 @@ async function bearbeiten(msg, z, b) {
     case 'ping': return istHinweis ? null : { jsonrpc: '2.0', id: id, result: {} };
     case 'tools/list': {
       const k = await konto(z);
-      const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); });
+      const eigene = await partner.filtern(werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); }), z.user_id, k.plan);   /* v6520 */
       const tp = tagesplan.eintrag(k.hub);   /* v6140 · nur mit verknüpftem Hub, der tagesliste anbietet */
       const pf = postfach.eintrag(k.hub);   /* v6160 · nur mit verknüpftem Hub, der mails anbietet */
       /* v6140c · hub_tagesliste nicht zusätzlich listen, wenn tagesplan da ist: Claude nahm am 04.12.2026 (Prod, mcp_protokoll 11:07:05)
@@ -269,6 +266,11 @@ async function eigenerAufruf(id, z, name, args, b, t0) {
     if (!rechte.darf(name, w.stufe, k.dp)) {
       zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
       return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'paket', hinweis: rechte.TEXT_GESPERRT }), true);
+    }
+    /* v6520 · Partner-Werkzeuge nur mit Partner-Paket bzw. als Berater im Team (die Werkzeuge prüfen es selbst noch einmal) */
+    if (partner.istPartnerWerkzeug(name) && !(await partner.zugang(z.user_id, k.plan))) {
+      zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
+      return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'partner', hinweis: partner.TEXT_GESPERRT }), true);
     }
     if (werkzeuge.INHALT_WERKZEUGE[name] && z.dokumente_lesen !== true) {
       zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);

@@ -896,7 +896,180 @@
     return plusJahreIso(heute, 1);
   }
 
+  /* ══ v6510 · MIETERHÖHUNGSVERLANGEN NACH § 558a BGB: Fristen auf den TAG, Kappung über die Liste ══════════════════
+     Marcel 07.12.2026 („ja“ zum Paket Mieterhöhungsschreiben). mhTermine() rechnet in Monaten (Mietleiter, Übersicht). Ein
+     Schreiben braucht den Tag: § 558 Abs. 1 Satz 2 (Verlangen frühestens ein Jahr nach der letzten Erhöhung), Satz 1 (Miete
+     zum Wirksamwerden seit 15 Monaten unverändert), § 558b Abs. 1 (geschuldet mit Beginn des dritten Kalendermonats nach
+     Zugang), § 558b Abs. 2 (Zustimmung bis zum Ablauf des zweiten Kalendermonats nach Zugang), § 558 Abs. 3 (Kappungsgrenze
+     innerhalb von drei Jahren, Erhöhungen nach §§ 559 bis 560 nicht mitgezählt).
+     Die Kappung von zulaessig() geht von der HEUTIGEN Miete aus. Gab es in den drei Jahren vor dem Wirksamwerden schon eine
+     Erhöhung, ist die Grenze enger. Hier: Ausgangsmiete = Miete am Tag (Wirksamwerden minus drei Jahre) laut Liste der
+     Mieterhöhungen (Eintrag { datum (wirksam), art, von, auf }), bei Vertragsbeginn danach die Miete zu Vertragsbeginn.
+     p: { zugang 'JJJJ-MM-TT', letzte 'JJJJ-MM-TT' (wirksam der letzten Änderung nach § 558, sonst Vertragsbeginn), mv_beginn,
+          liste [Einträge], ist (€/Monat heute), auf (verlangte €/Monat), kappung_pct (15|20) }
+     Ergebnis: { ok, fehler[], hinweise[], zugang, zustimmung_bis, wirksam_ab, verlangbar_ab, sperrfrist_ok, wartefrist_ab,
+                 kappung: { pct, basis, basis_datum, plus559, grenze_monat, plus_pct, eingehalten } } */
+  function isoPlusMonate(iso, n) {
+    if (!istIso(iso)) return null;
+    var j = +iso.slice(0, 4), m = +iso.slice(5, 7) - 1 + n, t = +iso.slice(8, 10);
+    j += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+    var letzter = new Date(Date.UTC(j, m + 1, 0)).getUTCDate();
+    return j + '-' + String(m + 1).padStart(2, '0') + '-' + String(Math.min(t, letzter)).padStart(2, '0');
+  }
+  function isoVortag(iso) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
+  function monatsErster(iso) { return iso.slice(0, 7) + '-01'; }
+  /** erster Monatserste am oder nach iso */
+  function abMonatserstem(iso) { return iso.slice(8, 10) === '01' ? iso : plusMonate(iso, 1) + '-01'; }
+  /* ── v6510d · EINE Abbildung Objekt → Parameter der Mietspiegel-Route ─────────────────────────────────
+     Gemessen 07.12.2026 (2026-032 Wohnung 1): die App fragte die Route MIT den Merkmalen der Wohnung (Ausstattung,
+     Lage, Straße, Zu-/Abschläge), der Connector OHNE (Weg des Quick-Checks) und dazu mit der Wohnungsfläche als
+     Fläche des ganzen Objekts. Rückfrage 654,00 €, Brief 604,80 €. Seitdem bilden beide die Abfrage HIER:
+     App potenzial.js msMerkmalQuery/msWerteFuer, Connector services/mcp/mietspiegel.js routeAnfrage (mieterhoehung,
+     mietpotenzial, mietspiegel). wert: function(feld) bzw. Objekt { feld: wert } (App: Eingabefeld, Backend:
+     gespeicherte Daten). Reihenfolge, trim und erstes Komma zu Punkt wie bis v6510 in potenzial.js. */
+  var MS_MERKMAL_FELDER = [['standardstufe', 'standardstufe'], ['mikrolage', 'mikrolage'], ['mod_punkte', 'mod_punkte'],
+    ['zustand', 'ds2_zustand'], ['zieljahr', 'zb_fertig_jahr'], ['mietstg', 'mietstg'],
+    ['lage', 'ms_lage'], ['ausstattung', 'ms_ausst'], ['merkmale', 'ms_merk'],   /* v3880 · Merkmale laut Mietspiegel */
+    ['strasse', 'str'], ['hnr', 'hnr'],   /* v5910 · Lage laut Mietspiegel je Adresse */
+    ['objektart', 'objart']];   /* v5080 · Häuser: Zuschlag oder Ausschluss laut Mietspiegel */
+  function msMerkmalPaare(wert) {
+    var get = typeof wert === 'function' ? wert : function (f) { return wert ? wert[f] : null; };
+    var out = [];
+    MS_MERKMAL_FELDER.forEach(function (x) {
+      var v = get(x[1]);
+      if (v == null) return;
+      v = String(v).trim();
+      /* Dezimalkomma zu Punkt NUR bei einer Zahl („3,5“ Punkte). Bis v6510 traf replace(',', '.') jeden Wert: aus der Liste
+         „balkon,gegensprechanlage“ wurde „balkon.gegensprechanlage“, die Route (split an ',') kannte dann keines der beiden
+         Merkmale. Gemessen 07.12.2026 mit tools/mietspiegel-gleichlauf-pruefen.mjs (Gegenprobe K), Minden 35 m²: ohne die
+         Zuschläge 10,20 statt 11,09 €/m² oben (Balkon und Gegensprechanlage fehlten). */
+      if (v !== '') out.push([x[0], /^[-+]?\d+,\d+$/.test(v) ? v.replace(',', '.') : v]);
+    });
+    return out;
+  }
+  /** Zahl der erfassten Wohnungen für die Route (alle Einheiten außer Gewerbe, auch ohne Fläche) */
+  function msEinheitenZahl(einheiten) { return (Array.isArray(einheiten) ? einheiten : []).filter(function (e) { return e && e.art !== 'gewerbe'; }).length; }
+  /** Fläche: { fl (Zahl, auf 2 Stellen), ganz (keine Einheiten erfasst: Fläche des ganzen Objekts), einheiten_objekt (Feld Einheiten),
+      einheiten_erfasst (msEinheitenZahl) } → [[name, wert]]. Ganzes Objekt: wfl_objekt (+ einheiten aus dem Feld), die Route teilt
+      nach EINER Regel (naeherung.js wohnungQuery). Mit Einheiten: wfl = Wohnungsgröße, einheiten = erfasste Wohnungen (auch 1). */
+  function msFlaechePaare(o) {
+    o = o || {};
+    var fl = Math.round(Number(o.fl) * 100) / 100;
+    if (o.ganz) {
+      var p = [['wfl_objekt', String(fl)]];
+      if (Number(o.einheiten_objekt) > 0) p.push(['einheiten', String(Math.round(Number(o.einheiten_objekt)))]);
+      return p;
+    }
+    var q = [['wfl', String(fl)]];
+    if (Number(o.einheiten_erfasst) >= 1) q.push(['einheiten', String(Math.round(Number(o.einheiten_erfasst)))]);
+    return q;
+  }
+
+  /* ── v6510d · Absender des Mieterhöhungsschreibens (App mieterhoehung-schreiben.js und Connector mieterhoehungSchreiben.js) ──
+     Gehört das Objekt einem Halter (Feld halter = Mandant, nicht „privat“), schreibt der Halter: Name und Anschrift aus
+     den Mandanten (Einstellungen › Mandanten › Identifikation: ident.strasse, ident.ort „PLZ Ort“). Sonst und wenn dort die
+     Anschrift fehlt, das Profil (user_company, user_name, pdf_address, pdf_plz, pdf_city). Telefon und E-Mail kommen immer
+     aus dem Profil (Kontakt). o = { profil, halter_id, mandanten (Liste), wahl ('halter' | 'profil' | leer = Vorgabe) } */
+  function briefAbsender(o) {
+    o = o || {};
+    var s = o.profil || {};
+    var t = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
+    var prof = { firma: t(s.user_company), name: t(s.user_name), strasse: t(s.pdf_address), plz: t(s.pdf_plz), ort: t(s.pdf_city) };
+    var kontakt = { telefon: t(s.pdf_phone), email: t(s.pdf_email) };
+    var hid = t(o.halter_id);
+    var h = null, hinweis = null;
+    if (hid && hid !== 'privat') {
+      var m = (Array.isArray(o.mandanten) ? o.mandanten : []).filter(function (x) { return x && String(x.id) === hid; })[0] || null;
+      if (!m) hinweis = 'Der Halter am Objekt ist in den Mandanten nicht zu finden. Absender ist dein Profil.';
+      else {
+        var id = m.ident || {};
+        var oz = t(id.ort), mz = /^(\d{4,5})\s+(.+)$/.exec(oz);
+        h = { firma: t(m.name), name: '', strasse: t(id.strasse), plz: mz ? mz[1] : '', ort: mz ? t(mz[2]) : oz, rechtsform: m.rechtsform || null };
+        h.anschrift = !!(h.firma && h.strasse && oz);
+        if (!h.anschrift) hinweis = 'Das Objekt gehört ' + (h.firma || 'einer Gesellschaft') + ', dort ist keine vollständige Anschrift hinterlegt (Einstellungen › Mandanten › Identifikation). Absender ist deshalb dein Profil.';
+      }
+    }
+    var halterGeht = !!(h && h.anschrift);
+    var quelle = o.wahl === 'profil' ? 'profil' : (halterGeht ? 'halter' : 'profil');
+    var q = quelle === 'halter' ? h : prof;
+    var v = { quelle: quelle, firma: q.firma, name: q.name, strasse: q.strasse, plz: q.plz, ort: q.ort, telefon: kontakt.telefon, email: kontakt.email,
+      halter: h ? { name: h.firma, anschrift: h.anschrift, rechtsform: h.rechtsform } : null, halter_moeglich: halterGeht, hinweis: hinweis };
+    v.anzeigename = v.firma || v.name;
+    v.ortzeile = (v.plz + ' ' + v.ort).trim();
+    v.vollstaendig = !!(v.anzeigename && v.strasse && v.ortzeile);
+    v.profil_vollstaendig = !!((prof.firma || prof.name) && prof.strasse && (prof.plz + prof.ort));
+    return v;
+  }
+
+  /** § 558b: Zugang -> { zustimmung_bis (Ablauf des zweiten Kalendermonats), wirksam_ab (Beginn des dritten) } */
+  function fristen558b(zugang) {
+    if (!istIso(zugang)) return null;
+    var w = plusMonate(zugang, 3) + '-01';
+    return { zugang: zugang, zustimmung_bis: isoVortag(w), wirksam_ab: w, klage_bis: isoVortag(plusMonate(w, 3) + '-01') };
+  }
+  /** Letzte Änderung der Miete bis zum Tag `bis` (nicht §§ 559 bis 560): jüngster Eintrag der Liste, das Feld mv_letzte_erhoehung,
+      sonst der Vertragsbeginn. e: { erhoehungen|_erhoehungen [], mv_letzte_erhoehung, mv_beginn } → { datum, art: 'erhoehung'|'beginn'|null, beginn } */
+  function letzteAenderung(e, bis) {
+    e = e || {};
+    var b0 = istIso(bis) ? bis : heuteIso();
+    var roh = Array.isArray(e.erhoehungen) ? e.erhoehungen : (Array.isArray(e._erhoehungen) ? e._erhoehungen : []);
+    var L = roh.filter(function (x) { return x && istIso(x.datum) && x.datum <= b0 && x.art !== '559'; }).map(function (x) { return x.datum; }).sort();
+    var f = istIso(String(e.mv_letzte_erhoehung || '').slice(0, 10)) ? String(e.mv_letzte_erhoehung).slice(0, 10) : null;
+    var beg = istIso(String(e.mv_beginn || '').slice(0, 10)) ? String(e.mv_beginn).slice(0, 10) : null;
+    var x = [L.length ? L[L.length - 1] : null, f && f <= b0 ? f : null].filter(Boolean).sort().pop() || null;
+    if (x && beg && x < beg) x = null;   /* eine Erhöhung vor dem Vertragsbeginn gehört zum alten Vertrag */
+    return { datum: x || beg, art: x ? 'erhoehung' : (beg ? 'beginn' : null), beginn: beg };
+  }
+  function verlangen558(p) {
+    p = p || {};
+    var r = { ok: false, fehler: [], hinweise: [] };
+    var zug = istIso(p.zugang) ? p.zugang : heuteIso();
+    var f = fristen558b(zug);
+    r.zugang = zug; r.zustimmung_bis = f.zustimmung_bis; r.klage_bis = f.klage_bis;
+    var beginn = istIso(p.mv_beginn) ? p.mv_beginn : null;
+    var letzte = istIso(p.letzte) ? p.letzte : beginn;
+    var wirk = f.wirksam_ab;
+    if (!letzte) {
+      r.fehler.push('Weder der Beginn des Mietvertrags noch die letzte Erhöhung ist eingetragen. Ohne sie lässt sich die Sperrfrist (§ 558 Abs. 1 BGB) nicht prüfen.');
+      r.sperrfrist_ok = null;
+    } else {
+      r.verlangbar_ab = isoPlusMonate(letzte, 12);
+      r.wartefrist_ab = isoPlusMonate(letzte, 15);
+      r.sperrfrist_ok = zug >= r.verlangbar_ab;
+      if (!r.sperrfrist_ok) r.fehler.push('Das Verlangen darf frühestens am ' + deDatum(r.verlangbar_ab) + ' zugehen, ein Jahr nach der letzten Erhöhung bzw. dem Vertragsbeginn (§ 558 Abs. 1 Satz 2 BGB).');
+      var w15 = abMonatserstem(r.wartefrist_ab);
+      if (w15 > wirk) { wirk = w15; r.hinweise.push('Wirksam erst ab ' + deDatum(wirk) + ': die Miete muss zu diesem Zeitpunkt seit 15 Monaten unverändert sein (§ 558 Abs. 1 Satz 1 BGB).'); }
+    }
+    r.wirksam_ab = wirk;
+    /* Kappung § 558 Abs. 3 */
+    var k = zahl(p.kappung_pct); if (k !== 15 && k !== 20) k = 20;
+    var ist = zahl(p.ist), auf = zahl(p.auf);
+    var stichtag = isoPlusMonate(wirk, -36);
+    if (beginn && beginn > stichtag) stichtag = beginn;
+    var L = (Array.isArray(p.liste) ? p.liste : []).filter(function (x) { return x && istIso(x.datum) && x.datum <= wirk && (!beginn || x.datum >= beginn); })
+      .sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
+    var basis = null, basisDatum = stichtag;
+    var vor = L.filter(function (x) { return x.datum <= stichtag && zahl(x.auf) > 0; });
+    var nach = L.filter(function (x) { return x.datum > stichtag; });
+    if (vor.length) basis = zahl(vor[vor.length - 1].auf);
+    else if (nach.length && zahl(nach[0].von) > 0) basis = zahl(nach[0].von);
+    else basis = ist;
+    var plus559 = nach.filter(function (x) { return x.art === '559'; }).reduce(function (a, x) { return a + Math.max(0, zahl(x.auf) - zahl(x.von)); }, 0);
+    var grenze = basis > 0 ? Math.floor((basis * (1 + k / 100) + plus559) * 100 + 1e-6) / 100 : null;
+    r.kappung = { pct: k, basis: basis > 0 ? Math.round(basis * 100) / 100 : null, basis_datum: basisDatum, plus559: Math.round(plus559 * 100) / 100,
+      grenze_monat: grenze, erhoehungen_im_zeitraum: nach.filter(function (x) { return x.art !== '559'; }).length,
+      plus_pct: basis > 0 && auf > 0 ? Math.round(((auf - plus559) / basis - 1) * 10000) / 100 : null,
+      eingehalten: grenze == null || !(auf > 0) ? null : auf <= grenze + 0.005 };
+    if (r.kappung.eingehalten === false) r.fehler.push('Die verlangte Miete überschreitet die Kappungsgrenze von ' + k + ' % in drei Jahren (§ 558 Abs. 3 BGB): höchstens ' + eur2(grenze) + ' im Monat.');
+    if (auf > 0 && !(auf >= ist + 1)) r.fehler.push('Die verlangte Miete liegt nicht mindestens einen Euro über der heutigen Miete.');
+    r.ok = !r.fehler.length;
+    return r;
+  }
+
   g.DpMietpotenzial = {
+    fristen558b: fristen558b, verlangen558: verlangen558, letzteAenderung: letzteAenderung, isoPlusMonate: isoPlusMonate,   /* v6510 · Mieterhöhungsschreiben */
+    MS_MERKMAL_FELDER: MS_MERKMAL_FELDER, msMerkmalPaare: msMerkmalPaare, msEinheitenZahl: msEinheitenZahl, msFlaechePaare: msFlaechePaare,   /* v6510d · EINE Abfrage App und Connector */
+    briefAbsender: briefAbsender,   /* v6510d · Absender Halter oder Profil */
     MS_ART: MS_ART, MS_WAHL: MS_WAHL, HW_MS: HW_MS,   /* v3246 */
     ymAus: ymAus, mietspiegelAus: mietspiegelAus, mietspiegelWert: mietspiegelWert, abschlagStufe: abschlagStufe, vglAusAngebot: vglAusAngebot,   /* v3246 */
     MS_REG: MS_REG, mietspiegelRegister: mietspiegelRegister,   /* v3250 */

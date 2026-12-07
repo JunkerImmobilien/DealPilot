@@ -1,0 +1,193 @@
+#!/usr/bin/env node
+/* mietspiegel-gleichlauf-pruefen.mjs · v6510d — App und Connector fragen die Mietspiegel-Route GLEICH und rechnen je Wohnung gleich
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   Anlass (gemessen 07.12.2026, Demokonto 2026-032 Wohnung 1, 72 m²): die Rückfrage des Connectors (mieterhoehung_schreiben,
+   Backend) nannte oben 654,00 € und Mittel 8,01 €/m², der Brief der App 604,80 € und 6,95 €/m². Ursache: das Backend fragte die
+   Route über den Weg des Quick-Checks OHNE die Merkmale der Wohnung (Ausstattung, Lage, Straße, Zu-/Abschläge) und mit der
+   Wohnungsfläche als Fläche des GANZEN Objekts (wfl_objekt + einheiten). Seit v6510d bildet EIN Kern die Abfrage
+   (frontend/js/mietpotenzial-kern.js msMerkmalPaare, msFlaechePaare, msEinheitenZahl), potenzial.js und
+   backend/src/services/mcp/mietspiegel.js routeAnfrage rufen ihn.
+
+   Geprüft, je Fall mit erfundenen Objekten in echten Mietspiegel-Gemeinden mit Merkmalen (Lage, Ausstattung, Zu-/Abschläge):
+     A  Abfrage: jede Abfrage der App (potenzial.js im vm, Auth.apiCall mitgeschrieben) = die des Connectors (mieterhoehung.rechnen,
+        msRoute mitgeschrieben), Parameter für Parameter, ohne die Teile, die nur die App kennt (markt_qm aus der Marktbewertung)
+     B  je Wohnung: Vergleichsmiete oben und Mittel, zulässige Miete (oben und vorsichtig mit dem Mittelwert) App = Connector
+     C  Einzelobjekt ohne Einheiten (ganzes Objekt, wfl_objekt) ebenso
+     K  Gegenproben: ohne Merkmale bzw. mit der Wohnung als ganzem Objekt (der Weg bis v6510) wäre es anders, der Prüfer sähe es
+   Echte Dateien: potenzial.js, mietpotenzial-kern.js (Frontend und Backend-Spiegel), mcp/mieterhoehung.js, mcp/mietspiegel.js,
+   Route = die echten Funktionen des mb-Backends (verzeichnis.js, werte.js, naeherung.js wohnungQuery), ohne Datenbank und Netz.
+   RC=0 sauber. */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const JS = (d) => path.join(WURZEL, 'frontend/js', d);
+const require = createRequire(import.meta.url);
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'pruefer';
+
+let fehler = 0, n = 0;
+function ok(b, t) { n++; if (!b) fehler++; console.log((b ? '  ok  ' : '  ROT ') + t); }
+const r2 = (x) => (x == null ? null : Math.round(Number(x) * 100) / 100);
+const de = (x) => (x == null ? '–' : Number(x).toFixed(2).replace('.', ','));
+
+/* ── Route: die echten Funktionen des mb-Backends (= GET /mietspiegel, routes/api.js) ── */
+const imp = (d) => import(new URL('file:///' + path.join(WURZEL, 'marktbericht/backend/src/lib/mietspiegel', d).replace(/\\/g, '/')).href);
+const { mietspiegelFuer } = await imp('verzeichnis.js');
+const { mietspiegelMitWerten } = await imp('werte.js');
+const { wohnungQuery } = await imp('naeherung.js');
+const route = (q) => { q = wohnungQuery(Object.assign({}, q)); return JSON.parse(JSON.stringify(mietspiegelMitWerten(mietspiegelFuer(q.ags), q))); };
+
+/* ── App: potenzial.js im vm, Uhr fest 28.10.2026 (wie mietpotenzial-pruefen) ── */
+const ECHT = Date;
+class FestDate extends ECHT {
+  constructor(...a) { if (a.length) super(...a); else super(2026, 9, 28, 12, 0, 0); }
+  static now() { return new ECHT(2026, 9, 28, 12, 0, 0).getTime(); }
+}
+const KAPP = JSON.parse(fs.readFileSync(JS('data/kappungsgrenzen.json'), 'utf8'));
+function fenster(F) {
+  const f = { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, localStorage: { getItem() { return null; }, setItem() {} },
+    setTimeout() {}, clearTimeout() {}, innerWidth: 1280, CustomEvent: function () {},
+    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(KAPP))) }) };
+  f.window = f; f.self = f;
+  const EL = {};
+  f.document = { readyState: 'complete', addEventListener() {}, querySelector: () => null, querySelectorAll() { return []; },
+    getElementById: (id) => (id in F ? (EL[id] = EL[id] || { value: F[id], innerHTML: '', addEventListener() {}, dispatchEvent() {} }) : null),
+    createElement() { return { style: {}, setAttribute() {}, appendChild() {} }; }, head: { appendChild() {} }, body: { appendChild() {} } };
+  return vm.createContext(Object.assign(f, { Date: FestDate, console, Math, JSON, Number, String, Object, Array, isFinite, parseFloat, parseInt, RegExp, Promise, encodeURIComponent, decodeURIComponent }));
+}
+const warte = () => new Promise((r) => setImmediate(r));
+async function appRechnung(fall) {
+  const c = fenster(fall.felder);
+  const rufe = [];
+  c._dpMarktdaten = { mietspiegel_register: { ags: fall.ags, satz: mietspiegelMitWerten(mietspiegelFuer(fall.ags), {}) } };
+  c.Auth = { apiCall(url) { rufe.push(url); const q = Object.fromEntries(new URL('http://x' + url).searchParams); return Promise.resolve(route(q)); } };
+  if (fall.einheiten) { c._dpMfh = { einheiten: fall.einheiten }; c.DpMfhEinheiten = { artMitEinheiten: () => true }; }
+  c._dpPotenzial = { ags: fall.ags, plz: fall.felder.plz };
+  for (const f of ['mietpotenzial-kern.js', 'potenzial.js']) vm.runInContext(fs.readFileSync(JS(f), 'utf8'), c, { filename: f });
+  const P = c.DpPotenzial;
+  await P.kappungLaden();
+  const opt = fall.einheiten ? { einheiten: fall.einheiten } : undefined;
+  P.modell(opt); for (let i = 0; i < 6; i++) await warte();
+  const m = P.modell(opt);
+  const K = c.DpMietpotenzial;
+  const kapp = m.kappung || {};
+  const zeilen = (m.wohnungen || []).map((w) => {
+    if (w.art === 'gewerbe') return { nr: String(w.nr || ''), gewerbe: true };
+    const ms = P.mietspiegelObjekt(fall.einheiten ? w.wfl : undefined);
+    const ist = Number(w.ist) || 0, wfl = Number(w.wfl) || 0;
+    const roh = fall.einheiten ? fall.einheiten.find((e) => String(e.nr) === String(w.nr)) : fall.felder;
+    const zul = (vq) => K.zulaessig({ ist, wfl, vgl_qm: vq, kappung_pct: kapp.pct, letzte: roh.mv_letzte_erhoehung || null, mv_art: '', heute: '2026-10-28' }).miete_monat;
+    const oben = w.soll && w.soll.vgl_qm, mittel = ms && ms.mittel;
+    return { nr: String(w.nr || ''), oben: r2(oben), mittel: r2(mittel), zul_oben: r2(zul(oben)), zul_mittel: mittel > 0 ? r2(zul(mittel)) : null, quelle: w.soll && w.soll.vgl_quelle_art };
+  });
+  return { rufe, zeilen, kapp: kapp.pct };
+}
+
+/* ── Connector: mcp/mieterhoehung.js rechnen() mit Stub-Datenbank, Route mitgeschrieben ── */
+const B = (p) => path.join(WURZEL, 'backend', 'src', p);
+const MH = require(B('services/mcp/mieterhoehung.js'));
+const KB = require(B('services/rechenkerne.js')).qcKerne();
+async function connectorRechnung(fall, opt) {
+  opt = opt || {};
+  const OID = '11111111-2222-4333-8444-' + String(Math.abs(fall.name.length * 7919)).padStart(12, '0').slice(-12);
+  const data = Object.assign({}, fall.felder, fall.einheiten ? { _mfh: { einheiten: fall.einheiten } } : {});
+  const rufe = [];
+  MH._setzeDeps({
+    query: async (sql, p) => (/FROM objects/.test(sql) && p[0] === OID ? { rowCount: 1, rows: [{ id: OID, seq_no: '2099-001', version: 1, data }] } : { rowCount: 0, rows: [] }),
+    qc: () => ({ _deps: () => ({ faktorOhne: async () => null }) }),
+    kerne: () => KB, heute: () => '2026-10-28', ags: async () => fall.ags,
+    msRoute: async (uid, paare) => { const q = opt.umbau ? opt.umbau(paare) : paare; rufe.push(q); return route(Object.fromEntries(q)); }
+  });
+  const r = await MH.rechnen({ userId: 'u-gleichlauf' }, OID);
+  MH._setzeDeps(null);
+  const zeilen = r.zeilen.map((z) => (z.art === 'gewerbe' ? { nr: String(z.nr || ''), gewerbe: true } : {
+    nr: String(z.nr || ''), oben: r2(z.vergleichsmiete.oben != null ? z.vergleichsmiete.oben : z.vergleichsmiete.qm), mittel: r2(z.vergleichsmiete.mittel),
+    zul_oben: r2(z.zulaessig && z.zulaessig.monat), zul_mittel: z.zulaessig_mittel ? r2(z.zulaessig_mittel.monat) : (z.vergleichsmiete.mittel > 0 && z.vergleichsmiete.mittel >= z.vergleichsmiete.qm - 0.004 ? r2(z.zulaessig.monat) : null),
+    quelle: z.vergleichsmiete.quelle_art }));
+  return { rufe, zeilen, kapp: r.zeilen[0] && r.zeilen[0].kappung && r.zeilen[0].kappung.pct };
+}
+
+/* ── Fälle: erfundene Objekte (Straßen „Musterweg“, „Beispielstraße“), echte Mietspiegel-Gemeinden mit Merkmalen ── */
+const E = (nr, wfl, ist, x) => Object.assign({ nr: String(nr), wfl: String(wfl), ist: String(ist), status: 'vermietet', art: 'wohnen', mv_letzte_erhoehung: '2023-01-01' }, x || {});
+const FAELLE = [
+  { name: 'Minden MFH, Zu-/Abschläge Balkon + Gegensprechanlage', ags: '05770024',
+    felder: { plz: '32423', ort: 'Minden', baujahr: '1965', objart: 'MFH', einheiten: '3', str: 'Musterweg', hnr: '3', ms_merk: 'balkon,gegensprechanlage' },
+    einheiten: [E(1, 35, 230), E(2, 72, 420), E(3, 95, 560)] },
+  { name: 'Neumünster MFH, Lage beste, Ausstattung modernisiert', ags: '01004000',
+    felder: { plz: '24534', ort: 'Neumünster', baujahr: '1970', objart: 'MFH', einheiten: '2', str: 'Beispielstraße', hnr: '7', ms_lage: 'beste', ms_ausst: 'modernisiert' },
+    einheiten: [E(1, 55, 380), E(2, 80, 520)] },
+  { name: 'Velbert MFH, Lage gut, Ausstattung e, gleiche Größen und Gewerbe', ags: '05158032',
+    felder: { plz: '42551', ort: 'Velbert', baujahr: '1960', objart: 'MFH', einheiten: '4', str: 'Musterweg', hnr: '12', ms_lage: 'gut', ms_ausst: 'e' },
+    einheiten: [E(1, 60, 300), E(2, 60, 310), E(3, 75, 360), E('G', 90, 700, { art: 'gewerbe' })] },
+  { name: 'Alsdorf ZFH, Lage gut, Ausstattung B, mit Modernisierungspunkten (Dezimalkomma)', ags: '05334004',
+    felder: { plz: '52477', ort: 'Alsdorf', baujahr: '1980', objart: 'ZFH', einheiten: '2', str: 'Beispielstraße', hnr: '2', ms_lage: 'gut', ms_ausst: 'B', mod_punkte: '4,5' },
+    einheiten: [E(1, 90, 520), E(2, 45, 260)] },
+  { name: 'Alsdorf ZFH, Lage einfach, Ausstattung A: Tabellenfeld leer, in beiden kein Wert', ags: '05334004', leer: true,
+    felder: { plz: '52477', ort: 'Alsdorf', baujahr: '1980', objart: 'ZFH', einheiten: '2', str: 'Beispielstraße', hnr: '2', ms_lage: 'einfach', ms_ausst: 'A' },
+    einheiten: [E(1, 90, 520), E(2, 45, 260)] },
+  { name: 'Detmold MFH, Lage 2', ags: '05766020',
+    felder: { plz: '32756', ort: 'Detmold', baujahr: '1972', objart: 'MFH', einheiten: '2', str: 'Musterweg', hnr: '9', ms_lage: '2' },
+    einheiten: [E(1, 50, 280), E(2, 70, 380)] },
+  { name: 'Bielefeld ETW ohne Einheiten (ganzes Objekt), Lage gut', ags: '05711000',
+    felder: { plz: '33602', ort: 'Bielefeld', baujahr: '1965', objart: 'ETW', wfl: '72', nkm: '450', str: 'Beispielstraße', hnr: '4', ms_lage: 'gut', mv_letzte_erhoehung: '2023-01-01' },
+    einheiten: null }
+];
+
+/* Abfrage ohne das, was nur die App kennt (markt_qm: Angebotsmiete der Marktbewertung, Maximum bei Neuvermietung) */
+const norm = (q) => q.filter(([k]) => k !== 'markt_qm').map(([k, v]) => k + '=' + v).join('&');
+const ausUrl = (u) => [...new URL('http://x' + u).searchParams.entries()];
+
+console.log('A/B/C  App = Connector je Fall (Abfrage, Vergleichsmiete oben/Mittel, zulässige Miete oben/Mittel)');
+const tabelle = [];
+let mitMerkmal = 0;
+for (const fall of FAELLE) {
+  const a = await appRechnung(fall);
+  const c = await connectorRechnung(fall);
+  /* Je Wohnung (bzw. ganzes Objekt) fragt die App wie der Connector. Die App fragt daneben einmal mit der MITTLEREN Wohnungsgröße für die
+     Objektzeile und den Hinweis (msObjektWfl), das gibt es im Connector nicht: diese Abfrage zählt hier nicht. */
+  const groessen = fall.einheiten ? fall.einheiten.filter((e) => e.art !== 'gewerbe').map((e) => String(Math.round(Number(e.wfl) * 100) / 100)) : null;
+  const qa = [...new Set(a.rufe.map(ausUrl).filter((q) => !groessen || groessen.indexOf((q.find(([k]) => k === 'wfl') || [])[1]) >= 0).map(norm))].sort();
+  const qc = [...new Set(c.rufe.map(norm))].sort();
+  ok(qa.length > 0 && JSON.stringify(qa) === JSON.stringify(qc), fall.name + ': Abfragen gleich (' + qc.length + ')' + (JSON.stringify(qa) === JSON.stringify(qc) ? '' : '\n        App: ' + qa.join(' | ') + '\n        Con: ' + qc.join(' | ')));
+  if (qc.some((q) => /(&|^)(lage|ausstattung|merkmale)=/.test(q))) mitMerkmal++;
+  ok(a.kapp === c.kapp, fall.name + ': Kappungsgrenze gleich (' + a.kapp + ' %)');
+  for (const za of a.zeilen) {
+    const zc = c.zeilen.find((z) => z.nr === za.nr) || {};
+    if (za.gewerbe) { ok(!!zc.gewerbe, fall.name + ' Einheit ' + za.nr + ': Gewerbe in beiden ohne Mietspiegel'); continue; }
+    const gl = ['oben', 'mittel', 'zul_oben', 'zul_mittel'].every((k) => za[k] === zc[k]);
+    ok(gl && (fall.leer ? za.oben == null && za.mittel == null : za.oben > 0), fall.name + ' Wohnung ' + za.nr + ': oben ' + de(za.oben) + ' / Mittel ' + de(za.mittel) + ' €/m², zulässig ' + de(za.zul_oben) + ' / vorsichtig ' + de(za.zul_mittel) + ' €'
+      + (gl ? '' : '  ≠ Connector ' + JSON.stringify(zc)));
+    tabelle.push([fall.ags, za.nr, za.oben, za.mittel, za.zul_oben, za.zul_mittel]);
+  }
+}
+ok(mitMerkmal >= 5, 'mindestens fünf Fälle fragen mit Merkmalen der Wohnung (Lage, Ausstattung oder Zu-/Abschläge): ' + mitMerkmal);
+
+/* ── EINE Quelle: keine abgeschriebene Merkmal-Liste mehr ── */
+console.log('E  EINE Abbildung (Kern), keine Kopie');
+const POT = fs.readFileSync(JS('potenzial.js'), 'utf8'), MSB = fs.readFileSync(B('services/mcp/mietspiegel.js'), 'utf8'), MHB = fs.readFileSync(B('services/mcp/mieterhoehung.js'), 'utf8');
+ok(/K\.msMerkmalPaare\(/.test(POT) && /K\.msFlaechePaare\(/.test(POT) && !/\['ausstattung', wert\('ms_ausst'\)\]/.test(POT), 'potenzial.js bildet die Abfrage über den Kern, keine eigene Liste');
+ok(/msMerkmalPaare\(/.test(MSB) && /msFlaechePaare\(/.test(MSB) && !/const MERKMAL_FELDER/.test(MSB), 'mcp/mietspiegel.js über den Kern, keine Kopie der Liste');
+ok(/routeAnfrage\(/.test(MHB) && !/mietspiegelZu\(/.test(MHB), 'mcp/mieterhoehung.js fragt über routeAnfrage, nicht mehr über den Weg des Quick-Checks');
+const KF = require(JS('mietpotenzial-kern.js'));
+ok(JSON.stringify(KF.MS_MERKMAL_FELDER) === JSON.stringify(KB.DpMietpotenzial.MS_MERKMAL_FELDER), 'Kern im Backend gespiegelt (rechenkerne-spiegeln)');
+
+/* ── K · Gegenproben: der Weg bis v6510 wäre rot ── */
+console.log('K  Gegenproben');
+{
+  const fall = FAELLE[0];
+  const a = await appRechnung(fall);
+  const ohneMerkmale = (q) => q.filter(([k]) => !/^(lage|ausstattung|merkmale|strasse|hnr)$/.test(k));
+  const altWeg = (q) => { const wfl = q.find(([k]) => k === 'wfl'); return ohneMerkmale(q).filter(([k]) => k !== 'wfl' && k !== 'einheiten').concat(wfl ? [['wfl_objekt', wfl[1]], ['einheiten', '3']] : []); };
+  const c1 = await connectorRechnung(fall, { umbau: ohneMerkmale });
+  ok(c1.zeilen.some((z, i) => z.oben !== a.zeilen[i].oben || z.mittel !== a.zeilen[i].mittel), 'ohne Merkmale (Balkon, Gegensprechanlage) rechnet der Connector anders: der Prüfer sähe es');
+  const c2 = await connectorRechnung(fall, { umbau: altWeg });
+  ok(c2.zeilen.some((z, i) => z.oben !== a.zeilen[i].oben || z.mittel !== a.zeilen[i].mittel), 'Weg bis v6510 (ohne Merkmale, Wohnung als ganzes Objekt) wäre anders: der Prüfer sähe es');
+}
+
+console.log('\n  Gemessen (AGS, Wohnung, oben, Mittel €/m², zulässig oben, vorsichtig €):');
+for (const z of tabelle) console.log('   ' + z[0] + '  ' + String(z[1]).padEnd(3) + ' ' + de(z[2]).padStart(6) + ' ' + de(z[3]).padStart(6) + ' ' + de(z[4]).padStart(9) + ' ' + de(z[5]).padStart(9));
+console.log((fehler ? 'ROT: ' + fehler + ' von ' : 'SAUBER: ') + n + ' Punkte');
+process.exit(fehler ? 1 : 0);

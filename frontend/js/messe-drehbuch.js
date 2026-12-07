@@ -1517,7 +1517,7 @@
      aus der Antwort auf POST /objects und wird beim Aufräumen gelöscht, auch
      bei Esc. Zurückgesetzt: Eingabetiefe, Kachelwahl, Nummernzähler,
      Marktbericht-Aufträge, Spannenwahl. */
-  var RH_BUSTER = 'v3288a';   /* v3288a: zielbild26 neu (Stichtag heute, potenzial + analyse); v3276r: zielbild26-Ertragswerte neu (26pot); v2481q: zielbild26-Analyse neu mit Kaufdatum und Ankauf-Stand; v2481n: zielbild26 nach v2540-v2543 mit Marktpreisen; v2481j: zielbild26 nach v2520; v2481g: Modul 26 Mieterhoehung und Zielbild (zielbild26); v2395vr3: Portfolio-Analyse neu (Modul 21); v2395: BMF-Mitschnitt Ravensberger Weg mit Nebenkosten neu; v2374: Modul 25 MFH Fürth (gefuehrt25, gefuehrt25geo); v2372: Modul-25-Auslese; v2353 Portfolio-Pilot neu; v2305: Telegram-Mitschnitt (Modul 22); v2303 Portfolio-Analyse; v2278 Modul-16-Sachwert */
+  var RH_BUSTER = 'vid-1207';   /* vid-1207: westerfeld.mb[2] neu (Bericht 702, MPI 860.000 statt 1.017.000); v3288a: zielbild26 neu (Stichtag heute, potenzial + analyse); v3276r: zielbild26-Ertragswerte neu (26pot); v2481q: zielbild26-Analyse neu mit Kaufdatum und Ankauf-Stand; v2481n: zielbild26 nach v2540-v2543 mit Marktpreisen; v2481j: zielbild26 nach v2520; v2481g: Modul 26 Mieterhoehung und Zielbild (zielbild26); v2395vr3: Portfolio-Analyse neu (Modul 21); v2395: BMF-Mitschnitt Ravensberger Weg mit Nebenkosten neu; v2374: Modul 25 MFH Fürth (gefuehrt25, gefuehrt25geo); v2372: Modul-25-Auslese; v2353 Portfolio-Pilot neu; v2305: Telegram-Mitschnitt (Modul 22); v2303 Portfolio-Analyse; v2278 Modul-16-Sachwert */
   /* v2257 · dazu BMF (Modul 10b, abgespielt), die RND-Gutachten-Anfrage und
      alles, was eine Anfrage an Dritte oder eine Zahlung ausloest */
   var RH_SPERRE = /\/marktbericht\/reports|\/ai\/|\/avm\/|immometrica|\/voice|\/transcri|\/passes|\/bmf\/|\/rnd-request|\/deal-action\/submit|\/checkout|gutachten|\/network-cards\/(einreichen|partner-interest)|\/unterlagen|\/portfolio-spiegel|\/objects\/track-usage|\/marktbericht\/potenzial|\/user-settings\/|\/api-keys\//i;   /* v3272: Einstellungen öffnen schrieb Stammdaten (PUT user-settings/stammdaten) */
@@ -1570,6 +1570,18 @@
         address: (p.address && p.address.formatted) || (p.ref && p.ref.address) || null, wert_stufe: String(b.stufe),
         property_type: (p.ref && p.ref.property_type) || null,
         market_value: mv.estimated != null ? String(mv.estimated) : null,
+        /* vid-1207 · Spanne und Angebotsabschlag wie api.js /objects/history (v2490/v2810). Ohne sie hielt
+           wert-zielbild.js den Wert für roh: das Investment-PDF im Video Ü2 nannte 860.000 € (nach 10 % Abschlag)
+           „Marktpreisindikation ohne Abschlag, führend“. */
+        market_value_low: mv.low != null ? String(mv.low) : null, market_value_high: mv.high != null ? String(mv.high) : null,
+        angebot_abschlag_pct: mv.angebot_abschlag && mv.angebot_abschlag.pct != null ? String(mv.angebot_abschlag.pct) : null,
+        angebot_abschlag_herkunft: (mv.angebot_abschlag && mv.angebot_abschlag.herkunft) || null,
+        angebot_abschlag_kurz: (mv.angebot_abschlag && mv.angebot_abschlag.kurz) || null,
+        market_value_roh: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.estimated != null ? String(mv.angebot_abschlag.roh.estimated) : null,
+        market_value_roh_low: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.low != null ? String(mv.angebot_abschlag.roh.low) : null,
+        market_value_roh_high: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.high != null ? String(mv.angebot_abschlag.roh.high) : null,
+        abschlag_nicht_eur: mv.angebot_abschlag && mv.angebot_abschlag.nicht_abgeschlagen_eur != null ? String(mv.angebot_abschlag.nicht_abgeschlagen_eur) : null,
+        mpi_faktoren: (p.valuation && p.valuation.factors) || null,
         ertragswert_eur: (cc.ertragswert && cc.ertragswert.value_eur) || null, sachwert_eur: (cc.sachwert && cc.sachwert.value_eur) || null,
         ertrag_weg: weg(cc.ertragswert), sachwert_weg: weg(cc.sachwert),
         fuehrend: vw.verfahren || null, fuehrend_grund: vw.grund || null, fuehrend_quelle: vw.quelle || null,
@@ -1601,6 +1613,8 @@
       return rhJ({ transcript: g25, fields: JSON.parse(JSON.stringify(D.gefuehrt25[g25])), unsicher: [], kosten: null, modus: 'antwort' });
     }
     if (/\/ai\/extract-text/.test(u) && body && String(body.text || '').trim() === D.gefuehrt.text) return rhJ({ transcript: D.gefuehrt.text, fields: D.gefuehrt.felder, unsicher: [], kosten: null, modus: 'antwort' });
+    /* vid-1207 · Mitschnitt-Lauf Überblick 2 (?mitschnitt=ue2): der EINE Abruf Stufe 2 geht echt hinaus (rhSpion schneidet mit) */
+    if (m === 'POST' && /\/marktbericht\/reports\/generate-stream/.test(u) && _rh.mitschnittUe2 && !DPM_REIHE.mitschnittUe2) return null;
     if (m === 'POST' && /\/marktbericht\/reports\/generate-stream/.test(u)) return rhStrom(body && body.wert_stufe >= 2 ? Number(body.wert_stufe) : 1);
     if (m === 'GET' && /\/marktbericht\/reports\/one\?/.test(u)) {
       var rid1 = +((u.match(/[?&]id=(\d+)/) || [])[1]), L1 = ((_rh && _rh.berichte) || []).slice().reverse(), b1 = rid1 >= 990000 ? L1[rid1 - 990000] : null;
@@ -1702,6 +1716,24 @@
             if (istPost) M.markt.post = j; else if (M.markt.post) M.markt.verlauf = j;
           }).catch(function () {});
           return pm26;
+        }
+        /* vid-1207 · Mitschnitt-Lauf Überblick 2: die Marktbewertung Stufe 2 einmal echt, Strom mitgeschnitten
+           (Etappen + Ergebnis) in DPM_REIHE.mitschnittUe2; danach gilt wieder der Mitschnitt (rhAntwort). */
+        if (_rh.mitschnittUe2 && !DPM_REIHE.mitschnittUe2 && m === 'POST' && /\/marktbericht\/reports\/generate-stream$/.test(pfad)) {
+          var stU = 1; try { stU = Number(JSON.parse(opt.body).wert_stufe) || 1; } catch (e) {}
+          DPM_REIHE.mitschnittUe2 = { stufe: stU, laeuft: true };
+          var pU = echt.apply(this, arguments);
+          pU.then(function (r) { return r.clone().text(); }).then(function (t) {
+            var schritte = [], data = null, rid = null;
+            String(t || '').split('\n').forEach(function (z) {
+              var j = null; try { j = JSON.parse(z); } catch (e) { return; }
+              if (j && j.type === 'step' && j.msg) schritte.push(j.msg);
+              if (j && j.type === 'done' && j.result) { data = j.result.data || null; rid = j.result.report_id || null; }
+            });
+            DPM_REIHE.mitschnittUe2 = { stufe: stU, report_id: rid, schritte: schritte, data: data, at: new Date().toISOString() };
+            if (data && _rh) _rh.berichte.push({ stufe: stU, at: new Date().toISOString(), p: JSON.parse(JSON.stringify(data)) });
+          }).catch(function (e) { DPM_REIHE.mitschnittUe2 = { stufe: stU, fehler: String(e && e.message || e) }; });
+          return pU;
         }
         if (_rh.mitschnitt && m === 'GET' && /\/marktbericht\/geocode$/.test(pfad)) {
           var pg = echt.apply(this, arguments);
@@ -3880,6 +3912,7 @@
       async function (s) {   /* 1 · neues Objekt */
         await r6KopieStart(R11_WESTERFELD, { ohneAnkauf: true, ohneAnalyse: true });
         if (_rh) _rh.satz = 'westerfeld';
+        try { if (_rh) _rh.mitschnittUe2 = new URLSearchParams(location.search).get('mitschnitt') === 'ue2'; } catch (e) {}
         await zeige(sbKnopf('new'), 10);
         await b2oZeile(s, 'Ein neues Objekt', 'Links „Neues Objekt“, oder du übernimmst ein Ergebnis aus dem Quick Boarding (Überblick 1).');
         await r11Beispiel(s, ' Adresse, Objektart, Fläche, Baujahr — mehr braucht der Start nicht.');
@@ -11890,6 +11923,170 @@
       async function (s) {   /* 7 · die Zusage einlesen (nur erklärt, nichts hochgeladen) */
         await zeige(function () { var k = v5D2Karte(); return k; }, 8);
         await b2oZeile(s, 'Die Zusage einlesen', 'Liegt die KfW-Zusage als PDF vor, liest DealPilot sie unter <b>Unterlagen</b> ein und trägt sie als Darlehen II ein: Betrag, Zins, Bindung, tilgungsfreie Zeit und Zuschuss.');
+      }
+    ]
+  };
+
+  /* ═══ vid-1207 · EINRICHTEN: DIE ERSTEN SCHRITTE (Videothek, Einstiegsvideo) ═══════════════════════════════
+     Marcel 07.12.2026: neues Video für Start und Videothek: Konto und Anlegerprofil, Einstellungen (Finanzierung,
+     Steuer), erstes Objekt bzw. Unterlagen, Verbindungen kurz, Hilfe mit F1, Videothek.
+     NUR ANSEHEN: Einstellungen werden geöffnet und wieder geschlossen, nie gespeichert (kein Set angeklickt, kein
+     Feld geändert). Das neue Objekt ist ein leeres Objekt dieses Laufs und wird beim Aufräumen gelöscht
+     (rhStart/rhAufraeumen wie die Reihe). Verbindungen: das Fenster des Starts liest nur (GET). Kein Abruf kostet.
+     Jeder Name und jeder Wert wird aus der Seite gelesen; fehlt er, fällt der Satzteil weg. */
+  function e1Werte(karteRe) {
+    /* Werte einer Karte in Einstellungen › Mein Profil (standardwerte-karten.js: .swk-karte > h4 + .swk-werte span/b) */
+    var k = [].filter.call(document.querySelectorAll('.settings-modal .swk-karte'), function (x) { var h = x.querySelector('h4'); return x.offsetWidth && h && karteRe.test(r6Text(h)); })[0];
+    var out = []; if (!k) return { karte: null, werte: out };
+    [].forEach.call(k.querySelectorAll('.swk-werte > span'), function (sp) {
+      var b = sp.nextElementSibling; if (!b || b.tagName !== 'B') return;
+      var l = r6Text(sp).replace(/\s*(Set|eigen)$/, '');
+      out.push({ l: l, v: r6Text(b) });
+    });
+    return { karte: k, werte: out };
+  }
+  function e1Wert(W, re) { var x = W.werte.filter(function (w) { return re.test(w.l); })[0]; return x && x.v && x.v !== '–' ? x.v : null; }
+  function e1Liste(teile) { teile = teile.filter(Boolean); return teile.length < 2 ? (teile[0] || '') : teile.slice(0, -1).join(', ') + ' und ' + teile[teile.length - 1]; }
+  function e1StartAuf() {
+    if (!window.DpStartbereich || typeof DpStartbereich.oeffnen !== 'function') return false;
+    var st = q('#dpm-start-css') || document.createElement('style');
+    st.id = 'dpm-start-css'; st.textContent = 'html.dpm-laeuft .dps-zuletzt,html.dpm-laeuft .dps-zuletzt-t,html.dpm-laeuft #dps-vt{display:none!important}'; document.head.appendChild(st);
+    try { DpStartbereich.oeffnen(); } catch (e) { return false; }
+    var tz = [].filter.call(document.querySelectorAll('.dps-titel2'), function (t) { return /Zuletzt/.test(r6Text(t)); })[0]; if (tz) tz.classList.add('dps-zuletzt-t');
+    return true;
+  }
+  function e1Kachel(dps) { return function () { var e = q('#dp-start [data-dps="' + dps + '"]'); return e && e.offsetWidth && !e.hidden ? e : null; }; }
+  function e1KachelName(dps) { var e = e1Kachel(dps)(), b = e && e.querySelector('b'); return b ? r6Text(b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild : b) : ''; }
+  function e1Zu() {
+    var v = q('#dpsv'); if (v) { var x = v.querySelector('[data-dpsv="zu"], .dpsw-x, button[aria-label*="chlie"]'); try { if (x) x.click(); } catch (e) {} if (q('#dpsv')) q('#dpsv').remove(); }
+    try { if (window.DealPilotBlase && DealPilotBlase.zu) DealPilotBlase.zu(); } catch (e) {}
+    try { if (q('#settings-modal') && typeof closeSettings === 'function') { if (window._SetDraft) window._SetDraft.dirty = false; closeSettings(); } } catch (e) {}
+    ['#dpm-e1-css', '#dpm-blase-an'].forEach(function (s) { var x = q(s); if (x) x.remove(); });
+  }
+  DREHBUECHER['reihe-einrichten'] = {
+    titel: 'Einrichten: die ersten Schritte', unterzeile: 'Anlegerprofil, Einstellungen, erstes Objekt, Verbindungen, Hilfe', objekt: null,
+    abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
+    soll: { zeilen: 12, sek: 150 },
+    aufraeumen: function () { e1Zu(); startZu(); rhAufraeumen(); },
+    szenen: [
+      async function (s) {   /* 1 · der Start nach dem Anmelden */
+        await rhNurStart();
+        try { if (typeof setMainView === 'function') setMainView('single'); } catch (e) {}
+        if (!e1StartAuf()) return;
+        if (!await warteAuf(function () { return q('#dps-drop'); }, 4000)) return;
+        await warte(1200);
+        await zeige(function () { return q('#dp-start h2') ? (q('#dp-start h2').closest('.dps-in') || q('#dps-drop')) : q('#dps-drop'); }, 10);
+        await b2oZeile(s, 'Willkommen an Bord', 'Nach dem Anmelden landest du im <b>Start</b>. Von hier aus richtest du DealPilot einmal ein, dann geht es los.');
+        var pk = e1Kachel('profil');
+        if (pk()) {
+          await zeige(pk, 10);
+          await b2oZeile(s, 'Zuerst: ' + (e1KachelName('profil') || 'Dein Anlegerprofil'), 'Damit rechnet jedes Objekt: Eigenkapital, Tilgung, Mindestwerte und dein Steuersatz. Einmal einstellen, gilt überall.');
+        }
+      },
+      async function (s) {   /* 2 · Anlegerprofil: die Sets */
+        startZu();
+        await r6Einstellungen('standardwerte');
+        await warteAuf(function () { return q('.settings-modal .swk-sets'); }, 5000);
+        var sets = [].map.call(document.querySelectorAll('.settings-modal .swk-set:not(.swk-set-leer) b'), function (b) { return r6Text(b); }).filter(Boolean);
+        var akt = q('.settings-modal .swk-set.an b');
+        var hs = function () { var e = q('.settings-modal .swk-sets'); return e && e.offsetWidth ? e : null; };
+        if (hs()) {
+          hs().scrollIntoView({ block: 'start' }); await warte(300);
+          await zeige(hs, 8);
+          await b2oZeile(s, 'Dein Anlegerprofil', (sets.length ? '<b>' + e1Liste(sets) + '</b>: ' : '') + 'ein Klick setzt die Vorgaben und die Gewichtung des Deal Score zusammen.' + (akt ? ' Aktiv ist hier <b>' + r6Text(akt) + '</b>.' : ''));
+        }
+      },
+      async function (s) {   /* 3 · Finanzierungsannahmen */
+        var W = e1Werte(/^Finanzierung$/);
+        if (!W.karte) return;
+        W.karte.scrollIntoView({ block: 'center' }); await warte(400);
+        await zeige(function () { return e1Werte(/^Finanzierung$/).karte; }, 8);
+        var t = [], ek = e1Wert(W, /Eigenkapital/i), ti = e1Wert(W, /Tilgung/i), zb = e1Wert(W, /Zinsbindung/i), zi = e1Wert(W, /^Zins(satz|stufe)?$/i);
+        if (ek) t.push('Eigenkapital <b>' + ek + '</b>'); if (ti) t.push('Tilgung <b>' + ti + '</b>'); if (zb) t.push('Zinsbindung <b>' + zb + '</b>'); if (zi) t.push('Zins: ' + zi.replace(/\s*·\s*/, ' '));
+        await b2oZeile(s, 'Finanzierungsannahmen', (t.length ? e1Liste(t) + '. ' : '') + 'Mit diesen Werten startet jedes neue Objekt, im Objekt änderst du sie jederzeit.');
+      },
+      async function (s) {   /* 4 · Steuer */
+        var W = e1Werte(/^Steuer$/);
+        if (!W.karte) return;
+        W.karte.scrollIntoView({ block: 'center' }); await warte(400);
+        await zeige(function () { return e1Werte(/^Steuer$/).karte; }, 8);
+        /* Prüflauf vid-1207: die Karte führt nur „Grenzsteuersatz“ mit Wert; Familie & Güterstand ist eine eigene Karte ohne Werte */
+        var gs = e1Wert(W, /Grenzsteuersatz/i), fam = e1Werte(/^Familie/).karte;
+        await b2oZeile(s, 'Steuer', (gs ? 'Dein Grenzsteuersatz: <b>' + gs + '</b>. ' : 'Dein Grenzsteuersatz. ') + 'Damit rechnet DealPilot den Cashflow nach Steuern in jedem Objekt' + (fam ? ', daneben Familie und Güterstand.' : '.'));
+      },
+      async function (s) {   /* 5 · Vorbelegung für neue Objekte */
+        var W = e1Werte(/^Vorbelegung für neue Objekte$/);
+        if (!W.karte) return;
+        W.karte.scrollIntoView({ block: 'center' }); await warte(400);
+        await zeige(function () { return e1Werte(/^Vorbelegung für neue Objekte$/).karte; }, 8);
+        var t = [], no = e1Wert(W, /^Notar/), gb = e1Wert(W, /^Grundbuch/), mk = e1Wert(W, /^Makler/), bl = e1Wert(W, /^Bundesland/);
+        if (mk) t.push('Makler ' + mk); if (no) t.push('Notar ' + no); if (gb) t.push('Grundbuch ' + gb); if (bl) t.push('Bundesland ' + bl);
+        await b2oZeile(s, 'Kaufnebenkosten', (t.length ? e1Liste(t) + '. ' : '') + 'Die Grunderwerbsteuer kommt später aus der Postleitzahl des Objekts.');
+        r6EinstellungenZu(); await warte(800);
+      },
+      async function (s) {   /* 6 · das erste Objekt: Unterlagen hineinziehen oder neu anlegen */
+        if (e1StartAuf()) {
+          await warteAuf(function () { return q('#dps-drop'); }, 4000); await warte(800);
+          await zeige(function () { return q('#dps-drop'); }, 10);
+          await b2oZeile(s, 'Dein erstes Objekt', 'Am schnellsten mit Unterlagen: <b>Exposé, Mietaufstellung oder Kaufvertrag hineinziehen</b>. DealPilot liest jeden Wert mit Quelle und fragt dann, wofür das Objekt ist.');
+          startZu(); await warte(600);
+        }
+        await rhStart(0);
+        rhExperte();
+        await warte(900);
+        /* Prüflauf vid-1207: die Kachel DealPilot trägt die Stufen 1 2 3 im Text („DealPilot123“) */
+        var wege = ['import', 'voice', 'immometrica', 'gefuehrt', 'dealpilot'].filter(function (x) { return rhKachel(x)(); }).map(function (x) { return String(rhNameKachel(x) || '').replace(/\s*\d+\s*$/, '').trim(); }).filter(Boolean);
+        await zeige(function () { return q('#oab-bar'); }, 8);
+        await b2oZeile(s, 'Oder: Neues Objekt', 'Leer angelegt, oben die Datenaufnahme' + (wege.length ? ' mit <b>' + wege.length + ' Wegen</b>: ' + e1Liste(wege) : '') + '. Einer reicht, den Rest fragt DealPilot nach.');
+      },
+      async function (s) {   /* 7 · Verbindungen */
+        if (!e1StartAuf()) return;
+        await warteAuf(e1Kachel('verbindungen'), 4000); await warte(600);
+        var vk = e1Kachel('verbindungen');
+        if (!vk()) { startZu(); return; }
+        await zeige(vk, 10);
+        /* Prüflauf vid-1207: das Fenster liegt bei z-index 2147482400, Zeile und Kegel darunter (Bild 09). Für den Lauf
+           unter die Zeile (10072) gelegt, beim Schließen entfernt. */
+        var zs = q('#dpm-e1-css') || document.createElement('style'); zs.id = 'dpm-e1-css';
+        zs.textContent = 'html.dpm-laeuft #dpsv.dpsw-ov{z-index:10040!important}'; document.head.appendChild(zs);
+        try { vk().click(); } catch (e) {}
+        await warteAuf(function () { return q('#dpsv .dpsw-k'); }, 5000);
+        await warte(2200);   /* Stand je Verbindung kommt per GET nach */
+        var namen = [].filter.call(document.querySelectorAll('#dpsv .dpsv-zeile'), function (z) { return z.offsetWidth && !z.hidden; })
+          .map(function (z) { var b = z.querySelector('b'); return b ? r6Text(b) : ''; }).filter(Boolean);
+        /* Prüflauf vid-1207 (2): sieben Namen waren zu lang für die Karte; genannt werden die vier aus Marcels Auftrag, der Rest gezählt */
+        var haupt = namen.filter(function (n) { return /^(Claude|ChatGPT|ViVi|Telegram-Bot)$/.test(n); }), rest = namen.length - haupt.length;
+        await zeige(function () { return q('#dpsv .dpsw-k'); }, 8);
+        await b2oZeile(s, 'Verbindungen', (haupt.length ? '<b>' + e1Liste(haupt) + '</b>' + (rest > 0 ? ', dazu ' + rest + ' weitere' : '') + ', ' : '') + 'jede mit ihrem Stand. Verbunden wird nur, was du willst, Zugangsdaten bleiben verschlüsselt.');
+        await b2oZeile(s, 'Mit Claude oder ChatGPT', 'Einmal verbunden, fragst du deine Objekte im Chat ab: Kennzahlen, Steuer, Unterlagen. Rechnen tut DealPilot, der Chat erklärt.');
+        e1Zu(); startZu(); await warte(700);
+        try { if (typeof setMainView === 'function') setMainView('single'); } catch (e) {} reiter('s0'); await warte(700);
+      },
+      async function (s) {   /* 8 · Hilfe mit F1 */
+        /* Prüflauf vid-1207: bei ?messe= blendet #dpm-figuren-weg die Blase ganz aus; hier nur die offene Blase zeigen
+           (die Figur #dp-blase-fab bleibt aus), wie neu-vivi Szene 3 */
+        var bs = q('#dpm-blase-an') || document.createElement('style'); bs.id = 'dpm-blase-an';
+        bs.textContent = 'html #dp-blase.an{display:flex!important}'; document.head.appendChild(bs);
+        try { if (window.DpPilot && DpPilot.f1) DpPilot.f1(); else if (window.DealPilotBlase && DealPilotBlase.hilfe) DealPilotBlase.hilfe(); } catch (e) {}
+        await warteAuf(function () { var b = q('#dp-blase.an'); return b && b.offsetWidth ? b : null; }, 4000);
+        await warte(900);
+        await zeige(function () { return q('#dp-blase.an'); }, 8);
+        await b2oZeile(s, 'Hilfe mit F1', 'Wo du auch bist: <b>F1</b> öffnet die Pilot-Hilfe. Suchen kostet nichts, dazu Themen, der Prozess-Atlas und „Zeig mir das Feld“.');
+        try { if (window.DealPilotBlase) DealPilotBlase.zu(); } catch (e) {}
+        bs.remove();
+        await warte(700);
+      },
+      async function (s) {   /* 9 · Videothek */
+        if (!e1StartAuf()) return;
+        var lern = function () { var e = q('#dp-start .dps-lernen'); return e && e.offsetWidth ? e : null; };
+        await warteAuf(lern, 4000); await warte(800);
+        var n3 = startNamen('.dps-lernen .dps-k2');
+        if (lern()) {
+          lern().scrollIntoView({ block: 'center' }); await warte(300);
+          await zeige(lern, 10);
+          await b2oZeile(s, 'Lernen', (n3.length ? '<b>' + e1Liste(n3) + '</b>. ' : '') + 'Die Videothek zeigt jeden Bereich in wenigen Minuten, echte Aufnahmen aus der App.');
+        }
+        startZu(); await warte(600);
       }
     ]
   };

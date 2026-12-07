@@ -142,8 +142,20 @@ console.log('C · Rechte je Plan, keine hub_-Werkzeuge');
     'nur mcp_lesen: objekte_liste ja, objekt_anlegen und pdf_erstellen nein');
   PLAN = ALLES;
   const alle = (await KANAL.fuehreAus(K(), 'tools/list', {})).tools;
-  const soll = W.liste().map((w) => w.name).filter((x) => !String(x).startsWith('hub_'));
-  ok(alle.length === soll.length, 'alles: dieselbe Liste wie /mcp ohne hub_ (' + alle.length + ' = ' + soll.length + ')');
+  /* pruefer-rot-1207 · Seit v6520 (592393dc2, 07.12.2026) filtern /mcp (mcpRpc) UND der Hub-Kanal (mcpKanal.liste) die fünf
+     Partner-Werkzeuge über mcp/partner.filtern: nur mit Plan-Merkmal reseller oder als Berater eines Partners. Der
+     Prüfer zog sie trotzdem in die Soll-Liste und war seitdem rot (115 = 120), das Produkt war richtig. */
+  const PARTNER = require(B('services/mcp/partner.js'));
+  const soll = W.liste().map((w) => w.name).filter((x) => !String(x).startsWith('hub_') && !PARTNER.istPartnerWerkzeug(x));
+  ok(alle.length === soll.length && soll.every((x) => alle.some((w) => w.name === x)) && !alle.some((w) => PARTNER.istPartnerWerkzeug(w.name)),
+    'alles ohne Partner-Paket: dieselbe Liste wie /mcp ohne hub_ und ohne Partner-Werkzeuge (' + alle.length + ' = ' + soll.length + ')');
+  PLAN = Object.assign({}, ALLES, { reseller: true });
+  PARTNER._setzeDeps({ plan: async () => ({ plan_id: 'partner', plan_features: PLAN }), beraterInhaber: async () => null });
+  const mitP = (await KANAL.fuehreAus(K(), 'tools/list', {})).tools;
+  ok(PARTNER.NAMEN.every((x) => mitP.some((w) => w.name === x)) && mitP.length === soll.length + PARTNER.NAMEN.length,
+    'mit Partner-Paket: zusätzlich die ' + PARTNER.NAMEN.length + ' Partner-Werkzeuge (' + mitP.length + ')');
+  PARTNER._setzeDeps({});
+  PLAN = ALLES;
   ok(!alle.some((w) => w.name.startsWith('hub_')), 'keine hub_-Werkzeuge in tools/list');
   const ab = alle.find((w) => w.name === 'marktbericht_abrufen');
   ok(ab && ab._meta.kostet_kontingent === true && ab._meta.bestaetigung_noetig === true && ab.annotations && ab.annotations.openWorldHint === true,

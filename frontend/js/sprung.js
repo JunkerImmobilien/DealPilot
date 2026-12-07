@@ -16,6 +16,7 @@
            (z. B. mandanten = Gesellschaften), mit &feld=<Element-ID> scrollt sie dorthin (v5990).
    zu=hilfe&thema=<id>&abschnitt=<Überschrift>   öffnet das Hilfe-Fenster an der Stelle (v5990).
    zu=atlas&thema=<Ablauf-ID>&station=<Station-ID>   öffnet den Prozess-Atlas an der Station (v6430, hilfe_suchen in Claude).
+   zu=partner&tab=<Reiter>   öffnet das Partner-Cockpit an diesem Reiter (v6520, partner_cockpit in Claude).
    zu=datei&datei=<UUID>   eine Datei der Ablage (v6150, Werkzeug ablage_datei_oeffnen): Fenster mit „Ansehen oder herunterladen“
            und „In der Ablage bearbeiten“ (Explorer am Objekt bzw. Einstellungen › Dokumente). Nur eigene Dateien (Server prüft).
    jahr    JJJJ wählt im Jahresabgleich (Pilot-Analyse im Bestand) dieses Jahr, mit &fenster=jahresabschluss öffnet der
@@ -131,6 +132,14 @@
       if (s.zu === 'atlas') {
         if (window.DealPilotAtlas && typeof DealPilotAtlas.oeffne === 'function') DealPilotAtlas.oeffne(s.thema || null, s.station || null);
         else hinweis('Der Prozess-Atlas ist gerade nicht geladen, lade die Seite bitte neu.');
+        return;
+      }
+      /* v6520 · &zu=partner&tab=<Reiter>: das Partner-Cockpit an diesem Reiter (uebersicht, kunden, einladen, uebergeben, staende,
+         aufgaben, meldungen, verwaltung), Links aus partner_cockpit und partner_kunde in Claude. Kunden heißen dort „Kunde n“, die
+         echten Namen stehen nur hier in der App. */
+      if (s.zu === 'partner') {
+        if (window.DpPartnerKunden && typeof DpPartnerKunden.reiterWahl === 'function') DpPartnerKunden.reiterWahl(s.tab || 'uebersicht');
+        else hinweis('Das Partner-Cockpit ist gerade nicht geladen, lade die Seite bitte neu.');
         return;
       }
       if (s.zu === 'hilfe') {

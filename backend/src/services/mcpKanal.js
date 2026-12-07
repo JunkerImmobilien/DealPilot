@@ -95,7 +95,8 @@ async function liste(k) {
     .map((w) => Object.assign({}, w, { _meta: Object.assign({}, w._meta || {}, _meta(w, (werkzeuge.finde(w.name) || {}).stufe)) }));
   const hubW = k.mitHub ? hub.fuerListe(ko.hub).map((w) => Object.assign(w, { _meta: { stufe: w.annotations.readOnlyHint ? 'lesen' : 'schreiben',
     kostet_kontingent: false, bestaetigung_noetig: !w.annotations.readOnlyHint, unterlagen_inhalt: false, hub: true } })) : [];
-  return { tools: eigene.concat(hubW) };
+  /* v6520 · Partner-Werkzeuge nur mit Partner-Paket bzw. als Berater im Team (services/mcp/partner.js, die Werkzeuge prüfen es beim Aufruf selbst) */
+  return { tools: (await require('./mcp/partner').filtern(eigene, k.userId)).concat(hubW) };
 }
 
 /* v6040 · Hub und Alexa bekommen einen KNAPPEN content-Text (services/mcp/soSagen.js): so_sagen vorn, dann die wichtigsten
@@ -113,20 +114,8 @@ function _antwort(erg, isError, name, quelle) {
 }
 
 
-const _eigene = new Map();
-async function _eigeneAnschriften(userId) {
-  const c = _eigene.get(userId);
-  if (c && Date.now() - c.t < 5 * 60 * 1000) return c.liste;
-  let l = [];
-  try {
-    const { query } = require('../db/pool');
-    const r = await query("SELECT data->>'str' AS str, data->>'hnr' AS hnr FROM objects WHERE user_id = $1", [userId]);
-    l = r.rows.filter((x) => x.str).map((x) => x.str + ' ' + (x.hnr || ''));
-  } catch (e) { l = (c && c.liste) || []; }
-  _eigene.set(userId, { t: Date.now(), liste: l });
-  if (_eigene.size > 5000) _eigene.clear();
-  return l;
-}
+/* v6530 · eigene Objektanschriften aus EINER Stelle (eigeneObjekte.js), ohne Kundenstände */
+const _eigeneAnschriften = (userId) => require('./eigeneObjekte').anschriften(userId);
 
 async function _hubAufruf(k, name, args, t0) {
   const nameOhne = hub.ohneVorsilbe(name);

@@ -111,8 +111,12 @@ ok(FRAGEN.every((f) => { const a = ERG[f.q].antwort; return a.id === 'glossar' |
 ok(Object.values(ERG).some((e) => (e.ablaeufe || []).some((x) => /zu=atlas&thema=[a-z]+&station=/.test(x.link || ''))), 'Abläufe springen in den Prozess-Atlas an die Station (zu=atlas)');
 {
   const e = S.suchen('Wie hoch sind die aktuellen Bauzinsen?', { frei: FREI, link: LINK });
-  ok(e.extern && e.extern.erlaubt && /eigenen Websuche/.test(e.extern.hinweis) && /externe Quelle/.test(e.extern.hinweis) && /maßgeblich/.test(e.extern.hinweis),
-    'aktuelle Daten von außen (Bauzinsen): Websuche erlaubt, als externe Quelle, DealPilot maßgeblich');
+  /* v6450 · Marcel 07.12.2026: „Warum fragt er nach Bauzinsen? Die haben wir doch“. Bauzinsen zuerst aus DealPilot, das Netz nur zum Abgleich */
+  ok(e.extern && e.extern.abgleich && e.extern.werkzeug === 'marktzinsen' && /zuerst das Werkzeug marktzinsen/.test(e.extern.hinweis) && /nur zum Vergleich/.test(e.extern.hinweis) && /externe Quelle/.test(e.extern.hinweis) && /maßgeblich/.test(e.extern.hinweis)
+    && e.werkzeug && e.werkzeug.name === 'marktzinsen',
+    'Bauzinsen: zuerst marktzinsen aus DealPilot, Netz nur zum Vergleich als externe Quelle, DealPilot maßgeblich');
+  const lz = S.suchen('Wie hoch ist der aktuelle Leitzins der EZB?', { frei: FREI, link: LINK });
+  ok(lz.extern && !lz.extern.abgleich && /eigenen Websuche/.test(lz.extern.hinweis) && !/Bauzinsen/.test(lz.extern.hinweis), 'Leitzins (führt DealPilot nicht): eigene Websuche erlaubt, als externe Quelle');
   ok(FRAGEN.every((f) => !ERG[f.q].extern), 'Fach- und Bedienfragen ohne Hinweis auf Websuche');
   const l = S.suchen('xyzzy qwrtz', { frei: FREI, link: LINK });
   ok(l.ok && l.treffer === 0 && !l.antwort, 'Unsinn findet nichts (ehrlich statt Zufallstreffer)');
@@ -163,9 +167,10 @@ console.log('E  Werkzeug im Connector');
   ok(!/<script[^>]+src=/i.test(html) && !/<link[^>]+href=/i.test(html) && !/@import/.test(html), 'Ansicht ohne externe Skripte, Schriften oder Bilder');
   const al = RPC.ansichtAlias('ui://dealpilot/hilfe-v6400.html', 'https://app.test');
   ok(!!(al && al.contents && /DealPilot · Hilfe/.test(al.contents[0].text)), 'ältere oder künftige Adresse ui://dealpilot/hilfe-v….html liefert die aktuelle Ansicht (Alias)');
-  ok(RPC.SERVER_VERSION === '6430', 'SERVER_VERSION 6430');
-  ok(/\(12\) Bedien- und Fachfragen/.test(RPC.ANLEITUNG) && /\(17\) Aktuelle Daten von außen/.test(RPC.ANLEITUNG) && /externe Quelle/.test(RPC.ANLEITUNG) && /\(11\)[^]*keine Websuche/.test(RPC.ANLEITUNG),
-    'Anleitung: (12) Bedien- und Fachfragen mit hilfe_suchen, (17) Websuche nur für Daten von außen, (11) Mietspiegel weiter nie aus dem Netz');
+  ok(Number(RPC.SERVER_VERSION) >= 6450, 'SERVER_VERSION ab 6450 (' + RPC.SERVER_VERSION + ')');
+  ok(/\(12\) Bedien- und Fachfragen/.test(RPC.ANLEITUNG) && /\(17\) Bauzinsen und Marktzinsen[^]*immer zuerst marktzinsen[^]*zum Vergleich[^]*externe Quelle/.test(RPC.ANLEITUNG) && /Aktuelle Daten von außen, die DealPilot nicht führt \(Leitzins/.test(RPC.ANLEITUNG)
+    && /\(11\)[^]*keine Websuche als Wert/.test(RPC.ANLEITUNG),
+    'Anleitung: (12) Bedien- und Fachfragen mit hilfe_suchen, (17) Bauzinsen zuerst marktzinsen, Netz nur zum Vergleich, (11) Mietspiegel nie als Wert aus dem Netz');
   ok(RECHTE.darf('hilfe_suchen', 'lesen', {}), 'Rechte: hilfe_suchen für jedes Konto');
 
   /* Aufruf am echten Werkzeug, Vorschau-Freigabe und Link ersetzt */
@@ -194,7 +199,7 @@ console.log('E  Werkzeug im Connector');
   ok(/Laut Hilfe unter Objekte/.test(spAlt), 'Sprach-Kurzfassung versteht die alte Form weiter');
   const sj = lies('frontend/js/sprung.js');
   ok(/s\.zu === 'atlas'/.test(sj) && /'station'\]/.test(sj) && /DealPilotAtlas\.oeffne\(s\.thema/.test(sj), 'App: sprung.js öffnet ?zu=atlas&thema=&station= den Prozess-Atlas');
-  ok(/js\/sprung\.js\?v=v6430/.test(lies('frontend/index.html')), 'Cache-Buster sprung.js v6430');
+  { const m = /js\/sprung\.js\?v=v(\d+)/.exec(lies('frontend/index.html')); ok(m && Number(m[1]) >= 6430, 'Cache-Buster sprung.js ab v6430 (' + (m ? m[1] : 'fehlt') + ')'); }
 }
 
 /* ── F · Kundentext ── */
@@ -231,7 +236,7 @@ console.log('G  Skill und Pilot');
   ok(z.status === 0, 'Skill-ZIP aktuell (frontend/downloads/dealpilot-vivi-skill.zip)');
   const zip = fs.readFileSync(path.join(WURZEL, 'frontend', 'downloads', 'dealpilot-vivi-skill.zip')).toString('utf8');
   ok(/Buchhaltung mit ViVi/.test(zip) && /Hilfe und Fachfragen/.test(zip), 'ZIP trägt beide neuen Abschnitte');
-  ok(/dealpilot-vivi-skill\.zip\?v=v6430/.test(lies('frontend/js/mcp-apps.js')) && /js\/mcp-apps\.js\?v=v6430/.test(lies('frontend/index.html')), 'Download-Buster v6430 (mcp-apps.js und index.html)');
+  ok(/dealpilot-vivi-skill\.zip\?v=v64[5-9]\d[a-z]?'/.test(lies('frontend/js/mcp-apps.js')) && /js\/mcp-apps\.js\?v=v64[5-9]\d[a-z]?\"/.test(lies('frontend/index.html')), 'Download-Buster ab v6450 (mcp-apps.js und index.html)');
   const T = await import(pathToFileURL(path.join(WURZEL, 'tools', 'claude-pilot-tabelle.mjs')).href + '?' + Date.now());
   const E = T.EINTRAEGE || T.FAEHIGKEITEN || T.default || null;
   const tq = lies('tools/claude-pilot-tabelle.mjs');

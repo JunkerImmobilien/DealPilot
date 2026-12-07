@@ -35,7 +35,7 @@ import { mitRegisterStichtag } from '../lib/ausschuss_register.js';   /* v3010 �
 import { restnutzungsdauerEinheitlich as rndEinheitlich } from '../lib/rnd-einheitlich.js'; /* v1816 */
 import { fuehrendesVerfahren, verfahrenMitIrw } from '../lib/verfahrenswahl.js';   /* v3010: angepassterZins gestrichen */   /* v1061-WVER-1, v2660: verfahrenMitIrw */
 import { stuetzendSetzen } from '../lib/zwei_verfahren.js';   /* v6120 */
-import { vergleichswertIrw, objektAusRef, EINGABE_ORT } from '../lib/vergleichswert_irw.js';   /* v2660 · E7 */
+import { vergleichswertIrw, objektAusRef, eingabeOrt as irwEingabeOrt } from '../lib/vergleichswert_irw.js';   /* v2660 · E7 */
 /* v1069-WSWF-1 · Sachwertfaktoren nach § 21 Abs. 3 ImmoWertV. */
 /* v1073-WGAA-1 · Nicht mehr ein Modul, sondern der Aufloeser. Er
  * entscheidet nach dem Gemeindeschluessel, welcher Ausschuss zustaendig
@@ -2772,7 +2772,9 @@ export const CrossCheckService = {
           const _fg = (_vwIrw.gruende || []).filter((g) => g.grund === 'merkmal_fehlt');
           _vwIrw.fehlt_text = _fg.map((g) => {
             const k = [].concat(g.eingabe || []).slice(-1)[0];
-            return (g.name || g.id) + (EINGABE_ORT[k] ? ' — ' + EINGABE_ORT[k] : '');
+            /* vollgeschosse-feld · beim Haus zeigt „geschosse“ auf die Zeile unter „Anzahl Etagen“ (nicht „Etagen gesamt“) */
+            const ort = irwEingabeOrt(k, { haus: !/etw|eigentumswohnung|wohnung|whg|apartment/.test(String(ref.property_type || '').toLowerCase()), name: g.name || g.id });
+            return (g.name || g.id) + (ort ? ' — ' + ort : '');
           });
         }
         out.vergleichswert_irw = _vwIrw;
@@ -2780,7 +2782,9 @@ export const CrossCheckService = {
       if (_vwIrw && _vwIrw.verfuegbar) {
         const _vt = 'Vergleichswert nach § 24 ImmoWertV aus dem Immobilienrichtwert (' + (_vwIrw.quelle && _vwIrw.quelle.ausschuss || 'Gutachterausschuss')
           + '): ' + Number(_vwIrw.vergleichswert_eur).toLocaleString('de-DE') + ' € (' + Number(_vwIrw.wert_qm).toLocaleString('de-DE')
-          + ' €/m²), umgerechnet mit den Koeffizienten des Ausschusses, Stufe A.';
+          + ' €/m²), umgerechnet mit den Koeffizienten des Ausschusses, Stufe A.'
+          /* irw-vollgeschosse · ein abgeleitetes Merkmal (Stufe N) wird im Satz genannt */
+          + ((_vwIrw.abgeleitet || []).length ? ' Vollgeschosse aus dem Gebäudetyp abgeleitet (DealPilot-Ableitung, Stufe N), eigene Angabe genauer.' : '');
         out.notes.push(_vt);
       } else if (_vwIrw && !_vwIrw.verfuegbar) {
         /* Der Richtwert liegt vor, rechnet aber nicht: Grund und Weg (alte Abweichungsnotiz

@@ -1,7 +1,7 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-06T19:44:20.869Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-07T18:20:35.727Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_VIDEOTHEK = {
- "stand": "2026-12-06",
+ "stand": "2026-12-07",
  "videos": [
   {
    "id": "spot-das-haus-hab-ich",
@@ -134,6 +134,69 @@ window.DPS_VIDEOTHEK = {
    ]
   },
   {
+   "id": "ueberblick-0-einrichten",
+   "nr": "Ü0",
+   "kategorie": "Überblick",
+   "titel": "Einrichten: die ersten Schritte in DealPilot",
+   "unterzeile": "Anlegerprofil, Einstellungen, erstes Objekt, Verbindungen und Hilfe.",
+   "datei": "dealpilot-ueberblick-0-einrichten-v1207.mp4",
+   "dauer": 222,
+   "kapitel": [
+    {
+     "t": 0,
+     "titel": "Einstieg"
+    },
+    {
+     "t": 11,
+     "titel": "Willkommen an Bord"
+    },
+    {
+     "t": 24,
+     "titel": "Zuerst: Dein Anlegerprofil"
+    },
+    {
+     "t": 40,
+     "titel": "Dein Anlegerprofil"
+    },
+    {
+     "t": 56,
+     "titel": "Finanzierungsannahmen"
+    },
+    {
+     "t": 74,
+     "titel": "Steuer"
+    },
+    {
+     "t": 89,
+     "titel": "Kaufnebenkosten"
+    },
+    {
+     "t": 107,
+     "titel": "Dein erstes Objekt"
+    },
+    {
+     "t": 129,
+     "titel": "Oder: Neues Objekt"
+    },
+    {
+     "t": 152,
+     "titel": "Verbindungen"
+    },
+    {
+     "t": 166,
+     "titel": "Mit Claude oder ChatGPT"
+    },
+    {
+     "t": 185,
+     "titel": "Hilfe mit F1"
+    },
+    {
+     "t": 201,
+     "titel": "Lernen"
+    }
+   ]
+  },
+  {
    "id": "ueberblick-1-quick-boarding",
    "nr": "Ü1",
    "kategorie": "Überblick",
@@ -254,99 +317,99 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Überblick",
    "titel": "Vom neuen Objekt zum DealScore und Investment-PDF",
    "unterzeile": "Der ganze Weg am Stück, in fünf Minuten.",
-   "datei": "dealpilot-ueberblick-2-objekt-bis-investment-pdf-v1206.mp4",
-   "dauer": 331,
+   "datei": "dealpilot-ueberblick-2-objekt-bis-investment-pdf-v1207.mp4",
+   "dauer": 332,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 13,
+     "t": 15,
      "titel": "Ein neues Objekt"
     },
     {
-     "t": 25,
+     "t": 27,
      "titel": "Das Beispiel"
     },
     {
-     "t": 44,
+     "t": 46,
      "titel": "Marktbewertung · Stufe 2"
     },
     {
-     "t": 57,
+     "t": 59,
      "titel": "Marktbewertung · Stufe 2"
     },
     {
-     "t": 69,
+     "t": 70,
      "titel": "Marktpreis und Lage"
     },
     {
-     "t": 85,
+     "t": 86,
      "titel": "Investition"
     },
     {
-     "t": 94,
+     "t": 96,
      "titel": "Investition"
     },
     {
-     "t": 112,
+     "t": 113,
      "titel": "Miete"
     },
     {
-     "t": 126,
+     "t": 127,
      "titel": "Kapitaldeckung"
     },
     {
-     "t": 139,
+     "t": 141,
      "titel": "Finanzierung"
     },
     {
-     "t": 152,
+     "t": 153,
      "titel": "Finanzierung"
     },
     {
-     "t": 162,
+     "t": 163,
      "titel": "Bewirtschaftung"
     },
     {
-     "t": 177,
+     "t": 178,
      "titel": "Steuer"
     },
     {
-     "t": 188,
+     "t": 190,
      "titel": "Steuer"
     },
     {
-     "t": 202,
+     "t": 203,
      "titel": "Kennzahlen mit Ampel"
     },
     {
-     "t": 216,
+     "t": 217,
      "titel": "Das Urteil"
     },
     {
-     "t": 231,
+     "t": 232,
      "titel": "Drei Fassungen"
     },
     {
-     "t": 244,
+     "t": 245,
      "titel": "Das Investment-PDF"
     },
     {
-     "t": 262,
+     "t": 263,
      "titel": "Deckblatt"
     },
     {
-     "t": 277,
+     "t": 278,
      "titel": "Auf einen Blick"
     },
     {
-     "t": 295,
+     "t": 296,
      "titel": "Objekt und Lage"
     },
     {
-     "t": 311,
+     "t": 312,
      "titel": "Finanzierung und Anschluss"
     }
    ]

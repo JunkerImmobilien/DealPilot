@@ -60,16 +60,35 @@ function bestandHebel(d, R, heute) {
       L.push('Miete: Spielraum bis zur zulässigen Miete prüfen (Vergleichsmiete und Kappungsgrenze, Werkzeug mietspiegel)');
     }
   } catch (e) { /* ohne Potenzial kein Mietsatz */ }
-  /* 2 · Finanzierung: Ende der Zinsbindung aus Auszahlung bzw. Kaufdatum plus Bindungsjahre (wie objektWissen.todos) */
+  /* 2 · Finanzierung: Ende der Zinsbindung aus Auszahlung bzw. Kaufdatum plus Bindungsjahre (wie objektWissen.todos).
+     v6450d: Die App speichert d1_auszahl als MM.JJJJ („01.2025“, calc.js liest nur diese Form). Bis hier galt nur JJJJ-MM-TT,
+     und „01.2025“ ergab „eintragen“, obwohl _kpis_bindung_ende gespeichert war (gemessen 2026-039, Staging 07.12.2026).
+     Jetzt: je Kandidat (Auszahlung, dann Kaufdatum) JJJJ-MM-TT, TT.MM.JJJJ, JJJJ-MM oder MM.JJJJ. Monatsgenau wie die App
+     (calc.js: Monatserster + Bindungsjahre). Ohne lesbaren Beginn das gespeicherte Ende der App (_kpis_bindung_ende, JJJJ-MM). */
   try {
     const bj = _dez(d.d1_bindj);
-    const startTxt = String(d.d1_auszahl || d.kaufdat || '').slice(0, 10);
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startTxt);
-    if (bj > 0 && m && _zahl(d.d1) > 0) {
-      const ende = new Date(+m[1] + Math.floor(bj), +m[2] - 1, +m[3]);
+    let ende = null, tagGenau = false;
+    if (bj > 0) {
+      for (const roh of [d.d1_auszahl, d.kaufdat]) {
+        const s = String(roh == null ? '' : roh).trim();
+        let m, j = null, mo = null, t = 1;
+        if ((m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s))) { j = +m[1]; mo = +m[2]; t = +m[3]; tagGenau = true; }
+        else if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s))) { j = +m[3]; mo = +m[2]; t = +m[1]; tagGenau = true; }
+        else if ((m = /^(\d{4})-(\d{2})$/.exec(s))) { j = +m[1]; mo = +m[2]; }
+        else if ((m = /^(\d{1,2})\.(\d{4})$/.exec(s))) { j = +m[2]; mo = +m[1]; }
+        if (j && mo >= 1 && mo <= 12 && t >= 1 && t <= 31) { ende = new Date(j + Math.floor(bj), mo - 1, t); break; }
+        tagGenau = false;
+      }
+    }
+    if (!ende) {
+      const g = /^(\d{4})-(\d{2})/.exec(String(d._kpis_bindung_ende || ''));
+      if (g && +g[2] >= 1 && +g[2] <= 12) ende = new Date(+g[1], +g[2] - 1, 1);
+    }
+    if (ende && _zahl(d.d1) > 0) {
       const mon = (ende.getFullYear() - heute.getFullYear()) * 12 + ende.getMonth() - heute.getMonth();
-      const de = String(ende.getDate()).padStart(2, '0') + '.' + String(ende.getMonth() + 1).padStart(2, '0') + '.' + ende.getFullYear();
-      L.push('Finanzierung: Zinsbindung endet am ' + de + (mon > 0 ? ' (noch ' + mon + ' Monate)' : ' (abgelaufen)') + ', Anschlussfinanzierung rechtzeitig vergleichen');
+      const mm = String(ende.getMonth() + 1).padStart(2, '0');
+      const de = tagGenau ? 'am ' + String(ende.getDate()).padStart(2, '0') + '.' + mm + '.' + ende.getFullYear() : mm + '/' + ende.getFullYear();
+      L.push('Finanzierung: Zinsbindung endet ' + de + (mon > 0 ? ' (noch ' + mon + ' Monate)' : ' (abgelaufen)') + ', Anschlussfinanzierung rechtzeitig vergleichen');
     } else if (_zahl(d.d1) > 0) {
       L.push('Finanzierung: Zinsbindung und Auszahlungsdatum eintragen, dann zeigt DealPilot den Termin für die Anschlussfinanzierung');
     }
@@ -237,4 +256,4 @@ async function mandantenLesen(userId) {
   } catch (e) { return null; }
 }
 
-module.exports = { mandantenLesen, istBestand, bestandHebel, lageAbgleich, ekRenditeDefinitionen, steuerEinordnung, STUFE, LAGE_FELDER, EK_DEFINITIONEN, _berichtKarte };
+module.exports = { mandantenLesen, mandantenListe: _mandantenListe /* v6510d */, istBestand, bestandHebel, lageAbgleich, ekRenditeDefinitionen, steuerEinordnung, STUFE, LAGE_FELDER, EK_DEFINITIONEN, _berichtKarte };

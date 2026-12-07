@@ -213,6 +213,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     }).join('') + '</div>';
     var w0 = ws[0];
     if (w0) h += '<p class="klein">Vergleichsmiete: ' + esc(w0.vergleichsmiete && w0.vergleichsmiete.qm ? zahl(w0.vergleichsmiete.qm) + ' €/m², ' + w0.vergleichsmiete.herkunft : 'nicht ermittelt') + '. ' + esc(w0.kappung ? w0.kappung.text : '') + ' ' + esc(w0.mietpreisbremse ? w0.mietpreisbremse.text || '' : '') + '</p>';
+    if (e.hochrechnung) h += '<p class="klein" style="border-left:3px solid #C9A84C;padding-left:8px">' + esc(e.hochrechnung) + '</p>';   /* v6450 */
     if (e.link) h += '<p class="klein"><a href="' + esc(e.link) + '" target="_blank" rel="noopener">Reiter Miete öffnen</a></p>';
     app.innerHTML = h;
     Array.prototype.forEach.call(app.querySelectorAll('button[data-auf]'), function (bt) {
