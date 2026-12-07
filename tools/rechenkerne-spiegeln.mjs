@@ -125,7 +125,11 @@ const KERNE = [
   { datei: 'qc-auswertung.js', global: 'QcAuswertung' },
   /* v6200 · Datenaufbereitung des Profi-Marktberichts (aus marktbericht-profi.js herausgeloest) fuer die Ansicht
      marktbericht_anzeigen im Claude-Connector: dieselben Zahlen und Texte wie das PDF. Haengt an nichts. */
-  { datei: 'marktbericht-profi-daten.js', global: 'DpProfiDaten' }
+  { datei: 'marktbericht-profi-daten.js', global: 'DpProfiDaten' },
+  /* v6410 · Verkauf und Exit im Claude-Connector (services/mcp/objektfragen.js), Marcel 07.12.2026: „Dass man für jedes Objekt alle
+     Fragen stellen kann.“ Zehnjahresfrist und privates Veräußerungsgeschäft (§ 23 EStG) aus DEM Kern, den calc.js für den Exit
+     und der Überführungsrechner nutzen: frist23, afaBisStichtag, paragraph23, steuer23. Reine Funktionen, hängt an nichts. */
+  { datei: 'ueberfuehrung-kern.js', global: 'DealPilotUeberfuehrungKern' }
 ];
 
 /* v6090 · Reine DATEN neben den Kernen: die Landesverordnungen zu Kappungsgrenze und Mietpreisbremse, die der Quick-Check

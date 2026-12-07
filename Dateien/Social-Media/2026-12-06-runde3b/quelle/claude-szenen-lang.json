@@ -1,0 +1,298 @@
+{
+ "hinweis": "Lange Fassung „DealPilot für Claude und ChatGPT“ (07.12.2026). Je Szene erst die Eingabe (Frage wird getippt, Ausschnitt nur das Innere des Eingabefelds, nie die Begrüßung darüber), dann die Ansicht. Pixel in der 1920x1080-Rohaufnahme. breite = Eingabe-Ausschnitt rechts weiß auffüllen (lang-1: Plugin-Menü rechts daneben). tempo = Zeitraffer beim Tippen. verdecken = Mauszeiger der Erweiterung wegrechnen (delogo, nur auf weißem Grund). lang-5: Fehlermeldung und Liste mit Guxhagen nicht verwenden, nur die Eingabe (0 bis 3,7 s) und lang-5b. lang-7 ab 64 s Mauszeiger im Bild, am Ende Startseite: nicht verwenden.",
+ "szenen": [
+  {
+   "teil": "L1",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-1-karten.mp4",
+     "start": 2.2,
+     "dauer": 2.8,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 302,
+      "h": 90
+     },
+     "breite": 420
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-1-karten.mp4",
+     "start": 29.5,
+     "dauer": 6,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "vo1.mp3",
+   "ab": 0.6
+  },
+  {
+   "teil": "L2",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-2-steckbrief.mp4",
+     "start": 1.8,
+     "dauer": 2.8,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-2-steckbrief.mp4",
+     "start": 49.5,
+     "dauer": 5.5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "vo2.mp3",
+   "ab": 0.6
+  },
+  {
+   "teil": "L3",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-3-quickcheck.mp4",
+     "start": 1.8,
+     "dauer": 3,
+     "tempo": 2.35,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 640,
+      "h": 96
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-3-quickcheck.mp4",
+     "start": 27,
+     "dauer": 3.5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 295,
+      "w": 746,
+      "h": 700
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-3b-quickcheck.mp4",
+     "start": 52.5,
+     "dauer": 5.5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     },
+     "verdecken": [
+      {
+       "x": 654,
+       "y": 770,
+       "w": 26,
+       "h": 30
+      }
+     ]
+    }
+   ],
+   "ton": "vo3.mp3",
+   "ab": 0.6
+  },
+  {
+   "teil": "L4",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-4-bewertung.mp4",
+     "start": 1.8,
+     "dauer": 2.8,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-4-bewertung.mp4",
+     "start": 51.5,
+     "dauer": 6,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "vo4.mp3",
+   "ab": 0.6
+  },
+  {
+   "teil": "L5",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-5-marktbericht.mp4",
+     "start": 0,
+     "dauer": 3.6,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-5b-marktbericht.mp4",
+     "start": 0.5,
+     "dauer": 5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-5b-marktbericht.mp4",
+     "start": 17,
+     "dauer": 4,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "vo5.mp3",
+   "ab": 0.6
+  },
+  {
+   "teil": "L6",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-6-jahresabschluss.mp4",
+     "start": 0.8,
+     "dauer": 3,
+     "tempo": 2.2,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-6-jahresabschluss.mp4",
+     "start": 54.5,
+     "dauer": 6.5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "vo6.mp3",
+   "ab": 0.6
+  },
+  {
+   "teil": "L7",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-7-portfolio.mp4",
+     "start": 1.8,
+     "dauer": 2.6,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-7-portfolio.mp4",
+     "start": 39,
+     "dauer": 5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-7-portfolio.mp4",
+     "start": 49.5,
+     "dauer": 5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "vo7.mp3",
+   "ab": 0.6
+  }
+ ],
+ "intro": {
+  "dauer": 4.2,
+  "ton": "vo0.mp3",
+  "ab": 0.5
+ },
+ "schluss": {
+  "dauer": 7.6,
+  "ton": "vo8.mp3",
+  "ab": 0.5
+ },
+ "musik": {
+  "datei": "musik.mp3",
+  "pegel_db": -14
+ },
+ "sprecher": {
+  "texte": {
+   "vo0.mp3": "Frag Claude oder ChatGPT. DealPilot rechnet.",
+   "vo1.mp3": "Du fragst nach deinen Objekten. DealPilot zeigt sie dir als Karten, mit Foto und Score.",
+   "vo2.mp3": "Ein Objekt im Detail? Der Steckbrief kommt direkt in den Chat.",
+   "vo3.mp3": "Für den Quick-Check tippst du die Eckdaten ein. Fehlt eine Zahl, wird nachgefragt. Dann kommt das Urteil, mit Score und Begründung.",
+   "vo4.mp3": "Die Bewertung zeigt jeden Score mit Begründung. So siehst du sofort, wo das Objekt stark ist.",
+   "vo5.mp3": "Der Marktbericht ermittelt den Wert mit amtlichen Daten. Und du siehst die Spanne gleich dazu.",
+   "vo6.mp3": "Beim Jahresabschluss führt dich DealPilot Schritt für Schritt zur Anlage V.",
+   "vo7.mp3": "Und dein Portfolio? Alle Objekte, Cashflow und Darlehen in einem Cockpit.",
+   "vo8.mp3": "Mit Claude oder ChatGPT verbinden. Ab dem Paket Investor. Auf dealpilot Punkt immo."
+  },
+  "stimme": "Marcels Stimmklon, Higgsfield text2speech_v2 elevenlabs, voice_id eafebf54-2d65-4086-b146-22cc37a02fd7",
+  "musik": "Higgsfield elevenlabs_music_v2, instrumental, 92 s, ruhig modern, Klavier, Flächen, leichter Puls"
+ }
+}

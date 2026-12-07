@@ -52,7 +52,7 @@ const UI = path.join(WURZEL, 'backend', 'src', 'services', 'mcp', 'ui');
 /* ── A · ohne Browser ── */
 console.log('A  Inventur, Brücke, Rückmeldung, Strecke (ohne Browser)');
 const ANSICHTEN = fs.readdirSync(UI).filter((f) => f.endsWith('.html')).sort();
-ok(ANSICHTEN.length === 11, 'elf Ansichten in services/mcp/ui: ' + ANSICHTEN.join(', '));
+ok(ANSICHTEN.length === 12, 'zwölf Ansichten in services/mcp/ui (v6410 objektfragen.html): ' + ANSICHTEN.join(', '));
 const INVENTUR = [];
 for (const f of ANSICHTEN) {
   const t = fs.readFileSync(path.join(UI, f), 'utf8');
