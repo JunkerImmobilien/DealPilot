@@ -1,0 +1,1061 @@
+{
+ "status": "vorbereitet, NICHT im Kern (keine Datei in werte/, keine Entscheidung)",
+ "offene_entscheidung": "Marcel: zwischen den Stuetzpunkten interpolieren (bilinear), naechster Stuetzpunkt, oder Stuetzpunkt = Klassenmitte mit selbst gesetzten Grenzen, oder offen lassen. Das Dokument nennt keine Regel.",
+ "interpolationsregel_im_dokument": null,
+ "interpolation_wortlaut_gesucht": "Volltextsuche nach interpol*, zwischen, Stuetzpunkt, naechst*: kein Treffer. Die Achsen sind als Einzelwerte (Baujahr 1955, 1965 ...; Wohnflaeche 40, 60 ...) beschriftet, ohne Klassengrenzen.",
+ "ausstattung_wortlaut": "Bei nicht zeitgemaesser, einfacher Ausstattung kann man sich am unteren Wert der angegebenen 2/3-Spanne und bei einer zeitgemaessen, gehobenen Ausstattung am oberen Wert der angegebenen 2/3-Spanne orientieren.",
+ "lage_zwischen_brw_stuetzpunkten": "Das Dokument nennt Ab-/Zuschlaege nur an BRW-Stuetzpunkten (mindere / mittlere / bessere Wohnlage), keine Regel fuer Bodenrichtwerte dazwischen.",
+ "lizenz": "im Dokument keine Lizenzangabe; Herausgeber Gemeinde, frei abrufbar (Verzeichnis: einfach, frei)",
+ "gelesen_am": "2026-12-07",
+ "gemeinde": "Emden",
+ "ags": "03402000",
+ "art": "einfacher Mietspiegel",
+ "ausgabe": "Fortschreibung 2023 (Indexfortschreibung +8,2 %, Erhebung 01.01.2015-31.12.2020)",
+ "herausgeber": "Stadt Emden; Auswertung Geschaeftsstelle des Gutachterausschusses fuer Grundstueckswerte Aurich (LGLN RD Aurich); anerkannt von Mieterverein Ostfriesland e.V. und Haus- und Grundeigentuemerverein Emden e.V.",
+ "quelle_url": "https://www.emden.de/fileadmin/media/stadtemden/PDF/FB_300/FD_361/Mietspiegel-Emden_Fortschreibung_2023.pdf",
+ "seiten": "S. 1-8",
+ "neuere_ausgabe": "keine gefunden (07.12.2026); Ausgabe aelter als zwei Jahre (§ 558d Abs. 2 / § 558c Abs. 3 BGB)",
+ "tabellen": [
+  {
+   "titel": "Reihenhaeuser und Doppelhaushaelften",
+   "seite": 5,
+   "vermieter": "Wohnungs(bau)genossenschaft / -gesellschaft / -verein",
+   "achse_baujahr": [
+    1955,
+    1965,
+    1975,
+    1985,
+    1995,
+    2005,
+    2015
+   ],
+   "achse_wohnflaeche_qm": [
+    80,
+    100,
+    120,
+    140,
+    160,
+    180
+   ],
+   "mittel_eur_qm": [
+    [
+     6.05,
+     5.85,
+     5.7,
+     5.5,
+     5.35,
+     5.15
+    ],
+    [
+     6.25,
+     6.05,
+     5.9,
+     5.7,
+     5.55,
+     5.35
+    ],
+    [
+     6.45,
+     6.25,
+     6.1,
+     5.9,
+     5.75,
+     5.55
+    ],
+    [
+     6.65,
+     6.45,
+     6.3,
+     6.1,
+     5.95,
+     5.75
+    ],
+    [
+     6.85,
+     6.7,
+     6.5,
+     6.3,
+     6.15,
+     5.95
+    ],
+    [
+     7.1,
+     6.9,
+     6.7,
+     6.5,
+     6.35,
+     6.15
+    ],
+    [
+     7.3,
+     7.1,
+     6.9,
+     6.75,
+     6.55,
+     6.35
+    ]
+   ],
+   "spanne_2_3_eur_qm": [
+    [
+     [
+      5.05,
+      7.0
+     ],
+     [
+      4.9,
+      6.85
+     ],
+     [
+      4.7,
+      6.65
+     ],
+     [
+      4.55,
+      6.5
+     ],
+     [
+      4.35,
+      6.3
+     ],
+     [
+      4.2,
+      6.15
+     ]
+    ],
+    [
+     [
+      5.25,
+      7.2
+     ],
+     [
+      5.1,
+      7.05
+     ],
+     [
+      4.9,
+      6.85
+     ],
+     [
+      4.7,
+      6.7
+     ],
+     [
+      4.55,
+      6.5
+     ],
+     [
+      4.4,
+      6.35
+     ]
+    ],
+    [
+     [
+      5.45,
+      7.45
+     ],
+     [
+      5.3,
+      7.25
+     ],
+     [
+      5.1,
+      7.05
+     ],
+     [
+      4.9,
+      6.9
+     ],
+     [
+      4.75,
+      6.7
+     ],
+     [
+      4.55,
+      6.55
+     ]
+    ],
+    [
+     [
+      5.7,
+      7.65
+     ],
+     [
+      5.5,
+      7.45
+     ],
+     [
+      5.3,
+      7.25
+     ],
+     [
+      5.1,
+      7.1
+     ],
+     [
+      4.95,
+      6.9
+     ],
+     [
+      4.75,
+      6.75
+     ]
+    ],
+    [
+     [
+      5.9,
+      7.85
+     ],
+     [
+      5.7,
+      7.65
+     ],
+     [
+      5.5,
+      7.5
+     ],
+     [
+      5.35,
+      7.3
+     ],
+     [
+      5.15,
+      7.1
+     ],
+     [
+      4.95,
+      6.95
+     ]
+    ],
+    [
+     [
+      6.1,
+      8.05
+     ],
+     [
+      5.9,
+      7.9
+     ],
+     [
+      5.75,
+      7.7
+     ],
+     [
+      5.55,
+      7.5
+     ],
+     [
+      5.35,
+      7.3
+     ],
+     [
+      5.15,
+      7.15
+     ]
+    ],
+    [
+     [
+      6.35,
+      8.3
+     ],
+     [
+      6.1,
+      8.1
+     ],
+     [
+      5.95,
+      7.9
+     ],
+     [
+      5.75,
+      7.7
+     ],
+     [
+      5.55,
+      7.5
+     ],
+     [
+      5.4,
+      7.35
+     ]
+    ]
+   ],
+   "normlage_brw_eur_qm": 90,
+   "lage_wortlaut": {
+    "minder": {
+     "brw": 40,
+     "prozent": -15
+    },
+    "besser": {
+     "brw_ab": 180,
+     "prozent": 20
+    },
+    "zuschlaege": {
+     "stadtzentrum": 5,
+     "freistehendes_einfamilienhaus": 8,
+     "private_vermieter": 6
+    },
+    "brw_stichtag": "2020-12-31"
+   },
+   "stichprobe": "74 Mietangaben, Baujahr 1900-2018 (Median 1954), 23-200 m2 (Median 100), BRW 20-180 (Median 100)",
+   "messung": {
+    "max_rest_additiv_eur_qm": 0.027,
+    "max_rest_multiplikativ_eur_qm": 0.038,
+    "max_sprung_baujahr_eur_qm": 0.25,
+    "max_sprung_flaeche_eur_qm": 0.2,
+    "max_unterschied_bilinear_mitte_gegen_naechsten_stuetzpunkt_eur_qm": 0.038,
+    "hinweis": "DealPilot-Messung an den Stuetzpunkten, keine Aussage des Dokuments"
+   }
+  },
+  {
+   "titel": "Wohnungen in Mehrfamilienhaeusern",
+   "seite": 6,
+   "vermieter": "Wohnungs(bau)genossenschaft / -gesellschaft / -verein",
+   "achse_baujahr": [
+    1955,
+    1965,
+    1975,
+    1985,
+    1995,
+    2005,
+    2015
+   ],
+   "achse_wohnflaeche_qm": [
+    40,
+    60,
+    80,
+    100,
+    120
+   ],
+   "mittel_eur_qm": [
+    [
+     5.55,
+     5.3,
+     5.15,
+     5.0,
+     4.85
+    ],
+    [
+     5.6,
+     5.4,
+     5.2,
+     5.05,
+     4.9
+    ],
+    [
+     5.75,
+     5.55,
+     5.35,
+     5.2,
+     5.05
+    ],
+    [
+     5.95,
+     5.75,
+     5.55,
+     5.4,
+     5.25
+    ],
+    [
+     6.35,
+     6.1,
+     5.9,
+     5.75,
+     5.6
+    ],
+    [
+     6.75,
+     6.5,
+     6.3,
+     6.1,
+     5.95
+    ],
+    [
+     7.15,
+     6.9,
+     6.7,
+     6.5,
+     6.35
+    ]
+   ],
+   "spanne_2_3_eur_qm": [
+    [
+     [
+      5.0,
+      6.1
+     ],
+     [
+      4.75,
+      5.9
+     ],
+     [
+      4.6,
+      5.7
+     ],
+     [
+      4.4,
+      5.55
+     ],
+     [
+      4.3,
+      5.4
+     ]
+    ],
+    [
+     [
+      5.05,
+      6.15
+     ],
+     [
+      4.85,
+      5.95
+     ],
+     [
+      4.65,
+      5.75
+     ],
+     [
+      4.5,
+      5.6
+     ],
+     [
+      4.35,
+      5.45
+     ]
+    ],
+    [
+     [
+      5.2,
+      6.35
+     ],
+     [
+      5.0,
+      6.1
+     ],
+     [
+      4.8,
+      5.9
+     ],
+     [
+      4.65,
+      5.75
+     ],
+     [
+      4.5,
+      5.6
+     ]
+    ],
+    [
+     [
+      5.4,
+      6.5
+     ],
+     [
+      5.2,
+      6.3
+     ],
+     [
+      5.0,
+      6.1
+     ],
+     [
+      4.8,
+      5.95
+     ],
+     [
+      4.7,
+      5.8
+     ]
+    ],
+    [
+     [
+      5.8,
+      6.9
+     ],
+     [
+      5.55,
+      6.65
+     ],
+     [
+      5.35,
+      6.45
+     ],
+     [
+      5.2,
+      6.3
+     ],
+     [
+      5.05,
+      6.15
+     ]
+    ],
+    [
+     [
+      6.2,
+      7.3
+     ],
+     [
+      5.95,
+      7.05
+     ],
+     [
+      5.75,
+      6.85
+     ],
+     [
+      5.55,
+      6.7
+     ],
+     [
+      5.4,
+      6.5
+     ]
+    ],
+    [
+     [
+      6.6,
+      7.7
+     ],
+     [
+      6.35,
+      7.45
+     ],
+     [
+      6.15,
+      7.25
+     ],
+     [
+      5.95,
+      7.05
+     ],
+     [
+      5.8,
+      6.9
+     ]
+    ]
+   ],
+   "normlage_brw_eur_qm": 80,
+   "lage_wortlaut": {
+    "minder": {
+     "brw": 40,
+     "prozent": -6
+    },
+    "besser": {
+     "brw_ab": 250,
+     "prozent": 18
+    },
+    "brw_stichtag": "2020-12-31"
+   },
+   "stichprobe": "1372 Mietangaben, Baujahr 1950-2019 (Median 1956), 20-127 m2 (Median 60)",
+   "messung": {
+    "max_rest_additiv_eur_qm": 0.036,
+    "max_rest_multiplikativ_eur_qm": 0.032,
+    "max_sprung_baujahr_eur_qm": 0.4,
+    "max_sprung_flaeche_eur_qm": 0.25,
+    "max_unterschied_bilinear_mitte_gegen_naechsten_stuetzpunkt_eur_qm": 0.125,
+    "hinweis": "DealPilot-Messung an den Stuetzpunkten, keine Aussage des Dokuments"
+   }
+  },
+  {
+   "titel": "Wohnungen in Mehrfamilienhaeusern",
+   "seite": 7,
+   "vermieter": "private Vermieter",
+   "achse_baujahr": [
+    1955,
+    1965,
+    1975,
+    1985,
+    1995,
+    2005,
+    2015
+   ],
+   "achse_wohnflaeche_qm": [
+    40,
+    60,
+    80,
+    100,
+    120
+   ],
+   "mittel_eur_qm": [
+    [
+     6.95,
+     6.5,
+     6.1,
+     5.85,
+     5.6
+    ],
+    [
+     7.05,
+     6.55,
+     6.2,
+     5.9,
+     5.65
+    ],
+    [
+     7.3,
+     6.8,
+     6.4,
+     6.1,
+     5.85
+    ],
+    [
+     7.65,
+     7.1,
+     6.65,
+     6.35,
+     6.05
+    ],
+    [
+     8.3,
+     7.7,
+     7.2,
+     6.85,
+     6.5
+    ],
+    [
+     9.15,
+     8.4,
+     7.85,
+     7.4,
+     7.05
+    ],
+    [
+     10.1,
+     9.2,
+     8.55,
+     8.05,
+     7.65
+    ]
+   ],
+   "spanne_2_3_eur_qm": [
+    [
+     [
+      6.1,
+      7.8
+     ],
+     [
+      5.65,
+      7.3
+     ],
+     [
+      5.3,
+      6.95
+     ],
+     [
+      5.0,
+      6.65
+     ],
+     [
+      4.75,
+      6.45
+     ]
+    ],
+    [
+     [
+      6.2,
+      7.9
+     ],
+     [
+      5.75,
+      7.4
+     ],
+     [
+      5.35,
+      7.05
+     ],
+     [
+      5.1,
+      6.75
+     ],
+     [
+      4.85,
+      6.5
+     ]
+    ],
+    [
+     [
+      6.5,
+      8.15
+     ],
+     [
+      5.95,
+      7.65
+     ],
+     [
+      5.6,
+      7.25
+     ],
+     [
+      5.25,
+      6.95
+     ],
+     [
+      5.0,
+      6.65
+     ]
+    ],
+    [
+     [
+      6.8,
+      8.45
+     ],
+     [
+      6.25,
+      7.9
+     ],
+     [
+      5.85,
+      7.5
+     ],
+     [
+      5.5,
+      7.15
+     ],
+     [
+      5.25,
+      6.9
+     ]
+    ],
+    [
+     [
+      7.5,
+      9.15
+     ],
+     [
+      6.85,
+      8.5
+     ],
+     [
+      6.4,
+      8.05
+     ],
+     [
+      6.0,
+      7.65
+     ],
+     [
+      5.7,
+      7.35
+     ]
+    ],
+    [
+     [
+      8.3,
+      9.95
+     ],
+     [
+      7.55,
+      9.2
+     ],
+     [
+      7.0,
+      8.65
+     ],
+     [
+      6.55,
+      8.25
+     ],
+     [
+      6.2,
+      7.85
+     ]
+    ],
+    [
+     [
+      9.25,
+      10.9
+     ],
+     [
+      8.35,
+      10.05
+     ],
+     [
+      7.75,
+      9.4
+     ],
+     [
+      7.2,
+      8.9
+     ],
+     [
+      6.8,
+      8.45
+     ]
+    ]
+   ],
+   "normlage_brw_eur_qm": 120,
+   "lage_wortlaut": {
+    "minder": {
+     "brw": 40,
+     "prozent": -9
+    },
+    "besser": {
+     "brw_ab": 250,
+     "prozent": 11
+    },
+    "brw_stichtag": "2020-12-31"
+   },
+   "stichprobe": "504 Mietangaben, Baujahr 1950-2018 (Median 1964), 20-153 m2 (Median 63)",
+   "messung": {
+    "max_rest_additiv_eur_qm": 0.42,
+    "max_rest_multiplikativ_eur_qm": 0.227,
+    "max_sprung_baujahr_eur_qm": 0.95,
+    "max_sprung_flaeche_eur_qm": 0.9,
+    "max_unterschied_bilinear_mitte_gegen_naechsten_stuetzpunkt_eur_qm": 0.188,
+    "hinweis": "DealPilot-Messung an den Stuetzpunkten, keine Aussage des Dokuments"
+   }
+  },
+  {
+   "titel": "Wohnungen in Mehrfamilienhaeusern, Baujahre vor 1950",
+   "seite": 8,
+   "vermieter": "Wohnungs(bau)genossenschaft / -gesellschaft / -verein",
+   "achse_baujahr": [
+    1880,
+    1890,
+    1900,
+    1910,
+    1920,
+    1930,
+    1940
+   ],
+   "achse_wohnflaeche_qm": [
+    40,
+    60,
+    80,
+    100,
+    120
+   ],
+   "mittel_eur_qm": [
+    [
+     6.95,
+     6.4,
+     6.1,
+     5.85,
+     5.75
+    ],
+    [
+     6.65,
+     6.1,
+     5.8,
+     5.65,
+     5.5
+    ],
+    [
+     6.35,
+     5.85,
+     5.6,
+     5.4,
+     5.3
+    ],
+    [
+     6.05,
+     5.6,
+     5.35,
+     5.2,
+     5.1
+    ],
+    [
+     5.8,
+     5.4,
+     5.2,
+     5.05,
+     4.9
+    ],
+    [
+     5.55,
+     5.2,
+     5.0,
+     4.85,
+     4.75
+    ],
+    [
+     5.35,
+     5.0,
+     4.8,
+     4.7,
+     4.6
+    ]
+   ],
+   "spanne_2_3_eur_qm": [
+    [
+     [
+      6.3,
+      7.6
+     ],
+     [
+      5.75,
+      7.05
+     ],
+     [
+      5.4,
+      6.75
+     ],
+     [
+      5.2,
+      6.55
+     ],
+     [
+      5.05,
+      6.4
+     ]
+    ],
+    [
+     [
+      6.0,
+      7.3
+     ],
+     [
+      5.45,
+      6.75
+     ],
+     [
+      5.15,
+      6.5
+     ],
+     [
+      5.0,
+      6.3
+     ],
+     [
+      4.85,
+      6.15
+     ]
+    ],
+    [
+     [
+      5.65,
+      7.0
+     ],
+     [
+      5.2,
+      6.5
+     ],
+     [
+      4.95,
+      6.25
+     ],
+     [
+      4.75,
+      6.05
+     ],
+     [
+      4.65,
+      5.95
+     ]
+    ],
+    [
+     [
+      5.4,
+      6.7
+     ],
+     [
+      4.95,
+      6.25
+     ],
+     [
+      4.7,
+      6.05
+     ],
+     [
+      4.55,
+      5.85
+     ],
+     [
+      4.45,
+      5.75
+     ]
+    ],
+    [
+     [
+      5.15,
+      6.45
+     ],
+     [
+      4.75,
+      6.05
+     ],
+     [
+      4.5,
+      5.85
+     ],
+     [
+      4.35,
+      5.7
+     ],
+     [
+      4.25,
+      5.55
+     ]
+    ],
+    [
+     [
+      4.9,
+      6.2
+     ],
+     [
+      4.55,
+      5.85
+     ],
+     [
+      4.35,
+      5.65
+     ],
+     [
+      4.2,
+      5.5
+     ],
+     [
+      4.1,
+      5.4
+     ]
+    ],
+    [
+     [
+      4.7,
+      6.0
+     ],
+     [
+      4.35,
+      5.65
+     ],
+     [
+      4.15,
+      5.45
+     ],
+     [
+      4.05,
+      5.35
+     ],
+     [
+      3.95,
+      5.25
+     ]
+    ]
+   ],
+   "normlage_brw_eur_qm": 70,
+   "lage_wortlaut": {
+    "minder": {
+     "brw": 40,
+     "prozent": -9
+    },
+    "besser": {
+     "brw_ab": 250,
+     "prozent": 24
+    },
+    "zuschlaege": {
+     "private_vermieter": 8
+    },
+    "brw_stichtag": "2020-12-31"
+   },
+   "stichprobe": "1089 Mietangaben, Baujahr 1880-1949 (Median 1938), 20-148 m2 (Median 55)",
+   "messung": {
+    "max_rest_additiv_eur_qm": 0.146,
+    "max_rest_multiplikativ_eur_qm": 0.078,
+    "max_sprung_baujahr_eur_qm": 0.3,
+    "max_sprung_flaeche_eur_qm": 0.55,
+    "max_unterschied_bilinear_mitte_gegen_naechsten_stuetzpunkt_eur_qm": 0.425,
+    "hinweis": "DealPilot-Messung an den Stuetzpunkten, keine Aussage des Dokuments"
+   }
+  }
+ ],
+ "energie_wortlaut_s4": "Wohnungen Genossenschaft: 150 kWh/m2a (1950er-1980er), 100 (ab 1990er), +/-50 % Bedarf -> -/+4 %; private: 170 / 90, -/+7 %; Einfamilienhaeuser: 240 (bis 1970er) / 130 (ab 1980er), -/+8 %"
+}

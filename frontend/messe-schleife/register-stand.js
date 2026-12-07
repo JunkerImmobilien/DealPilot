@@ -1,34 +1,34 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-06T14:32:20.565Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-07T06:41:51.653Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_REGISTER = {
- "stand": "2026-12-06",
- "erzeugt": "2026-12-06T14:32:20.565Z",
- "register_commit": "41b1c68be",
- "register_lokal_geaendert": true,
+ "stand": "2026-12-07",
+ "erzeugt": "2026-12-07T06:41:51.653Z",
+ "register_commit": "af7e14c17",
+ "register_lokal_geaendert": false,
  "quelle": "registerDeckung() · lib/register_deckung.js, ohne Datenbank (wie Admin „Register & Ernte\")",
- "dateien": 168,
- "saetze": 18663,
+ "dateien": 169,
+ "saetze": 18673,
  "kopf": {
-  "werte_gesamt": 6337,
-  "lzs": 2538,
-  "swf": 849,
+  "werte_gesamt": 6347,
+  "lzs": 2540,
+  "swf": 857,
   "uk_flaeche": 177,
   "uk_wgfz": 120,
   "vgf": 1482,
   "uk": 297,
   "irw_tabellen": 135,
   "irw_ausschuesse": 57,
-  "ausschuesse": 202,
+  "ausschuesse": 203,
   "laender_erfasst": 16,
   "laender_mit_wert": 15,
   "laender_gesamt": 16
  },
  "herkunft": {
-  "werte": 6337,
-  "mit_ausschuss": 6337,
-  "mit_jahrgang": 6337,
-  "mit_quelle": 6337,
-  "mit_seite": 6336
+  "werte": 6347,
+  "mit_ausschuss": 6347,
+  "mit_jahrgang": 6347,
+  "mit_quelle": 6347,
+  "mit_seite": 6346
  },
  "jahrgaenge": [
   2018,
@@ -125,9 +125,9 @@ window.DPS_REGISTER = {
   },
   "NW": {
    "name": "Nordrhein-Westfalen",
-   "werte": 2884,
+   "werte": 2886,
    "lzs": {
-    "w": 1484,
+    "w": 1486,
     "anteil": 1
    },
    "swf": {
@@ -191,13 +191,13 @@ window.DPS_REGISTER = {
   },
   "BW": {
    "name": "Baden-Württemberg",
-   "werte": 456,
+   "werte": 464,
    "lzs": {
     "w": 242,
     "anteil": 0.09
    },
    "swf": {
-    "w": 148,
+    "w": 156,
     "anteil": 0.08
    },
    "uk_flaeche": {

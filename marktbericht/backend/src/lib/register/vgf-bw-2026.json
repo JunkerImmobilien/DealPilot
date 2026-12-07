@@ -37795,8 +37795,8 @@
   "vollstaendig": false,
   "stufe": "E",
   "stufe_grund": "Sperre: kein Wert, Weg zur Quelle.",
-  "sperre_grund": "nicht_veroeffentlicht",
-  "warum_kein_wert": "Beim Ausschuss „Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim“ liegt kein frei verwendbarer Vergleichsfaktor (§ 20 ImmoWertV) für freistehende Ein- und Zweifamilienhäuser (EFH/ZFH) vor. In den 2 frei abrufbaren Veröffentlichungen dieses Ausschusses (https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf (5 S.); https://www.mannheim.de/sites/default/files/2026-06/Bodenrichtwerte%20BORIS%20BW_Oertliche%20Fachinformation-Mannheim_2025%20-%202.Ausgabe.pdf (5 S.)) kommt weder „Vergleichsfaktor“ noch „Gebäudefaktor“ oder „Immobilienrichtwert“ vor (Textsuche 27.10.2026). Ob der Ausschuss Vergleichsfaktoren ableitet und abgibt, ist bei seiner Geschäftsstelle zu erfragen (Auskunft aus der Kaufpreissammlung nach § 195 BauGB, gebührenpflichtig). Ein Landeswert existiert in Baden-Württemberg nicht; BORIS-BW (www.gutachterausschuesse-bw.de) ist laut LGL-Infoblatt eine „kostenfreie Bodenrichtwertauskunft für Interessierte, die kommerzielle Nutzung ist ausgeschlossen“. Weg: Geschäftsstelle: Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim; Örtliche Fachinformationen: https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf; Bodenrichtwerte in BORIS-BW (www.gutachterausschuesse-bw.de).",
+  "sperre_grund": "kostenpflichtig",
+  "warum_kein_wert": "Beim Ausschuss „Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim“ liegt kein frei verwendbarer Vergleichsfaktor (§ 20 ImmoWertV) für freistehende Ein- und Zweifamilienhäuser (EFH/ZFH) vor. Die frei abrufbaren Örtlichen Fachinformationen (5 S.) nennen keinen Vergleichsfaktor; der Grundstücksmarktbericht des Ausschusses ist kostenpflichtig: „Der Grundstücksmarktbericht kann über das Serviceportal Baden-Württemberg https://www.service-bw.de/zufi/leistungen/6015515 online käuflich erworben werden. Bei Bedarf kann der Grundstücksmarktbericht auch schriftlich bei der Geschäftsstelle des Gutachterausschusses der Stadt Mannheim, Glücksteinallee 11, 68163 Mannheim, oder per E-Mail an gutachterausschuss@mannheim.de erworben werden. Die Druckversion kostet 50 Euro, eine PDF-Datei 40 Euro.“ (Örtliche Fachinformation Mannheim 2025, 2. Ausgabe, S. 5). Ob der Bericht Vergleichsfaktoren für diese Objektart führt, ist ohne den Bericht nicht feststellbar. Ein Landeswert existiert in Baden-Württemberg nicht. Weg: Bericht über das Serviceportal Baden-Württemberg (https://www.service-bw.de/zufi/leistungen/6015515) oder bei der Geschäftsstelle (gutachterausschuss@mannheim.de) erwerben, oder Auskunft aus der Kaufpreissammlung nach § 195 BauGB (gebührenpflichtig).",
   "formel": null,
   "korrekturen": [],
   "belege": [
@@ -37804,6 +37804,11 @@
     "fundstelle": "Textsuche im Volltext, 2 Dokument(e), 27.10.2026",
     "wortlaut": "kein Treffer auf Vergleichsfaktor/Gebäudefaktor/Immobilienrichtwert",
     "url": "https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf"
+   },
+   {
+    "fundstelle": "Örtliche Fachinformation Mannheim 2025, 2. Ausgabe, S. 5 (gelesen 07.12.2026)",
+    "wortlaut": "Der Grundstücksmarktbericht kann über das Serviceportal Baden-Württemberg https://www.service-bw.de/zufi/leistungen/6015515 online käuflich erworben werden. Bei Bedarf kann der Grundstücksmarktbericht auch schriftlich bei der Geschäftsstelle des Gutachterausschusses der Stadt Mannheim, Glücksteinallee 11, 68163 Mannheim, oder per E-Mail an gutachterausschuss@mannheim.de erworben werden. Die Druckversion kostet 50 Euro, eine PDF-Datei 40 Euro.",
+    "url": "https://www.mannheim.de/sites/default/files/2026-06/Bodenrichtwerte%20BORIS%20BW_Oertliche%20Fachinformation-Mannheim_2025%20-%202.Ausgabe.pdf"
    }
   ],
   "geltungsbereich": {
@@ -37814,12 +37819,14 @@
    ]
   },
   "berichtsjahr": 2026,
-  "modellversion": "Vergleichsfaktoren (§ 20 ImmoWertV), Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim, Prüfstand 27.10.2026",
+  "modellversion": "Vergleichsfaktoren (§ 20 ImmoWertV), Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim, Prüfstand 07.12.2026",
   "modellansaetze": {},
   "quelle_url": "https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf",
   "quelle_parser": "v3001-vgf-sued-west (pdftotext -layout, Seitenbilder 60-110 dpi, Websuche; 27.10.2026)",
   "lizenz": "kein Wert - Lizenz nicht einschlägig",
-  "zugang": "auf_anfrage"
+  "zugang": "kostenpflichtig",
+  "gebuehr": "Grundstücksmarktbericht als PDF 40 Euro, Druck 50 Euro",
+  "bestell_url": "https://www.service-bw.de/zufi/leistungen/6015515"
  },
  {
   "land_code": "BW",
@@ -37833,8 +37840,8 @@
   "vollstaendig": false,
   "stufe": "E",
   "stufe_grund": "Sperre: kein Wert, Weg zur Quelle.",
-  "sperre_grund": "nicht_veroeffentlicht",
-  "warum_kein_wert": "Beim Ausschuss „Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim“ liegt kein frei verwendbarer Vergleichsfaktor (§ 20 ImmoWertV) für Reihenhäuser und Doppelhaushälften (RH/DHH) vor. In den 2 frei abrufbaren Veröffentlichungen dieses Ausschusses (https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf (5 S.); https://www.mannheim.de/sites/default/files/2026-06/Bodenrichtwerte%20BORIS%20BW_Oertliche%20Fachinformation-Mannheim_2025%20-%202.Ausgabe.pdf (5 S.)) kommt weder „Vergleichsfaktor“ noch „Gebäudefaktor“ oder „Immobilienrichtwert“ vor (Textsuche 27.10.2026). Ob der Ausschuss Vergleichsfaktoren ableitet und abgibt, ist bei seiner Geschäftsstelle zu erfragen (Auskunft aus der Kaufpreissammlung nach § 195 BauGB, gebührenpflichtig). Ein Landeswert existiert in Baden-Württemberg nicht; BORIS-BW (www.gutachterausschuesse-bw.de) ist laut LGL-Infoblatt eine „kostenfreie Bodenrichtwertauskunft für Interessierte, die kommerzielle Nutzung ist ausgeschlossen“. Weg: Geschäftsstelle: Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim; Örtliche Fachinformationen: https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf; Bodenrichtwerte in BORIS-BW (www.gutachterausschuesse-bw.de).",
+  "sperre_grund": "kostenpflichtig",
+  "warum_kein_wert": "Beim Ausschuss „Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim“ liegt kein frei verwendbarer Vergleichsfaktor (§ 20 ImmoWertV) für Reihenhäuser und Doppelhaushälften (RH/DHH) vor. Die frei abrufbaren Örtlichen Fachinformationen (5 S.) nennen keinen Vergleichsfaktor; der Grundstücksmarktbericht des Ausschusses ist kostenpflichtig: „Der Grundstücksmarktbericht kann über das Serviceportal Baden-Württemberg https://www.service-bw.de/zufi/leistungen/6015515 online käuflich erworben werden. Bei Bedarf kann der Grundstücksmarktbericht auch schriftlich bei der Geschäftsstelle des Gutachterausschusses der Stadt Mannheim, Glücksteinallee 11, 68163 Mannheim, oder per E-Mail an gutachterausschuss@mannheim.de erworben werden. Die Druckversion kostet 50 Euro, eine PDF-Datei 40 Euro.“ (Örtliche Fachinformation Mannheim 2025, 2. Ausgabe, S. 5). Ob der Bericht Vergleichsfaktoren für diese Objektart führt, ist ohne den Bericht nicht feststellbar. Ein Landeswert existiert in Baden-Württemberg nicht. Weg: Bericht über das Serviceportal Baden-Württemberg (https://www.service-bw.de/zufi/leistungen/6015515) oder bei der Geschäftsstelle (gutachterausschuss@mannheim.de) erwerben, oder Auskunft aus der Kaufpreissammlung nach § 195 BauGB (gebührenpflichtig).",
   "formel": null,
   "korrekturen": [],
   "belege": [
@@ -37842,6 +37849,11 @@
     "fundstelle": "Textsuche im Volltext, 2 Dokument(e), 27.10.2026",
     "wortlaut": "kein Treffer auf Vergleichsfaktor/Gebäudefaktor/Immobilienrichtwert",
     "url": "https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf"
+   },
+   {
+    "fundstelle": "Örtliche Fachinformation Mannheim 2025, 2. Ausgabe, S. 5 (gelesen 07.12.2026)",
+    "wortlaut": "Der Grundstücksmarktbericht kann über das Serviceportal Baden-Württemberg https://www.service-bw.de/zufi/leistungen/6015515 online käuflich erworben werden. Bei Bedarf kann der Grundstücksmarktbericht auch schriftlich bei der Geschäftsstelle des Gutachterausschusses der Stadt Mannheim, Glücksteinallee 11, 68163 Mannheim, oder per E-Mail an gutachterausschuss@mannheim.de erworben werden. Die Druckversion kostet 50 Euro, eine PDF-Datei 40 Euro.",
+    "url": "https://www.mannheim.de/sites/default/files/2026-06/Bodenrichtwerte%20BORIS%20BW_Oertliche%20Fachinformation-Mannheim_2025%20-%202.Ausgabe.pdf"
    }
   ],
   "geltungsbereich": {
@@ -37852,12 +37864,14 @@
    ]
   },
   "berichtsjahr": 2026,
-  "modellversion": "Vergleichsfaktoren (§ 20 ImmoWertV), Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim, Prüfstand 27.10.2026",
+  "modellversion": "Vergleichsfaktoren (§ 20 ImmoWertV), Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim, Prüfstand 07.12.2026",
   "modellansaetze": {},
   "quelle_url": "https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf",
   "quelle_parser": "v3001-vgf-sued-west (pdftotext -layout, Seitenbilder 60-110 dpi, Websuche; 27.10.2026)",
   "lizenz": "kein Wert - Lizenz nicht einschlägig",
-  "zugang": "auf_anfrage"
+  "zugang": "kostenpflichtig",
+  "gebuehr": "Grundstücksmarktbericht als PDF 40 Euro, Druck 50 Euro",
+  "bestell_url": "https://www.service-bw.de/zufi/leistungen/6015515"
  },
  {
   "land_code": "BW",
@@ -37871,8 +37885,8 @@
   "vollstaendig": false,
   "stufe": "E",
   "stufe_grund": "Sperre: kein Wert, Weg zur Quelle.",
-  "sperre_grund": "nicht_veroeffentlicht",
-  "warum_kein_wert": "Beim Ausschuss „Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim“ liegt kein frei verwendbarer Vergleichsfaktor (§ 20 ImmoWertV) für Eigentumswohnungen (ETW) vor. In den 2 frei abrufbaren Veröffentlichungen dieses Ausschusses (https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf (5 S.); https://www.mannheim.de/sites/default/files/2026-06/Bodenrichtwerte%20BORIS%20BW_Oertliche%20Fachinformation-Mannheim_2025%20-%202.Ausgabe.pdf (5 S.)) kommt weder „Vergleichsfaktor“ noch „Gebäudefaktor“ oder „Immobilienrichtwert“ vor (Textsuche 27.10.2026). Ob der Ausschuss Vergleichsfaktoren ableitet und abgibt, ist bei seiner Geschäftsstelle zu erfragen (Auskunft aus der Kaufpreissammlung nach § 195 BauGB, gebührenpflichtig). Ein Landeswert existiert in Baden-Württemberg nicht; BORIS-BW (www.gutachterausschuesse-bw.de) ist laut LGL-Infoblatt eine „kostenfreie Bodenrichtwertauskunft für Interessierte, die kommerzielle Nutzung ist ausgeschlossen“. Weg: Geschäftsstelle: Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim; Örtliche Fachinformationen: https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf; Bodenrichtwerte in BORIS-BW (www.gutachterausschuesse-bw.de).",
+  "sperre_grund": "kostenpflichtig",
+  "warum_kein_wert": "Beim Ausschuss „Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim“ liegt kein frei verwendbarer Vergleichsfaktor (§ 20 ImmoWertV) für Eigentumswohnungen (ETW) vor. Die frei abrufbaren Örtlichen Fachinformationen (5 S.) nennen keinen Vergleichsfaktor; der Grundstücksmarktbericht des Ausschusses ist kostenpflichtig: „Der Grundstücksmarktbericht kann über das Serviceportal Baden-Württemberg https://www.service-bw.de/zufi/leistungen/6015515 online käuflich erworben werden. Bei Bedarf kann der Grundstücksmarktbericht auch schriftlich bei der Geschäftsstelle des Gutachterausschusses der Stadt Mannheim, Glücksteinallee 11, 68163 Mannheim, oder per E-Mail an gutachterausschuss@mannheim.de erworben werden. Die Druckversion kostet 50 Euro, eine PDF-Datei 40 Euro.“ (Örtliche Fachinformation Mannheim 2025, 2. Ausgabe, S. 5). Ob der Bericht Vergleichsfaktoren für diese Objektart führt, ist ohne den Bericht nicht feststellbar. Ein Landeswert existiert in Baden-Württemberg nicht. Weg: Bericht über das Serviceportal Baden-Württemberg (https://www.service-bw.de/zufi/leistungen/6015515) oder bei der Geschäftsstelle (gutachterausschuss@mannheim.de) erwerben, oder Auskunft aus der Kaufpreissammlung nach § 195 BauGB (gebührenpflichtig).",
   "formel": null,
   "korrekturen": [],
   "belege": [
@@ -37880,6 +37894,11 @@
     "fundstelle": "Textsuche im Volltext, 2 Dokument(e), 27.10.2026",
     "wortlaut": "kein Treffer auf Vergleichsfaktor/Gebäudefaktor/Immobilienrichtwert",
     "url": "https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf"
+   },
+   {
+    "fundstelle": "Örtliche Fachinformation Mannheim 2025, 2. Ausgabe, S. 5 (gelesen 07.12.2026)",
+    "wortlaut": "Der Grundstücksmarktbericht kann über das Serviceportal Baden-Württemberg https://www.service-bw.de/zufi/leistungen/6015515 online käuflich erworben werden. Bei Bedarf kann der Grundstücksmarktbericht auch schriftlich bei der Geschäftsstelle des Gutachterausschusses der Stadt Mannheim, Glücksteinallee 11, 68163 Mannheim, oder per E-Mail an gutachterausschuss@mannheim.de erworben werden. Die Druckversion kostet 50 Euro, eine PDF-Datei 40 Euro.",
+    "url": "https://www.mannheim.de/sites/default/files/2026-06/Bodenrichtwerte%20BORIS%20BW_Oertliche%20Fachinformation-Mannheim_2025%20-%202.Ausgabe.pdf"
    }
   ],
   "geltungsbereich": {
@@ -37889,12 +37908,14 @@
    ]
   },
   "berichtsjahr": 2026,
-  "modellversion": "Vergleichsfaktoren (§ 20 ImmoWertV), Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim, Prüfstand 27.10.2026",
+  "modellversion": "Vergleichsfaktoren (§ 20 ImmoWertV), Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim, Prüfstand 07.12.2026",
   "modellansaetze": {},
   "quelle_url": "https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08222000-Oertliche-Fachinformationen-Mannheim_2025.pdf",
   "quelle_parser": "v3001-vgf-sued-west (pdftotext -layout, Seitenbilder 60-110 dpi, Websuche; 27.10.2026)",
   "lizenz": "kein Wert - Lizenz nicht einschlägig",
-  "zugang": "auf_anfrage"
+  "zugang": "kostenpflichtig",
+  "gebuehr": "Grundstücksmarktbericht als PDF 40 Euro, Druck 50 Euro",
+  "bestell_url": "https://www.service-bw.de/zufi/leistungen/6015515"
  },
  {
   "land_code": "BW",

@@ -18300,21 +18300,22 @@
   "zweig": "efh",
   "formel": {
    "form": "konstante",
-   "wert": 0.8,
+   "wert": 1.6,
    "einheit": "prozent"
   },
   "korrekturen": null,
   "modellansaetze": {
    "gesamtnutzungsdauer": 80,
-   "restnutzungsdauer_mittel": 38,
-   "bewirtschaftungskosten_quote": null,
-   "marktmiete_eur_qm": 5.9,
-   "kaufpreis_eur_qm": 2260,
-   "objektgroesse_qm": 154,
+   "restnutzungsdauer_mittel": 46,
+   "bewirtschaftungskosten_quote": 20,
+   "marktmiete_eur_qm": 7.7,
+   "kaufpreis_eur_qm": 3422,
+   "objektgroesse_qm": 156,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_regel": "ohne_zahl",
    "rohertrag_pruefebene": "objekt",
-   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 38 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf): „Die Berechnung der Zinssätze erfolgte vorrangig (soweit vorhanden) auf Grundlage von tatsächlich erzielten Mieten, sofern der Mietspiegel deren Nachhaltigkeit bestätigte.“. Einordnung: Regel ohne_zahl. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 38 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf): „Die Berechnung der Zinssätze erfolgte vorrangig (soweit vorhanden) auf Grundlage von tatsächlich erzielten Mieten, sofern der Mietspiegel deren Nachhaltigkeit bestätigte.“. Einordnung: Regel ohne_zahl. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026.",
+   "restnutzungsdauer_beleg": "lzs.csv (Stand 24.11.2026) fuehrt efh_rnd = 4 — offensichtlich abgeschnitten. Der Grundstuecksmarktbericht 2026 der Stadt Paderborn druckt fuer das freistehende Einfamilienhaus RND 25–74 Jahre, Mittel 46, Median 46 (Kap. 9.3, Stichprobentabelle S. 39, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf); uebrige Kenndaten (Kaufpreis 3.422 EUR/m², Miete 7,70 EUR/m²) stimmen mit der CSV ueberein. Korrigiert 07.12.2026."
   },
   "geltungsbereich": {
    "objektart_bez": "Einfamilienhaeuser, freistehend",
@@ -18325,16 +18326,16 @@
    {
     "art": "amtliche Veroeffentlichung",
     "fundstelle": "lzs.csv, Spalte efh_lzs, Zeile gaa_kennz=27000",
-    "wert": 0.8,
-    "standardabweichung": 0.8,
-    "fallzahl": 192,
-    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+    "wert": 1.6,
+    "standardabweichung": 0.6,
+    "fallzahl": 35,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
    }
   ],
   "stufe": "A",
   "stufe_grund": "amtlich, gutachterausschussscharf",
-  "fallzahl": 192,
-  "streuung": 0.8,
+  "fallzahl": 35,
+  "streuung": 0.6,
   "stichtag": "2025-12-31",
   "berichtsjahr": 2025,
   "modellversion": "GMD-NRW-2026",
@@ -18355,17 +18356,17 @@
   "zweig": "zfh",
   "formel": {
    "form": "konstante",
-   "wert": 0.9,
+   "wert": 2.4,
    "einheit": "prozent"
   },
   "korrekturen": null,
   "modellansaetze": {
    "gesamtnutzungsdauer": 80,
-   "restnutzungsdauer_mittel": 27,
-   "bewirtschaftungskosten_quote": null,
-   "marktmiete_eur_qm": 5.6,
-   "kaufpreis_eur_qm": 1570,
-   "objektgroesse_qm": 213,
+   "restnutzungsdauer_mittel": 34,
+   "bewirtschaftungskosten_quote": 22,
+   "marktmiete_eur_qm": 7.3,
+   "kaufpreis_eur_qm": 2449,
+   "objektgroesse_qm": 190,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_regel": "ohne_zahl",
    "rohertrag_pruefebene": "objekt",
@@ -18380,16 +18381,16 @@
    {
     "art": "amtliche Veroeffentlichung",
     "fundstelle": "lzs.csv, Spalte zfh_lzs, Zeile gaa_kennz=27000",
-    "wert": 0.9,
-    "standardabweichung": 0.9,
-    "fallzahl": 44,
-    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+    "wert": 2.4,
+    "standardabweichung": 0.6,
+    "fallzahl": 6,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
    }
   ],
   "stufe": "A",
   "stufe_grund": "amtlich, gutachterausschussscharf",
-  "fallzahl": 44,
-  "streuung": 0.9,
+  "fallzahl": 6,
+  "streuung": 0.6,
   "stichtag": "2025-12-31",
   "berichtsjahr": 2025,
   "modellversion": "GMD-NRW-2026",
@@ -18410,17 +18411,17 @@
   "zweig": "rhdhh",
   "formel": {
    "form": "konstante",
-   "wert": 0.9,
+   "wert": 1.7,
    "einheit": "prozent"
   },
   "korrekturen": null,
   "modellansaetze": {
    "gesamtnutzungsdauer": 80,
-   "restnutzungsdauer_mittel": 44,
-   "bewirtschaftungskosten_quote": null,
-   "marktmiete_eur_qm": 6.4,
-   "kaufpreis_eur_qm": 2650,
-   "objektgroesse_qm": 123,
+   "restnutzungsdauer_mittel": 45,
+   "bewirtschaftungskosten_quote": 21,
+   "marktmiete_eur_qm": 7.6,
+   "kaufpreis_eur_qm": 2917,
+   "objektgroesse_qm": 128,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_regel": "ohne_zahl",
    "rohertrag_pruefebene": "objekt",
@@ -18435,15 +18436,15 @@
    {
     "art": "amtliche Veroeffentlichung",
     "fundstelle": "lzs.csv, Spalte rhdhh_lzs, Zeile gaa_kennz=27000",
-    "wert": 0.9,
+    "wert": 1.7,
     "standardabweichung": 0.8,
-    "fallzahl": 44,
-    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+    "fallzahl": 40,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
    }
   ],
   "stufe": "A",
   "stufe_grund": "amtlich, gutachterausschussscharf",
-  "fallzahl": 44,
+  "fallzahl": 40,
   "streuung": 0.8,
   "stichtag": "2025-12-31",
   "berichtsjahr": 2025,
@@ -18465,17 +18466,17 @@
   "zweig": "dreifh",
   "formel": {
    "form": "konstante",
-   "wert": 1.8,
+   "wert": 2.5,
    "einheit": "prozent"
   },
   "korrekturen": null,
   "modellansaetze": {
    "gesamtnutzungsdauer": 80,
-   "restnutzungsdauer_mittel": 28,
-   "bewirtschaftungskosten_quote": null,
-   "marktmiete_eur_qm": 5.6,
-   "kaufpreis_eur_qm": 1370,
-   "objektgroesse_qm": 286,
+   "restnutzungsdauer_mittel": 37,
+   "bewirtschaftungskosten_quote": 26,
+   "marktmiete_eur_qm": 6.6,
+   "kaufpreis_eur_qm": 2038,
+   "objektgroesse_qm": 252,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_regel": "ohne_zahl",
    "rohertrag_pruefebene": "objekt",
@@ -18490,16 +18491,16 @@
    {
     "art": "amtliche Veroeffentlichung",
     "fundstelle": "lzs.csv, Spalte dreifh_lzs, Zeile gaa_kennz=27000",
-    "wert": 1.8,
-    "standardabweichung": 0.9,
-    "fallzahl": 21,
-    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+    "wert": 2.5,
+    "standardabweichung": 0.7,
+    "fallzahl": 9,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
    }
   ],
   "stufe": "A",
   "stufe_grund": "amtlich, gutachterausschussscharf",
-  "fallzahl": 21,
-  "streuung": 0.9,
+  "fallzahl": 9,
+  "streuung": 0.7,
   "stichtag": "2025-12-31",
   "berichtsjahr": 2025,
   "modellversion": "GMD-NRW-2026",
@@ -18520,17 +18521,17 @@
   "zweig": "mfh",
   "formel": {
    "form": "konstante",
-   "wert": 2.6,
+   "wert": 3.4,
    "einheit": "prozent"
   },
   "korrekturen": null,
   "modellansaetze": {
    "gesamtnutzungsdauer": 80,
-   "restnutzungsdauer_mittel": 32,
-   "bewirtschaftungskosten_quote": null,
-   "marktmiete_eur_qm": 6.2,
-   "kaufpreis_eur_qm": 1370,
-   "objektgroesse_qm": 424,
+   "restnutzungsdauer_mittel": 37,
+   "bewirtschaftungskosten_quote": 26,
+   "marktmiete_eur_qm": 7.1,
+   "kaufpreis_eur_qm": 1642,
+   "objektgroesse_qm": 569,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_regel": "ohne_zahl",
    "rohertrag_pruefebene": "objekt",
@@ -18545,16 +18546,16 @@
    {
     "art": "amtliche Veroeffentlichung",
     "fundstelle": "lzs.csv, Spalte mfh_lzs, Zeile gaa_kennz=27000",
-    "wert": 2.6,
-    "standardabweichung": 1.2,
-    "fallzahl": 23,
-    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+    "wert": 3.4,
+    "standardabweichung": 1.1,
+    "fallzahl": 18,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
    }
   ],
   "stufe": "A",
   "stufe_grund": "amtlich, gutachterausschussscharf",
-  "fallzahl": 23,
-  "streuung": 1.2,
+  "fallzahl": 18,
+  "streuung": 1.1,
   "stichtag": "2025-12-31",
   "berichtsjahr": 2025,
   "modellversion": "GMD-NRW-2026",
@@ -18572,44 +18573,154 @@
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in der Stadt Paderborn",
   "gaa_kennz": "27000",
   "kennzahl": "liegenschaftszinssatz",
-  "zweig": "we_s",
+  "zweig": "ggg",
   "formel": {
    "form": "konstante",
-   "wert": 1.3,
+   "wert": 4.2,
    "einheit": "prozent"
   },
   "korrekturen": null,
   "modellansaetze": {
    "gesamtnutzungsdauer": 80,
-   "restnutzungsdauer_mittel": 44,
-   "bewirtschaftungskosten_quote": null,
-   "marktmiete_eur_qm": 6.9,
-   "kaufpreis_eur_qm": 2330,
-   "objektgroesse_qm": 86,
+   "restnutzungsdauer_mittel": 29,
+   "bewirtschaftungskosten_quote": 19,
+   "marktmiete_eur_qm": 7.9,
+   "kaufpreis_eur_qm": 1808,
+   "objektgroesse_qm": 626,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_regel": "ohne_zahl",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 38 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf): „Die Berechnung der Zinssätze erfolgte vorrangig (soweit vorhanden) auf Grundlage von tatsächlich erzielten Mieten, sofern der Mietspiegel deren Nachhaltigkeit bestätigte.“. Einordnung: Regel ohne_zahl. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
   },
   "geltungsbereich": {
-   "objektart_bez": "Wohnungseigentum, selbstgenutzt",
+   "objektart_bez": "gemischt genutzte Gebaeude",
    "region": "OWL",
    "ausgewertete_geschaeftsjahre": 1
   },
   "belege": [
    {
     "art": "amtliche Veroeffentlichung",
-    "fundstelle": "lzs.csv, Spalte we_s_lzs, Zeile gaa_kennz=27000",
-    "wert": 1.3,
-    "standardabweichung": 1.1,
-    "fallzahl": 94,
-    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+    "fundstelle": "lzs.csv, Spalte ggg_lzs, Zeile gaa_kennz=27000",
+    "wert": 4.2,
+    "standardabweichung": 1.4,
+    "fallzahl": 11,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
+   }
+  ],
+  "stufe": "B",
+  "stufe_grund": "Streuung 33 % ueber Schwelle 25 % (Gewerbe)",
+  "fallzahl": 11,
+  "streuung": 1.4,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "v1083-WLZS",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16"
+ },
+ {
+  "land_code": "NW",
+  "ags": "05774032",
+  "ebene": "gemeinde",
+  "gebiet_name": "Paderborn",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte in der Stadt Paderborn",
+  "gaa_kennz": "27000",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "buero",
+  "formel": {
+   "form": "konstante",
+   "wert": 4.5,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 60,
+   "restnutzungsdauer_mittel": 32,
+   "bewirtschaftungskosten_quote": 20,
+   "marktmiete_eur_qm": 8.2,
+   "kaufpreis_eur_qm": 1292,
+   "objektgroesse_qm": 1136,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 38 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf): „Die Berechnung der Zinssätze erfolgte vorrangig (soweit vorhanden) auf Grundlage von tatsächlich erzielten Mieten, sofern der Mietspiegel deren Nachhaltigkeit bestätigte.“. Einordnung: Regel ohne_zahl. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Buero",
+   "region": "OWL",
+   "ausgewertete_geschaeftsjahre": 2
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte buero_lzs, Zeile gaa_kennz=27000",
+    "wert": 4.5,
+    "standardabweichung": 0.8,
+    "fallzahl": 5,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
+   }
+  ],
+  "stufe": "B",
+  "stufe_grund": "amtlicher Vermerk: statistisch unsicher",
+  "fallzahl": 5,
+  "streuung": 0.8,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "v1083-WLZS",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16"
+ },
+ {
+  "land_code": "NW",
+  "ags": "05774032",
+  "ebene": "gemeinde",
+  "gebiet_name": "Paderborn",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte in der Stadt Paderborn",
+  "gaa_kennz": "27000",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "gegi",
+  "formel": {
+   "form": "konstante",
+   "wert": 5.6,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 40,
+   "restnutzungsdauer_mittel": 29,
+   "bewirtschaftungskosten_quote": 16,
+   "marktmiete_eur_qm": 7.1,
+   "kaufpreis_eur_qm": 1070,
+   "objektgroesse_qm": 2598,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 38 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf): „Die Berechnung der Zinssätze erfolgte vorrangig (soweit vorhanden) auf Grundlage von tatsächlich erzielten Mieten, sofern der Mietspiegel deren Nachhaltigkeit bestätigte.“. Einordnung: Regel ohne_zahl. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Gewerbe und Industrie",
+   "region": "OWL",
+   "ausgewertete_geschaeftsjahre": 1
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte gegi_lzs, Zeile gaa_kennz=27000",
+    "wert": 5.6,
+    "standardabweichung": 1.4,
+    "fallzahl": 12,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
    }
   ],
   "stufe": "A",
   "stufe_grund": "amtlich, gutachterausschussscharf",
-  "fallzahl": 94,
-  "streuung": 1.1,
+  "fallzahl": 12,
+  "streuung": 1.4,
   "stichtag": "2025-12-31",
   "berichtsjahr": 2025,
   "modellversion": "GMD-NRW-2026",
@@ -18630,17 +18741,17 @@
   "zweig": "we_v",
   "formel": {
    "form": "konstante",
-   "wert": 2,
+   "wert": 1.6,
    "einheit": "prozent"
   },
   "korrekturen": null,
   "modellansaetze": {
    "gesamtnutzungsdauer": 80,
-   "restnutzungsdauer_mittel": 52,
-   "bewirtschaftungskosten_quote": null,
-   "marktmiete_eur_qm": 7.7,
-   "kaufpreis_eur_qm": 2430,
-   "objektgroesse_qm": 85,
+   "restnutzungsdauer_mittel": 57,
+   "bewirtschaftungskosten_quote": 30,
+   "marktmiete_eur_qm": 8.3,
+   "kaufpreis_eur_qm": 3269,
+   "objektgroesse_qm": 75,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_regel": "ohne_zahl",
    "rohertrag_pruefebene": "objekt",
@@ -18655,16 +18766,16 @@
    {
     "art": "amtliche Veroeffentlichung",
     "fundstelle": "lzs.csv, Spalte we_v_lzs, Zeile gaa_kennz=27000",
-    "wert": 2,
-    "standardabweichung": 0.8,
-    "fallzahl": 30,
-    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+    "wert": 1.6,
+    "standardabweichung": 0.7,
+    "fallzahl": 598,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, lzs.csv Dateistand 24.11.2026), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-12-07. KORREKTUR 07.12.2026: der Stand 2026-09-15 fuehrte in dieser Zeile die Werte des Kreises Paderborn (gaa_kennz 32100); der neue Stand stimmt mit dem Grundstuecksmarktbericht 2026 der Stadt Paderborn ueberein (Kap. 9.3, S. 39-41, https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_27000_2026.pdf)."
    }
   ],
   "stufe": "A",
   "stufe_grund": "amtlich, gutachterausschussscharf",
-  "fallzahl": 30,
-  "streuung": 0.8,
+  "fallzahl": 598,
+  "streuung": 0.7,
   "stichtag": "2025-12-31",
   "berichtsjahr": 2025,
   "modellversion": "GMD-NRW-2026",
