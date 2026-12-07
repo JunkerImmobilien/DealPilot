@@ -209,6 +209,7 @@ curl -X PUT -H <span class="s">"X-API-Key: dpk_live_KEY"</span> -H <span class="
             <tr><td>Sichtbarkeit</td><td>Klartext-Key wird genau <b>einmal</b> bei Erstellung angezeigt</td></tr>
             <tr><td>Widerruf</td><td>Jederzeit in den Einstellungen, gilt sofort</td></tr>
             <tr><td>Bereich</td><td><code>read</code> nur lesen, <code>write</code> lesen und schreiben, <code>crud</code> dazu löschen, <code>delete</code> darf löschen. Ein Aufruf außerhalb des Bereichs bekommt <code>403</code>. Der Bereich <code>flow</code> ist der Schlüssel des Makler-Hubs und darf nur die Flow-Endpunkte unten</td></tr>
+            <tr><td>Freigabe</td><td>Ein Schlüssel erreicht genau die Endpunkte, die unter 04 stehen. Jeder andere Pfad der App antwortet mit <code>403</code> und dem Code <code>API_ROUTE_NICHT_FREIGEGEBEN</code>. In der App angemeldet bleibt alles wie gewohnt</td></tr>
             <tr><td>Rechenkerne</td><td><code>/rechenkerne/rnd</code> und <code>/rechenkerne/verkehrswert</code> brauchen zusätzlich den Zusatz „Schnittstelle Rechenkerne“, Stand über <code>GET /rechenkerne/kontingent</code></td></tr></table>
           </div>
           <div class="apsec" id="ap-ep"><h2><span class="num">04</span> Endpunkte</h2>
@@ -257,9 +258,14 @@ curl -X PUT -H <span class="s">"X-API-Key: dpk_live_KEY"</span> -H <span class="
             <div class="ep"><span class="mm post">POST</span><span class="path">/objects/:id/berechnen</span><span class="desc">Kennzahlen, Deal Score und Quick-Check auf dem Server mit dem Profil des Kontos, kostenlos. <code>{ expectedVersion, speichern }</code></span></div>
             <div class="ep"><span class="mm post">POST</span><span class="path">/objects/:id/offerte</span><span class="desc">Kaufpreis-Offerte aus der Objekt-ID, nichts wird versendet. <code>{ expectedVersion, speichern, vorschau }</code></span></div>
             <div class="ep"><span class="mm post">POST</span><span class="path">/agent/frage</span><span class="desc">Frage an den Co-Piloten: <code>{ text, objekt_id, darf_kosten, kosten_token, verlauf }</code>. Schreibvorschläge kommen als Token zurück, dann <code>/agent/bestaetigen</code> bzw. <code>/agent/verwerfen</code> mit <code>{ token }</code></span></div>
+            <div class="ep"><span class="mm post">POST</span><span class="path">/agent/bestaetigen</span><span class="desc">Schreibvorschlag des Co-Piloten ausführen: <code>{ token }</code></span></div>
+            <div class="ep"><span class="mm post">POST</span><span class="path">/agent/verwerfen</span><span class="desc">Schreibvorschlag verwerfen: <code>{ token }</code></span></div>
             <div class="ep"><span class="mm post">POST</span><span class="path">/kosten/anfrage</span><span class="desc">Freigabe für einen kostenpflichtigen Abruf anfragen: <code>{ stufe, objekt_id }</code> (Stufe 1 bis 3). Danach <code>/kosten/freigeben</code> oder <code>/kosten/ablehnen</code> mit <code>{ token }</code></span></div>
+            <div class="ep"><span class="mm post">POST</span><span class="path">/kosten/freigeben</span><span class="desc">Angefragte Freigabe bestätigen: <code>{ token }</code>, danach gilt sie als <code>kosten_token</code></span></div>
+            <div class="ep"><span class="mm post">POST</span><span class="path">/kosten/ablehnen</span><span class="desc">Angefragte Freigabe ablehnen: <code>{ token }</code></span></div>
             <div class="ep"><span class="mm post">POST</span><span class="path">/marktbericht/reports/from-dealpilot</span><span class="desc">Marktbericht zu einem Objekt abrufen, nur mit freigegebenem <code>kosten_token</code></span></div>
             <div class="ep"><span class="mm get">GET</span><span class="path">/flow/profil</span><span class="desc">Richtwerte und Ziele des Kontos lesen, <code>PUT</code> setzt sie (dieselben Einstellungen wie in der App)</span></div>
+            <div class="ep"><span class="mm put">PUT</span><span class="path">/flow/profil</span><span class="desc">Richtwerte und Ziele setzen, dieselben Felder wie beim Lesen</span></div>
             <div class="ep"><span class="mm get">GET</span><span class="path">/immometrica/ereignisse</span><span class="desc">Ereignisse der ImmoMetrica-Suchaufträge (neu, Preis gesenkt, unter Zielpreis) seit <code>?seit=</code> (Zeit oder Ereignis-ID, sonst 7 Tage)</span></div>
 
             <p class="lead" style="margin-top:18px">Antwort-Beispiel <code>GET /objects/:id</code> (gekürzt):</p>
@@ -287,7 +293,7 @@ curl -X PUT -H <span class="s">"X-API-Key: dpk_live_KEY"</span> -H <span class="
           <div class="apsec" id="ap-fehler"><h2><span class="num">06</span> Fehler &amp; Limits</h2>
             <table><tr><th>Status</th><th>Bedeutung</th></tr>
             <tr><td><code>401</code></td><td>Kein/ung&uuml;ltiger Key</td></tr>
-            <tr><td><code>403</code></td><td>Kein Pro / deaktiviert, oder der Bereich des Schlüssels erlaubt den Aufruf nicht</td></tr>
+            <tr><td><code>403</code></td><td>Kein Pro / deaktiviert, der Bereich des Schlüssels erlaubt den Aufruf nicht, oder der Endpunkt ist für API-Schlüssel nicht freigegeben</td></tr>
             <tr><td><code>409</code></td><td>Versionskonflikt: <code>expectedVersion</code> passt nicht mehr, erst neu lesen</td></tr>
             <tr><td><code>404</code></td><td>Objekt nicht gefunden</td></tr>
             <tr><td><code>400</code></td><td>Validierungsfehler, Details stehen im Antwort-Body</td></tr>
