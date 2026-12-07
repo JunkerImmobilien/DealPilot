@@ -1176,7 +1176,7 @@ label.dp-required.qc-required::after {
         <div class="f"><label>Anzahl Etagen</label><input id="etagen_ges" type="text" inputmode="decimal" placeholder="z.B. 3">
           <!-- vollgeschosse-feld · 07.12.2026 · kleine Zeile direkt unter „Anzahl Etagen“ (Marcel: „Wir haben aber ein Feld Anzahl Etagen“), nur Haus und nur wo das Modell des Gutachterausschusses (Immobilienrichtwert) die Geschosszahl fuehrt. js/vollgeschosse-feld.js blendet sie ein und setzt Beschriftung und Hinweis je Modell. -->
           <div id="vollgeschosse_feld" class="od-vg" style="display:none;margin-top:6px">
-            <div style="display:flex;align-items:center;gap:6px"><label for="vollgeschosse" id="vollgeschosse_label" style="flex:1 1 auto;min-width:0;font-size:11px;line-height:1.25;margin:0" title="Das Modell des Gutachterausschusses rechnet mit der Geschosszahl. „Anzahl Etagen“ ist nicht dasselbe: ein ausgebautes Dachgeschoss ist nicht immer ein Vollgeschoss. Die Zeile erscheint nur, wo sie gebraucht wird.">davon Vollgeschosse</label><input id="vollgeschosse" type="text" inputmode="numeric" placeholder="z.B. 1" style="flex:0 0 52px;width:52px;text-align:center"></div>
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px"><label for="vollgeschosse" id="vollgeschosse_label" style="display:block;font-size:11px;line-height:1.25;margin:0;overflow-wrap:anywhere" title="Das Modell des Gutachterausschusses rechnet mit der Geschosszahl. „Anzahl Etagen“ ist nicht dasselbe: ein ausgebautes Dachgeschoss ist nicht immer ein Vollgeschoss. Die Zeile erscheint nur, wo sie gebraucht wird.">davon Vollgeschosse</label><input id="vollgeschosse" type="text" inputmode="numeric" placeholder="z.B. 1" style="width:64px;max-width:100%;text-align:center"></div>
             <small id="vollgeschosse_kurz" style="display:block;margin-top:3px;font-size:10.5px;line-height:1.3;color:var(--muted)"></small>
             <details id="vollgeschosse_mehr" style="margin-top:2px;font-size:10.5px;line-height:1.35;color:var(--muted)"><summary style="cursor:pointer">Wie zählt der Ausschuss?</summary><span id="vollgeschosse_hilfe"></span></details>
             <small id="vollgeschosse_warn" style="display:none;margin-top:3px;font-size:10.5px;line-height:1.3;color:#B8625C"></small>
@@ -4292,7 +4292,7 @@ label.dp-required.qc-required::after {
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
 <script src="js/objektart-felder.js?v=v5470d4"></script>
 <script src="js/vgf-merkmale.js?v=v6311gm1"></script>
-<script src="js/vollgeschosse-feld.js?v=v6485vg"></script>
+<script src="js/vollgeschosse-feld.js?v=v6486vg"></script>
 <!-- v3073: Detailgrad Einsteiger · Fortgeschritten · Experte - Zuordnung (erzeugt aus design/Vorschläge/arbeitsbereich-detailgrad-zuordnung.json) und Modul -->
 <script src="js/data/detailgrad-zuordnung.js?v=v3950"></script>
 <script src="js/detailgrad.js?v=v4810m"></script>
@@ -4330,7 +4330,7 @@ label.dp-required.qc-required::after {
 <script src="js/pilot-figur.js?v=v2189"></script>
 <script src="js/prozess-atlas.js?v=start-verbinden-1b"></script>
 <script src="js/prozess-atlas-gesamt.js?v=v5870"></script>
-<script src="js/messe-drehbuch.js?v=vid-1207"></script>
+<script src="js/messe-drehbuch.js?v=vid-1207a"></script>
 <script src="js/hinweise.js?v=v2204"></script>
 <script src="js/pilot-tower.js?v=pilotprod-2"></script>
   <script src="js/dp-band-fix.js?v=cockpit-tempo-2"></script> <!-- v863-band-fix, v1117: 32/15 -->

@@ -53,7 +53,7 @@
     var v = wert('vollgeschosse');
     if (!v) return '';
     var z = zahl(v);
-    if (z == null || z !== Math.round(z) || z < 1 || z > 5) return 'Bitte eine ganze Zahl von 1 bis 5 eintragen.';
+    if (z == null || z !== Math.round(z) || z < 1 || (z > 5 && !(m && m.werte && m.werte.length))) return 'Bitte eine ganze Zahl von 1 bis 5 eintragen.';
     if (m && Array.isArray(m.werte) && m.werte.length && m.werte.indexOf(String(z)) < 0) {
       return 'Der Gutachterausschuss führt nur ' + m.werte.join(', ') + '. Mit ' + z + ' rechnet der Vergleichswert aus dem Immobilienrichtwert nicht.';
     }
