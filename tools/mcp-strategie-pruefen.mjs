@@ -188,6 +188,9 @@ console.log('B  objekt_zielbild');
   ok(k.ok && k.phase === 'ankauf' && k.empfehlung.text === 'Verhandeln' && k.fehlt.length === 1 && /Mieterhöhung und Zielbild/.test(k.fehlt[0].was) && k.hochrechnung === null, 'Ankauf: Empfehlung des Scores, ohne Potenzial „fehlt“ und keine Hochrechnung');
   const { e: fr } = await ruf('objekt_zielbild', { id: ID(1) }, 'fremd');
   ok(fr.ok === false && fr.gefunden === false, 'Gegenprobe: fremdes Konto');
+  const sbE = JSON.parse(JSON.stringify(STECKBRIEF[ID(1)])); sbE.gesamtbewertung.hebel[1] = 'Finanzierung: Zinsbindung und Auszahlungsdatum eintragen, dann zeigt DealPilot den Termin für die Anschlussfinanzierung';
+  const zE = SG.zielbildAus(JSON.parse(JSON.stringify(OBJ[ID(1)])), sbE, BZ.matrix(BZW, [80]), { heute: HEUTE, basis: 'https://app.test' });
+  ok(/^Zinsbindung endet 06\/2028 \(noch 18 Monate\)/.test(zE.hebel[1].text) && /DealPilot-Marktzins/.test(zE.hebel[1].markt), 'Hebel „eintragen“, obwohl das Ende gespeichert ist: das gespeicherte Ende 06/2028 nennen (gemessen 2026-039)');
   ok(SG.hochrechnungMiete({}) === SG.HOCHRECHNUNG && SG.hochrechnungMiete({ _potenzial: { zusammenfassung: { wohnungen: [{ soll: 1, soll_herkunft: 'eigene Angabe' }] } } }) === SG.HOCHRECHNUNG + ' Die Soll-Mieten dieses Objekts sind eigene Angaben aus dem Reiter Miete.', 'Hochrechnung: ohne Wohnungen nur der Satz, alle eigen = eigener Zusatz');
 }
 

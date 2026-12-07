@@ -263,7 +263,11 @@ function zielbildAus(z, sb, m, opt) {
       const text = 'Heute rund ' + pct(an.markt.sollzins_pct) + ' für ' + an.markt.bindung_jahre + ' Jahre bei ' + an.markt.ltv_stufe_pct + ' % Beleihung (DealPilot-Marktzins'
         + (anschluss.stand ? ', Stand ' + anschluss.stand : '') + ')' + (an.zins_objekt_pct != null ? ', am Objekt ' + pct(an.zins_objekt_pct) : '') + '.';
       const fi = hebel.find((h) => /Finanzierung/.test(h.bereich));
-      if (fi) fi.markt = text; else hebel.push({ bereich: 'Finanzierung', text: 'Anschlussfinanzierung vergleichen.', markt: text });
+      /* bestandHebel liest das Ende der Bindung aus Auszahlung bzw. Kaufdatum (JJJJ-MM-TT). Steht dort „01.2025“, sagt es „eintragen“,
+         obwohl die App das Ende gespeichert hat (_kpis_bindung_ende, gemessen 2026-039): dann das gespeicherte Ende nennen. */
+      const endeText = an.bindung_ende_text ? 'Zinsbindung endet ' + an.bindung_ende_text + (an.monate_bis_ende != null ? (an.monate_bis_ende >= 0 ? ' (noch ' + an.monate_bis_ende + ' Monate)' : ' (abgelaufen)') : '') + ', Anschlussfinanzierung rechtzeitig vergleichen.' : null;
+      if (fi) { fi.markt = text; if (endeText && /eintragen/.test(fi.text)) fi.text = endeText; }
+      else hebel.push({ bereich: 'Finanzierung', text: endeText || 'Anschlussfinanzierung vergleichen.', markt: text });
     }
   }
   let empfehlung;
@@ -453,6 +457,8 @@ function steuerMd(e) {
   if (e.steuer_hinweis) t.push(e.steuer_hinweis);
   t.push('AfA: ' + (e.afa.betrag != null ? eur(e.afa.betrag) : FEHLT) + (e.afa.satz_pct != null ? ' (' + String(e.afa.satz_pct).replace('.', ',') + ' % ' : ' (') + (e.afa.gebaeudeanteil_pct != null ? 'auf den Gebäudeanteil von ' + String(e.afa.gebaeudeanteil_pct).replace('.', ',') + ' %)' : 'Gebäudeanteil fehlt)'));
   t.push('**Verlauf**\n\n' + tab(['Jahr', 'Ergebnis V+V', 'Steuerwirkung'], e.verlauf.map((r) => [r.jahr, eur(r.ergebnis_vv), eur(r.steuerwirkung)])));
+  const hj = new Date().getFullYear();
+  if (e.verlauf.length && e.verlauf[e.verlauf.length - 1].jahr > hj) t.push('Jahre nach ' + hj + ' sind der Plan aus der Rechnung der App.');
   if (e.wendepunkt) t.push('Ab ' + e.wendepunkt + ' dauerhaft Gewinn aus Vermietung.');
   const g = e.grenze15;
   if (g && g.vorhanden) t.push('**15-%-Grenze:** ' + g.text + (g.sanierung_am_objekt ? ' Sanierung am Objekt: ' + eur(g.sanierung_am_objekt.betrag) + ' (' + g.sanierung_am_objekt.art + ').' : '')
