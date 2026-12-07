@@ -19,7 +19,8 @@ const REPO = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const BASIS = (process.argv.find((a) => a.startsWith('--basis=')) || '').slice(8).replace(/\/$/, '');
 const ORG = 'https://dealpilot.immo/#organisation', SW = 'https://dealpilot.immo/#software';
 const NEU = ['mietrendite-berechnen.html', 'afa-rechner-immobilie.html', 'immobilienfinanzierung-berechnen.html',
-  'excel-oder-software-immobilienkalkulation.html', 'immobilie-als-kapitalanlage.html', 'immobilien-portfolio-software.html', 'glossar.html'];
+  'excel-oder-software-immobilienkalkulation.html', 'immobilie-als-kapitalanlage.html', 'immobilien-portfolio-software.html', 'glossar.html',
+  /* landing-connector-1 (07.12.2026) */ 'claude-chatgpt.html'];
 const RECHT = new Set(['agb.html', 'impressum.html', 'datenschutz.html']);
 let fehler = 0, punkte = 0;
 const ok = (b, t) => { punkte++; if (!b) { fehler++; console.error('ROT  ' + t); } };
