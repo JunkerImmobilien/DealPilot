@@ -701,7 +701,9 @@
   /* ── v6260 · Videothek-Empfehlung ─────────────────────────────────────────────────────────────────────────────── */
   var VT_KEY = 'start_videothek', VT_QUELLE = 'landing/assets/videothek/videos.json?v=landing-videothek-28';
   var VT_WAHL = {
-    investor: ['ueberblick-1-quick-boarding', 'ueberblick-2-objekt-bis-investment-pdf', 'modul-03-datenaufnahme-vier-wege'],   /* v6290 · Marcel 06.12.: Basis-Videos statt Werbespot */
+    /* vid-1207 · Marcel 07.12.: „Einrichten: die ersten Schritte“ zuerst. Gezeigt werden die ersten DREI, die videos.json
+       fertig führt (nicht geplant): solange das neue Video fehlt, bleibt es bei Ü1, Ü2 und Modul 03 wie seit v6290. */
+    investor: ['ueberblick-0-einrichten', 'ueberblick-1-quick-boarding', 'ueberblick-2-objekt-bis-investment-pdf', 'modul-03-datenaufnahme-vier-wege'],
     partner: ['partner-1', 'partner-2', 'partner-3']
   };
   var vtZwingend = false;   /* aus der Pilot-Hilfe zurückgeholt: auch für ältere Konten zeigen */
@@ -755,7 +757,7 @@
         if (!vtZwingend && e[0] && e[0][VT_KEY] === true) return;
         var D = e[1] || {}, alle = (D.videos || []).filter(function (v) { return v && v.datei && !v.geplant; });
         var basis = 'landing/' + (D.basis_bilder || 'assets/videothek/');
-        var liste = VT_WAHL[partner ? 'partner' : 'investor'].map(function (id) { return alle.filter(function (v) { return v.id === id; })[0]; }).filter(Boolean);
+        var liste = VT_WAHL[partner ? 'partner' : 'investor'].map(function (id) { return alle.filter(function (v) { return v.id === id; })[0]; }).filter(Boolean).slice(0, 3);   /* vid-1207 · höchstens drei */
         if (liste.length < 3) {   /* umbenannt oder entfernt: mit der Reihe auffüllen, nie erfinden */
           alle.filter(function (v) { return v.kategorie === (partner ? 'partner' : 'ueberblick') && liste.indexOf(v) < 0 && v.dauer < 900; }).forEach(function (v) { if (liste.length < 3) liste.push(v); });
         }
