@@ -56,6 +56,7 @@ ok(!!(Q && Q.vergleichAussage), 'QcHeuristik.vergleichAussage vorhanden');
 const a1 = Q.vergleichAussage(300000, { verkehrswert: 375000, durchschnitt: 280000, durchschnitt_qm: 2800 });
 ok(a1 && a1.basis === 'verkehrswert' && a1.pct === 20 && a1.richtung === 'unter', 'mit Verkehrswert 375.000 €: Basis Verkehrswert, 20 % unter (auf den Verkehrswert gerechnet) (' + (a1 && a1.kurz) + ')');
 ok(a1 && a1.kurz === '20 % unter dem Verkehrswert (indikativ)', 'Wortlaut „20 % unter dem Verkehrswert (indikativ)“');
+ok(a1 && a1.satz === 'Verkehrswert (indikativ) 375.000 €, der Kaufpreis liegt 20 % darunter.', 'Satz: „Verkehrswert (indikativ) 375.000 €, der Kaufpreis liegt 20 % darunter.“ (' + (a1 && a1.satz) + ')');
 ok(a1 && a1.daneben === 'Durchschnitt der Gegend 2.800 €/m²', 'Durchschnitt der Gegend steht daneben (' + (a1 && a1.daneben) + ')');
 const a2 = Q.vergleichAussage(300000, { verkehrswert: 375000, verkehrswert_art: 'gutachten', durchschnitt: 280000 });
 ok(a2 && /Verkehrswert laut Gutachten/.test(a2.kurz) && /Durchschnitt der Gegend rund 280\.000 €/.test(a2.daneben), 'Gutachten: „laut Gutachten“, Durchschnitt ohne m² als Betrag');

@@ -588,13 +588,13 @@ window.QcHeuristik = (function () {
     if (basis == null) return null;
     var pct = Math.round((basis - kp) / basis * 100);
     var richtung = pct === 0 ? 'gleich' : (pct > 0 ? 'unter' : 'ueber');
-    var name, nameGen;
+    var name, nameGen, nameNom;
     if (mitVw) {
       var zus = o.verkehrswert_art === 'gutachten' ? ' laut Gutachten' : o.verkehrswert_art === 'bank' ? ' laut Bankbewertung' : ' (indikativ)';
-      name = 'dem Verkehrswert' + zus; nameGen = 'des Verkehrswerts' + zus;
+      name = 'dem Verkehrswert' + zus; nameGen = 'des Verkehrswerts' + zus; nameNom = 'Verkehrswert' + zus;
     } else {
       var st = o.stelle === 'high' ? ' (oberes Ende der Spanne)' : o.stelle === 'low' ? ' (unteres Ende der Spanne)' : '';
-      name = 'dem Durchschnitt der Gegend' + st; nameGen = 'des Durchschnitts der Gegend' + st;
+      name = 'dem Durchschnitt der Gegend' + st; nameGen = 'des Durchschnitts der Gegend' + st; nameNom = 'Durchschnitt der Gegend' + st;
     }
     var kurz = richtung === 'gleich' ? 'auf Höhe ' + nameGen
       : Math.abs(pct) + ' % ' + (richtung === 'unter' ? 'unter ' : 'über ') + name;
@@ -604,7 +604,10 @@ window.QcHeuristik = (function () {
       else if (isFinite(dsch) && dsch > 0) daneben = 'Durchschnitt der Gegend rund ' + _fmtEur(dsch);
     }
     return { basis: mitVw ? 'verkehrswert' : 'durchschnitt', wert: basis, pct: pct, richtung: richtung,
-      kurz: kurz, satz: 'Der Kaufpreis liegt ' + kurz + ' (' + _fmtEur(basis) + ').', daneben: daneben };
+      kurz: kurz, daneben: daneben,
+      /* „Verkehrswert (indikativ) 710.000 €, der Kaufpreis liegt 23 % darunter.“ */
+      satz: nameNom + ' ' + _fmtEur(basis) + ', der Kaufpreis liegt ' + (richtung === 'gleich' ? 'auf gleicher Höhe.'
+        : Math.abs(pct) + ' % ' + (richtung === 'unter' ? 'darunter.' : 'darüber.')) };
   }
 
   function empfehlung(d, betont, nichtAnwendbar) {
