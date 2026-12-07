@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ Prod-Rollout der Staging-Pakete 06.12. (release-1207: chatgpt-1, v6220, v6240, v6250, v6260, v6270/v6280, v6290, v6300/a, v6310, v6340, v6360/b, v6370, dc-weiter-1, Mietspiegel Schwedt/Grevenbroich) · FERTIG 07.12.2026, Staging 09a68daeb + 79ad71d2e, Prod 0db98f193 + c0f45c3e8
+Befund: per Merge auf main statt rollout-prod.ps1, Hückelhoven 05370020 und die Staging-Demos (checks-ideen, demo-hero-3d) bewusst draußen. Sieben Prüfer waren veraltet (dhh G/I/K2, claude-pilot, mcp-jahresabschluss, mcp-pruefen live, mcp-eingabe live), nicht die Pakete; nachgezogen. Migrationen 147–150 auf Prod, eigenes KI_SCHLUESSEL_GEHEIMNIS. Nachweis im Journal (projektanweisung-hauptapp.md, 07.12.2026). **Offen:** Hückelhoven (Marcel), Hub-Abnahme Makler mit echtem Secret auf Prod.
+
 ## ✓ Testreihe B in der App: Profi-PDF neuester Bericht, Felder erben nicht, BORIS-D-Schlüssel (v5840, v5840a) · FERTIG 03.12.2026, Staging 87481e940 + 0f9e5ea95, Prod 843345f31 + 217508df3
 
 ## → Testreihe B in der App: Rest (03.12.2026, Bericht Dateien/Fehler/testreihe-2026-12-03/REIHE-B-APP.md)
