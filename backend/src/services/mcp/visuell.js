@@ -700,7 +700,7 @@ const RESSOURCEN = [{ uri: UI_URI, name: 'dealpilot-auswertung', title: 'DealPil
 { uri: HOCH_URI, name: 'dealpilot-hochladen', title: 'DealPilot Unterlagen hochladen', mimeType: UI_MIME,
   description: 'Unterlagen direkt im Chat an DealPilot hochladen (MCP App). Rückfall ist der Link auf die Hochlade-Seite.' }];
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 /** connectDomains: nur der eigene DealPilot-Ursprung (für das Hochladen aus der Ansicht, v6030), sonst nichts. */
 function herkunft(basis) { try { const u = new URL(String(basis || '')); return u.protocol === 'https:' || u.hostname === 'localhost' ? u.origin : null; } catch (e) { return null; } }
 RESSOURCEN.push(QC.RESSOURCE);   /* v6090 */
@@ -886,4 +886,4 @@ function antwort(name, erg, ctx) {
   return res;
 }
 
-module.exports = { _investorPlan, _zeile, gesamtbewertung, HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };
+module.exports = { stufeZu, _investorPlan, _zeile, gesamtbewertung, HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };

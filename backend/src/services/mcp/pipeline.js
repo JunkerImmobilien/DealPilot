@@ -520,7 +520,7 @@ const WERKZEUGE = [
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-pipeline', title: 'DealPilot Akquise-Pipeline', mimeType: 'text/html;profile=mcp-app',
   description: 'Akquise-Fälle als Board nach Status im DealPilot-Design (MCP App), Karten mit Preis, Rendite, Score und Knöpfen.' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 
 /** EINE Zeile in mcpWerkzeuge.js (die drei schreibenden). akquise_pipeline mit Ansicht registriert visuell.js. */
 function registrieren(eigene) {

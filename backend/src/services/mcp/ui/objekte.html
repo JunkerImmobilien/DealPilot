@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Objekte</title>
+<!-- v6390 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für services/mcp/objekte.js:
+       objekte_liste      Karten je Objekt, Suchwort aus der Frage im Kopf, ab 9 Objekten kompaktes Raster, Suchfeld und Sortierung
+       objekte_rangliste  Rangliste mit Platz, Hauptwert groß, Nebenwerte klein
+       portfolio_lesen    Vermögensbilanz als Kacheln, Portfolio-Score, Projektion 1/5/10 Jahre, Objekte im Bestand
+     Kopf, Logo und Runway kommen aus services/mcp/ansichtStil.js (einmal für alle Ansichten). Stufen und Farben rechnet der Server
+     aus score-tiers (structuredContent ds, ids, _ids_stufe), hier gibt es keine eigene Kette. Fotos nur aus _meta. Keine externen
+     Skripte, Schriften oder Bilder. Texte nie als HTML (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:22px;line-height:1.2}
+h2{font-size:16px;margin:18px 0 8px}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.sub{color:var(--tx2);font-size:13px;margin-top:3px}
+.kopfz{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.pill{border:1px solid var(--rand);background:var(--fl);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--tx2);white-space:nowrap}
+.pill b{color:var(--tx)}
+.pill.gold{border-color:var(--gold);color:var(--tx)}
+.werkzeug{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.werkzeug input{flex:1 1 180px;min-width:0;font:14px Inter,system-ui,sans-serif;padding:7px 10px;border:1px solid var(--rand);border-radius:10px;background:var(--fl);color:var(--tx);outline:none}
+.werkzeug input:focus{border-color:var(--gold)}
+.sort{display:flex;gap:4px;flex-wrap:wrap}
+button{font:600 12px Inter,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:8px;padding:5px 9px;cursor:pointer}
+button.an{border-color:var(--gold);background:var(--fl2)}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.raster.kompakt{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;box-shadow:var(--schatten);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.karte.bestand{border-top:3px solid var(--gold)}
+.karte.verloren{opacity:.72}
+.foto{aspect-ratio:16/9;background:var(--fl2) center/cover no-repeat;border-bottom:1px solid var(--rand)}
+.kk{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.kk1{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.status{font:600 10px/1.4 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;border:1px solid var(--rand);color:var(--tx2);white-space:nowrap}
+.status.bestand{border-color:var(--gold);color:var(--gold-lo)}
+:root[data-theme="dark"] .status.bestand{color:var(--gold-hi)}
+.adresse{font:600 15px/1.3 "Space Grotesk",Inter,sans-serif;overflow-wrap:anywhere}
+.eck{font-size:12px;color:var(--tx2)}
+.preis{font:700 18px "Space Grotesk",Inter,sans-serif;margin-top:2px}
+.preis small{font:500 11px Inter,sans-serif;color:var(--tx2);margin-left:4px}
+.ringe{display:flex;gap:10px;margin-top:4px}
+.mr{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.mr svg{flex:0 0 auto}
+.mr .t{min-width:0;line-height:1.2}
+.mr .st{font:700 10px "JetBrains Mono",monospace;letter-spacing:.06em}
+.mr .nm{font-size:10.5px;color:var(--tx2)}
+.knoepfe{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.kompakt .kk{padding:10px;gap:4px}
+.kompakt .adresse{font-size:13.5px}
+.kompakt .preis{font-size:15px}
+.kompakt .ringe{flex-direction:column;gap:5px}
+.kompakt .mr .t{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.leer{font-size:13px;color:var(--tx2);padding:14px;border:1px dashed var(--rand);border-radius:12px;text-align:center}
+.meldung{padding:12px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2)}
+.zeile{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--schatten)}
+.platz{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px "Space Grotesk",sans-serif;border:1px solid var(--rand);background:var(--fl2)}
+.platz.p1,.platz.p2,.platz.p3{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+.zeile .n{font-weight:600;overflow-wrap:anywhere}
+.zeile .d{font-size:12px;color:var(--tx2)}
+.neben{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.neben span{font-size:11px;border:1px solid var(--rand);border-radius:6px;padding:0 6px;color:var(--tx2)}
+.neben b{color:var(--tx);font-weight:600}
+.haupt{text-align:right}
+.haupt .v{font:700 17px "Space Grotesk",sans-serif;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.kpi{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px 12px;position:relative;overflow:hidden;min-width:0}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.kpi .v{font:600 17px "Space Grotesk",Inter,sans-serif;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v.pos{color:var(--gruen)}.kpi .v.neg{color:var(--rot)}
+.held{display:flex;gap:16px;align-items:center;background:var(--obs);color:#FDFCFA;border-radius:16px;padding:16px;margin-bottom:12px;flex-wrap:wrap}
+.held h1{color:#FDFCFA}
+.held .sub{color:#c9c2b0}
+.held .lab{color:var(--gold-hi)}
+.proj{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:12px}
+.pz{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}
+.balken{display:flex;height:16px;border-radius:6px;overflow:hidden;background:var(--fl2)}
+.balken .ek{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.balken .rs{background:#8f877a}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);margin-top:6px}
+.legende i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pz .w{padding:0;font-size:11.5px;color:var(--tx2)}
+.hinweis{font-size:12px;color:var(--tx2);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="marke"><i></i>DealPilot · Objekte</div><div class="leer">Objekte werden geladen.</div></div>
+<script>
+(function () {
+  'use strict';
+  var FARBE = { top: '#3FA56C', green: '#3FA56C', gold: '#C9A84C', red: '#B8625C', na: '#9a927f' };
+  var STATUS = { bestand: 0, in_pruefung: 1, verloren: 2 };
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null, fotos: null, suche: '', sort: 'score' };
+  var app = document.getElementById('app');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahl(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var t = String(v).trim().replace(/\s|€|EUR/gi, '');
+    var n = Number(/,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t));
+    return isFinite(n) ? n : null;
+  }
+  function eur(x) { x = zahl(x); return x == null ? 'offen' : Math.round(x).toLocaleString('de-DE') + ' €'; }
+  function pct(x) { x = zahl(x); return x == null ? 'offen' : x.toFixed(2).replace('.', ',') + ' %'; }
+  function z2(x) { x = zahl(x); return x == null ? 'offen' : x.toFixed(2).replace('.', ','); }
+  function flaeche(x) { x = zahl(x); return x == null ? null : (Math.round(x * 10) / 10).toLocaleString('de-DE') + ' m²'; }
+  function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/ß/g, 'ss'); }
+
+  /* Ring wie in der App: Fortschritt in der Stufenfarbe, Zahl mittig */
+  function ring(p, st, d) {
+    d = d || 40; var sw = d > 44 ? 6 : 4.5, r = d / 2 - sw, u = 2 * Math.PI * r, w = zahl(p);
+    var f = FARBE[(st && st.farbe) || 'na'] || FARBE.na, an = w == null ? 0 : Math.max(0, Math.min(100, w)) / 100 * u;
+    return '<svg width="' + d + '" height="' + d + '" viewBox="0 0 ' + d + ' ' + d + '" aria-hidden="true">'
+      + '<circle cx="' + d / 2 + '" cy="' + d / 2 + '" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".13" stroke-width="' + sw + '"/>'
+      + '<circle cx="' + d / 2 + '" cy="' + d / 2 + '" r="' + r + '" fill="none" stroke="' + f + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + an.toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 ' + d / 2 + ' ' + d / 2 + ')"/>'
+      + '<text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle" font-size="' + Math.round(d * 0.36) + '" font-weight="700" fill="currentColor" style="font-family:Space Grotesk,Inter,sans-serif">' + (w == null ? '·' : Math.round(w)) + '</text></svg>';
+  }
+  function miniRing(p, st, name, d) {
+    var w = zahl(p), f = FARBE[(st && st.farbe) || 'na'] || FARBE.na;
+    return '<div class="mr" title="' + esc(name) + '">' + ring(p, st, d) + '<div class="t"><div class="st" style="color:' + f + '">' + esc(w == null ? 'OFFEN' : (st && st.versal) || '') + '</div><div class="nm">' + esc(name) + '</div></div></div>';
+  }
+  function marke(bereich) { return '<div class="marke"><i></i>DealPilot · ' + esc(bereich) + '</div>'; }
+
+  /* ── Objekte als Karten ── */
+  function objekteSortiert(l) {
+    var s = stand.sort;
+    return l.slice().sort(function (a, b) {
+      if (s === 'preis') return (zahl(b.kaufpreis) || -1) - (zahl(a.kaufpreis) || -1);
+      if (s === 'nummer') return String(a.objektnummer || '').localeCompare(String(b.objektnummer || ''), 'de', { numeric: true });
+      var sa = STATUS[a.status] != null ? STATUS[a.status] : 3, sb = STATUS[b.status] != null ? STATUS[b.status] : 3;
+      if (sa !== sb) return sa - sb;
+      var ia = zahl(a.investor_deal_score), ib = zahl(b.investor_deal_score);
+      if (ia != null || ib != null) return (ib == null ? -1 : ib) - (ia == null ? -1 : ia);
+      return (zahl(b.dealscore) || -1) - (zahl(a.dealscore) || -1);
+    });
+  }
+  function karte(o, kompakt) {
+    var foto = !kompakt && stand.fotos && stand.fotos[o.id];
+    var eck = [o.objektart, flaeche(o.wohnflaeche_m2), o.baujahr ? 'Baujahr ' + String(o.baujahr) : null].filter(Boolean).join(' · ');
+    var qm = zahl(o.kaufpreis) && zahl(o.wohnflaeche_m2) ? Math.round(zahl(o.kaufpreis) / zahl(o.wohnflaeche_m2)).toLocaleString('de-DE') + ' € je m²' : '';
+    return '<article class="karte ' + esc(o.status || '') + '">'
+      + (foto ? '<div class="foto" style="background-image:url(' + JSON.stringify(foto).replace(/"/g, '&quot;') + ')"></div>' : '')
+      + '<div class="kk"><div class="kk1"><span class="lab">' + esc(o.objektnummer ? 'Nr. ' + o.objektnummer : 'Objekt ' + (o.nummer || '')) + '</span>'
+      + (o.status_text ? '<span class="status ' + esc(o.status || '') + '">' + esc(o.status === 'in_pruefung' ? 'Ankauf' : o.status === 'bestand' ? 'Bestand' : o.status_text) + '</span>' : '') + '</div>'
+      + '<div class="adresse">' + esc(o.adresse || 'ohne Anschrift') + '</div>'
+      + (eck ? '<div class="eck">' + esc(eck) + '</div>' : '')
+      + '<div class="preis">' + esc(o.kaufpreis != null ? eur(o.kaufpreis) : 'Kaufpreis offen') + (qm && !kompakt ? '<small>' + esc(qm) + '</small>' : '') + '</div>'
+      + '<div class="ringe">' + miniRing(o.investor_deal_score, o.ids, 'Investor Deal Score', kompakt ? 34 : 40) + miniRing(o.dealscore, o.ds, 'DealPilot-Score', kompakt ? 34 : 40) + '</div>'
+      + '<div class="knoepfe"><button data-steck="' + esc(o.id) + '">Steckbrief</button>' + (o.link ? '<button data-link="' + esc(o.link) + '">' + (kompakt ? 'Öffnen' : 'In DealPilot öffnen') + '</button>' : '') + '</div>'
+      + '</div></article>';
+  }
+  function objekteZeigen(e) {
+    var alle = Array.isArray(e.objekte) ? e.objekte : [];
+    var f = e.filter || {}, suchwort = f.suche || '';
+    var titel = suchwort ? 'Objekte zu „' + suchwort + '“' : 'Deine Objekte';
+    var je = { bestand: 0, in_pruefung: 0, verloren: 0 };
+    alle.forEach(function (o) { if (je[o.status] != null) je[o.status]++; });
+    var q = norm(stand.suche).split(/\s+/).filter(Boolean);
+    var sicht = objekteSortiert(alle.filter(function (o) { var h = norm([o.adresse, o.objektnummer, o.objektart, o.status_text].join(' ')); return q.every(function (t) { return h.indexOf(t) >= 0; }); }));
+    var kompakt = sicht.length > 8;
+    var h = marke('Objekte')
+      + '<div class="kopfz"><div><h1>' + esc(titel) + '</h1><div class="sub">' + esc(alle.length + (alle.length === 1 ? ' Objekt' : ' Objekte')
+        + (e.anzahl_gesamt != null && e.anzahl_gesamt !== alle.length ? ' von ' + e.anzahl_gesamt + ' insgesamt' : '')) + '</div></div></div>'
+      + '<div class="pills">' + (je.bestand ? '<span class="pill gold"><b>' + je.bestand + '</b> im Bestand</span>' : '')
+        + (je.in_pruefung ? '<span class="pill"><b>' + je.in_pruefung + '</b> in Prüfung</span>' : '') + (je.verloren ? '<span class="pill"><b>' + je.verloren + '</b> verloren</span>' : '') + '</div>';
+    if (!alle.length) return h + '<div class="meldung">' + esc(e.hinweis_filter || 'Noch keine Objekte in DealPilot.') + '</div>';
+    if (alle.length > 3) h += '<div class="werkzeug"><input id="suche" type="search" placeholder="Ort, Straße oder Nummer" value="' + esc(stand.suche) + '" aria-label="Objekte durchsuchen">'
+      + '<div class="sort">' + [['score', 'Score'], ['preis', 'Kaufpreis'], ['nummer', 'Nummer']].map(function (s) { return '<button data-sort="' + s[0] + '" class="' + (stand.sort === s[0] ? 'an' : '') + '">' + s[1] + '</button>'; }).join('') + '</div></div>';
+    h += sicht.length ? '<div class="raster' + (kompakt ? ' kompakt' : '') + '">' + sicht.map(function (o) { return karte(o, kompakt); }).join('') + '</div>'
+      : '<div class="leer">Kein Objekt passt zu diesem Suchwort.</div>';
+    return h;
+  }
+
+  /* ── Rangliste ── */
+  var OHNE = { platz: 1, id: 1, name: 1, ort: 1, objektart: 1, link: 1, _ids: 1, _ids_stufe: 1 };
+  function ranglisteZeigen(e) {
+    var h = marke('Rangliste');
+    if (e.vorhanden === false || !Array.isArray(e.rangliste)) return h + '<div class="meldung">' + esc(e.hinweis || 'Keine Rangliste.') + '</div>';
+    h += '<div class="kopfz"><div><div class="lab">Sortiert nach</div><h1>' + esc(e.sortiert_nach || 'Score') + '</h1><div class="sub">'
+      + esc((e.bessere_richtung ? e.bessere_richtung.replace('hoeher', 'höher') + '. ' : '') + e.anzahl + ' von ' + e.von_insgesamt + ' Objekten' + (e.gefiltert_auf ? ', nur ' + e.gefiltert_auf : '')) + '</div></div></div>';
+    if (!e.rangliste.length) return h + '<div class="meldung">' + esc(e.hinweis || 'Kein Objekt.') + '</div>';
+    h += e.rangliste.map(function (z) {
+      var neben = Object.keys(z).filter(function (k) { return !OHNE[k] && k !== e.sortiert_nach; });
+      return '<div class="zeile"><div class="platz p' + z.platz + '">' + esc(z.platz) + '</div><div><div class="n">' + esc(z.name || 'Objekt') + '</div>'
+        + '<div class="d">' + esc([z.ort, z.objektart].filter(Boolean).join(' · ')) + '</div>'
+        + '<div class="neben">' + neben.map(function (k) { return '<span>' + esc(k) + ' <b>' + esc(String(z[k]).replace('(nicht gerechnet)', 'offen')) + '</b></span>'; }).join('') + '</div></div>'
+        + '<div class="haupt">' + (e.sortiert_nach === 'Investor Deal Score' && z._ids != null ? ring(z._ids, z._ids_stufe, 48)
+          : '<div class="v">' + esc(String(z[e.sortiert_nach] == null ? '' : z[e.sortiert_nach]).replace('(nicht gerechnet)', 'offen')) + '</div>') + '</div></div>';
+    }).join('');
+    if (e.stand) h += '<div class="hinweis">' + esc(e.stand) + '</div>';
+    return h;
+  }
+
+  /* ── Portfolio ── */
+  function portfolioZeigen(e) {
+    var h = marke('Portfolio');
+    if (e.vorhanden === false) return h + '<div class="meldung">' + esc(e.hinweis || 'Es liegt noch kein Portfolio-Stand vor. Öffne DealPilot einmal, dann sind die Zahlen da.') + '</div>';
+    var d = e.daten || {}, b = d.vermoegensbilanz || {};
+    h += '<section class="held">' + (d.portfolio_score != null ? '<div style="color:#FDFCFA">' + ring(d.portfolio_score, e.portfolio_stufe, 78) + '</div>' : '')
+      + '<div style="flex:1;min-width:200px"><div class="lab">Portfolio' + (e.portfolio_stufe ? ' · ' + esc(e.portfolio_stufe.versal) : '') + '</div><h1>' + esc(e.so_sagen_anzahl || ((e.objekte_im_bestand || 0) + ' Objekte im Bestand')) + '</h1>'
+      + (e.stand ? '<div class="sub">' + esc(e.stand) + '</div>' : '') + '</div></section>';
+    var K = [['Kaufpreissumme', eur(b.kaufpreissumme_eur)], ['Gesamtinvestition', eur(b.gesamtinvestition_eur)], ['Eigenkapital eingesetzt', eur(b.eigenkapital_eingesetzt_eur)],
+      ['Restschuld heute', eur(b.restschuld_heute_eur)], ['Miete kalt im Jahr', eur(b.miete_kalt_eur_jahr)], ['Kapitaldienst im Jahr', eur(b.kapitaldienst_eur_jahr)],
+      ['Cashflow vor Steuer', eur(b.cashflow_vor_steuer_eur_jahr), zahl(b.cashflow_vor_steuer_eur_jahr)], ['Cashflow nach Steuer', eur(b.cashflow_nach_steuer_eur_jahr), zahl(b.cashflow_nach_steuer_eur_jahr)],
+      ['Bruttomietrendite', pct(b.bruttomietrendite_prozent)], ['Nettomietrendite', pct(b.nettomietrendite_prozent)], ['DSCR', z2(b.dscr_portfolio)]];
+    h += '<div class="kpis">' + K.map(function (k) { return '<div class="kpi"><div class="lab">' + esc(k[0]) + '</div><div class="v' + (k[2] != null ? (k[2] < 0 ? ' neg' : ' pos') : '') + '">' + esc(k[1]) + '</div></div>'; }).join('') + '</div>';
+    var P = Array.isArray(d.projektion) ? d.projektion : [];
+    if (P.length) {
+      var max = Math.max.apply(null, P.map(function (p) { return zahl(p.objektwert_eur) || 0; })) || 1;
+      h += '<h2>Projektion</h2><div class="proj">' + P.map(function (p) {
+        var w = zahl(p.objektwert_eur) || 0, r = Math.min(zahl(p.restschuld_eur) || 0, w), ek = Math.max(w - r, 0);
+        return '<div class="pz"><div class="lab">In ' + esc(p.jahr) + (p.jahr === 1 ? ' Jahr' : ' Jahren') + '</div><div><div class="balken" style="width:' + (w / max * 100).toFixed(1) + '%">'
+          + '<div class="ek" style="width:' + (w ? ek / w * 100 : 0).toFixed(1) + '%"></div><div class="rs" style="flex:1"></div></div>'
+          + '<div class="w">Objektwert ' + esc(eur(w)) + ' · Eigenkapital ' + esc(eur(p.eigenkapital_eur != null ? p.eigenkapital_eur : ek)) + ' · Restschuld ' + esc(eur(p.restschuld_eur)) + '</div></div></div>';
+      }).join('') + '<div class="legende"><span><i style="background:var(--gold)"></i>Eigenkapital</span><span><i style="background:#8f877a"></i>Restschuld</span></div></div>';
+    }
+    var O = Array.isArray(d.objekte) ? d.objekte : [];
+    if (O.length) {
+      h += '<h2>Objekte im Bestand</h2>' + O.map(function (o) {
+        return '<div class="zeile" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="n">' + esc(o.name || 'Objekt') + '</div><div class="d">' + esc([o.ort, o.objektart, flaeche(o.wohnflaeche_qm)].filter(Boolean).join(' · ')) + '</div>'
+          + '<div class="neben"><span>Cashflow nach Steuer <b>' + esc(eur(o.cashflow_nach_steuer_eur_jahr)) + '</b></span><span>Bruttomietrendite <b>' + esc(pct(o.bruttomietrendite_prozent)) + '</b></span><span>DSCR <b>' + esc(z2(o.dscr)) + '</b></span></div></div>'
+          + '<div class="haupt">' + miniRing(o.investor_deal_score, o._ids_stufe, 'Investor Deal Score', 40) + '</div></div>';
+      }).join('');
+      if (d.objekte_im_payload != null && d.anzahl_objekte != null && d.objekte_im_payload < d.anzahl_objekte) h += '<div class="hinweis">Gezeigt werden ' + esc(d.objekte_im_payload) + ' von ' + esc(d.anzahl_objekte) + ' Objekten.</div>';
+    }
+    return h;
+  }
+
+  function zeigen(e, meta) {
+    if (!e) return;
+    stand.e = e; if (meta && meta['dealpilot/fotos']) stand.fotos = meta['dealpilot/fotos'];
+    var h;
+    if (e.art === 'rangliste') h = ranglisteZeigen(e);
+    else if (e.art === 'portfolio') h = portfolioZeigen(e);
+    else if (e.ok === false && !Array.isArray(e.objekte)) h = marke('Objekte') + '<div class="meldung">' + esc(e.hinweis || 'Keine Objekte.') + '</div>';
+    else h = objekteZeigen(e);
+    var fokus = document.activeElement && document.activeElement.id === 'suche', pos = fokus ? document.activeElement.selectionStart : 0;
+    app.innerHTML = h;
+    if (fokus) { var s = document.getElementById('suche'); if (s) { s.focus(); try { s.setSelectionRange(pos, pos); } catch (x) { /* */ } } }
+    melden();
+  }
+
+  app.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'suche') { stand.suche = ev.target.value; zeigen(stand.e); } });
+  app.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.getAttribute('data-sort')) { stand.sort = b.getAttribute('data-sort'); zeigen(stand.e); return; }
+    var l = b.getAttribute('data-link');
+    if (l) { anfrage('ui/open-link', { url: l }).catch(function () { try { window.open(l, '_blank', 'noopener'); } catch (e) { /* */ } }); return; }
+    var id = b.getAttribute('data-steck');
+    if (id) {
+      var o = (stand.e.objekte || []).filter(function (x) { return x.id === id; })[0] || {};
+      nachricht('Zeig mir den Steckbrief von ' + (o.objektnummer ? 'Objekt ' + o.objektnummer + ', ' : '') + (o.adresse || 'diesem Objekt') + ' (id ' + id + ').').catch(function () { /* */ });
+    }
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie pipeline.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) { /* */ } }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent, m.params._meta);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Objekte', version: '6390' }, clientInfo: { name: 'DealPilot Objekte', version: '6390' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput, window.openai.toolResponseMetadata);
+  window.__objekteZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>

@@ -17,9 +17,10 @@ const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, S
 const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs mit Ansicht (services/mcp/tagesplan.js) */
 const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
 const makler = require('./mcp/makler');   /* v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten */
+const objekte = require('./mcp/objekte');   /* v6390 · objekte_liste, objekte_rangliste, portfolio_lesen mit Ansicht (Karten, Rangliste, Portfolio) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6370';   /* v6370 · Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt mit Ansicht · v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten Vorgänge, Vorgang, Unterschrift · v6240 · geführte Eingabe mit Ansicht, Mietleiter und Mieterhöhung eintragen, ImmoMetrica-Angebote mit Kontingent-Deckel · v6210 · Jahresabschluss je Objekt und Portfolio mit eigener Ansicht, geführt durchführen ·  v6200 · Marktbericht als Ansicht wie das Profi-PDF (mit und ohne Objekt), marktberichte_liste · v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen */
+const SERVER_VERSION = '6390';   /* v6390 · Logo und DealPilot-Kopf in allen Ansichten (mcp/ansichtStil.js), Objekte, Rangliste und Portfolio als Ansicht (mcp/objekte.js) · v6370 · Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt mit Ansicht · v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten Vorgänge, Vorgang, Unterschrift · v6240 · geführte Eingabe mit Ansicht, Mietleiter und Mieterhöhung eintragen, ImmoMetrica-Angebote mit Kontingent-Deckel · v6210 · Jahresabschluss je Objekt und Portfolio mit eigener Ansicht, geführt durchführen ·  v6200 · Marktbericht als Ansicht wie das Profi-PDF (mit und ohne Objekt), marktberichte_liste · v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -61,14 +62,14 @@ const TEXT_DOKUMENTE_AUS = 'Das Lesen von Inhalten deiner Belege und Unterlagen 
    Nicht in resources/list. */
 const ANSICHT_ALT = /^ui:\/\/dealpilot\/([a-z]+)-v[0-9]+[a-z]?\.html$/;
 function ansichtAktuell() {
-  return visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE]).map((r) => r.uri);
+  return visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE, objekte.RESSOURCE]).map((r) => r.uri);
 }
 function ansichtAlias(uri, b) {
   const m = ANSICHT_ALT.exec(String(uri || ''));
   if (!m) return null;
   const ziel = ansichtAktuell().find((u) => { const n = ANSICHT_ALT.exec(u); return n && n[1] === m[1]; });
   if (!ziel || ziel === uri) return null;
-  const r = visuell.ressourceLesen(ziel, b) || tagesplan.ressourceLesen(ziel) || postfach.ressourceLesen(ziel);
+  const r = visuell.ressourceLesen(ziel, b) || tagesplan.ressourceLesen(ziel) || postfach.ressourceLesen(ziel) || objekte.ressourceLesen(ziel);
   if (!r || !r.contents || !r.contents[0]) return null;
   return { contents: [Object.assign({}, r.contents[0], { uri: String(uri) })] };
 }
@@ -144,7 +145,9 @@ function _anleitung(k, z) {
 function _icons(b) {
   return [
     { src: b + '/assets/dp-pwa-192.png', mimeType: 'image/png', sizes: ['192x192'] },
-    { src: b + '/assets/dp-pwa-512.png', mimeType: 'image/png', sizes: ['512x512'] }
+    { src: b + '/assets/dp-pwa-512.png', mimeType: 'image/png', sizes: ['512x512'] },
+    /* v6390 · dasselbe Symbol wie in den Ansichten (services/mcp/ansichtStil.js), als Vektor für jede Größe */
+    { src: b + '/assets/dp-symbol.svg', mimeType: 'image/svg+xml', sizes: ['any'] }
   ];
 }
 
@@ -191,10 +194,10 @@ async function bearbeiten(msg, z, b) {
          hub_tagesliste, das keine Ansicht hat, und zeigte nur Text. tagesplan ruft tagesliste selbst. Ebenso hub_mails neben postfach. */
       /* v6360 · Makler-Werkzeuge nur mit Linie Makler, mit Ansichten */
       const hubListe = makler.filtern(hub.fuerListe(k.hub).filter((w) => !(tp && w.name === hub.VORSILBE + tagesplan.HUB_LISTE) && !(pf && w.name === hub.VORSILBE + postfach.HUB_LISTE)), k.hub.makler === true, hub.VORSILBE);
-      return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(tp ? [tp] : [], pf ? [pf] : [], hubListe) } };
+      return { jsonrpc: '2.0', id: id, result: { tools: objekte.listeErgaenzen(visuell.listeErgaenzen(eigene)).concat(tp ? [tp] : [], pf ? [pf] : [], hubListe) } };
     }
     /* v5990 · Hilfe als Resources (services/mcp/ressourcen.js), geführte Abläufe als Prompts (services/mcp/prompts.js) */
-    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE, makler.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
+    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE, makler.RESSOURCE, objekte.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
     case 'resources/read': {
       const vr = visuell.ressourceLesen(p.uri, b);   /* v5970 · Ansicht ui://dealpilot/… · v6030 mit connectDomains des eigenen Ursprungs */
       if (vr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(vr, b) };
@@ -204,6 +207,8 @@ async function bearbeiten(msg, z, b) {
       if (pr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(pr, b) };
       const mr = makler.ressourceLesen(p.uri);   /* v6360 */
       if (mr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(mr, b) };
+      const or = objekte.ressourceLesen(p.uri);   /* v6390 */
+      if (or) return { jsonrpc: '2.0', id: id, result: _widgetDomain(or, b) };
       const ar = ansichtAlias(p.uri, b);   /* ansicht-fix · älterer Name einer Ansicht → aktuelle Fassung */
       if (ar) return { jsonrpc: '2.0', id: id, result: _widgetDomain(ar, b) };
       const r = await require('./mcp/ressourcen').lesen({ userId: z.user_id, basis: b }, p.uri);
@@ -277,6 +282,12 @@ async function eigenerAufruf(id, z, name, args, b, t0) {
   if (erg && typeof erg === 'object' && erg._darstellung && typeof erg._darstellung.markdown === 'string') {
     const md = erg._darstellung.markdown; const roh = Object.assign({}, erg); delete roh._darstellung;
     return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: md }, { type: 'text', text: _json(roh) }], structuredContent: roh, isError: !!r.fehler } };
+  }
+  /* v6390 · Objekte, Rangliste, Portfolio: Text wie bisher (JSON), dazu structuredContent für die Ansicht, Fotos nur in _meta */
+  if (objekte.mitAnsicht(name) && erg && typeof erg === 'object' && !Array.isArray(erg)) {
+    let fm = null;
+    if (name === 'objekte_liste' && !r.fehler) { try { fm = await objekte.fotos(z.user_id, { art: 'objekte', objekte: erg.objekte }); } catch (e) { fm = null; } }
+    return { jsonrpc: '2.0', id: id, result: Object.assign(objekte.antwort(name, erg, b, _json(erg), fm), { isError: !!r.fehler }) };
   }
   if (visuell.mitAnsicht(name)) return { jsonrpc: '2.0', id: id, result: Object.assign(visuell.antwort(name, erg, r.ctx), { isError: !!r.fehler }) };   /* v5970 · v6030 auch unterlagen_hochladen */
   return _textErgebnis(id, _json(erg), r.fehler);
