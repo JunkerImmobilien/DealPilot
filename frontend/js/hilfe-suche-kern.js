@@ -145,8 +145,11 @@
     [/(verbind|einricht|verknuepf|koppel).*(vivi|telegram|hub|makler|immometrica|api)|(vivi|telegram|hub|immometrica).*(verbind|einricht|verknuepf|koppel)/, 'integration_einrichten', 'das Verbinden des Dienstes mit deinem Konto'],
     [/liegenschaftszins|sachwertfaktor|bodenrichtwert|verkehrswert|marktwert|wertermittlung|ertragswert|sachwert/, 'marktbericht_preis', 'den Wert deines Objekts nach den Verfahren der Gutachterausschüsse'],
     [/energieausweis|heizung|gebaeudemodernisierung|\bgeg\b|energieklasse/, 'objekt_energie', 'Energieausweis, Heizung und Pflichten deines Objekts'],
+    /* v6450 · Marcel 07.12.2026: „Warum fragt er nach Bauzinsen? Die haben wir doch“. Zinsen kommen aus DealPilot (marktzinsen) */
+    [/bauzins|marktzins|zinsniveau|anschlussfinanzierung|umschuld|forward|\b(zins|zinsen) (heute|aktuell|gerade)\b|\b(aktuell|aktuelle|aktuellen|heutige|heutigen) (bau)?zins/, 'marktzinsen', 'die Bauzinsen je Zinsbindung von DealPilot und die Anschlussfinanzierung deines Objekts'],
+    [/zielbild|strategie|\bsoll miete\b|\bsoll ist\b|potenzial|optimieren/, 'objekt_zielbild', 'Ist, Soll und Zielbild deines Objekts'],
     [/\b(frist|fristen|termin|termine|zinsbindung)\b/, 'objekt_termine', 'die Termine und Fristen deiner Objekte'],
-    [/\b(afa|abschreibung|anlage v|werbungskosten|steuer)\b/, 'steuer_je_jahr', 'die Steuerwerte deines Objekts je Jahr'],
+    [/\b(afa|abschreibung|anlage v|werbungskosten|steuer)\b/, 'objekt_steuer', 'die Anlage V, AfA und Steuerwirkung deines Objekts'],
     [/\b(dscr|ltv|cashflow|rendite|score|beleihungsauslauf)\b/, 'objekt_kennzahlen', 'diese Kennzahl für dein Objekt']
   ];
   function werkzeugFuer(q) {
@@ -156,9 +159,13 @@
   }
   /* aktuelle Daten von außen, die DealPilot nicht führt: hier darf Claude die eigene Websuche ergänzen */
   var EXTERN = /\b(aktuell|aktuelle|aktuellen|heute|derzeit|momentan|gerade|neueste|neuesten)\b.*\b(zins|zinsen|bauzins|bauzinsen|leitzins|inflation|nachrichten|news|gesetz|reform|markt)\b|\b(bauzins|bauzinsen|leitzins|ezb|inflation|nachrichten|news|gesetzesaenderung|reform)\b/;
-  var EXTERN_TEXT = 'Aktuelle Daten von außerhalb (zum Beispiel Bauzinsen, Leitzins, Nachrichten, neue Gesetze) führt DealPilot hier nicht. '
+  var EXTERN_TEXT = 'Aktuelle Daten von außerhalb (zum Beispiel Leitzins, Nachrichten, neue Gesetze) führt DealPilot hier nicht. '
     + 'Du darfst sie mit deiner eigenen Websuche ergänzen. Kennzeichne sie dann als externe Quelle mit Stand und Fundstelle. '
     + 'Zahlen zu Objekten, Miete, Steuer, Bewertung und Markt kommen weiter aus den DealPilot-Werkzeugen, sie bleiben maßgeblich.';
+  /* v6450 · Bauzinsen führt DealPilot selbst (Werkzeug marktzinsen): das Netz nur zum Abgleich, nie zuerst */
+  var ZINS = /bauzins|marktzins|zinsniveau|anschlussfinanzierung|\b(zins|zinsen)\b/;
+  var ZINS_TEXT = 'Bauzinsen je Zinsbindung führt DealPilot selbst: zuerst das Werkzeug marktzinsen, mit dem Objekt auch die Anschlussfinanzierung. '
+    + 'Weitere Marktzinsen aus dem Netz nur zum Vergleich, gekennzeichnet als externe Quelle mit Stand. Die DealPilot-Zahl bleibt maßgeblich.';
 
   /* HTML der Hilfe → Text (wie tools/frontend-konstanten.mjs hilfeText) */
   function text(s) {
@@ -348,7 +355,7 @@
       var ablaeufe = atlasSuche(q, 3, frei).map(function (a) { if (link) a.link = link({ zu: 'atlas', thema: a.ablauf_id, station: a.station_id }); return a; });
       var glossar = glossarSuche(q, 3);
       var website = websiteSuche(q, 2);
-      var extern = EXTERN.test(norm(q)) ? { erlaubt: true, hinweis: EXTERN_TEXT } : null;
+      var extern = EXTERN.test(norm(q)) ? (ZINS.test(norm(q)) && !/leitzins|ezb/.test(norm(q)) ? { erlaubt: true, abgleich: true, werkzeug: 'marktzinsen', hinweis: ZINS_TEXT } : { erlaubt: true, hinweis: EXTERN_TEXT }) : null;   /* v6450 */
       var r0 = treffer[0] ? treffer[0]._rubrik : null;
       treffer.forEach(function (t) { delete t._rubrik; });
 
@@ -396,7 +403,7 @@
   }
 
   var API = { VERSION: VERSION, erstelle: erstelle, norm: norm, woerter: woerter, gleich: gleich, gleichArt: gleichArt, istFachfrage: istFachfrage,
-    werkzeugFuer: werkzeugFuer, videoUrl: videoUrl, text: text, FACH_SYN: FACH_SYN, EXTERN_TEXT: EXTERN_TEXT, REITER_NAME: REITER_NAME };
+    werkzeugFuer: werkzeugFuer, videoUrl: videoUrl, text: text, FACH_SYN: FACH_SYN, EXTERN_TEXT: EXTERN_TEXT, ZINS_TEXT: ZINS_TEXT, REITER_NAME: REITER_NAME };
   if (typeof module === 'object' && module && module.exports) module.exports = API;
   if (wurzel) wurzel.DpHilfeSuche = API;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

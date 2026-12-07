@@ -93,8 +93,8 @@ const WERKZEUG = { name: 'hilfe_suchen', stufe: 'lesen', fn: hilfe_suchen, titel
     + 'und bei Fachfragen rund um die Immobilie („Was ist der Liegenschaftszins?“, „Was bedeutet DSCR?“, „Wie funktioniert die Kappungsgrenze?“, '
     + 'AfA, Spekulationsfrist, 15-Prozent-Grenze, Restnutzungsdauer). Nie Menüs, Knöpfe oder Abläufe aus dem Gedächtnis beschreiben, die App ändert sich laufend. '
     + 'Wann nicht: für Zahlen eines Objekts (die Objekt-Werkzeuge, siehe werkzeug im Ergebnis), Preise (pakete_und_preise), Dienste verbinden (integration_einrichten). '
-    + 'Aktuelle Daten von außen, die DealPilot nicht führt (Bauzinsen, Leitzins, Nachrichten, neue Gesetze), darfst du mit deiner eigenen Websuche ergänzen, '
-    + 'gekennzeichnet als externe Quelle mit Stand. Zahlen aus DealPilot bleiben maßgeblich.',
+    + 'Bauzinsen führt DealPilot selbst (marktzinsen), das Netz nur zum Abgleich. Aktuelle Daten von außen, die DealPilot nicht führt (Leitzins, Nachrichten, neue Gesetze), '
+    + 'darfst du mit deiner eigenen Websuche ergänzen, gekennzeichnet als externe Quelle mit Stand. Zahlen aus DealPilot bleiben maßgeblich.',   /* v6450 */
   parameter: { type: 'object', properties: { frage: { type: 'string', description: 'Die Frage des Nutzers, wörtlich' } },
     required: ['frage'], additionalProperties: false } };
 const WERKZEUGE = [WERKZEUG];

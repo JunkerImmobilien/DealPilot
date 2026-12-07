@@ -401,7 +401,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
         + (b.soll_miete_monat != null ? '<tr><td>Soll-Miete' + (b.soll_ab ? ' ab ' + esc(b.soll_ab) : '') + '</td><td class="z mono">' + esc(eur(b.soll_miete_monat)) + '</td></tr>' : '')
         + (b.zielbild_monat != null ? '<tr><td>Zielbild</td><td class="z mono">' + esc(eur(b.zielbild_monat)) + '</td></tr>' : '')
         + (b.soll_ist && b.soll_ist.zeilen ? b.soll_ist.zeilen.map(function (x) { return '<tr><td>' + esc(x.kennzahl) + ' (Ankauf zu heute)</td><td class="z mono">' + esc(x.einheit === 'eur' ? eur(x.ankauf) + ' / ' + eur(x.heute) : z2(x.ankauf) + ' / ' + z2(x.heute)) + '</td></tr>'; }).join('') : '')
-        + '</table></div></div>';
+        + '</table></div>' + (b.hochrechnung ? '<div class="quelle">' + esc(b.hochrechnung) + '</div>' : '') + '</div>';   /* v6450 */
     }
     if (g.naechste_schritte && g.naechste_schritte.length) rest += '<div class="karte"><h2>Nächste Schritte</h2><ul class="pl">' + g.naechste_schritte.map(function (x) { return '<li>' + esc(x.text) + (x.faellig ? ' <span class="quelle">(' + esc(x.faellig) + ')</span>' : '') + '</li>'; }).join('') + '</ul><div class="quelle">' + esc(g.naechste_schritte_quelle || '') + '</div></div>';
     if (rest) h += '<div class="raster">' + rest + '</div>';
@@ -472,7 +472,8 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     if (st && st.zeilen && st.zeilen.length) {
       h += '<div class="karte" style="grid-column:1 / -1"><h2>Kennzahlen je Stufe</h2><div class="tabwrap"><table class="stab"><tr><th>Kennzahl</th>' + st.spalten.map(function (s) { return '<th class="z">' + esc(s.titel) + (s.stand ? '<div style="font-weight:400;text-transform:none;letter-spacing:0">' + esc(datumDe(s.stand)) + '</div>' : '') + '</th>'; }).join('') + '</tr>'
         + st.zeilen.map(function (r) { return '<tr><td>' + esc(r.kennzahl) + '</td>' + st.spalten.map(function (s) { return '<td class="z mono">' + esc(wertF(r.werte[s.key], r.einheit)) + '</td>'; }).join('') + '</tr>'; }).join('')
-        + '</table></div><div class="quelle">' + esc([st.ankauf_am ? 'Ankauf eingefroren am ' + datumDe(st.ankauf_am) : null, st.stand ? 'Mieterhöhung und Zielbild Stand ' + datumDe(st.stand) : null].filter(Boolean).join('. ') + '. ' + (st.zielerreichung_hinweis || '')) + '</div></div>';
+        + '</table></div><div class="quelle">' + esc([st.ankauf_am ? 'Ankauf eingefroren am ' + datumDe(st.ankauf_am) : null, st.stand ? 'Mieterhöhung und Zielbild Stand ' + datumDe(st.stand) : null].filter(Boolean).join('. ') + '. ' + (st.zielerreichung_hinweis || '')) + '</div>'
+        + (st.hochrechnung ? '<div class="quelle" style="border-left:3px solid var(--gold,#C9A84C);padding-left:8px;margin-top:6px">' + esc(st.hochrechnung) + '</div>' : '') + '</div>';   /* v6450 */
       if (st.potenzial) h += '<div class="karte"><h2>Potenzial</h2><div class="kpis" style="margin-top:0">' + kpi2('Wert mit Neuvermietung', eur(st.potenzial.neuvermietung_wert), 'Stufe Mieterhöhung plus Mehrmiete') + (st.potenzial.barwert_mehrmiete != null ? kpi2('Barwert der Mehrmiete', eur(st.potenzial.barwert_mehrmiete), 'bei Mieterwechsel') : '') + '</div>'
         + (st.potenzial.annahmen ? '<div class="quelle">' + esc(st.potenzial.annahmen) + '</div>' : '') + (ex && ex.potenzial_text ? '<p style="margin:8px 0 0;font-size:12.5px">' + esc(ex.potenzial_text) + '</p>' : '') + '</div>';
     }
@@ -529,7 +530,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     h += abschnitt('Gesamtbewertung', gesamtHtml(e.gesamtbewertung, sc));
     h += abschnitt('Kennzahlen', '<div class="kpis" style="margin-top:0">' + kpi2('Kaufpreis', eur(k.kaufpreis), k.gesamtinvestition != null ? 'Gesamt ' + eur(k.gesamtinvestition) : '')
       + kpi2('Ist-Miete kalt', eur(m.ist_monat), (m.ist_je_m2 ? z2(m.ist_je_m2) + ' € je m² (Wohnung)' : '') + (m.zusatz_monat ? ' · dazu ' + eur(m.zusatz_monat) + ' Zusatz' : ''))
-      + kpi2('Soll-Miete', m.soll_monat != null ? eur(m.soll_monat) : 'offen', m.soll_ab ? 'ab ' + m.soll_ab : '')
+      + kpi2('Soll-Miete', m.soll_monat != null ? eur(m.soll_monat) : 'offen', (m.soll_ab ? 'ab ' + m.soll_ab : '') + (m.hochrechnung ? (m.soll_ab ? ', ' : '') + 'Hochrechnung als Investor' : ''))   /* v6450 */
       + kpi2('Vergleichsmiete', m.vergleichsmiete_je_m2 != null ? z2(m.vergleichsmiete_je_m2) + ' €/m²' : 'offen', m.vergleichsmiete_je_m2 != null ? 'ortsüblich (§ 558 BGB)' : '')
       + kpi2('Angebotsmiete (Markt)', m.angebotsmiete_je_m2 != null ? z2(m.angebotsmiete_je_m2) + ' €/m²' : 'offen', m.angebotsmiete_je_m2 != null ? 'Marktmiete am Objekt' : '')
       + (e.zulaessige_miete ? kpi2('Zulässig heute', z2(e.zulaessige_miete.eur_qm) + ' €/m²', (e.zulaessige_miete.eur_monat != null ? eur(e.zulaessige_miete.eur_monat) + ' im Monat, ' : '') + 'Stand ' + datumDe(e.zulaessige_miete.stand)) : '')
@@ -788,7 +789,8 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     if (J.some(function (x) { return x.restschuld_plan != null || x.restschuld_ist != null; }))
       ch += jahresBalken('Restschuld am Jahresende: Plan gegen Ist', jahre, [{ name: 'Plan', farbe: GOLD_LO, werte: J.map(function (x) { return x.restschuld_plan; }) },
         { name: 'Ist laut Kontoauszug', farbe: GOLD, werte: J.map(function (x) { return x.restschuld_ist; }) }], null, '');
-    if (e.verlauf && e.verlauf.length) ch += saeulen('Mietentwicklung: Bestand, Mieterhöhung, Zielbild', e.verlauf.map(function (v) { return { name: v.stufe, wert: v.kaltmiete_jahr }; }));
+    if (e.verlauf && e.verlauf.length) ch += saeulen('Mietentwicklung: Bestand, Mieterhöhung, Zielbild', e.verlauf.map(function (v) { return { name: v.stufe, wert: v.kaltmiete_jahr }; }))
+      + (e.hochrechnung_miete ? '<div class="quelle" style="grid-column:1 / -1">' + esc(e.hochrechnung_miete) + '</div>' : '');   /* v6450 */
     if (f.darlehen != null && f.restschuld_bindungsende != null) ch += saeulen('Tilgung bis Ende Zinsbindung', [{ name: 'Darlehen', wert: f.darlehen, farbe: GOLD_LO }, { name: 'Restschuld ' + (f.bindung_ende || ''), wert: f.restschuld_bindungsende, farbe: GOLD }]);
     if (e.steuer && e.steuer.length) ch += jahresBalken('Ergebnis aus Vermietung je Jahr', e.steuer.map(function (r) { return r.jahr; }), [{ name: 'Ergebnis V+V', werte: e.steuer.map(function (r) { return r.ergebnis_vv; }), farbe: function (v) { return v < 0 ? GRUEN : ROT; } }], null, '');
     if (ch) h += '<div class="raster">' + ch + '</div>';

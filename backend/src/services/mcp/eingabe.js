@@ -85,6 +85,7 @@ function mietleiterMd(e) {
   const w0 = (e.wohnungen || [])[0];
   if (w0) t.push('Vergleichsmiete: ' + (w0.vergleichsmiete && w0.vergleichsmiete.qm ? de(w0.vergleichsmiete.qm) + ' €/m² (' + w0.vergleichsmiete.herkunft + ')' : 'nicht ermittelt')
     + '. ' + (w0.kappung ? w0.kappung.text : '') + ' ' + (w0.mietpreisbremse && w0.mietpreisbremse.text ? w0.mietpreisbremse.text + '.' : ''));
+  if (e.hochrechnung) t.push('_' + e.hochrechnung + '_');   /* v6450 */
   if (e.app_stand && e.app_stand.stand) t.push('In der App gespeichert (Stand ' + e.app_stand.stand + '): ' + e.app_stand.wohnungen.map((w) => (w.nr ? 'Whg ' + w.nr + ' ' : '') + 'Soll ' + eur(w.soll)).join(', ') + '.');
   t.push('Orientierung, keine Rechtsberatung. Das Erhöhungsverlangen schreibt der Nutzer selbst (Textform, Begründung z. B. Mietspiegel).');
   if (e.link) t.push('[Reiter Miete öffnen](' + e.link + ')');

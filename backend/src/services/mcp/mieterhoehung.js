@@ -237,6 +237,7 @@ async function mieterhoehung_berechnen(ctx, a) {
     jetzt_verlangbar: sofort.map((z) => ({ nr: z.nr, plus_monat: z.zulaessig.plus_monat, wirksam_ab: z.zulaessig.wirksam_ab })),
     spaeter_verlangbar: spaeter.map((z) => ({ nr: z.nr, plus_monat: z.zulaessig.plus_monat, verlangbar_ab: z.zulaessig.verlangbar_ab })),
     app_stand: app || undefined,
+    hochrechnung: r.zeilen.some((z) => z.ziel && z.ziel.monat != null) ? require('./strategie').HOCHRECHNUNG : undefined,   /* v6450 · das Ziel bei Neuvermietung ist Hochrechnung als Investor */
     link: deps().appLink(ctx, { zu: '1', obj: r.o.id, reiter: 'miete' }),
     hinweis: 'Zahlen aus dem Rechenkern der App (Kappungsgrenze, Vergleichsmiete, Sperrfrist, Mietpreisbremse) mit den Angaben am Objekt. '
       + 'Eintragen einer Erhöhung: mieterhoehung_eintragen (Rückfrage mit alt und neu). Das Erhöhungsverlangen selbst schreibt der Nutzer (Textform, '
