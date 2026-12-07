@@ -1402,7 +1402,10 @@ export const ReportOrchestrator = {
               ? ': × ' + String(_wgfz.faktor).replace('.', ',') + ' (abgeleitet aus der DealPilot-Formel)'
                 + (_wgfz.wgfz_abgeleitet ? '; WGFZ des Objekts abgeleitet (DealPilot-Ableitung, Stufe N), eigene Angabe genauer' : '')
               : ': × ' + String(_wgfz.uk_objekt).replace('.', ',') + ' / ' + String(_wgfz.uk_zone).replace('.', ',')
-                + (_wgfz.wgfz_abgeleitet ? ' (WGFZ des Objekts abgeleitet, DealPilot-Ableitung, Stufe N, eigene Angabe genauer)' : '')) : null,
+                + (_wgfz.wgfz_abgeleitet ? ' (WGFZ des Objekts abgeleitet, DealPilot-Ableitung, Stufe N, eigene Angabe genauer)' : '')
+                /* gemarkung-1 Stufe 3 · ueber welche Bodenrichtwertzone die Tabelle gewaehlt wurde */
+                + (_wgfz.zone_wahl ? ' (Umrechnungstabelle ' + _wgfz.zone_wahl.tabelle + ', gewählt über die Bodenrichtwertzone'
+                  + (_wgfz.zone_wahl.zone ? ' ' + _wgfz.zone_wahl.zone : '') + ')' : '')) : null,
         beitrag_abzug_eur: ref.beitrag_abzug_eur || null,
         anpassung_pct: ref.brw_anpassung_pct || null,
         anpassung_grund: ref.brw_anpassung_grund || null,
