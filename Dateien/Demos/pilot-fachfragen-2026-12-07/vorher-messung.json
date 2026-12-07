@@ -1,0 +1,118 @@
+{
+ "stand": {
+  "skripte": [
+   "feld-hilfe.js?v=pilot-eins-1a",
+   "pilot-eins.js?v=v6260"
+  ],
+  "version": "pilotprod-2",
+  "kern": false,
+  "daten": false
+ },
+ "fragen": {
+  "mietpreisbremse": {
+   "an": true,
+   "erste": "",
+   "antwort": "",
+   "treffer": 0,
+   "videos": [],
+   "videoZiele": [],
+   "atlas": [],
+   "app": [],
+   "nichts": true,
+   "ticket": true,
+   "ueberlauf": false,
+   "text": "Dazu finde ich nichts in der Hilfe.\n\nKlingt nach einem Problem. Ich kann daraus ein Support-Ticket machen, deine Frage steht dann schon drin. Gesendet wird erst, wenn du auf Senden klickst.\nDaraus ein Support-Ticket machen?\nFrag den Co-Pilot (KI)"
+  },
+  "spekulationsfrist": {
+   "an": true,
+   "erste": "",
+   "antwort": "",
+   "treffer": 0,
+   "videos": [],
+   "videoZiele": [],
+   "atlas": [],
+   "app": [],
+   "nichts": true,
+   "ticket": true,
+   "ueberlauf": false,
+   "text": "Dazu finde ich nichts in der Hilfe.\n\nKlingt nach einem Problem. Ich kann daraus ein Support-Ticket machen, deine Frage steht dann schon drin. Gesendet wird erst, wenn du auf Senden klickst.\nDaraus ein Support-Ticket machen?\nFrag den Co-Pilot (KI)"
+  },
+  "kappungsgrenze": {
+   "an": true,
+   "erste": "FELDER ERKLÄRT 15%-Grenze (§ 6 Abs. 1 Nr. 1a EStG)",
+   "antwort": "Sanierungen in den ersten 3 Jahren nach Kauf, die 15% der Gebäude-Anschaffungskosten überschreiten, gelten als \"anschaffungsnahe Herstellungskosten\". Sie sind N",
+   "treffer": 1,
+   "videos": [],
+   "videoZiele": [],
+   "atlas": [],
+   "app": [
+    "Zeig mir das Feld"
+   ],
+   "nichts": false,
+   "ticket": false,
+   "ueberlauf": false,
+   "text": "GEFUNDEN\nFELDER ERKLÄRT\n15%-Grenze (§ 6 Abs. 1 Nr. 1a EStG)\n\nSanierungen in den ersten 3 Jahren nach Kauf, die 15% der Gebäude-Anschaffungskosten überschreiten, gelten als \"anschaffungsnahe Herstellungskosten\". Sie sind NICHT mehr als Werbungskosten sofort absetzbar, sondern müssen über die Gebäude-Nutzungsdauer (33-50 Jahre) abgeschrieben werden, ein erheblicher steuerlicher Nachteil.\n\n§ 6 Abs. 1 Nr. 1a EStG\nZeig mir das Feld\nFrag den Co-Pilot (KI)"
+  },
+  "liegenschaftszins": {
+   "an": true,
+   "erste": "MARKTBERICHT UND WERTERMITTLUNG Eigener Liegenschaftszins und Sachwertfaktor",
+   "antwort": "Kennst du den Zinssatz oder den Sachwertfaktor für dein Objekt genauer, trägst du ihn selbst ein: im Reiter Objekt bei den Parametern der Verkehrswertermittlung",
+   "treffer": 8,
+   "videos": [],
+   "videoZiele": [],
+   "atlas": [
+    "Im Prozess-Atlas zeigen: Quellennachweis"
+   ],
+   "app": [
+    "In der App öffnen: Marktbericht abrufen"
+   ],
+   "nichts": false,
+   "ticket": false,
+   "ueberlauf": false,
+   "text": "GEFUNDEN\nMARKTBERICHT UND WERTERMITTLUNG\nEigener Liegenschaftszins und Sachwertfaktor\n\nKennst du den Zinssatz oder den Sachwertfaktor für dein Objekt genauer, trägst du ihn selbst ein: im Reiter Objekt bei den Parametern der Verkehrswertermittlung mit eintragen bzw. ändern. Stufe 3 rechnet dann mit deinem Wert und weist ihn als E · eigene Angabe aus.\n\n• Weicht dein Zins um mindestens 0,25 Prozentpunkte vom Satz des Ausschusses ab, weist DealPilot darauf hin, denn der Ertragswert verschiebt sich dadurch spürbar.\n• Einen Sachwertfaktor gibt es nach ImmoWertV nur für Ein- und Zweifamilienhäuser, Doppel- und Reihenhäuser. Beim Mehrfamilienhaus und bei der Eigentumswohnung setzt DealPilot einen eigenen Faktor deshalb nicht an und sagt das im Bericht unter „Hinweise zur Rechnung“.\n\nIm Prozess-Atlas zeigen: Quellennachweis\nIn der App öffnen: Marktbericht abrufen\nVideo ansehen: Der Marktbericht\nFrag den Co-Pilot (KI)\nMARKTBERICHT UND WERTERMITTLUNG\nBerlin: Liegenschaftszins je Gebietsgruppe\nHÄUFIGE FRAGEN\nWarum steht beim Liegenschaftszins „gesetzlicher Auffangwert“?\nFINANZIERUNG\nAnschlussfinanzierung\nGLOSSAR\nAnnuitätendarlehen\nGLOSSAR\nAnschlussfinanzierung\nWeitere anzeigen (2)"
+  },
+  "jahresabschluss": {
+   "an": true,
+   "erste": "FELDER ERKLÄRT Kennzahlen des Jahres sichern",
+   "antwort": "DealPilot merkt sich je Jahr DSCR, Deal Score, Cashflow, Miete und Restschuld. Das passiert bei jedem Speichern von selbst, der Knopf tut es sofort. Im nächsten",
+   "treffer": 1,
+   "videos": [],
+   "videoZiele": [],
+   "atlas": [],
+   "app": [
+    "Zeig mir das Feld"
+   ],
+   "nichts": false,
+   "ticket": false,
+   "ueberlauf": false,
+   "text": "GEFUNDEN\nFELDER ERKLÄRT\nKennzahlen des Jahres sichern\n\nDealPilot merkt sich je Jahr DSCR, Deal Score, Cashflow, Miete und Restschuld. Das passiert bei jedem Speichern von selbst, der Knopf tut es sofort. Im nächsten Jahr steht dieser Stand dann in der Tabelle Jahr für Jahr neben dem Plan vom Kauf. Ein früheres Jahr wird dabei nicht verändert.\n\nZeig mir das Feld\nFrag den Co-Pilot (KI)"
+  }
+ },
+ "handy": {
+  "an": true,
+  "erste": "",
+  "antwort": "",
+  "treffer": 0,
+  "videos": [],
+  "videoZiele": [],
+  "atlas": [],
+  "app": [],
+  "nichts": true,
+  "ticket": true,
+  "ueberlauf": false,
+  "text": "Dazu finde ich nichts in der Hilfe.\n\nKlingt nach einem Problem. Ich kann daraus ein Support-Ticket machen, deine Frage steht dann schon drin. Gesendet wird erst, wenn du auf Senden klickst.\nDaraus ein Support-Ticket machen?\nFrag den Co-Pilot (KI)"
+ },
+ "start": {
+  "rubriken": 20,
+  "chips": [
+   "Prozess-Atlas öffnen",
+   "Problem melden",
+   "Feedback geben",
+   "App-Tour",
+   "Videothek",
+   "Einstiegsvideos"
+  ],
+  "ausblenden": true
+ },
+ "abgewiesen": 2
+}

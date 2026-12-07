@@ -56,6 +56,18 @@ const HIER = path.dirname(fileURLToPath(import.meta.url));
 const WURZEL = path.resolve(HIER, '..');
 const FE = path.join(WURZEL, 'frontend');
 const ZIEL = path.join(WURZEL, 'backend', 'src', 'generated', 'frontend-konstanten.json');
+/* v6440 · Dieselben Hilfe-Daten für den Piloten im Browser (window.DpPilotHilfeDaten): Atlas-Stationen, Glossar, Videothek und Fragen
+   der Website, im selben Lauf wie daten.hilfe_gesamt. Die Suche darüber ist EIN Kern (js/hilfe-suche-kern.js) für Pilot und Connector. */
+const ZIEL_PILOT = path.join(FE, 'js', 'pilot-hilfe-daten.js');
+function pilotHilfeDatenText(d) {
+  const g = d.hilfe_gesamt;
+  const daten = { stand: inhaltSumme({ atlas: g.atlas, glossar: g.glossar, videothek: g.videothek, fragen: d.landing_fragen }),
+    pilot_stand: inhaltSumme(g.pilot), atlas: g.atlas, glossar: g.glossar, videothek: g.videothek, fragen: d.landing_fragen };
+  return '/* pilot-hilfe-daten.js · ERZEUGT von tools/frontend-konstanten.mjs (v6440), nicht von Hand ändern.\n'
+    + ' * Atlas-Stationen, Glossar und Fragen der Website, Videothek mit Kapiteln: dieselben Daten wie generated/frontend-konstanten.json\n'
+    + ' * daten.hilfe_gesamt und daten.landing_fragen (Connector). Gesucht wird darin mit js/hilfe-suche-kern.js (Pilot auf F1). */\n'
+    + 'window.DpPilotHilfeDaten = ' + JSON.stringify(daten) + ';\n';
+}
 
 const QUELLEN = {
   'voice-import': path.join(FE, 'js', 'voice-import.js'),
@@ -112,7 +124,14 @@ const INHALT_QUELLEN = {
   'standardwerte-karten': path.join(FE, 'js', 'standardwerte-karten.js'),
   /* v6370 · Finanzierungsgrenzen und Risikotext je Bewertungsprofil (onboarding.js GRENZEN): das Einrichtungsfenster schreibt
      beim Profil den Risikotext (ai_risk) ins Investmentprofil, die Zahlen sind Orientierung auf der Kachel. */
-  'onboarding': path.join(FE, 'js', 'onboarding.js')
+  'onboarding': path.join(FE, 'js', 'onboarding.js'),
+  /* v6430 · die GANZE Hilfe für hilfe_suchen im Connector (services/hilfeSuche.js): die Wissensbasis des Piloten (Hilfe, Claude,
+     Feld-Erklärungen, Schnellzugriffe, Synonyme, Videos und Atlas je Rubrik), die Stationen des Prozess-Atlas, das Glossar und die
+     Videothek der Website. Gelesen, nie abgeschrieben. */
+  'pilot-wissen': path.join(FE, 'js', 'pilot-wissen.js'),
+  'prozess-atlas': path.join(FE, 'js', 'prozess-atlas.js'),
+  'landing-glossar': path.join(FE, 'landing', 'glossar.html'),
+  'videothek': path.join(FE, 'landing', 'assets', 'videothek', 'videos.json')
 };
 
 function inhaltSumme(wert) {
@@ -347,7 +366,45 @@ function ernte() {
     ergebnis.daten.profil_grenzen = JSON.parse(JSON.stringify(GR));
   }
 
+  /* ── 9 · v6430 · Die ganze Hilfe für den Connector (hilfe_suchen, services/hilfeSuche.js) ─────────────────────────────────
+     Marcel 07.12.2026: „dass auch die gesamte Hilfe da mit drin ist“. Bis v6420 suchte hilfe_suchen nur die 199 Abschnitte des
+     Hilfe-Fensters. Hier kommen dazu, jeweils unverändert aus ihrer Quelle:
+       pilot      window.DpPilotWissen (tools/pilot-wissen.mjs): Einträge aus Hilfe, Claude und Feld-Erklärungen, Schnellzugriffe,
+                  Synonyme, je Rubrik Atlas-Ablauf, Videos und Ziel in der App. Dieselbe Basis wie der Pilot auf F1.
+       atlas      die Stationen des Prozess-Atlas (DealPilotAtlas.stationen(), mit dem Vorschau-Ablauf „DealPilot für Claude“)
+       glossar    das Glossar der Website (glossar.html, DefinedTermSet im JSON-LD: Begriff, Erklärung, Adresse)
+       videothek  die Lernvideos (videos.json: Titel, Unterzeile, Nutzen, Kapitel mit Stichworten) */
+  {
+    const pw = { console: { log() {}, warn() {} } }; pw.window = pw;
+    ladeModul(INHALT_QUELLEN['pilot-wissen'], vm.createContext(pw));
+    const PW = pw.DpPilotWissen;
+    if (!PW || !Array.isArray(PW.eintraege) || PW.eintraege.length < 300) throw new Error('DpPilotWissen nicht erreichbar oder zu dünn');
+    const at = domStub();
+    at.matchMedia = () => ({ matches: false });
+    at.DpVorschau = { frei: () => ({ then: (f) => f(true) }), istFrei: () => true };   /* Vorschau-Abläufe mit ernten, gefiltert wird je Konto */
+    const atK = vm.createContext(at); atK.global = atK;
+    ladeModul(INHALT_QUELLEN['prozess-atlas'], atK);
+    const A = atK.DealPilotAtlas || at.DealPilotAtlas;
+    if (!A || typeof A.stationen !== 'function') throw new Error('DealPilotAtlas.stationen() nicht erreichbar');
+    const vorschauVon = {}; (A.PROZESSE || []).forEach((P) => { if (P.vorschau) vorschauVon[P.id] = String(P.vorschau); });
+    const atlas = A.stationen().map((s) => ({ pid: s.pid, prozess: s.prozess, id: s.id, t: hilfeText(s.t), k: hilfeText(s.k || ''), d: hilfeText(s.d || ''),
+      ...(vorschauVon[s.pid] ? { vorschau: vorschauVon[s.pid] } : {}) }));
+    const gl = fs.readFileSync(INHALT_QUELLEN['landing-glossar'], 'utf8');
+    const ld = [...gl.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch (e) { return null; } })
+      .find((j) => j && j['@type'] === 'DefinedTermSet');
+    if (!ld || !Array.isArray(ld.hasDefinedTerm)) throw new Error('glossar.html: DefinedTermSet nicht gefunden');
+    const vt = JSON.parse(fs.readFileSync(INHALT_QUELLEN['videothek'], 'utf8'));
+    ergebnis.daten.hilfe_gesamt = {
+      pilot: { stand: PW.stand, rubriken: PW.rubriken, eintraege: PW.eintraege, aktionen: PW.aktionen, synonyme: PW.synonyme, videos: PW.videos, atlas: PW.atlas },
+      atlas: atlas,
+      glossar: ld.hasDefinedTerm.map((t) => ({ begriff: t.name, text: t.description, url: t.url })),
+      videothek: (vt.videos || []).map((v) => ({ id: v.id, kategorie: v.kategorie, titel: v.titel, unterzeile: v.unterzeile || '', nutzen: v.nutzen || '',
+        dauer: v.dauer || null, kapitel: (v.kapitel || []).map((k) => ({ t: k.t, titel: k.titel, stichworte: k.stichworte || '' })) }))
+    };
+  }
+
   ergebnis.inhalt = {
+    hilfe_gesamt: inhaltSumme(ergebnis.daten.hilfe_gesamt),
     anlegerprofile: inhaltSumme(ergebnis.daten.anlegerprofile),
     profil_grenzen: inhaltSumme(ergebnis.daten.profil_grenzen),
     hilfe: inhaltSumme(ergebnis.daten.hilfe),
@@ -477,6 +534,8 @@ const bericht = [
     + ', mit Beschriftung ' + d.felder.filter((f) => f.label).length + ')',
   'Hilfe       : ' + d.hilfe.length + ' Themen, '
     + d.hilfe.reduce((a, t) => a + t.abschnitte.length, 0) + ' Abschnitte',
+  'Hilfe ganz  : ' + d.hilfe_gesamt.pilot.eintraege.length + ' Pilot-Einträge, ' + d.hilfe_gesamt.atlas.length + ' Atlas-Stationen, '
+    + d.hilfe_gesamt.glossar.length + ' Glossar-Begriffe, ' + d.hilfe_gesamt.videothek.length + ' Videos',
   'Bewertung   : ' + Object.keys(d.bewertung.pflicht).length + ' Objektarten, '
     + d.bewertung.zusatz.length + ' Zusatzfelder, '
     + d.bewertung.mfh_einheit_felder.length + ' Einheitenfelder'
@@ -497,6 +556,14 @@ if (nurPruefen) {
       abweichung.push('inhalt:' + k);
     }
   });
+  {
+    const ist = fs.existsSync(ZIEL_PILOT) ? fs.readFileSync(ZIEL_PILOT, 'utf8').replace(/\r\n/g, '\n') : '';
+    if (ist !== pilotHilfeDatenText(neu.daten)) {
+      neu.quellen['frontend/js/pilot-hilfe-daten.js'] = 'neu';
+      alt.quellen['frontend/js/pilot-hilfe-daten.js'] = ist ? 'veraltet' : '(fehlt)';
+      abweichung.push('frontend/js/pilot-hilfe-daten.js');
+    }
+  }
   if (abweichung.length) {
     console.error('VERALTET. Diese Quellen haben sich geaendert, seit die Datei erzeugt wurde:');
     abweichung.forEach((k) => console.error('  ' + k + '  ' + alt.quellen[k] + ' -> ' + neu.quellen[k]));
@@ -514,7 +581,10 @@ const mindest = { etappen: 6, fragen: 12, feld_ids: 150, felder: 120, hilfe: 12 
 /* v2960 · gemessen 26.10.2026: 161 Abschnitte, 88 Zusatzfelder, 16 Einheitenfelder */
 if (d.hilfe.reduce((a, t) => a + t.abschnitte.length, 0) < 100 || (d.landing_fragen || []).length < 10
     || d.bewertung.zusatz.length < 60 || d.bewertung.mfh_einheit_felder.length < 10
-    || d.bewertung.zusatz.indexOf('ds2_zustand') < 0 || d.bewertung.zusatz.indexOf('baustatus') < 0) {
+    || d.bewertung.zusatz.indexOf('ds2_zustand') < 0 || d.bewertung.zusatz.indexOf('baustatus') < 0
+    /* v6430 · gemessen 07.12.2026: 393 Einträge, 81 Stationen, 24 Glossar-Begriffe, 49 Videos */
+    || !d.hilfe_gesamt || d.hilfe_gesamt.pilot.eintraege.length < 300 || d.hilfe_gesamt.atlas.length < 50
+    || d.hilfe_gesamt.glossar.length < 15 || d.hilfe_gesamt.videothek.length < 30) {
   console.error('ABBRUCH — Hilfe oder Bewertungsfelder zu duenn geerntet, das ist ein Ausfall.');
   process.exit(2);
 }
@@ -529,4 +599,6 @@ if (zuwenig.length) {
 fs.mkdirSync(path.dirname(ZIEL), { recursive: true });
 fs.writeFileSync(ZIEL, JSON.stringify(neu, null, 1) + '\n', 'utf8');
 console.log('Geschrieben: ' + path.relative(WURZEL, ZIEL));
+fs.writeFileSync(ZIEL_PILOT, pilotHilfeDatenText(d), 'utf8');
+console.log('Geschrieben: ' + path.relative(WURZEL, ZIEL_PILOT));
 console.log('  ' + bericht);

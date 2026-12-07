@@ -16,7 +16,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
- "hinweis": "Ernte 07.12.2026 (Runde 9, Region Nord), gleiche Bauart wie Aurich und Emden (Gutachterausschuss Aurich). Stützpunkt-Mietspiegel: Baujahr 1955, 1965 … 2015, 2020 und Wohnfläche (Wohnungen 40 … 120, Einfamilienhäuser 80 … 180, Reihenhäuser/Doppelhaushälften 60 … 120 m²) als einzelne Stützpunkte ohne Klassengrenzen, keine Interpolationsregel im Dokument. Regel Marcel 07.12.2026 (wie Emden/Aurich): zwischen zwei Stützpunkten linear interpoliert (bj_stuetzpunkte, wfl_stuetzpunkte, bilinear), auf dem Stützpunkt exakt, außerhalb kein Wert (vor 1955, nach 2020 kein Wert). Spannen 2/3 aller Mieten, im Dokument durchweg Mittelwert ± 1,20 (Wohnungen), ± 0,70 (EFH), ± 0,80 (RH/DHH), am Druckbild S. 5–7 geprüft. Wohnlage über den Bodenrichtwert: Wohnungen Norm 170 €/m² (−6 % bei 60, +8 % bei 300), RH/DHH Norm 120 €/m² (−5 % bei 80, +11 % bei 300), EFH ohne Lageabhängigkeit (BRW 30–260). Energiebedarf ±3 % bei ±50 % (S. 4) nicht abgebildet. Geltungsbereich: Kerngebiet (städtischer Bereich, Süderneuland I/II tlw., Bargebur, Tidofeld), nicht unmittelbar für ländliche Ortsteile; Norddeich nur Kennzahlen (Wohnungen Median +13 %, RH/DHH +23 %, S. 8), nicht abgebildet. Ausstattung: mittlere baujahrstypische (Zentralheizung, Isolierverglasung, normale sanitäre Einrichtungen, S. 3). Kein Anwendungsbeispiel im Dokument; Prüfbeispiele sind Stützpunkte und Rechenwege.",
+ "hinweis": "Ernte 07.12.2026 (Runde 9, Region Nord), gleiche Bauart wie Aurich und Emden (Gutachterausschuss Aurich). Stützpunkt-Mietspiegel: Baujahr 1955, 1965 … 2015, 2020 und Wohnfläche (Wohnungen 40 … 120, Einfamilienhäuser 80 … 180, Reihenhäuser/Doppelhaushälften 60 … 120 m²) als einzelne Stützpunkte ohne Klassengrenzen, keine Interpolationsregel im Dokument. Regel Marcel 07.12.2026 (wie Emden/Aurich): zwischen zwei Stützpunkten linear interpoliert (bj_stuetzpunkte, wfl_stuetzpunkte, bilinear), auf dem Stützpunkt exakt, außerhalb kein Wert (vor 1955, nach 2020 kein Wert). Spannen 2/3 aller Mieten, im Dokument durchweg Mittelwert ± 1,20 (Wohnungen), ± 0,70 (EFH), ± 0,80 (RH/DHH), am Druckbild S. 5–7 geprüft. Wohnlage über den Bodenrichtwert: Wohnungen Norm 170 €/m² (−6 % bei 60, +8 % bei 300), RH/DHH Norm 120 €/m² (−5 % bei 80, +11 % bei 300), EFH ohne Lageabhängigkeit (BRW 30–260). Energiebedarf ±3 % bei ±50 % (S. 4) nicht abgebildet. Geltungsbereich: Kerngebiet (städtischer Bereich, Süderneuland I/II tlw., Bargebur, Tidofeld), nicht unmittelbar für ländliche Ortsteile; Norddeich (Marcel 07.12.2026: „ja“, S. 8): Gebiets-Zuschlag lage:norddeich nur bei Auswahl, Wohnungen +13 % (Spanne −4 % / +38 % auf den Tabellenwert), RH/DHH +23 % (Spanne +9 % / +45 %), EFH kein Wert (keine Aussage im Dokument); ohne Angabe gilt der Tabellenwert der Stadt Norden. Der Kern kennt den Ortsteil nicht aus der Adresse, die PLZ 26506 umfasst Norden und Norddeich, deshalb nie aus der PLZ. Ausstattung: mittlere baujahrstypische (Zentralheizung, Isolierverglasung, normale sanitäre Einrichtungen, S. 3). Kein Anwendungsbeispiel im Dokument; Prüfbeispiele sind Stützpunkte und Rechenwege.",
  "haus": {
   "regel": "gilt",
   "beleg": "S. 2 Anwendungsbereich: „Der Mietspiegel gibt die in der Stadt Norden üblichen Mieten für nicht preisgebundene Wohnungen, Einfamilienhäuser und Reihenhäuser / Doppelhaushälften an.“; eigene Tabellen S. 5 (EFH, Garage enthalten) und S. 6 (RH/DHH). Zweifamilienhaus: keine eigene Tabelle, gerechnet wie eine Wohnung.",
@@ -489,6 +489,23 @@
      "oben": 6.95,
      "seite": "5"
     }
+   ],
+   "zuschlaege": [
+    {
+     "merkmal": "lage:norddeich",
+     "kein_wert": true,
+     "label": "Ortsteil Norddeich",
+     "aliase": [
+      "norddeich",
+      "ortsteil norddeich",
+      "norden norddeich",
+      "norden-norddeich",
+      "nordseeheilbad norddeich",
+      "norddeich (ortsteil)"
+     ],
+     "grund": "Für freistehende Einfamilienhäuser in Norddeich trifft der Mietspiegel keine Aussage (zu wenige Mietangaben, S. 8), kein Wert",
+     "beleg": "S. 8: „Angaben von Mieten für freistehende Einfamilienhäuser liegen für den Bereich Norddeich nur in so geringer Anzahl vor, dass hierzu keine Aussage getroffen werden kann.“"
+    }
    ]
   },
   "dhh": {
@@ -867,6 +884,25 @@
       "gut"
      ],
      "beleg": "S. 6 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 300 €/m²) +11 %"
+    },
+    {
+     "merkmal": "lage:norddeich",
+     "art": "pct",
+     "wert": 23,
+     "spanne_pct": {
+      "unten": 9,
+      "oben": 45
+     },
+     "label": "Ortsteil Norddeich",
+     "aliase": [
+      "norddeich",
+      "ortsteil norddeich",
+      "norden norddeich",
+      "norden-norddeich",
+      "nordseeheilbad norddeich",
+      "norddeich (ortsteil)"
+     ],
+     "beleg": "S. 8 „Mieten in Norddeich“; S. 2 Geltungsbereich: „Für Norddeich wurde anhand weniger Mietdaten ein höheres Mietniveau ermittelt (s. Seite 8).“ S. 8 Reihenhäuser und Doppelhaushälften (11 Mietdaten): „Im Mittel (Median) liegen die Mietangaben 23 % über die der Auswertung für die Stadt Norden. Die 2/3-Spanne beträgt +9 % bis +45 %.“ Abgebildet als +23 % auf den Tabellenwert, Spanne +9 % / +45 % auf den Tabellenwert; ersetzt die Lage über den Bodenrichtwert. Nur bei Auswahl."
     }
    ]
   },
@@ -1246,6 +1282,25 @@
       "gut"
      ],
      "beleg": "S. 6 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 300 €/m²) +11 %"
+    },
+    {
+     "merkmal": "lage:norddeich",
+     "art": "pct",
+     "wert": 23,
+     "spanne_pct": {
+      "unten": 9,
+      "oben": 45
+     },
+     "label": "Ortsteil Norddeich",
+     "aliase": [
+      "norddeich",
+      "ortsteil norddeich",
+      "norden norddeich",
+      "norden-norddeich",
+      "nordseeheilbad norddeich",
+      "norddeich (ortsteil)"
+     ],
+     "beleg": "S. 8 „Mieten in Norddeich“; S. 2 Geltungsbereich: „Für Norddeich wurde anhand weniger Mietdaten ein höheres Mietniveau ermittelt (s. Seite 8).“ S. 8 Reihenhäuser und Doppelhaushälften (11 Mietdaten): „Im Mittel (Median) liegen die Mietangaben 23 % über die der Auswertung für die Stadt Norden. Die 2/3-Spanne beträgt +9 % bis +45 %.“ Abgebildet als +23 % auf den Tabellenwert, Spanne +9 % / +45 % auf den Tabellenwert; ersetzt die Lage über den Bodenrichtwert. Nur bei Auswahl."
     }
    ]
   }
@@ -1695,6 +1750,25 @@
      "gut"
     ],
     "beleg": "S. 7 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 300 €/m²) +8 %"
+   },
+   {
+    "merkmal": "lage:norddeich",
+    "art": "pct",
+    "wert": 13,
+    "spanne_pct": {
+     "unten": -4,
+     "oben": 38
+    },
+    "label": "Ortsteil Norddeich",
+    "aliase": [
+     "norddeich",
+     "ortsteil norddeich",
+     "norden norddeich",
+     "norden-norddeich",
+     "nordseeheilbad norddeich",
+     "norddeich (ortsteil)"
+    ],
+    "beleg": "S. 8 „Mieten in Norddeich“; S. 2 Geltungsbereich: „Für Norddeich wurde anhand weniger Mietdaten ein höheres Mietniveau ermittelt (s. Seite 8).“ S. 8 Wohnungen (37 Mietdaten aus 14 Mehrfamilienhäusern, keine multiple Auswertung): „Im Mittel (Median) liegen die Mietangaben 13 % über die der Auswertung für die Stadt Norden. Die 2/3-Spanne beträgt -4 % bis +38 %.“ Abgebildet als +13 % auf den Tabellenwert, Spanne −4 % / +38 % auf den Tabellenwert; ersetzt die Lage über den Bodenrichtwert (Norddeich-Stichprobe: BRW 180–1.200, Median 210 €/m²), wird nicht mit ihr kombiniert. Nur bei Auswahl, nie aus der PLZ (26506 umfasst Norden und Norddeich)."
    }
   ]
  },
@@ -1855,6 +1929,64 @@
    "seite": "6",
    "art": "tabellenzelle",
    "anmerkung": "Reihenhaus über 120 m²: kein Wert"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 60,
+    "lage": "norddeich"
+   },
+   "erwartet": {
+    "unten": 6.77,
+    "mittel": 7.97,
+    "oben": 9.73
+   },
+   "seite": "7, 8",
+   "art": "rechenweg",
+   "anmerkung": "Norddeich Wohnung, Stützpunkt 1975/60 m² 7,05 × 1,13 = 7,97; Spanne 7,05 × 0,96 = 6,77 / × 1,38 = 9,73"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70,
+    "lage": "norddeich"
+   },
+   "erwartet": {
+    "unten": 6.46,
+    "mittel": 7.6,
+    "oben": 9.28
+   },
+   "seite": "7, 8",
+   "art": "rechenweg",
+   "anmerkung": "Norddeich Wohnung, 70 m² zwischen 60 (7,05) und 80 m² (6,40) = 6,725 × 1,13 = 7,60; × 0,96 = 6,46 / × 1,38 = 9,28"
+  },
+  {
+   "eingabe": {
+    "objektart": "DHH",
+    "baujahr": 1965,
+    "wfl": 100,
+    "lage": "norddeich"
+   },
+   "erwartet": {
+    "unten": 6.21,
+    "mittel": 7.01,
+    "oben": 8.27
+   },
+   "seite": "6, 8",
+   "art": "rechenweg",
+   "anmerkung": "Norddeich Doppelhaushälfte 1965/100 m² 5,70 × 1,23 = 7,01; × 1,09 = 6,21 / × 1,45 = 8,27"
+  },
+  {
+   "eingabe": {
+    "objektart": "EFH",
+    "baujahr": 1975,
+    "wfl": 130,
+    "lage": "norddeich"
+   },
+   "erwartet": null,
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Norddeich Einfamilienhaus: keine Aussage im Mietspiegel, kein Wert (nie der Wert der Kernstadt 6,05)"
   }
  ]
 }

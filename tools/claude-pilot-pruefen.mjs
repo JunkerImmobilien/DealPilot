@@ -47,6 +47,9 @@ const pctx = { console: { log() {}, warn() {} }, innerWidth: 1280, setTimeout() 
 pctx.window = pctx;
 vm.createContext(pctx);
 vm.runInContext(lies('frontend/js/pilot-wissen.js'), pctx);
+/* v6440 · die Suche ist der gemeinsame Kern von Pilot und Connector (hilfe-suche-kern.js), die Daten dazu pilot-hilfe-daten.js */
+vm.runInContext(lies('frontend/js/pilot-hilfe-daten.js'), pctx);
+vm.runInContext(lies('frontend/js/hilfe-suche-kern.js'), pctx);
 vm.runInContext(lies('frontend/js/pilot-eins.js'), pctx);
 const P = pctx.DpPilot;
 ok(!!(W && P && P.suche), 'Wissensbasis und Pilot laufen ohne Browser');
@@ -133,6 +136,7 @@ ok(/Platzhalter/.test(dsText) && /Ja/.test(dsText) && /Trennen/.test(dsText), 'D
 ok(!/e\.target\s*===\s*ov|target === ov/.test(fenster) && /'Escape'/.test(fenster) && /data-zu[^>]*>Fertig|Fertig<\/button>/.test(fenster), 'Schließen nur per ×, Esc oder Fertig (kein Klick daneben)');
 const idx = lies('frontend/index.html');
 const mW = idx.match(/<script src="js\/pilot-wissen\.js\?v=([^"]+)"/), mP = idx.match(/<script src="js\/pilot-eins\.js\?v=([^"]+)"/);
+ok(/<script src="js\/pilot-hilfe-daten\.js\?v=[^"]+"><\/script><script src="js\/hilfe-suche-kern\.js\?v=[^"]+"><\/script><script src="js\/pilot-eins\.js/.test(idx), 'index.html lädt vor pilot-eins.js die Daten (pilot-hilfe-daten.js) und den Suchkern (hilfe-suche-kern.js), v6440');
 ok(!!(mW && mP), 'index.html lädt pilot-wissen.js (mit den Claude-Einträgen) und pilot-eins.js mit Buster, seit pilot-eins-1' + (mW && mP ? ' (' + mW[1] + ', ' + mP[1] + ')' : ''));
 const mA = idx.match(/<script src="js\/mcp-apps\.js\?v=([^"]+)"/);
 /* v6180 · Hier stand „Buster enthält claude-pilot“. Seit mcp-frei-1 (eine spätere Änderung an mcp-apps.js mit eigenem Buster) war der Prüfer

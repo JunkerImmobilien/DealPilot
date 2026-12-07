@@ -53,35 +53,30 @@
     kostet: 'Kostet Kontingent',
     hub: 'Mit verknüpftem Makler-Hub',
     ganz: 'Ganze Pilot-Hilfe öffnen',
+    glossar: 'Im Glossar lesen',
+    website: 'Auf der Website lesen',
+    ausGlossar: 'Glossar',
+    ausWebsite: 'Fragen der Website',
+    videos: 'Lernvideos',
+    ab: 'ab',
+    imText: 'Nur im Text erwähnt, keine eigene Erklärung dazu.',
+    auchGlossar: 'Auch im Glossar:',
     ladeFehlt: 'Der Ablauf ist gerade nicht geladen, lade die Seite bitte neu.'
   };
   var SITE = 'https://dealpilot.immo';
   var SICHTBAR = 6;
 
-  /* ── Suche (ohne DOM, damit der Prüfer sie in Node laufen lassen kann), Verfahren wie claude-pilot.js ── */
-  var STOP = ' claude claudes dealpilot ich du mir mich mein meine meinen meiner meinem dein deine das der die den dem des ein eine einen '
-    + 'einem einer und oder wie was wo wann warum wer ist sind bin auch geht gehts es mit von zu zum zur im in an am auf fuer bei aus ob wenn '
-    + 'dann dass noch bitte gibt habe hat haben etwas alles mal so da hier wird werden kann kannst koennen konnte darf denn eigentlich '
-    + 'welche welches welcher dafuer damit dir dich sich man uns unsere ja eigene eigenen machen macht mache tun geben gib gibst bedeutet '
-    + 'heisst ueber einen sehe sieht zeigt zeigen funktioniert ';
-  function norm(s) {
-    return String(s == null ? '' : s).toLowerCase().replace(/<[^>]+>/g, ' ')
-      .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/é/g, 'e')
-      .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-  function woerter(s) { return norm(s).split(' ').filter(function (w) { return w.length >= 2 && STOP.indexOf(' ' + w + ' ') < 0; }); }
-  function gleich(a, b) {
-    if (a === b) return true;
-    var k = a.length < b.length ? a : b, l = a.length < b.length ? b : a, i = 0;
-    while (i < k.length && k.charAt(i) === l.charAt(i)) i++;
-    if (i === k.length) return (k.length >= 4 && (l.length - k.length <= 3 || k.length >= 6)) || (k.length === 3 && l.length - k.length <= 2);
-    if (i >= 5 && i >= k.length - 3) return true;
-    /* Zusammensetzungen: lesen in einlesen, kosten in nebenkosten (das kürzere Wort am Ende, ab vier Buchstaben) */
-    if (k.length >= 4) { var e = l.length - k.length; for (var n = 0; n <= 2; n++) if (l.slice(e - n, l.length - n) === k && (n === 0 || /^(n|en|e)$/.test(l.slice(l.length - n)))) return e - n >= 2; }
-    return false;
-  }
+  /* ── Suche: v6440 EIN Kern für Pilot und Connector (js/hilfe-suche-kern.js, window.DpHilfeSuche) ──
+     Marcel 07.12.2026: „ja, auch den Pilot anpassen“. Bis v6430 stand hier eine eigene Suche, der Connector (hilfe_suchen) hatte
+     eine zweite, bessere. Jetzt rufen beide denselben Kern über dieselben Daten: window.DpPilotWissen (pilot-wissen.js) und
+     window.DpPilotHilfeDaten (pilot-hilfe-daten.js: Atlas-Stationen, Glossar und Fragen der Website, Videothek mit Kapiteln),
+     erzeugt im selben Lauf wie generated/frontend-konstanten.json. tools/pilot-pruefen.mjs F vergleicht Treffer für Treffer. */
+  var _K = null;
+  function kern() { return _K || (_K = window.DpHilfeSuche || null); }
+  function norm(s) { return kern() ? kern().norm(s) : String(s == null ? '' : s).toLowerCase(); }
+  function woerter(s) { return kern() ? kern().woerter(s) : []; }
   function trifft(liste, formen) {
-    for (var i = 0; i < formen.length; i++) for (var j = 0; j < liste.length; j++) if (gleich(formen[i], liste[j])) return true;
+    for (var i = 0; i < formen.length; i++) for (var j = 0; j < liste.length; j++) if (kern() && kern().gleich(formen[i], liste[j])) return true;
     return false;
   }
   function frei(v) {
@@ -93,57 +88,38 @@
     var W = window.DpPilotWissen;
     if (!W) return null;
     if (_idx && _idx.W === W) return _idx;
-    var syn = (W.synonyme || []).map(function (g) { return g.map(norm); });
     var rub = {}; (W.rubriken || []).forEach(function (r) { rub[r.id] = r; });
-    var L = (W.eintraege || []).map(function (e) {
-      return { e: e, f: woerter(e.frage), w: woerter((e.worte || '') + ' ' + (e.tip ? e.tip.replace(/^[a-z0-9]+\./, '').replace(/[_.]/g, ' ') : '')),
-        t: woerter(String(e.a || '') + ' ' + (e.sagen || '') + ' ' + (e.bsp || '') + ' ' + (rub[e.r] ? rub[e.r].titel : '')) };
-    });
-    (W.aktionen || []).forEach(function (a) {
-      L.push({ e: { id: a.id, r: '', frage: a.t, a: a.b, q: 'aktion', ziel: a.ziel }, f: woerter(a.t), w: woerter(a.w), t: woerter(a.b) });
-    });
     var E = {}; (W.eintraege || []).forEach(function (e) { E[e.id] = e; });
-    _idx = { W: W, syn: syn, L: L, E: E, R: rub };
+    _idx = { W: W, E: E, R: rub };
     return _idx;
   }
-  function formen(w, syn) {
-    var f = [w];
-    syn.forEach(function (g) { if (g.some(function (x) { return gleich(x, w); })) g.forEach(function (x) { if (f.indexOf(x) < 0) f.push(x); }); });
-    return f;
+  /* die Daten für den Kern, einmal je Stand (der Kern merkt sich seinen Index an diesem Objekt) */
+  var _daten = null, _sucher = null;
+  function sucher() {
+    var K = kern();
+    if (!K) return null;
+    var W = window.DpPilotWissen, D = window.DpPilotHilfeDaten || null;
+    if (!W) return null;
+    if (!_daten || _daten.W !== W || _daten.D !== D) {
+      D = D || {};
+      _daten = { W: window.DpPilotWissen, D: window.DpPilotHilfeDaten || null,
+        wert: { gesamt: { pilot: W, atlas: D.atlas || [], glossar: D.glossar || [], videothek: D.videothek || [] }, fragen: D.fragen || [] } };
+    }
+    if (!_sucher) _sucher = K.erstelle(function () { return _daten ? _daten.wert : null; });
+    return _sucher;
   }
   /** → [{e, p}] absteigend, nur Treffer ab der Schwelle. opts.rubrik: nur diese Rubrik. opts.alle: auch Vorschau-Einträge */
   function suche(q, n, opts) {
     opts = opts || {};
-    var I = index();
-    if (!I) return [];
-    var w = woerter(q), nq = norm(q);
-    /* nur Füllwörter („Was ist DealPilot?“): dann zählt nur die wörtlich gleiche Frage */
-    if (!w.length) return I.L.filter(function (z) { return norm(z.e.frage) === nq && (opts.alle || !z.e.vorschau || frei(z.e.vorschau)); }).slice(0, n || 8).map(function (z) { return { e: z.e, p: 20 }; });
-    var F = w.map(function (x) { return formen(x, I.syn); });
-    var mitClaude = / claude /.test(' ' + nq + ' ');
-    var res = [];
-    I.L.forEach(function (z) {
-      if (opts.rubrik && z.e.r !== opts.rubrik) return;
-      if (!opts.alle && z.e.vorschau && !frei(z.e.vorschau)) return;
-      var p = 0, treffer = 0, inF = 0;
-      F.forEach(function (fo) {
-        var b = trifft(z.f, fo) ? 6 : (trifft(z.w, fo) ? 5 : (trifft(z.t, fo) ? 2 : 0));
-        if (b) treffer++;
-        if (b === 6) inF++;
-        if (b >= 5 && (z.f.indexOf(fo[0]) >= 0 || z.w.indexOf(fo[0]) >= 0)) b += 1;   /* das Wort selbst wiegt mehr als ein Synonym oder eine Zusammensetzung */
-        p += b;
-      });
-      if (!p) return;
-      if (treffer === F.length) p += 3;
-      if (norm(z.e.frage) === nq) p += 6;
-      else if (z.e.q === 'aktion') p -= 1;   /* bei Gleichstand zuerst die Erklärung, dann der Absprung */
-      /* „Claude“ ist Füllwort der Suche, aber ein Hinweis auf die Rubrik. Ohne das Wort stehen Claude-Einträge hinten (außer im Fenster mit Rubrik Claude). */
-      if (z.e.r === 'claude' && !opts.rubrik) p += mitClaude ? 6 : -6;
-      p += inF / (z.f.length + 1);   /* Gleichstand: die Frage, die der Eingabe am nächsten ist */
-      res.push({ e: z.e, p: p });
-    });
-    res.sort(function (a, b) { return b.p - a.p; });
-    return res.filter(function (r) { return r.p >= 6; }).slice(0, n || 8);
+    var s = sucher();
+    if (!s) return [];
+    return s.pilotSuche(q, n || 8, { frei: opts.alle ? function () { return true; } : frei, rubrik: opts.rubrik || null });
+  }
+  /** Die ganze Antwort wie hilfe_suchen im Connector: Antwort, weitere Treffer, Glossar, Fragen der Website, Videos mit Kapitel, Abläufe */
+  function hilfe(q, opts) {
+    var s = sucher();
+    if (!s) return null;
+    return s.suchen(q, { frei: opts && opts.alle ? function () { return true; } : frei });
   }
   /** „funktioniert nicht“, „Fehler“ … → Support-Ticket anbieten */
   function klingtNachProblem(q) {
@@ -216,6 +192,15 @@
     '.dpp-ki span{flex:1 1 200px;font-size:12px;color:#cfc4a8}',
     '.dpp-ki button{border:0;border-radius:9px;padding:8px 12px;background:linear-gradient(110deg,' + GH + ',' + G + ' 55%,' + GL + ');color:#1a1407;font:600 12.5px "Space Grotesk",sans-serif;cursor:pointer}',
     '.dpp-flow{margin-top:8px}',
+    '.dpp-gl{margin:2px 0 8px;padding:10px 12px;border-radius:10px;background:#FDFCFA;border:1px solid ' + GM(40) + ';color:#2b2621;font-size:13px}',
+    '.dpp-gl .t{font:600 14px "Space Grotesk",sans-serif;color:#1b1815;margin:0 0 4px}',
+    '.dpp-gl .t small{display:block;font:500 10px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a7a52;margin-bottom:2px}',
+    '.dpp-gl p{margin:0}',
+    '.dpp-vids{display:flex;flex-direction:column;gap:5px}',
+    '.dpp-vid{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1px solid #EFE9DC;background:#fff;color:#1b1815;border-radius:9px;padding:7px 9px;font:500 12.5px/1.35 Inter,sans-serif;cursor:pointer}',
+    '.dpp-vid:hover,.dpp-vid:focus-visible{border-color:' + G + ';background:' + GM(10) + ';outline:none}',
+    '.dpp-vid::before{content:"▶";color:' + G + ';font-size:10px;line-height:18px;flex:0 0 auto}',
+    '.dpp-vid span{flex:1;min-width:0}.dpp-vid small{display:block;color:#6B6356;font-size:11.5px}',
     '.dpp.kompakt .dpp-k{margin-top:10px}',
     '@media (max-width:560px){.dpp-such input{font-size:16px !important}.dpp-rubs{grid-template-columns:1fr 1fr}.dpp-a{margin-left:8px}'
     + '.dpp-schnell{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.dpp-schnell::-webkit-scrollbar{display:none}.dpp-chip{flex:0 0 auto}}',
@@ -248,21 +233,6 @@
       return bp >= 2 ? best : null;
     } catch (x) { return null; }
   }
-  function stationenZu(q) {
-    try {
-      if (!window.DealPilotAtlas || !DealPilotAtlas.stationen) return [];
-      var w = woerter(q); if (!w.length) return [];
-      var r = [];
-      DealPilotAtlas.stationen().forEach(function (s) {
-        var tt = woerter(s.t + ' ' + s.k), dd = woerter(s.d), p = 0, n = 0;
-        w.forEach(function (x) { if (trifft(tt, [x])) { p += 3; n++; } else if (trifft(dd, [x])) { p += 1; n++; } });
-        if (p >= 3 && n === w.length) r.push({ s: s, p: p });
-      });
-      r.sort(function (a, b) { return b.p - a.p; });
-      return r.slice(0, 3).map(function (x) { return x.s; });
-    } catch (x) { return []; }
-  }
-
   function marken(e) {
     var m = (e.m || []).map(function (k) { return '<span class="dpp-m ' + k + '">' + esc(TEXTE[k] || k) + '</span>'; });
     return m.length ? '<div class="dpp-marken">' + m.join('') + '</div>' : '';
@@ -274,7 +244,7 @@
     if (!z) return;
     if (opts && opts.onSprung) { try { opts.onSprung(z); } catch (e) {} }
     if (z.atlas != null) { if (window.DealPilotAtlas && DealPilotAtlas.oeffne) DealPilotAtlas.oeffne(z.atlas || null, z.station || null); return; }
-    if (z.video != null) { window.open(SITE + '/videothek.html' + (z.video ? '?v=' + encodeURIComponent(z.video) : ''), '_blank', 'noopener'); return; }
+    if (z.video != null) { window.open(SITE + '/videothek.html' + (z.video ? '?v=' + encodeURIComponent(z.video) + (z.t ? '&t=' + Math.round(z.t) : '') : ''), '_blank', 'noopener'); return; }
     if (z.url) { window.open(z.url, '_blank', 'noopener'); return; }
     if (window.DealPilotPilot && DealPilotPilot.fliegeNach) { DealPilotPilot.fliegeNach(z); return; }
     if (z.aktion && typeof window.sbActionsAction === 'function') window.sbActionsAction(z.aktion);
@@ -310,7 +280,7 @@
     function rubriken() { return (W.rubriken || []).filter(function (r) { return !r.vorschau || frei(r.vorschau); }); }
     function anzahl(r) { var n = {}; r.gruppen.forEach(function (g) { eintraegeVon(g.e).forEach(function (e) { n[e.id] = 1; }); }); return Object.keys(n).length; }
 
-    function antwortHtml(e) {
+    function antwortHtml(e, ohneVideo) {
       var r = I.R[e.r] || {};
       var h = '';
       if (e.q === 'claude') h += '<p>' + esc(e.a) + '</p>';
@@ -326,21 +296,21 @@
       if (r.atlas) { var s = station(e, r.atlas); w.push('<button type="button" class="dpp-weg"' + zielAttr({ atlas: r.atlas, station: s ? s.id : null }) + '>' + esc(TEXTE.atlas) + (s ? ': ' + esc(s.t) : '') + '</button>'); }
       if (e.tip) w.push('<button type="button" class="dpp-weg"' + zielAttr({ tip: e.tip }) + '>' + esc(TEXTE.feldZeigen) + '</button>');
       else if (r.app) w.push('<button type="button" class="dpp-weg"' + zielAttr(r.app) + '>' + esc(TEXTE.app) + ': ' + esc(r.app.t) + '</button>');
-      if (r.videos && r.videos.length) w.push('<button type="button" class="dpp-weg"' + zielAttr({ video: r.videos[0] }) + '>' + esc(TEXTE.video) + ': ' + esc((W.videos || {})[r.videos[0]] || '') + '</button>');
+      if (!ohneVideo && r.videos && r.videos.length) w.push('<button type="button" class="dpp-weg"' + zielAttr({ video: r.videos[0] }) + '>' + esc(TEXTE.video) + ': ' + esc((W.videos || {})[r.videos[0]] || '') + '</button>');
       if (opts.onKi && e.q !== 'aktion') w.push('<button type="button" class="dpp-weg ki" data-dpp-ki="' + esc(e.frage) + '">' + esc(TEXTE.ki) + '</button>');
       if (w.length) h += '<div class="dpp-wege">' + w.join('') + '</div>';
       return h;
     }
-    function frageLi(e, mitRubrik, offen) {
+    function frageLi(e, mitRubrik, offen, ohneVideo) {
       var r = I.R[e.r];
       return '<li data-dpp-li="' + esc(e.id) + '"><button type="button" class="dpp-q' + (offen ? ' auf' : '') + '" data-dpp-e="' + esc(e.id) + '" aria-expanded="' + (offen ? 'true' : 'false') + '"><span>'
         + (mitRubrik && (r || e.q === 'aktion') ? '<small>' + esc(e.q === 'aktion' ? 'Aktion' : r.titel) + '</small>' : '') + esc(e.frage) + '</span></button>'
-        + (offen ? '<div class="dpp-a">' + antwortHtml(e) + '</div>' : '') + '</li>';
+        + (offen ? '<div class="dpp-a">' + antwortHtml(e, ohneVideo) + '</div>' : '') + '</li>';
     }
-    function liste(es, offenId, mitRubrik) {
+    function liste(es, offenId, mitRubrik, ohneVideo) {
       var h = '<ul class="dpp-fl">', mehr = es.length > SICHTBAR;
       es.forEach(function (e, i) {
-        var li = frageLi(e, mitRubrik, e.id === offenId);
+        var li = frageLi(e, mitRubrik, e.id === offenId, ohneVideo);
         if (mehr && i >= SICHTBAR && e.id !== offenId) li = li.replace('<li ', '<li hidden data-dpp-rest ');
         h += li;
       });
@@ -403,24 +373,60 @@
     function ticketAngebot(q) {
       return '<div class="dpp-hinweis">' + esc(TEXTE.ticketSatz) + '<div class="dpp-wege"><button type="button" class="dpp-weg" data-dpp-flow="support" data-dpp-text="' + esc(q) + '">' + esc(TEXTE.ticket) + '</button></div></div>';
     }
+    /* v6440 · Mit Rubrik (Fenster „Mit Claude verbinden“) die Liste der Rubrik, sonst die ganze Antwort des Kerns wie im Connector:
+       Antwort (offen), weitere Treffer, Glossar und Fragen der Website, Lernvideos mit Kapitel-Sprung, Stationen im Prozess-Atlas. */
+    function minSek(t) { t = Math.max(0, Math.round(t || 0)); var m = Math.floor(t / 60), x = t % 60; return m + ':' + (x < 10 ? '0' : '') + x; }
+    function glossarKarte(a) {
+      var url = a.link || '';
+      return '<div class="dpp-gl" data-dpp-quelle="' + esc(a.id) + '"><div class="t"><small>' + esc(a.id === 'website' ? TEXTE.ausWebsite : TEXTE.ausGlossar) + '</small>' + esc(a.titel) + '</div>'
+        + '<p>' + esc(a.text) + '</p>'
+        + (url ? '<div class="dpp-wege"><button type="button" class="dpp-weg"' + zielAttr({ url: url }) + '>' + esc(a.id === 'website' ? TEXTE.website : TEXTE.glossar) + '</button></div>' : '') + '</div>';
+    }
+    function eintragVon(id) {
+      if (I.E[id]) return I.E[id];
+      var e = null;
+      (W.aktionen || []).some(function (a) { if (a.id === id) { e = { id: a.id, r: '', frage: a.t, a: a.b, q: 'aktion', ziel: a.ziel }; return true; } return false; });
+      return e;
+    }
     function zeigeSuche(q) {
       flowZu();
       zustand = { ansicht: 'suche', q: q };
-      var t = suche(q, 8, nur ? { rubrik: nur } : null);
       var h = '';
       if (klingtNachProblem(q)) h += ticketAngebot(q);
-      if (!t.length) {
+      var nichts = function () {
         h += '<p class="dpp-hinweis" style="border-style:solid">' + esc(TEXTE.nichts) + '</p>';
         if (!klingtNachProblem(q)) h += ticketAngebot(q);
         if (opts.onKi) h += '<div class="dpp-wege"><button type="button" class="dpp-weg ki" data-dpp-ki="' + esc(q) + '">' + esc(TEXTE.ki) + '</button></div>';
-      } else {
-        h += '<div class="dpp-k">' + esc(TEXTE.treffer) + '</div>' + liste(t.map(function (x) { return x.e; }), t[0].e.id, !nur);
+      };
+      if (nur) {
+        var t = suche(q, 8, { rubrik: nur });
+        if (!t.length) nichts();
+        else h += '<div class="dpp-k">' + esc(TEXTE.treffer) + '</div>' + liste(t.map(function (x) { return x.e; }), t[0].e.id, false);
+        inhalt.innerHTML = h;
+        return;
       }
-      if (!nur) {
-        var st = stationenZu(q);
-        if (st.length) h += '<div class="dpp-k">' + esc(TEXTE.imAtlas) + '</div><div class="dpp-wege">' + st.map(function (s) {
-          return '<button type="button" class="dpp-weg"' + zielAttr({ atlas: s.pid, station: s.id }) + '>' + esc(s.t) + ' · ' + esc(s.prozess) + '</button>'; }).join('') + '</div>';
+      var r = hilfe(q) || {};
+      var a = r.antwort || null;
+      zustand.ergebnis = r;
+      if (!a) nichts();
+      else {
+        var vids = r.videos || [];
+        var es = (a.id === 'glossar' || a.id === 'website' ? [] : [a]).concat(r.weitere || []).map(function (x) { return eintragVon(x.id); }).filter(Boolean);
+        h += '<div class="dpp-k">' + esc(TEXTE.treffer) + '</div>';
+        if (r.im_text) h += '<p class="dpp-satz">' + esc(TEXTE.imText) + '</p>';
+        if (a.id === 'glossar' || a.id === 'website') h += glossarKarte(a);
+        if (es.length) h += liste(es, a.id === 'glossar' || a.id === 'website' ? null : a.id, true, vids.length > 0);
+        if (vids.length) h += '<div class="dpp-k">' + esc(TEXTE.videos) + '</div><div class="dpp-vids">' + vids.map(function (v) {
+          return '<button type="button" class="dpp-vid" data-dpp-video="' + esc(v.id) + '"' + zielAttr({ video: v.id, t: v.kapitel ? v.kapitel.t : 0 }) + '><span>' + esc(v.titel)
+            + (v.kapitel ? '<small>' + esc(v.kapitel.titel) + ' · ' + esc(TEXTE.ab) + ' ' + minSek(v.kapitel.t) + '</small>' : (v.unterzeile ? '<small>' + esc(v.unterzeile) + '</small>' : '')) + '</span></button>';
+        }).join('') + '</div>';
+        var gl = (r.glossar || []).filter(function (g) { return !(a.id === 'glossar' && g.begriff === a.titel); });
+        if (gl.length) h += '<div class="dpp-k">' + esc(TEXTE.auchGlossar) + '</div><div class="dpp-wege">' + gl.map(function (g) {
+          return '<button type="button" class="dpp-weg"' + zielAttr({ url: g.url }) + '>' + esc(g.begriff) + '</button>'; }).join('') + '</div>';
       }
+      var st = r.ablaeufe || [];
+      if (st.length) h += '<div class="dpp-k">' + esc(TEXTE.imAtlas) + '</div><div class="dpp-wege">' + st.map(function (s) {
+        return '<button type="button" class="dpp-weg"' + zielAttr({ atlas: s.ablauf_id, station: s.station_id }) + '>' + esc(s.station) + ' · ' + esc(s.ablauf) + '</button>'; }).join('') + '</div>';
       inhalt.innerHTML = h;
     }
     function zeigeFlow(typ, text) {
@@ -557,5 +563,5 @@
   }
   try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brueckeAnschliessen); else brueckeAnschliessen(); setTimeout(brueckeAnschliessen, 1500); } catch (e) {}
 
-  window.DpPilot = { mount: mount, f1: f1, suche: suche, klingtNachProblem: klingtNachProblem, norm: norm, TEXTE: TEXTE, oeffnen: oeffnen, aktiv: aktiv, VERSION: 'pilotprod-2' };
+  window.DpPilot = { mount: mount, f1: f1, suche: suche, hilfe: hilfe, klingtNachProblem: klingtNachProblem, norm: norm, TEXTE: TEXTE, oeffnen: oeffnen, aktiv: aktiv, VERSION: 'v6440' };
 })();

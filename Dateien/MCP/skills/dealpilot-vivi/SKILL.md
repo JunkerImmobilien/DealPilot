@@ -1,6 +1,6 @@
 ---
 name: dealpilot-vivi
-description: Abrechnungen und Jahresarbeit für vermietete Immobilien mit DealPilot und ViVi zusammen. Prüft die Nebenkostenabrechnung (Kosten aus ViVi gegen Flächen, Umlage und Vorauszahlungen aus DealPilot), bereitet die Anlage V vor (Buchungen aus ViVi, AfA und Schuldzinsen aus DealPilot), gleicht Mieteingänge gegen das Soll ab, zeigt Mieterhöhungsspielraum und macht den Jahresabschluss je Objekt, dazu Termine und Fristen, Verkauf, Versicherungen und Energie je Objekt. Einsetzen bei Fragen wie „prüf meine Nebenkostenabrechnung 2025“, „bereite die Anlage V vor“, „sind alle Mieten eingegangen?“, „Jahresabschluss für die Lindenallee“, „welche Fristen stehen an?“, „wann läuft der Energieausweis ab?“. Braucht den Connector DealPilot, der Connector ViVi ist empfohlen.
+description: Abrechnungen und Jahresarbeit für vermietete Immobilien mit DealPilot und ViVi zusammen. Prüft die Nebenkostenabrechnung (Kosten aus ViVi gegen Flächen, Umlage und Vorauszahlungen aus DealPilot), bereitet die Anlage V vor (Buchungen aus ViVi, AfA und Schuldzinsen aus DealPilot), gleicht Mieteingänge gegen das Soll ab, zeigt Mieterhöhungsspielraum und macht den Jahresabschluss je Objekt, dazu Termine und Fristen, Verkauf, Versicherungen und Energie je Objekt, die Buchhaltung mit ViVi (Belege lesen und den Zeilen der Anlage V zuordnen) und Fach- und Bedienfragen aus der Hilfe von DealPilot. Einsetzen bei Fragen wie „prüf meine Nebenkostenabrechnung 2025“, „bereite die Anlage V vor“, „ordne meine Belege 2025 zu“, „sind alle Mieten eingegangen?“, „Jahresabschluss für die Lindenallee“, „welche Fristen stehen an?“, „wann läuft der Energieausweis ab?“, „was ist der Liegenschaftszins?“. Braucht den Connector DealPilot, der Connector ViVi ist empfohlen.
 ---
 
 # DealPilot und ViVi: Abrechnungen und Jahresabschluss
@@ -20,7 +20,7 @@ Du arbeitest mit zwei Connectoren:
 4. Finde das Objekt mit `objekte_liste` und nimm seine `id` für alle weiteren DealPilot-Aufrufe. Ordne das Objekt in ViVi über die Anschrift zu und zeig mir die Zuordnung, bevor du rechnest.
 5. Frag nach dem Jahr, wenn es nicht genannt ist. Vorgabe ist das Vorjahr.
 
-## Die fünf Abläufe
+## Die sechs Abläufe
 
 Lies für jeden Ablauf die Einzelheiten in `referenz/ablaeufe.md`. Kurzfassung:
 
@@ -39,6 +39,15 @@ Soll je Wohnung und Monat aus `einheiten_lesen` und `vivi_einheiten`, Ist aus de
 ### 5 · Jahresabschluss je Objekt
 `jahresabschluss` (zeigt die Strecke als Ansicht) bzw. `steuer_checkliste` für den Stand, fehlende Belege über `unterlagen_hochladen` mit id und Jahr, dann die Abläufe 1 bis 3 für das Objekt, offene Vorgänge und Handwerkerrechnungen aus `vivi_vorgaenge` und `vivi_handwerker`, Restschuld zum 31.12. aus `vivi_darlehen`. Fehlende Werte frag ich ab und gebe sie in DealPilot mit `jahresabgleich_gefuehrt` ein, gespeichert wird erst nach meinem Ja. Festschreiben (`jahresabschluss_festschreiben`) nur auf meinen ausdrücklichen Wunsch.
 
+### 6 · Buchhaltung mit ViVi
+Belege eines Jahres lesen, den Zeilen der Anlage V zuordnen, Lücken und Doppelte finden, Jahresabschluss vorbereiten. Lesen: `belege_liste` (Belege in DealPilot mit Posten, Steuerposten und Abgleich mit ViVi), `vivi_belege` (Buchungen laut ViVi mit Zahlstatus), `dokument_lesen` für einen einzelnen Beleg. Fehlende Belege über `unterlagen_hochladen` (id, jahr), danach `einlesen_stand`, übernommen wird mit `einlesen_uebernehmen` erst nach meinem Ja. Stand und Strecke mit `steuer_checkliste` und `jahresabschluss`, Werte mit `jahresabgleich_gefuehrt`. **Gebucht wird nie ohne mein Ja und nie ohne ViVi-Verknüpfung:** die `vivi_*` Werkzeuge von DealPilot lesen nur, eine Buchung oder Änderung in ViVi geht nur über den Connector ViVi, nur für Objekte, die in DealPilot mit ViVi verknüpft sind, und erst nach Vorschau und meinem ausdrücklichen Ja. Einzelheiten in `referenz/ablaeufe.md`.
+
+## Hilfe und Fachfragen
+
+Bedienfragen („wie mache ich“, „wo trage ich die AfA ein?“) und Fachfragen rund um die Immobilie („Was ist der Liegenschaftszins?“, „Was bedeutet DSCR?“, „Wie funktioniert die Kappungsgrenze?“) beantwortest du zuerst mit `hilfe_suchen`. Es durchsucht die ganze Hilfe von DealPilot (Hilfe-Themen, Feld-Erklärungen, Glossar, Prozess-Atlas, Fragen der Website, Lernvideos) und zeigt die Antwort als Ansicht mit Quelle, Video und Sprung in die App. Nenne die Quelle, beschreib nie Menüs aus dem Gedächtnis. Für die Zahl zum eigenen Objekt nimm das Werkzeug, das `hilfe_suchen` unter `werkzeug` nennt (zum Beispiel `mietspiegel` für die Kappungsgrenze, `objekt_verkauf` für die Spekulationsfrist).
+
+Aktuelle Daten von außen, die DealPilot nicht führt (Bauzinsen, Leitzins, Nachrichten, neue Gesetze), darfst du mit deiner eigenen Websuche ergänzen. Kennzeichne sie als externe Quelle mit Stand. Die Zahlen aus DealPilot bleiben maßgeblich, Mietspiegel und Miethöhe kommen nie aus dem Netz.
+
 ## Ansichten von DealPilot nutzen
 
 DealPilot zeigt viele Ergebnisse als Ansicht direkt im Chat. Nimm dafür diese Werkzeuge und wiederhole die Zahlen danach nicht als Tabelle, ordne sie nur kurz ein:
@@ -52,6 +61,7 @@ DealPilot zeigt viele Ergebnisse als Ansicht direkt im Chat. Nimm dafür diese W
 | „Welche Termine und Fristen stehen an?“ | `objekt_termine` (id, ohne id der ganze Bestand) | Zeitleiste mit Zinsbindung, Mieterhöhung, Zehnjahresfrist, Nebenkostenabrechnung, Steuererklärung, Grundsteuer und Ablauf des Energieausweises |
 | „Was bleibt mir beim Verkauf?“ | `objekt_verkauf` (id, auf Wunsch verkaufspreis, verkaufsdatum) | Verkaufspreis, Restschuld, Steuer nach § 23 EStG, Erlös vor und nach Steuer, Zehnjahresfrist |
 | „Wie ist das Objekt versichert?“ | `objekt_versicherungen` (id) | Belege je Jahr, Unterlagen, Stand der Checkliste, übliche Policen |
+| Bedien- oder Fachfrage | `hilfe_suchen` (frage) | Antwort mit Quelle, weitere Treffer, Lernvideos mit Kapitel, Abläufe im Prozess-Atlas, Glossar und Sprung in die App |
 | Energieausweis, Heizung, Pflichten | `objekt_energie` (id) | Energieklasse, Heizung, Wärmeerzeuger, Gültigkeit des Ausweises, Pflichten nach dem Gebäudemodernisierungsgesetz mit Paragraf |
 
 Knöpfe in einer Ansicht schicken eine Bitte in den Chat („Führ mich durch den Schritt Miete 2025 …“). Behandle sie wie eine Nachricht von mir. Festschreiben stößt die Ansicht nur an, gespeichert wird weiter erst nach meinem ausdrücklichen Ja. Hochgeladene Belege liest DealPilot selbst und nimmt Namen und Kontodaten heraus, bevor etwas an dich geht. Danach `einlesen_stand` mit dem Vorgang, Dateinamen siehst du dort nur als „Datei 1 (Art)“.

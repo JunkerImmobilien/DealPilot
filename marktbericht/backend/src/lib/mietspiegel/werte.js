@@ -472,6 +472,7 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   let pct = 0, eurSumme = 0; const zs = []; let modAusPunkten = null;   /* MT2 */
   const lageAngabe = norm(objekt.lage);
   let lageZuschlagDa = false;
+  let lageSpanne = null;   /* ms-norddeich-1207 · { z, wert, u, o }: eigene Spanne des gewählten Gebiets-Zuschlags */
   /* ms-standard-1207 · 07.12.2026: Gebiets-Zuschläge (lage:<schluessel>, Punkte-Mietspiegel nach Stein) dürfen EINEN
      Standard tragen (standard: true, Beleg im Raster unter standard_wahl). Ohne Lage-Angabe gilt dann dieser Zuschlag
      statt 0 Punkten (0 Punkte = meist die schwächste Zone). Ohne standard bleibt es beim alten Verhalten. */
@@ -486,12 +487,21 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
       if (i < 0) continue;
       wert = num(z.wfl_klassen[i].wert);
     } else if (/^lage:/.test(z.merkmal || '')) {
-      lageZuschlagDa = true;
+      if (z.kein_wert !== true) lageZuschlagDa = true;
       const k = norm(z.merkmal.slice(5));
       const namen = [k].concat(Array.isArray(z.aliase) ? z.aliase.map(norm) : []);
       if (lageStandardZ) { if (z !== lageStandardZ) continue; }
       else if (!lageAngabe || !namen.includes(lageAngabe)) continue;
+      /* ms-norddeich-1207 · Marcel 07.12.2026 (Norden S. 8): ein Gebiet, für das der Mietspiegel ausdrücklich KEINE Aussage
+         trifft (Norddeich, freistehende Einfamilienhäuser), liefert gewählt keinen Wert, nie den Tabellenwert der Kernstadt.
+         Ohne Wahl zählt der Eintrag nicht (kein Lage-Hinweis). */
+      if (z.kein_wert === true) return leer(hinweise.concat(z.grund || ((z.label || z.merkmal.slice(5)) + ': dafür nennt der Mietspiegel keinen Wert')), { zelle: zelleText });
       wert = num(z.wert);
+      /* ms-norddeich-1207 · eigene 2/3-Spanne des Gebiets, bezogen auf den Tabellenwert (Norden S. 8: Norddeich Wohnungen
+         Median +13 %, 2/3-Spanne -4 % bis +38 %): spanne_pct { unten, oben } in % auf den Mittelwert der Tabelle, statt
+         die Spanne der Tabelle mitzuschieben */
+      if (z.spanne_pct && typeof z.spanne_pct === 'object' && num(z.spanne_pct.unten) !== null && num(z.spanne_pct.oben) !== null)
+        lageSpanne = { z, wert: wert || 0, u: num(z.spanne_pct.unten), o: num(z.spanne_pct.oben) };
     } else if (/^vermieter:/.test(z.merkmal || '')) {
       /* ms-emden-aurich-1207 · Zuschlag je Vermietergruppe (Emden: „Zuschlag für private Vermieter + 6 %“ / „+ 8 %“) greift
          bei der gewählten Vermieter-Achse (Angabe oder Standard) */
@@ -526,6 +536,14 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
     unten = sp.unten; oben = sp.oben; spText = sp.text;
   } else {
     unten = f(zelle.unten); mittel = f(zelle.mittel); oben = f(zelle.oben);
+  }
+  if (lageSpanne && num(zelle.mittel) !== null) {
+    /* ms-norddeich-1207 · Spanne des Gebiets auf den Tabellenwert (übrige Prozent-Zuschläge bleiben, der Gebietswert wird
+       durch die Spanne ersetzt) */
+    const basisPct = pct - lageSpanne.wert;
+    unten = runden(num(zelle.mittel) * (1 + (basisPct + lageSpanne.u) / 100) + eurSumme, n);
+    oben = runden(num(zelle.mittel) * (1 + (basisPct + lageSpanne.o) / 100) + eurSumme, n);
+    spText = 'Spanne ' + (lageSpanne.z.label || lageSpanne.z.merkmal.slice(5)) + ' ' + (lageSpanne.u > 0 ? '+' : '') + zahlText(lageSpanne.u, 0) + ' % / ' + (lageSpanne.o > 0 ? '+' : '') + zahlText(lageSpanne.o, 0) + ' % auf den Tabellenwert';
   }
   const rechnung = 'Tabellenfeld ' + zelleText + ': ' + (zelle.stuetz_text || ([zelle.unten, zelle.mittel, zelle.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' €/m²'))
     + (zs.length ? ' · Zu-/Abschläge: ' + zs.join(', ') : '') + (spText ? ' · ' + spText : '');

@@ -679,6 +679,9 @@ ER.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = ER.UI_URI; });
 /* v6410 · Verkauf, Termine, Versicherungen, Energie je Objekt (services/mcp/objektfragen.js), eigene Ansicht ui://dealpilot/objektfragen-v6410.html */
 const OF = require('./objektfragen');
 OF.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = OF.UI_URI; });
+/* v6430 · hilfe_suchen mit Ansicht ui://dealpilot/hilfe-v6430.html (services/mcp/hilfe.js) */
+const HI = require('./hilfe');
+HI.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = HI.UI_URI; });
 function mitAnsicht(name) { return istVisuell(name) || !!ANSICHT_FUER[name]; }
 
 /* ── Anbindung an tools/list, tools/call, resources ───────────────────── */
@@ -714,10 +717,11 @@ RESSOURCEN.push(JAHR.RESSOURCE);   /* v6210 · Jahresabschluss je Objekt und Por
 RESSOURCEN.push(EG.RESSOURCE);   /* v6240 · geführte Eingabe, Mietleiter, ImmoMetrica */
 RESSOURCEN.push(ER.RESSOURCE);   /* v6370 · Start und Einrichtung */
 RESSOURCEN.push(OF.RESSOURCE);   /* v6410 · Verkauf, Termine, Versicherungen, Energie */
+RESSOURCEN.push(HI.RESSOURCE);   /* v6430 · Hilfe */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI && uri !== OF.UI_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI && uri !== OF.UI_URI && uri !== HI.UI_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : (uri === OF.UI_URI ? OF.uiHtml() : uiHtml())))))),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : (uri === OF.UI_URI ? OF.uiHtml() : (uri === HI.UI_URI ? HI.uiHtml() : uiHtml()))))))),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
@@ -791,6 +795,7 @@ function _steuerMd(s) {
   return '**Steuer:** ' + (s.halter ? s.halter + ', ' : '') + s.steuerart + '. ' + s.erklaerung + '\n\n';
 }
 function markdown(e) {
+  if (HI.art(e)) return HI.markdown(e);   /* v6430 */
   if (OF.art(e)) return OF.markdown(e);   /* v6410 */
   if (ER.art(e)) return ER.markdown(e);   /* v6370 · Start und Einrichtung, auch die Rückfrage des Tors */
   if (EG.art(e)) return EG.markdown(e);   /* v6240 · auch die Rückfrage des Tors (vorschau.ergebnis) */

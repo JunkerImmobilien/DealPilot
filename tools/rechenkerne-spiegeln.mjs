@@ -129,7 +129,10 @@ const KERNE = [
   /* v6410 · Verkauf und Exit im Claude-Connector (services/mcp/objektfragen.js), Marcel 07.12.2026: „Dass man für jedes Objekt alle
      Fragen stellen kann.“ Zehnjahresfrist und privates Veräußerungsgeschäft (§ 23 EStG) aus DEM Kern, den calc.js für den Exit
      und der Überführungsrechner nutzen: frist23, afaBisStichtag, paragraph23, steuer23. Reine Funktionen, hängt an nichts. */
-  { datei: 'ueberfuehrung-kern.js', global: 'DealPilotUeberfuehrungKern' }
+  { datei: 'ueberfuehrung-kern.js', global: 'DealPilotUeberfuehrungKern' },
+  /* v6440 · Die Suche der Hilfe (Pilot auf F1 und hilfe_suchen im Connector), Marcel 07.12.2026: „ja, auch den Pilot anpassen“.
+     EIN Kern für beide, die Daten bekommt er als Parameter (services/hilfeSuche.js bzw. pilot-eins.js). Hängt an nichts. */
+  { datei: 'hilfe-suche-kern.js', global: 'DpHilfeSuche' }
 ];
 
 /* v6090 · Reine DATEN neben den Kernen: die Landesverordnungen zu Kappungsgrenze und Mietpreisbremse, die der Quick-Check

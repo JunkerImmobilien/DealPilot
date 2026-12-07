@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-12-07T13:40:08.764Z",
+ "erzeugt_am": "2026-12-07T15:52:46.823Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",
@@ -20,7 +20,8 @@
   "mietpotenzial-kern.js",
   "qc-auswertung.js",
   "marktbericht-profi-daten.js",
-  "ueberfuehrung-kern.js"
+  "ueberfuehrung-kern.js",
+  "hilfe-suche-kern.js"
  ],
  "quellen": {
   "dscr-engine.js": "7860b05e0580f415887b60e695fbbd083482423460e9948069f6c46706a165c2",
@@ -28,7 +29,7 @@
   "deal-kpis.js": "7de4271d585bc1d358d91c4f8a8e40f829bbdaaeb1e03b5da82a7ff06c16f7ad",
   "score-tiers.js": "840322fdd10bec5859d2854a89f7f432bbb4c203f2582d79d1bc02ca99c04bd5",
   "dealscore.js": "f1b44c828311c3164448c393debb7887ff83c6393d5b78f29b5cd50051081ed6",
-  "qc-heuristik.js": "4f4a68b999e3285e9d44ec4bf409606555346c5afd30136e78a1f109ce95426b",
+  "qc-heuristik.js": "2d3bacbd13b76d474564e25878304b2910e5bd15f058863e9826b0d09a53d8b7",
   "dealscore2.js": "5bab795044d9e38d2b0b08810ba7637d9df3566d86632be90094c13d04425403",
   "modernisierung-herkunft.js": "840050cf122a1e28ae7c5638ffa45609b9432f7548c89f66f5d6e7628827bf26",
   "rnd-gnd-table.js": "ed1df0eab13887a1c971f26e129924063b2665e0d33d249843c11f9cac206fb0",
@@ -41,7 +42,8 @@
   "mietpotenzial-kern.js": "3f2d93d5ed981e5d0b4e240a73c530f400a7fd416ecb976eab22f97e03637563",
   "qc-auswertung.js": "bf384a018b46d6519bf847cb29d5c30ef276f0cd0ab492c03888b77b86ed07e2",
   "marktbericht-profi-daten.js": "880c265ae303380c5f3229dd8a9caa29814bbb54dad66b387a68cc0848c1dd75",
-  "ueberfuehrung-kern.js": "b1803dc3e692068006b4f95a801821ddbb04bdd13503110312696f2b592b7a23"
+  "ueberfuehrung-kern.js": "b1803dc3e692068006b4f95a801821ddbb04bdd13503110312696f2b592b7a23",
+  "hilfe-suche-kern.js": "378bdf48cbc430e9e0153d4884343a89168621ba2c55a578c2f1af034e8effab"
  },
  "daten": {
   "data/kappungsgrenzen.json": "9a302cfe18d2dd6fa6e603193bc45a34352fb47fbed66a1a6b51b13ad9ef4f3e"
