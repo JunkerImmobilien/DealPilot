@@ -1,0 +1,826 @@
+[
+ {
+  "vollstaendig": true,
+  "stufe": "A",
+  "stufe_grund": "Amtliche Gleichung des örtlich zuständigen Ausschusses (1+2-Familienwohnhäuser, NHK 2010/ImmoWertV 21, Kauffälle 2022–2024, R² = 0,2942). Das Bestimmtheitsmaß ist niedrig — der vorläufige Sachwert erklärt nur einen Teil der Streuung.",
+  "lizenz": "kein Lizenz- und kein Urhebervermerk im Dokument",
+  "stichtag": "2025-01-01",
+  "land_code": "BW",
+  "ags": "08435059",
+  "ebene": "gemeinde",
+  "gebiet_name": "Überlingen",
+  "gaa_name": "Gutachterausschuss Überlinger See",
+  "berichtsjahr": 2025,
+  "kennzahl": "sachwertfaktor",
+  "zweig": "ezfh",
+  "objektart": "ezfh",
+  "objektart_bez": "Ein- und Zweifamilienwohnhäuser („1+2-Familienwohnhäuser“)",
+  "zugang": "kostenfrei",
+  "zustaendige_stelle": "Geschäftsstelle des Gutachterausschusses Überlinger See, Bauverwaltung, Bahnhofstraße 4, 88662 Überlingen, gutachterausschuss@ueberlingen.de (www.ueberlingen.de, Rubrik „Bauen und Wohnen“)",
+  "bestell_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "geltungsbereich": {
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "mfh",
+    "etw"
+   ],
+   "raeumlich": "Überlingen, Daisendorf, Hagnau am Bodensee, Meersburg, Owingen, Sipplingen, Stetten, Uhldingen-Mühlhofen (ein Ausschussgebiet, eine Gleichung)",
+   "hinweis": "Doppel- und Reihenhäuser nennt der Bericht nicht gesondert („1+2-Familienwohnhäuser“); sie werden hier nicht mitgerechnet. Mehrfamilienhäuser und Wohnungseigentum: kein Sachwertfaktor im Bericht."
+  },
+  "belege": [
+   {
+    "art": "amtliche Veröffentlichung",
+    "fundstelle": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden), Anhang „Regressionsgeraden“ (ab Druck-S. 30), Diagramm Sachwertfaktor über Sachwert NHK 2010, PDF-Seite 32; Modell Kap. 2 und 3, Druck-S. 4–5",
+    "url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+    "wortlaut": "„y = -0,54ln(x) + 8,5235 · R² = 0,2942“ (Diagramm „Regressionsgerade“, x-Achse „Sachwert in € (NHK2010 ImmoWertV21)“, Kurve „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32). Modell Kap. 2/3, Druck-S. 4–5: „Untersuchungszeitraum Liegenschaftszinssätze und Sachwertfaktoren: 1. Quartal 2022 – 4. Quartal 2024“ · „Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ · „Bei der Ermittlung der durchschnittlichen Herstellungskosten wurde kein Regionalfaktor angesetzt (Regionalfaktor 1,0).“ · „Auswertung lediglich von Wohngebäuden (Ausschluss von Gewerbeobjekten).“ · „Die Berechnung der Alterswertminderung erfolgt nach Ross (NHK 2000) bzw. linear (NHK 2010/ImmoWertV).“ · „Außenanlagen werden bei der Auswertung nach Erfahrungssätzen pauschaliert berücksichtigt.“ · „Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“"
+   }
+  ],
+  "fundstelle": "Grundstücksmarktbericht 2025, Anhang „Regressionsgeraden“, PDF-Seite 32; Modell Kap. 2/3, Druck-S. 4–5",
+  "modellversion": "Grundstücksmarktbericht 2025 des Gutachterausschusses Überlinger See (mit geänderten Regressionsgeraden, Stand 16.12.2025, veröffentlicht 08/2026)",
+  "quelle_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "quelle_parser": "ernte-20261207-hand (Textschicht ist nachträgliches OCR und fehlerhaft; Gleichung und Achsen am gerenderten Bild der PDF-Seite 32 gelesen und an drei Kurvenpunkten gegengerechnet, 07.12.2026)",
+  "lizenz_hinweis": "Frei abrufbar auf der Stadtseite (cms.ueberlingen.de, 9,1 MB, 36 S.). Impressum (Druck-S. 3) nennt nur den Herausgeber und eine Gebühr für die Print- oder digitale Übermittlung („Grundstücksmarktbericht (Printversion oder digitale Übermittlung) 25,00 Euro“); ein Lizenz-, Urheber- oder Vervielfältigungsvermerk steht nicht im Dokument. Wie die übrigen BW-Werte ohne Rechtevermerk (z. B. Bruchsal, lzs-swf-ernte-20261028d-bw.json) als Wert mit Quellenvermerk übernommen.",
+  "formel": {
+   "form": "regression_additiv",
+   "liefert": "faktor",
+   "rundung_stellen": 2,
+   "intercept": 8.5235,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert in Euro (NHK 2010, ImmoWertV 21)",
+     "transform": "ln",
+     "koeffizient": -0.54,
+     "gueltig": [
+      90000,
+      990000
+     ],
+     "gueltig_hinweis": "Kauffälle und Kurve im Diagramm von rund 88.000 bis rund 990.000 € (Achsenskala abgelesen, nach innen auf 90.000–990.000 € gerundet; nicht gedruckt)"
+    }
+   ],
+   "hinweis": "Gleichung wörtlich aus dem Diagramm (Excel-Trendlinie „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32): y = −0,54·ln(x) + 8,5235. Gültig nur im Bereich der Kauffälle; außerhalb rechnet DealPilot nicht (keine Extrapolation). Das daneben gedruckte NHK-2000-Diagramm (PDF-Seite 33) trägt keine Gleichung und wird nicht verwendet.",
+   "pruefpunkte": [
+    {
+     "sachwert": 100000,
+     "faktor": 2.31,
+     "beleg": "Kurve bei 100.000 € ≈ 2,3 (Diagramm PDF-S. 32, abgelesen); Gleichung 2,306"
+    },
+    {
+     "sachwert": 500000,
+     "faktor": 1.44,
+     "beleg": "Kurve bei 500.000 € ≈ 1,45 (abgelesen); Gleichung 1,437"
+    },
+    {
+     "sachwert": 900000,
+     "faktor": 1.12,
+     "beleg": "Kurve bei 900.000 € ≈ 1,12 (abgelesen); Gleichung 1,120"
+    }
+   ]
+  },
+  "modellansaetze": {
+   "normalherstellungskosten": "NHK 2010 (Anlage 4 ImmoWertV)",
+   "gnd_jahre": 80,
+   "gnd_beleg": "„Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ (Kap. 2, Druck-S. 4) — Anlage 1 ImmoWertV: freistehende Ein- und Zweifamilienhäuser 80 Jahre",
+   "regionalfaktor": 1,
+   "alterswertminderung": "linear (NHK 2010/ImmoWertV)",
+   "aussenanlagen": "nach Erfahrungssätzen pauschaliert",
+   "bodenwert": "zutreffender Bodenrichtwert, ggf. an die Merkmale des Einzelobjekts angepasst (Kap. 2, Druck-S. 4)",
+   "restnutzungsdauer": "wirtschaftliche RND mit Modernisierungs-Punktemodell nach Anlage 2 ImmoWertV (Kap. 2, Druck-S. 4)",
+   "baupreisindex": null,
+   "baupreisindex_wortlaut": "„Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“ (Kap. 3 Sachwertfaktoren, Druck-S. 5)",
+   "baupreisindex_seite": 5,
+   "baupreisindex_bezug": "kaufzeitpunkt",
+   "baupreisindex_bezug_beleg": "„jeweils letzten Quartals“ bezieht den Index auf den einzelnen Kauffall (das letzte Quartal zum Vertragszeitpunkt). Entscheidung Marcel 22.10.2026 (v2720): abgeleitet mit dem Index zum Kaufzeitpunkt, angewandt mit dem Index zum Wertermittlungsstichtag (§ 36 Abs. 2 ImmoWertV)."
+  },
+  "stichtag_hinweis": "Bericht „Grundstücksmarktbericht von 2025“, Bodenrichtwerte zum 01.01.2025, Sachwertfaktoren aus Kauffällen 1. Quartal 2022 bis 4. Quartal 2024; ein eigener Stichtag für die Sachwertfaktoren ist nicht gedruckt.",
+  "fallzahl": null,
+  "seite": 32,
+  "quellenvermerk": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden, Stand 16.12.2025), Gutachterausschuss Überlinger See",
+  "auflagen": "Modellkonformität nach § 10 ImmoWertV: NHK 2010, GND nach Anlage 1 ImmoWertV (80 Jahre), Regionalfaktor 1,0, lineare Alterswertminderung, Außenanlagen pauschal, Baupreisindex zum Kaufzeitpunkt abgeleitet. Eingang ist der vorläufige Sachwert in Euro; nur innerhalb 90.000–990.000 €.",
+  "sperre_aufgehoben": "Bis 06.12.2026 Sperre „FORM D“ (fehlerhafte OCR-Textschicht) in swf-by-bw-2026.json. Die Sperre selbst empfahl, die Zahlen am Bild abzulesen; die Gleichung ist im Diagramm gedruckt und deckt sich an drei Kurvenpunkten."
+ },
+ {
+  "vollstaendig": true,
+  "stufe": "A",
+  "stufe_grund": "Amtliche Gleichung des örtlich zuständigen Ausschusses (1+2-Familienwohnhäuser, NHK 2010/ImmoWertV 21, Kauffälle 2022–2024, R² = 0,2942). Das Bestimmtheitsmaß ist niedrig — der vorläufige Sachwert erklärt nur einen Teil der Streuung.",
+  "lizenz": "kein Lizenz- und kein Urhebervermerk im Dokument",
+  "stichtag": "2025-01-01",
+  "land_code": "BW",
+  "ags": "08435010",
+  "ebene": "gemeinde",
+  "gebiet_name": "Daisendorf",
+  "gaa_name": "Gutachterausschuss Überlinger See",
+  "berichtsjahr": 2025,
+  "kennzahl": "sachwertfaktor",
+  "zweig": "ezfh",
+  "objektart": "ezfh",
+  "objektart_bez": "Ein- und Zweifamilienwohnhäuser („1+2-Familienwohnhäuser“)",
+  "zugang": "kostenfrei",
+  "zustaendige_stelle": "Geschäftsstelle des Gutachterausschusses Überlinger See, Bauverwaltung, Bahnhofstraße 4, 88662 Überlingen, gutachterausschuss@ueberlingen.de (www.ueberlingen.de, Rubrik „Bauen und Wohnen“)",
+  "bestell_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "geltungsbereich": {
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "mfh",
+    "etw"
+   ],
+   "raeumlich": "Überlingen, Daisendorf, Hagnau am Bodensee, Meersburg, Owingen, Sipplingen, Stetten, Uhldingen-Mühlhofen (ein Ausschussgebiet, eine Gleichung)",
+   "hinweis": "Doppel- und Reihenhäuser nennt der Bericht nicht gesondert („1+2-Familienwohnhäuser“); sie werden hier nicht mitgerechnet. Mehrfamilienhäuser und Wohnungseigentum: kein Sachwertfaktor im Bericht."
+  },
+  "belege": [
+   {
+    "art": "amtliche Veröffentlichung",
+    "fundstelle": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden), Anhang „Regressionsgeraden“ (ab Druck-S. 30), Diagramm Sachwertfaktor über Sachwert NHK 2010, PDF-Seite 32; Modell Kap. 2 und 3, Druck-S. 4–5",
+    "url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+    "wortlaut": "„y = -0,54ln(x) + 8,5235 · R² = 0,2942“ (Diagramm „Regressionsgerade“, x-Achse „Sachwert in € (NHK2010 ImmoWertV21)“, Kurve „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32). Modell Kap. 2/3, Druck-S. 4–5: „Untersuchungszeitraum Liegenschaftszinssätze und Sachwertfaktoren: 1. Quartal 2022 – 4. Quartal 2024“ · „Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ · „Bei der Ermittlung der durchschnittlichen Herstellungskosten wurde kein Regionalfaktor angesetzt (Regionalfaktor 1,0).“ · „Auswertung lediglich von Wohngebäuden (Ausschluss von Gewerbeobjekten).“ · „Die Berechnung der Alterswertminderung erfolgt nach Ross (NHK 2000) bzw. linear (NHK 2010/ImmoWertV).“ · „Außenanlagen werden bei der Auswertung nach Erfahrungssätzen pauschaliert berücksichtigt.“ · „Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“"
+   }
+  ],
+  "fundstelle": "Grundstücksmarktbericht 2025, Anhang „Regressionsgeraden“, PDF-Seite 32; Modell Kap. 2/3, Druck-S. 4–5",
+  "modellversion": "Grundstücksmarktbericht 2025 des Gutachterausschusses Überlinger See (mit geänderten Regressionsgeraden, Stand 16.12.2025, veröffentlicht 08/2026)",
+  "quelle_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "quelle_parser": "ernte-20261207-hand (Textschicht ist nachträgliches OCR und fehlerhaft; Gleichung und Achsen am gerenderten Bild der PDF-Seite 32 gelesen und an drei Kurvenpunkten gegengerechnet, 07.12.2026)",
+  "lizenz_hinweis": "Frei abrufbar auf der Stadtseite (cms.ueberlingen.de, 9,1 MB, 36 S.). Impressum (Druck-S. 3) nennt nur den Herausgeber und eine Gebühr für die Print- oder digitale Übermittlung („Grundstücksmarktbericht (Printversion oder digitale Übermittlung) 25,00 Euro“); ein Lizenz-, Urheber- oder Vervielfältigungsvermerk steht nicht im Dokument. Wie die übrigen BW-Werte ohne Rechtevermerk (z. B. Bruchsal, lzs-swf-ernte-20261028d-bw.json) als Wert mit Quellenvermerk übernommen.",
+  "formel": {
+   "form": "regression_additiv",
+   "liefert": "faktor",
+   "rundung_stellen": 2,
+   "intercept": 8.5235,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert in Euro (NHK 2010, ImmoWertV 21)",
+     "transform": "ln",
+     "koeffizient": -0.54,
+     "gueltig": [
+      90000,
+      990000
+     ],
+     "gueltig_hinweis": "Kauffälle und Kurve im Diagramm von rund 88.000 bis rund 990.000 € (Achsenskala abgelesen, nach innen auf 90.000–990.000 € gerundet; nicht gedruckt)"
+    }
+   ],
+   "hinweis": "Gleichung wörtlich aus dem Diagramm (Excel-Trendlinie „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32): y = −0,54·ln(x) + 8,5235. Gültig nur im Bereich der Kauffälle; außerhalb rechnet DealPilot nicht (keine Extrapolation). Das daneben gedruckte NHK-2000-Diagramm (PDF-Seite 33) trägt keine Gleichung und wird nicht verwendet.",
+   "pruefpunkte": [
+    {
+     "sachwert": 100000,
+     "faktor": 2.31,
+     "beleg": "Kurve bei 100.000 € ≈ 2,3 (Diagramm PDF-S. 32, abgelesen); Gleichung 2,306"
+    },
+    {
+     "sachwert": 500000,
+     "faktor": 1.44,
+     "beleg": "Kurve bei 500.000 € ≈ 1,45 (abgelesen); Gleichung 1,437"
+    },
+    {
+     "sachwert": 900000,
+     "faktor": 1.12,
+     "beleg": "Kurve bei 900.000 € ≈ 1,12 (abgelesen); Gleichung 1,120"
+    }
+   ]
+  },
+  "modellansaetze": {
+   "normalherstellungskosten": "NHK 2010 (Anlage 4 ImmoWertV)",
+   "gnd_jahre": 80,
+   "gnd_beleg": "„Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ (Kap. 2, Druck-S. 4) — Anlage 1 ImmoWertV: freistehende Ein- und Zweifamilienhäuser 80 Jahre",
+   "regionalfaktor": 1,
+   "alterswertminderung": "linear (NHK 2010/ImmoWertV)",
+   "aussenanlagen": "nach Erfahrungssätzen pauschaliert",
+   "bodenwert": "zutreffender Bodenrichtwert, ggf. an die Merkmale des Einzelobjekts angepasst (Kap. 2, Druck-S. 4)",
+   "restnutzungsdauer": "wirtschaftliche RND mit Modernisierungs-Punktemodell nach Anlage 2 ImmoWertV (Kap. 2, Druck-S. 4)",
+   "baupreisindex": null,
+   "baupreisindex_wortlaut": "„Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“ (Kap. 3 Sachwertfaktoren, Druck-S. 5)",
+   "baupreisindex_seite": 5,
+   "baupreisindex_bezug": "kaufzeitpunkt",
+   "baupreisindex_bezug_beleg": "„jeweils letzten Quartals“ bezieht den Index auf den einzelnen Kauffall (das letzte Quartal zum Vertragszeitpunkt). Entscheidung Marcel 22.10.2026 (v2720): abgeleitet mit dem Index zum Kaufzeitpunkt, angewandt mit dem Index zum Wertermittlungsstichtag (§ 36 Abs. 2 ImmoWertV)."
+  },
+  "stichtag_hinweis": "Bericht „Grundstücksmarktbericht von 2025“, Bodenrichtwerte zum 01.01.2025, Sachwertfaktoren aus Kauffällen 1. Quartal 2022 bis 4. Quartal 2024; ein eigener Stichtag für die Sachwertfaktoren ist nicht gedruckt.",
+  "fallzahl": null,
+  "seite": 32,
+  "quellenvermerk": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden, Stand 16.12.2025), Gutachterausschuss Überlinger See",
+  "auflagen": "Modellkonformität nach § 10 ImmoWertV: NHK 2010, GND nach Anlage 1 ImmoWertV (80 Jahre), Regionalfaktor 1,0, lineare Alterswertminderung, Außenanlagen pauschal, Baupreisindex zum Kaufzeitpunkt abgeleitet. Eingang ist der vorläufige Sachwert in Euro; nur innerhalb 90.000–990.000 €.",
+  "sperre_aufgehoben": "Bis 06.12.2026 Sperre „FORM D“ (fehlerhafte OCR-Textschicht) in swf-by-bw-2026.json. Die Sperre selbst empfahl, die Zahlen am Bild abzulesen; die Gleichung ist im Diagramm gedruckt und deckt sich an drei Kurvenpunkten."
+ },
+ {
+  "vollstaendig": true,
+  "stufe": "A",
+  "stufe_grund": "Amtliche Gleichung des örtlich zuständigen Ausschusses (1+2-Familienwohnhäuser, NHK 2010/ImmoWertV 21, Kauffälle 2022–2024, R² = 0,2942). Das Bestimmtheitsmaß ist niedrig — der vorläufige Sachwert erklärt nur einen Teil der Streuung.",
+  "lizenz": "kein Lizenz- und kein Urhebervermerk im Dokument",
+  "stichtag": "2025-01-01",
+  "land_code": "BW",
+  "ags": "08435018",
+  "ebene": "gemeinde",
+  "gebiet_name": "Hagnau am Bodensee",
+  "gaa_name": "Gutachterausschuss Überlinger See",
+  "berichtsjahr": 2025,
+  "kennzahl": "sachwertfaktor",
+  "zweig": "ezfh",
+  "objektart": "ezfh",
+  "objektart_bez": "Ein- und Zweifamilienwohnhäuser („1+2-Familienwohnhäuser“)",
+  "zugang": "kostenfrei",
+  "zustaendige_stelle": "Geschäftsstelle des Gutachterausschusses Überlinger See, Bauverwaltung, Bahnhofstraße 4, 88662 Überlingen, gutachterausschuss@ueberlingen.de (www.ueberlingen.de, Rubrik „Bauen und Wohnen“)",
+  "bestell_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "geltungsbereich": {
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "mfh",
+    "etw"
+   ],
+   "raeumlich": "Überlingen, Daisendorf, Hagnau am Bodensee, Meersburg, Owingen, Sipplingen, Stetten, Uhldingen-Mühlhofen (ein Ausschussgebiet, eine Gleichung)",
+   "hinweis": "Doppel- und Reihenhäuser nennt der Bericht nicht gesondert („1+2-Familienwohnhäuser“); sie werden hier nicht mitgerechnet. Mehrfamilienhäuser und Wohnungseigentum: kein Sachwertfaktor im Bericht."
+  },
+  "belege": [
+   {
+    "art": "amtliche Veröffentlichung",
+    "fundstelle": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden), Anhang „Regressionsgeraden“ (ab Druck-S. 30), Diagramm Sachwertfaktor über Sachwert NHK 2010, PDF-Seite 32; Modell Kap. 2 und 3, Druck-S. 4–5",
+    "url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+    "wortlaut": "„y = -0,54ln(x) + 8,5235 · R² = 0,2942“ (Diagramm „Regressionsgerade“, x-Achse „Sachwert in € (NHK2010 ImmoWertV21)“, Kurve „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32). Modell Kap. 2/3, Druck-S. 4–5: „Untersuchungszeitraum Liegenschaftszinssätze und Sachwertfaktoren: 1. Quartal 2022 – 4. Quartal 2024“ · „Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ · „Bei der Ermittlung der durchschnittlichen Herstellungskosten wurde kein Regionalfaktor angesetzt (Regionalfaktor 1,0).“ · „Auswertung lediglich von Wohngebäuden (Ausschluss von Gewerbeobjekten).“ · „Die Berechnung der Alterswertminderung erfolgt nach Ross (NHK 2000) bzw. linear (NHK 2010/ImmoWertV).“ · „Außenanlagen werden bei der Auswertung nach Erfahrungssätzen pauschaliert berücksichtigt.“ · „Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“"
+   }
+  ],
+  "fundstelle": "Grundstücksmarktbericht 2025, Anhang „Regressionsgeraden“, PDF-Seite 32; Modell Kap. 2/3, Druck-S. 4–5",
+  "modellversion": "Grundstücksmarktbericht 2025 des Gutachterausschusses Überlinger See (mit geänderten Regressionsgeraden, Stand 16.12.2025, veröffentlicht 08/2026)",
+  "quelle_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "quelle_parser": "ernte-20261207-hand (Textschicht ist nachträgliches OCR und fehlerhaft; Gleichung und Achsen am gerenderten Bild der PDF-Seite 32 gelesen und an drei Kurvenpunkten gegengerechnet, 07.12.2026)",
+  "lizenz_hinweis": "Frei abrufbar auf der Stadtseite (cms.ueberlingen.de, 9,1 MB, 36 S.). Impressum (Druck-S. 3) nennt nur den Herausgeber und eine Gebühr für die Print- oder digitale Übermittlung („Grundstücksmarktbericht (Printversion oder digitale Übermittlung) 25,00 Euro“); ein Lizenz-, Urheber- oder Vervielfältigungsvermerk steht nicht im Dokument. Wie die übrigen BW-Werte ohne Rechtevermerk (z. B. Bruchsal, lzs-swf-ernte-20261028d-bw.json) als Wert mit Quellenvermerk übernommen.",
+  "formel": {
+   "form": "regression_additiv",
+   "liefert": "faktor",
+   "rundung_stellen": 2,
+   "intercept": 8.5235,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert in Euro (NHK 2010, ImmoWertV 21)",
+     "transform": "ln",
+     "koeffizient": -0.54,
+     "gueltig": [
+      90000,
+      990000
+     ],
+     "gueltig_hinweis": "Kauffälle und Kurve im Diagramm von rund 88.000 bis rund 990.000 € (Achsenskala abgelesen, nach innen auf 90.000–990.000 € gerundet; nicht gedruckt)"
+    }
+   ],
+   "hinweis": "Gleichung wörtlich aus dem Diagramm (Excel-Trendlinie „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32): y = −0,54·ln(x) + 8,5235. Gültig nur im Bereich der Kauffälle; außerhalb rechnet DealPilot nicht (keine Extrapolation). Das daneben gedruckte NHK-2000-Diagramm (PDF-Seite 33) trägt keine Gleichung und wird nicht verwendet.",
+   "pruefpunkte": [
+    {
+     "sachwert": 100000,
+     "faktor": 2.31,
+     "beleg": "Kurve bei 100.000 € ≈ 2,3 (Diagramm PDF-S. 32, abgelesen); Gleichung 2,306"
+    },
+    {
+     "sachwert": 500000,
+     "faktor": 1.44,
+     "beleg": "Kurve bei 500.000 € ≈ 1,45 (abgelesen); Gleichung 1,437"
+    },
+    {
+     "sachwert": 900000,
+     "faktor": 1.12,
+     "beleg": "Kurve bei 900.000 € ≈ 1,12 (abgelesen); Gleichung 1,120"
+    }
+   ]
+  },
+  "modellansaetze": {
+   "normalherstellungskosten": "NHK 2010 (Anlage 4 ImmoWertV)",
+   "gnd_jahre": 80,
+   "gnd_beleg": "„Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ (Kap. 2, Druck-S. 4) — Anlage 1 ImmoWertV: freistehende Ein- und Zweifamilienhäuser 80 Jahre",
+   "regionalfaktor": 1,
+   "alterswertminderung": "linear (NHK 2010/ImmoWertV)",
+   "aussenanlagen": "nach Erfahrungssätzen pauschaliert",
+   "bodenwert": "zutreffender Bodenrichtwert, ggf. an die Merkmale des Einzelobjekts angepasst (Kap. 2, Druck-S. 4)",
+   "restnutzungsdauer": "wirtschaftliche RND mit Modernisierungs-Punktemodell nach Anlage 2 ImmoWertV (Kap. 2, Druck-S. 4)",
+   "baupreisindex": null,
+   "baupreisindex_wortlaut": "„Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“ (Kap. 3 Sachwertfaktoren, Druck-S. 5)",
+   "baupreisindex_seite": 5,
+   "baupreisindex_bezug": "kaufzeitpunkt",
+   "baupreisindex_bezug_beleg": "„jeweils letzten Quartals“ bezieht den Index auf den einzelnen Kauffall (das letzte Quartal zum Vertragszeitpunkt). Entscheidung Marcel 22.10.2026 (v2720): abgeleitet mit dem Index zum Kaufzeitpunkt, angewandt mit dem Index zum Wertermittlungsstichtag (§ 36 Abs. 2 ImmoWertV)."
+  },
+  "stichtag_hinweis": "Bericht „Grundstücksmarktbericht von 2025“, Bodenrichtwerte zum 01.01.2025, Sachwertfaktoren aus Kauffällen 1. Quartal 2022 bis 4. Quartal 2024; ein eigener Stichtag für die Sachwertfaktoren ist nicht gedruckt.",
+  "fallzahl": null,
+  "seite": 32,
+  "quellenvermerk": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden, Stand 16.12.2025), Gutachterausschuss Überlinger See",
+  "auflagen": "Modellkonformität nach § 10 ImmoWertV: NHK 2010, GND nach Anlage 1 ImmoWertV (80 Jahre), Regionalfaktor 1,0, lineare Alterswertminderung, Außenanlagen pauschal, Baupreisindex zum Kaufzeitpunkt abgeleitet. Eingang ist der vorläufige Sachwert in Euro; nur innerhalb 90.000–990.000 €.",
+  "sperre_aufgehoben": "Bis 06.12.2026 Sperre „FORM D“ (fehlerhafte OCR-Textschicht) in swf-by-bw-2026.json. Die Sperre selbst empfahl, die Zahlen am Bild abzulesen; die Gleichung ist im Diagramm gedruckt und deckt sich an drei Kurvenpunkten."
+ },
+ {
+  "vollstaendig": true,
+  "stufe": "A",
+  "stufe_grund": "Amtliche Gleichung des örtlich zuständigen Ausschusses (1+2-Familienwohnhäuser, NHK 2010/ImmoWertV 21, Kauffälle 2022–2024, R² = 0,2942). Das Bestimmtheitsmaß ist niedrig — der vorläufige Sachwert erklärt nur einen Teil der Streuung.",
+  "lizenz": "kein Lizenz- und kein Urhebervermerk im Dokument",
+  "stichtag": "2025-01-01",
+  "land_code": "BW",
+  "ags": "08435036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Meersburg",
+  "gaa_name": "Gutachterausschuss Überlinger See",
+  "berichtsjahr": 2025,
+  "kennzahl": "sachwertfaktor",
+  "zweig": "ezfh",
+  "objektart": "ezfh",
+  "objektart_bez": "Ein- und Zweifamilienwohnhäuser („1+2-Familienwohnhäuser“)",
+  "zugang": "kostenfrei",
+  "zustaendige_stelle": "Geschäftsstelle des Gutachterausschusses Überlinger See, Bauverwaltung, Bahnhofstraße 4, 88662 Überlingen, gutachterausschuss@ueberlingen.de (www.ueberlingen.de, Rubrik „Bauen und Wohnen“)",
+  "bestell_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "geltungsbereich": {
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "mfh",
+    "etw"
+   ],
+   "raeumlich": "Überlingen, Daisendorf, Hagnau am Bodensee, Meersburg, Owingen, Sipplingen, Stetten, Uhldingen-Mühlhofen (ein Ausschussgebiet, eine Gleichung)",
+   "hinweis": "Doppel- und Reihenhäuser nennt der Bericht nicht gesondert („1+2-Familienwohnhäuser“); sie werden hier nicht mitgerechnet. Mehrfamilienhäuser und Wohnungseigentum: kein Sachwertfaktor im Bericht."
+  },
+  "belege": [
+   {
+    "art": "amtliche Veröffentlichung",
+    "fundstelle": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden), Anhang „Regressionsgeraden“ (ab Druck-S. 30), Diagramm Sachwertfaktor über Sachwert NHK 2010, PDF-Seite 32; Modell Kap. 2 und 3, Druck-S. 4–5",
+    "url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+    "wortlaut": "„y = -0,54ln(x) + 8,5235 · R² = 0,2942“ (Diagramm „Regressionsgerade“, x-Achse „Sachwert in € (NHK2010 ImmoWertV21)“, Kurve „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32). Modell Kap. 2/3, Druck-S. 4–5: „Untersuchungszeitraum Liegenschaftszinssätze und Sachwertfaktoren: 1. Quartal 2022 – 4. Quartal 2024“ · „Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ · „Bei der Ermittlung der durchschnittlichen Herstellungskosten wurde kein Regionalfaktor angesetzt (Regionalfaktor 1,0).“ · „Auswertung lediglich von Wohngebäuden (Ausschluss von Gewerbeobjekten).“ · „Die Berechnung der Alterswertminderung erfolgt nach Ross (NHK 2000) bzw. linear (NHK 2010/ImmoWertV).“ · „Außenanlagen werden bei der Auswertung nach Erfahrungssätzen pauschaliert berücksichtigt.“ · „Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“"
+   }
+  ],
+  "fundstelle": "Grundstücksmarktbericht 2025, Anhang „Regressionsgeraden“, PDF-Seite 32; Modell Kap. 2/3, Druck-S. 4–5",
+  "modellversion": "Grundstücksmarktbericht 2025 des Gutachterausschusses Überlinger See (mit geänderten Regressionsgeraden, Stand 16.12.2025, veröffentlicht 08/2026)",
+  "quelle_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "quelle_parser": "ernte-20261207-hand (Textschicht ist nachträgliches OCR und fehlerhaft; Gleichung und Achsen am gerenderten Bild der PDF-Seite 32 gelesen und an drei Kurvenpunkten gegengerechnet, 07.12.2026)",
+  "lizenz_hinweis": "Frei abrufbar auf der Stadtseite (cms.ueberlingen.de, 9,1 MB, 36 S.). Impressum (Druck-S. 3) nennt nur den Herausgeber und eine Gebühr für die Print- oder digitale Übermittlung („Grundstücksmarktbericht (Printversion oder digitale Übermittlung) 25,00 Euro“); ein Lizenz-, Urheber- oder Vervielfältigungsvermerk steht nicht im Dokument. Wie die übrigen BW-Werte ohne Rechtevermerk (z. B. Bruchsal, lzs-swf-ernte-20261028d-bw.json) als Wert mit Quellenvermerk übernommen.",
+  "formel": {
+   "form": "regression_additiv",
+   "liefert": "faktor",
+   "rundung_stellen": 2,
+   "intercept": 8.5235,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert in Euro (NHK 2010, ImmoWertV 21)",
+     "transform": "ln",
+     "koeffizient": -0.54,
+     "gueltig": [
+      90000,
+      990000
+     ],
+     "gueltig_hinweis": "Kauffälle und Kurve im Diagramm von rund 88.000 bis rund 990.000 € (Achsenskala abgelesen, nach innen auf 90.000–990.000 € gerundet; nicht gedruckt)"
+    }
+   ],
+   "hinweis": "Gleichung wörtlich aus dem Diagramm (Excel-Trendlinie „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32): y = −0,54·ln(x) + 8,5235. Gültig nur im Bereich der Kauffälle; außerhalb rechnet DealPilot nicht (keine Extrapolation). Das daneben gedruckte NHK-2000-Diagramm (PDF-Seite 33) trägt keine Gleichung und wird nicht verwendet.",
+   "pruefpunkte": [
+    {
+     "sachwert": 100000,
+     "faktor": 2.31,
+     "beleg": "Kurve bei 100.000 € ≈ 2,3 (Diagramm PDF-S. 32, abgelesen); Gleichung 2,306"
+    },
+    {
+     "sachwert": 500000,
+     "faktor": 1.44,
+     "beleg": "Kurve bei 500.000 € ≈ 1,45 (abgelesen); Gleichung 1,437"
+    },
+    {
+     "sachwert": 900000,
+     "faktor": 1.12,
+     "beleg": "Kurve bei 900.000 € ≈ 1,12 (abgelesen); Gleichung 1,120"
+    }
+   ]
+  },
+  "modellansaetze": {
+   "normalherstellungskosten": "NHK 2010 (Anlage 4 ImmoWertV)",
+   "gnd_jahre": 80,
+   "gnd_beleg": "„Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ (Kap. 2, Druck-S. 4) — Anlage 1 ImmoWertV: freistehende Ein- und Zweifamilienhäuser 80 Jahre",
+   "regionalfaktor": 1,
+   "alterswertminderung": "linear (NHK 2010/ImmoWertV)",
+   "aussenanlagen": "nach Erfahrungssätzen pauschaliert",
+   "bodenwert": "zutreffender Bodenrichtwert, ggf. an die Merkmale des Einzelobjekts angepasst (Kap. 2, Druck-S. 4)",
+   "restnutzungsdauer": "wirtschaftliche RND mit Modernisierungs-Punktemodell nach Anlage 2 ImmoWertV (Kap. 2, Druck-S. 4)",
+   "baupreisindex": null,
+   "baupreisindex_wortlaut": "„Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“ (Kap. 3 Sachwertfaktoren, Druck-S. 5)",
+   "baupreisindex_seite": 5,
+   "baupreisindex_bezug": "kaufzeitpunkt",
+   "baupreisindex_bezug_beleg": "„jeweils letzten Quartals“ bezieht den Index auf den einzelnen Kauffall (das letzte Quartal zum Vertragszeitpunkt). Entscheidung Marcel 22.10.2026 (v2720): abgeleitet mit dem Index zum Kaufzeitpunkt, angewandt mit dem Index zum Wertermittlungsstichtag (§ 36 Abs. 2 ImmoWertV)."
+  },
+  "stichtag_hinweis": "Bericht „Grundstücksmarktbericht von 2025“, Bodenrichtwerte zum 01.01.2025, Sachwertfaktoren aus Kauffällen 1. Quartal 2022 bis 4. Quartal 2024; ein eigener Stichtag für die Sachwertfaktoren ist nicht gedruckt.",
+  "fallzahl": null,
+  "seite": 32,
+  "quellenvermerk": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden, Stand 16.12.2025), Gutachterausschuss Überlinger See",
+  "auflagen": "Modellkonformität nach § 10 ImmoWertV: NHK 2010, GND nach Anlage 1 ImmoWertV (80 Jahre), Regionalfaktor 1,0, lineare Alterswertminderung, Außenanlagen pauschal, Baupreisindex zum Kaufzeitpunkt abgeleitet. Eingang ist der vorläufige Sachwert in Euro; nur innerhalb 90.000–990.000 €.",
+  "sperre_aufgehoben": "Bis 06.12.2026 Sperre „FORM D“ (fehlerhafte OCR-Textschicht) in swf-by-bw-2026.json. Die Sperre selbst empfahl, die Zahlen am Bild abzulesen; die Gleichung ist im Diagramm gedruckt und deckt sich an drei Kurvenpunkten."
+ },
+ {
+  "vollstaendig": true,
+  "stufe": "A",
+  "stufe_grund": "Amtliche Gleichung des örtlich zuständigen Ausschusses (1+2-Familienwohnhäuser, NHK 2010/ImmoWertV 21, Kauffälle 2022–2024, R² = 0,2942). Das Bestimmtheitsmaß ist niedrig — der vorläufige Sachwert erklärt nur einen Teil der Streuung.",
+  "lizenz": "kein Lizenz- und kein Urhebervermerk im Dokument",
+  "stichtag": "2025-01-01",
+  "land_code": "BW",
+  "ags": "08435047",
+  "ebene": "gemeinde",
+  "gebiet_name": "Owingen",
+  "gaa_name": "Gutachterausschuss Überlinger See",
+  "berichtsjahr": 2025,
+  "kennzahl": "sachwertfaktor",
+  "zweig": "ezfh",
+  "objektart": "ezfh",
+  "objektart_bez": "Ein- und Zweifamilienwohnhäuser („1+2-Familienwohnhäuser“)",
+  "zugang": "kostenfrei",
+  "zustaendige_stelle": "Geschäftsstelle des Gutachterausschusses Überlinger See, Bauverwaltung, Bahnhofstraße 4, 88662 Überlingen, gutachterausschuss@ueberlingen.de (www.ueberlingen.de, Rubrik „Bauen und Wohnen“)",
+  "bestell_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "geltungsbereich": {
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "mfh",
+    "etw"
+   ],
+   "raeumlich": "Überlingen, Daisendorf, Hagnau am Bodensee, Meersburg, Owingen, Sipplingen, Stetten, Uhldingen-Mühlhofen (ein Ausschussgebiet, eine Gleichung)",
+   "hinweis": "Doppel- und Reihenhäuser nennt der Bericht nicht gesondert („1+2-Familienwohnhäuser“); sie werden hier nicht mitgerechnet. Mehrfamilienhäuser und Wohnungseigentum: kein Sachwertfaktor im Bericht."
+  },
+  "belege": [
+   {
+    "art": "amtliche Veröffentlichung",
+    "fundstelle": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden), Anhang „Regressionsgeraden“ (ab Druck-S. 30), Diagramm Sachwertfaktor über Sachwert NHK 2010, PDF-Seite 32; Modell Kap. 2 und 3, Druck-S. 4–5",
+    "url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+    "wortlaut": "„y = -0,54ln(x) + 8,5235 · R² = 0,2942“ (Diagramm „Regressionsgerade“, x-Achse „Sachwert in € (NHK2010 ImmoWertV21)“, Kurve „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32). Modell Kap. 2/3, Druck-S. 4–5: „Untersuchungszeitraum Liegenschaftszinssätze und Sachwertfaktoren: 1. Quartal 2022 – 4. Quartal 2024“ · „Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ · „Bei der Ermittlung der durchschnittlichen Herstellungskosten wurde kein Regionalfaktor angesetzt (Regionalfaktor 1,0).“ · „Auswertung lediglich von Wohngebäuden (Ausschluss von Gewerbeobjekten).“ · „Die Berechnung der Alterswertminderung erfolgt nach Ross (NHK 2000) bzw. linear (NHK 2010/ImmoWertV).“ · „Außenanlagen werden bei der Auswertung nach Erfahrungssätzen pauschaliert berücksichtigt.“ · „Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“"
+   }
+  ],
+  "fundstelle": "Grundstücksmarktbericht 2025, Anhang „Regressionsgeraden“, PDF-Seite 32; Modell Kap. 2/3, Druck-S. 4–5",
+  "modellversion": "Grundstücksmarktbericht 2025 des Gutachterausschusses Überlinger See (mit geänderten Regressionsgeraden, Stand 16.12.2025, veröffentlicht 08/2026)",
+  "quelle_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "quelle_parser": "ernte-20261207-hand (Textschicht ist nachträgliches OCR und fehlerhaft; Gleichung und Achsen am gerenderten Bild der PDF-Seite 32 gelesen und an drei Kurvenpunkten gegengerechnet, 07.12.2026)",
+  "lizenz_hinweis": "Frei abrufbar auf der Stadtseite (cms.ueberlingen.de, 9,1 MB, 36 S.). Impressum (Druck-S. 3) nennt nur den Herausgeber und eine Gebühr für die Print- oder digitale Übermittlung („Grundstücksmarktbericht (Printversion oder digitale Übermittlung) 25,00 Euro“); ein Lizenz-, Urheber- oder Vervielfältigungsvermerk steht nicht im Dokument. Wie die übrigen BW-Werte ohne Rechtevermerk (z. B. Bruchsal, lzs-swf-ernte-20261028d-bw.json) als Wert mit Quellenvermerk übernommen.",
+  "formel": {
+   "form": "regression_additiv",
+   "liefert": "faktor",
+   "rundung_stellen": 2,
+   "intercept": 8.5235,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert in Euro (NHK 2010, ImmoWertV 21)",
+     "transform": "ln",
+     "koeffizient": -0.54,
+     "gueltig": [
+      90000,
+      990000
+     ],
+     "gueltig_hinweis": "Kauffälle und Kurve im Diagramm von rund 88.000 bis rund 990.000 € (Achsenskala abgelesen, nach innen auf 90.000–990.000 € gerundet; nicht gedruckt)"
+    }
+   ],
+   "hinweis": "Gleichung wörtlich aus dem Diagramm (Excel-Trendlinie „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32): y = −0,54·ln(x) + 8,5235. Gültig nur im Bereich der Kauffälle; außerhalb rechnet DealPilot nicht (keine Extrapolation). Das daneben gedruckte NHK-2000-Diagramm (PDF-Seite 33) trägt keine Gleichung und wird nicht verwendet.",
+   "pruefpunkte": [
+    {
+     "sachwert": 100000,
+     "faktor": 2.31,
+     "beleg": "Kurve bei 100.000 € ≈ 2,3 (Diagramm PDF-S. 32, abgelesen); Gleichung 2,306"
+    },
+    {
+     "sachwert": 500000,
+     "faktor": 1.44,
+     "beleg": "Kurve bei 500.000 € ≈ 1,45 (abgelesen); Gleichung 1,437"
+    },
+    {
+     "sachwert": 900000,
+     "faktor": 1.12,
+     "beleg": "Kurve bei 900.000 € ≈ 1,12 (abgelesen); Gleichung 1,120"
+    }
+   ]
+  },
+  "modellansaetze": {
+   "normalherstellungskosten": "NHK 2010 (Anlage 4 ImmoWertV)",
+   "gnd_jahre": 80,
+   "gnd_beleg": "„Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ (Kap. 2, Druck-S. 4) — Anlage 1 ImmoWertV: freistehende Ein- und Zweifamilienhäuser 80 Jahre",
+   "regionalfaktor": 1,
+   "alterswertminderung": "linear (NHK 2010/ImmoWertV)",
+   "aussenanlagen": "nach Erfahrungssätzen pauschaliert",
+   "bodenwert": "zutreffender Bodenrichtwert, ggf. an die Merkmale des Einzelobjekts angepasst (Kap. 2, Druck-S. 4)",
+   "restnutzungsdauer": "wirtschaftliche RND mit Modernisierungs-Punktemodell nach Anlage 2 ImmoWertV (Kap. 2, Druck-S. 4)",
+   "baupreisindex": null,
+   "baupreisindex_wortlaut": "„Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“ (Kap. 3 Sachwertfaktoren, Druck-S. 5)",
+   "baupreisindex_seite": 5,
+   "baupreisindex_bezug": "kaufzeitpunkt",
+   "baupreisindex_bezug_beleg": "„jeweils letzten Quartals“ bezieht den Index auf den einzelnen Kauffall (das letzte Quartal zum Vertragszeitpunkt). Entscheidung Marcel 22.10.2026 (v2720): abgeleitet mit dem Index zum Kaufzeitpunkt, angewandt mit dem Index zum Wertermittlungsstichtag (§ 36 Abs. 2 ImmoWertV)."
+  },
+  "stichtag_hinweis": "Bericht „Grundstücksmarktbericht von 2025“, Bodenrichtwerte zum 01.01.2025, Sachwertfaktoren aus Kauffällen 1. Quartal 2022 bis 4. Quartal 2024; ein eigener Stichtag für die Sachwertfaktoren ist nicht gedruckt.",
+  "fallzahl": null,
+  "seite": 32,
+  "quellenvermerk": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden, Stand 16.12.2025), Gutachterausschuss Überlinger See",
+  "auflagen": "Modellkonformität nach § 10 ImmoWertV: NHK 2010, GND nach Anlage 1 ImmoWertV (80 Jahre), Regionalfaktor 1,0, lineare Alterswertminderung, Außenanlagen pauschal, Baupreisindex zum Kaufzeitpunkt abgeleitet. Eingang ist der vorläufige Sachwert in Euro; nur innerhalb 90.000–990.000 €.",
+  "sperre_aufgehoben": "Bis 06.12.2026 Sperre „FORM D“ (fehlerhafte OCR-Textschicht) in swf-by-bw-2026.json. Die Sperre selbst empfahl, die Zahlen am Bild abzulesen; die Gleichung ist im Diagramm gedruckt und deckt sich an drei Kurvenpunkten."
+ },
+ {
+  "vollstaendig": true,
+  "stufe": "A",
+  "stufe_grund": "Amtliche Gleichung des örtlich zuständigen Ausschusses (1+2-Familienwohnhäuser, NHK 2010/ImmoWertV 21, Kauffälle 2022–2024, R² = 0,2942). Das Bestimmtheitsmaß ist niedrig — der vorläufige Sachwert erklärt nur einen Teil der Streuung.",
+  "lizenz": "kein Lizenz- und kein Urhebervermerk im Dokument",
+  "stichtag": "2025-01-01",
+  "land_code": "BW",
+  "ags": "08435053",
+  "ebene": "gemeinde",
+  "gebiet_name": "Sipplingen",
+  "gaa_name": "Gutachterausschuss Überlinger See",
+  "berichtsjahr": 2025,
+  "kennzahl": "sachwertfaktor",
+  "zweig": "ezfh",
+  "objektart": "ezfh",
+  "objektart_bez": "Ein- und Zweifamilienwohnhäuser („1+2-Familienwohnhäuser“)",
+  "zugang": "kostenfrei",
+  "zustaendige_stelle": "Geschäftsstelle des Gutachterausschusses Überlinger See, Bauverwaltung, Bahnhofstraße 4, 88662 Überlingen, gutachterausschuss@ueberlingen.de (www.ueberlingen.de, Rubrik „Bauen und Wohnen“)",
+  "bestell_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "geltungsbereich": {
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "mfh",
+    "etw"
+   ],
+   "raeumlich": "Überlingen, Daisendorf, Hagnau am Bodensee, Meersburg, Owingen, Sipplingen, Stetten, Uhldingen-Mühlhofen (ein Ausschussgebiet, eine Gleichung)",
+   "hinweis": "Doppel- und Reihenhäuser nennt der Bericht nicht gesondert („1+2-Familienwohnhäuser“); sie werden hier nicht mitgerechnet. Mehrfamilienhäuser und Wohnungseigentum: kein Sachwertfaktor im Bericht."
+  },
+  "belege": [
+   {
+    "art": "amtliche Veröffentlichung",
+    "fundstelle": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden), Anhang „Regressionsgeraden“ (ab Druck-S. 30), Diagramm Sachwertfaktor über Sachwert NHK 2010, PDF-Seite 32; Modell Kap. 2 und 3, Druck-S. 4–5",
+    "url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+    "wortlaut": "„y = -0,54ln(x) + 8,5235 · R² = 0,2942“ (Diagramm „Regressionsgerade“, x-Achse „Sachwert in € (NHK2010 ImmoWertV21)“, Kurve „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32). Modell Kap. 2/3, Druck-S. 4–5: „Untersuchungszeitraum Liegenschaftszinssätze und Sachwertfaktoren: 1. Quartal 2022 – 4. Quartal 2024“ · „Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ · „Bei der Ermittlung der durchschnittlichen Herstellungskosten wurde kein Regionalfaktor angesetzt (Regionalfaktor 1,0).“ · „Auswertung lediglich von Wohngebäuden (Ausschluss von Gewerbeobjekten).“ · „Die Berechnung der Alterswertminderung erfolgt nach Ross (NHK 2000) bzw. linear (NHK 2010/ImmoWertV).“ · „Außenanlagen werden bei der Auswertung nach Erfahrungssätzen pauschaliert berücksichtigt.“ · „Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“"
+   }
+  ],
+  "fundstelle": "Grundstücksmarktbericht 2025, Anhang „Regressionsgeraden“, PDF-Seite 32; Modell Kap. 2/3, Druck-S. 4–5",
+  "modellversion": "Grundstücksmarktbericht 2025 des Gutachterausschusses Überlinger See (mit geänderten Regressionsgeraden, Stand 16.12.2025, veröffentlicht 08/2026)",
+  "quelle_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "quelle_parser": "ernte-20261207-hand (Textschicht ist nachträgliches OCR und fehlerhaft; Gleichung und Achsen am gerenderten Bild der PDF-Seite 32 gelesen und an drei Kurvenpunkten gegengerechnet, 07.12.2026)",
+  "lizenz_hinweis": "Frei abrufbar auf der Stadtseite (cms.ueberlingen.de, 9,1 MB, 36 S.). Impressum (Druck-S. 3) nennt nur den Herausgeber und eine Gebühr für die Print- oder digitale Übermittlung („Grundstücksmarktbericht (Printversion oder digitale Übermittlung) 25,00 Euro“); ein Lizenz-, Urheber- oder Vervielfältigungsvermerk steht nicht im Dokument. Wie die übrigen BW-Werte ohne Rechtevermerk (z. B. Bruchsal, lzs-swf-ernte-20261028d-bw.json) als Wert mit Quellenvermerk übernommen.",
+  "formel": {
+   "form": "regression_additiv",
+   "liefert": "faktor",
+   "rundung_stellen": 2,
+   "intercept": 8.5235,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert in Euro (NHK 2010, ImmoWertV 21)",
+     "transform": "ln",
+     "koeffizient": -0.54,
+     "gueltig": [
+      90000,
+      990000
+     ],
+     "gueltig_hinweis": "Kauffälle und Kurve im Diagramm von rund 88.000 bis rund 990.000 € (Achsenskala abgelesen, nach innen auf 90.000–990.000 € gerundet; nicht gedruckt)"
+    }
+   ],
+   "hinweis": "Gleichung wörtlich aus dem Diagramm (Excel-Trendlinie „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32): y = −0,54·ln(x) + 8,5235. Gültig nur im Bereich der Kauffälle; außerhalb rechnet DealPilot nicht (keine Extrapolation). Das daneben gedruckte NHK-2000-Diagramm (PDF-Seite 33) trägt keine Gleichung und wird nicht verwendet.",
+   "pruefpunkte": [
+    {
+     "sachwert": 100000,
+     "faktor": 2.31,
+     "beleg": "Kurve bei 100.000 € ≈ 2,3 (Diagramm PDF-S. 32, abgelesen); Gleichung 2,306"
+    },
+    {
+     "sachwert": 500000,
+     "faktor": 1.44,
+     "beleg": "Kurve bei 500.000 € ≈ 1,45 (abgelesen); Gleichung 1,437"
+    },
+    {
+     "sachwert": 900000,
+     "faktor": 1.12,
+     "beleg": "Kurve bei 900.000 € ≈ 1,12 (abgelesen); Gleichung 1,120"
+    }
+   ]
+  },
+  "modellansaetze": {
+   "normalherstellungskosten": "NHK 2010 (Anlage 4 ImmoWertV)",
+   "gnd_jahre": 80,
+   "gnd_beleg": "„Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ (Kap. 2, Druck-S. 4) — Anlage 1 ImmoWertV: freistehende Ein- und Zweifamilienhäuser 80 Jahre",
+   "regionalfaktor": 1,
+   "alterswertminderung": "linear (NHK 2010/ImmoWertV)",
+   "aussenanlagen": "nach Erfahrungssätzen pauschaliert",
+   "bodenwert": "zutreffender Bodenrichtwert, ggf. an die Merkmale des Einzelobjekts angepasst (Kap. 2, Druck-S. 4)",
+   "restnutzungsdauer": "wirtschaftliche RND mit Modernisierungs-Punktemodell nach Anlage 2 ImmoWertV (Kap. 2, Druck-S. 4)",
+   "baupreisindex": null,
+   "baupreisindex_wortlaut": "„Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“ (Kap. 3 Sachwertfaktoren, Druck-S. 5)",
+   "baupreisindex_seite": 5,
+   "baupreisindex_bezug": "kaufzeitpunkt",
+   "baupreisindex_bezug_beleg": "„jeweils letzten Quartals“ bezieht den Index auf den einzelnen Kauffall (das letzte Quartal zum Vertragszeitpunkt). Entscheidung Marcel 22.10.2026 (v2720): abgeleitet mit dem Index zum Kaufzeitpunkt, angewandt mit dem Index zum Wertermittlungsstichtag (§ 36 Abs. 2 ImmoWertV)."
+  },
+  "stichtag_hinweis": "Bericht „Grundstücksmarktbericht von 2025“, Bodenrichtwerte zum 01.01.2025, Sachwertfaktoren aus Kauffällen 1. Quartal 2022 bis 4. Quartal 2024; ein eigener Stichtag für die Sachwertfaktoren ist nicht gedruckt.",
+  "fallzahl": null,
+  "seite": 32,
+  "quellenvermerk": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden, Stand 16.12.2025), Gutachterausschuss Überlinger See",
+  "auflagen": "Modellkonformität nach § 10 ImmoWertV: NHK 2010, GND nach Anlage 1 ImmoWertV (80 Jahre), Regionalfaktor 1,0, lineare Alterswertminderung, Außenanlagen pauschal, Baupreisindex zum Kaufzeitpunkt abgeleitet. Eingang ist der vorläufige Sachwert in Euro; nur innerhalb 90.000–990.000 €.",
+  "sperre_aufgehoben": "Bis 06.12.2026 Sperre „FORM D“ (fehlerhafte OCR-Textschicht) in swf-by-bw-2026.json. Die Sperre selbst empfahl, die Zahlen am Bild abzulesen; die Gleichung ist im Diagramm gedruckt und deckt sich an drei Kurvenpunkten."
+ },
+ {
+  "vollstaendig": true,
+  "stufe": "A",
+  "stufe_grund": "Amtliche Gleichung des örtlich zuständigen Ausschusses (1+2-Familienwohnhäuser, NHK 2010/ImmoWertV 21, Kauffälle 2022–2024, R² = 0,2942). Das Bestimmtheitsmaß ist niedrig — der vorläufige Sachwert erklärt nur einen Teil der Streuung.",
+  "lizenz": "kein Lizenz- und kein Urhebervermerk im Dokument",
+  "stichtag": "2025-01-01",
+  "land_code": "BW",
+  "ags": "08435054",
+  "ebene": "gemeinde",
+  "gebiet_name": "Stetten",
+  "gaa_name": "Gutachterausschuss Überlinger See",
+  "berichtsjahr": 2025,
+  "kennzahl": "sachwertfaktor",
+  "zweig": "ezfh",
+  "objektart": "ezfh",
+  "objektart_bez": "Ein- und Zweifamilienwohnhäuser („1+2-Familienwohnhäuser“)",
+  "zugang": "kostenfrei",
+  "zustaendige_stelle": "Geschäftsstelle des Gutachterausschusses Überlinger See, Bauverwaltung, Bahnhofstraße 4, 88662 Überlingen, gutachterausschuss@ueberlingen.de (www.ueberlingen.de, Rubrik „Bauen und Wohnen“)",
+  "bestell_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "geltungsbereich": {
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "mfh",
+    "etw"
+   ],
+   "raeumlich": "Überlingen, Daisendorf, Hagnau am Bodensee, Meersburg, Owingen, Sipplingen, Stetten, Uhldingen-Mühlhofen (ein Ausschussgebiet, eine Gleichung)",
+   "hinweis": "Doppel- und Reihenhäuser nennt der Bericht nicht gesondert („1+2-Familienwohnhäuser“); sie werden hier nicht mitgerechnet. Mehrfamilienhäuser und Wohnungseigentum: kein Sachwertfaktor im Bericht."
+  },
+  "belege": [
+   {
+    "art": "amtliche Veröffentlichung",
+    "fundstelle": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden), Anhang „Regressionsgeraden“ (ab Druck-S. 30), Diagramm Sachwertfaktor über Sachwert NHK 2010, PDF-Seite 32; Modell Kap. 2 und 3, Druck-S. 4–5",
+    "url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+    "wortlaut": "„y = -0,54ln(x) + 8,5235 · R² = 0,2942“ (Diagramm „Regressionsgerade“, x-Achse „Sachwert in € (NHK2010 ImmoWertV21)“, Kurve „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32). Modell Kap. 2/3, Druck-S. 4–5: „Untersuchungszeitraum Liegenschaftszinssätze und Sachwertfaktoren: 1. Quartal 2022 – 4. Quartal 2024“ · „Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ · „Bei der Ermittlung der durchschnittlichen Herstellungskosten wurde kein Regionalfaktor angesetzt (Regionalfaktor 1,0).“ · „Auswertung lediglich von Wohngebäuden (Ausschluss von Gewerbeobjekten).“ · „Die Berechnung der Alterswertminderung erfolgt nach Ross (NHK 2000) bzw. linear (NHK 2010/ImmoWertV).“ · „Außenanlagen werden bei der Auswertung nach Erfahrungssätzen pauschaliert berücksichtigt.“ · „Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“"
+   }
+  ],
+  "fundstelle": "Grundstücksmarktbericht 2025, Anhang „Regressionsgeraden“, PDF-Seite 32; Modell Kap. 2/3, Druck-S. 4–5",
+  "modellversion": "Grundstücksmarktbericht 2025 des Gutachterausschusses Überlinger See (mit geänderten Regressionsgeraden, Stand 16.12.2025, veröffentlicht 08/2026)",
+  "quelle_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "quelle_parser": "ernte-20261207-hand (Textschicht ist nachträgliches OCR und fehlerhaft; Gleichung und Achsen am gerenderten Bild der PDF-Seite 32 gelesen und an drei Kurvenpunkten gegengerechnet, 07.12.2026)",
+  "lizenz_hinweis": "Frei abrufbar auf der Stadtseite (cms.ueberlingen.de, 9,1 MB, 36 S.). Impressum (Druck-S. 3) nennt nur den Herausgeber und eine Gebühr für die Print- oder digitale Übermittlung („Grundstücksmarktbericht (Printversion oder digitale Übermittlung) 25,00 Euro“); ein Lizenz-, Urheber- oder Vervielfältigungsvermerk steht nicht im Dokument. Wie die übrigen BW-Werte ohne Rechtevermerk (z. B. Bruchsal, lzs-swf-ernte-20261028d-bw.json) als Wert mit Quellenvermerk übernommen.",
+  "formel": {
+   "form": "regression_additiv",
+   "liefert": "faktor",
+   "rundung_stellen": 2,
+   "intercept": 8.5235,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert in Euro (NHK 2010, ImmoWertV 21)",
+     "transform": "ln",
+     "koeffizient": -0.54,
+     "gueltig": [
+      90000,
+      990000
+     ],
+     "gueltig_hinweis": "Kauffälle und Kurve im Diagramm von rund 88.000 bis rund 990.000 € (Achsenskala abgelesen, nach innen auf 90.000–990.000 € gerundet; nicht gedruckt)"
+    }
+   ],
+   "hinweis": "Gleichung wörtlich aus dem Diagramm (Excel-Trendlinie „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32): y = −0,54·ln(x) + 8,5235. Gültig nur im Bereich der Kauffälle; außerhalb rechnet DealPilot nicht (keine Extrapolation). Das daneben gedruckte NHK-2000-Diagramm (PDF-Seite 33) trägt keine Gleichung und wird nicht verwendet.",
+   "pruefpunkte": [
+    {
+     "sachwert": 100000,
+     "faktor": 2.31,
+     "beleg": "Kurve bei 100.000 € ≈ 2,3 (Diagramm PDF-S. 32, abgelesen); Gleichung 2,306"
+    },
+    {
+     "sachwert": 500000,
+     "faktor": 1.44,
+     "beleg": "Kurve bei 500.000 € ≈ 1,45 (abgelesen); Gleichung 1,437"
+    },
+    {
+     "sachwert": 900000,
+     "faktor": 1.12,
+     "beleg": "Kurve bei 900.000 € ≈ 1,12 (abgelesen); Gleichung 1,120"
+    }
+   ]
+  },
+  "modellansaetze": {
+   "normalherstellungskosten": "NHK 2010 (Anlage 4 ImmoWertV)",
+   "gnd_jahre": 80,
+   "gnd_beleg": "„Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ (Kap. 2, Druck-S. 4) — Anlage 1 ImmoWertV: freistehende Ein- und Zweifamilienhäuser 80 Jahre",
+   "regionalfaktor": 1,
+   "alterswertminderung": "linear (NHK 2010/ImmoWertV)",
+   "aussenanlagen": "nach Erfahrungssätzen pauschaliert",
+   "bodenwert": "zutreffender Bodenrichtwert, ggf. an die Merkmale des Einzelobjekts angepasst (Kap. 2, Druck-S. 4)",
+   "restnutzungsdauer": "wirtschaftliche RND mit Modernisierungs-Punktemodell nach Anlage 2 ImmoWertV (Kap. 2, Druck-S. 4)",
+   "baupreisindex": null,
+   "baupreisindex_wortlaut": "„Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“ (Kap. 3 Sachwertfaktoren, Druck-S. 5)",
+   "baupreisindex_seite": 5,
+   "baupreisindex_bezug": "kaufzeitpunkt",
+   "baupreisindex_bezug_beleg": "„jeweils letzten Quartals“ bezieht den Index auf den einzelnen Kauffall (das letzte Quartal zum Vertragszeitpunkt). Entscheidung Marcel 22.10.2026 (v2720): abgeleitet mit dem Index zum Kaufzeitpunkt, angewandt mit dem Index zum Wertermittlungsstichtag (§ 36 Abs. 2 ImmoWertV)."
+  },
+  "stichtag_hinweis": "Bericht „Grundstücksmarktbericht von 2025“, Bodenrichtwerte zum 01.01.2025, Sachwertfaktoren aus Kauffällen 1. Quartal 2022 bis 4. Quartal 2024; ein eigener Stichtag für die Sachwertfaktoren ist nicht gedruckt.",
+  "fallzahl": null,
+  "seite": 32,
+  "quellenvermerk": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden, Stand 16.12.2025), Gutachterausschuss Überlinger See",
+  "auflagen": "Modellkonformität nach § 10 ImmoWertV: NHK 2010, GND nach Anlage 1 ImmoWertV (80 Jahre), Regionalfaktor 1,0, lineare Alterswertminderung, Außenanlagen pauschal, Baupreisindex zum Kaufzeitpunkt abgeleitet. Eingang ist der vorläufige Sachwert in Euro; nur innerhalb 90.000–990.000 €.",
+  "sperre_aufgehoben": "Bis 06.12.2026 Sperre „FORM D“ (fehlerhafte OCR-Textschicht) in swf-by-bw-2026.json. Die Sperre selbst empfahl, die Zahlen am Bild abzulesen; die Gleichung ist im Diagramm gedruckt und deckt sich an drei Kurvenpunkten."
+ },
+ {
+  "vollstaendig": true,
+  "stufe": "A",
+  "stufe_grund": "Amtliche Gleichung des örtlich zuständigen Ausschusses (1+2-Familienwohnhäuser, NHK 2010/ImmoWertV 21, Kauffälle 2022–2024, R² = 0,2942). Das Bestimmtheitsmaß ist niedrig — der vorläufige Sachwert erklärt nur einen Teil der Streuung.",
+  "lizenz": "kein Lizenz- und kein Urhebervermerk im Dokument",
+  "stichtag": "2025-01-01",
+  "land_code": "BW",
+  "ags": "08435066",
+  "ebene": "gemeinde",
+  "gebiet_name": "Uhldingen-Mühlhofen",
+  "gaa_name": "Gutachterausschuss Überlinger See",
+  "berichtsjahr": 2025,
+  "kennzahl": "sachwertfaktor",
+  "zweig": "ezfh",
+  "objektart": "ezfh",
+  "objektart_bez": "Ein- und Zweifamilienwohnhäuser („1+2-Familienwohnhäuser“)",
+  "zugang": "kostenfrei",
+  "zustaendige_stelle": "Geschäftsstelle des Gutachterausschusses Überlinger See, Bauverwaltung, Bahnhofstraße 4, 88662 Überlingen, gutachterausschuss@ueberlingen.de (www.ueberlingen.de, Rubrik „Bauen und Wohnen“)",
+  "bestell_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "geltungsbereich": {
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "mfh",
+    "etw"
+   ],
+   "raeumlich": "Überlingen, Daisendorf, Hagnau am Bodensee, Meersburg, Owingen, Sipplingen, Stetten, Uhldingen-Mühlhofen (ein Ausschussgebiet, eine Gleichung)",
+   "hinweis": "Doppel- und Reihenhäuser nennt der Bericht nicht gesondert („1+2-Familienwohnhäuser“); sie werden hier nicht mitgerechnet. Mehrfamilienhäuser und Wohnungseigentum: kein Sachwertfaktor im Bericht."
+  },
+  "belege": [
+   {
+    "art": "amtliche Veröffentlichung",
+    "fundstelle": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden), Anhang „Regressionsgeraden“ (ab Druck-S. 30), Diagramm Sachwertfaktor über Sachwert NHK 2010, PDF-Seite 32; Modell Kap. 2 und 3, Druck-S. 4–5",
+    "url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+    "wortlaut": "„y = -0,54ln(x) + 8,5235 · R² = 0,2942“ (Diagramm „Regressionsgerade“, x-Achse „Sachwert in € (NHK2010 ImmoWertV21)“, Kurve „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32). Modell Kap. 2/3, Druck-S. 4–5: „Untersuchungszeitraum Liegenschaftszinssätze und Sachwertfaktoren: 1. Quartal 2022 – 4. Quartal 2024“ · „Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ · „Bei der Ermittlung der durchschnittlichen Herstellungskosten wurde kein Regionalfaktor angesetzt (Regionalfaktor 1,0).“ · „Auswertung lediglich von Wohngebäuden (Ausschluss von Gewerbeobjekten).“ · „Die Berechnung der Alterswertminderung erfolgt nach Ross (NHK 2000) bzw. linear (NHK 2010/ImmoWertV).“ · „Außenanlagen werden bei der Auswertung nach Erfahrungssätzen pauschaliert berücksichtigt.“ · „Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“"
+   }
+  ],
+  "fundstelle": "Grundstücksmarktbericht 2025, Anhang „Regressionsgeraden“, PDF-Seite 32; Modell Kap. 2/3, Druck-S. 4–5",
+  "modellversion": "Grundstücksmarktbericht 2025 des Gutachterausschusses Überlinger See (mit geänderten Regressionsgeraden, Stand 16.12.2025, veröffentlicht 08/2026)",
+  "quelle_url": "https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf",
+  "quelle_parser": "ernte-20261207-hand (Textschicht ist nachträgliches OCR und fehlerhaft; Gleichung und Achsen am gerenderten Bild der PDF-Seite 32 gelesen und an drei Kurvenpunkten gegengerechnet, 07.12.2026)",
+  "lizenz_hinweis": "Frei abrufbar auf der Stadtseite (cms.ueberlingen.de, 9,1 MB, 36 S.). Impressum (Druck-S. 3) nennt nur den Herausgeber und eine Gebühr für die Print- oder digitale Übermittlung („Grundstücksmarktbericht (Printversion oder digitale Übermittlung) 25,00 Euro“); ein Lizenz-, Urheber- oder Vervielfältigungsvermerk steht nicht im Dokument. Wie die übrigen BW-Werte ohne Rechtevermerk (z. B. Bruchsal, lzs-swf-ernte-20261028d-bw.json) als Wert mit Quellenvermerk übernommen.",
+  "formel": {
+   "form": "regression_additiv",
+   "liefert": "faktor",
+   "rundung_stellen": 2,
+   "intercept": 8.5235,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert in Euro (NHK 2010, ImmoWertV 21)",
+     "transform": "ln",
+     "koeffizient": -0.54,
+     "gueltig": [
+      90000,
+      990000
+     ],
+     "gueltig_hinweis": "Kauffälle und Kurve im Diagramm von rund 88.000 bis rund 990.000 € (Achsenskala abgelesen, nach innen auf 90.000–990.000 € gerundet; nicht gedruckt)"
+    }
+   ],
+   "hinweis": "Gleichung wörtlich aus dem Diagramm (Excel-Trendlinie „Log. (1+2-Familienwohnhäuser)“, PDF-Seite 32): y = −0,54·ln(x) + 8,5235. Gültig nur im Bereich der Kauffälle; außerhalb rechnet DealPilot nicht (keine Extrapolation). Das daneben gedruckte NHK-2000-Diagramm (PDF-Seite 33) trägt keine Gleichung und wird nicht verwendet.",
+   "pruefpunkte": [
+    {
+     "sachwert": 100000,
+     "faktor": 2.31,
+     "beleg": "Kurve bei 100.000 € ≈ 2,3 (Diagramm PDF-S. 32, abgelesen); Gleichung 2,306"
+    },
+    {
+     "sachwert": 500000,
+     "faktor": 1.44,
+     "beleg": "Kurve bei 500.000 € ≈ 1,45 (abgelesen); Gleichung 1,437"
+    },
+    {
+     "sachwert": 900000,
+     "faktor": 1.12,
+     "beleg": "Kurve bei 900.000 € ≈ 1,12 (abgelesen); Gleichung 1,120"
+    }
+   ]
+  },
+  "modellansaetze": {
+   "normalherstellungskosten": "NHK 2010 (Anlage 4 ImmoWertV)",
+   "gnd_jahre": 80,
+   "gnd_beleg": "„Die Gesamtnutzungsdauer wird nach Anlage 1 der ImmoWertV ermittelt.“ (Kap. 2, Druck-S. 4) — Anlage 1 ImmoWertV: freistehende Ein- und Zweifamilienhäuser 80 Jahre",
+   "regionalfaktor": 1,
+   "alterswertminderung": "linear (NHK 2010/ImmoWertV)",
+   "aussenanlagen": "nach Erfahrungssätzen pauschaliert",
+   "bodenwert": "zutreffender Bodenrichtwert, ggf. an die Merkmale des Einzelobjekts angepasst (Kap. 2, Druck-S. 4)",
+   "restnutzungsdauer": "wirtschaftliche RND mit Modernisierungs-Punktemodell nach Anlage 2 ImmoWertV (Kap. 2, Druck-S. 4)",
+   "baupreisindex": null,
+   "baupreisindex_wortlaut": "„Der Baupreisindex des jeweils letzten Quartals wurde verwendet.“ (Kap. 3 Sachwertfaktoren, Druck-S. 5)",
+   "baupreisindex_seite": 5,
+   "baupreisindex_bezug": "kaufzeitpunkt",
+   "baupreisindex_bezug_beleg": "„jeweils letzten Quartals“ bezieht den Index auf den einzelnen Kauffall (das letzte Quartal zum Vertragszeitpunkt). Entscheidung Marcel 22.10.2026 (v2720): abgeleitet mit dem Index zum Kaufzeitpunkt, angewandt mit dem Index zum Wertermittlungsstichtag (§ 36 Abs. 2 ImmoWertV)."
+  },
+  "stichtag_hinweis": "Bericht „Grundstücksmarktbericht von 2025“, Bodenrichtwerte zum 01.01.2025, Sachwertfaktoren aus Kauffällen 1. Quartal 2022 bis 4. Quartal 2024; ein eigener Stichtag für die Sachwertfaktoren ist nicht gedruckt.",
+  "fallzahl": null,
+  "seite": 32,
+  "quellenvermerk": "Grundstücksmarktbericht 2025 (mit geänderten Regressionsgeraden, Stand 16.12.2025), Gutachterausschuss Überlinger See",
+  "auflagen": "Modellkonformität nach § 10 ImmoWertV: NHK 2010, GND nach Anlage 1 ImmoWertV (80 Jahre), Regionalfaktor 1,0, lineare Alterswertminderung, Außenanlagen pauschal, Baupreisindex zum Kaufzeitpunkt abgeleitet. Eingang ist der vorläufige Sachwert in Euro; nur innerhalb 90.000–990.000 €.",
+  "sperre_aufgehoben": "Bis 06.12.2026 Sperre „FORM D“ (fehlerhafte OCR-Textschicht) in swf-by-bw-2026.json. Die Sperre selbst empfahl, die Zahlen am Bild abzulesen; die Gleichung ist im Diagramm gedruckt und deckt sich an drei Kurvenpunkten."
+ }
+]
