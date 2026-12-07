@@ -508,7 +508,12 @@ async function uebersicht(userId, v, zielId) {
   const e = v.ergebnis || {};
   const ziel = zielId ? await _objekt(userId, zielId) : (v.ziel_objekt ? await _objekt(userId, v.ziel_objekt) : null);
   const ab = abgleich(e.felder || [], ziel ? ziel.d : {}, null);
-  const dateien = (e.dateien || []).map((x) => ({ nr: x.nr, name: x.name, art: x.art, gelesen: !!x.gelesen, sicherheit_art: x.sicherheit,
+  /* v6400 · Gemessen (tools/mcp-upload-pruefen.mjs): ein Name ohne Signal im Dateinamen („Rechnung Hausmeister Erika Beispielfrau.pdf“)
+     ging bis hierher im Klartext an den Chat, die Pseudonymisierung findet Muster, keine Menschen. Der Dateiname bleibt deshalb in
+     DealPilot (Ablage, Ansicht), an den Chat geht „Datei 1 (Rechnung).pdf“. Zugeordnet wird ohnehin über nr. */
+  const neutral = (x) => 'Datei ' + x.nr + (x.art ? ' (' + x.art + ')' : '') + ((/\.[a-z0-9]{2,4}$/i.exec(String(x.name || '')) || [''])[0].toLowerCase());
+  const nameJe = {}; (e.dateien || []).forEach((x) => { nameJe[x.name] = neutral(x); });
+  const dateien = (e.dateien || []).map((x) => ({ nr: x.nr, name: neutral(x), art: x.art, gelesen: !!x.gelesen, sicherheit_art: x.sicherheit,
     grund: x.grund || undefined, ablage: x.ablage, ordner: x.ordner || undefined, datei_id: x.datei_id || undefined, dublette: x.dublette || undefined,
     texterkennung: x.texterkennung || undefined, unsicher: { verworfene_werte: x.verworfen && x.verworfen.length ? x.verworfen : undefined,
       pflichtangaben_fehlen: x.fehlend && x.fehlend.length ? x.fehlend : undefined },
@@ -525,7 +530,7 @@ async function uebersicht(userId, v, zielId) {
     daten_aus_dokumenten: {
       dateien: dateien,
       felder: ab.zeilen.map((z) => ({ feld: z.feld, wort: z.wort, status: z.status, im_objekt: z.im_objekt,
-        aus_dokument: z.werte.map((w) => ({ wert: w.wert, anzeige: w.anzeige, datei_nr: w.datei_nr, datei: w.datei, dokument: w.dokument, seite: w.seite })) }))
+        aus_dokument: z.werte.map((w) => ({ wert: w.wert, anzeige: w.anzeige, datei_nr: w.datei_nr, datei: nameJe[w.datei] || ('Datei ' + w.datei_nr), dokument: w.dokument, seite: w.seite })) }))
     },
     widersprueche: ab.zeilen.filter((z) => z.status === 'strittig' || z.status === 'abweichung').map((z) => ({ feld: z.feld, wort: z.wort,
       art: z.status === 'strittig' ? 'Dokumente nennen verschiedene Werte' : 'Dokument weicht vom Objekt ab', im_objekt: z.im_objekt,

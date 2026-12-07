@@ -42,7 +42,9 @@ const WANN = {
   portfolio_todos: ['bei „was steht an?“, „welche To-dos gibt es?“ je Objekt',
     'für Aufgaben eines Partners (aufgaben_lesen) oder die Steuer eines Jahres (steuer_checkliste)'],
   portfolio_analyse_lesen: ['bei der Gesamtbeurteilung des Bestands und Klumpenrisiken', 'für reine Zahlen (portfolio_lesen)'],
-  portfolio_lesen: ['bei Summen, Restschulden, Cashflow und Vergleichen über alle Objekte',
+  /* v6400 · Marcel 07.12.2026: „Das Portfolio-Cockpit visuell als Dashboard.“ Gemessen: auf „Wie steht mein Portfolio?“ antwortete Claude nur mit Text */
+  portfolio_lesen: ['bei „Wie steht mein Portfolio?“, „Wie läuft mein Bestand?“, Überblick, Portfolio-Cockpit oder Dashboard, bei Summen, Restschulden, Zinsbindungen, Cashflow und Vergleichen über alle Objekte. '
+    + 'Zeigt das Portfolio als Dashboard (Kacheln, Cashflow je Objekt, Darlehen und Zinsbindung, Score-Verteilung, Objekte). Die Zahlen danach nicht noch einmal als Tabelle wiederholen, nur kurz einordnen',
     'für ein einzelnes Objekt (objekt_kennzahlen). Nie Summen selbst schätzen'],
   objekte_felder: ['um eingetragene Felder (Baujahr, Heizung, Zustand …) über alle Objekte zu vergleichen',
     'für gerechnete Werte wie Cashflow, Rendite, DSCR (portfolio_lesen)'],

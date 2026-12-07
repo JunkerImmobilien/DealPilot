@@ -79,6 +79,33 @@ table.pf{min-width:540px}table.pf td:first-child{min-width:120px}tr[data-oid]{cu
 .chip.ok{background:rgba(63,165,108,.16);color:var(--gruen)}.chip.offen{background:rgba(184,98,92,.14);color:var(--rot)}.chip.fest{background:#050505;color:#E8CC7A}
 .balk{height:7px;background:var(--balken);border-radius:4px;overflow:hidden;min-width:54px}.balk span{display:block;height:100%;background:var(--gold)}
 ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
+/* v6400 · die Strecke: fünf Schritte nebeneinander, verbunden, Stand je Farbe, darunter der gewählte Schritt mit „fehlt“ und Knopf */
+ol.strecke{list-style:none;margin:6px 0 12px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ol.strecke li{position:relative;text-align:center;cursor:pointer;padding:0 2px 4px;border-radius:8px;min-width:0}
+ol.strecke li::before{content:"";position:absolute;top:17px;left:-50%;right:50%;height:3px;background:var(--linie);z-index:0}
+ol.strecke li:first-child::before{display:none}
+ol.strecke li.ok::before,ol.strecke li.fest::before{background:var(--gruen)}
+ol.strecke .pk{position:relative;z-index:1;margin:0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px "JetBrains Mono",monospace;background:var(--soft);color:var(--tx2);border:2px solid var(--linie)}
+ol.strecke li.ok .pk{background:var(--gruen);border-color:var(--gruen);color:#fff}
+ol.strecke li.fest .pk{background:#050505;border-color:#C9A84C;color:#E8CC7A}
+ol.strecke li.teil .pk{border-color:#C9A84C;color:var(--tx)}
+ol.strecke li.aktiv .pk{border-color:#C9A84C;box-shadow:0 0 0 4px rgba(201,168,76,.25);color:var(--tx)}
+ol.strecke li.gewaehlt{background:var(--soft)}
+ol.strecke .nm{display:block;font:600 12.5px/1.25 "Space Grotesk",Inter,sans-serif;margin-top:6px;overflow-wrap:anywhere}
+ol.strecke .sd{display:block;font:600 9.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);margin-top:2px}
+ol.strecke li.ok .sd{color:var(--gruen)}ol.strecke li.fest .sd{color:var(--gold-lo)}
+.st-karte{border:1px solid var(--linie);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;background:var(--seite)}
+.st-karte.fertig-k{border-left-color:var(--gruen)}
+.st-kopf{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.st-kopf b{font:600 15px "Space Grotesk",Inter,sans-serif}
+.drop{position:relative;margin-top:10px;border:2px dashed var(--gold);border-radius:12px;padding:18px 12px;text-align:center;background:var(--gold-l);transition:background .15s}
+.drop.ueber{background:rgba(201,168,76,.28)}
+.drop b{font:600 14px "Space Grotesk",Inter,sans-serif}
+.drop label{color:var(--gold-lo);text-decoration:underline;cursor:pointer;font-weight:600}
+:root[data-theme="dark"] .drop label{color:var(--gold-hi)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;left:0;top:0}
+ul.dl{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px}ul.dl li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--linie);padding:4px 0;overflow-wrap:anywhere}
+ul.dl li span:last-child{color:var(--tx2);text-align:right}
+@container (max-width:460px){ol.strecke .nm{font-size:11px}ol.strecke .sd{font-size:8.5px;letter-spacing:.02em}ol.strecke .pk{width:30px;height:30px;font-size:12px}ol.strecke li::before{top:14px}}
 .meldung{min-height:16px}
 .leer{color:var(--tx2);padding:12px}
 @container (max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}h1{font-size:21px}}
@@ -93,7 +120,7 @@ ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
 (function () {
   'use strict';
   var host = { id: 0, offen: {}, bereit: false };
-  var stand = { e: null, portfolio: null, sort: { k: null, dir: 'ab' } };
+  var stand = { e: null, portfolio: null, sort: { k: null, dir: 'ab' }, sel: null, hoch: null, dateien: [], vorgang: null };
   var STAND = { erledigt: 'erledigt', festgeschrieben: 'festgeschrieben', offen: 'offen', teilweise: 'teilweise', in_der_app: 'in der App', erst_nach_jahresende: 'nach Jahresende' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function istZ(v) { return typeof v === 'number' && isFinite(v); }
@@ -162,7 +189,7 @@ ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
     return '<div class="schritte">' + (o.schritte || []).map(function (s, i) {
       var ok = s.stand === 'erledigt', fest = s.stand === 'festgeschrieben', d = offen[s.schritt];
       var tasten = '';
-      if (d && d.in_claude && d.in_claude !== 'nein') tasten += '<button class="p klein" type="button" data-a="fuehren" data-text="' + esc(d.nachricht) + '">Mit Claude durchführen</button>';
+      if (d && d.in_claude && d.in_claude !== 'nein') tasten += '<button class="p klein" type="button" data-a="fuehren" data-text="' + esc(d.nachricht) + '">Im Chat durchführen</button>';
       if (d && d.sprung) tasten += '<button class="klein" type="button" data-a="link" data-url="' + esc(d.sprung) + '">In DealPilot</button>';
       return '<div class="schritt' + (ok ? ' ok' : '') + (fest ? ' fest' : '') + '" data-schritt="' + esc(s.schritt) + '"><span class="nr">' + (ok || fest ? '✓' : (i + 1)) + '</span>'
         + '<div><b>' + esc(s.name) + '</b><span class="chip ' + (ok ? 'ok' : (fest ? 'fest' : 'offen')) + '">' + esc(STAND[s.stand] || s.stand) + '</span>'
@@ -191,6 +218,7 @@ ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
       + '<div class="knoepfe">' + (mitZurueck ? '<button type="button" data-a="zurueck">Zurück zum Portfolio</button>' : '')
       + (x.pdf ? '<button class="p" type="button" data-a="pdf">PDF ' + esc(x.pdf.name) + '</button>' : '')
       + '<button type="button" data-a="link" data-url="' + esc((x.sprung && x.sprung.jahresabgleich) || o.link || '') + '">In DealPilot öffnen</button></div><div class="meldung det" id="ja-meldung"></div></section>';
+    h += streckeHtml(e, o);   /* v6400 · die Strecke direkt unter dem Kopf */
     h += '<section class="seite"><div class="kpis">'
       + kpi('einnahmen', 'Einnahmen', st ? eur(st.einnahmen) : 'n. v.', st && istZ(st.umlagen) && st.umlagen ? 'davon Umlagen ' + eur(st.umlagen) : 'Anlage V ' + e.jahr)
       + kpi('werbungskosten', 'Werbungskosten', st ? eur(st.werbungskosten) : 'n. v.', st && istZ(st.afa) ? 'davon AfA ' + eur(st.afa) : '')
@@ -202,12 +230,105 @@ ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
       + '</section>';
     h += '<section class="seite"><div class="zwei"><div><h2>Einnahmen und Ausgaben ' + esc(e.jahr) + '</h2>' + (x.wasserfall ? wasserfall(x.wasserfall) : '<p class="det">Ohne gespeicherte Anlage V gibt es keine Aufstellung.</p>')
       + '</div><div><h2>Ist gegen Plan</h2>' + istPlanHtml(x) + '</div></div></section>';
-    h += '<section class="seite"><h2>Schritte des Jahresabgleichs</h2><p class="sub">„Mit Claude durchführen“ schickt Claude die Bitte. Claude fragt die Werte nacheinander ab und speichert erst nach deinem Ja.</p>'
-      + schritteHtml(o, x)
-      + ((o.unterlagen_fehlen || []).length ? '<h3>Für ' + esc(e.jahr) + ' fehlt noch</h3><ul class="fehlt">' + o.unterlagen_fehlen.map(function (u) { return '<li>' + esc(u.unterlage) + '</li>'; }).join('') + '</ul>'
-        + '<div class="knoepfe"><button class="klein" type="button" data-a="fuehren" data-text="' + esc('Ich will die Unterlagen ' + e.jahr + ' für ' + (o.bezeichnung || o.adresse) + ' hochladen.') + '">Unterlagen hochladen</button></div>' : '')
-      + '</section>';
+    if (!o.strecke) h += '<section class="seite"><h2>Schritte des Jahresabgleichs</h2>' + schritteHtml(o, x) + '</section>';   /* älterer Server ohne Strecke */
     return h;
+  }
+
+  /* ── v6400 · Strecke: Miete, Wert, Haus und Belege, Steuer, Festschreiben ── */
+  var SD = { erledigt: 'erledigt', festgeschrieben: 'fest', offen: 'offen', teilweise: 'teilweise', in_der_app: 'in der App', erst_nach_jahresende: 'ab Januar' };
+  function streckeHtml(e, o) {
+    var S = o.strecke;
+    if (!S || !S.schritte || !S.schritte.length) return '';
+    var sel = stand.sel && S.schritte.some(function (s) { return s.schritt === stand.sel; }) ? stand.sel : (S.aktiv || 'fest');
+    var h = '<section class="seite" data-strecke><h2>Strecke ' + esc(e.jahr) + '</h2><p class="sub">Schritt antippen. Der Knopf stößt ihn im Chat an, Belege lädst du direkt hier hoch. Festschreiben fragt immer vorher.</p><ol class="strecke">';
+    S.schritte.forEach(function (s, i) {
+      var k = s.stand === 'erledigt' ? 'ok' : (s.stand === 'festgeschrieben' ? 'fest' : (s.stand === 'teilweise' ? 'teil' : ''));
+      h += '<li class="' + k + (s.schritt === S.aktiv ? ' aktiv' : '') + (s.schritt === sel ? ' gewaehlt' : '') + '" data-a="schritt" data-st="' + esc(s.schritt) + '" role="button" tabindex="0" aria-label="' + esc(s.name + ', ' + (SD[s.stand] || s.stand)) + '">'
+        + '<span class="pk">' + (s.fertig ? '✓' : (i + 1)) + '</span><span class="nm">' + esc(s.name) + '</span><span class="sd">' + esc(SD[s.stand] || s.stand) + '</span></li>';
+    });
+    h += '</ol>';
+    var s = S.schritte.filter(function (x) { return x.schritt === sel; })[0];
+    h += '<div class="st-karte' + (s.fertig ? ' fertig-k' : '') + '" data-st-karte="' + esc(s.schritt) + '"><div class="st-kopf"><b>' + esc(s.name) + '</b><span class="chip ' + (s.stand === 'erledigt' ? 'ok' : (s.stand === 'festgeschrieben' ? 'fest' : 'offen')) + '">' + esc(STAND[s.stand] || s.stand) + '</span></div>';
+    if (s.fertig) h += '<p class="det" style="margin-top:6px">' + esc(s.stand === 'festgeschrieben' ? 'Festgeschrieben. Ändern geht nur in DealPilot nach dem Freigeben.' : 'Erledigt. Nichts offen.') + '</p>';
+    else h += (s.fehlt && s.fehlt.length ? '<h3>Fehlt noch</h3><ul class="fehlt">' + s.fehlt.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '<p class="det" style="margin-top:6px">Nichts offen gemeldet.</p>');
+    var n = s.naechster;
+    if (n) {
+      h += '<div class="knoepfe">';
+      if (n.hochladen) h += '<button class="p" type="button" data-a="hoch" data-id="' + esc(n.hochladen.id) + '" data-jahr="' + esc(n.hochladen.jahr) + '" data-text="' + esc(n.nachricht) + '">' + esc(n.knopf) + '</button>'
+        + '<button type="button" data-a="fuehren" data-text="' + esc(n.nachricht) + '">Im Chat</button>';
+      else h += '<button class="p" type="button" data-a="fuehren" data-text="' + esc(n.nachricht) + '">' + esc(n.knopf) + '</button>';
+      h += '</div>';
+    }
+    return h + '<div id="ja-hoch"></div></div></section>';
+  }
+
+  /* ── v6400 · Belege nachreichen in der Ansicht: Ziehen oder Auswählen, dann an DealPilot (Adresse und Schlüssel nur aus _meta) ──
+     Die Datei geht nicht über den Chat, sondern direkt an DealPilot (connectDomains = eigener Ursprung, Schlüssel 30 Minuten, einmal).
+     DealPilot liest, ersetzt Personenbezogenes durch Platzhalter, BEVOR etwas an den Chat geht, und legt die Originale in die Ablage
+     des Objekts mit dem Jahr. Zurück an den Chat geht nur, was einlesen_stand pseudonymisiert liefert. */
+  var TYPEN = { 'application/pdf': 1, 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 };
+  function hochZiel(h) { var z = document.getElementById('ja-hoch'); if (z) { z.innerHTML = h; melden(); } return z; }
+  function hochFenster(meta, sc) {
+    stand.hoch = meta; stand.dateien = []; stand.vorgang = sc && sc.vorgang;
+    var max = meta.max_dateien || 10, mb = meta.max_mb || 20;
+    hochZiel('<div class="drop" id="ja-drop"><b>Belege hierher ziehen</b><div>oder <label>Dateien auswählen<input type="file" id="ja-datei" multiple accept="application/pdf,image/jpeg,image/png,image/webp"></label></div>'
+      + '<div class="det">bis ' + esc(max) + ' Dateien, PDF, JPG, PNG oder WEBP, je höchstens ' + esc(mb) + ' MB. DealPilot nimmt Namen und Kontodaten heraus, bevor etwas an den Chat geht.</div></div>'
+      + '<ul class="dl" id="ja-liste"></ul><div class="knoepfe"><button class="p" type="button" data-a="hoch-los" disabled>Hochladen</button>'
+      + (sc && sc.link ? '<button type="button" data-a="link" data-url="' + esc(sc.link) + '">Stattdessen in DealPilot hochladen</button>' : '') + '</div><div class="det" id="ja-hoch-stand"></div>');
+    var d = document.getElementById('ja-drop'), inp = document.getElementById('ja-datei');
+    ['dragenter', 'dragover'].forEach(function (t) { d.addEventListener(t, function (ev) { ev.preventDefault(); d.classList.add('ueber'); }); });
+    ['dragleave', 'drop'].forEach(function (t) { d.addEventListener(t, function (ev) { ev.preventDefault(); d.classList.remove('ueber'); }); });
+    d.addEventListener('drop', function (ev) { dazu(ev.dataTransfer && ev.dataTransfer.files); });
+    inp.addEventListener('change', function () { dazu(inp.files); });
+  }
+  function dazu(fl) {
+    var max = (stand.hoch && stand.hoch.max_dateien) || 10, mb = (stand.hoch && stand.hoch.max_mb) || 20, neu = Array.prototype.slice.call(fl || []), weg = [];
+    neu.forEach(function (f) { if (!TYPEN[f.type] || f.size > mb * 1024 * 1024) weg.push(f.name); else if (stand.dateien.length < max) stand.dateien.push(f); else weg.push(f.name); });
+    var l = document.getElementById('ja-liste');
+    if (l) l.innerHTML = stand.dateien.map(function (f) { return '<li><span>' + esc(f.name) + '</span><span>' + esc((f.size / 1024 / 1024).toFixed(1).replace('.', ',')) + ' MB</span></li>'; }).join('');
+    var b = document.querySelector('[data-a="hoch-los"]'); if (b) b.disabled = !stand.dateien.length;
+    var st = document.getElementById('ja-hoch-stand'); if (st) st.textContent = weg.length ? 'Nicht übernommen: ' + weg.join(', ') + '. Nur PDF, JPG, PNG oder WEBP bis ' + mb + ' MB, höchstens ' + max + ' Dateien.' : '';
+    melden();
+  }
+  function hochLos(b) {
+    var h = stand.hoch; if (!h || !stand.dateien.length) return;
+    var fd = new FormData(); stand.dateien.forEach(function (f) { fd.append('dateien', f, f.name); });
+    b.disabled = true; var st = document.getElementById('ja-hoch-stand'); if (st) st.textContent = 'Wird hochgeladen …';
+    fetch(h.url + '/dateien', { method: 'POST', body: fd, headers: { 'X-DP-Fenster': h.schluessel }, credentials: 'omit', mode: 'cors' })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.s !== 202) { b.disabled = false; if (st) st.textContent = (x.j && x.j.error) || 'Hochladen fehlgeschlagen.'; return; }
+        stand.vorgang = x.j.vorgang || stand.vorgang; if (st) st.textContent = x.j.angenommen + ' Dateien angenommen. DealPilot liest sie jetzt.'; abfragen(0);
+      }, function () { b.disabled = false; if (st) st.textContent = 'Die Verbindung zu DealPilot ist aus diesem Fenster nicht erlaubt. Bitte „Stattdessen in DealPilot hochladen“.'; });
+  }
+  function abfragen(n) {
+    var h = stand.hoch;
+    fetch(h.url, { headers: { 'X-DP-Fenster': h.schluessel }, credentials: 'omit', mode: 'cors' }).then(function (r) { return r.json(); }).then(function (j) {
+      var fe = j.fortschritt || {}, fertig = j.status === 'fertig' || j.status === 'fehler', st = document.getElementById('ja-hoch-stand'), l = document.getElementById('ja-liste');
+      if (l) l.innerHTML = (j.dateien || []).map(function (d) { return '<li><span>' + esc(d.name) + '</span><span>' + esc(d.dublette ? 'schon vorhanden' : (d.art || '') + (d.ordner ? ' · ' + d.ordner : '') + (d.ablage === 'abgelegt' ? ' · abgelegt' : d.grund ? ' · ' + d.grund : '')) + '</span></li>'; }).join('');
+      if (st) st.innerHTML = esc(fertig ? (j.status === 'fehler' ? 'Die Auslese ist abgebrochen.' : 'Fertig gelesen und im Objekt abgelegt.') : 'Liest ' + (fe.fertig || 0) + ' von ' + (fe.gesamt || '?') + ' …')
+        + (fertig && j.status !== 'fehler' ? ' <button class="klein" type="button" data-a="fuehren" data-text="' + esc('Ich habe Belege hochgeladen' + (stand.vorgang ? ' (Vorgang ' + stand.vorgang + ')' : '') + '. Zeig mir mit einlesen_stand, was DealPilot gelesen hat.') + '">Im Chat weitermachen</button>' : '');
+      melden();
+      if (!fertig && n < 90) setTimeout(function () { abfragen(n + 1); }, 2000);
+    }, function () { if (n < 90) setTimeout(function () { abfragen(n + 1); }, 4000); });
+  }
+  /* unterlagen_hochladen schreibt (legt einen Vorgang an) und läuft deshalb über das Bestätigungstor: erst die Rückfrage, das Ja gibt
+     der Nutzer hier mit dem Knopf (naechster_aufruf unverändert, gilt einmal und 30 Minuten) */
+  function hochStarten(t, aufruf) {
+    t.disabled = true; hochZiel('<p class="det">Der Hochlade-Schlüssel wird geholt …</p>');
+    var na = aufruf || { name: 'unterlagen_hochladen', arguments: { id: t.getAttribute('data-id'), jahr: Number(t.getAttribute('data-jahr')) } };
+    Promise.resolve(werkzeug(na.name, na.arguments)).then(function (r) {
+      t.disabled = false;
+      var meta = r && r._meta && r._meta['dealpilot/hochladen'], sc = ergebnis(r) || {};
+      if (!meta && sc.bestaetigung_noetig && sc.naechster_aufruf && sc.naechster_aufruf.name === 'unterlagen_hochladen' && !aufruf) {
+        stand.hochJa = sc.naechster_aufruf;
+        return hochZiel('<div class="hinweis">Für ' + esc(t.getAttribute('data-jahr')) + ' einen Hochlade-Zugang anlegen? Er gilt 30 Minuten und einmal, die Belege landen in der Ablage dieses Objekts.'
+          + '<div class="knoepfe"><button class="p" type="button" data-a="hoch-ja" data-text="' + esc(t.getAttribute('data-text')) + '">Ja, Belege hochladen</button></div></div>');
+      }
+      if (meta && meta.url && meta.schluessel && window.fetch && window.FormData) return hochFenster(meta, sc);
+      hochZiel('<p class="det">' + esc(sc.hinweis && sc.ok === false ? sc.hinweis : 'Hier im Fenster geht das Hochladen nicht.') + '</p>'
+        + (sc.link ? '<div class="knoepfe"><button class="p" type="button" data-a="link" data-url="' + esc(sc.link) + '">In DealPilot hochladen</button></div>' : ''));
+    }, function () { t.disabled = false; hochZiel(''); nachricht(t.getAttribute('data-text')).catch(function () {}); });
   }
 
   /* ── Portfolio ── */
@@ -263,7 +384,7 @@ ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
     else app.innerHTML = portfolioHtml(e);
   }
   function meldung(t) { var m = document.getElementById('ja-meldung'); if (m) m.textContent = t || ''; }
-  function oeffnen(url) { if (!url) return; return anfrage('ui/open-link', { url: url }).catch(function () { try { window.open(url, '_blank', 'noopener'); } catch (x) {} }); }
+  function oeffnen(url) { if (!url) return; return (window.DPB ? window.DPB.link(url) : anfrage('ui/open-link', { url: url })).catch(function () { try { window.open(url, '_blank', 'noopener'); } catch (x) {} }); }
   document.addEventListener('click', function (ev) {
     var t = ev.target && ev.target.closest ? ev.target.closest('[data-a],[data-sort],tr[data-oid]') : null;
     if (!t) return;
@@ -282,7 +403,12 @@ ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
     var a = t.getAttribute('data-a');
     if (a === 'zurueck' && stand.portfolio) { zeigen(stand.portfolio); return; }
     if (a === 'link') { oeffnen(t.getAttribute('data-url')); return; }
-    if (a === 'fuehren') { t.disabled = true; nachricht(t.getAttribute('data-text')).then(function () { meldung('An Claude geschickt.'); }, function () { t.disabled = false; meldung('Schreib Claude einfach: ' + t.getAttribute('data-text')); }); return; }
+    if (a === 'fuehren') { t.disabled = true; nachricht(t.getAttribute('data-text')).then(function () { t.disabled = false; meldung('An den Chat übergeben.'); }, function () { t.disabled = false; }); return; }
+    if (a === 'schritt') { stand.sel = t.getAttribute('data-st'); var sk = document.querySelector('[data-strecke]'), O = (stand.e && stand.e.objekte && stand.e.objekte[0]);
+      if (sk && O) { var tmp = document.createElement('div'); tmp.innerHTML = streckeHtml(stand.e, O); sk.parentNode.replaceChild(tmp.firstChild, sk); melden(); } return; }
+    if (a === 'hoch') { hochStarten(t); return; }
+    if (a === 'hoch-ja' && stand.hochJa) { var ja = stand.hochJa; stand.hochJa = null; hochStarten(t, ja); return; }
+    if (a === 'hoch-los') { hochLos(t); return; }
     var o = e.objekte && e.objekte[0], x = o && o.abschluss;
     if (a === 'pdf' && x && x.pdf) {
       t.disabled = true; meldung('Das PDF wird erstellt, das dauert 10 bis 60 Sekunden …');
@@ -308,6 +434,7 @@ ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
     return anfrage('tools/call', { name: name, arguments: args });
   }
   function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);   /* v6400 · Brücke aus ansichtStil.js: content als Liste, Kopierhilfe, Rückmeldung */
     if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
     /* ext-apps 2026-01-26: content als Liste von Blöcken. Lehnt ein Host das ab, die Form der übrigen Ansichten (ein Block). */
     return anfrage('ui/message', { role: 'user', content: [{ type: 'text', text: text }] }).catch(function () {
@@ -329,7 +456,7 @@ ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
   var letzteH = 0;
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Jahresabschluss', version: '6210' }, clientInfo: { name: 'DealPilot Jahresabschluss', version: '6210' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Jahresabschluss', version: '6400' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });

@@ -78,7 +78,9 @@ function pruefeTexte(liste) {
 }
 const tf = pruefeTexte(texte);
 ok(tf.length === 0, texte.length + ' Kundentexte ohne „–“, „;“, Quellen- und Portalnamen, Alexa, Sie-Form' + (tf.length ? ': ' + tf.slice(0, 6).join(' | ') : ''));
-ok(!/<img|\.png|\.svg['"]|anthropic[^']*logo|claude[^']*logo/i.test(fenster + lies('frontend/js/pilot-eins.js')), 'kein Claude- oder Anthropic-Logo, nur das Wort');
+/* v6400 · das DealPilot-Logo (Wortmarke) steht im Kopf des Fensters, sonst kein Bild */
+const ohneEigenesLogo = (fenster + lies('frontend/js/pilot-eins.js')).replace(/<img class="logo" src="\/assets\/dealpilot-wortmarke\.svg" alt="DealPilot" height="20">/g, '');
+ok(!/<img|\.png|\.svg['"]|anthropic[^']*logo|claude[^']*logo/i.test(ohneEigenesLogo), 'kein Claude- oder Anthropic-Logo, nur das Wort (im Kopf nur das DealPilot-Logo)');
 ok(W.liste.every((e) => e.antwort && e.frage && e.frage.endsWith('?')), 'jeder Eintrag hat Frage (mit ?) und Antwort');
 ok(W.liste.filter((e) => e.werkzeuge.length).every((e) => e.sagen), 'jede Fähigkeit mit Werkzeug hat einen Beispielsatz für Claude');
 ok(W.liste.filter((e) => e.kostet).every((e) => e.kosten), 'jede kostenpflichtige Fähigkeit nennt die Kosten (' + W.liste.filter((e) => e.kostet).map((e) => e.id).join(', ') + ')');
@@ -118,6 +120,16 @@ ok(/DpPilotWissen[\s\S]*datenschutz|DpClaudePilotWissen[\s\S]*datenschutz/.test(
 ok(W.datenschutz.length >= 3 && W.datenschutz.length <= 4, 'Datenschutz kurz hat ' + W.datenschutz.length + ' Sätze (3 bis 4)');
 const dsText = W.datenschutz.join(' ');
 ok(/Platzhalter/.test(dsText) && /Ja/.test(dsText) && /Trennen/.test(dsText), 'Datenschutz nennt Platzhalter, Bestätigung und Trennen');
+/* v6400 · Befund Datenschutz-Entwurf 07.12.2026: je Anbieter richtig (Claude/Anthropic, ChatGPT/OpenAI, im Fenster mit Wahl beide) */
+{
+  const q = appsQuelle.slice(appsQuelle.indexOf('function datenschutzFuer'), appsQuelle.indexOf('function datenschutzKurz'));
+  const fuer = new Function(q + '; return datenschutzFuer;')();
+  const c = W.datenschutz.map((x) => fuer(x, 'claude')).join(' '), g = W.datenschutz.map((x) => fuer(x, 'chatgpt')).join(' '), b = W.datenschutz.map((x) => fuer(x, 'beide')).join(' ');
+  ok(/Anthropic/.test(c) && /Claude/.test(c) && !/OpenAI|ChatGPT/.test(c), 'Datenschutz für Claude: Claude und Anthropic');
+  ok(/OpenAI/.test(g) && /ChatGPT/.test(g) && !/Anthropic|Claude/.test(g), 'Datenschutz für ChatGPT: ChatGPT und OpenAI, nirgends Claude oder Anthropic');
+  ok(/Anthropic/.test(b) && /OpenAI/.test(b) && /Claude/.test(b) && /ChatGPT/.test(b), 'Datenschutz im Fenster mit Wahl: beide Anbieter');
+  ok(/datenschutzKurz\(beide \? 'beide' : \(ziel === 'chatgpt' \? 'chatgpt' : 'claude'\)\)/.test(appsQuelle), 'Fenster wählt den Text nach dem Ziel (Claude, ChatGPT, beide)');
+}
 ok(!/e\.target\s*===\s*ov|target === ov/.test(fenster) && /'Escape'/.test(fenster) && /data-zu[^>]*>Fertig|Fertig<\/button>/.test(fenster), 'Schließen nur per ×, Esc oder Fertig (kein Klick daneben)');
 const idx = lies('frontend/index.html');
 const mW = idx.match(/<script src="js\/pilot-wissen\.js\?v=([^"]+)"/), mP = idx.match(/<script src="js\/pilot-eins\.js\?v=([^"]+)"/);

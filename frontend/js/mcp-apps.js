@@ -161,7 +161,7 @@
   var AL_CSS = '.dpcv-ov{position:fixed;inset:0;z-index:2147482400;display:grid;place-items:center;padding:16px;background:rgba(5,5,5,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:auto}'
     + '.dpcv-k{width:min(680px,100%);max-height:calc(100vh - 32px);background:#FDFCFA;border-radius:16px;color:#2A2727;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column}'
     + '.dpcv-brand{display:flex;align-items:center;gap:12px;background:#070707;padding:13px 18px 13px 22px;flex:0 0 auto}'
-    + '.dpcv-brand .logo{font:700 17px "Space Grotesk",Inter,system-ui,sans-serif;color:#fff;letter-spacing:.3px}'
+    + '.dpcv-brand .logo{display:block;height:20px;width:auto}'   /* v6400 · DealPilot-Logo (Wortmarke) statt Text */
     + '.dpcv-brand .logo b{color:var(--wl-e8cc7a,#E8CC7A);font-weight:700}'
     + '.dpcv-brand .tag{margin-left:auto;font:700 10px "JetBrains Mono",monospace;letter-spacing:2px;color:var(--wl-c9a84c,#C9A84C)}'
     + '.dpcv-x{position:relative;width:32px;height:32px;border-radius:9px;background:#17130d;border:1.5px solid var(--wl-e8cc7a,#E8CC7A);color:var(--wl-e8cc7a,#E8CC7A);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0!important;min-height:0!important;flex:0 0 auto;font:600 18px/1 Inter,sans-serif}'
@@ -216,11 +216,25 @@
   }
 
   /* claude-pilot-1 · Datenschutz kurz aus der Wissensbasis (tools/claude-pilot-tabelle.mjs DATENSCHUTZ), sonst der bisherige Satz */
-  function datenschutzKurz() {
+  /* v6400 · Befund Datenschutz-Entwurf 07.12.2026: der Satz nannte auch bei ChatGPT nur Claude und Anthropic. Jetzt je Anbieter:
+     'claude' → Claude (Anthropic), 'chatgpt' → ChatGPT (OpenAI), 'beide' (Fenster mit Wahl) → beide. Grundlage bleibt die Wissensbasis
+     (tools/claude-pilot-tabelle.mjs DATENSCHUTZ, für Claude geschrieben), umgeschrieben wird nur der Name des Assistenten und des Anbieters. */
+  function datenschutzFuer(t, ziel) {
+    t = String(t || '');
+    if (ziel === 'chatgpt') return t.replace(/Anthropic als Anbieter von Claude/g, 'OpenAI als Anbieter von ChatGPT').replace(/Claude-Kontos/g, 'ChatGPT-Kontos')
+      .replace(/Anthropic/g, 'OpenAI').replace(/Claude/g, 'ChatGPT');
+    if (ziel === 'beide') return t.replace(/Was Claude abfragt, verarbeitet Anthropic als Anbieter von Claude nach den Bedingungen deines Claude-Kontos\./g,
+      'Was der Assistent abfragt, verarbeitet sein Anbieter nach den Bedingungen deines Kontos dort: bei Claude Anthropic, bei ChatGPT OpenAI.')
+      .replace(/kein Zugang von Claude/g, 'kein Zugang des Assistenten').replace(/an Claude/g, 'an den Assistenten (Claude oder ChatGPT)')
+      .replace(/fragt Claude dich/g, 'fragt der Assistent dich').replace(/kann Claude nichts/g, 'kann er nichts');
+    return t;
+  }
+  function datenschutzKurz(ziel) {
     var d = (window.DpPilotWissen && window.DpPilotWissen.datenschutz) || (window.DpClaudePilotWissen && window.DpClaudePilotWissen.datenschutz);   /* pilot-eins-1 */
-    if (d && d.length) return d.map(esc).join(' ');
-    return 'Namen, Mailadressen, Telefonnummern und Bankdaten Dritter gehen nur als Platzhalter wie [Name 1] an Claude. '
-      + 'Bevor Claude etwas anlegt oder ändert, fragt Claude dich. Löschen kann Claude nichts. Trennen geht jederzeit unter Einstellungen › Konto.';
+    if (d && d.length) return d.map(function (x) { return esc(datenschutzFuer(x, ziel)); }).join(' ');
+    return esc(datenschutzFuer('Namen, Mailadressen, Telefonnummern und Bankdaten Dritter gehen nur als Platzhalter wie [Name 1] an Claude. '
+      + 'Bevor Claude etwas anlegt oder ändert, fragt Claude dich. Löschen kann Claude nichts. Trennen geht jederzeit unter Einstellungen › Konto. '
+      + 'Was Claude abfragt, verarbeitet Anthropic als Anbieter von Claude nach den Bedingungen deines Claude-Kontos.', ziel));
   }
 
   function zuEinstellung() {
@@ -295,7 +309,7 @@
       var kann = pilot ? '' : kannListe();
       var ov = document.createElement('div'); ov.id = 'dpcv'; ov.className = 'dpcv-ov';
       ov.innerHTML = '<div class="dpcv-k" role="dialog" aria-modal="true" aria-labelledby="dpcv-t">'
-        + '<div class="dpcv-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">VERBINDEN</span>'
+        + '<div class="dpcv-brand"><img class="logo" src="/assets/dealpilot-wortmarke.svg" alt="DealPilot" height="20"><span class="tag">VERBINDEN</span>'
         + '<button type="button" class="dpcv-x" data-zu aria-label="Schließen">×</button></div>'
         + '<div class="dpcv-hero"><div class="dpcv-kick">Connector · einmal einrichten</div><h3 id="dpcv-t">DealPilot mit ' + wer + ' verbinden</h3>'
         + '<p>Danach fragst du ' + wer + ' in ganz normalen Sätzen nach deinen Objekten, Kennzahlen und PDFs. ' + (beide ? 'Beide rechnen' : wer + ' rechnet') + ' mit denselben Rechenkernen wie die App.</p>'
@@ -318,7 +332,7 @@
         + '<div class="dpcv-h">Was Claude mit DealPilot kann</div>'
         + (pilot ? '<div id="dpcv-pilot"></div>' : (kann ? '<ul class="dpcv-kann">' + kann + '</ul>' : ''))
         + '<div class="dpcv-h">Datenschutz kurz</div>'
-        + '<div class="dpcv-box">' + datenschutzKurz() + ' '
+        + '<div class="dpcv-box">' + datenschutzKurz(beide ? 'beide' : (ziel === 'chatgpt' ? 'chatgpt' : 'claude')) + ' '
         + '<a href="https://dealpilot.immo/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> · '
         + '<button type="button" class="dpcv-link" data-hilfe>Mehr in der Hilfe</button></div>'
         + '</div>'
@@ -370,7 +384,7 @@
     });
   }
 
-  window.DpMcpApps = { mount: mount, anleitung: anleitung, anbieterVon: anbieterVon, skillZip: SKILL_ZIP, VIVI_MCP: 'https://mcp.vivi-immo.de/mcp' };   /* v6280 · Verbindungen im Start liest Download und Adresse von hier */
+  window.DpMcpApps = { mount: mount, anleitung: anleitung, anbieterVon: anbieterVon, datenschutzKurz: datenschutzKurz, skillZip: SKILL_ZIP, VIVI_MCP: 'https://mcp.vivi-immo.de/mcp' };   /* v6280 · Verbindungen im Start liest Download und Adresse von hier */
 
   /* v6010 · Rücksprung zur Zustimmungsseite nach der Anmeldung im selben Tab (frontend/mcp-verbinden.html, Merker
      dp_mcp_zurueck, 15 Minuten). Nur auf /mcp-verbinden.html dieser Herkunft, keine fremde Adresse. */

@@ -179,7 +179,7 @@ const lPf = (await rpc('u-pf', 'tools/list')).tools;
 const pw = lPf.find((t) => t.name === 'postfach');
 ok(!!pw, 'verknüpfter Hub mit mails: postfach steht in tools/list');
 ok(pw && pw.annotations.readOnlyHint === true && pw.annotations.destructiveHint === false, 'postfach ist lesend');
-ok(pw && pw._meta.ui.resourceUri === PF.UI_URI && PF.UI_URI === 'ui://dealpilot/postfach-v6140c.html', 'postfach trägt die Ansicht ' + PF.UI_URI);
+ok(pw && pw._meta.ui.resourceUri === PF.UI_URI && PF.UI_URI === 'ui://dealpilot/postfach-v6400.html', 'postfach trägt die Ansicht ' + PF.UI_URI);
 ok(pw && /Wann nehmen/.test(pw.description) && /Wann nicht/.test(pw.description) && pw.inputSchema.properties.stunden.maximum === 336, 'Beschreibung Wann nehmen/nicht, stunden bis 336');
 ok(!(await rpc('u-ohne', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub ohne mails: kein postfach');
 ok(!(await rpc('u-nv', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub nicht verknüpft: kein postfach');
@@ -474,7 +474,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     ok(JSON.parse(await js('JSON.stringify(window.__chat)')).length === 0, 'v6140c: Quick-Check nicht über den Chat');
     await klick('[data-pipeline]');
     const chat = JSON.parse(await js('JSON.stringify(window.__chat)'));
-    ok(chat.length === 1 && /pl-4711/.test(chat[0].content.text), 'Absprung Pipeline als Nachricht in den Chat');
+    ok(chat.length === 1 && /pl-4711/.test((Array.isArray(chat[0].content) ? chat[0].content[0] : chat[0].content).text), 'Absprung Pipeline als Nachricht in den Chat');
     await laden(390); await klick('.mail[data-id="m-1"]'); await bis(() => js(`!!${V}.querySelector('[data-expose]')`));
     ok((await bild(path.join(ordner, 'postfach-390-mail.png'), 390)) > 15000, 'Bild 390 px mit geöffneter Mail');
 

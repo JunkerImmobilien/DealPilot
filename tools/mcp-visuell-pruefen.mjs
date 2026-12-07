@@ -92,7 +92,7 @@ ok(NAMEN.every((x) => mein[x]), 'tools/list: alle sechs Werkzeuge (Pro)');
 ok(NAMEN.every((x) => mein[x] && mein[x].outputSchema && mein[x].outputSchema.type === 'object'), 'jedes mit outputSchema');
 ok(['objekt_steckbrief', 'objekte_vergleich', 'score_detail'].every((x) => mein[x]._meta.ui.resourceUri === V.UI_URI && mein[x]._meta['openai/outputTemplate'] === V.UI_URI), 'Ansicht verknüpft (_meta.ui.resourceUri, Alias openai/outputTemplate)');
 /* v6090 · quickcheck_auswertung hat eine eigene Ansicht (services/mcp/quickcheck.js), Gleichheit mit der App prüft tools/mcp-quickcheck-pruefen.mjs */
-ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v6170.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v6170.html', 'Quick-Check mit eigener Ansicht (v6170)');
+ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v6400.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v6400.html', 'Quick-Check mit eigener Ansicht (v6170)');
 ok(['quickcheck_uebernehmen', 'quickcheck_zuordnen'].every((x) => mein[x].annotations.readOnlyHint === false && mein[x].inputSchema.properties.bestaetigt), 'Schreibwerkzeuge: nicht readOnly, mit bestaetigt');
 ok(['objekt_steckbrief', 'score_detail'].every((x) => mein[x].annotations.readOnlyHint === true), 'Lesewerkzeuge readOnly');
 const free = (await rpc('tools/list', {}, 'u2')).result.tools.map((t) => t.name);
@@ -477,7 +477,7 @@ function vergleiche(a, b) { return ['ergebnis', 'stuetzend', 'spanne', 'fuehrend
 const MBv = require(B('services/mcp/marktbericht.js'));
 const ltools = (await rpc('tools/list', {}, 'u3')).result.tools;
 const tA = ltools.find((t) => t.name === 'marktbericht_anzeigen'), tL = ltools.find((t) => t.name === 'marktberichte_liste');
-ok(tA && tL && tA._meta.ui.resourceUri === 'ui://dealpilot/marktbericht-v6200.html' && tL._meta.ui.resourceUri === tA._meta.ui.resourceUri && tA._meta['openai/outputTemplate'] === tA._meta.ui.resourceUri
+ok(tA && tL && tA._meta.ui.resourceUri === 'ui://dealpilot/marktbericht-v6400.html' && tL._meta.ui.resourceUri === tA._meta.ui.resourceUri && tA._meta['openai/outputTemplate'] === tA._meta.ui.resourceUri
   && !(tA.inputSchema.required || []).includes('id') && tL.annotations.readOnlyHint === true && /OHNE Objekt/.test(tA.description) && /Wann nicht/.test(tL.description),
   'marktbericht_anzeigen und marktberichte_liste: eigene Ansicht marktbericht-v6200, id nicht mehr Pflicht (ohne Objekt per report_id), readOnly');
 const rr = (await rpc('resources/read', { uri: MBv.UI_URI })).result.contents[0];

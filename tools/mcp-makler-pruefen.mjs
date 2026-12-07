@@ -521,7 +521,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     await schlaf(300);
     const chat = JSON.parse(await js('JSON.stringify(window.__chat)'));
     const nachher = JSON.parse(await js('JSON.stringify(window.__aufrufe)'));
-    ok(chat.length === 1 && /Exposé freigeben/.test(chat[0].content.text) && nachher.length === vorher && !nachher.some((x) => /vorgang_aktion|vorhaben/.test(x.name)), 'Aktion geht nur als Nachricht in den Chat, kein Werkzeugaufruf aus der Ansicht');
+    ok(chat.length === 1 && /Exposé freigeben/.test((Array.isArray(chat[0].content) ? chat[0].content[0] : chat[0].content).text) && nachher.length === vorher && !nachher.some((x) => /vorgang_aktion|vorhaben/.test(x.name)), 'Aktion geht nur als Nachricht in den Chat, kein Werkzeugaufruf aus der Ansicht');
     await klick('button[data-unterschriften]');
     ok(await bis(async () => /Unterschriften/.test(await art())), 'Knopf Unterschriften öffnet die Matrix');
     ok(await js(`${V}.querySelectorAll('tbody tr').length`) === 4 && await js(`${V}.querySelectorAll('th.u').length`) === 2 && /Offen, 1 von 2/.test(await text()) && !/Vollständig/.test(await text()),

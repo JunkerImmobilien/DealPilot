@@ -26,7 +26,7 @@ const path = require('path');
 
 const NAME = 'tagesplan';
 const HUB_LISTE = 'tagesliste';
-const UI_URI = 'ui://dealpilot/tagesplan-v6140c.html';   /* v6140c · neuer Name, damit kein Host die alte Fassung zeigt */
+const UI_URI = 'ui://dealpilot/tagesplan-v6400.html';   /* v6140c · neuer Name, damit kein Host die alte Fassung zeigt */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'tagesplan.html');
 

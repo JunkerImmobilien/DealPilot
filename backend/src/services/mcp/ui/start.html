@@ -123,7 +123,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     var m = e && e.marke;
     var r = document.documentElement.style;
     if (m && m.akzent && /^#[0-9a-fA-F]{6}$/.test(m.akzent)) { r.setProperty('--gold', m.akzent); r.setProperty('--gold-hi', m.akzent); r.setProperty('--gold-lo', m.akzent); }
-    return '<div class="brand"><span class="logo">' + (m && m.name ? esc(m.name) : '<i class="dp-sym" aria-hidden="true"></i>Deal<b>Pilot</b>') + '</span><span class="neben">' + (m && m.name ? 'Plattform DealPilot' : 'Investment Cockpit') + '</span></div>';
+    return '<div class="brand"><span class="logo">' + (m && m.name ? esc(m.name) : '<span class="dp-wm" role="img" aria-label="DealPilot">Deal<b>Pilot</b></span>') + '</span><span class="neben">' + (m && m.name ? 'Plattform DealPilot' : 'Investment Cockpit') + '</span></div>';
   }
   function kopf(e, titel, satz) { return marke(e) + '<div class="kopf"><h1>' + esc(titel) + '</h1></div>' + (satz ? '<p class="sagen">' + esc(satz) + '</p>' : ''); }
   var SYM = {
@@ -348,6 +348,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     return anfrage('tools/call', { name: name, arguments: args });
   }
   function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);   /* v6400 · Brücke aus ansichtStil.js: content als Liste, Kopierhilfe, Rückmeldung */
     if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
     return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
   }
@@ -371,7 +372,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
   var letzteH = 0;
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Start', version: '6370' }, clientInfo: { name: 'DealPilot Start', version: '6370' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Start', version: '6400' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau oder ChatGPT */ });
@@ -383,7 +384,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button'); if (!b || b.disabled) return;
     var link = b.getAttribute('data-link');
-    if (link) return anfrage('ui/open-link', { url: link }).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (x) {} });
+    if (link) return (window.DPB ? window.DPB.link(link) : anfrage('ui/open-link', { url: link })).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (x) {} });
     var sag = b.getAttribute('data-sag'); if (sag) { b.disabled = true; return nachricht(sag).catch(function () { b.disabled = false; }); }
     var weg = b.getAttribute('data-weg');
     if (weg) { st.ant = {}; st.ueber = []; st.vg = false; st.qc = {}; st.hc = {}; st.neu = {}; st.bestand = false; return rufen(weg, {}, 'Lass uns mit ' + b.textContent.trim() + ' starten.'); }

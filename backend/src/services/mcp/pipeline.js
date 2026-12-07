@@ -470,7 +470,7 @@ function markdown(e) {
 
 /* ── Katalog ───────────────────────────────────────────────────────────── */
 const PID = { type: 'string', maxLength: 40, description: 'pipeline_id aus akquise_pipeline' };
-const UI_URI = 'ui://dealpilot/pipeline-v6150.html';
+const UI_URI = 'ui://dealpilot/pipeline-v6400.html';
 const UI_DATEI = path.join(__dirname, 'ui', 'pipeline.html');
 const LESEN = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const SCHREIBT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };

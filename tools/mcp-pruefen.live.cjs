@@ -120,7 +120,7 @@ async function anmelden(clientId) {
     const ini = await rpc(tok, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pruefer', version: '1' } });
     ok(ini.status === 200 && ini.j.result && ini.j.result.serverInfo.name === 'DealPilot' && ini.j.result.serverInfo.title === 'DealPilot', 'mit Freigabe: initialize, Name und Titel DealPilot');
     { const si = (ini.j.result || {}).serverInfo || {}; const ic = si.icons || [];
-      ok(si.websiteUrl === 'https://dealpilot.immo' && ic.length >= 2 && ic.every((i) => i.src.indexOf(BASIS + '/assets/dp-pwa-') === 0 && i.mimeType === 'image/png'), 'initialize: websiteUrl und Logo ' + ic.map((i) => i.src.replace(BASIS, '')).join(', '));
+      ok(si.websiteUrl === 'https://dealpilot.immo' && ic.length >= 2 && ic.every((i) => i.src.indexOf(BASIS + '/assets/dp-logo-quadrat') === 0 && /^image\/(png|svg\+xml)$/.test(i.mimeType)) && !ic.some((i) => /dp-pwa|dp-symbol/.test(i.src)), 'initialize: websiteUrl und Logo ' + ic.map((i) => i.src.replace(BASIS, '')).join(', '));
       for (const i of ic) { const r = await fetch(i.src); const b = Buffer.from(await r.arrayBuffer()); ok(r.status === 200 && b.slice(1, 4).toString() === 'PNG', 'Logo erreichbar und PNG: ' + i.src.replace(BASIS, '') + ' (' + b.length + ' Byte)'); }
       ok(/info@dealpilot\.immo/.test(ini.j.result.instructions) && /(DealPilot-Paket|ab dem Paket)/.test(ini.j.result.instructions), 'Instruktionen: Kontakt und (Free) Weg zum DealPilot-Paket'); }
     const tlFrei = await rpc(tok, 'tools/list');

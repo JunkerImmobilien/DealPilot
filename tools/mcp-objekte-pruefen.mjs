@@ -108,34 +108,48 @@ function htmlFehler(h) {
 /* ── A · Stil in jeder Ansicht ── */
 console.log('A · Logo und Kopf in jeder Ansicht (services/mcp/ansichtStil.js)');
 {
-  const svg = Buffer.from(STIL.SYMBOL_URI.split(',')[1], 'base64').toString('utf8');
-  ok(/^data:image\/svg\+xml;base64,/.test(STIL.SYMBOL_URI) && /#050505/.test(svg) && /#C9A84C/.test(svg) && !/https?:\/\/(?!www\.w3\.org)/.test(svg), 'Symbol: SVG als data:-URI, Obsidian und Gold, ohne fremde Adresse');
+  /* v6400 · Marcel 07.12.2026: „Immer nur das DealPilot-Logo. Nicht diesen Pfeil.“ */
+  const LOGO = path.join(WURZEL, 'design', 'logo', 'neu');
+  ok(STIL.WORTMARKE_SVG === fs.readFileSync(path.join(LOGO, 'dealpilot-wortmarke.svg'), 'utf8') && STIL.RAHMEN_SVG === fs.readFileSync(path.join(LOGO, 'dealpilot-logo-rahmen.svg'), 'utf8'),
+    'Logos in den Ansichten sind Byte für Byte design/logo/neu (Wortmarke und Rahmen-Logo)');
+  ok([STIL.WORTMARKE_URI, STIL.RAHMEN_URI].every((u) => /^data:image\/svg\+xml;base64,/.test(u) && STIL.CSS.indexOf(u) >= 0) && !/SYMBOL|M50 13 L74\.5 83/.test(STIL.CSS + STIL.JS) && STIL.SYMBOL_URI === undefined,
+    'Stil führt beide Logos als data:-URI, das Pfeil-Symbol nirgends');
+  const pfeilFrei = (t) => !/dp-symbol|dp-pwa|M50 13 L74\.5 83/.test(t);
+  ok(!pfeilFrei('<i style="background:url(/assets/dp-symbol.svg)">') && !pfeilFrei('<path d="M50 13 L74.5 83 L50 68.5 L25.5 83 Z"/>'), 'Gegenprobe: Pfeil (Datei oder Pfad) wird erkannt');
   ok(STIL.einbetten(STIL.einbetten('<html><head><style>a{}</style></head><body></body></html>')).split(STIL.MARKER).length === 2, 'einbetten doppelt = einmal (Marker genau einmal)');
   ok(STIL.einbetten('<html><head><style>.marke i{}</style></head></html>').indexOf(STIL.MARKER) < STIL.einbetten('<html><head><style>.marke i{}</style></head></html>').indexOf('.marke i{}'), 'gemeinsamer Stil steht VOR dem eigenen der Ansicht (html-Regeln gewinnen über Spezifität, nicht über Reihenfolge)');
   ok(!/–|;\s*$/.test(STIL.CSS.replace(/;/g, '')) && !/claude|anthropic/i.test(STIL.CSS + STIL.JS), 'CSS und Skript ohne Fremdmarke');
   const liste = (await rpc('resources/list')).result.resources.filter((r) => /^ui:\/\//.test(r.uri));
   ok(liste.length >= 11 && liste.some((r) => r.uri === OB.UI_URI), 'resources/list: ' + liste.length + ' Ansichten, darunter ' + OB.UI_URI);
-  const ohne = [], schlecht = [], ohneMarke = [];
+  const ohne = [], schlecht = [], ohneMarke = [], mitPfeil = [];
   for (const r of liste) {
     const c = (await rpc('resources/read', { uri: r.uri })).result;
     const t = c && c.contents && c.contents[0] && c.contents[0].text || '';
     if (t.split(STIL.MARKER).length !== 2 || t.indexOf('id="dp-stil-js"') < 0) ohne.push(r.uri);
     const f = htmlFehler(t); if (f.length) schlecht.push(r.uri + ' ' + f.join(','));
     if (!/class="marke"|class=\\"marke\\"|class="brand"/.test(t)) ohneMarke.push(r.uri);
+    if (!pfeilFrei(t)) mitPfeil.push(r.uri);
   }
   ok(!ohne.length, 'jede Ansicht trägt den gemeinsamen Stil genau einmal' + (ohne.length ? ': fehlt in ' + ohne.join(', ') : ''));
   ok(!schlecht.length, 'keine Ansicht mit fremder Adresse, Fremdmarke oder Gedankenstrich' + (schlecht.length ? ': ' + schlecht.join(' | ') : ''));
   ok(!ohneMarke.length, 'jede Ansicht führt eine Marke (.marke bzw. .brand)' + (ohneMarke.length ? ': fehlt in ' + ohneMarke.join(', ') : ''));
+  ok(!mitPfeil.length, 'keine Ansicht trägt das Pfeil-Symbol' + (mitPfeil.length ? ': ' + mitPfeil.join(', ') : ''));
   const alt = (await rpc('resources/read', { uri: 'ui://dealpilot/objekte-v6300.html' })).result;
   ok(alt && alt.contents && alt.contents[0].uri === 'ui://dealpilot/objekte-v6300.html' && alt.contents[0].text.indexOf('DealPilot Objekte') >= 0, 'älterer Name der Objekte-Ansicht liefert die aktuelle Fassung (Alias)');
   const ini = (await rpc('initialize', { protocolVersion: '2025-11-25' })).result.serverInfo;
-  ok(Array.isArray(ini.icons) && ini.icons.some((i) => i.mimeType === 'image/png' && /^https:\/\//.test(i.src)) && ini.icons.some((i) => i.mimeType === 'image/svg+xml' && /^https:\/\/.*\.svg$/.test(i.src) && i.sizes && i.sizes[0] === 'any'),
-    'initialize: Logo als PNG 192/512 und SVG (https auf dem eigenen Ursprung, MCP 2025-11-25)');
-  const favicon = path.join(WURZEL, 'frontend', 'favicon.ico'), svgDatei = path.join(WURZEL, 'frontend', 'assets', 'dp-symbol.svg');
-  ok(fs.existsSync(favicon) && fs.readFileSync(favicon).readUInt16LE(2) === 1 && fs.existsSync(path.join(WURZEL, 'frontend', 'landing', 'favicon.ico')), 'favicon.ico für App und Landing liegt vor (ICO-Kopf), damit Claude das Symbol der Domain findet');
-  ok(fs.existsSync(svgDatei) && fs.readFileSync(svgDatei, 'utf8') === STIL.SYMBOL_SVG, 'frontend/assets/dp-symbol.svg ist dasselbe Symbol wie in den Ansichten');
+  ok(Array.isArray(ini.icons) && ini.icons.some((i) => i.mimeType === 'image/png' && /^https:\/\//.test(i.src)) && ini.icons.some((i) => i.mimeType === 'image/svg+xml' && /^https:\/\/.*\.svg$/.test(i.src) && i.sizes && i.sizes[0] === 'any')
+    && ini.icons.every((i) => /\/assets\/dp-logo-quadrat/.test(i.src)), 'initialize: nur das DealPilot-Logo (dp-logo-quadrat PNG 192/512 und SVG, https auf dem eigenen Ursprung)');
+  const favicon = path.join(WURZEL, 'frontend', 'favicon.ico'), svgDatei = path.join(WURZEL, 'frontend', 'assets', 'dp-logo-quadrat.svg');
+  ok(fs.existsSync(favicon) && fs.readFileSync(favicon).readUInt16LE(2) === 1 && fs.readFileSync(favicon).equals(fs.readFileSync(path.join(WURZEL, 'frontend', 'landing', 'favicon.ico'))), 'favicon.ico für App und Landing liegt vor (ICO-Kopf, gleiche Datei)');
+  const q = fs.existsSync(svgDatei) ? fs.readFileSync(svgDatei, 'utf8') : '';
+  ok(q.indexOf(STIL.RAHMEN_SVG.replace(/^[\s\S]*?<\/title>/, '').replace(/<\/svg>\s*$/, '').trim()) > 0 && /fill="#050505" stroke="#C9A84C"/.test(q) && pfeilFrei(q), 'dp-logo-quadrat.svg: Rahmen-Logo mittig auf Obsidian mit Goldrand, kein Pfeil');
+  ['dp-logo-quadrat-192.png', 'dp-logo-quadrat-512.png'].forEach((f) => { const b = fs.readFileSync(path.join(WURZEL, 'frontend', 'assets', f)); ok(b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(16) === Number(f.match(/\d+/)[0]) && b.readUInt32BE(20) === b.readUInt32BE(16), f + ': PNG, quadratisch'); });
+  ok(!fs.existsSync(path.join(WURZEL, 'frontend', 'assets', 'dp-symbol.svg')), 'frontend/assets/dp-symbol.svg ist entfernt');
   const idx = fs.readFileSync(path.join(WURZEL, 'frontend', 'index.html'), 'utf8');
-  ok(/<link rel="icon" href="\/favicon\.ico"/.test(idx) && /<link rel="icon" type="image\/svg\+xml" href="\/assets\/dp-symbol\.svg"/.test(idx), 'index.html der App nennt favicon.ico und das SVG-Symbol');
+  ok(/<link rel="icon" href="\/favicon\.ico"/.test(idx) && /<link rel="icon" type="image\/svg\+xml" href="\/assets\/dp-logo-quadrat\.svg"/.test(idx) && idx.indexOf('dp-symbol') < 0, 'index.html der App nennt favicon.ico und das Logo als SVG, kein dp-symbol');
+  const verb = fs.readFileSync(path.join(WURZEL, 'frontend', 'mcp-verbinden.html'), 'utf8'), apps = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'mcp-apps.js'), 'utf8'), srv = fs.readFileSync(path.join(WURZEL, 'backend', 'src', 'routes', 'mcpServer.js'), 'utf8');
+  ok(pfeilFrei(verb) && /dealpilot-logo-rahmen\.png/.test(verb) && pfeilFrei(apps) && /dealpilot-wortmarke\.svg/.test(apps) && !/dp-pwa|dp-symbol/.test(srv) && /dealpilot-logo-rahmen\.png/.test(srv),
+    'Verbinden-Seite, Fenster in der App und Fehlerseite des OAuth-Servers zeigen das DealPilot-Logo, keinen Pfeil');
 }
 
 /* ── B · objekte_liste ── */
@@ -245,7 +259,7 @@ if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrp
   const MESS = `(()=>{const d=${D};const m=d.querySelector('.marke');const i=m&&m.querySelector(':scope>i');const r=d.documentElement;
 return {vw:r.clientWidth,sw:r.scrollWidth,karten:d.querySelectorAll('.karte').length,fotos:d.querySelectorAll('.foto').length,kompakt:!!d.querySelector('.raster.kompakt'),
 zeilen:d.querySelectorAll('.zeile').length,kpis:d.querySelectorAll('.kpi').length,ringe:d.querySelectorAll('svg circle').length,h1:(d.querySelector('h1')||{}).textContent||'',
-wm:!!(m&&m.querySelector('.dp-wm b')),kopf:!!(m&&m.classList.contains('dp-kopf')),logo:i?getComputedStyle(i).backgroundImage.indexOf('data:image/svg+xml')>=0&&i.getBoundingClientRect().width>=20:false,
+wm:!!(m&&m.querySelector('.dp-wm b')),kopf:!!(m&&m.classList.contains('dp-kopf')),logo:(function(){var w=m&&m.querySelector('.dp-wm');if(!w)return false;var bg=getComputedStyle(w).backgroundImage,r=w.getBoundingClientRect();return bg.indexOf('data:image/svg+xml')>=0&&bg.indexOf(${JSON.stringify(STIL.WORTMARKE_URI.slice(26, 90))})>=0&&r.width>=60&&r.height>=12&&(!i||getComputedStyle(i).display==='none')})(),
 markeText:m?m.textContent:'',bg:getComputedStyle(d.body).backgroundColor,csp:window.__csp,fehler:window.__fehler}})()`;
   async function messen(fall, thema, breite) {
     ausnahmen.length = 0; cspLog.length = 0;
@@ -274,7 +288,8 @@ markeText:m?m.textContent:'',bg:getComputedStyle(d.body).backgroundColor,csp:win
     /* Steckbrief-Knopf schickt eine Chat-Nachricht mit Objektnummer und id */
     await js(`${D}.querySelector('[data-steck]').click()`); await new Promise((r) => setTimeout(r, 200));
     const nachr = await js('window.__nachrichten');
-    ok(nachr && nachr.length === 1 && /Steckbrief von Objekt 2026-\d+/.test(nachr[0].content.text) && /id [0-9a-f-]{36}/.test(nachr[0].content.text), 'Knopf Steckbrief: Chat-Nachricht mit Objektnummer und id');
+    ok(nachr && nachr.length === 1 && Array.isArray(nachr[0].content) && nachr[0].content[0].type === 'text' && /Steckbrief von Objekt 2026-\d+/.test(nachr[0].content[0].text) && /id [0-9a-f-]{36}/.test(nachr[0].content[0].text),
+      'Knopf Steckbrief: Chat-Nachricht (content als Liste von Blöcken, wie das SDK des Hosts verlangt) mit Objektnummer und id');
     /* Gegenprobe: ohne gemeinsamen Stil fehlen Logo und Wortmarke, und die Messung sieht es */
     ansicht = fs.readFileSync(path.join(WURZEL, 'backend', 'src', 'services', 'mcp', 'ui', 'objekte.html'), 'utf8');
     const g = maengel(await messen('objekte', 'light', 720));

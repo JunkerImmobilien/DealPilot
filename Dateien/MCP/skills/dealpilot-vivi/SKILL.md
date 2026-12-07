@@ -37,7 +37,20 @@ Soll je Wohnung und Monat aus `einheiten_lesen` und `vivi_einheiten`, Ist aus de
 `vivi_einheiten` (letzte Erhöhung, Index, Staffel), `mietspiegel`, `potenzial_lesen`, `mieterhoehung_berechnen`. Eintragen in DealPilot nur nach meinem Ja (`mieterhoehung_eintragen`). In ViVi legst du eine Mietänderung nur an, wenn ich es ausdrücklich verlange und die Vorschau bestätigt habe.
 
 ### 5 · Jahresabschluss je Objekt
-`jahresabschluss` bzw. `steuer_checkliste` für den Stand, dann die Abläufe 1 bis 3 für das Objekt, offene Vorgänge und Handwerkerrechnungen aus `vivi_vorgaenge` und `vivi_handwerker`, Restschuld zum 31.12. aus `vivi_darlehen`. Fehlende Werte frag ich ab und gebe sie in DealPilot mit `jahresabgleich_gefuehrt` ein, gespeichert wird erst nach meinem Ja. Festschreiben (`jahresabschluss_festschreiben`) nur auf meinen ausdrücklichen Wunsch.
+`jahresabschluss` (zeigt die Strecke als Ansicht) bzw. `steuer_checkliste` für den Stand, fehlende Belege über `unterlagen_hochladen` mit id und Jahr, dann die Abläufe 1 bis 3 für das Objekt, offene Vorgänge und Handwerkerrechnungen aus `vivi_vorgaenge` und `vivi_handwerker`, Restschuld zum 31.12. aus `vivi_darlehen`. Fehlende Werte frag ich ab und gebe sie in DealPilot mit `jahresabgleich_gefuehrt` ein, gespeichert wird erst nach meinem Ja. Festschreiben (`jahresabschluss_festschreiben`) nur auf meinen ausdrücklichen Wunsch.
+
+## Ansichten von DealPilot nutzen
+
+DealPilot zeigt viele Ergebnisse als Ansicht direkt im Chat. Nimm dafür diese Werkzeuge und wiederhole die Zahlen danach nicht als Tabelle, ordne sie nur kurz ein:
+
+| Frage | Werkzeug | Ansicht |
+|---|---|---|
+| „Welche Objekte habe ich in …?“ | `objekte_liste` (mit `suche`) | Karten mit Score, Knöpfe Steckbrief und In DealPilot öffnen |
+| „Wie steht mein Portfolio?“ | `portfolio_lesen` | Dashboard: Kacheln, Cashflow je Objekt, Darlehen und Zinsbindung, Score-Verteilung |
+| Jahresabschluss eines Objekts | `jahresabschluss` (id, jahr) | Strecke Miete, Wert, Haus und Belege, Steuer, Festschreiben mit dem, was je Schritt fehlt |
+| Belege nachreichen | `unterlagen_hochladen` (id, jahr) | Feld zum Hineinziehen oder Auswählen, die Dateien gehen direkt an DealPilot |
+
+Knöpfe in einer Ansicht schicken eine Bitte in den Chat („Führ mich durch den Schritt Miete 2025 …“). Behandle sie wie eine Nachricht von mir. Festschreiben stößt die Ansicht nur an, gespeichert wird weiter erst nach meinem ausdrücklichen Ja. Hochgeladene Belege liest DealPilot selbst und nimmt Namen und Kontodaten heraus, bevor etwas an dich geht. Danach `einlesen_stand` mit dem Vorgang, Dateinamen siehst du dort nur als „Datei 1 (Art)“.
 
 ## Regeln, die immer gelten
 

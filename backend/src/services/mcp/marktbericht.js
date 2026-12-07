@@ -470,7 +470,7 @@ function markdown(e) {
 }
 
 const N = { type: ['number', 'null'] }, S = { type: ['string', 'null'] };
-const UI_URI = 'ui://dealpilot/marktbericht-v6200.html';   /* v6200 · Ansicht im Aufbau des Profi-PDFs */
+const UI_URI = 'ui://dealpilot/marktbericht-v6400.html';   /* v6200 · Ansicht im Aufbau des Profi-PDFs */
 const UI_DATEI = require('path').join(__dirname, 'ui', 'marktbericht.html');
 let _html = null;
 function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(require('fs').readFileSync(UI_DATEI, 'utf8'))); }

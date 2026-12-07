@@ -35,7 +35,7 @@ const fs = require('fs');
 const path = require('path');
 
 const VERSION = 'v6370';
-const UI_URI = 'ui://dealpilot/start-v6370.html';
+const UI_URI = 'ui://dealpilot/start-v6400.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'start.html');
 const ARTEN = { start: true, einrichtung: true, neu: true, qc_gefuehrt: true, hauscheck: true };

@@ -55,7 +55,7 @@ function istMakler(nameOhne) { return _istMakler[String(nameOhne || '')] === tru
 const LINIENFREI = ['unterschrift_anfordern', 'unterschrift_status', 'vorhaben_bestaetigen'];
 function brauchtLinie(nameOhne) { return istMakler(nameOhne) && LINIENFREI.indexOf(String(nameOhne)) < 0; }
 
-const UI_URI = 'ui://dealpilot/makler-v6360.html';
+const UI_URI = 'ui://dealpilot/makler-v6400.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'makler.html');
 const ANSICHT = { vorgaenge: 'makler_vorgaenge', vorgang: 'makler_vorgang', unterschrift_status: 'makler_unterschrift' };

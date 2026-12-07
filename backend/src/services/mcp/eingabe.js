@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/eingabe-v6240.html';
+const UI_URI = 'ui://dealpilot/eingabe-v6400.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'eingabe.html');
 const WERKZEUGE_MIT_ANSICHT = ['objekt_gefuehrt', 'mieterhoehung_berechnen', 'immometrica_angebote', 'immometrica_kontingent'];

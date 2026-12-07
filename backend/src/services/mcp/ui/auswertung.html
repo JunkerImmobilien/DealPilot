@@ -70,6 +70,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
 .schritt b{display:block;font:600 12px Inter,system-ui,sans-serif}.schritt span{font-size:11px;color:var(--tx2)}
 .schritt.ok{border-color:rgba(63,165,108,.5);background:rgba(63,165,108,.08)}.schritt.teil{border-color:rgba(201,168,76,.6)}
 .drop{border:1.5px dashed var(--gold);border-radius:12px;padding:16px;text-align:center;background:var(--fl2)}
+.drop.ueber{background:rgba(201,168,76,.22);border-width:2px}   /* v6400 · Ziehen */
 .drop input{display:block;margin:8px auto 0;max-width:100%}
 .dl{list-style:none;margin:8px 0 0;padding:0}.dl li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--rand);font-size:12.5px}
 .dl li span:last-child{color:var(--tx2);white-space:nowrap}
@@ -861,14 +862,15 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     var fuss = '<div class="hinweis">' + esc(e.ablage || 'Die Dateien landen in der DealPilot-Ablage, Ordner nach Art.') + '</div>'
       + '<div class="knopfe"><button data-link="' + esc(e.link) + '">Stattdessen die Hochlade-Seite öffnen</button></div></div>';
     if (!h || !h.url || !h.schluessel || !window.fetch || !window.FormData) return kopf + '<div class="meldung">Hier im Fenster geht das Hochladen nicht. Bitte die Hochlade-Seite öffnen.</div>' + fuss;
-    return kopf + '<div class="drop"><b>Dateien wählen</b><div class="hinweis" style="margin-top:2px">bis ' + esc(max) + ' Dateien, PDF, JPG, PNG oder WEBP, je höchstens ' + esc(mb) + ' MB</div>'
-      + '<input type="file" id="dp-datei" multiple accept="application/pdf,image/jpeg,image/png,image/webp"></div>'
+    stand.gezogen = [];
+    return kopf + '<div class="drop" id="dp-drop"><b>Dateien hierher ziehen oder wählen</b><div class="hinweis" style="margin-top:2px">bis ' + esc(max) + ' Dateien, PDF, JPG, PNG oder WEBP, je höchstens ' + esc(mb) + ' MB. DealPilot nimmt Namen und Kontodaten heraus, bevor etwas an den Chat geht.</div>'
+      + '<input type="file" id="dp-datei" multiple accept="application/pdf,image/jpeg,image/png,image/webp"><div class="hinweis" id="dp-gezogen"></div></div>'
       + '<div class="knopfe"><button class="p" data-datei="1">Hochladen</button></div><div id="dp-hoch-stand"></div>' + fuss;
   }
   function hochStand(h) { setzen(document.getElementById('dp-hoch-stand'), h); melden(); }
   function hochladen(b) {
     var h = stand.hoch, inp = document.getElementById('dp-datei');
-    var dateien = inp && inp.files ? Array.prototype.slice.call(inp.files) : [];
+    var dateien = (inp && inp.files ? Array.prototype.slice.call(inp.files) : []).concat(stand.gezogen || []);   /* v6400 · gewählt und gezogen */
     var typen = { 'application/pdf': 1, 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 }, max = (h && h.max_dateien) || 10, mb = (h && h.max_mb) || 20;
     if (!dateien.length) return hochStand('<div class="meldung fehler">Bitte zuerst Dateien wählen.</div>');
     if (dateien.length > max) return hochStand('<div class="meldung fehler">Höchstens ' + esc(max) + ' Dateien.</div>');
@@ -934,6 +936,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     return anfrage('tools/call', { name: name, arguments: args });
   }
   function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);   /* v6400 · Brücke aus ansichtStil.js: content als Liste, Kopierhilfe, Rückmeldung */
     if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
     return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
   }
@@ -949,11 +952,22 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
 
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6190' }, clientInfo: { name: 'DealPilot Auswertung', version: '6190' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6400' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host (z. B. ChatGPT-Alias oder lokale Vorschau) */ });
   if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput, window.openai.toolResponseMetadata || null);
+
+  /* v6400 · Dateien in das Feld ziehen (Marcel 07.12.2026: „so ein Reinziehfenster, oder auswählen“) */
+  function dropZiel(ev) { return ev.target && ev.target.closest ? ev.target.closest('#dp-drop') : null; }
+  document.addEventListener('dragover', function (ev) { var d = dropZiel(ev); if (d) { ev.preventDefault(); d.classList.add('ueber'); } });
+  document.addEventListener('dragleave', function (ev) { var d = dropZiel(ev); if (d) d.classList.remove('ueber'); });
+  document.addEventListener('drop', function (ev) {
+    var d = dropZiel(ev); if (!d) return; ev.preventDefault(); d.classList.remove('ueber');
+    stand.gezogen = (stand.gezogen || []).concat(Array.prototype.slice.call((ev.dataTransfer && ev.dataTransfer.files) || []));
+    var g = document.getElementById('dp-gezogen'); if (g) g.textContent = 'Gezogen: ' + stand.gezogen.map(function (f) { return f.name; }).join(', ');
+    melden();
+  });
 
   /* ── Knöpfe ── */
   function eingaben() {
@@ -965,7 +979,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
     var link = b.getAttribute('data-link'), tool = b.getAttribute('data-tool');
-    if (link) { anfrage('ui/open-link', { url: link }).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (e) {} }); return; }
+    if (link) { (window.DPB ? window.DPB.link(link) : anfrage('ui/open-link', { url: link })).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (e) {} }); return; }
     var lauf = function (p, ersatz) {
       b.disabled = true;
       return Promise.resolve(p).then(function (r) { b.disabled = false; if (r && r.structuredContent) zeigen(r.structuredContent, r._meta, true); else if (r && r.art) zeigen(r, null, true); },

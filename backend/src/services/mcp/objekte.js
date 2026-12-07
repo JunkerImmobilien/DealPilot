@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/objekte-v6390.html';
+const UI_URI = 'ui://dealpilot/objekte-v6400.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'objekte.html');
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-objekte', title: 'DealPilot Objekte', mimeType: UI_MIME,
@@ -87,8 +87,45 @@ function aufbereiten(name, erg, basis) {
     const d = e.daten || {};
     e.portfolio_stufe = stufe(d.portfolio_score);
     (Array.isArray(d.objekte) ? d.objekte : []).forEach((o) => { o._ids_stufe = stufe(o.investor_deal_score); o._ds_stufe = stufe(o.dealpilot_score); o.link = deepLink(basis, o.id); });
+    e.dashboard = dashboard(d, heute);
   }
   return e;
+}
+
+/* ── v6400 · Portfolio als Dashboard ─────────────────────────────────────
+   Marcel 07.12.2026: „Das Portfolio-Cockpit visuell als Dashboard.“ Nur aus dem Portfolio-Stand der App (portfolio_spiegel, dieselben
+   Zahlen wie das Dashboard der App), nichts neu gerechnet: Cashflow je Objekt (wie gespeichert), Darlehen und Zinsbindung je Objekt
+   (Ende der Zinsbindung gelesen, nur die Monate bis dahin werden gezählt), Verteilung der Investor Deal Scores über die eine Kette
+   (score-tiers). Fehlt ein Wert, bleibt er leer. */
+let heute = () => new Date();
+function _setzeHeute(fn) { heute = fn; }
+function bindungLesen(v) {
+  if (v == null || v === '') return null;
+  const t = String(v).trim();
+  let m = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/.exec(t);
+  if (m) return { j: +m[1], m: +m[2] };
+  m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t); if (m) return { j: +m[3], m: +m[2] };
+  m = /^(\d{1,2})[./](\d{4})$/.exec(t); if (m) return { j: +m[2], m: +m[1] };
+  m = /^(\d{4})$/.exec(t); if (m) return { j: +m[1], m: 12 };
+  return null;
+}
+function dashboard(d, jetztFn) {
+  const O = Array.isArray(d.objekte) ? d.objekte : [];
+  const jetzt = (jetztFn || heute)(), j0 = jetzt.getFullYear(), m0 = jetzt.getMonth() + 1;
+  const cashflow = O.filter((o) => zahl(o.cashflow_nach_steuer_eur_jahr) != null || zahl(o.cashflow_vor_steuer_eur_jahr) != null)
+    .map((o) => ({ id: o.id, name: o.name || 'Objekt', nach_steuer: zahl(o.cashflow_nach_steuer_eur_jahr), vor_steuer: zahl(o.cashflow_vor_steuer_eur_jahr) }));
+  const darlehen = O.filter((o) => zahl(o.darlehen_eur) != null || zahl(o.restschuld_eur) != null).map((o) => {
+    const b = bindungLesen(o.zinsbindung_bis);
+    const monate = b ? (b.j - j0) * 12 + (b.m - m0) : null;
+    return { id: o.id, name: o.name || 'Objekt', darlehen: zahl(o.darlehen_eur), restschuld: zahl(o.restschuld_eur), zins_prozent: zahl(o.zins_prozent),
+      ltv_prozent: zahl(o.ltv_prozent), bindung_bis: b ? String(b.m).padStart(2, '0') + '/' + b.j : null, monate_bis_ende: monate,
+      lage: monate == null ? 'offen' : (monate < 0 ? 'abgelaufen' : (monate <= 24 ? 'bald' : 'ok')) };
+  }).sort((a, b) => (a.monate_bis_ende == null ? 1e9 : a.monate_bis_ende) - (b.monate_bis_ende == null ? 1e9 : b.monate_bis_ende));
+  const je = {};
+  O.forEach((o) => { const s = stufe(o.investor_deal_score); const k = s ? s.versal : 'OFFEN'; je[k] = je[k] || { versal: k, wort: s ? s.wort : 'offen', farbe: s ? s.farbe : 'na', anzahl: 0 }; je[k].anzahl++; });
+  const REIHE = ['SEHR GUT', 'GUT', 'SOLIDE', 'SCHWACH', 'KRITISCH', 'OFFEN'];
+  const verteilung = Object.keys(je).sort((a, b) => (REIHE.indexOf(a) < 0 ? 9 : REIHE.indexOf(a)) - (REIHE.indexOf(b) < 0 ? 9 : REIHE.indexOf(b))).map((k) => je[k]);
+  return { cashflow: cashflow, darlehen: darlehen, verteilung: verteilung, bald_ende: darlehen.filter((x) => x.lage === 'bald' || x.lage === 'abgelaufen').length };
 }
 
 /* Fotos: nur für die Karten der Objektliste, aus data._thumb, nur in _meta */
@@ -117,5 +154,5 @@ function antwort(name, erg, basis, text, fotoMap) {
   return res;
 }
 
-module.exports = { UI_URI, UI_MIME, RESSOURCE, ART, uiHtml, mitAnsicht, ressourceLesen, listeErgaenzen, aufbereiten, antwort, fotos, zahl, stufe,
+module.exports = { dashboard, bindungLesen, _setzeHeute, UI_URI, UI_MIME, RESSOURCE, ART, uiHtml, mitAnsicht, ressourceLesen, listeErgaenzen, aufbereiten, antwort, fotos, zahl, stufe,
   _setzeStufe, _setzeAbfrage, FOTO_MAX_OBJEKTE, FOTO_MAX_EINZELN, FOTO_MAX_GESAMT };
