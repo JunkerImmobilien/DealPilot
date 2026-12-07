@@ -1517,7 +1517,7 @@
      aus der Antwort auf POST /objects und wird beim Aufräumen gelöscht, auch
      bei Esc. Zurückgesetzt: Eingabetiefe, Kachelwahl, Nummernzähler,
      Marktbericht-Aufträge, Spannenwahl. */
-  var RH_BUSTER = 'v3288a';   /* v3288a: zielbild26 neu (Stichtag heute, potenzial + analyse); v3276r: zielbild26-Ertragswerte neu (26pot); v2481q: zielbild26-Analyse neu mit Kaufdatum und Ankauf-Stand; v2481n: zielbild26 nach v2540-v2543 mit Marktpreisen; v2481j: zielbild26 nach v2520; v2481g: Modul 26 Mieterhoehung und Zielbild (zielbild26); v2395vr3: Portfolio-Analyse neu (Modul 21); v2395: BMF-Mitschnitt Ravensberger Weg mit Nebenkosten neu; v2374: Modul 25 MFH Fürth (gefuehrt25, gefuehrt25geo); v2372: Modul-25-Auslese; v2353 Portfolio-Pilot neu; v2305: Telegram-Mitschnitt (Modul 22); v2303 Portfolio-Analyse; v2278 Modul-16-Sachwert */
+  var RH_BUSTER = 'vid-1207';   /* vid-1207: westerfeld.mb[2] neu (Bericht 702, MPI 860.000 statt 1.017.000); v3288a: zielbild26 neu (Stichtag heute, potenzial + analyse); v3276r: zielbild26-Ertragswerte neu (26pot); v2481q: zielbild26-Analyse neu mit Kaufdatum und Ankauf-Stand; v2481n: zielbild26 nach v2540-v2543 mit Marktpreisen; v2481j: zielbild26 nach v2520; v2481g: Modul 26 Mieterhoehung und Zielbild (zielbild26); v2395vr3: Portfolio-Analyse neu (Modul 21); v2395: BMF-Mitschnitt Ravensberger Weg mit Nebenkosten neu; v2374: Modul 25 MFH Fürth (gefuehrt25, gefuehrt25geo); v2372: Modul-25-Auslese; v2353 Portfolio-Pilot neu; v2305: Telegram-Mitschnitt (Modul 22); v2303 Portfolio-Analyse; v2278 Modul-16-Sachwert */
   /* v2257 · dazu BMF (Modul 10b, abgespielt), die RND-Gutachten-Anfrage und
      alles, was eine Anfrage an Dritte oder eine Zahlung ausloest */
   var RH_SPERRE = /\/marktbericht\/reports|\/ai\/|\/avm\/|immometrica|\/voice|\/transcri|\/passes|\/bmf\/|\/rnd-request|\/deal-action\/submit|\/checkout|gutachten|\/network-cards\/(einreichen|partner-interest)|\/unterlagen|\/portfolio-spiegel|\/objects\/track-usage|\/marktbericht\/potenzial|\/user-settings\/|\/api-keys\//i;   /* v3272: Einstellungen öffnen schrieb Stammdaten (PUT user-settings/stammdaten) */
@@ -1570,6 +1570,18 @@
         address: (p.address && p.address.formatted) || (p.ref && p.ref.address) || null, wert_stufe: String(b.stufe),
         property_type: (p.ref && p.ref.property_type) || null,
         market_value: mv.estimated != null ? String(mv.estimated) : null,
+        /* vid-1207 · Spanne und Angebotsabschlag wie api.js /objects/history (v2490/v2810). Ohne sie hielt
+           wert-zielbild.js den Wert für roh: das Investment-PDF im Video Ü2 nannte 860.000 € (nach 10 % Abschlag)
+           „Marktpreisindikation ohne Abschlag, führend“. */
+        market_value_low: mv.low != null ? String(mv.low) : null, market_value_high: mv.high != null ? String(mv.high) : null,
+        angebot_abschlag_pct: mv.angebot_abschlag && mv.angebot_abschlag.pct != null ? String(mv.angebot_abschlag.pct) : null,
+        angebot_abschlag_herkunft: (mv.angebot_abschlag && mv.angebot_abschlag.herkunft) || null,
+        angebot_abschlag_kurz: (mv.angebot_abschlag && mv.angebot_abschlag.kurz) || null,
+        market_value_roh: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.estimated != null ? String(mv.angebot_abschlag.roh.estimated) : null,
+        market_value_roh_low: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.low != null ? String(mv.angebot_abschlag.roh.low) : null,
+        market_value_roh_high: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.high != null ? String(mv.angebot_abschlag.roh.high) : null,
+        abschlag_nicht_eur: mv.angebot_abschlag && mv.angebot_abschlag.nicht_abgeschlagen_eur != null ? String(mv.angebot_abschlag.nicht_abgeschlagen_eur) : null,
+        mpi_faktoren: (p.valuation && p.valuation.factors) || null,
         ertragswert_eur: (cc.ertragswert && cc.ertragswert.value_eur) || null, sachwert_eur: (cc.sachwert && cc.sachwert.value_eur) || null,
         ertrag_weg: weg(cc.ertragswert), sachwert_weg: weg(cc.sachwert),
         fuehrend: vw.verfahren || null, fuehrend_grund: vw.grund || null, fuehrend_quelle: vw.quelle || null,
