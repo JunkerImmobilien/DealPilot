@@ -1,21 +1,21 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-07T09:27:35.064Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-07T09:34:47.926Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_REGISTER = {
  "stand": "2026-12-07",
- "erzeugt": "2026-12-07T09:27:35.064Z",
- "register_commit": "017639624",
+ "erzeugt": "2026-12-07T09:34:47.926Z",
+ "register_commit": "d4f2b2370",
  "register_lokal_geaendert": true,
  "quelle": "registerDeckung() · lib/register_deckung.js, ohne Datenbank (wie Admin „Register & Ernte\")",
- "dateien": 170,
- "saetze": 18745,
+ "dateien": 171,
+ "saetze": 18799,
  "kopf": {
-  "werte_gesamt": 6461,
+  "werte_gesamt": 6515,
   "lzs": 2540,
   "swf": 862,
   "uk_flaeche": 177,
-  "uk_wgfz": 120,
+  "uk_wgfz": 174,
   "vgf": 1591,
-  "uk": 297,
+  "uk": 351,
   "irw_tabellen": 135,
   "irw_ausschuesse": 57,
   "ausschuesse": 203,
@@ -24,11 +24,11 @@ window.DPS_REGISTER = {
   "laender_gesamt": 16
  },
  "herkunft": {
-  "werte": 6461,
-  "mit_ausschuss": 6461,
-  "mit_jahrgang": 6461,
-  "mit_quelle": 6461,
-  "mit_seite": 6460
+  "werte": 6515,
+  "mit_ausschuss": 6515,
+  "mit_jahrgang": 6515,
+  "mit_quelle": 6515,
+  "mit_seite": 6514
  },
  "jahrgaenge": [
   2018,
@@ -81,7 +81,7 @@ window.DPS_REGISTER = {
   },
   "NI": {
    "name": "Niedersachsen",
-   "werte": 1640,
+   "werte": 1694,
    "lzs": {
     "w": 314,
     "anteil": 0.82
@@ -95,10 +95,10 @@ window.DPS_REGISTER = {
     "anteil": 0.69
    },
    "uk_wgfz": {
-    "w": 0,
-    "anteil": 0
+    "w": 54,
+    "anteil": 0.56
    },
-   "anteil4": 0.76,
+   "anteil4": 0.77,
    "erfasst": true
   },
   "HB": {

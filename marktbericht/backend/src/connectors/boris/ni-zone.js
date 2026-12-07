@@ -30,7 +30,8 @@ const DIENSTE = {
 };
 const PROPS = ['boris:entwicklungszustand', 'boris:bodenrichtwert', 'boris:flaeche', 'boris:nutzung',
   'boris:listeUmrechnungstabelle', 'boris:bodenrichtwertNummer', 'boris:gemeinde', 'boris:stichtag',
-  'boris:gemarkung' /* gemarkung-1 · 07.12.2026: Rueckfall, wenn BORIS-D keine Gemarkung liefert */].join(',');
+  'boris:gemarkung' /* gemarkung-1 · 07.12.2026: Rueckfall, wenn BORIS-D keine Gemarkung liefert */,
+  'boris:wertrelevanteGeschossflaechenzahl' /* gemarkung-1 Stufe 3: WGFZ der Zone fuer die Tabelle der Zone */].join(',');
 
 export function zustaendig(land) {
   const l = String(land || '').toUpperCase();
@@ -72,6 +73,9 @@ export function zonenAusGml(text) {
       /* gemarkung-1 · <boris:gemarkung><boris:BR_Gemarkung><boris:nummer>036160</boris:nummer><boris:name>Northeim</boris:name> */
       gemarkungsnr: g(/<boris:gemarkung>\s*<boris:BR_Gemarkung>\s*<boris:nummer>([^<]*)</),
       gemarkung: g(/<boris:gemarkung>\s*<boris:BR_Gemarkung>[\s\S]*?<boris:name>([^<]*)</),
+      /* gemarkung-1 Stufe 3 · <boris:wertrelevanteGeschossflaechenzahl><boris:BR_WertOderWertespanneDezimalzahl><boris:wert>1.0 - nur ein Wert, keine Spanne */
+      wgfz_zone: (function () { const v = parseFloat(g(/<boris:wertrelevanteGeschossflaechenzahl>\s*<boris:BR_WertOderWertespanneDezimalzahl>\s*<boris:wert>([^<]*)</));
+        return Number.isFinite(v) && v > 0 ? v : null; })(),
       /* nur die Werte-Tabellen (UW); UD sind die zugehoerigen Dateien */
       tabellen_ids: [...m.matchAll(/listeUmrechnungstabelle xlink:href="urn:adv:oid:([^"]+)"/g)]
         .map((x) => x[1]).filter((id) => /UW\d+$/.test(id)),

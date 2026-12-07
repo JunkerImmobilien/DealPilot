@@ -1221,12 +1221,20 @@ export const ReportOrchestrator = {
       let _wgfz = null;
       try {
         const _pw = (landValue && landValue.properties_raw) || {};
-        const _gz = parseFloat(String(_pw['Geschossflächenzahl'] || _pw.Geschossflaechenzahl || _pw.WGFZ || _pw.wgfz || '')
+        let _gz = parseFloat(String(_pw['Geschossflächenzahl'] || _pw.Geschossflaechenzahl || _pw.WGFZ || _pw.wgfz || '')
           .replace(',', '.'));
+        /* gemarkung-1 Stufe 3 · Niedersachsen: Tabelle und WGFZ haengen an der ZONE. BORIS-D liefert die WGFZ
+           dort leer (gemessen Hannover 07.12.2026: „wertrelevante Geschossflaechenzahl": ""), BORIS-NI fuehrt sie
+           an derselben Zone wie die Tabellen-ID (ni-zone.js, Zone ueber den Richtwert gewaehlt). */
+        if (!(_gz > 0)) _gz = parseFloat(String(_pw['wertrelevante Geschossflaechenzahl'] || '').replace(',', '.'));
+        if (!(_gz > 0) && _niZone && _niZone.wgfz_zone > 0) _gz = _niZone.wgfz_zone;
         _wgfz = wgfzAnpassung({
           ags: ref.ags || null, objektart: ref.property_subtype || ref.property_type,
           brw_eur_qm: (landValue && landValue.available) ? landValue.value_sqm : null,
           wgfz_zone: _gz > 0 ? _gz : null, wgfz_objekt: _wgfzObj,
+          tabellen_id: _niZone ? _niZone.tabellen_ids : undefined,   /* gemarkung-1 Stufe 3 */
+          zone_text: _niZone ? ((_niZone.land === 'HB' ? 'BORIS-HB' : 'BORIS-NI') + ' Nr. ' + (_niZone.bodenrichtwert_nummer || _niZone.zone_id)
+            + (_niZone.gemarkung ? ', Gemarkung ' + _niZone.gemarkung : '')) : null,
         });
         /* die Kennzeichnung nur, wo die WGFZ des Objekts eine Rolle spielt (Zone mit GFZ, Satz vorhanden) */
         if (_gz > 0 && ['kein_satz', 'sperre', 'wgfz_zone_fehlt'].indexOf(_wgfz.grund) < 0) _wgfzHerkunft(_wgfz);

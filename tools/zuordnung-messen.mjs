@@ -223,6 +223,30 @@ for (const [k, L] of Object.entries(gruppen)) {
     if (!r.gemarkung_wahl || r.gemarkung_wahl.klasse !== w.klasse) gmf.push(`${k}: Gemarkung ${g.name} → ${r.gemarkung_wahl ? r.gemarkung_wahl.klasse : (r.grund || 'nichts')}, erwartet ${w.klasse}`);
   }
 }
+/* ══ gemarkung-1 Stufe 3 · Gegenprobe WGFZ je Zone (uk-wgfz-ni-zone-2026.json) ══════════════════════
+   je mit_zone-Sperre: jede Tabelle mit Satz → Wert nur mit genau dieser Tabellen-ID der Zone;
+   Zone ohne Tabelle / unbekannt → Sperre; jeder Zonensatz gehört zu einer Tabelle, die BORIS-NI der Gemeinde zuordnet. */
+const W = await import('../marktbericht/backend/src/lib/umrechnung_wgfz.js');
+const zs = alle.filter((s) => s.kennzahl === 'umrechnungskoeffizient_wgfz' && s.vollstaendig !== false && (s.geltungsbereich || {}).nur_ueber_tabellen_id);
+const zf = []; let zk = 0, verdrahtet = 0;
+for (const sp of frei.filter((s) => s.land_code === 'NI' && s.kennzahl === 'umrechnungskoeffizient_wgfz')) {
+  const z = bor.wgfz_zonen.find((x) => x.ags === sp.ags && x.zweig === sp.zweig);
+  const eig = zs.filter((s) => s.ags === sp.ags);
+  if (eig.length) verdrahtet++;
+  for (const s of eig) {
+    const id = s.geltungsbereich.boris_tabellen[0];
+    if (!z || !z.tabellen.includes(id)) zf.push(`${sp.ags}: Satz für ${id}, BORIS-NI ordnet die Tabelle hier nicht zu`);
+    const mit = W.wgfzAnpassung({ ags: sp.ags, objektart: 'mfh', brw_eur_qm: 200, wgfz_zone: s.formel.norm_wgfz || 1, wgfz_objekt: (s.formel.norm_wgfz || 1) + 0.2, tabellen_id: [id] }); zk++;
+    if (!mit.verfuegbar || !mit.zone_wahl || mit.zone_wahl.tabelle_id !== id) zf.push(`${sp.ags} ${id}: mit Tabelle der Zone kein Wert (${mit.grund})`);
+  }
+  for (const ids of [[], undefined, ['DENIBR0000UW9999']]) {
+    const r = W.wgfzAnpassung({ ags: sp.ags, objektart: 'mfh', brw_eur_qm: 200, wgfz_zone: 1, wgfz_objekt: 1.2, tabellen_id: ids }); zk++;
+    if (r.verfuegbar) zf.push(`${sp.ags}: Wert ohne passende Tabelle (${JSON.stringify(ids)})`);
+  }
+}
+console.log('Gegenprobe WGFZ je Zone:', zs.length, 'Zonensätze,', verdrahtet, 'von', frei.filter((s) => s.land_code === 'NI' && s.kennzahl === 'umrechnungskoeffizient_wgfz').length, 'Zonen-Sperren mit Satz,', zk, 'Kernfälle,', zf.length, 'Fehler');
+for (const f of zf.slice(0, 20)) console.log('  ROT', f);
+if (zf.length) process.exitCode = 1;
 console.log('Gegenprobe Gemarkungs-Sätze:', gm.length, 'Sätze,', Object.keys(gruppen).length, 'Gruppen,', kernFaelle, 'Kernfälle,', gmf.length, 'Fehler');
 for (const f of gmf.slice(0, 30)) console.log('  ROT', f);
 if (gmf.length) process.exitCode = 1;

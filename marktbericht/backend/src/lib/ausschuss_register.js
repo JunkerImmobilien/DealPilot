@@ -574,6 +574,10 @@ export const SAATDATEIEN = ['lzs-nrw.json', 'swf-nrw.json', 'lzs-he-2026.json', 
                             /* v2366: Ernte 17.10.2026 - BE, HH, HE, BY, HB, NI: 18 Werte (Berlin, Frankfurt, Wiesbaden,
                                Kassel, Giessen, Fulda, Offenbach, Muenchen, Regensburg, Bremen ...), 78 Sperren mit Weg. */
                             'uk-wgfz-laender-2026.json',
+                            /* gemarkung-1 Stufe 3 (07.12.2026): NI WGFZ je Bodenrichtwertzone - je Gemeinde und Tabelle ein
+                               Satz mit geltungsbereich.boris_tabellen + nur_ueber_tabellen_id (Tabellen-ID der Zone aus
+                               BORIS-NI). Die Sperren oben bleiben als Weg fuer Zonen ohne Tabelle. Bau: bau-wgfz-zone.mjs */
+                            'uk-wgfz-ni-zone-2026.json',
                             /* v2373: Ernte 18.10.2026 - WGFZ fuer NRW (uebrige 75 Ausschuesse: 23 Werte, u. a. Solingen,
                                Leverkusen, Muenster, Herne, Neuss, Wuppertal, Moenchengladbach, Lippe), BW (Wert nur Heilbronn,
                                sonst Sperren je Gemeinde, Lizenz/Gebuehr) und BB/SN/ST/TH/MV/SH/RP/SL (Werte Oberhavel,

@@ -2142,6 +2142,32 @@ fallB('B77', () => {
   pruefe('B', 'B77', 'Bovenden/Eddigehausen → Modell Stadt Göttingen', bo.gemarkung_wahl && /Stadt Göttingen/.test(bo.gemarkung_wahl.klasse), (bo.gemarkung_wahl || {}).klasse);
 });
 
+/* gemarkung-1 Stufe 3 · B78  NI WGFZ je Bodenrichtwertzone: Wert nur, wenn die Zone (BORIS-NI listeUmrechnungstabelle)
+   die Tabelle traegt. Anwendungsbeispiele der Tabellendateien: Braunschweig 0012002 150 × 1,06 (WGFZ 1,0 → 1,2) = 159,
+   Hannover 0430008 (auf WGFZ 1,5 normiert) 500 × 1,04 = 520, Goettingen 0590120 150 × 1,17 = rd. 176. Gegenproben: Zone
+   ohne Tabelle, Zone unbekannt, fremde Tabellen-ID → kein amtlicher Wert (Sperre mit Weg). */
+let B78_W = null;
+try { B78_W = await lade('lib/umrechnung_wgfz.js'); } catch (e) { B78_W = null; }
+fallB('B78', () => {
+  if (!B78_W) return pruefe('B', 'B78', 'umrechnung_wgfz.js geladen', false, 'fehlt');
+  const w = (x) => B78_W.wgfzAnpassung({ objektart: 'mfh', ...x });
+  const bs = w({ ags: '03101000', brw_eur_qm: 150, wgfz_zone: 1.0, wgfz_objekt: 1.2, tabellen_id: ['DENIBR0126UW2002', 'DENIBR0126UD2002'], zone_text: 'BORIS-NI Nr. 00100007' });
+  pruefe('B', 'B78', 'Braunschweig, Zone mit Tabelle 0012002: 150 × 1,06 = 159 €/m² (Beispiel der Tabellendatei)', bs.verfuegbar && bs.bodenwert_eur_qm === 159 && bs.faktor === 1.06, bs.bodenwert_eur_qm);
+  pruefe('B', 'B78', 'Hinweis nennt Zone und Tabelle', /^Gewählt über die Bodenrichtwertzone BORIS-NI Nr\. 00100007: sie führt in BORIS-NI die Umrechnungstabelle 0012002/.test(bs.hinweis || ''), String(bs.hinweis).slice(0, 80));
+  const h = w({ ags: '03241001', brw_eur_qm: 500, wgfz_zone: 1.5, wgfz_objekt: 1.7, tabellen_id: ['DENIBR4326UW0008'] });
+  pruefe('B', 'B78', 'Hannover 0430008 (normiert auf WGFZ 1,5): 500 × 1,04 = 520 €/m²', h.verfuegbar && h.bodenwert_eur_qm === 520, h.bodenwert_eur_qm);
+  const g = w({ ags: '03159016', brw_eur_qm: 150, wgfz_zone: 1.0, wgfz_objekt: 1.4, tabellen_id: ['DENIBR5526UW0120'] });
+  pruefe('B', 'B78', 'Göttingen 0590120: 150 × 1,17 = rd. 176 €/m² (Tabelle neu gelesen, Ernte-Vormerkung war verschoben)', g.verfuegbar && Math.abs(g.bodenwert_eur_qm - 175.5) < 0.6, g.bodenwert_eur_qm);
+  const ohne = w({ ags: '03101000', brw_eur_qm: 150, wgfz_zone: 1.0, wgfz_objekt: 1.2, tabellen_id: [] });
+  pruefe('B', 'B78', 'Gegenprobe: Zone ohne Tabelle → Sperre mit Weg, kein Wert', !ohne.verfuegbar && ohne.grund === 'sperre' && /Zonenabhängig/.test(ohne.hinweis || ''), ohne.grund);
+  const unb = w({ ags: '03101000', brw_eur_qm: 150, wgfz_zone: 1.0, wgfz_objekt: 1.2 });
+  pruefe('B', 'B78', 'Gegenprobe: Zone unbekannt → kein Wert', !unb.verfuegbar && unb.grund === 'sperre', unb.grund);
+  const fremd = w({ ags: '03101000', brw_eur_qm: 150, wgfz_zone: 1.0, wgfz_objekt: 1.2, tabellen_id: ['DENIBR4326UW0009'] });
+  pruefe('B', 'B78', 'Gegenprobe: Tabelle einer anderen Gemeinde → kein Wert', !fremd.verfuegbar, fremd.grund);
+  const lz = w({ ags: '03241008', brw_eur_qm: 300, wgfz_zone: 1.0, wgfz_objekt: 1.2, tabellen_id: ['DENIBR4326UW0099'] });
+  pruefe('B', 'B78', 'Isernhagen, Zone mit 0430099 (Tabelle nicht lesbar) → kein Wert', !lz.verfuegbar, lz.grund);
+});
+
 /* ══ v3343 · C2 · ANKER = VERGLEICHSMIETE DER WOHNUNG — ALT → NEU (Entscheidung offen, bis Marcel neu einfriert) ══
    Die eingefrorenen Argumente der Ebene C tragen keinen vergleichsmiete_kontext (der kommt im Orchestrator aus
    Dateien und mb.zensus_werte). Hier wird er offline gebaut (Mietspiegel-Werte, Naeherung mit

@@ -117,9 +117,25 @@ export function koeffizientFuer(formel, brw, w) {
   return { k: r2(k), weg: lo.brw === hi.brw ? 'Tabelle' : 'Tabelle, zwischen ' + lo.brw + ' und ' + hi.brw + ' €/m² interpoliert' };
 }
 
-/* Gueltiger Satz fuer die Gemeinde (Kaskade ueber finde) und die Objektart. */
-export function satzFuer(ags, objektart, alle) {
-  const t = (alle || finde(KENNZAHL, ags) || []).filter(Boolean);
+/* Gueltiger Satz fuer die Gemeinde (Kaskade ueber finde) und die Objektart.
+   gemarkung-1 Stufe 3 (07.12.2026) · DIE ZONE TRAEGT DIE TABELLE (Niedersachsen): Saetze mit
+   geltungsbereich.boris_tabellen gelten nur, wenn die Bodenrichtwertzone des Objekts eine dieser
+   Tabellen-IDs fuehrt (BORIS-NI listeUmrechnungstabelle, ni-zone.js) - wie umrechnung_flaeche.js
+   (v2284). Ist die Zone bekannt und traegt keine davon, bleiben die Saetze ohne Tabellenbindung
+   (die Sperre mit dem Weg zum Ausschuss). Ohne Zone greifen Saetze mit nur_ueber_tabellen_id NIE. */
+export function satzFuer(ags, objektart, alle, tabellenIds) {
+  const t0 = (alle || finde(KENNZAHL, ags) || []).filter(Boolean);
+  if (!t0.length) return null;
+  const ids = (Array.isArray(tabellenIds) ? tabellenIds : [tabellenIds]).map((x) => String(x || '').trim()).filter(Boolean);
+  const bekannt = Array.isArray(tabellenIds) || ids.length > 0;
+  const tabs = (s) => ((s.geltungsbereich || {}).boris_tabellen || []);
+  let t;
+  if (bekannt && t0.some((s) => tabs(s).length)) {
+    const treffer = t0.filter((s) => tabs(s).some((x) => ids.indexOf(x) >= 0));
+    t = treffer.length ? treffer : t0.filter((s) => !tabs(s).length);
+  } else {
+    t = t0.filter((s) => !(s.geltungsbereich || {}).nur_ueber_tabellen_id);
+  }
   if (!t.length) return null;
   const art = artSchluessel(objektart);
   return t.find((s) => ((s.geltungsbereich || {}).objektarten || []).indexOf(art) >= 0)
@@ -130,12 +146,17 @@ export function satzFuer(ags, objektart, alle) {
  * WGFZ-Anpassung des Bodenrichtwerts.
  * → { verfuegbar, faktor, uk_zone, uk_objekt, bodenwert_eur_qm, quelle…, hinweis } oder { verfuegbar:false, grund, hinweis }
  */
-export function wgfzAnpassung({ ags, objektart, brw_eur_qm, wgfz_zone, wgfz_objekt, saetze }) {
+export function wgfzAnpassung({ ags, objektart, brw_eur_qm, wgfz_zone, wgfz_objekt, saetze, tabellen_id, zone_text }) {
   const nein = (grund, hinweis, extra) => ({ verfuegbar: false, grund, hinweis: hinweis || null, ...(extra || {}) });
-  const s = satzFuer(ags, objektart, saetze);
+  const s = satzFuer(ags, objektart, saetze, tabellen_id);
   if (!s) return nein('kein_satz');
   const quelle = { ausschuss: s.ausschuss || null, quelle_url: s.quelle_url || null, seite: s.seite || null,
     jahrgang: s.jahrgang || null, lizenz: s.lizenz || null, quellenvermerk: s.quellenvermerk || null };
+  /* gemarkung-1 Stufe 3 · ueber welche Zone die Tabelle gewaehlt wurde (Bericht) */
+  const zw = (s.geltungsbereich || {}).zone_wahl || null;
+  const zoneVorn = zw ? 'Gewählt über die Bodenrichtwertzone' + (zone_text ? ' ' + zone_text : '') + ': sie führt in BORIS-NI die Umrechnungstabelle '
+    + zw.tabelle + ' (' + zw.tabelle_id + '). ' : '';
+  if (zw) quelle.zone_wahl = { tabelle_id: zw.tabelle_id, tabelle: zw.tabelle, zone: zone_text || null };
   if (s.vollstaendig === false || s.warum_kein_wert) return nein('sperre', s.warum_kein_wert || null, { quelle });
   const wz = Number(wgfz_zone), wo = Number(wgfz_objekt), brw = Number(brw_eur_qm);
   if (!(wz > 0)) return nein('wgfz_zone_fehlt',
@@ -160,8 +181,8 @@ export function wgfzAnpassung({ ags, objektart, brw_eur_qm, wgfz_zone, wgfz_obje
       + de(wo) + ' bei einer Richtwert-WGFZ von ' + de(wz) + ' keinen Wert; eine Extrapolation ist nicht sachgerecht.', { quelle, wgfz_zone: wz, wgfz_objekt: wo });
     const fm = Math.round(m * 10000) / 10000, bw = Math.round(brw * m * 100) / 100;
     return { verfuegbar: true, amtlich: true, stufe: 'A', wgfz_zone: wz, wgfz_objekt: wo, uk_zone: 1, uk_objekt: fm, faktor: fm,
-      bodenwert_eur_qm: bw, weg: 'Tabelle (Objekt-WGFZ × Richtwert-WGFZ)', quelle,
-      hinweis: 'Umrechnung nach der wertrelevanten Geschossflächenzahl (§ 16 Abs. 4, § 40 ImmoWertV) mit der Tabelle des '
+      bodenwert_eur_qm: bw, weg: 'Tabelle (Objekt-WGFZ × Richtwert-WGFZ)', quelle, zone_wahl: quelle.zone_wahl || null,
+      hinweis: zoneVorn + 'Umrechnung nach der wertrelevanten Geschossflächenzahl (§ 16 Abs. 4, § 40 ImmoWertV) mit der Tabelle des '
         + (s.ausschuss || s.gaa_name || 'Gutachterausschusses') + (s.seite ? ' (' + s.seite + ')' : '') + ': Faktor ' + de(fm)
         + ' für WGFZ ' + de(wo) + ' bei Richtwert-WGFZ ' + de(wz) + (brw > 0 ? ' → ' + de(bw) + ' €/m²' : '') + '.'
         + (s.bericht_hinweis ? ' ' + s.bericht_hinweis : '') };
@@ -185,8 +206,8 @@ export function wgfzAnpassung({ ags, objektart, brw_eur_qm, wgfz_zone, wgfz_obje
     verfuegbar: true, amtlich: true, stufe: 'A',
     wgfz_zone: wz, wgfz_objekt: wo, uk_zone: Math.round(kz.k * 10000) / 10000, uk_objekt: Math.round(ko.k * 10000) / 10000,
     faktor: Math.round(faktor * 10000) / 10000, begrenzt,
-    bodenwert_eur_qm: bwQm, weg: ko.weg, quelle,
-    hinweis: 'Umrechnung nach der wertrelevanten Geschossflächenzahl (§ 16 Abs. 4, § 40 ImmoWertV) mit den '
+    bodenwert_eur_qm: bwQm, weg: ko.weg, quelle, zone_wahl: quelle.zone_wahl || null,
+    hinweis: zoneVorn + 'Umrechnung nach der wertrelevanten Geschossflächenzahl (§ 16 Abs. 4, § 40 ImmoWertV) mit den '
       + 'Umrechnungskoeffizienten des ' + (s.ausschuss || s.gaa_name || 'Gutachterausschusses') + (s.seite ? ' (' + s.seite + ')' : '') + ': '
       + de(brw) + ' €/m² × ' + fx(ko.k) + ' / ' + fx(kz.k) + (begrenzt ? ' (begrenzt auf ' + de(faktor) + ')' : '')
       + ' = ' + de(bwQm) + ' €/m² (WGFZ Objekt ' + de(wo) + ', Richtwertgrundstück ' + de(wz) + ').'
@@ -373,7 +394,8 @@ export function pruefeBeispiel(s) {
   const b = s && s.anwendungsbeispiel;
   if (!b) return null;
   const r = wgfzAnpassung({ ags: s.ags, objektart: ((s.geltungsbereich || {}).objektarten || [])[0] || null,
-    brw_eur_qm: b.brw_eur_qm != null ? b.brw_eur_qm : 100, wgfz_zone: b.wgfz_norm, wgfz_objekt: b.wgfz_objekt, saetze: [s] });
+    brw_eur_qm: b.brw_eur_qm != null ? b.brw_eur_qm : 100, wgfz_zone: b.wgfz_norm, wgfz_objekt: b.wgfz_objekt, saetze: [s],
+    tabellen_id: (s.geltungsbereich || {}).boris_tabellen || undefined });   /* gemarkung-1 Stufe 3 */
   if (!r.verfuegbar) return { ok: false, grund: r.grund };
   /* v2363 · Tabellenwert-Beispiele (kein Rechenbeispiel im Dokument): Faktor gegen uk_soll */
   if (b.uk_soll != null) return { ok: Math.abs(r.faktor - Number(b.uk_soll)) <= Number(b.toleranz ?? 0.006), ist: r.faktor, soll: b.uk_soll };
