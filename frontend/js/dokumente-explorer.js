@@ -165,6 +165,9 @@
     + '.dpdx-th{flex:0 0 34px;width:34px;height:34px;border-radius:8px;background:#F6F1E4 center/cover no-repeat;border:1px solid rgba(42,39,39,.12);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}'
     + '.dpdx-th::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:9px;border-radius:3px 0 0 0;background:var(--wl-c9a84c,#C9A84C);opacity:.9}'
     + '.dpdx-th.allg::after{display:none}'
+    /* gemessen 07.12.2026 bei 1440 px: „.dpx-baum button span{flex:1}“ des Objekt-Explorers zog das Bild in die Breite
+       und kürzte die Anschrift auf „Mustera…“. Das Bild bleibt fest 34 px, der Text nimmt den Rest */
+    + '#dpdx .dpx-baum button .dpdx-th{flex:0 0 34px;width:34px;min-width:34px;overflow:hidden;white-space:normal}'
     + '#dpdx .dpx-baum button.dpdx-ob{align-items:center!important;gap:8px}'
     + '#dpdx .dpx-baum button.dpdx-leer{font-size:12px;color:#7A7266;font-style:normal}#dpdx .dpx-baum button.dpdx-leer i{font-style:normal;width:12px;flex:0 0 12px;font-size:10px;text-align:center}'
     + '.dpdx-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}'
@@ -597,5 +600,5 @@
     return laden().then(zeichnen);
   }
 
-  window.DpDokExplorer = { VERSION: 'v6490', einbauen: einbauen, modell: modell, waehle: function (k, p) { _auf[k] = true; waehle(k, p); } };
+  window.DpDokExplorer = { VERSION: 'v6490a', einbauen: einbauen, modell: modell, waehle: function (k, p) { _auf[k] = true; waehle(k, p); } };
 })();
