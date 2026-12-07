@@ -121,10 +121,11 @@ async function anmelden(clientId) {
     ok(ini.status === 200 && ini.j.result && ini.j.result.serverInfo.name === 'DealPilot' && ini.j.result.serverInfo.title === 'DealPilot', 'mit Freigabe: initialize, Name und Titel DealPilot');
     { const si = (ini.j.result || {}).serverInfo || {}; const ic = si.icons || [];
       ok(si.websiteUrl === 'https://dealpilot.immo' && ic.length >= 2 && ic.every((i) => i.src.indexOf(BASIS + '/assets/dp-logo-quadrat') === 0 && /^image\/(png|svg\+xml)$/.test(i.mimeType)) && !ic.some((i) => /dp-pwa|dp-symbol/.test(i.src)), 'initialize: websiteUrl und Logo ' + ic.map((i) => i.src.replace(BASIS, '')).join(', '));
-      for (const i of ic) { const r = await fetch(i.src); const b = Buffer.from(await r.arrayBuffer()); ok(r.status === 200 && b.slice(1, 4).toString() === 'PNG', 'Logo erreichbar und PNG: ' + i.src.replace(BASIS, '') + ' (' + b.length + ' Byte)'); }
+      for (const i of ic) { const r = await fetch(i.src); const b = Buffer.from(await r.arrayBuffer()); ok(r.status === 200 && (i.mimeType === 'image/svg+xml' ? /^<svg[\s\S]*DealPilot/.test(b.toString('utf8')) : b.slice(1, 4).toString() === 'PNG'), 'Logo erreichbar (PNG bzw. SVG): ' + i.src.replace(BASIS, '') + ' (' + b.length + ' Byte)'); }
       ok(/info@dealpilot\.immo/.test(ini.j.result.instructions) && /(DealPilot-Paket|ab dem Paket)/.test(ini.j.result.instructions), 'Instruktionen: Kontakt und (Free) Weg zum DealPilot-Paket'); }
     const tlFrei = await rpc(tok, 'tools/list');
-    const namenFrei = (tlFrei.j.result && tlFrei.j.result.tools || []).map((t) => t.name).sort();
+    /* v6400 · ansicht_rueckmeldung ist nur für Ansichten sichtbar, das Modell sieht es nicht */
+    const namenFrei = (tlFrei.j.result && tlFrei.j.result.tools || []).filter((t) => !(t._meta && t._meta.ui && Array.isArray(t._meta.ui.visibility) && t._meta.ui.visibility.indexOf('model') < 0)).map((t) => t.name).sort();
     const IMMER = Object.keys(require('/app/src/services/mcpRechte').IMMER).sort().join(',');   /* v5990 · dazu integrationen_status, integration_einrichten */
     ok(namenFrei.join(',') === IMMER, 'Free (mcp_lesen false): nur die Werkzeuge aus IMMER, kein hub_ (' + namenFrei.join(', ') + ')');
     const gesp2 = await werkzeug(tok, 'objekte_liste');
