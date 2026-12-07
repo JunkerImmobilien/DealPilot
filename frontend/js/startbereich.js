@@ -699,7 +699,7 @@
   }
 
   /* ── v6260 · Videothek-Empfehlung ─────────────────────────────────────────────────────────────────────────────── */
-  var VT_KEY = 'start_videothek', VT_QUELLE = 'landing/assets/videothek/videos.json?v=landing-videothek-28';
+  var VT_KEY = 'start_videothek', VT_QUELLE = 'landing/assets/videothek/videos.json?v=landing-videothek-29';
   var VT_WAHL = {
     /* vid-1207 · Marcel 07.12.: „Einrichten: die ersten Schritte“ zuerst. Gezeigt werden die ersten DREI, die videos.json
        fertig führt (nicht geplant): solange das neue Video fehlt, bleibt es bei Ü1, Ü2 und Modul 03 wie seit v6290. */
