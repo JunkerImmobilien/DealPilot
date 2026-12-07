@@ -11927,6 +11927,159 @@
     ]
   };
 
+  /* ═══ vid-1207 · EINRICHTEN: DIE ERSTEN SCHRITTE (Videothek, Einstiegsvideo) ═══════════════════════════════
+     Marcel 07.12.2026: neues Video für Start und Videothek: Konto und Anlegerprofil, Einstellungen (Finanzierung,
+     Steuer), erstes Objekt bzw. Unterlagen, Verbindungen kurz, Hilfe mit F1, Videothek.
+     NUR ANSEHEN: Einstellungen werden geöffnet und wieder geschlossen, nie gespeichert (kein Set angeklickt, kein
+     Feld geändert). Das neue Objekt ist ein leeres Objekt dieses Laufs und wird beim Aufräumen gelöscht
+     (rhStart/rhAufraeumen wie die Reihe). Verbindungen: das Fenster des Starts liest nur (GET). Kein Abruf kostet.
+     Jeder Name und jeder Wert wird aus der Seite gelesen; fehlt er, fällt der Satzteil weg. */
+  function e1Werte(karteRe) {
+    /* Werte einer Karte in Einstellungen › Mein Profil (standardwerte-karten.js: .swk-karte > h4 + .swk-werte span/b) */
+    var k = [].filter.call(document.querySelectorAll('.settings-modal .swk-karte'), function (x) { var h = x.querySelector('h4'); return x.offsetWidth && h && karteRe.test(r6Text(h)); })[0];
+    var out = []; if (!k) return { karte: null, werte: out };
+    [].forEach.call(k.querySelectorAll('.swk-werte > span'), function (sp) {
+      var b = sp.nextElementSibling; if (!b || b.tagName !== 'B') return;
+      var l = r6Text(sp).replace(/\s*(Set|eigen)$/, '');
+      out.push({ l: l, v: r6Text(b) });
+    });
+    return { karte: k, werte: out };
+  }
+  function e1Wert(W, re) { var x = W.werte.filter(function (w) { return re.test(w.l); })[0]; return x && x.v && x.v !== '–' ? x.v : null; }
+  function e1Liste(teile) { teile = teile.filter(Boolean); return teile.length < 2 ? (teile[0] || '') : teile.slice(0, -1).join(', ') + ' und ' + teile[teile.length - 1]; }
+  function e1StartAuf() {
+    if (!window.DpStartbereich || typeof DpStartbereich.oeffnen !== 'function') return false;
+    var st = q('#dpm-start-css') || document.createElement('style');
+    st.id = 'dpm-start-css'; st.textContent = 'html.dpm-laeuft .dps-zuletzt,html.dpm-laeuft .dps-zuletzt-t,html.dpm-laeuft #dps-vt{display:none!important}'; document.head.appendChild(st);
+    try { DpStartbereich.oeffnen(); } catch (e) { return false; }
+    var tz = [].filter.call(document.querySelectorAll('.dps-titel2'), function (t) { return /Zuletzt/.test(r6Text(t)); })[0]; if (tz) tz.classList.add('dps-zuletzt-t');
+    return true;
+  }
+  function e1Kachel(dps) { return function () { var e = q('#dp-start [data-dps="' + dps + '"]'); return e && e.offsetWidth && !e.hidden ? e : null; }; }
+  function e1KachelName(dps) { var e = e1Kachel(dps)(), b = e && e.querySelector('b'); return b ? r6Text(b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild : b) : ''; }
+  function e1Zu() {
+    var v = q('#dpsv'); if (v) { var x = v.querySelector('[data-dpsv="zu"], .dpsw-x, button[aria-label*="chlie"]'); try { if (x) x.click(); } catch (e) {} if (q('#dpsv')) q('#dpsv').remove(); }
+    try { if (window.DealPilotBlase && DealPilotBlase.zu) DealPilotBlase.zu(); } catch (e) {}
+    try { if (q('#settings-modal') && typeof closeSettings === 'function') { if (window._SetDraft) window._SetDraft.dirty = false; closeSettings(); } } catch (e) {}
+  }
+  DREHBUECHER['reihe-einrichten'] = {
+    titel: 'Einrichten: die ersten Schritte', unterzeile: 'Anlegerprofil, Einstellungen, erstes Objekt, Verbindungen, Hilfe', objekt: null,
+    abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
+    soll: { zeilen: 12, sek: 150 },
+    aufraeumen: function () { e1Zu(); startZu(); rhAufraeumen(); },
+    szenen: [
+      async function (s) {   /* 1 · der Start nach dem Anmelden */
+        await rhNurStart();
+        try { if (typeof setMainView === 'function') setMainView('single'); } catch (e) {}
+        if (!e1StartAuf()) return;
+        if (!await warteAuf(function () { return q('#dps-drop'); }, 4000)) return;
+        await warte(1200);
+        await zeige(function () { return q('#dp-start h2') ? (q('#dp-start h2').closest('.dps-in') || q('#dps-drop')) : q('#dps-drop'); }, 10);
+        await b2oZeile(s, 'Willkommen an Bord', 'Nach dem Anmelden landest du im <b>Start</b>. Von hier aus richtest du DealPilot einmal ein, dann geht es los.');
+        var pk = e1Kachel('profil');
+        if (pk()) {
+          await zeige(pk, 10);
+          await b2oZeile(s, 'Zuerst: ' + (e1KachelName('profil') || 'Dein Anlegerprofil'), 'Damit rechnet jedes Objekt: Eigenkapital, Tilgung, Mindestwerte und dein Steuersatz. Einmal einstellen, gilt überall.');
+        }
+      },
+      async function (s) {   /* 2 · Anlegerprofil: die Sets */
+        startZu();
+        await r6Einstellungen('standardwerte');
+        await warteAuf(function () { return q('.settings-modal .swk-sets'); }, 5000);
+        var sets = [].map.call(document.querySelectorAll('.settings-modal .swk-set:not(.swk-set-leer) b'), function (b) { return r6Text(b); }).filter(Boolean);
+        var akt = q('.settings-modal .swk-set.an b');
+        var hs = function () { var e = q('.settings-modal .swk-sets'); return e && e.offsetWidth ? e : null; };
+        if (hs()) {
+          hs().scrollIntoView({ block: 'start' }); await warte(300);
+          await zeige(hs, 8);
+          await b2oZeile(s, 'Dein Anlegerprofil', (sets.length ? '<b>' + e1Liste(sets) + '</b>: ' : '') + 'ein Klick setzt die Vorgaben und die Gewichtung des Deal Score zusammen.' + (akt ? ' Aktiv ist hier <b>' + r6Text(akt) + '</b>.' : ''));
+        }
+      },
+      async function (s) {   /* 3 · Finanzierungsannahmen */
+        var W = e1Werte(/^Finanzierung$/);
+        if (!W.karte) return;
+        W.karte.scrollIntoView({ block: 'center' }); await warte(400);
+        await zeige(function () { return e1Werte(/^Finanzierung$/).karte; }, 8);
+        var t = [], ek = e1Wert(W, /Eigenkapital/i), ti = e1Wert(W, /Tilgung/i), zb = e1Wert(W, /Zinsbindung/i), zi = e1Wert(W, /^Zins(satz|stufe)?$/i);
+        if (ek) t.push('Eigenkapital <b>' + ek + '</b>'); if (ti) t.push('Tilgung <b>' + ti + '</b>'); if (zb) t.push('Zinsbindung <b>' + zb + '</b>'); if (zi) t.push('Zins ' + zi);
+        await b2oZeile(s, 'Finanzierungsannahmen', (t.length ? e1Liste(t) + '. ' : '') + 'Mit diesen Werten startet jedes neue Objekt, im Objekt änderst du sie jederzeit.');
+      },
+      async function (s) {   /* 4 · Steuer */
+        var W = e1Werte(/^Steuer$/);
+        if (!W.karte) return;
+        W.karte.scrollIntoView({ block: 'center' }); await warte(400);
+        await zeige(function () { return e1Werte(/^Steuer$/).karte; }, 8);
+        var labels = W.werte.map(function (w) { return w.l; }).filter(Boolean).slice(0, 4);
+        await b2oZeile(s, 'Steuer', (labels.length ? e1Liste(labels) + '. ' : '') + 'Daraus rechnet DealPilot deinen Grenzsteuersatz, für den Cashflow nach Steuern in jedem Objekt.');
+      },
+      async function (s) {   /* 5 · Vorbelegung für neue Objekte */
+        var W = e1Werte(/^Vorbelegung für neue Objekte$/);
+        if (!W.karte) return;
+        W.karte.scrollIntoView({ block: 'center' }); await warte(400);
+        await zeige(function () { return e1Werte(/^Vorbelegung für neue Objekte$/).karte; }, 8);
+        var t = [], no = e1Wert(W, /^Notar/), gb = e1Wert(W, /^Grundbuch/), mk = e1Wert(W, /^Makler/), bl = e1Wert(W, /^Bundesland/);
+        if (mk) t.push('Makler ' + mk); if (no) t.push('Notar ' + no); if (gb) t.push('Grundbuch ' + gb); if (bl) t.push('Bundesland ' + bl);
+        await b2oZeile(s, 'Kaufnebenkosten', (t.length ? e1Liste(t) + '. ' : '') + 'Die Grunderwerbsteuer kommt später aus der Postleitzahl des Objekts.');
+        r6EinstellungenZu(); await warte(800);
+      },
+      async function (s) {   /* 6 · das erste Objekt: Unterlagen hineinziehen oder neu anlegen */
+        if (e1StartAuf()) {
+          await warteAuf(function () { return q('#dps-drop'); }, 4000); await warte(800);
+          await zeige(function () { return q('#dps-drop'); }, 10);
+          await b2oZeile(s, 'Dein erstes Objekt', 'Am schnellsten mit Unterlagen: <b>Exposé, Mietaufstellung oder Kaufvertrag hineinziehen</b>. DealPilot liest jeden Wert mit Quelle und fragt dann, wofür das Objekt ist.');
+          startZu(); await warte(600);
+        }
+        await rhStart(0);
+        rhExperte();
+        await warte(900);
+        var wege = ['import', 'voice', 'immometrica', 'gefuehrt', 'dealpilot'].filter(function (x) { return rhKachel(x)(); }).map(rhNameKachel).filter(Boolean);
+        await zeige(function () { return q('#oab-bar'); }, 8);
+        await b2oZeile(s, 'Oder: Neues Objekt', 'Leer angelegt, oben die Datenaufnahme' + (wege.length ? ' mit <b>' + wege.length + ' Wegen</b>: ' + e1Liste(wege) : '') + '. Einer reicht, den Rest fragt DealPilot nach.');
+      },
+      async function (s) {   /* 7 · Verbindungen */
+        if (!e1StartAuf()) return;
+        await warteAuf(e1Kachel('verbindungen'), 4000); await warte(600);
+        var vk = e1Kachel('verbindungen');
+        if (!vk()) { startZu(); return; }
+        await zeige(vk, 10);
+        try { vk().click(); } catch (e) {}
+        await warteAuf(function () { return q('#dpsv .dpsw-k'); }, 5000);
+        await warte(2200);   /* Stand je Verbindung kommt per GET nach */
+        kegelHoch(true);
+        var namen = [].filter.call(document.querySelectorAll('#dpsv .dpsv-zeile'), function (z) { return z.offsetWidth && !z.hidden; })
+          .map(function (z) { var b = z.querySelector('b'); return b ? r6Text(b) : ''; }).filter(Boolean).slice(0, 6);
+        await zeige(function () { return q('#dpsv .dpsw-k'); }, 8);
+        await b2oZeile(s, 'Verbindungen', (namen.length ? '<b>' + e1Liste(namen) + '</b>, ' : '') + 'jede mit ihrem Stand. Verbunden wird nur, was du willst, Zugangsdaten bleiben verschlüsselt.');
+        await b2oZeile(s, 'Mit Claude oder ChatGPT', 'Einmal verbunden, fragst du deine Objekte im Chat ab: Kennzahlen, Steuer, Unterlagen. Rechnen tut DealPilot, der Chat erklärt.');
+        kegelHoch(false);
+        e1Zu(); startZu(); await warte(700);
+      },
+      async function (s) {   /* 8 · Hilfe mit F1 */
+        try { if (window.DpPilot && DpPilot.f1) DpPilot.f1(); else if (window.DealPilotBlase && DealPilotBlase.hilfe) DealPilotBlase.hilfe(); } catch (e) {}
+        await warteAuf(function () { var b = q('#dp-blase.an'); return b && b.offsetWidth ? b : null; }, 4000);
+        await warte(900);
+        kegelHoch(true);
+        await zeige(function () { return q('#dp-blase.an'); }, 8);
+        await b2oZeile(s, 'Hilfe mit F1', 'Wo du auch bist: <b>F1</b> öffnet die Pilot-Hilfe. Suchen kostet nichts, dazu Themen, der Prozess-Atlas und „Zeig mir das Feld“.');
+        kegelHoch(false);
+        try { if (window.DealPilotBlase) DealPilotBlase.zu(); } catch (e) {}
+        await warte(700);
+      },
+      async function (s) {   /* 9 · Videothek */
+        if (!e1StartAuf()) return;
+        var lern = function () { var e = q('#dp-start .dps-lernen'); return e && e.offsetWidth ? e : null; };
+        await warteAuf(lern, 4000); await warte(800);
+        var n3 = startNamen('.dps-lernen .dps-k2');
+        if (lern()) {
+          lern().scrollIntoView({ block: 'center' }); await warte(300);
+          await zeige(lern, 10);
+          await b2oZeile(s, 'Lernen', (n3.length ? '<b>' + e1Liste(n3) + '</b>. ' : '') + 'Die Videothek zeigt jeden Bereich in wenigen Minuten, echte Aufnahmen aus der App.');
+        }
+        startZu(); await warte(600);
+      }
+    ]
+  };
+
   /* v3502 · Marcel 16.11.2026: die Videoreihe läuft nicht mehr in info@, sondern in einem Konto mit Kopien der
      Demo-Objekte (tools/videoreihe-konto-anlegen.js). Die festen Kennungen der Drehbücher zeigen auf die Originale;
      liegt die Zuordnung Original → Kopie in localStorage dpm_kennungen (setzt nur das Aufnahmewerkzeug), werden sie
