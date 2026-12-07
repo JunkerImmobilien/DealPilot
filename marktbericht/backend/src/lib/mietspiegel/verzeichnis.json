@@ -87,7 +87,8 @@
    "hinweis": "Tabellenanalyse je Quartier (Vorgänger 2024 genauso); 2026-Daten aus Suchauszug des PDFs, Vorgänger 2024 selbst gelesen",
    "werte_nutzung": "verboten",
    "werte_nutzung_grund": "Speicherung für gewerbliche Zwecke nur mit Genehmigung des Herausgebers",
-   "werte_nutzung_beleg": "„Es ist nicht gestattet, ohne ausdrückliche Genehmigung des Herausgebers diese Veröffentlichung oder Auszüge daraus für gewerbliche Zwecke zu vervielfältigen oder in elektronische Systeme einzuspeichern.“ (Impressum, PDF-Seite 2)"
+   "werte_nutzung_beleg": "„Es ist nicht gestattet, ohne ausdrückliche Genehmigung des Herausgebers diese Veröffentlichung oder Auszüge daraus für gewerbliche Zwecke zu vervielfältigen oder in elektronische Systeme einzuspeichern.“ (Impressum, PDF-Seite 2)",
+   "werte_ohne_datei": "Raster lokal (Gruppe a: Stadt Herausgeberin, Speicherverbot), nicht im Repo; Standard Lage 3, Zustand und Ausstattung normal (07.12.2026), wartet auf die Zensuszeilen (raster-wartet-zensus)"
   },
   {
    "ags": "12053000",
@@ -4466,7 +4467,8 @@
    "hinweis": "Online-Mietspiegelrechner der Stadt; Ausstattungsklassentabelle",
    "werte_nutzung": "verboten",
    "werte_nutzung_grund": "Speicherung nur mit Genehmigung des Herausgebers",
-   "werte_nutzung_beleg": "„Ansonsten ist es ohne ausdrückliche Genehmigung der Herausgeber nicht gestattet, diese Daten oder Teile daraus zu vervielfältigen oder in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 32)"
+   "werte_nutzung_beleg": "„Ansonsten ist es ohne ausdrückliche Genehmigung der Herausgeber nicht gestattet, diese Daten oder Teile daraus zu vervielfältigen oder in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 32)",
+   "werte_ohne_datei": "Raster lokal (Gruppe a: Stadt Herausgeberin, Speicherverbot), nicht im Repo; Standard Ausstattungsklasse III (07.12.2026), wartet auf die Zensuszeilen (raster-wartet-zensus)"
   },
   {
    "ags": "14523320",
@@ -16364,11 +16366,11 @@
    "form": "tabelle",
    "quelle_geprueft_am": "2026-12-07",
    "beleg": "Stadtseite https://www.stadt-altenburg.de/seite/497887/mietspiegel.html; PDF Teil I S. 1 („Der Mietspiegel gilt ab dem 01.01.2026. Die Geltungsdauer ist befristet bis 31.12.2027.“), Teil II S. 7 Tabelle, Vorbemerkungen § 558c Abs. 1 BGB",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 31.093). Tabelle Baujahr (bis 1968 und 1969–1990 je teilweise/grundhaft saniert, 1991–2010, ab 2011) × Wohnfläche (3 Klassen), Spanne und Mittelwert; keine Ein- und Zweifamilienhäuser. 07.12.2026 (Runde 7): Raster gelesen, liegt aber nur in raster-wartet-standard: das Dokument nennt keinen Standard-Sanierungsgrad, ohne ihn rechnet der Kern auch für die Baujahre ab 1991 keinen Wert (Frage an Marcel).",
+   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 31.093). Tabelle Baujahr (bis 1968 und 1969–1990 je teilweise/grundhaft saniert, 1991–2010, ab 2011) × Wohnfläche (3 Klassen), Spanne und Mittelwert; keine Ein- und Zweifamilienhäuser. 07.12.2026: Raster gelesen; Standard-Sanierungsgrad „teilweise saniert“ gewählt (Marcel: „das musst du entscheiden“; S. 5: grundhaft saniert erst ab sechs von acht Merkmalen, also die Ausnahme). Raster liegt in raster-wartet-zensus, bis die Zensuszeilen der Gemeinde von Staging geholt sind.",
    "werte_nutzung": "vorbehalt",
    "werte_nutzung_grund": "Rechtevorbehalt der Herausgeberin (Nachdruck nur mit Genehmigung), kein ausdrückliches Speicherverbot",
    "werte_nutzung_beleg": "„Nachdruck nur mit Genehmigung“, „Verwendung des Materials nur mit Quellenangabe“ (Impressum, Seite 2)",
-   "werte_ohne_datei": "Raster lokal (Gruppe a: Stadt Herausgeberin, Rechtevorbehalt), nicht im Repo; wartet auf den Standard-Sanierungsgrad"
+   "werte_ohne_datei": "Raster lokal (Gruppe a: Stadt Herausgeberin, Rechtevorbehalt), nicht im Repo; Standard gesetzt 07.12.2026, wartet auf die Zensuszeilen (raster-wartet-zensus)"
   },
   {
    "ags": "09463000",
