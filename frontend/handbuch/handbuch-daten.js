@@ -734,7 +734,7 @@ window.DP_HANDBUCH = {
    "titel": "",
    "tip": {
     "titel": "Baujahr",
-    "text": "Errichtungsjahr des Gebäudes. Bestimmt den linearen AfA-Satz: fertiggestellt vor 1925 = 2,5%, 1925 bis 2022 = 2,0%, fertiggestellt ab 2023 = 3,0% (§ 7 Abs. 4 Satz 1 Nr. 2 EStG). 5,0% degressiv (§ 7 Abs. 5a) nur bei Baubeginn oder Kaufvertrag zwischen 01.10.2023 und 30.09.2029. Auch relevant für GEG-Sanierungspflichten. Im Marktbericht: Baujahr und Modernisierungspunkte ergeben die Restnutzungsdauer — sie bestimmt im Ertragswert den Vervielfältiger und im Sachwert die Alterswertminderung.",
+    "text": "Errichtungsjahr des Gebäudes. Bestimmt den linearen AfA-Satz: fertiggestellt vor 1925 = 2,5%, 1925 bis 2022 = 2,0%, fertiggestellt ab 2023 = 3,0% (§ 7 Abs. 4 Satz 1 Nr. 2 EStG). 5,0% degressiv (§ 7 Abs. 5a) nur bei Baubeginn oder Kaufvertrag zwischen 01.10.2023 und 30.09.2029. Auch relevant für Nachrüstpflichten nach dem Gebäudemodernisierungsgesetz. Im Marktbericht: Baujahr und Modernisierungspunkte ergeben die Restnutzungsdauer — sie bestimmt im Ertragswert den Vervielfältiger und im Sachwert die Alterswertminderung.",
     "beispiel": "",
     "paragraf": "§ 7 Abs. 4 EStG"
    },
@@ -959,7 +959,7 @@ window.DP_HANDBUCH = {
     "titel": "Energieklasse",
     "text": "Die Energieklasse (A+ bis H) zeigt den Energieverbrauch des Gebäudes. Sie steht im Energieausweis und ist seit 2014 Pflichtangabe in Immobilien-Inseraten. A+ = sehr sparsam (Passivhaus), H = sehr hoher Verbrauch (unsaniert).",
     "beispiel": "Beispiel: B = Effizienzhaus 70, üblich für Neubauten ab 2016.",
-    "paragraf": "GEG § 86"
+    "paragraf": "§ 86 GModG"
    },
    "ds2": true,
    "pflichtMarke": false,
@@ -1120,7 +1120,7 @@ window.DP_HANDBUCH = {
    "titel": "",
    "tip": {
     "titel": "Bekannte Risiken",
-    "text": "Risiken die dir bewusst sind — z.B. Sanierungsstau am Dach, anstehende GEG-Pflicht für Heizungstausch, Mieterwechsel geplant. Hilft dir bei späteren Verhandlungen ehrlich zu bleiben und fließt in die KI-Risikoanalyse.",
+    "text": "Risiken die dir bewusst sind — z.B. Sanierungsstau am Dach, anstehender Heizungstausch, Mieterwechsel geplant. Hilft dir bei späteren Verhandlungen ehrlich zu bleiben und fließt in die KI-Risikoanalyse.",
     "beispiel": "",
     "paragraf": ""
    },

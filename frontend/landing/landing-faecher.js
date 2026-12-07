@@ -141,7 +141,7 @@
         quelle: 'backend/src/services/dokumentSchemas.js (Typ marktbericht)',
         felder: [['Durchschnittsmiete', '12,00 € / m²', 'lage'], ['Mietentwicklung', '+1,5 % im Jahr', 'lage'], ['Vergleichswert', '200.000 €', 'upside'], ['Preisentwicklung', 'steigend', 'upside'], ['Bevölkerung', 'stabil', 'lage'], ['Nachfrage', 'stark', 'lage']],
         daten: { marktmiete: 12, mietwachstumPct: 1.5, marktwert: 200000, wertsteigerung: 'hoch', bevoelkerung: 'stabil', nachfrage: 'stark' } },
-      { id: 'energie', art: 'Energieausweis', titel: 'Energieausweis nach GEG', unter: 'Bedarf oder Verbrauch · Beispiel',
+      { id: 'energie', art: 'Energieausweis', titel: 'Energieausweis nach GModG', unter: 'Bedarf oder Verbrauch · Beispiel',
         quelle: 'dokumentSchemas.js (Typ energieausweis)',
         felder: [['Effizienzklasse', 'D', 'risiko'], ['Modernisierungsbedarf', 'gering', 'upside']],
         daten: { energieKlasse: 'D', entwicklungsmoeglichkeiten: 'begrenzt' } },

@@ -222,7 +222,7 @@
       kurz: 'Energieeffizienzklasse A bis H aus dem Energieausweis. Sie wirkt \u00fcber den Markt, nicht \u00fcber die Herstellungskosten.',
       woher: 'Energieausweis, Seite 1 \u2014 der Buchstabe neben dem Farbband. Beim Verkauf ist er vorzulegen.',
       lang: 'Verbrauchs- und Bedarfsausweis sind nicht dasselbe: der Verbrauchsausweis bildet das Heizverhalten der bisherigen Bewohner ab und schwankt deutlich. Trag ein, was im Ausweis steht \u2014 die Einordnung geh\u00f6rt in den Bericht, nicht in deine Sch\u00e4tzung.',
-      grund: '\u00a7\u00a7 80 ff. GEG'
+      grund: '\u00a7\u00a7 80 ff. GModG'   /* v6420 · vormals GEG, seit 29.07.2026 Gebaeudemodernisierungsgesetz (BGBl. 2026 I Nr. 226) */
     },
     quality: {
       kurz: 'Ausstattungsqualit\u00e4t im Vergleich zum ortsüblichen Standard des Baujahrs \u2014 nicht zum Neubaustandard von heute.',

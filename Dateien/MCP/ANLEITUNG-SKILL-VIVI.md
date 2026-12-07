@@ -11,6 +11,7 @@ Stand 06.12.2026, v6270. Mit dem Skill nutzt Claude die Connectoren DealPilot un
 | Mieteingänge gegen Soll | „Sind 2025 alle Mieten eingegangen?“ | Mietzahlungen und Mieterkonto (nur mit Connector ViVi), sonst Jahressumme | Ist-Miete je Wohnung, Plan gegen Ist |
 | Mieterhöhungsspielraum | „Wo kann ich die Miete erhöhen?“ | letzte Erhöhung, Index, Staffel | Mietspiegel, zulässige Miete, frühester Termin |
 | Jahresabschluss je Objekt | „Jahresabschluss 2025 für die Lindenallee.“ | offene Vorgänge, Handwerkerrechnungen, Restschuld | Jahresabschluss, geführter Abgleich, Festschreiben auf Wunsch |
+| Fragen je Objekt (seit v6420) | „Welche Fristen stehen an?“, „Was bleibt beim Verkauf?“, „Wie ist das Objekt versichert?“, „Wann läuft der Energieausweis ab?“ | Versicherungskosten zum Vergleich | `objekt_termine`, `objekt_verkauf`, `objekt_versicherungen`, `objekt_energie` |
 
 Die Abrechnung an die Mieter mit Mieterbrief erstellt ViVi selbst. Der Skill prüft sie vorher.
 

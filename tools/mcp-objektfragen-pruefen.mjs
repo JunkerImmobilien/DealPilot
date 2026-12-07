@@ -6,7 +6,9 @@
       B  objekt_verkauf: Handrechnung eines Falls (Kaufnebenkosten, AfA linear monatsgenau, Gewinn § 23, Steuer mit Grenzsatz und Soli),
          Frist abgelaufen, Gesellschaft, ohne Wert (nie der Kaufpreis als Wert), eigene Preisangabe, Anlage V statt linear, ohne AfA,
          Vorfälligkeit nur als Hinweis (§ 490 Abs. 2, § 489 Abs. 1 Nr. 2 BGB)
-      C  objekt_termine: Zinsbindung aus dem gespeicherten Ende, Mieterhöhung aus _soll_einheiten, Zehnjahresfrist, Abgabefristen § 149 AO
+      C  objekt_termine: Zinsbindung aus dem gespeicherten Ende, Mieterhöhung aus _soll_einheiten, Zehnjahresfrist, Abgabefristen § 149 AO,
+         v6420 Ablauf des Energieausweises (Feld ea_gueltig_bis, Rückfall Kernfakten der Unterlagen, abgelaufen, fehlt), Kette Einlesen → Feld
+         (dokument-import.js ZIEL/NUR_AUS, mcp/dokumente.js, index.html, storage.js FIELDS und Reset)
          mit Wochenende, Grundsteuer § 28 GrStG, Nebenkostenabrechnung § 556 Abs. 3 BGB, Bestand ohne id, Erinnerung an/aus
       D  objekt_versicherungen: Belege je Jahr (nur Summe und Anzahl), keine Namen und Dateinamen, ETW über die Gemeinschaft, fehlt mit Weg
       E  objekt_energie: Nachrüstpflicht wie haus-check-pdf.js h7 (Regel im Quelltext gegengelesen), § 72 nie als geltende Pflicht,
@@ -38,6 +40,7 @@ const OBJ = {
     _kpis_afa_geb_basis: 300000, _kpis_afa_satz: 2, _kpis_afa_methode: 'linear', svwert: '520.000', svw_herkunft: 'gutachten', grenz: '42',
     d1: '320.000', d1_bindj: '10', d1_auszahl: '2020-04', _kpis_bindung_ende: '2030-04', _kpis_rs_bindung: 230000, halter: 'privat', _deal_won: true, exitstr: 'Langfristig halten',
     eq_heating: 'ZENTRALHEIZUNG', mod_heizung: '10 - 20 Jahre', ausst_heizung: '3', ds2_energie: 'E', nhk_dach: '2', nhk_geschosse: '1', grundsteuer: '840',
+    ea_gueltig_bis: '2029-03-11', ea_bj_waermeerzeuger: '2015', ea_energietraeger: 'Erdgas',   /* v6420 · aus dem Einlesen des Energieausweises */
     _soll_einheiten: { stand: '2026-11-11', einheiten: [{ nr: '1', status: 'vermietet', ist_monat: 600, soll_monat: 660, verlangbar_ab: '2027-03', wirksam_ab: '2027-06' },
       { nr: '2', status: 'vermietet', ist_monat: 500, soll_monat: 540, verlangbar_ab: '2026-10', wirksam_ab: '2027-01' }, { nr: '3', status: 'leer', verlangbar_ab: '2027-01' }] },
     _jahre: { 2025: { steuer_status: 'erklaert' } },
@@ -221,6 +224,33 @@ console.log('C · objekt_termine');
   ok(!alle.termine.some((x) => x.objekt_id === ID(3) && /§ 23 EStG/.test(x.was)), 'GmbH ohne Zehnjahresfrist im Kalender');
   const reihe = alle.termine.map((x) => x.lage);
   ok(reihe.indexOf('jetzt') <= reihe.indexOf('spaeter') && (reihe.indexOf('erledigt') < 0 || reihe.lastIndexOf('spaeter') < reihe.indexOf('erledigt')), 'Reihenfolge: jetzt und bald zuerst, Erledigtes zuletzt');
+  /* v6420 · Energieausweis läuft ab: aus dem Feld des Einlesens, Rückfall auf die Kernfakten der Unterlagen, abgelaufen, fehlt */
+  const ea = such(/Energieausweis läuft ab am/);
+  ok(ea && ea.datum === '2029-03-11' && ea.art === 'Energie' && /11\.03\.2029/.test(ea.was) && /§ 80 Abs\. 3 bis 5 GModG/.test(ea.was) && /§ 79 Abs\. 3 GModG/.test(ea.was) && ea.quelle === 'eingelesener Energieausweis',
+    'Energieausweis läuft ab am 11.03.2029 (Feld ea_gueltig_bis), mit § 79 Abs. 3 und § 80 Abs. 3 bis 5 GModG');
+  ok(alle.termine.some((x) => x.objekt_id === ID(1) && /Energieausweis läuft ab/.test(x.was)), 'auch im Bestand ohne id');
+  const fk = OF.termineAus({ id: ID(8), seq_no: 'x', data: { kp: '1', _dok_auswertung: JSON.stringify({ dokumente: [
+    { typ: 'energieausweis', label: 'Energieausweis', datei: 'alt.pdf', fakten: ['Effizienzklasse D', 'gültig bis 01.02.2020', 'Wärmeerzeuger Baujahr 1990'] },
+    { typ: 'energieausweis', label: 'Energieausweis', datei: 'neu.pdf', fakten: ['Effizienzklasse C', 'Energieträger Heizöl', 'Wärmeerzeuger Baujahr 1994', 'gültig bis 14.03.2027'] }] }) } }, { heute: HEUTE, halter: 'privat' });
+  const fkT = fk.termine.find((x) => /Energieausweis/.test(x.was));
+  ok(fkT && fkT.datum === '2027-03-14' && fkT.quelle === 'Unterlagen, Energieausweis' && fkT.lage === 'spaeter', 'Rückfall: ältere Objekte aus den Kernfakten der Unterlagen, der zuletzt gelesene Ausweis gilt (14.03.2027)');
+  const aa = OF.ausweisAus({ _dok_auswertung: { dokumente: [{ typ: 'energieausweis', fakten: ['Wärmeerzeuger Baujahr 1994', 'Energieträger Heizöl'] }] } });
+  ok(aa.baujahr_waermeerzeuger === 1994 && aa.energietraeger === 'Heizöl' && aa.gueltig_bis === null, 'Rückfall liest Wärmeerzeuger und Energieträger, ohne Datum kein Datum');
+  const ab = OF.termineAus({ id: ID(8), seq_no: 'x', data: { kp: '1', ea_gueltig_bis: '2026-06-30' } }, { heute: HEUTE, halter: 'privat' }).termine.find((x) => /Energieausweis/.test(x.was));
+  ok(ab && /ist abgelaufen am 30\.06\.2026/.test(ab.was) && ab.lage === 'vorbei', 'Gegenprobe abgelaufen: „ist abgelaufen am 30.06.2026“, Lage vorbei');
+  const of = OF.termineAus({ id: ID(8), seq_no: 'x', data: { kp: '1', _dok_auswertung: { dokumente: [{ typ: 'energieausweis', label: 'Energieausweis', datei: 'x.pdf' }] } } }, { heute: HEUTE, halter: 'privat' });
+  ok(!of.termine.some((x) => /Energieausweis/.test(x.was)) && of.fehlt.some((f) => /Energieausweis gültig bis/.test(f.was) && f.werkzeug === 'unterlagen_hochladen'), 'Ausweis ohne Datum: kein Termin, unter fehlt mit Weg zum erneuten Einlesen');
+  const oh = OF.termineAus({ id: ID(8), seq_no: 'x', data: { kp: '1' } }, { heute: HEUTE, halter: 'privat' });
+  ok(!oh.termine.some((x) => /Energieausweis/.test(x.was)) && !oh.fehlt.some((f) => /Energieausweis/.test(f.was)), 'Gegenprobe ohne Ausweis: weder Termin noch fehlt');
+  /* Kette Einlesen → Feld: dieselben drei Felder in dokument-import.js, im Spiegel mcp/dokumente.js, als Feld in index.html, in storage.js FIELDS und Reset */
+  const di = fs.readFileSync(path.join(WURZEL, 'frontend/js/dokument-import.js'), 'utf8'), md = fs.readFileSync(path.join(WURZEL, 'backend/src/services/mcp/dokumente.js'), 'utf8');
+  const ix = fs.readFileSync(path.join(WURZEL, 'frontend/index.html'), 'utf8'), stg = fs.readFileSync(path.join(WURZEL, 'frontend/js/storage.js'), 'utf8');
+  const KETTE = [['gueltig_bis', 'ea_gueltig_bis', 'datum'], ['baujahr_waermeerzeuger', 'ea_bj_waermeerzeuger', 'jahr'], ['wesentlicher_energietraeger', 'ea_energietraeger', 'text']];
+  ok(KETTE.every(([k, f, a]) => [di, md].every((q) => new RegExp(k + ": \\['" + f + "', '[^']+', '" + a + "'\\]").test(q) && new RegExp(k + ': \\{ energieausweis: 1 \\}').test(q))),
+    'ZIEL und NUR_AUS: gültig bis, Wärmeerzeuger, Energieträger nur aus dem Energieausweis (dokument-import.js und Spiegel mcp/dokumente.js)');
+  ok(KETTE.every(([, f]) => new RegExp('<input type="hidden" id="' + f + '"').test(ix) && stg.split("'" + f + "'").length === 3), 'Felder in index.html, in storage.js FIELDS und im Reset beim Objektwechsel');
+  const schema = fs.readFileSync(path.join(WURZEL, 'backend/src/services/dokumentSchemas.js'), 'utf8');
+  ok(/"gueltig_bis": string DD\.MM\.JJJJ/.test(schema) && /"baujahr_waermeerzeuger": number/.test(schema) && /"wesentlicher_energietraeger": string/.test(schema), 'die Auslese des Energieausweises liefert die drei Schlüssel (dokumentSchemas.js)');
 }
 
 /* ── D · Versicherungen ── */
@@ -249,6 +279,10 @@ console.log('E · objekt_energie');
   const hz = e.pflichten.find((p) => p.thema === 'Heizung');
   ok(/aufgehoben/.test(hz.paragraf) && /§ 43/.test(hz.paragraf) && !texte(e).some((t) => /§ 72 GEG|Austauschpflicht gilt|musst .* austauschen/.test(t)), '§ 72 nie als geltende Pflicht, §§ 71 bis 73 als aufgehoben, § 43 bei neuer Öl- oder Gasheizung');
   ok(e.pflichten.some((p) => /§ 80 Abs\. 3 bis 5, § 79 Abs\. 3 GModG/.test(p.paragraf) && /zehn Jahre/.test(p.text)) && e.pflichten.some((p) => /§ 87 GModG/.test(p.paragraf)), 'Energieausweis § 79 Abs. 3, § 80 Abs. 3 bis 5, Anzeige § 87 GModG');
+  /* v6420 · Ausweis mit Gültigkeit, Wärmeerzeuger und Energieträger aus dem Einlesen */
+  ok(e.energieausweis.gueltig_bis === '11.03.2029' && e.energieausweis.abgelaufen === false && e.heizung.baujahr_waermeerzeuger === 2015 && e.heizung.energietraeger === 'Erdgas'
+    && /gültig bis 11\.03\.2029/.test(e.pflichten.find((p) => p.thema === 'Energieausweis').stand) && /Wärmeerzeuger von 2015 laut Energieausweis, Erdgas/.test(hz.stand), 'Energieausweis gültig bis 11.03.2029, Wärmeerzeuger 2015 (Erdgas) im Stand der Heizung');
+  ok(/Wärmeerzeuger \| Baujahr 2015, Erdgas/.test(OF.markdown(e)) && /gültig bis 11\.03\.2029/.test(OF.markdown(e)), 'Text ohne Ansicht nennt Wärmeerzeuger und Gültigkeit');
   const z = await OF.objekt_energie(ctx(), { id: ID(4) });
   const nz = z.pflichten.find((p) => p.thema === 'Nachrüstpflichten');
   ok(nz.frist === '15.09.2027' && /§ 35 Abs\. 3/.test(nz.text) && /oberste Geschossdecke oder das Dach darüber/.test(nz.text) && /Garage oder Dachboden/.test(nz.text), 'ZFH 1964, Kauf 15.09.2025: Frist bis 15.09.2027 (§ 35 Abs. 3), Dach ausgebaut, ohne Keller');

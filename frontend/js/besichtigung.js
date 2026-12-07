@@ -104,12 +104,13 @@
       t.forEach(function (x) { if (x && x.gewerk === 'heizung' && x.jahr && x.richtung !== 'negativ' && (!heizJahr || x.jahr > heizJahr)) { heizJahr = +x.jahr; heizBeleg = x.zitat || ''; } });
     } catch (e) {}
     var modH = zahl(val('mod_heizung'));
-    if (heizJahr && JAHR - heizJahr >= 28) p.push({ id: 'o-heiz-j', prio: 1, titel: 'Heizung von ' + heizJahr + ': Austauschpflicht prüfen',
-      text: 'Öl- und Gaskessel, die älter als 30 Jahre sind, müssen in vielen Fällen ersetzt werden. Ausgenommen sind Brennwert- und Niedertemperaturkessel. Typenschild ansehen.',
+    if (heizJahr && JAHR - heizJahr >= 28) p.push({ id: 'o-heiz-j', prio: 1, titel: 'Heizung von ' + heizJahr + ': Alter und Zustand prüfen',
+      /* v6420 · die Austauschpflicht (§ 72 GEG) ist seit 29.07.2026 aufgehoben (Art. 1 Nr. 32, BGBl. 2026 I Nr. 226). Ein alter Kessel bleibt ein Kostenpunkt. */
+      text: 'Eine Pflicht zum Austausch alter Öl- und Gaskessel gibt es seit dem 29.07.2026 nicht mehr (Gebäudemodernisierungsgesetz). Ein Kessel über 30 Jahre ist trotzdem ein Kostenpunkt. Typenschild ansehen und das letzte Protokoll des Schornsteinfegers zeigen lassen.',
       herkunft: 'Exposé' + (heizBeleg ? ': „' + kurz(heizBeleg, 70) + '“' : '') });
     /* Energieklasse A+ bis C spricht gegen einen Kessel aus der Bauzeit (gemessen Westerfeldstr. 140: Bj 1967, Klasse B) */
     else if (!heizJahr && bj && JAHR - bj >= 30 && (modH == null || modH === 0) && !/^(A+?|B|C)$/.test(val('ds2_energie').toUpperCase())) p.push({ id: 'o-heiz-bj', prio: 1, titel: 'Heizung womöglich aus dem Baujahr ' + bj,
-      text: 'Ohne Angabe zur Modernisierung kann die Heizung über 30 Jahre alt sein. Dann gilt oft eine Austauschpflicht. Baujahr vom Typenschild notieren.',
+      text: 'Ohne Angabe zur Modernisierung kann die Heizung über 30 Jahre alt sein. Eine Austauschpflicht gibt es nicht mehr, die Erneuerung ist aber absehbar. Baujahr vom Typenschild notieren.',
       herkunft: 'Objektdaten: Baujahr, keine Heizungsmodernisierung eingetragen' });
     var ek = val('ds2_energie').toUpperCase();
     if (/^[FGH]$/.test(ek)) p.push({ id: 'o-ek', prio: 1, titel: 'Energieklasse ' + ek + ': Sanierungsbedarf genau ansehen',

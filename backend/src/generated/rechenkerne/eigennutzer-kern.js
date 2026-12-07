@@ -162,7 +162,7 @@
       if (ekAdj != null) { s += ekAdj; if (ekAdj <= -8) hinweise.push('Energieklasse ' + ek + ': hohe Energiekosten, Sanierung einplanen.'); }
     }
     var hz = num(z.heizung_baujahr), jetzt = num(z.stichjahr) || new Date().getFullYear();
-    if (hz != null && jetzt - hz >= 30) { s -= 8; hinweise.push('Heizung von ' + hz + ': nach dem Eigentümerwechsel kann eine Austauschpflicht greifen, bitte prüfen.'); }
+    if (hz != null && jetzt - hz >= 30) { s -= 8; hinweise.push('Heizung von ' + hz + ': über 30 Jahre alt, Erneuerung einplanen. Eine Austauschpflicht gibt es seit dem 29.07.2026 nicht mehr.'); }   /* v6420 · § 72 GEG gestrichen, BGBl. 2026 I Nr. 226 */
     if (z.renovierungsbeduerftig) { s -= 12; hinweise.push('Laut Unterlagen renovierungsbedürftig.'); }
     var risk = num(z.risiken_n); if (risk) { s -= Math.min(15, risk * 4); hinweise.push(risk + (risk === 1 ? ' Risiko' : ' Risiken') + ' aus den Unterlagen.'); }
     if (objektart === 'etw' && weg) {

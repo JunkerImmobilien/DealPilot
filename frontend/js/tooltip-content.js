@@ -51,7 +51,7 @@
       title: 'Energieklasse',
       body: 'Die Energieklasse (A+ bis H) zeigt den Energieverbrauch des Gebäudes. Sie steht im Energieausweis und ist seit 2014 Pflichtangabe in Immobilien-Inseraten. A+ = sehr sparsam (Passivhaus), H = sehr hoher Verbrauch (unsaniert).',
       example: 'Beispiel: B = Effizienzhaus 70, üblich für Neubauten ab 2016.',
-      paragraph: 'GEG § 86',
+      paragraph: '§ 86 GModG',   /* v6420 · GEG seit 29.07.2026 Gebäudemodernisierungsgesetz (BGBl. 2026 I Nr. 226, Art. 1 Nr. 1), § 86 Energieeffizienzklasse unverändert */
       severity: 'beginner'
     },
     /* v3003 · Marcel 27.10.2026: „die Parameter der Verkehrswerte erklären" - wofür das Feld im Marktbericht gebraucht wird */
@@ -120,7 +120,7 @@
     },
     'tab1.baujahr': {
       title: 'Baujahr',
-      body: 'Errichtungsjahr des Gebäudes. Bestimmt den linearen AfA-Satz: fertiggestellt vor 1925 = 2,5%, 1925 bis 2022 = 2,0%, fertiggestellt ab 2023 = 3,0% (§ 7 Abs. 4 Satz 1 Nr. 2 EStG). 5,0% degressiv (§ 7 Abs. 5a) nur bei Baubeginn oder Kaufvertrag zwischen 01.10.2023 und 30.09.2029. Auch relevant für GEG-Sanierungspflichten. Im Marktbericht: Baujahr und Modernisierungspunkte ergeben die Restnutzungsdauer, sie bestimmt im Ertragswert den Vervielfältiger und im Sachwert die Alterswertminderung.',
+      body: 'Errichtungsjahr des Gebäudes. Bestimmt den linearen AfA-Satz: fertiggestellt vor 1925 = 2,5%, 1925 bis 2022 = 2,0%, fertiggestellt ab 2023 = 3,0% (§ 7 Abs. 4 Satz 1 Nr. 2 EStG). 5,0% degressiv (§ 7 Abs. 5a) nur bei Baubeginn oder Kaufvertrag zwischen 01.10.2023 und 30.09.2029. Auch relevant für Nachrüstpflichten nach dem Gebäudemodernisierungsgesetz. Im Marktbericht: Baujahr und Modernisierungspunkte ergeben die Restnutzungsdauer, sie bestimmt im Ertragswert den Vervielfältiger und im Sachwert die Alterswertminderung.',
       paragraph: '§ 7 Abs. 4 EStG',
       severity: 'beginner'
     },
@@ -136,7 +136,7 @@
     },
     'tab1.bekannte_risiken': {
       title: 'Bekannte Risiken',
-      body: 'Risiken die dir bewusst sind, z.B. Sanierungsstau am Dach, anstehende GEG-Pflicht für Heizungstausch, Mieterwechsel geplant. Hilft dir bei späteren Verhandlungen ehrlich zu bleiben und fließt in die KI-Risikoanalyse.',
+      body: 'Risiken die dir bewusst sind, z.B. Sanierungsstau am Dach, anstehender Heizungstausch, Mieterwechsel geplant. Hilft dir bei späteren Verhandlungen ehrlich zu bleiben und fließt in die KI-Risikoanalyse.',
       severity: 'pro'
     },
     /* v1253 · Testbericht: „Weiteres Notizfeld neben den Risiken und

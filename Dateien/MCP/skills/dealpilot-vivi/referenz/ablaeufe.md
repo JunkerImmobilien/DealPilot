@@ -20,7 +20,7 @@ Werkzeuge mit Namen in `code` gehören zum Connector DealPilot. „Connector ViV
    - Posten, die nicht umlagefähig sind, aber umgelegt würden
    - Kostenart mit mehr als 20 Prozent Sprung zum Vorjahr (Vorjahr mit `vivi_belege` jahr-1)
    - Monate ohne Beleg bei laufenden Kosten (Müll, Wasser, Strom Allgemein)
-   - Frist: Die Abrechnung muss den Mietern spätestens zwölf Monate nach Ende des Abrechnungszeitraums zugehen (§ 556 Abs. 3 BGB). Für das Jahr 2025 also bis 31.12.2026.
+   - Frist: Die Abrechnung muss den Mietern spätestens zwölf Monate nach Ende des Abrechnungszeitraums zugehen (§ 556 Abs. 3 BGB). Für das Jahr 2025 also bis 31.12.2026. `objekt_termine` (id) führt die Frist mit.
    - Vorauszahlung, die nach dem Ergebnis deutlich zu niedrig oder zu hoch ist (Vorschlag für die Anpassung, nur als Hinweis)
 9. Ausgabe: Tabelle Kostenart · Betrag · umlagefähig ja oder nein · Schlüssel, dann Tabelle je Wohnung · Anteil · Vorauszahlung · Ergebnis. Dann Hinweis ohne Rechtsberatung.
 
@@ -57,7 +57,15 @@ Werkzeuge mit Namen in `code` gehören zum Connector DealPilot. „Connector ViV
 1. `jahresabschluss` (jahr, id) → Strecke mit fünf Schritten (Miete, Wert, Haus und Belege, Steuer, Festschreiben), je Schritt was fehlt, und die Jahreszahlen. Ohne Werkzeug `steuer_checkliste`. Fehlende Belege über `unterlagen_hochladen` (id, jahr), in der Ansicht per Ziehen, danach `einlesen_stand`.
 2. Abläufe 1 bis 3 für das Objekt in Kurzform.
 3. `vivi_vorgaenge` (id, nur_offen true) und `vivi_handwerker` (id) → offene Schäden, Aufträge ohne Rechnung.
+   `objekt_termine` (id) → Fristen des kommenden Jahres (Zinsbindung, Mieterhöhung, Steuererklärung, Grundsteuer, Ablauf des Energieausweises). `objekt_versicherungen` (id) → Versicherungsbelege des Jahres in DealPilot, gegen die Versicherungskosten aus ViVi.
 4. `vivi_darlehen` (id, jahr) → Restschuld zum 31.12. und Zinsen des Jahres.
 5. Offene Werte nacheinander abfragen und mit `jahresabgleich_gefuehrt` (id, jahr, schritt) eintragen, gespeichert erst nach meinem Ja.
-6. Zusammenfassung „Jahr … für Objekt … abgeschlossen“ mit Einnahmen, Kosten, Zinsen, AfA, Ergebnis vor Steuern, Rückständen, offenen Punkten.
+6. Zusammenfassung „Jahr … für Objekt … abgeschlossen“ mit Einnahmen, Kosten, Zinsen, AfA, Ergebnis vor Steuern, Rückständen, offenen Punkten und den nächsten Fristen.
 7. `jahresabschluss_festschreiben` nur auf meinen ausdrücklichen Wunsch, mit Rückfrage.
+
+## Fragen je Objekt außerhalb der Abläufe
+
+- Verkauf: `objekt_verkauf` (id). Die Steuer auf den Gewinn ist eine Rechnung von DealPilot nach § 23 EStG, keine Steuerberatung. Für eine Gesellschaft gibt es keine Zehnjahresfrist.
+- Energie: `objekt_energie` (id). Der Energieausweis gilt zehn Jahre (§ 79 Abs. 3 GModG). Gültigkeit und Baujahr des Wärmeerzeugers übernimmt DealPilot beim Einlesen des Ausweises. Fehlen sie, Ausweis mit `unterlagen_hochladen` erneut einlesen.
+- Versicherungen: `objekt_versicherungen` (id). Nur was in DealPilot steht, dazu die üblichen Policen als Hinweis.
+- Termine: `objekt_termine`, mit id für ein Objekt, ohne id für den ganzen Bestand.

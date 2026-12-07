@@ -60,7 +60,7 @@ const DEMO_OBJECTS = [
       kaufdat: '2025-08-15',
       ausst: 'Normal',
       thesis: 'Solide ETW in etablierter Lage; aktuell unter Marktmiete vermietet, daher Mietsteigerungs-Potenzial. Sanierungsstand altersgerecht, kein akuter Investitionsdruck.',
-      risiken: 'Heizungsumstellung GEG könnte mittelfristig anstehen. WEG-Rücklage prüfen.',
+      risiken: 'Heizungsumstellung könnte mittelfristig anstehen. WEG-Rücklage prüfen.',
       makrolage: 'Gut',
       mikrolage: 'Durchschnittlich',
       vermstand: 'Vollvermietet',
