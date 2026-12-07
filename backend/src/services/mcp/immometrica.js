@@ -88,9 +88,11 @@ function treffer(it, inDp) {
   Object.keys(x).forEach((k) => { if (x[k] == null) delete x[k]; });
   return x;
 }
+const { NUR_EIGENE } = require('../eigeneObjekte');   /* v6530 */
 async function _inDealpilot(userId, ids) {
   if (!ids.length) return {};
-  const r = await deps().query("SELECT id, seq_no, data->>'_immometrica_id' AS imo FROM objects WHERE user_id = $1 AND data->>'_immometrica_id' = ANY($2::text[])", [userId, ids]);
+  /* v6530 · ohne Kundenstände: die Kopie eines Kundenobjekts traegt dessen _immometrica_id mit (Staging 07.12.: 6 von 10) */
+  const r = await deps().query("SELECT id, seq_no, data->>'_immometrica_id' AS imo FROM objects WHERE user_id = $1 AND " + NUR_EIGENE + " AND data->>'_immometrica_id' = ANY($2::text[])", [userId, ids]);
   const m = {}; r.rows.forEach((z) => { m[String(z.imo)] = { id: z.id, objektnummer: z.seq_no || null }; });
   return m;
 }

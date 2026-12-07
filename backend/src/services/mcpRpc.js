@@ -97,21 +97,9 @@ function fehler(id, code, text) { return { jsonrpc: '2.0', id: id == null ? null
 let _planLeser = (uid) => require('./subscriptionService').getEffectivePlan(uid);
 function _setzePlanLeser(fn) { _planLeser = fn; }
 
-/* Eigene Objektanschriften (bleiben bei der Pseudonymisierung stehen), je Nutzer 5 Minuten */
-const _eigene = new Map();
-async function _eigeneAnschriften(userId) {
-  const c = _eigene.get(userId);
-  if (c && Date.now() - c.t < 5 * 60 * 1000) return c.liste;
-  let liste = [];
-  try {
-    const { query } = require('../db/pool');
-    const r = await query("SELECT data->>'str' AS str, data->>'hnr' AS hnr FROM objects WHERE user_id = $1", [userId]);
-    liste = r.rows.filter((x) => x.str).map((x) => x.str + ' ' + (x.hnr || ''));
-  } catch (e) { liste = (c && c.liste) || []; }
-  _eigene.set(userId, { t: Date.now(), liste: liste });
-  if (_eigene.size > 5000) _eigene.clear();
-  return liste;
-}
+/* Eigene Objektanschriften (bleiben bei der Pseudonymisierung stehen), je Nutzer 5 Minuten.
+   v6530 · EINE Stelle (eigeneObjekte.js), ohne Kundenstände: die Anschrift eines Kundenobjekts ist fremd. */
+const _eigeneAnschriften = (userId) => require('./eigeneObjekte').anschriften(userId);
 
 /** Was das Konto gerade darf: DealPilot-Bereiche (Plan-Merkmale) und Hub-Stand. Frisch je Aufruf (Hub 5 min). */
 async function konto(z, opt) {

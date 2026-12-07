@@ -96,9 +96,11 @@ function _json(t) {
 }
 function _kurz(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 
+const { NUR_EIGENE } = require('./eigeneObjekte');   /* v6530 */
 async function _objekte(userId) {
   try {
-    const r = await D().query("SELECT id, name, data->>'str' AS str, data->>'hnr' AS hnr, data->>'plz' AS plz FROM objects WHERE user_id = $1", [userId]);
+    /* v6530 · eigen = kein Kundenstand: zugeordnet wird nur an eigene Objekte, geschwaerzt werden alle Anschriften */
+    const r = await D().query("SELECT id, name, data->>'str' AS str, data->>'hnr' AS hnr, data->>'plz' AS plz, (" + NUR_EIGENE + ") AS eigen FROM objects WHERE user_id = $1", [userId]);
     return r.rows;
   } catch (e) { return []; }
 }
@@ -125,7 +127,7 @@ async function vorschlag(userId, dateiId, opt) {
     try { const t = await D().dokumente().textAus({ mime: z.mime, puffer: d.puffer, name: z.name }); roh = t.text || ''; bereits = !!t.bereitsGeschwaerzt; } catch (e) { roh = ''; }
   }
   /* 1 · Objekt: nur der Server, ohne KI */
-  aus.objekt = objektFinden(roh, objekte);
+  aus.objekt = objektFinden(roh, objekte.filter((o) => o.eigen !== false));   /* v6530 · nie ein Kundenstand */
   /* 2 · schwärzen wie immer, dann die Anschriften dieses Wegs */
   let sw = bereits ? { text: roh, gesamt: 0 } : D().schwaerzen().schwaerze(roh);
   const an = module.exports.anschriftenSchwaerzen(sw.text, objekte);   /* über exports: der Prüfer setzt hier seine Gegenprobe */

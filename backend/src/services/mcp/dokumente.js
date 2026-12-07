@@ -473,6 +473,7 @@ async function verarbeiten(vorgang, dateien) {
     let dublette = shaGesehen[s] ? { im_vorgang: shaGesehen[s] } : null;
     shaGesehen[s] = shaGesehen[s] || i + 1;
     if (!dublette) {
+      /* kundenstand-ok: sucht eine DATEI des Nutzers per Pruefsumme (d.user_id), objects nur fuer den Namen (v6530) */
       try {
         const x = await d.query('SELECT d.id, d.name, d.object_id, o.name AS objekt_name FROM dateien d LEFT JOIN objects o ON o.id = d.object_id '
           + 'WHERE d.user_id = $1 AND d.sha256 = $2 AND d.deleted_at IS NULL LIMIT 1', [userId, s]);
