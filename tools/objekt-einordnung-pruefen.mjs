@@ -165,6 +165,18 @@ const H = E.bestandHebel({ d1: '120000', d1_bindj: '10', d1_auszahl: '2023-05-01
   { bwk: { da: true, nul: 612 } }, new Date(2026, 11, 4));
 ok(H.length === 3 && /140 € mehr/.test(H[0]) && /03\.11\.2026/.test(H[0]) && /01\.05\.2033/.test(H[1]) && /612 €/.test(H[2]), 'Miete mit Stand, Zinsbindung, Kosten: ' + H.join(' | '));
 ok(H.every(sauber), 'Hebel ohne Gedankenstrich und Semikolon');
+/* v6450d · Auszahlung in der Form der App (MM.JJJJ, calc.js) und gespeichertes Ende als Rückfall (gemessen 2026-039) */
+const heute6450 = new Date(2026, 11, 7);
+const fin = (d) => (E.bestandHebel(Object.assign({ d1: '324000' }, d), null, heute6450).find((z) => /^Finanzierung/.test(z)) || '');
+ok(/endet 01\/2035 \(noch 97 Monate\)/.test(fin({ d1_bindj: '10', d1_auszahl: '01.2025', kaufdat: '2024-12-23' })), 'Auszahlung 01.2025 + 10 Jahre: endet 01/2035 wie die App (' + fin({ d1_bindj: '10', d1_auszahl: '01.2025' }) + ')');
+ok(/endet 01\/2035/.test(fin({ d1_bindj: '10', d1_auszahl: '2025-01' })), 'Auszahlung JJJJ-MM: monatsgenau');
+ok(/endet am 15\.03\.2034/.test(fin({ d1_bindj: '10', d1_auszahl: '15.03.2024' })), 'Auszahlung TT.MM.JJJJ: tagesgenau');
+ok(/endet 01\/2035/.test(fin({ d1_bindj: '10', d1_auszahl: 'Januar', _kpis_bindung_ende: '2035-01' })), 'Auszahlung unlesbar, gespeichertes Ende der App 2035-01 als Rückfall');
+ok(/endet am 23\.12\.2034/.test(fin({ d1_bindj: '10', d1_auszahl: 'Januar', kaufdat: '2024-12-23' })), 'Auszahlung unlesbar, Kaufdatum lesbar: aus dem Kaufdatum');
+ok(/endet 06\/2028/.test(fin({ _kpis_bindung_ende: '2028-06' })), 'ohne Bindungsjahre, aber mit gespeichertem Ende: das gespeicherte Ende');
+ok(/eintragen/.test(fin({ d1_bindj: '10' })), 'Gegenprobe: ohne Beginn und ohne gespeichertes Ende weiter „eintragen“');
+ok(/eintragen/.test(fin({ d1_bindj: '10', d1_auszahl: '13.2025', _kpis_bindung_ende: 'bald' })), 'Gegenprobe: Monat 13 und unlesbares gespeichertes Ende ergeben kein Datum');
+ok(!E.bestandHebel({ d1_bindj: '10', d1_auszahl: '01.2025' }, null, heute6450).some((z) => /^Finanzierung/.test(z)), 'Gegenprobe: ohne Darlehen kein Finanzierungssatz');
 ok(E.istBestand({ _deal_won: 'true' }) && !E.istBestand({ _deal_won: true, _deal_lost: true }) && !E.istBestand({}), 'Bestand = gewonnen und nicht verloren (wie Status der App)');
 
 console.log('\n' + gruen + ' von ' + (gruen + rot) + ' Punkten grün' + (rot ? ', ' + rot + ' ROT' : ''));
