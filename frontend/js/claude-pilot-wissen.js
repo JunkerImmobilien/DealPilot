@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 129,
- "eintraege": 87,
+ "werkzeuge": 131,
+ "eintraege": 89,
  "rubriken": [
   {
    "id": "ansichten",
@@ -1517,6 +1517,46 @@ window.DpClaudePilotWissen = {
     "objekt_steuer"
    ],
    "worte": "steuer anlage v werbungskosten afa abschreibung steuerwirkung erstattung nachzahlung halter fuenfzehn prozent grenze"
+  },
+  {
+   "id": "mietpotenzial_objekt",
+   "rubriken": [
+    "ansichten",
+    "lesen"
+   ],
+   "frage": "Zeigt Claude das Mietpotenzial je Wohnung?",
+   "antwort": "Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, den vorsichtigen Wert mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja.",
+   "sagen": "Zeig mir das Mietpotenzial je Wohnung von Objekt 2026-001.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "mietpotenzial_objekt"
+   ],
+   "worte": "mietpotenzial einheit einheiten wohnung wohnungen je wohnung mieterhoehung vergleichsmiete kappung uebernehmen vormerken mfh"
+  },
+  {
+   "id": "mietpotenzial_portfolio",
+   "rubriken": [
+    "ansichten",
+    "lesen"
+   ],
+   "frage": "Zeigt Claude eine Liste aller Einheiten mit Mietpotenzial?",
+   "antwort": "Claude listet alle Einheiten deiner Bestandsobjekte mit Potenzial, sortiert nach Mehrmiete oder nach Termin, auf Wunsch nur die, bei denen die Erhöhung jetzt möglich ist. Dazu die Summe je Monat und Jahr. Von der Liste aus übernimmst du einzelne Erhöhungen, wieder erst nach deinem Ja.",
+   "sagen": "Zeig mir die Liste aller Einheiten mit Mietpotenzial, jetzt mögliche zuerst.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "mietpotenzial_portfolio"
+   ],
+   "worte": "mietpotenzial portfolio bestand alle objekte liste jetzt moeglich mieterhoehung mehrmiete summe termin"
   },
   {
    "id": "verbinden_wie",

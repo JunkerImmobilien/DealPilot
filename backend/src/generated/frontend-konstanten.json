@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-07T17:10:56.783Z",
+ "erzeugt_am": "2026-12-07T17:17:25.843Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "dc2f8c9d6ec46a7e",
-  "index-html": "6f3e6aec904130a0",
+  "index-html": "f086540990d6c097",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -6178,10 +6178,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 87,
+     "claude": 89,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 398,
+     "eintraege": 400,
      "rubriken": 20
     },
     "rubriken": [
@@ -6679,7 +6679,9 @@
          "c-objekt_energie",
          "c-marktzinsen",
          "c-objekt_zielbild",
-         "c-objekt_steuer"
+         "c-objekt_steuer",
+         "c-mietpotenzial_objekt",
+         "c-mietpotenzial_portfolio"
         ]
        },
        {
@@ -6711,6 +6713,8 @@
          "c-objekt_energie",
          "c-marktzinsen",
          "c-objekt_zielbild",
+         "c-mietpotenzial_objekt",
+         "c-mietpotenzial_portfolio",
          "c-fachfragen"
         ]
        },
@@ -9013,6 +9017,32 @@
       "vorschau": "mcp",
       "worte": "steuer anlage v werbungskosten afa abschreibung steuerwirkung erstattung nachzahlung halter fuenfzehn prozent grenze",
       "sagen": "Zeig mir die Steuer von Objekt 2026-001 mit Anlage V.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-mietpotenzial_objekt",
+      "r": "claude",
+      "frage": "Zeigt Claude das Mietpotenzial je Wohnung?",
+      "a": "Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, den vorsichtigen Wert mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "mietpotenzial einheit einheiten wohnung wohnungen je wohnung mieterhoehung vergleichsmiete kappung uebernehmen vormerken mfh",
+      "sagen": "Zeig mir das Mietpotenzial je Wohnung von Objekt 2026-001.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-mietpotenzial_portfolio",
+      "r": "claude",
+      "frage": "Zeigt Claude eine Liste aller Einheiten mit Mietpotenzial?",
+      "a": "Claude listet alle Einheiten deiner Bestandsobjekte mit Potenzial, sortiert nach Mehrmiete oder nach Termin, auf Wunsch nur die, bei denen die Erhöhung jetzt möglich ist. Dazu die Summe je Monat und Jahr. Von der Liste aus übernimmst du einzelne Erhöhungen, wieder erst nach deinem Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "mietpotenzial portfolio bestand alle objekte liste jetzt moeglich mieterhoehung mehrmiete summe termin",
+      "sagen": "Zeig mir die Liste aller Einheiten mit Mietpotenzial, jetzt mögliche zuerst.",
       "m": [
        "ansicht"
       ]
@@ -15591,7 +15621,7 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "795bd8dd7c5292d7",
+  "hilfe_gesamt": "c6260c867d13885f",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "hilfe": "68614590de08cfe6",
