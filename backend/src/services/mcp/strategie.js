@@ -284,7 +284,8 @@ function zielbildAus(z, sb, m, opt) {
     stufen: st, verlauf: sb.verlauf || null,
     hebel: hebel, anschluss: anschluss,
     steuer: sb.steuer ? { halter: sb.steuer.halter, steuerart: sb.steuer.steuerart, erklaerung: sb.steuer.erklaerung || null } : null,
-    exit: sb.exit || null,
+    /* Exit aus der gespeicherten Pilot-Analyse (KI-Text): Kundentext ohne Gedankenstrich und Semikolon (gemessen 2026-003, 2026-030) */
+    exit: sb.exit && Array.isArray(sb.exit.exit) ? { exit: sb.exit.exit.map((x) => ({ frage: sauber(x.frage), antwort: sauber(x.antwort) })), potenzial_text: sb.exit.potenzial_text ? sauber(sb.exit.potenzial_text) : null, quelle: sb.exit.quelle } : null,
     fehlt: fehlt,
     knoepfe: [{ titel: 'Steuer des Objekts', nachricht: 'Zeig mir die Steuer von Objekt ' + (k.objektnummer || k.bezeichnung) + ' mit Anlage V (objekt_steuer, id ' + z.id + ').' },
       { titel: 'Anschlussfinanzierung', nachricht: 'Rechne die Anschlussfinanzierung für Objekt ' + (k.objektnummer || k.bezeichnung) + ' mit dem heutigen Marktzins (marktzinsen, id ' + z.id + ').' },
