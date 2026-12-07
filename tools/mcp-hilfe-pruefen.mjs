@@ -7,7 +7,8 @@
    A  Quellen: generated/frontend-konstanten.json trägt hilfe_gesamt (Pilot-Wissen, Atlas, Glossar, Videothek) und ist aktuell
    B  Messung vorher: die 20 Fragen gegen die alte Suche (services/hilfeWissen.js, nur Hilfe-Fenster), nur Info
    C  Die 20 Fragen gegen die neue Suche (services/hilfeSuche.js): erwartete Antwort, Werkzeug, Video, Quelle
-   D  Gleichlauf mit dem Piloten: Modus „wie der Pilot“ gegen frontend/js/pilot-eins.js suche() über die Prüffragen des Piloten
+   D  Gleichlauf mit dem Piloten (v6440: EIN Kern frontend/js/hilfe-suche-kern.js): pilot-eins.js hilfe() und suche() gegen
+      services/hilfeSuche.js über die Prüffragen des Piloten und die 20 Fragen, Treffer für Treffer, Kern wörtlich gespiegelt
    E  Werkzeug im Connector: tools/list, Ansicht, Anleitung, Aufruf, Vorschau-Sperre, Text-Rückfall, Sprach-Kurzfassung
    F  Kundentext: eigene Texte ohne Gedankenstrich und Semikolon, keine Datenquellen-Namen in Ergebnissen
    G  Skill: Buchhaltung mit ViVi und Hilfe und Fachfragen in SKILL.md, referenz und im ZIP, Pilot-Tabelle
@@ -56,44 +57,10 @@ const SS = require(B('services/mcp/soSagen.js'));
 console.warn = _log;
 const K = require(B('generated/frontend-konstanten.json'));
 
-/* ── die 20 Fragen: erwartete erste Antwort (id, oder Prüfung am Text), Werkzeug, Video ── */
-const FRAGEN = [
-  { q: 'Was ist der Liegenschaftszins?', a: ['glossar', 'h-marktbericht-8', 'h-marktbericht-9'], text: /Liegenschaftszins/, wz: 'marktbericht_preis', glossar: /Liegenschaftszins/ },
-  { q: 'Was bedeutet DSCR?', a: ['h-kennzahlen-2', 'h-glossar-9', 'f-tab5.dscr'], wz: 'objekt_kennzahlen', glossar: /DSCR/ },
-  { q: 'Wie funktioniert die Kappungsgrenze?', text: /Kappung|§ 558/, wz: 'mietspiegel', video: /mieterhoehung|miete/ },
-  { q: 'Wo trage ich die AfA ein?', a: ['h-steuer_tief-3', 'f-tab4.afa_satz', 'h-glossar-0'], wz: 'steuer_je_jahr', video: /afa|steuer/, app: 's3-tax' },
-  { q: 'Wie lege ich ein Objekt an?', a: ['c-objekt_neu', 'a-neu', 'c-anlegen'] },
-  { q: 'Was ist der Sachwertfaktor?', a: ['h-marktbericht-8', 'h-marktbericht-6', 'glossar'], text: /Sachwert/, wz: 'marktbericht_preis' },
-  { q: 'Wie funktioniert der Quick-Check?', a: ['a-quickcheck', 'c-quickcheck', 'h-quickcheck-0', 'h-ablaeufe-1'], video: /quick-boarding|deal-check/ },
-  { q: 'Was ist die Mietpreisbremse?', text: /Mietpreisbremse/, wz: 'mietspiegel', glossar: /Mietpotenzial/ },
-  { q: 'Wie verbinde ich ViVi?', a: ['h-einstellungen-9'], wz: 'integration_einrichten', video: /vivi-verbinden/ },
-  { q: 'Was ist die 15-Prozent-Grenze?', a: ['f-tab2.15prozent_grenze'], video: /15-prozent-grenze/ },
-  { q: 'Wie exportiere ich ein PDF für die Bank?', a: ['h-reiter-9', 'a-bankexport', 'h-pdf-0'], video: /bank-pdf/ },
-  { q: 'Was ist der LTV?', a: ['h-kennzahlen-3', 'f-tab5.ltv', 'f-tab5.ltv_basis', 'glossar'], wz: 'objekt_kennzahlen', glossar: /LTV/ },
-  { q: 'Was bedeutet Restnutzungsdauer?', a: ['glossar', 'h-zielbild-16', 'h-steuer_tief-3'], text: /Restnutzungsdauer/, video: /restnutzungsdauer/, atlas: /Restnutzungsdauer/ },
-  { q: 'Wie funktioniert die Spekulationsfrist?', text: /Spekulationsfrist|Zehnjahresfrist|§ 23/, wz: 'objekt_verkauf' },
-  { q: 'Was ist der Bodenrichtwert?', a: ['f-tab1.bodenrichtwert', 'h-marktbericht-4', 'glossar'], wz: 'marktbericht_preis', video: /bodenrichtwert/ },
-  { q: 'Wie mache ich den Jahresabschluss?', a: ['c-jahresabschluss', 'h-claude-4'], wz: 'jahresabschluss', video: /jahresabgleich/ },
-  { q: 'Was ist der Investor Deal Score?', a: ['f-tab8.investor_score', 'h-faq-8', 'h-kennzahlen-12'], wz: 'objekt_kennzahlen', atlas: /Investor Deal Score/ },
-  { q: 'Wie lade ich Belege hoch?', a: ['h-import-5', 'c-belege', 'c-hochladen'], wz: 'unterlagen_hochladen', video: /belege|unterlagen/ },
-  { q: 'Was kostet DealPilot?', a: ['c-kosten', 'h-claude-5'], wz: 'pakete_und_preise', keinVideo: true },
-  { q: 'Was ist Erbbaurecht?', a: ['f-tab1.erbpacht', 'f-tab1.erbbaurecht'] }
-];
+/* ── die 20 Fragen: seit v6440 in tools/hilfe-fragen.mjs, dieselben prüft tools/pilot-pruefen.mjs F am Piloten ── */
+const HF = await import(pathToFileURL(path.join(WURZEL, 'tools', 'hilfe-fragen.mjs')).href);
+const FRAGEN = HF.FRAGEN, pruefeFrage = HF.pruefeFrage;
 const LINK = (w) => 'https://app.test/?' + new URLSearchParams(w).toString();
-function pruefeFrage(f, e) {
-  const g = [];
-  const a = e.antwort;
-  if (!a) return ['keine Antwort'];
-  if (f.a && f.a.indexOf(a.id) < 0) g.push('Antwort ' + a.id + ' statt ' + f.a.join('/'));
-  if (f.text && !f.text.test(a.titel + ' ' + a.text)) g.push('Antworttext ohne ' + f.text);
-  if (f.wz && !(e.werkzeug && e.werkzeug.name === f.wz)) g.push('Werkzeug ' + (e.werkzeug ? e.werkzeug.name : '-') + ' statt ' + f.wz);
-  if (f.video && !(e.videos || []).some((v) => f.video.test(v.id))) g.push('kein Video ' + f.video);
-  if (f.keinVideo && (e.videos || []).length) g.push('Video bei einer Preisfrage');
-  if (f.glossar && !(e.glossar || []).some((x) => f.glossar.test(x.begriff)) && !(a.id === 'glossar' && f.glossar.test(a.titel))) g.push('Glossar ohne ' + f.glossar);
-  if (f.atlas && !(e.ablaeufe || []).some((x) => f.atlas.test(x.station))) g.push('Atlas ohne ' + f.atlas);
-  if (f.app && !(a.app && a.app.link.indexOf('reiter=' + encodeURIComponent(f.app)) >= 0)) g.push('kein Sprung in Reiter ' + f.app);
-  return g;
-}
 
 /* ── A · Quellen ── */
 console.log('A  Quellen');
@@ -152,24 +119,30 @@ ok(Object.values(ERG).some((e) => (e.ablaeufe || []).some((x) => /zu=atlas&thema
 }
 
 /* ── D · Gleichlauf mit dem Piloten ── */
-console.log('D  Gleichlauf mit frontend/js/pilot-eins.js');
+console.log('D  Gleichlauf mit dem Piloten (ein Kern: frontend/js/hilfe-suche-kern.js)');
 {
-  const c = { console: { log() {}, warn() {} }, innerWidth: 1280, setTimeout() {}, location: { search: '' }, DpVorschau: { istFrei: () => true },
+  const c = { console: { log() {}, warn() {} }, innerWidth: 1280, setTimeout() {}, location: { search: '' }, DpVorschau: { istFrei: (k) => k === 'mcp' },
     document: { readyState: 'complete', addEventListener() {}, getElementById: () => null }, addEventListener() {} };
   c.window = c; vm.createContext(c);
-  vm.runInContext(lies('frontend/js/pilot-wissen.js'), c);
-  vm.runInContext(lies('frontend/js/pilot-eins.js'), c);
+  for (const d of ['pilot-wissen.js', 'pilot-hilfe-daten.js', 'hilfe-suche-kern.js', 'pilot-eins.js']) vm.runInContext(lies('frontend/js/' + d), c);
   const T = await import(pathToFileURL(path.join(WURZEL, 'tools', 'pilot-tabelle.mjs')).href);
-  const fragen = T.TESTFRAGEN.map((t) => t.q).concat(FRAGEN.map((f) => f.q), ['Wie rufe ich den Piloten?', 'Was zeigt das Portfolio-Cockpit?']);
-  const ab = [];
+  const fragen = T.TESTFRAGEN.map((t) => t.q).concat(FRAGEN.map((f) => f.q), T.TESTFRAGEN_LEER, ['Wie rufe ich den Piloten?', 'Was zeigt das Portfolio-Cockpit?', 'Wie hoch sind die aktuellen Bauzinsen?', 'xyzzy qwrtz']);
+  const ab = [], ab2 = [];
   fragen.forEach((q) => {
-    const a = c.DpPilot.suche(q, 3, {}).map((x) => x.e.id).join(',');
-    const b = S.pilotSuche(q, 3, { frei: () => true }).map((x) => x.e.id).join(',');
-    if (a !== b) ab.push(q + ' (Pilot ' + a + ' · Connector ' + b + ')');
+    const a = JSON.stringify(HF.abdruck(JSON.parse(JSON.stringify(c.DpPilot.hilfe(q))))), b = JSON.stringify(HF.abdruck(S.suchen(q, { frei: FREI })));
+    if (a !== b) ab.push(q);
+    const p1 = c.DpPilot.suche(q, 5, {}).map((x) => x.e.id).join(','), p2 = S.pilotSuche(q, 5, { frei: FREI }).map((x) => x.e.id).join(',');
+    if (p1 !== p2) ab2.push(q + ' (Pilot ' + p1 + ' · Connector ' + p2 + ')');
   });
-  ok(!ab.length, fragen.length + ' Fragen: Modus „wie der Pilot“ liefert dieselben drei Treffer wie F1' + (ab.length ? ': ' + ab.slice(0, 3).join(' | ') : ''));
+  ok(!ab.length, fragen.length + ' Fragen: der Pilot (DpPilot.hilfe) liefert dieselbe Antwort, dieselben weiteren Treffer, Glossar, Videos mit Kapitel, Abläufe wie hilfe_suchen' + (ab.length ? ': ' + ab.slice(0, 3).join(' | ') : ''));
+  ok(!ab2.length, fragen.length + ' Fragen: Trefferliste des Piloten (DpPilot.suche) gleich der des Connectors' + (ab2.length ? ': ' + ab2.slice(0, 2).join(' | ') : ''));
+  const kq = lies('frontend/js/hilfe-suche-kern.js'), sp = lies('backend/src/generated/rechenkerne/hilfe-suche-kern.js');
+  const einz = (x) => x.replace(/\r\n/g, '\n');
+  ok(einz(kq) === einz(sp), 'Kern wörtlich gespiegelt (backend/src/generated/rechenkerne/hilfe-suche-kern.js)');
+  const hs = lies('backend/src/services/hilfeSuche.js').replace(/\/\*[\s\S]*?\*\//g, ''), pe = lies('frontend/js/pilot-eins.js').replace(/\/\*[\s\S]*?\*\//g, '');
+  ok(!/function (gleichArt|trifftArt|streng|punkte)\b|FACHFRAGE\s*=|WERKZEUG_FUER\s*=/.test(hs) && /hilfeSucheKern\(\)/.test(hs), 'services/hilfeSuche.js ohne eigene Suchlogik, nur Daten an den Kern');
+  ok(!/function (gleich|gleichArt|formen|trifftArt)\b|var STOP\s*=/.test(pe) && /DpHilfeSuche/.test(pe), 'pilot-eins.js ohne eigene Suchlogik, ruft window.DpHilfeSuche');
 }
-
 /* ── E · Werkzeug im Connector ── */
 console.log('E  Werkzeug im Connector');
 {
@@ -230,7 +203,7 @@ console.log('F  Kundentext');
   const eigen = [HI.WERKZEUG.beschreibung, S.EXTERN_TEXT];
   const hq = lies('backend/src/services/mcp/hilfe.js').replace(/\/\*[\s\S]*?\*\//g, '');
   (hq.match(/'[^'\n]{12,}'/g) || []).forEach((s) => eigen.push(s));
-  const sq = lies('backend/src/services/hilfeSuche.js').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sq = lies('frontend/js/hilfe-suche-kern.js').replace(/\/\*[\s\S]*?\*\//g, '');
   (sq.match(/'[A-ZÄÖÜ][^'\n]{10,}'/g) || []).forEach((s) => eigen.push(s));
   const ui = lies('backend/src/services/mcp/ui/hilfe.html').replace(/<style>[\s\S]*?<\/style>/, '').replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
   (ui.match(/'[A-ZÄÖÜ][^'\n]{6,}'/g) || []).forEach((s) => eigen.push(s));

@@ -56,6 +56,18 @@ const HIER = path.dirname(fileURLToPath(import.meta.url));
 const WURZEL = path.resolve(HIER, '..');
 const FE = path.join(WURZEL, 'frontend');
 const ZIEL = path.join(WURZEL, 'backend', 'src', 'generated', 'frontend-konstanten.json');
+/* v6440 · Dieselben Hilfe-Daten für den Piloten im Browser (window.DpPilotHilfeDaten): Atlas-Stationen, Glossar, Videothek und Fragen
+   der Website, im selben Lauf wie daten.hilfe_gesamt. Die Suche darüber ist EIN Kern (js/hilfe-suche-kern.js) für Pilot und Connector. */
+const ZIEL_PILOT = path.join(FE, 'js', 'pilot-hilfe-daten.js');
+function pilotHilfeDatenText(d) {
+  const g = d.hilfe_gesamt;
+  const daten = { stand: inhaltSumme({ atlas: g.atlas, glossar: g.glossar, videothek: g.videothek, fragen: d.landing_fragen }),
+    pilot_stand: inhaltSumme(g.pilot), atlas: g.atlas, glossar: g.glossar, videothek: g.videothek, fragen: d.landing_fragen };
+  return '/* pilot-hilfe-daten.js · ERZEUGT von tools/frontend-konstanten.mjs (v6440), nicht von Hand ändern.\n'
+    + ' * Atlas-Stationen, Glossar und Fragen der Website, Videothek mit Kapiteln: dieselben Daten wie generated/frontend-konstanten.json\n'
+    + ' * daten.hilfe_gesamt und daten.landing_fragen (Connector). Gesucht wird darin mit js/hilfe-suche-kern.js (Pilot auf F1). */\n'
+    + 'window.DpPilotHilfeDaten = ' + JSON.stringify(daten) + ';\n';
+}
 
 const QUELLEN = {
   'voice-import': path.join(FE, 'js', 'voice-import.js'),
@@ -544,6 +556,14 @@ if (nurPruefen) {
       abweichung.push('inhalt:' + k);
     }
   });
+  {
+    const ist = fs.existsSync(ZIEL_PILOT) ? fs.readFileSync(ZIEL_PILOT, 'utf8').replace(/\r\n/g, '\n') : '';
+    if (ist !== pilotHilfeDatenText(neu.daten)) {
+      neu.quellen['frontend/js/pilot-hilfe-daten.js'] = 'neu';
+      alt.quellen['frontend/js/pilot-hilfe-daten.js'] = ist ? 'veraltet' : '(fehlt)';
+      abweichung.push('frontend/js/pilot-hilfe-daten.js');
+    }
+  }
   if (abweichung.length) {
     console.error('VERALTET. Diese Quellen haben sich geaendert, seit die Datei erzeugt wurde:');
     abweichung.forEach((k) => console.error('  ' + k + '  ' + alt.quellen[k] + ' -> ' + neu.quellen[k]));
@@ -579,4 +599,6 @@ if (zuwenig.length) {
 fs.mkdirSync(path.dirname(ZIEL), { recursive: true });
 fs.writeFileSync(ZIEL, JSON.stringify(neu, null, 1) + '\n', 'utf8');
 console.log('Geschrieben: ' + path.relative(WURZEL, ZIEL));
+fs.writeFileSync(ZIEL_PILOT, pilotHilfeDatenText(d), 'utf8');
+console.log('Geschrieben: ' + path.relative(WURZEL, ZIEL_PILOT));
 console.log('  ' + bericht);
