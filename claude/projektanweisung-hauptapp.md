@@ -46959,3 +46959,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** e2d46619e (v6450), 5507b57e4 (v6450a), 86907c8d1 (v6450b), 2defe7619 (v6450c, Ansicht am Handy, frontend-konstanten), Merges mit origin/staging, auf `staging`. Backend auf Staging neu gebaut (`docker compose -f docker-compose.prod.yml up -d --build backend`), im Container SERVER_VERSION 6460 (v6460 kam parallel darüber).
 - **Nachweis:** lokal alle 29 mcp-*-pruefen RC 0, `mcp-strategie-pruefen` 122 Punkte mit Chrome headless, mcp-pruefen 164, buster-ebenen sauber. Staging: `mcp-strategie-pruefen.live.cjs` am Demokonto OK (2026-039 und 2026-043, alle 15 Bestandsobjekte, fremdes Konto). Bilder mit Demodaten `Dateien/MCP/ansichten-v6450/` (24). Einzelheiten `wissen/2026-12-07.md`, Abschnitt v6450.
 - **Rest:** in Claude am Demokonto abnehmen (Filmfragen im Wissen), nicht nach Prod. Offen: `objektEinordnung.bestandHebel` liest das Ende der Zinsbindung nur aus JJJJ-MM-TT, Rückfall `_kpis_bindung_ende` fehlt dort.
+
+## Rollout-Journal · 07.12.2026 · v6490 Ablage: Objekte als Ordner mit Vorschaubild (nur Staging)
+
+- **Was:** `dokumente-explorer.js` v6490/v6490a: Bestand › Ankauf › Verloren je nach Nummer, Allgemein am Ende, leere Standardordner eingeklappt am Ende, Objekte mit Vorschaubild im Baum und als Kacheln, 390 px ohne doppelte Liste. Buster index.html v6490a. Prüfer `ablage-ordner-pruefen` 48.
+- **Commit:** c1f7b4ee7 (v6490), 64aea4caf (v6490a) auf `staging`, nur Frontend (kein Neubau).
+- **Nachweis:** headless Chrome mit eigenem Profil und Testkonto, 1440 und 390 px, Bilder `Dateien/Demos/ablage-2026-12-07/v6490-*`. Prüfer RC 0, buster-ebenen SAUBER, gold-audit auf dem Server RC 0.
+- **Rest:** Prod nicht (braucht v6470 mit Migration 152). Status-Pille auf hellem Vorschaubild schwer lesbar.

@@ -5088,6 +5088,7 @@ Damit es niemand für gemessen hält:
 
 ## Fertig
 
+- **07.12.2026 · v6490 Ablage: Objekte als Ordner mit Vorschaubild (nur Staging, c1f7b4ee7, 64aea4caf):** Marcel „1–4 ja so machen“: leere Standardordner eingeklappt ans Ende, Allgemein ans Ende, Bestand vor Ankauf vor Verloren je nach Nummer, Fenster am Objekt ohne Ablagefeld. Objekte im Explorer mit Vorschaubild, Übersicht als Kacheln, direkt in Einstellungen › Dokumente. Prüfer `ablage-ordner-pruefen` 48. Prod offen (mit v6470).
 - **07.12.2026 · v6470 Eine Ablage: Objekt › Ordner › Dateien (nur Staging, 88816482f, 7990e84da):** Einstellungen › Dokumente, das Fenster „Ablage“ am Objekt und die alte Liste zeigen denselben Explorer aus einer Quelle. Oben Allgemein (ohne Objekt), dann je Objekt Nummer, Anschrift, Bestand/Ankauf, darunter Standardordner, eigene Ordner, Unterordner, die Dateien des Objekts. Ordner gehören zu einem Objekt (Migration 152). Prüfer `ablage-ordner-pruefen` 38. Prod offen, Abnahme durch Marcel.
 
 - **02.12.2026 · v5700 Potenzial erst mit vollständigen Eingaben (Prod, main 1658a228e, staging 9f9a52f27):** Beim Öffnen von Westerfeldstr. 146 rechnete `rechnen()` vor dem Mietspiegel und speicherte Zielbild 845.000 statt 880.000 € ohne Neuvermietung. Jetzt wartet es auf Mietspiegel und Marktbericht, ein überholtes Ergebnis wird nicht mehr abgelegt. Prod: ein Kunden-MFH ist Verdachtsfall, nicht angefasst (Selbstheilung beim Öffnen).
