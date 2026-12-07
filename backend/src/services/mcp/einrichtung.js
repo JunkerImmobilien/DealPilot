@@ -410,7 +410,7 @@ async function einrichtung_speichern(ctx, a) {
 async function dealpilot_start(ctx) {
   const st = await _stand(ctx.userId);
   let objekte = null;
-  try { const r = await deps().query('SELECT COUNT(*)::int AS n FROM objects WHERE user_id = $1', [ctx.userId]); objekte = r && r.rows && r.rows[0] ? r.rows[0].n : null; } catch (e) { objekte = null; }
+  objekte = await require('../eigeneObjekte').anzahl(ctx.userId, deps().query);   /* v6530 · ohne Kundenstände */
   const eingerichtet = !!(st.keys.dp_std_set || st.keys.dp_investment_profile);
   const W = deps().werkzeuge();
   const hoch = !!(W.finde && W.finde('unterlagen_hochladen'));

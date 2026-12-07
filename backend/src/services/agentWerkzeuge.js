@@ -50,6 +50,7 @@ const dialog = require('./telegramDialogService');
 const fuehrung = require('./fuehrungService');
 const markt = require('./telegramMarktService');
 const objectService = require('./objectService');
+const { NUR_EIGENE } = require('./eigeneObjekte');   /* v6530 · eigene Objekte ohne Kundenstaende */
 const voiceExtract = require('./voiceExtractService');
 const vorgaben = require('./botVorgabenService');   /* v1824 */
 const rechenkerne = require('./rechenkerne');       /* v1899: DealKpis/Dscr der App */
@@ -1608,7 +1609,7 @@ async function cashflow_hebel(ctx, args) {
         q = await query(`SELECT data FROM objects WHERE id = $1 AND user_id = $2`,
           [o.id, ctx.userId]);
       } else if (o.name) {
-        q = await query(`SELECT data FROM objects WHERE user_id = $1 AND name = $2`,
+        q = await query(`SELECT data FROM objects WHERE user_id = $1 AND name = $2 AND ${NUR_EIGENE}`,   /* v6530 */
           [ctx.userId, o.name]);
         if (q.rows.length !== 1) q = null;
       }

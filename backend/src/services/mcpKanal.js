@@ -114,20 +114,8 @@ function _antwort(erg, isError, name, quelle) {
 }
 
 
-const _eigene = new Map();
-async function _eigeneAnschriften(userId) {
-  const c = _eigene.get(userId);
-  if (c && Date.now() - c.t < 5 * 60 * 1000) return c.liste;
-  let l = [];
-  try {
-    const { query } = require('../db/pool');
-    const r = await query("SELECT data->>'str' AS str, data->>'hnr' AS hnr FROM objects WHERE user_id = $1", [userId]);
-    l = r.rows.filter((x) => x.str).map((x) => x.str + ' ' + (x.hnr || ''));
-  } catch (e) { l = (c && c.liste) || []; }
-  _eigene.set(userId, { t: Date.now(), liste: l });
-  if (_eigene.size > 5000) _eigene.clear();
-  return l;
-}
+/* v6530 · eigene Objektanschriften aus EINER Stelle (eigeneObjekte.js), ohne Kundenstände */
+const _eigeneAnschriften = (userId) => require('./eigeneObjekte').anschriften(userId);
 
 async function _hubAufruf(k, name, args, t0) {
   const nameOhne = hub.ohneVorsilbe(name);

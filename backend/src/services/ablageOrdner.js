@@ -89,6 +89,7 @@ async function loeschen(userId, pfad, opt) {
   const p = sauber(pfad);
   if (!p) { const e = new Error('Ordner fehlt.'); e.status = 400; throw e; }
   await objektPruefen(userId, opt.objekt);
+  /* kundenstand-ok: listet die DATEIEN des Nutzers (d.user_id), objects nur fuer den Namen (v6530) */
   const d = await q()("SELECT d.id, d.name, d.ordner, d.object_id, o.name AS objekt_name FROM dateien d LEFT JOIN objects o ON o.id = d.object_id WHERE d.user_id = $1 AND d.deleted_at IS NULL AND d.quelle IS DISTINCT FROM 'objektfoto'", [userId]);
   const drin = d.rows.filter((r) => teilbaum(p, r.ordner) && trifft(opt.objekt, r.object_id));
   if (drin.length && !opt.mitDateien) return { geloescht: false, leer: false, dateien: drin.map((r) => ({ id: r.id, name: r.name, ordner: r.ordner, objekt_name: r.objekt_name || null })) };
