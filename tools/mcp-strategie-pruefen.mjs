@@ -122,7 +122,7 @@ const STECKBRIEF = {
       hebel: ['Miete: Erhöhung bis zur zulässigen Miete, rund 190 € mehr im Monat (1.150 € auf 1.340 €, gespeicherter Stand vom 03.11.2026)', 'Finanzierung: Zinsbindung endet am 01.06.2028 (noch 18 Monate), Anschlussfinanzierung rechtzeitig vergleichen', 'Kosten: nicht umlagefähige Kosten von 1.200 € im Jahr prüfen'] },
     stufen: STUFEN, verlauf: [{ stufe: 'Bestand', kaltmiete_jahr: 13800 }, { stufe: 'Mieterhöhung', kaltmiete_jahr: 16080 }, { stufe: 'Zielbild', kaltmiete_jahr: 18000 }],
     zulaessige_miete: { eur_monat: 1290 }, steuer: { halter: 'Privat', steuerart: 'privat (Einkommensteuer)', erklaerung: 'Das Objekt ist privat gehalten.' },
-    exit: { exit: [{ frage: 'Halten oder verkaufen?', antwort: 'Halten, die Zehnjahresfrist endet 2034.' }], quelle: 'Pilot-Analyse, Stand 2026-11-01' } },
+    exit: { exit: [{ frage: 'Halten oder verkaufen?', antwort: 'Halten, die Zehnjahresfrist endet 2034; danach steuerfrei.' }], quelle: 'Pilot-Analyse, Stand 2026-11-01' } },   /* Semikolon wie in echten KI-Texten (2026-003) */
   [ID(3)]: { ok: true, art: 'steckbrief', id: ID(3), kauf: { kaufpreis: 310000 }, miete: { ist_monat: 1100 }, kennzahlen: { bruttorendite_pct: { wert: 4.26 }, dscr: { wert: 1.05 } },
     gesamtbewertung: { score: { name: 'DealPilot-Score', punkte: 58, stufe: { wort: 'Solide' } }, empfehlung: { text: 'Verhandeln', quelle: 'DealPilot-Score', zusatz: 'Zielpreis 285.000 €' } }, stufen: null, verlauf: null }
 };

@@ -185,6 +185,7 @@
   function zeichnen() {
     var p = panel(); if (!p) return;
     var w = p.getAttribute('data-reiter');
+    if (w !== 'ort' && p.querySelector('#dpx-dok')) return;   /* v6470 · dort zeichnet DpDokExplorer */
     p.innerHTML = w === 'ort' ? ortHtml() : ablageHtml();
   }
   function reiter(w) {
@@ -215,6 +216,9 @@
     try { m.scrollTop = 0; } catch (e) {}
     if (w === 'ein') { p.style.display = 'none'; return; }
     p.style.display = ''; p.setAttribute('data-reiter', w);
+    /* v6470 · Reiter Ablage = DER Explorer aus Einstellungen › Dokumente (dokumente-explorer.js), dieses Objekt vorgewählt.
+       Marcel 07.12.2026: „Ordnerstruktur, wo auch die Objekte angelegt sind, mit Unterordnern … stimmig“. */
+    if (w === 'ablage' && window.DpDokExplorer) { p.innerHTML = '<div id="dpx-dok"></div>'; window.DpDokExplorer.einbauen(p.firstChild, { objekt: obj(), fenster: true }); return; }
     if (w === 'ablage') { _meldung = ''; zeichnen(); laden().then(zeichnen); } else zeichnen();
   }
   function einbauen(ov) {
@@ -230,12 +234,15 @@
     var p = document.createElement('div'); p.id = 'dpx-panel'; p.className = 'dpx-p'; p.style.display = 'none';
     var fuss = m.querySelector('.oabi-foot'); m.insertBefore(p, fuss || null);
     r.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-dpx-r]') : null; if (b) reiter(b.getAttribute('data-dpx-r')); });
-    p.addEventListener('click', klick);
-    p.addEventListener('change', aenderung);
-    p.addEventListener('dragstart', function (e) { var z = e.target.closest ? e.target.closest('[data-dpx-id]') : null; if (z && e.dataTransfer) { e.dataTransfer.setData('text/dpx-id', z.getAttribute('data-dpx-id')); e.dataTransfer.effectAllowed = 'move'; } });
-    p.addEventListener('dragover', function (e) { var b = e.target.closest ? e.target.closest('[data-dpx-o]') : null; if (b && e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'text/dpx-id') >= 0) { e.preventDefault(); b.classList.add('ziel'); } });
-    p.addEventListener('dragleave', function (e) { var b = e.target.closest ? e.target.closest('[data-dpx-o]') : null; if (b) b.classList.remove('ziel'); });
+    /* v6470 · im eingebauten Dokumente-Explorer (#dpx-dok) handelt nur er */
+    var inDok = function (e) { return !!(e.target && e.target.closest && e.target.closest('#dpx-dok')); };
+    p.addEventListener('click', function (e) { if (!inDok(e)) klick(e); });
+    p.addEventListener('change', function (e) { if (!inDok(e)) aenderung(e); });
+    p.addEventListener('dragstart', function (e) { if (inDok(e)) return; var z = e.target.closest ? e.target.closest('[data-dpx-id]') : null; if (z && e.dataTransfer) { e.dataTransfer.setData('text/dpx-id', z.getAttribute('data-dpx-id')); e.dataTransfer.effectAllowed = 'move'; } });
+    p.addEventListener('dragover', function (e) { if (inDok(e)) return; var b = e.target.closest ? e.target.closest('[data-dpx-o]') : null; if (b && e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'text/dpx-id') >= 0) { e.preventDefault(); b.classList.add('ziel'); } });
+    p.addEventListener('dragleave', function (e) { if (inDok(e)) return; var b = e.target.closest ? e.target.closest('[data-dpx-o]') : null; if (b) b.classList.remove('ziel'); });
     p.addEventListener('drop', function (e) {
+      if (inDok(e)) return;
       var b = e.target.closest ? e.target.closest('[data-dpx-o]') : null; if (!b || !e.dataTransfer) return;
       var id = e.dataTransfer.getData('text/dpx-id'); if (!id) return;
       e.preventDefault(); b.classList.remove('ziel');
@@ -364,5 +371,5 @@
   }
 
   /* v6340 · css, sauber und Anzeige für Einstellungen › Dokumente (dokumente-explorer.js): dieselbe Optik, nicht nachgebaut */
-  window.DpAblageExplorer = { VERSION: 'v6340', reiter: reiter, einbauen: einbauen, oeffnen: oeffnen, css: css, sauber: sauber, anzeige: N, BANK: BANK };
+  window.DpAblageExplorer = { VERSION: 'v6470', reiter: reiter, einbauen: einbauen, oeffnen: oeffnen, css: css, sauber: sauber, anzeige: N, BANK: BANK, eigene: eigeneLesen };
 })();
