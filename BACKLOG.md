@@ -8,6 +8,16 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## OFFEN · Einrichtung komplett über den Connector (Claude/ChatGPT) · Marcel 07.12.2026 abends
+
+Marcel: *„die einrichtung soll über den mcp gehen … investoren set, die einstellungen, die man braucht, und auch welche stufe man abruft. Ob man Einsteiger, fortgeschritten oder Experte ist. Das muss alles funktionieren.“*
+
+1. **Messen, was heute geht:** `services/mcp/einrichtung.js` (v6370) setzt nur, was am Konto liegt (Investmentprofil, Anlegerprofil-Set, Bewertungsprofil, Stammdaten). **Detailgrad (`dp_detailgrad_zuletzt`), Aussehen (`dp_layout`) und Rundgang liegen NUR im Browser** — der Connector kann sie heute nicht setzen, er verlinkt nur in die App. Genau diese Lücke schließen.
+2. **Detailgrad Einsteiger / Fortgeschritten / Experte am Konto speichern** (z. B. `user_settings browser_vorgaben`, vorgaben-sync.js), die App liest ihn beim Laden von dort (Browser-Merker nur noch Zwischenspeicher). Dann `einrichtung_speichern` um den Detailgrad erweitern, mit Bestätigungstor.
+3. **Investorenset (Anlegerprofil-Set) und alle Einstellungen, die die Einrichtung der App fragt** (onboarding.js SCHRITTE: Deine Daten, Anlegerprofil/Finanzierung, Steuer, Bewertung, Detailgrad, Hilfe), im Connector geführt mit Ansicht: abfragen, vorschlagen, nach „Ja“ setzen. Was nur im Browser liegen darf, ehrlich als Link.
+4. **„Welche Stufe man abruft“** klären: Detailgrad der App und/oder Stufe des Marktberichts (1–3) als Vorgabe am Konto. Beides abfragbar und setzbar machen, Marcel vorher fragen, falls unklar.
+5. Prüfer `tools/mcp-einrichtung-pruefen.mjs` (bzw. vorhandenen erweitern): jeder Einrichtungsschritt der App hat im Connector eine Entsprechung oder einen begründeten Link; Detailgrad am Konto setzen → App zeigt die Stufe nach Neuladen (Staging, im Browser nachmessen). Danach in Claude mit dem Staging-Connector durchspielen und als Video-Szene vormerken.
+
 ## ✓ Prod-Rollout release-1207h (IRW Minden-Lübbecke, Vollgeschosse, v6450 Strategie, v6460 Mietpotenzial, v6470/v6490 Ablage, v6510 Mieterhöhungsschreiben, v6520 Partner-Cockpit, v6530, v6540, Videothek vid-1207f) · FERTIG 07.12.2026, Prod 6c948b8c3 / 32b564c2b
 Merge von staging b8e5799a7 auf origin/main, Hückelhoven und Staging-Demos wie main, Mietableitungen nicht neu (nichts geändert). Migration 152 angewandt, PDF-Dienst neu gebaut, 5 Videos per scp (md5 gleich), Register 6.517. **Befund:** `dhh-pruefen` war seit v6510d blind (Abfrage jetzt im Kern `msFlaechePaare`), nachgezogen auf Kern-Verhalten mit Gegenprobe. Alle Prüfer RC 0 (31 mcp-Prüfer, irw mit Minden-Lübbecke und Vollgeschossen, ablage-ordner 48, mieterhoehung-schreiben 111, partner-kunden 170, vivi 430 u. a.). Prod nur lesend nachgemessen, keine Abnahme mit Testkonto.
 
