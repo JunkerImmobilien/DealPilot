@@ -34,6 +34,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DealPilot">
 <link rel="apple-touch-icon" href="/assets/dp-pwa-192.png">
+<!-- v6390 · Symbol der Domain: Bis hierher gab es kein rel="icon", und /favicon.ico lieferte index.html (Rückfall von try_files).
+     Dienste, die das Symbol einer Domain suchen (auch das Verzeichnis der Connectoren), fanden deshalb keins und zeigten eine Weltkugel. -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/dp-symbol.svg">
 <link rel="stylesheet" href="/fonts/dp-fonts.css">
 <!-- v3353 · Marcel 13.11.2026: „beim Neuladen wird DealPilot kurz im alten Design angezeigt und wechselt dann in die
      Aktenmappe“. Das Layout (layout-varianten.js) verschiebt Knoten erst nach DOMContentLoaded. Bis dahin bleibt die
