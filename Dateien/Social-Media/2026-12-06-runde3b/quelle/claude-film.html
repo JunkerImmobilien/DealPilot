@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="file:///E:/DealPilot/repo/frontend/fonts/dp-fonts.css">
+<script src="basis.js"></script>
+<style>
+/* „DealPilot × Claude“ als echter Film: Tafeln mit Loch, in das die echte Claude-Aufnahme gelegt wird (schnitt-claude.mjs).
+   Vorbild Aufbau und Tempo: Dateien/Social-Media/2026-11-24-vivi/reel-vivi-9x16.mp4 (Kick, Überschrift zweizeilig mit Gold,
+   ein Satz darunter, darunter die Ansicht, je Szene rund 5 bis 6 s, Logo-Zeile „DealPilot × vivi“, Schluss mit Link).
+   Kein Claude- oder Anthropic-Logo: „Claude“ steht nur als Wort in der Markenschrift von DealPilot. */
+html,body{background:transparent!important}
+#c{background:transparent!important}
+.flaeche{position:absolute;inset:0;background:radial-gradient(ellipse 75% 42% at 82% 6%,rgba(201,168,76,.17),transparent 70%),#050505}
+.loch{position:absolute;left:60px;top:600px;width:960px;height:900px;border-radius:26px;box-shadow:0 0 0 9999px #050505,0 0 0 2px rgba(201,168,76,.55),0 30px 90px rgba(0,0,0,.6)}
+.lockup{display:flex;align-items:center;gap:28px}
+.lockup img{display:block}
+.lockup .x{font-family:var(--mono);color:var(--g);font-size:44px}
+.lockup .cl{font-family:var(--disp);font-weight:700;letter-spacing:-.02em;color:var(--cr)}
+.fussz{position:absolute;left:72px;right:72px;bottom:300px;font-size:19px;line-height:1.45;color:rgba(253,252,250,.62)}
+</style></head><body><div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search);const T=P.get('teil')||'intro';
+const F45=P.get('fmt')==='45';
+const W=1080,H=F45?1350:1920;const C=document.getElementById('c');C.style.width=W+'px';C.style.height=H+'px';
+const FUSS='Echte Aufnahme aus Claude mit einem Demokonto, alle Daten erfunden. Ab dem Paket Investor.';
+const SZ={
+ s1:{k:'Bestand',h:'Alle Objekte. <em>Auf einen Blick.</em>',u:'„Wie stehen meine Objekte in Musterstadt?“'},
+ s2:{k:'Steckbrief',h:'Ein Objekt. <em>Eine Karte.</em>',u:'„Zeig mir den Steckbrief von 2026-039.“'},
+ s3:{k:'Quick-Check',h:'Exposé rein. <em>Zielkaufpreis raus.</em>',u:'„Mach einen Quick-Check zu diesem Exposé.“'},
+ s4:{k:'Bewertung',h:'Jeder Score. <em>Mit Begründung.</em>',u:'„Zeig mir die Bewertung von 2026-039.“'},
+};
+const lockup=(gr)=>`<div class="lockup"><img src="${LOGO_RAHMEN}" style="width:${gr}px"><span class="x" style="font-size:${gr*0.09}px">×</span><span class="cl" style="font-size:${gr*0.2}px">Claude</span></div>`;
+/* Lange Fassung „DealPilot für Claude und ChatGPT“ (schnitt-claude-lang.mjs, 07.12.2026).
+   Je Szene zwei Tafeln: art=eingabe (schmales Loch für das Eingabefeld, weiß gerahmt) und art=ansicht (großes Loch).
+   Das Loch kommt als lx/ly/lw/lh aus dem Skript, damit Tafel und Schnitt dieselbe Geometrie haben.
+   Marcel 07.12.2026: Claude und ChatGPT nur als Wort, keine fremden Logos, nur das DealPilot-Logo. */
+const LT={
+ L1:{k:'01 · Bestand',h:'Deine Objekte. <em>Als Karten.</em>',u:'„Welche Objekte habe ich in Musterstadt?“'},
+ L2:{k:'02 · Steckbrief',h:'Ein Objekt. <em>Eine Karte.</em>',u:'„Zeig mir den Steckbrief von 2026-039.“'},
+ L3:{k:'03 · Quick-Check',h:'Fehlt eine Zahl, <em>wird nachgefragt.</em>',u:'„Quick-Check: Wohnung in Musterstadt, 72 m², Baujahr 1975. Was sollte ich bieten?“'},
+ L4:{k:'04 · Bewertung',h:'Jeder Score. <em>Mit Begründung.</em>',u:'„Zeig mir die Bewertung von 2026-039.“'},
+ L5:{k:'05 · Marktbericht',h:'Wertermittlung. <em>Mit Spanne.</em>',u:'„Zeig mir den Marktbericht zu 2026-043.“'},
+ L6:{k:'06 · Jahresabschluss',h:'Anlage V. <em>Schritt für Schritt.</em>',u:'„Wie weit ist mein Jahresabschluss 2026 für 2026-039?“'},
+ L7:{k:'07 · Portfolio',h:'Alle Objekte. <em>Ein Cockpit.</em>',u:'„Wie steht mein Portfolio?“'},
+};
+const FUSS_L='Echte Aufnahme aus Claude mit einem Demokonto, alle Daten erfunden. Ab dem Paket Investor.';
+const zahl=(n,d)=>{const v=parseFloat(P.get(n));return isFinite(v)?v:d;};
+if(T==='Lintro'||T==='Lschluss'||LT[T]){
+ const g=F45?{logo:190,lx:50,ly:40,top:118,hs:50,us:21,ks:18,fuss:60,fs:17}:{logo:260,lx:72,ly:150,top:250,hs:64,us:26,ks:21,fuss:300,fs:19};
+ if(T==='Lintro'){
+  C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 80px ${F45?60:200}px;text-align:center">
+   <img src="${LOGO_RAHMEN}" style="width:${F45?440:560}px;display:block">
+   <div class="h" style="font-size:${F45?66:80}px;margin-top:${F45?56:80}px">Frag Claude oder ChatGPT.<br><em>DealPilot rechnet.</em></div>
+   <div style="font-size:${F45?28:32}px;color:rgba(253,252,250,.78);margin-top:28px;line-height:1.35">Deine Immobilien, direkt im Chat.</div></div>`;
+ }else if(T==='Lschluss'){
+  C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 80px ${F45?60:220}px;text-align:center">
+   <img src="${LOGO_RAHMEN}" style="width:${F45?380:480}px;display:block">
+   <div class="h" style="font-size:${F45?62:72}px;margin-top:${F45?50:70}px">DealPilot für<br><em>Claude und ChatGPT</em></div>
+   <div style="font-size:${F45?27:30}px;color:rgba(253,252,250,.8);margin-top:26px;line-height:1.4">Mit Claude oder ChatGPT verbinden,<br>ab dem Paket Investor.</div>
+   <div style="font-family:var(--mono);font-size:${F45?38:44}px;color:var(--gh);margin-top:${F45?34:44}px;padding:18px 36px;border:1.5px solid rgba(201,168,76,.55);border-radius:999px">dealpilot.immo</div>
+   <p style="font-size:${F45?18:20}px;line-height:1.45;color:rgba(253,252,250,.62);margin-top:${F45?30:40}px;max-width:840px">Demokonto, alle Daten erfunden.</p></div>`;
+ }else{
+  const s=LT[T];const ein=P.get('art')==='eingabe';
+  const L={x:zahl('lx',60),y:zahl('ly',600),w:zahl('lw',960),h:zahl('lh',900)};
+  const loch=ein
+   ?`<div style="position:absolute;left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px;border-radius:8px;box-shadow:0 0 0 26px #fff,0 0 0 28px rgba(201,168,76,.6),0 0 0 9999px #050505"></div>
+     <div style="position:absolute;left:${L.x-26}px;top:${L.y-26-58}px;font-family:var(--mono);font-size:${g.ks}px;letter-spacing:.2em;text-transform:uppercase;color:rgba(253,252,250,.6)">Deine Frage im Chat</div>`
+   :`<div class="loch" style="left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px"></div>`;
+  C.innerHTML=`${loch}<div style="position:absolute;left:${g.lx}px;right:${g.lx}px;top:${g.top}px">
+   <div class="kick" style="font-size:${g.ks}px">${s.k}</div><div class="h" style="font-size:${g.hs}px;margin-top:14px">${s.h}</div>
+   <div style="font-family:var(--mono);font-size:${g.us}px;line-height:1.35;color:var(--gh);margin-top:16px">${s.u}</div></div>
+   <div style="position:absolute;left:${g.lx}px;top:${g.ly}px"><img src="${LOGO_RAHMEN}" style="width:${g.logo}px;display:block"></div>
+   <div class="fussz" style="left:${g.lx}px;right:${g.lx}px;bottom:${g.fuss}px;font-size:${g.fs}px">${FUSS_L}</div>`;
+ }
+}else if(T==='intro'){
+ C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 80px 200px;text-align:center">${lockup(560)}
+  <div class="h" style="font-size:80px;margin-top:80px">Frag Claude.<br><em>DealPilot rechnet.</em></div>
+  <div style="font-size:32px;color:rgba(253,252,250,.78);margin-top:28px;line-height:1.35">Deine Immobilien, direkt im Chat.</div></div>`;
+}else if(SZ[T]){
+ const s=SZ[T];
+ C.innerHTML=`<div class="loch"></div><div style="position:absolute;left:72px;right:72px;top:250px">
+  <div class="kick">${s.k}</div><div class="h" style="font-size:64px;margin-top:16px">${s.h}</div>
+  <div style="font-family:var(--mono);font-size:26px;color:var(--gh);margin-top:20px">${s.u}</div></div>
+  <div style="position:absolute;left:72px;top:150px">${lockup(250)}</div>
+  <div class="fussz">${FUSS}</div>`;
+}else if(T==='schluss'){
+ C.innerHTML=`<div class="flaeche"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 80px 220px;text-align:center">${lockup(480)}
+  <div class="h" style="font-size:72px;margin-top:70px">DealPilot rechnet.<br><em>Claude fragt für dich.</em></div>
+  <div style="font-size:30px;color:rgba(253,252,250,.8);margin-top:26px;line-height:1.4">Mit Claude verbinden, ab dem Paket Investor.</div>
+  <div style="font-family:var(--mono);font-size:44px;color:var(--gh);margin-top:44px;padding:20px 38px;border:1.5px solid rgba(201,168,76,.55);border-radius:999px">dealpilot.immo</div>
+  <p style="font-size:20px;line-height:1.45;color:rgba(253,252,250,.62);margin-top:40px;max-width:840px" id="marke"></p></div>`;
+ if(P.get('marke')==='1')document.getElementById('marke').textContent='Claude ist eine Marke von Anthropic. Demokonto, alle Daten erfunden.';
+ else document.getElementById('marke').textContent='Demokonto, alle Daten erfunden.';
+}
+meldeFertig();
+</script></body></html>

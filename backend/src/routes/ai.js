@@ -710,12 +710,14 @@ router.post('/quickcheck-analyse', authenticate, dialogLimiter, async (req, res,
         const ab = z(m.abschlag_pct);
         const diff = mw - kp, pct = Math.round(diff / kp * 100);
         return '\nDealPilot-Marktbewertung (gewaehlte Spanne: ' + (m.spanne || 'Ø') + '):'
-          + '\n- realistischer Marktwert: ' + eur(mw) + ' EUR'
+          + '\n- Durchschnitt der Gegend (aus Angeboten, kein Verkehrswert): ' + eur(mw) + ' EUR'
           + (m.low && m.high ? ' (Spanne ' + eur(z(m.low)) + ' bis ' + eur(z(m.high)) + ' EUR)' : '')
           + (ab != null ? '\n- bereits abgezogen: ' + String(ab).replace('.', ',') + ' % Abschlag auf Angebotspreise'
               + (m.angebot ? ' (Angebotsniveau ' + eur(z(m.angebot)) + ' EUR)' : '') : '')
-          + '\n- Kaufpreis gegen Marktwert: ' + (diff >= 0 ? '+' : '') + eur(diff) + ' EUR ('
-          + (pct >= 0 ? '+' : '') + pct + ' %) - ' + (diff >= 0 ? 'Kaufpreis UNTER Marktwert' : 'Kaufpreis UEBER Marktwert');
+          + '\n- Kaufpreis gegen den Durchschnitt der Gegend: ' + (diff >= 0 ? '+' : '') + eur(diff) + ' EUR ('
+          + (pct >= 0 ? '+' : '') + pct + ' %) - ' + (diff >= 0 ? 'Kaufpreis UNTER dem Durchschnitt der Gegend' : 'Kaufpreis UEBER dem Durchschnitt der Gegend')
+          /* marktvergleich-1 · Marcel 07.12.2026: ohne Verkehrswert nie Marktwert sagen */
+          + '\n- Nenne diesen Abstand nur als Abstand zum Durchschnitt der Gegend, nie als Abstand zum Marktwert oder Verkehrswert.';
       })(),
       /* v1951: der Massstab fuer den eingegebenen Zins. Nur wenn echt. */
       zinsSatz

@@ -145,14 +145,14 @@ ${(sale.comparables || []).slice(0, 8).map((c) =>
 Geschätzte Marktpreisindikation: **${fmt(mv.estimated, ' €')}** (Spanne ${fmt(mv.low)} – ${fmt(mv.high)} €).
 Basis: Median ${fmt(mv.basis_median_sqm, ' €/m²')} × Fläche × Faktoren
 (${v.factors ? Object.entries(v.factors).map(([k, val]) => `${k}=${val}`).join(', ') : 'n/a'}).
-${mv.discount_to_market_pct != null ? `Abweichung Kaufpreis ggü. Marktwert: ${mv.discount_to_market_pct} % ${mv.discount_to_market_pct > 0 ? '(unter Marktwert)' : '(über Marktwert)'}.` : ''}
+${mv.discount_to_market_pct != null ? `Abweichung Kaufpreis ggü. der Marktpreisindikation (Durchschnitt der Gegend, kein Verkehrswert): ${mv.discount_to_market_pct} % ${mv.discount_to_market_pct > 0 ? '(unter dem Durchschnitt der Gegend)' : '(über dem Durchschnitt der Gegend)'}.` : ''}
 
 ## L) Renditeanalyse
 Jahresnettokaltmiete: ${fmt(y.annual_net_rent, ' €')}.
 Bruttomietrendite: **${y.gross_yield_pct ?? 'n/a'} %**. Kaufpreisfaktor: ${y.rent_multiplier ?? 'n/a'}.
 
 ## M) Chancen und Risiken
-- Chance: ${mv.discount_to_market_pct > 0 ? 'Kauf unter Marktwert.' : 'Lagequalität laut Mikro-Score.'}
+- Chance: ${mv.discount_to_market_pct > 0 ? 'Kaufpreis unter dem Durchschnitt der Gegend.' : 'Lagequalität laut Mikro-Score.'}
 - Risiko: ${sale.confidence != null && sale.confidence < 0.5 ? 'Geringe Datenkonfidenz – Werte mit Vorsicht.' : 'Marktzins-/Mietausfallrisiko allgemein.'}
 
 ## N) Prognose 3–5 Jahre

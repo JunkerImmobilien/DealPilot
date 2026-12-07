@@ -1578,13 +1578,29 @@
     if (off) z.push(zahlKachel('Offerte des Piloten', eur(off), de((off - kp) / kp * 100, 1).replace('-', '−') + ' % zum Kaufpreis', C.gut,
       { t: 'Offerte des Piloten', a: 'Vorschlag aus Marktbericht, Lage, Zustand und deinen Zahlen. Sie liegt nie über dem Kaufpreis. Begründung und Argumente stehen unter Detail.',
         r: [['Abstand zum Kaufpreis', eur(kp - off)]] }));
-    if (mpi) { var ab = (kp - mpi) / mpi * 100;
-      z.push(zahlKachel('Marktpreis Ø', eur(mpi), 'Kaufpreis ' + (ab >= 0 ? '+' : '−') + de(Math.abs(ab), 1) + ' % ' + (ab >= 0 ? 'darüber' : 'darunter'), ab > 10 ? C.rot : ab < 0 ? C.gut : 'var(--wl-c9a84c,#C9A84C)',
-        { t: 'Marktpreisindikation', a: 'Aus aktuellen Angebotspreisen vergleichbarer Objekte abgeleitet, abzüglich des üblichen Verhandlungsabschlags. Kein Verkehrswert.',
+    /* marktvergleich-1 · Marcel 07.12.2026 („wir denken wie ein Investor“): der Kaufpreis misst sich am Verkehrswert des Objekts
+       (State.verkehrswert_vergleich aus calc.js: Gutachten, Bank oder Stufe 3, indikativ), der Durchschnitt der Gegend steht klein
+       daneben. Ohne Verkehrswert bleibt die Kachel Marktpreis Ø und sagt ausdrücklich „Durchschnitt der Gegend“, nie Marktwert. */
+    var VV = null; try { VV = window.State && window.State.verkehrswert_vergleich && window.State.verkehrswert_vergleich.wert > 0 ? window.State.verkehrswert_vergleich : null; } catch (eVv) { VV = null; }
+    var Qh = window.QcHeuristik && window.QcHeuristik.vergleichAussage ? window.QcHeuristik : null;
+    var wflV = (function () { try { var e = document.getElementById('wfl'); var v = e ? parseFloat(String(e.value || '').replace(/\./g, '').replace(',', '.')) : NaN; return v > 0 ? v : null; } catch (e2) { return null; } })();
+    var vgB = Qh ? Qh.vergleichAussage(kp, { verkehrswert: VV ? VV.wert : null, verkehrswert_art: VV ? VV.art : null, durchschnitt: mpi, durchschnitt_qm: mpi && wflV ? mpi / wflV : null }) : null;
+    var basisW = VV ? VV.wert : mpi;
+    if (VV && vgB) {
+      var vwT = VV.art === 'gutachten' ? 'Verkehrswert (Gutachten)' : VV.art === 'bank' ? 'Verkehrswert (Bank)' : 'Verkehrswert (indikativ)';
+      z.push(zahlKachel(vwT, eur(VV.wert), (vgB.richtung === 'gleich' ? 'Kaufpreis auf Höhe des Verkehrswerts' : 'Kaufpreis ' + Math.abs(vgB.pct) + ' % ' + (vgB.richtung === 'unter' ? 'darunter' : 'darüber'))
+          + (vgB.daneben ? ' · ' + vgB.daneben : ''), vgB.pct < -10 ? C.rot : vgB.pct > 0 ? C.gut : 'var(--wl-c9a84c,#C9A84C)',
+        { t: vwT, a: VV.art === 'indikativ' ? 'Verkehrswert aus der DealPilot-Wertermittlung (maßgebendes Verfahren des Marktberichts), indikativ, kein Gutachten nach § 194 BauGB. An ihm misst sich der Kaufpreis.'
+            : 'Deine Wertangabe im Reiter Objekt. An ihr misst sich der Kaufpreis.',
+          r: [['Kaufpreis zum Verkehrswert', vgB.kurz], ['Abstand', eur(VV.wert - kp)], ['Durchschnitt der Gegend', mpi ? eur(mpi) + (wflV ? ' (' + eur(mpi / wflV) + '/m²)' : '') : 'nicht abgerufen']] }));
+    } else if (mpi) { var ab = (kp - mpi) / mpi * 100;
+      z.push(zahlKachel('Marktpreis Ø', eur(mpi), 'Kaufpreis ' + de(Math.abs(ab), 1) + ' % ' + (ab >= 0 ? 'über' : 'unter') + ' dem Durchschnitt der Gegend', ab > 10 ? C.rot : ab < 0 ? C.gut : 'var(--wl-c9a84c,#C9A84C)',
+        { t: 'Durchschnitt der Gegend', a: 'Aktueller Marktdurchschnitt aus Angebotspreisen vergleichbarer Objekte, abzüglich des üblichen Verhandlungsabschlags. Kein Verkehrswert: den zeigt erst die Wertermittlung (Stufe 3).',
           r: [['Spanne', zahl(w.marktpreisindikation.unten) && zahl(w.marktpreisindikation.oben) ? eur(w.marktpreisindikation.unten) + ' bis ' + eur(w.marktpreisindikation.oben) : ''], ['Abstand Kaufpreis', eur(kp - mpi)]] })); }
-    var dOm = off && mpi ? (off - mpi) / mpi * 100 : null, gleich = dOm != null && Math.abs(dOm) < 0.5;
-    if (off && mpi) z.push(zahlKachel('Offerte zum Marktpreis', gleich ? '± 0 %' : (dOm > 0 ? '+' : '−') + de(Math.abs(dOm), 1) + ' %', gleich ? 'entspricht dem Marktpreis' : dOm > 0 ? 'über dem Marktpreis' : 'unter dem Marktpreis', '#2A2727',
-      { t: 'Offerte gegen Marktpreis', a: 'Wie weit die Offerte vom Marktpreis aus Angebotspreisen entfernt liegt. Ein Wert nahe null heißt: du bietest, was der Markt hergibt.' }));
+    var bzN = VV ? 'Verkehrswert' : 'Marktpreis';
+    var dOm = off && basisW ? (off - basisW) / basisW * 100 : null, gleich = dOm != null && Math.abs(dOm) < 0.5;
+    if (off && basisW) z.push(zahlKachel('Offerte zum ' + bzN, gleich ? '± 0 %' : (dOm > 0 ? '+' : '−') + de(Math.abs(dOm), 1) + ' %', gleich ? 'entspricht dem ' + bzN : dOm > 0 ? 'über dem ' + bzN : 'unter dem ' + bzN, '#2A2727',
+      { t: 'Offerte gegen ' + bzN, a: VV ? 'Wie weit die Offerte vom Verkehrswert des Objekts entfernt liegt.' : 'Wie weit die Offerte vom Marktpreis aus Angebotspreisen entfernt liegt. Ein Wert nahe null heißt: du bietest, was der Markt hergibt.' }));
     return leiste(z, 'v');
   }
   /* v4750 · Ziel aus dem Investmentprofil, nur eigener Eintrag (load() ohne Vorbelegung), sonst null. Gleiche Lesart wie kennzahlen() v4490a. */
