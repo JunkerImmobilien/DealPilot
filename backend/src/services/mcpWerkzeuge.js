@@ -782,6 +782,7 @@ require('./mcp/strategie').registrieren(EIGENE);   /* v6450 · Marktzinsen, Ziel
 require('./mcp/mietpotenzial').registrieren(EIGENE);   /* v6460 · Mietpotenzial je Einheit und im Portfolio mit Ansicht, Übernehmen über mieterhoehung_eintragen (services/mcp/mietpotenzial.js) */
 require('./mcp/mieterhoehungSchreiben').registrieren(EIGENE);   /* v6510 · Mieterhöhungsverlangen § 558a BGB als PDF in die Ablage, PDF baut die App (services/mcp/mieterhoehungSchreiben.js) */
 require('./mcp/objektfragen').registrieren(EIGENE);   /* v6410 · Verkauf und Exit, Termine und Fristen, Versicherungen, Energie je Objekt (services/mcp/objektfragen.js) */
+require('./mcp/partner').registrieren(EIGENE);   /* v6520 · Partner-Cockpit: Kunden, Plätze, Stände, Anmerkungen, Übergaben, nur Partner (services/mcp/partner.js) */
 require('./mcp/einrichtung').registrieren(EIGENE);   /* v6370 · Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt (services/mcp/einrichtung.js) */   /* v6180 · Linien des Hubs lesen und abwählen (services/mcp/linien.js) */
 
 function _schema(w) {

@@ -95,7 +95,8 @@ async function liste(k) {
     .map((w) => Object.assign({}, w, { _meta: Object.assign({}, w._meta || {}, _meta(w, (werkzeuge.finde(w.name) || {}).stufe)) }));
   const hubW = k.mitHub ? hub.fuerListe(ko.hub).map((w) => Object.assign(w, { _meta: { stufe: w.annotations.readOnlyHint ? 'lesen' : 'schreiben',
     kostet_kontingent: false, bestaetigung_noetig: !w.annotations.readOnlyHint, unterlagen_inhalt: false, hub: true } })) : [];
-  return { tools: eigene.concat(hubW) };
+  /* v6520 · Partner-Werkzeuge nur mit Partner-Paket bzw. als Berater im Team (services/mcp/partner.js, die Werkzeuge prüfen es beim Aufruf selbst) */
+  return { tools: (await require('./mcp/partner').filtern(eigene, k.userId)).concat(hubW) };
 }
 
 /* v6040 · Hub und Alexa bekommen einen KNAPPEN content-Text (services/mcp/soSagen.js): so_sagen vorn, dann die wichtigsten

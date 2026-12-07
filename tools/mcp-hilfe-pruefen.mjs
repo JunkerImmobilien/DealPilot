@@ -199,7 +199,7 @@ console.log('E  Werkzeug im Connector');
   ok(/Laut Hilfe unter Objekte/.test(spAlt), 'Sprach-Kurzfassung versteht die alte Form weiter');
   const sj = lies('frontend/js/sprung.js');
   ok(/s\.zu === 'atlas'/.test(sj) && /'station'\]/.test(sj) && /DealPilotAtlas\.oeffne\(s\.thema/.test(sj), 'App: sprung.js öffnet ?zu=atlas&thema=&station= den Prozess-Atlas');
-  ok(/js\/sprung\.js\?v=v6430/.test(lies('frontend/index.html')), 'Cache-Buster sprung.js v6430');
+  { const m = /js\/sprung\.js\?v=v(\d+)/.exec(lies('frontend/index.html')); ok(m && Number(m[1]) >= 6430, 'Cache-Buster sprung.js ab v6430 (' + (m ? m[1] : 'fehlt') + ')'); }
 }
 
 /* ── F · Kundentext ── */

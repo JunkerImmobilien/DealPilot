@@ -270,7 +270,7 @@
       var einordnung = [d.objekt.baujahr ? 'Baujahr ' + d.objekt.baujahr : '', 'Wohnfläche ' + fl(d.einheit.wfl), M.feld ? 'Tabellenfeld ' + sauber(M.feld) : ''].filter(Boolean).join(', ');
       var spanne = (M.unten && M.oben) ? 'von ' + qm(M.unten) + ' bis ' + qm(M.oben) + (M.mittel ? ', Mittelwert ' + qm(M.mittel) : '') : (M.mittel ? 'einen Mittelwert von ' + qm(M.mittel) : '');
       var h = '<h3>Begründung</h3><p>Die verlangte Miete übersteigt die ortsübliche Vergleichsmiete nicht (§ 558 Abs. 1 BGB). Zur Begründung beziehe ich mich auf den '
-        + esc(art) + ' „' + esc(sauber(M.name)) + '“' + (M.stand ? ', Stand ' + esc(mmjj(M.stand)) : '') + (M.seite ? ', Seite ' + esc(M.seite) : '') + '.</p>'
+        + esc(art) + ' „' + esc(sauber(M.name)) + '“' + (M.stand && String(M.name).indexOf(mmjj(M.stand)) < 0 ? ', Stand ' + esc(mmjj(M.stand)) : '') + (M.seite ? ', Seite ' + esc(M.seite) : '') + '.</p>'
         + '<p>Ihre Wohnung ist dort so eingeordnet: ' + esc(einordnung) + '. Für dieses Feld weist der Mietspiegel ' + esc(spanne) + ' aus. Die verlangte Miete von '
         + esc(qm(d.neu.qm)) + ' liegt innerhalb dieser Spanne' + (d.stufe === 'mittel' ? ' und nicht über dem Mittelwert.'
           : (M.oben && d.neu.qm >= M.oben - 0.005 ? ', am oberen Wert.' : ' zwischen Mittelwert und oberem Wert.')) + '</p>'
