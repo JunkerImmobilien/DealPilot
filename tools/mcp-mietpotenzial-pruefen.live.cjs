@@ -32,14 +32,14 @@ function texte(o, aus) { aus = aus || []; if (typeof o === 'string') aus.push(o)
 
 (async () => {
   const ids = { client: null, zugang: null };
-  let sicherung = null;
+  let sicherung = null, oid = null;
   try {
     const u = await query("SELECT id FROM users WHERE email = 'videoreihe@video-demo.dealpilot.test'");
     if (!u.rowCount) { ok(false, 'Demokonto nicht gefunden'); return; }
     const uid = u.rows[0].id;
     const o = await query("SELECT id, seq_no, version, data FROM objects WHERE user_id = $1 AND seq_no = '2026-039'", [uid]);
     if (!o.rowCount) { ok(false, 'Objekt 2026-039 nicht gefunden'); return; }
-    const oid = o.rows[0].id;
+    oid = o.rows[0].id;
     sicherung = { data: JSON.stringify(o.rows[0].data), version: o.rows[0].version };
     const d0 = typeof o.rows[0].data === 'string' ? JSON.parse(o.rows[0].data) : o.rows[0].data;
     info('Objekt 2026-039: ' + [d0.str, d0.hnr, d0.plz, d0.ort].join(' ') + ', ' + d0.objart + ', Version ' + sicherung.version + ', Bestand ' + (d0._deal_won === true || d0._deal_won === 'true'));
@@ -113,9 +113,8 @@ function texte(o, aus) { aus = aus || []; if (typeof o === 'string') aus.push(o)
   } finally {
     try {
       if (sicherung) {
-        const o = await query("SELECT id FROM objects o JOIN users u ON u.id = o.user_id WHERE u.email = 'videoreihe@video-demo.dealpilot.test' AND o.seq_no = '2026-039'");
-        const w = await query('UPDATE objects SET data = $2::jsonb, version = version + 1, updated_at = now() WHERE id = $1 RETURNING version', [o.rows[0].id, sicherung.data]);
-        const g = await query('SELECT data FROM objects WHERE id = $1', [o.rows[0].id]);
+        const w = await query('UPDATE objects SET data = $2::jsonb, version = version + 1, updated_at = now() WHERE id = $1 RETURNING version', [oid, sicherung.data]);
+        const g = await query('SELECT data FROM objects WHERE id = $1', [oid]);
         ok(JSON.stringify(g.rows[0].data) === JSON.stringify(JSON.parse(sicherung.data)), 'Objektdaten zurückgesetzt (Version jetzt ' + w.rows[0].version + ')');
       }
       if (ids.zugang) await query('DELETE FROM mcp_zugaenge WHERE id = $1', [ids.zugang]);

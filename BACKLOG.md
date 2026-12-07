@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6460 Connector: Mietpotenzial je Einheit und im Portfolio, Übernehmen über das Bestätigungstor · FERTIG 07.12.2026, Staging 98989dec3 / e451e4ac3 (nicht Prod)
+Marcel: „erst pro Objekt das Potenzial … die Einheiten, wenn es ein MFH ist, und dann … eine Liste … und das Richtige setzen.“ Neu `mietpotenzial_objekt` (Karte je Einheit, farbig, Summe, Investoren-Hochrechnung mit Mittelwert daneben) und `mietpotenzial_portfolio` (Bestand, Sortierung Potenzial/Termin, Filter jetzt möglich), gerechnet nur über `mieterhoehung.js rechnen()`. Übernehmen = `mieterhoehung_eintragen` über das Tor, eingetragen = vorgemerkt. Staging am Demokonto MFH 2026-039 gemessen (+215 €/Monat), Schreibtest zurückgesetzt. Offen: Mieterhöhungsverlangen § 558a als Brief kann die App nicht (eigenes Paket, wenn gewünscht). Details wissen/2026-12-07.md.
+
 ## ✓ Prod-Rollout release-1207g (ms-norddeich, marktvergleich-2, v6430 Connector-Hilfe, v6440 Pilot-Suchkern, Film-Skripte) · FERTIG 07.12.2026, Prod 81a30911d
 Merge von staging c37de0ac2 auf origin/main, Hückelhoven und Staging-Demos wie main. Mietableitungen ohne Hückelhoven (135 Raster): miete behalten (Median 7,0 → 7,1, schlechter), regional/form unverändert. `_pruefsummen.json` neu geschrieben (CRLF-Falle, diesmal `hilfe-suche-kern.js`). Alle Prüfer RC 0, Register SOLL = IST 6.515, Norden 6,73 / Norddeich 7,60 Prod = Staging, Greifswald 6,67, Hückelhoven ohne Werte, `SERVER_VERSION` 6430, App lädt Pilot-Suchkern `v6440` und `qc-heuristik` `marktvergleich-2`, gold-audit RC 0. Einzelheiten Rollout-Journal release-1207g.
 
