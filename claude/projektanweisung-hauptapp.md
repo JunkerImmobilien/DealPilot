@@ -46994,3 +46994,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `25d97277c` (v6540), `e914621c7` (Frontend-Konstanten), auf `staging`, Backend auf Staging neu gebaut.
 - **Nachweis:** Bericht 538 auf Staging: Karte 935.000 € wie der Bericht statt 881.000 € (5,8 % pauschal), Profi „ohne Abschlag“. `altbericht-abschlag-pruefen` 22 grün, Gegenprobe 12 rot, Wert-, KI-Text-, Karten-, MCP-Prüfer RC 0.
 - **Rest:** Hinweiszeile an einem geöffneten Objekt mit Altkarte abnehmen, Messe-Mitschnitte ohne Abschlag vor der nächsten Aufnahme neu erzeugen. Prod nicht.
+
+## Rollout-Journal · 07.12.2026 · v6530 Kundenstände nie als eigene Objekte (nur Staging)
+
+- **Was:** neue gemeinsame Stelle `backend/src/services/eigeneObjekte.js` (`NUR_EIGENE`, `nurEigene`, `anschriften`, `anzahl`). Genutzt von `mcpRpc` und `mcpKanal` (eigene Anschriften der Pseudonymisierung, vorher zwei Kopien ohne Ausschluss), `mcp/einrichtung` (Zählung), `mcp/immometrica` (`_inDealpilot`), `ablageVorschlag` (Zuordnung nur eigene, Schwärzung alle), `agentWerkzeuge` (Namenssuche). Prüfer-Ausnahmen als Vermerk `kundenstand-ok:` im Code statt Zeilennummern; D auf den gewollten Stand (v4011, v5270f4).
+- **Commit:** `c22da7721` (v6530), Merge `de27961ad` auf `staging` gepusht, Backend auf Staging neu gebaut.
+- **Nachweis:** `partner-kunden-pruefen` 170/170, `--live` 34 grün; objekt-uebergabe, partner-anmerkungen, alle `mcp-*-pruefen.mjs`, flow-berechnen, score-ketten RC 0. Staging-Container nur lesend: drei Konten mit Kundenständen, Anschriften im Klartext 7 → 2, 4 → 1, 54 → 52; ImmoMetrica-Treffer 3 → 2, 4 → 1, 52 → 50. Prod nur lesend gezählt: 0 Kundenstände, 0 Freigaben, 0 Partner-Kunden.
+- **Rest:** Prod mit dem nächsten regulären Rollout (kein Hotfix nötig, Prod hat keine Kundenstände); muss vor dem ersten echten Partner mit Kundenständen dort sein.
