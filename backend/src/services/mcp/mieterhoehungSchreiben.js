@@ -151,8 +151,17 @@ async function mieterhoehung_schreiben(ctx, a) {
     datei = await D.ablage().ablegen(ctx.userId, { puffer: x.pdf, name: name, mime: 'application/pdf', objectId: p.r.o.id, ordner: ORDNER, quelle: 'mcp',
       meta: { art: 'mieterhoehung', einheit: p.r.mfh ? String(p.z.nr) : null, wirksam_ab: p.f.wirksam_ab, jahr: Number(D.heute().slice(0, 4)) } });
   } catch (e) { grund = String((e && e.message) || e); }
+  /* Was im Schreiben steht, sagt der Titel des Dokuments (PDF-Dienst: Dateiname), gebaut von der App: „… auf 604,80 EUR ab 01.03.2027“.
+     Die Rückfrage rechnet mit der Mietspiegel-Route des Backends, die App mit dem Mietspiegel-Feld der Wohnung (Merkmale, Lage). Weichen
+     beide ab, wird es gesagt, das Schreiben gilt. */
+  const tm = /auf ([\d.]+,\d{2}) EUR ab (\d{2}\.\d{2}\.\d{4})/.exec(String(x.dateiname || ''));
+  const imBrief = tm ? { monat: Number(tm[1].replace(/\./g, '').replace(',', '.')), wirksam_ab: tm[2] } : null;
   const aus = { ok: true, art: 'mieterhoehung_schreiben', id: p.r.o.id, objektnummer: v.objektnummer, wo: v.wo, dateiname: name, groesse_kb: Math.round(x.pdf.length / 1024),
-    verlangt_monat: v.verlangt_monat, heute_monat: v.heute_monat, zustimmung_bis: v.zustimmung_bis, wirksam_ab: v.wirksam_ab, zugang: v.zugang, mieter: v.mieter };
+    verlangt_monat: imBrief ? imBrief.monat : v.verlangt_monat, heute_monat: v.heute_monat, zustimmung_bis: v.zustimmung_bis, wirksam_ab: imBrief ? imBrief.wirksam_ab : v.wirksam_ab, zugang: v.zugang, mieter: v.mieter };
+  if (imBrief && (Math.abs(imBrief.monat - v.verlangt_monat) > 0.005 || imBrief.wirksam_ab !== v.wirksam_ab)) {
+    aus.abweichung = 'Das Schreiben verlangt ' + eur(imBrief.monat) + ' ab ' + imBrief.wirksam_ab + ', die Rückfrage nannte ' + eur(v.verlangt_monat) + ' ab ' + v.wirksam_ab
+      + '. Das Schreiben rechnet mit dem Mietspiegel-Feld der Wohnung in der App (Merkmale, Lage), es gilt das Schreiben. Bitte dem Nutzer so sagen.';
+  }
   if (datei && datei.id) {
     aus.abgelegt = true; aus.ordner = ORDNER; aus.datei_id = datei.id;
     aus.link = D.appLink(ctx, { zu: 'datei', datei: datei.id });

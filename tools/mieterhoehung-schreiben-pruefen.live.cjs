@@ -23,6 +23,7 @@ const ok = (b, t) => console.log((b ? 'OK ' : 'ROT ') + t);
 const info = (t) => console.log('INFO ' + t);
 const OBJ = process.env.MHS_OBJ || '2026-032';
 const EINHEIT = process.env.MHS_EINHEIT == null ? '1' : process.env.MHS_EINHEIT;
+const STUFE = process.env.MHS_STUFE || 'oben';   /* 2026-032 Wohnung 1: Mittelwert der App 6,95 €/m² unter der Ist-Miete, Spielraum nur am oberen Wert */
 let rid = 0;
 async function rpc(z, method, params) { return RPC.bearbeiten({ jsonrpc: '2.0', id: ++rid, method: method, params: params || {} }, z, BASIS); }
 async function werkzeug(z, name, args) {
@@ -80,7 +81,7 @@ async function werkzeug(z, name, args) {
     ok(!!t && t.inputSchema && t.inputSchema.properties.bestaetigung, 'tools/list: mieterhoehung_schreiben mit Bestätigung im Schema');
     const sauber = (s) => namen.every((nm) => s.indexOf(nm) < 0);
 
-    const r1 = await werkzeug(z, 'mieterhoehung_schreiben', Object.assign({ id: oid }, EINHEIT ? { einheit: EINHEIT } : {}));
+    const r1 = await werkzeug(z, 'mieterhoehung_schreiben', Object.assign({ id: oid, stufe: STUFE }, EINHEIT ? { einheit: EINHEIT } : {}));
     const e1 = r1.erg;
     const nach1 = (await ABLAGE.liste(uid, oid)).length;
     ok(e1.bestaetigung_noetig === true && e1.naechster_aufruf && nach1 === vorher, 'erster Aufruf: Rückfrage, keine Datei angelegt');
@@ -93,6 +94,7 @@ async function werkzeug(z, name, args) {
     const r2 = await werkzeug(z, e1.naechster_aufruf.name, e1.naechster_aufruf.arguments);
     const e2 = r2.erg;
     info('nach dem Ja: ' + Math.round((Date.now() - t0) / 1000) + ' s, ok=' + e2.ok + ', abgelegt=' + e2.abgelegt + ', ' + (e2.groesse_kb || 0) + ' KB, Hinweis: ' + String(e2.hinweis || '').slice(0, 160));
+    info('im Schreiben: ' + e2.verlangt_monat + ' € ab ' + e2.wirksam_ab + (e2.abweichung ? ' | ABWEICHUNG: ' + e2.abweichung : ' (gleich der Rückfrage)'));
     ok(e2.ok === true && e2.abgelegt === true && /zu=datei/.test(e2.link || ''), 'nach dem Ja: PDF erstellt, in der Ablage, Link in DealPilot');
     ok(sauber(r2.roh) && sauber(String(e2.dateiname || '')), 'Ergebnis und Dateiname ohne Mieternamen');
     ids.datei = e2.datei_id || null;

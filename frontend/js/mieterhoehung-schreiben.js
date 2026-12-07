@@ -341,7 +341,9 @@
       + (M && M.hinweise && M.hinweise.length ? '<h3>Zum Mietspiegel</h3><ul>' + M.hinweise.map(function (t) { return '<li>' + esc(satz(t)) + '</li>'; }).join('') + '</ul>' : '')
       + '<p class="rg">Rechtsgrundlagen: § 558 BGB (Vergleichsmiete, Sperrfrist, Kappungsgrenze), § 558a BGB (Textform, Begründung), § 558b BGB (Zustimmungsfrist, Wirksamkeit), § 126b BGB (Textform). Erstellt mit DealPilot am ' + esc(deDatum(d.heute)) + '.</p>'
       + B.fuss(c) + '</section>';
-    return B.dokument('Mieterhöhungsverlangen ' + d.einheit.titel, [s1, s2, s3], { css: CSS });
+    /* Der Titel wird im PDF-Dienst zum Dateinamen. Er trägt Betrag und Termin, damit der Connector melden kann, was im Schreiben steht
+       (nie den Mieternamen). */
+    return B.dokument('Mieterhöhungsverlangen ' + d.einheit.titel + ' auf ' + eur(N.monat).replace(' €', '') + ' EUR ab ' + deDatum(F.wirksam_ab), [s1, s2, s3], { css: CSS });
   }
 
   /** HTML für DpDokumente.dokument('mieterhoehung', opt) und den PDF-Dienst (dok_mieterhoehung). Wirft mit .dpNutzer bei einem Grund. */

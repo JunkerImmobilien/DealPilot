@@ -151,6 +151,8 @@ const PFLICHT = [['Vermieter', 'Max Beispielvermieter'], ['Mieter', MIETER], ['W
   ['neue Miete', '420,00 €'], ['neue Miete je m²', '7,00 €/m²'], ['Mietspiegel-Name', 'Qualifizierter Mietspiegel Musterstadt 2025'], ['Stand', '04/2025'], ['Feld', 'Baualter 1949 bis 1977'],
   ['Spanne', 'von 6,10 €/m² bis 8,20 €/m²'], ['Kappungsgrenze', 'Kappungsgrenze von 15 %'], ['Zustimmungsfrist', '28.02.2027'], ['Wirksam', '01.03.2027'], ['Bitte um Zustimmung', 'Bitte stimmen Sie'],
   ['§ 558a Abs. 3 bei qualifiziertem Mietspiegel', '§ 558a Abs. 3 BGB'], ['Zustimmungserklärung', 'Zustimmung zur Mieterhöhung'], ['Prüfblatt', 'Musterschreiben aus DealPilot, keine Rechtsberatung. Vor dem Versand prüfen']];
+const titel = (/<title>([^<]*)<\/title>/.exec(h) || [])[1] || '';
+ok(/auf 420,00 EUR ab 01\.03\.2027$/.test(titel) && !titel.includes(MIETER), 'Titel (Dateiname im PDF-Dienst) trägt Betrag und Termin, keinen Mieternamen: „' + titel + '“');
 for (const [was, s] of PFLICHT) ok(t.includes(s), 'Brief enthält ' + was + ' („' + s + '“)');
 ok(!/[–—;]/.test(t), 'Kundentext ohne Gedankenstrich und Semikolon' + ((t.match(/.{30}[–—;].{20}/) || [''])[0] ? ': ' + t.match(/.{30}[–—;].{20}/)[0] : ''));
 let hO = await A.DpMhSchreiben.dokument(Object.assign({}, OPT, { stufe: 'oben' }));
@@ -212,7 +214,8 @@ function rechnenStub(o) {
 }
 const AUFRUFE = { pdf: [], ablage: [] };
 const PDF_STUB = { verfuegbar: () => true, fehlerSatz: (e) => 'Fehler: ' + e.message,
-  erzeugen: async (u, art, oid, rid, opt) => { AUFRUFE.pdf.push({ art, oid, opt }); return { pdf: Buffer.from('%PDF-1.4 Muster ' + MIETER), dateiname: 'Mieterhöhungsverlangen.pdf' }; } };
+  erzeugen: async (u, art, oid, rid, opt) => { AUFRUFE.pdf.push({ art, oid, opt }); return { pdf: Buffer.from('%PDF-1.4 Muster ' + MIETER), dateiname: PDF_NAME.wert }; } };
+const PDF_NAME = { wert: 'Mieterhöhungsverlangen Wohnung 4, 2. OG links auf 420,00 EUR ab 01.03.2027.pdf' };
 const ABLAGE_STUB = { ablegen: async (u, x) => { AUFRUFE.ablage.push(x); return { id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', ordner: x.ordner, name: x.name }; } };
 MS._setzeDeps({ rechnen: rechnenStub(), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER, appLink: (c, w) => 'https://app.example.invalid/?zu=' + w.zu + '&datei=' + (w.datei || '') });
 const CTX = { userId: 'u-1', basis: 'https://api.example.invalid', merkeObjekt: () => {} };
@@ -224,14 +227,20 @@ ok(!json(r).includes(MIETER) && /nicht an den Chat/.test(r.vorschau.mieter), 'R�
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026', bestaetigt: true });
 ok(r.ok === true && AUFRUFE.pdf.length === 1 && AUFRUFE.pdf[0].art === 'dok_mieterhoehung' && AUFRUFE.pdf[0].oid === OID
   && json(AUFRUFE.pdf[0].opt) === json({ nr: '4', stufe: 'mittel', zugang: '2026-12-10' }), 'nach dem Ja: PDF über den PDF-Dienst (dok_mieterhoehung, App baut den Brief) mit nr, stufe, zugang');
-ok(AUFRUFE.ablage.length === 1 && AUFRUFE.ablage[0].ordner === 'Mietverträge/Mieterhöhung' && AUFRUFE.ablage[0].objectId === OID && !AUFRUFE.ablage[0].name.includes(MIETER),
+ok(AUFRUFE.ablage.length >= 1 && AUFRUFE.ablage[0].ordner === 'Mietverträge/Mieterhöhung' && AUFRUFE.ablage[0].objectId === OID && !AUFRUFE.ablage[0].name.includes(MIETER),
   'abgelegt im Objekt, Ordner Mietverträge/Mieterhöhung, Dateiname ohne Mieternamen');
 ok(!json(r).includes(MIETER) && /zu=datei/.test(r.link) && r.abgelegt === true, 'Ergebnis an den Chat: Link in DealPilot, kein Mietername');
+ok(r.verlangt_monat === 420 && r.wirksam_ab === '01.03.2027' && !r.abweichung, 'Betrag und Termin aus dem Titel des Schreibens, gleich der Rückfrage: keine Abweichung');
+PDF_NAME.wert = 'Mieterhöhungsverlangen Wohnung 4, 2. OG links auf 411,50 EUR ab 01.03.2027.pdf';
+r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026', bestaetigt: true });
+ok(r.ok && r.verlangt_monat === 411.5 && /411,50 €/.test(r.abweichung || '') && /es gilt das Schreiben/.test(r.abweichung || ''), 'App rechnet anders (Mietspiegel-Feld): Ergebnis nennt den Betrag des Schreibens und die Abweichung');
+PDF_NAME.wert = 'Mieterhöhungsverlangen Wohnung 4, 2. OG links auf 420,00 EUR ab 01.03.2027.pdf';
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', bestaetigt: true, _version: 2 });
 ok(r.ok === false && /geändert/.test(r.hinweis), 'Versionsbindung: Objekt seit der Rückfrage geändert, nichts erstellt');
 MS._setzeDeps({ rechnen: rechnenStub({ e: { erhoehungen: [{ datum: '2026-06-01', art: '558', von: 360, auf: 390 }] } }), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER });
+const vorSperre = AUFRUFE.pdf.length;
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', bestaetigt: true });
-ok(r.ok === false && r.bestaetigbar === false && /01\.06\.2027/.test(r.hinweis) && AUFRUFE.pdf.length === 1, 'Sperrfrist: abgewiesen, kein PDF');
+ok(r.ok === false && r.bestaetigbar === false && /01\.06\.2027/.test(r.hinweis) && AUFRUFE.pdf.length === vorSperre, 'Sperrfrist: abgewiesen, kein PDF');
 MS._setzeDeps({ rechnen: rechnenStub({ e: { mv_art: 'staffel' } }), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER });
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4' });
 ok(r.ok === false && r.bestaetigbar === false && /Staffel/.test(r.hinweis), 'Staffelmiete: abgewiesen');
