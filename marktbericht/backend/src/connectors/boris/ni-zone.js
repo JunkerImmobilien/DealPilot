@@ -29,7 +29,8 @@ const DIENSTE = {
   HB: 'https://opendata.lgln.niedersachsen.de/doorman/noauth/borishb_{JAHR}_wfs',
 };
 const PROPS = ['boris:entwicklungszustand', 'boris:bodenrichtwert', 'boris:flaeche', 'boris:nutzung',
-  'boris:listeUmrechnungstabelle', 'boris:bodenrichtwertNummer', 'boris:gemeinde', 'boris:stichtag'].join(',');
+  'boris:listeUmrechnungstabelle', 'boris:bodenrichtwertNummer', 'boris:gemeinde', 'boris:stichtag',
+  'boris:gemarkung' /* gemarkung-1 · 07.12.2026: Rueckfall, wenn BORIS-D keine Gemarkung liefert */].join(',');
 
 export function zustaendig(land) {
   const l = String(land || '').toUpperCase();
@@ -68,6 +69,9 @@ export function zonenAusGml(text) {
       flaeche_qm: Number.isFinite(fl) && fl > 0 ? fl : null,
       ags: kz ? kz[1] + kz[2] + kz[3] + kz[4] : null,
       stichtag: g(/<boris:stichtag>([^<]*)</),
+      /* gemarkung-1 · <boris:gemarkung><boris:BR_Gemarkung><boris:nummer>036160</boris:nummer><boris:name>Northeim</boris:name> */
+      gemarkungsnr: g(/<boris:gemarkung>\s*<boris:BR_Gemarkung>\s*<boris:nummer>([^<]*)</),
+      gemarkung: g(/<boris:gemarkung>\s*<boris:BR_Gemarkung>[\s\S]*?<boris:name>([^<]*)</),
       /* nur die Werte-Tabellen (UW); UD sind die zugehoerigen Dateien */
       tabellen_ids: [...m.matchAll(/listeUmrechnungstabelle xlink:href="urn:adv:oid:([^"]+)"/g)]
         .map((x) => x[1]).filter((id) => /UW\d+$/.test(id)),

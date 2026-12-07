@@ -231,7 +231,11 @@ router.get('/register/probe', (req, res) => {
     sachwert: zahl(req.query.sachwert), brw: zahl(req.query.brw),
     rnd: zahl(req.query.rnd), bgf: zahl(req.query.bgf),
     flaeche: zahl(req.query.flaeche), wfl: zahl(req.query.wfl),
-    baujahr: zahl(req.query.baujahr) };
+    baujahr: zahl(req.query.baujahr),
+    /* gemarkung-1 · 07.12.2026 · Gemarkung fuer Saetze mit Gemarkungs-Geltungsbereich (Feld „Gemarkung“) */
+    gemarkung: req.query.gemarkung ? String(req.query.gemarkung).slice(0, 80) : undefined,
+    gemarkungsnr: req.query.gemarkungsnr ? String(req.query.gemarkungsnr).slice(0, 12) : undefined,
+    gemarkung_herkunft: req.query.gemarkung ? 'eigene Angabe' : undefined };
 
   const zugang = {
     liegenschaftszinssatz: GAA.liegenschaftszinssatz,

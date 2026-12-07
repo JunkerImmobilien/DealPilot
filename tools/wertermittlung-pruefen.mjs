@@ -2086,6 +2086,62 @@ fallB('B74', () => {
     && s.auswahl.lage[9].label === 'Lage 10' && !JSON.stringify(s.auswahl).includes('5.32'), s.auswahl && s.auswahl.lage.length);
 });
 
+/* ══ gemarkung-1 · 07.12.2026 · VERGLEICHSFAKTOR JE GEMARKUNG (Marcel „1 ja“) ══════════════════════════
+   B75  NI GAG Northeim RH (Lagezone je Gemarkung, Blatt 25): Gemarkung Northeim 036160 → LAGE 01, Normobjekt
+        mod. Bj 1980 = 1.860 €/m² (Tabbjmolage, Zeile LAGE 01); Gemarkung Hammenstedt → LAGE 02 (1.730 €/m²).
+        Gegenproben: ohne Gemarkung kein Wert (gemarkung_noetig, mit Feld „Gemarkung“), fremde Gemarkung (Goslar)
+        kein Wert, Oldenrode (Kalefeld, zweimal im Kreis) kein Wert, Nummer schlägt Namen.
+   B76  ST Großstadtrandlage: Hohe Börde, Gemarkung Irxleben → Blatt Magdeburg/GRL (= Barleben-Satz), jede
+        andere Gemarkung → Blatt des Kreises (Regel S. 4), ohne Gemarkung kein Wert; Wolfsburg-Rand (Oebisfelde).
+   B77  NI EFH Lage je Ortsteil: Northeim (1) 1,2694 nur für die Gemarkung Northeim, (2) 1,0784 für die übrigen;
+        Bovenden/Eddigehausen → Modell Stadt Göttingen. Bericht: Rechenweg und Hinweis nennen die Gemarkung. */
+fallB('B75', () => {
+  if (!B71_GAA) return pruefe('B', 'B75', 'gutachterausschuss.js geladen', false, 'fehlt');
+  const vf = (x) => B71_GAA.vergleichsfaktor({ objektart: 'Reihenhaus', brw: 60, flaeche: 400, wohnflaeche: 120, baujahr: 1980, baujahr_modifiziert: 1980, unterkellerung_pct: 100, ...x });
+  const a = vf({ ags: '03155011', gemarkung: 'Northeim', gemarkungsnr: '036160', gemarkung_herkunft: 'aus der Bodenrichtwertabfrage (BORIS)' });
+  pruefe('B', 'B75', 'Northeim, Gemarkung Northeim 036160 → LAGE 01, Normobjekt 1.860 €/m²', a.verfuegbar && a.wert === 1860 && a.gemarkung_wahl && a.gemarkung_wahl.klasse === 'LAGE 01', a.wert + ' ' + (a.gemarkung_wahl || {}).klasse);
+  pruefe('B', 'B75', 'Rechenweg nennt Gemarkung, Herkunft und Klasse', /^Gemarkung Northeim \(036160\) \(aus der Bodenrichtwertabfrage \(BORIS\)\) → LAGE 01/.test(a.rechenweg || ''), String(a.rechenweg).slice(0, 90));
+  const b = vf({ ags: '03155011', gemarkung: 'Hammenstedt', gemarkungsnr: '036151' });
+  pruefe('B', 'B75', 'Northeim, Gemarkung Hammenstedt → LAGE 02, 1.730 €/m² (Tabbjmolage, Zeile LAGE 02)', b.verfuegbar && b.wert === 1730 && b.gemarkung_wahl.klasse === 'LAGE 02', b.wert + ' ' + (b.gemarkung_wahl || {}).klasse);
+  const c = vf({ ags: '03155011' });
+  pruefe('B', 'B75', 'Gegenprobe: ohne Gemarkung kein Wert, Feld „Gemarkung“ als fehlendes Merkmal, Weg zum Ausschuss', !c.verfuegbar && c.grund === 'gemarkung_noetig' && c.fehlende_merkmale && c.fehlende_merkmale[0].feld === 'gemarkung' && /Blatt 25/.test(c.hinweis), c.grund);
+  const d = vf({ ags: '03155011', gemarkung: 'Goslar', gemarkungsnr: '036271' });
+  pruefe('B', 'B75', 'Gegenprobe: falsche Gemarkung (Goslar) → kein Wert', !d.verfuegbar && d.grund === 'gemarkung_ohne_zuordnung', d.grund);
+  const e = vf({ ags: '03155006', gemarkung: 'Oldenrode', gemarkungsnr: '036342' });
+  pruefe('B', 'B75', 'Gegenprobe: Oldenrode (Kalefeld) → kein Wert, Zweifel benannt', !e.verfuegbar && /zweimal/.test(e.hinweis || ''), e.grund);
+  const f = vf({ ags: '03155011', gemarkung: 'Northeim', gemarkungsnr: '036151' });
+  pruefe('B', 'B75', 'Nummer schlägt Namen: „Northeim“ mit der Nummer von Hammenstedt → LAGE 02', f.verfuegbar && f.gemarkung_wahl.klasse === 'LAGE 02', (f.gemarkung_wahl || {}).klasse);
+  const g = B71_GAA.vergleichsfaktor({ ags: '03155011', objektart: 'Eigentumswohnung', wohnflaeche: 70, baujahr: 1980, baujahr_modifiziert: 1980, brw: 60 });
+  pruefe('B', 'B75', 'ETW in derselben Gemeinde fragt nicht nach der Gemarkung', g.grund !== 'gemarkung_noetig', g.grund || 'Wert');
+});
+fallB('B76', () => {
+  if (!B71_GAA) return pruefe('B', 'B76', 'gutachterausschuss.js geladen', false, 'fehlt');
+  const e = { objektart: 'Einfamilienhaus', baujahr: 1995, brw: 100, flaeche: 600, wohnflaeche: 140, standardstufe: 3, unterkellerung_pct: 100 };
+  const grl = B71_GAA.vergleichsfaktor({ ...e, ags: '15083298', gemarkung: 'Irxleben' });
+  const bar = B71_GAA.vergleichsfaktor({ ...e, ags: '15083040' });
+  pruefe('B', 'B76', 'Hohe Börde, Irxleben (GRL) = Blatt Magdeburg/GRL wie Barleben', grl.verfuegbar && bar.verfuegbar && grl.wert === bar.wert && /Großstadtrandlage/.test(grl.gemarkung_wahl.klasse), grl.wert + '/' + bar.wert);
+  const rest = B71_GAA.vergleichsfaktor({ ...e, ags: '15083298', gemarkung: 'Groß Santersleben' });
+  const kreis = B71_GAA.vergleichsfaktor({ ...e, ags: '15083' });
+  pruefe('B', 'B76', 'Hohe Börde, Groß Santersleben → Blatt des Kreises Börde (Regel S. 4)', rest.verfuegbar && kreis.verfuegbar && rest.wert === kreis.wert && /ohne Großstadtrandlage/.test(rest.gemarkung_wahl.klasse), rest.wert + '/' + kreis.wert);
+  pruefe('B', 'B76', 'GRL und Rest liegen auseinander (Wahl ist kein Kleinkram)', grl.wert !== rest.wert, grl.wert + ' ≠ ' + rest.wert);
+  const ohne = B71_GAA.vergleichsfaktor({ ...e, ags: '15083298' });
+  pruefe('B', 'B76', 'Gegenprobe: ohne Gemarkung kein Wert (auch nicht das Kreisblatt)', !ohne.verfuegbar && ohne.grund === 'gemarkung_noetig', ohne.grund);
+  const wob = B71_GAA.vergleichsfaktor({ ...e, ags: '15083411', gemarkung: 'Oebisfelde' });
+  pruefe('B', 'B76', 'Oebisfelde (GRL Wolfsburg, gemeinsam mit Magdeburg ausgewertet) → Blatt Magdeburg/GRL', wob.verfuegbar && wob.wert === bar.wert && /Wolfsburg/.test(wob.gemarkung_wahl.klasse), wob.wert);
+});
+fallB('B77', () => {
+  if (!B71_GAA) return pruefe('B', 'B77', 'gutachterausschuss.js geladen', false, 'fehlt');
+  const e = { objektart: 'Einfamilienhaus', baujahr: 1980, baujahr_modifiziert: 1980, brw: 60, flaeche: 600, wohnflaeche: 150 };
+  const k = B71_GAA.vergleichsfaktor({ ...e, ags: '03155011', gemarkung: 'Northeim', gemarkungsnr: '036160' });
+  const o = B71_GAA.vergleichsfaktor({ ...e, ags: '03155011', gemarkung: 'Hammenstedt', gemarkungsnr: '036151' });
+  const q = k.verfuegbar && o.verfuegbar ? Math.round(k.wert / o.wert * 10000) / 10000 : null;
+  pruefe('B', 'B77', 'EFH Northeim: Kernort/Ortsteil = 1,2694/1,0784 (Lagekoeffizient UK LAGE)', q != null && Math.abs(q - 1.2694 / 1.0784) < 0.002, k.wert + '/' + o.wert);
+  const bj = B71_GAA.vergleichsfaktor({ ...e, baujahr: 1930, rnd: 21, brw: 30, ags: '03155011' });
+  pruefe('B', 'B77', 'Baujahr bis 1949 hängt nicht an der Gemarkung (eigenes Modell ohne Lage)', bj.grund !== 'gemarkung_noetig', bj.grund || 'Wert ' + bj.wert);
+  const bo = B71_GAA.vergleichsfaktor({ objektart: 'Einfamilienhaus', ags: '03159007', gemarkung: 'Eddigehausen', brw: 200, flaeche: 600, wohnflaeche: 140, baujahr: 1980 });
+  pruefe('B', 'B77', 'Bovenden/Eddigehausen → Modell Stadt Göttingen', bo.gemarkung_wahl && /Stadt Göttingen/.test(bo.gemarkung_wahl.klasse), (bo.gemarkung_wahl || {}).klasse);
+});
+
 /* ══ v3343 · C2 · ANKER = VERGLEICHSMIETE DER WOHNUNG — ALT → NEU (Entscheidung offen, bis Marcel neu einfriert) ══
    Die eingefrorenen Argumente der Ebene C tragen keinen vergleichsmiete_kontext (der kommt im Orchestrator aus
    Dateien und mb.zensus_werte). Hier wird er offline gebaut (Mietspiegel-Werte, Naeherung mit

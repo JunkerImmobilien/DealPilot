@@ -7,7 +7,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | | |
 |---|---:|
 | Ausschüsse mit Sperren | 397 |
-| Sperren | 12326 |
+| Sperren | 12284 |
 | davon Ausschüsse mit belegter E-Mail der Geschäftsstelle | 368 |
 | nur E-Mail der oberen Stelle | 1 |
 | nur Kontaktformular | 2 |
@@ -22,7 +22,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | nicht abgeleitet | 2523 |
 | genehmigungspflichtig | 1018 |
 | nicht veröffentlicht | 867 |
-| frei, aber nicht verwertbar | 440 |
+| frei, aber nicht verwertbar | 398 |
 | kostenfrei, aber nicht verwertbar | 278 |
 | nur nichtkommerziell | 203 |
 | auf Anfrage (kostenfrei) | 10 |
@@ -40,13 +40,13 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | HE | 19 | 330 | 19 |
 | HH | 1 | 7 | 1 |
 | MV | 9 | 107 | 9 |
-| NI | 10 | 360 | 0 |
+| NI | 10 | 338 | 0 |
 | NW | 72 | 250 | 68 |
 | RP | 13 | 479 | 12 |
 | SH | 15 | 159 | 15 |
 | SL | 7 | 109 | 7 |
 | SN | 13 | 107 | 13 |
-| ST | 1 | 81 | 1 |
+| ST | 1 | 61 | 1 |
 | TH | 10 | 184 | 9 |
 
 ## BB
@@ -350,7 +350,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Ausschuss | Sperren | Kennzahlen | Grund | Preis | Jg. | E-Mail | Link |
 |---|---:|---|---|---|---|---|---|
 | Gutachterausschuss für Grundstückswerte Aurich | 120 | Liegenschaftszinssatz 56, Vergleichsfaktor (§ 20) 52, Sachwertfaktor 12 | frei, aber nicht verwertbar 64, nicht abgeleitet 56 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224463) |
-| Gutachterausschuss für Grundstückswerte Northeim | 95 | Vergleichsfaktor (§ 20) 70, UK Grundstücksgröße 11, Liegenschaftszinssatz 10, UK WGFZ 4 | frei, aber nicht verwertbar 78, nicht abgeleitet 17 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224467) |
+| Gutachterausschuss für Grundstückswerte Northeim | 73 | Vergleichsfaktor (§ 20) 48, UK Grundstücksgröße 11, Liegenschaftszinssatz 10, UK WGFZ 4 | frei, aber nicht verwertbar 56, nicht abgeleitet 17 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224467) |
 | Gutachterausschuss für Grundstückswerte Lüneburg | 67 | Vergleichsfaktor (§ 20) 37, UK WGFZ 19, Sachwertfaktor 8, Liegenschaftszinssatz 2, UK Grundstücksgröße 1 | frei, aber nicht verwertbar 65, nicht abgeleitet 2 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224466) |
 | Gutachterausschuss für Grundstückswerte Braunschweig-Wolfsburg | 29 | Vergleichsfaktor (§ 20) 19, UK Grundstücksgröße 7, UK WGFZ 3 | frei, aber nicht verwertbar 22, nicht veröffentlicht 7 |  | 2026 | – | [Quelle](https://public.tableau.com/views/2026_vg_etw_bsce/Dashboard) |
 | Gutachterausschuss für Grundstückswerte Hameln-Hannover | 29 | UK WGFZ 16, UK Grundstücksgröße 7, Liegenschaftszinssatz 3, Vergleichsfaktor (§ 20) 3 | frei, aber nicht verwertbar 20, nicht abgeleitet 6, nicht veröffentlicht 3 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224465) |
@@ -509,7 +509,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 
 | Ausschuss | Sperren | Kennzahlen | Grund | Preis | Jg. | E-Mail | Link |
 |---|---:|---|---|---|---|---|---|
-| Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt | 81 | Vergleichsfaktor (§ 20) 43, Liegenschaftszinssatz 23, Sachwertfaktor 14, UK WGFZ 1 | nicht abgeleitet 42, frei, aber nicht verwertbar 39 |  | 2026 | service.lvermgeo@sachsen-anhalt.de | [Quelle](https://www.lvermgeo.sachsen-anhalt.de/datei/anzeigen/id/482187,501/liegenschaftszinzs_tze_rohertragsfaktoren_landkreise.pdf) |
+| Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt | 61 | Liegenschaftszinssatz 23, Vergleichsfaktor (§ 20) 23, Sachwertfaktor 14, UK WGFZ 1 | nicht abgeleitet 42, frei, aber nicht verwertbar 19 |  | 2026 | service.lvermgeo@sachsen-anhalt.de | [Quelle](https://www.lvermgeo.sachsen-anhalt.de/datei/anzeigen/id/482187,501/liegenschaftszinzs_tze_rohertragsfaktoren_landkreise.pdf) |
 
 ## TH
 

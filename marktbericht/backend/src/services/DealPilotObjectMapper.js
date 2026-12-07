@@ -600,6 +600,7 @@ export const DealPilotObjectMapper = {
       })(),
       sachwertfaktor: dez(pick(d, ['sachwertfaktor'])),
       uk_flaeche: dez(pick(d, ['uk_flaeche'])),   /* v2282 · eigener Umrechnungskoeffizient Grundstuecksgroesse */
+      gemarkung_eigen: String(pick(d, ['gemarkung_eigen']) || '').trim() || null,   /* gemarkung-1 · eigene Angabe (Grundbuch) */
       wgfz_objekt: dez(pick(d, ['wgfz_objekt'])),   /* v2361 · WGFZ des Objekts (§ 16 Abs. 4 ImmoWertV) */
       /* v3008 · Klassen des Gutachterausschusses fuer Vergleichsfaktoren (eigene Angabe, Wortlaut des Ausschusses) */
       vgf_wohnlage: String(pick(d, ['vgf_wohnlage']) || '').trim() || null,

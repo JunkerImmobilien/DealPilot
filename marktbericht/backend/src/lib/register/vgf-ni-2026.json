@@ -18860,46 +18860,6 @@
   "ebene": "gemeinde",
   "gebiet_name": "Bovenden (LK Göttingen)",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Bovenden: Bovenden und Eddigehausen gehören zum Modell „Stadt Göttingen und die Orte Bovenden, Eddigehausen, Rosdorf“, die übrigen Ortsteile („Bovenden - nur Ortsteile“, Lagekoeffizient 1,06) zum Modell „Altkreis Göttingen“. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-  "unvollstaendig_grund": "Gemeinde Bovenden: Bovenden und Eddigehausen gehören zum Modell „Stadt Göttingen und die Orte Bovenden, Eddigehausen, Rosdorf“, die übrigen Ortsteile („Bovenden - nur Ortsteile“, Lagekoeffizient 1,06) zum Modell „Altkreis Göttingen“. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomgoeorte/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Bovenden: Bovenden und Eddigehausen gehören zum Modell „Stadt Göttingen und die Orte Bovenden, Eddigehausen, Rosdorf“, die übrigen Ortsteile („Bovenden - nur Ortsteile“, Lagekoeffizient 1,06) zum Modell „Altkreis Göttingen“. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "kalkulatoren": [
-    "2026_efh_vg_nomgoeorte",
-    "2026_efh_vg_nomgoemorte"
-   ],
-   "lage": {
-    "Bovenden - nur Ortsteile": 1.0573
-   }
-  }
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "v2997-VGF-NI-VIZQL",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159007",
-  "ebene": "gemeinde",
-  "gebiet_name": "Bovenden (LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "rhdhh",
   "objektart": "rhdhh",
   "vollstaendig": false,
@@ -18948,46 +18908,6 @@
     "url": "https://public.tableau.com/views/2026_etw_vg_nomgoemorte/Dashboard"
    }
   ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "v2997-VGF-NI-VIZQL",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159029",
-  "ebene": "gemeinde",
-  "gebiet_name": "Rosdorf (LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Rosdorf: der Ort Rosdorf gehört zum Modell „Stadt Göttingen und die Orte …“, die übrigen Ortsteile („Rosdorf - nur Ortsteile“, Lagekoeffizient 1,06) zum Modell „Altkreis Göttingen“. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-  "unvollstaendig_grund": "Gemeinde Rosdorf: der Ort Rosdorf gehört zum Modell „Stadt Göttingen und die Orte …“, die übrigen Ortsteile („Rosdorf - nur Ortsteile“, Lagekoeffizient 1,06) zum Modell „Altkreis Göttingen“. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomgoeorte/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Rosdorf: der Ort Rosdorf gehört zum Modell „Stadt Göttingen und die Orte …“, die übrigen Ortsteile („Rosdorf - nur Ortsteile“, Lagekoeffizient 1,06) zum Modell „Altkreis Göttingen“. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "kalkulatoren": [
-    "2026_efh_vg_nomgoeorte",
-    "2026_efh_vg_nomgoemorte"
-   ],
-   "lage": {
-    "Rosdorf - nur Ortsteile": 1.0573
-   }
-  }
  },
  {
   "land_code": "NI",
@@ -19064,48 +18984,6 @@
   "ebene": "gemeinde",
   "gebiet_name": "Gleichen (LK Göttingen)",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Gleichen: drei Lagen je Ortsteil: Reinhausen 1,06 · Diemarden, Groß Lengden, Klein Lengden 1,14 · übrige Ortsteile 0,91. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-  "unvollstaendig_grund": "Gemeinde Gleichen: drei Lagen je Ortsteil: Reinhausen 1,06 · Diemarden, Groß Lengden, Klein Lengden 1,14 · übrige Ortsteile 0,91. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomgoeorte/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Gleichen: drei Lagen je Ortsteil: Reinhausen 1,06 · Diemarden, Groß Lengden, Klein Lengden 1,14 · übrige Ortsteile 0,91. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "kalkulatoren": [
-    "2026_efh_vg_nomgoeorte",
-    "2026_efh_vg_nomgoemorte"
-   ],
-   "lage": {
-    "Gleichen (3) - übrige Ortsteile": 0.9083,
-    "Gleichen (2) - Diemarden, Groß Lengden, Klein Lengden": 1.1377,
-    "Gleichen (1) - Reinhausen": 1.0573
-   }
-  }
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "v2997-VGF-NI-VIZQL",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159015",
-  "ebene": "gemeinde",
-  "gebiet_name": "Gleichen (LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "rhdhh",
   "objektart": "rhdhh",
   "vollstaendig": false,
@@ -19123,47 +19001,6 @@
     "url": "https://public.tableau.com/views/2026_vg_rh_nomgoeoorte/Dash"
    }
   ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "v2997-VGF-NI-VIZQL",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159034",
-  "ebene": "gemeinde",
-  "gebiet_name": "Staufenberg (LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Staufenberg: zwei Lagen je Ortsteil: Landwehrhagen und Uschlag 1,06 · übrige Ortsteile 1,00. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-  "unvollstaendig_grund": "Gemeinde Staufenberg: zwei Lagen je Ortsteil: Landwehrhagen und Uschlag 1,06 · übrige Ortsteile 1,00. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomgoeorte/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Staufenberg: zwei Lagen je Ortsteil: Landwehrhagen und Uschlag 1,06 · übrige Ortsteile 1,00. Das Modell (und der Lagekoeffizient) hängt am Ortsteil, den der Gemeindeschlüssel nicht bestimmt — kein Wert. Weg: Dashboard mit Ortsteil öffnen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "kalkulatoren": [
-    "2026_efh_vg_nomgoeorte",
-    "2026_efh_vg_nomgoemorte"
-   ],
-   "lage": {
-    "Staufenberg (2) - übrige Ortsteile": 1,
-    "Staufenberg (1) - Landwehrhagen und Uschlag": 1.0573
-   }
-  }
  },
  {
   "land_code": "NI",

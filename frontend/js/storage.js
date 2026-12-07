@@ -54,6 +54,7 @@ var WM_FIELDS = [
   'mod_ableitung','ds2_zustand_quelle',   /* v3660: Ableitung aus Exposé/Bildern, Herkunft des Zustands */
   'sachwertfaktor','uk_flaeche','wgfz_objekt','stellplatz_miete_monat','sonstige_jahr',   /* v2282: uk_flaeche, v2361: wgfz_objekt */
   'vgf_wohnlage','vgf_ausstattung',   /* v3008: Klassen des Gutachterausschusses (Vergleichsfaktor) */
+  'gemarkung_eigen',   /* gemarkung-1: Gemarkung laut Grundbuch, Rueckfall fuer den Vergleichsfaktor je Gemarkung */
   'nhk_haus','nhk_geschosse','nhk_dach',
   'hinterland_qm','hinterland_eur_qm','hinterland_rentierlich',
   'garagen_bgf_qm','garagen_stufe','garagen_baujahr' /* v3043 */,'aussenanlagen_pct','aussenanlagen',

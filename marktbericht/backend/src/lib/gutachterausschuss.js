@@ -1705,6 +1705,112 @@ export function fortschreibungVermerk(satz) {
     vermerk: 'Stand des Ausschusses: ' + (stand || '?') + ', nicht auf den Stichtag fortgeschrieben (kein amtlicher Index)' };
 }
 
+/* ══ gemarkung-1 · 07.12.2026 · DIE GEMARKUNG WAEHLT DEN SATZ ═══════════════
+   Marcel 07.12.2026 („1 ja"): Werte, die nur ueber die Gemarkung erreichbar
+   sind, werden verdrahtet. Manche Ausschuesse ordnen ihre Vergleichsfaktoren
+   nicht der Gemeinde zu, sondern der GEMARKUNG: GAG Northeim (Lagezone je
+   Gemarkung, Reihenhaeuser; Lagekoeffizient je Ortsteil, EFH/ETW), GAA
+   Sachsen-Anhalt (Regionstyp Grossstadtrandlage je Gemarkung).
+
+   Ein solcher Satz traegt `geltungsbereich.gemarkung_wahl`:
+     { klasse, gemarkungen: [{nr, name}] }   gilt nur fuer diese Gemarkungen
+     { klasse, ausser: [{name}], regel }     gilt fuer jede ANDERE Gemarkung
+                                             (ST: „Alle nicht genannten …“)
+   Die Gemarkung des Objekts kommt aus der Bodenrichtwertabfrage (BORIS-D
+   Gemarkungsname/-nummer, in NI ersatzweise BORIS-NI boris:gemarkung) oder
+   aus der eigenen Angabe (Feld „Gemarkung“). Ohne Gemarkung, mit einer
+   Gemarkung, die keinem Satz zugeordnet ist, oder mit zwei Treffern: KEIN
+   Wert, sondern der Weg zum Ausschuss. Nie die Nachbargemarkung, nie der
+   Gemeindedurchschnitt. Nummer vor Name: traegt beides eine Nummer, zaehlt
+   nur die Nummer (Oldenrode gibt es im Kreis Northeim zweimal). */
+const _gmNorm = (s) => String(s || '').trim().toLowerCase()
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .replace(/[^a-z0-9]/g, '');
+const _gmNr = (s) => { const d = String(s || '').replace(/\D/g, ''); return d ? d.padStart(6, '0') : ''; };
+function _gmVon(s) {
+  const g = ((s && s.geltungsbereich) || {}).gemarkung_wahl;
+  return g && (Array.isArray(g.gemarkungen) || Array.isArray(g.ausser)) ? g : null;
+}
+function _gmTrifft(gw, nr, name) {
+  const inListe = (L) => L.some((e) => {
+    const en = _gmNr(e.nr);
+    if (nr && en) return en === nr;
+    return !!name && _gmNorm(e.name) === name;
+  });
+  if (Array.isArray(gw.gemarkungen)) return inListe(gw.gemarkungen);
+  /* Rest-Satz: nur mit NAME entscheidbar (die Ausnahmeliste des Dokuments fuehrt Namen) */
+  if (!name) return false;
+  return !inListe(gw.ausser.map((e) => ({ name: e.name })));
+}
+function _artCodes(zweig, objektart) {
+  const out = [];
+  if (zweig) out.push(String(zweig).toLowerCase());
+  const t = String(objektart || '').trim();
+  if (t) {
+    out.push(t.toLowerCase());
+    for (const [muster, vorzug] of ZWEIG_VORZUG) { if (muster.test(t)) { out.push(...vorzug); break; } }
+  }
+  return out;
+}
+function _gemarkungWaehlen(reg, arg) {
+  const V = reg.filter(_gmVon);
+  if (!V.length) return null;
+  const ohne = reg.filter((s) => !_gmVon(s));
+  let rel = [];
+  for (const c of _artCodes(arg.zweig, arg.objektart)) {
+    if (nachArt(reg, c).length) { rel = nachArt(V, c); break; }
+  }
+  const bj = Number(arg.baujahr);
+  if (Number.isFinite(bj) && bj > 0) rel = rel.filter((s) => passtZumBaujahr(s, bj));
+  if (!rel.length) return { liste: ohne, saetze: [] };
+
+  const nr = _gmNr(arg.gemarkungsnr);
+  const name = _gmNorm(arg.gemarkung);
+  const s0 = rel[0];
+  const gw0 = _gmVon(s0);
+  const dok = gw0.dokument || 'Zuordnung des Gutachterausschusses';
+  const nachKlasse = {};
+  for (const s of rel) {
+    const g = _gmVon(s);
+    nachKlasse[g.klasse] ||= g.gemarkungen ? g.gemarkungen.map((e) => e.name) : ['alle übrigen Gemarkungen (ohne ' + g.ausser.map((e) => e.name).join(', ') + ')'];
+  }
+  const fuehrt = Object.entries(nachKlasse).map(([k, l]) => k + ': ' + l.join(', ')).join(' · ');
+  const namen = [...new Set(rel.flatMap((s) => (_gmVon(s).gemarkungen || _gmVon(s).ausser || []).map((e) => e.name)))].sort();
+  const gemein = { ausschuss: s0.gaa_name || null, zweig: String(s0.objektart || s0.zweig || ''),
+    zugang: 'frei', quelle_url: s0.quelle_url || null, stichtag: s0.stichtag || null,
+    berichtsjahr: s0.berichtsjahr ?? null, gemarkung_klassen: nachKlasse };
+  const weg = gw0.weg || ('Gemarkung im Grundbuchauszug oder in BORIS nachsehen und in der Zuordnung des Ausschusses ('
+    + dok + (gw0.url ? ', ' + gw0.url : '') + ') die Klasse bestimmen.');
+  const fm = [{ merkmal: 'gemarkung', feld: 'gemarkung', bez: 'Gemarkung', klassen: namen,
+    hilfe: 'Der Gutachterausschuss ordnet seinen Vergleichsfaktor nach Gemarkung zu. Die Gemarkung steht im Grundbuchauszug und im Kaufvertrag.',
+    url: gw0.url || s0.quelle_url || null,
+    eintragen: 'Reiter Objekt, Block Wertermittlung: „Gemarkung“ (steht im Grundbuchauszug)' }];
+  if (!nr && !name) {
+    return { sperre: { verfuegbar: false, grund: 'gemarkung_noetig', fehlende_merkmale: fm,
+      hinweis: 'Der Gutachterausschuss (' + (s0.gaa_name || '–') + ') ordnet den Vergleichsfaktor nach GEMARKUNG zu ('
+        + dok + '), und die Klassen liegen auseinander. Geführt: ' + fuehrt + '. Die Gemarkung des Objekts ist nicht bekannt '
+        + '(die Bodenrichtwertabfrage hat sie nicht geliefert), deshalb wird kein Wert gebildet. Gemarkung eintragen: '
+        + fm[0].eintragen + '. Weg: ' + weg, ...gemein } };
+  }
+  const objText = (arg.gemarkung ? String(arg.gemarkung).trim() : 'Nr. ' + nr) + (arg.gemarkung && nr ? ' (' + nr + ')' : '');
+  const treffer = rel.filter((s) => _gmTrifft(_gmVon(s), nr, name));
+  const klassen = [...new Set(treffer.map((s) => _gmVon(s).klasse))];
+  if (!treffer.length || klassen.length > 1) {
+    return { sperre: { verfuegbar: false, grund: treffer.length ? 'gemarkung_mehrdeutig' : 'gemarkung_ohne_zuordnung',
+      hinweis: 'Gemarkung ' + objText + (treffer.length ? ' passt auf mehrere Klassen (' + klassen.join(', ') + ')'
+        : ' steht in der Zuordnung des Gutachterausschusses (' + dok + ') für diese Objektart nicht')
+        + (gw0.offen ? ' (' + gw0.offen + ')' : '') + '. Geführt: ' + fuehrt + '. Ein Wert einer anderen Gemarkung wird nicht übertragen. Weg: ' + weg,
+      gemarkung: arg.gemarkung || null, gemarkungsnr: nr || null, ...gemein } };
+  }
+  const g = _gmVon(treffer[0]);
+  const herk = arg.gemarkung_herkunft || null;
+  const wahl = { gemarkung: arg.gemarkung ? String(arg.gemarkung).trim() : null, gemarkungsnr: nr || null,
+    herkunft: herk, klasse: g.klasse, dokument: dok, url: gw0.url || null,
+    text: 'Gemarkung ' + objText + (herk ? ' (' + herk + ')' : '') + ' → ' + g.klasse
+      + ' (' + dok + (g.ausser ? ', Regel: ' + (g.regel || 'alle nicht genannten Gemarkungen') : '') + ')' };
+  return { liste: ohne.concat(treffer), saetze: treffer, wahl };
+}
+
 function _vergleichsfaktorKern(arg = {}) {
   const { ags, zweig, objektart } = arg;
   const ebenen = _ebenenListen('vergleichsfaktor', ags);
@@ -1721,11 +1827,25 @@ function _vergleichsfaktorKern(arg = {}) {
      unteren Ebene behaelt damit Vorrang; weitergegangen wird nur, wo der
      Zweig dort gar nicht gefuehrt ist. */
   const ebene = ebenen.find((x) => _zweigKommtVor(x.liste, zweig, objektart)) || ebenen[0];
-  const reg = ebene.liste;
-  const s = (zweig && findeZweig('vergleichsfaktor', ebene.key, zweig))
+  let reg = ebene.liste;
+  /* gemarkung-1 · 07.12.2026 · Saetze mit Gemarkungs-Geltungsbereich zuerst aussieben
+     (Marcel 07.12.2026: „1 ja"). Ohne Gemarkung, oder mit einer, die keinem Satz
+     zugeordnet ist: Sperre mit Weg zum Ausschuss - nie ein Satz der Nachbargemarkung. */
+  const _gw = _gemarkungWaehlen(reg, arg);
+  if (_gw && _gw.sperre) return _gw.sperre;
+  if (_gw) reg = _gw.liste;
+  const s = (zweig && !_gw && findeZweig('vergleichsfaktor', ebene.key, zweig))
+    || (zweig && _gw && nachArt(reg, String(zweig).toLowerCase()).length === 1 && nachArt(reg, String(zweig).toLowerCase())[0])
     || zweigWaehlen(reg, reg, objektart, arg.baujahr)
     || null;
-  const _mitSatz = (o) => { if (s) Object.defineProperty(o, '_satz', { value: s, enumerable: false }); return o; };
+  const _mitSatz = (o) => {
+    if (s) Object.defineProperty(o, '_satz', { value: s, enumerable: false });
+    if (_gw && _gw.wahl && s && _gw.saetze.includes(s)) {
+      o.gemarkung_wahl = _gw.wahl;
+      if (o.rechenweg) o.rechenweg = _gw.wahl.text + ' · ' + o.rechenweg;
+    }
+    return o;
+  };
   if (!s) {
     return { verfuegbar: false, grund: 'zweig_nicht_abgeleitet',
       hinweis: 'Der Gutachterausschuss hat für diese Objektart keinen '

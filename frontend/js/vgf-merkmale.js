@@ -103,18 +103,33 @@
     w.style.display = '';
   }
 
+  /* gemarkung-1 · 07.12.2026 · Feld „Gemarkung“: Textfeld mit Vorschlagsliste (Gemarkungen der Zuordnung des
+     Ausschusses). Es erscheint nur, wo der geltende Vergleichsfaktor an der Gemarkung haengt; markiert wird es
+     nicht, weil der Bericht die Gemarkung meist selbst aus der Bodenrichtwertabfrage liest. */
+  function gemarkungZeigen(m) {
+    var w = $('gemarkung_eigen_feld'), dl = $('gemarkung_eigen_liste'), hl = $('gemarkung_eigen_hilfe');
+    if (!w) return;
+    if (!m && !wert('gemarkung_eigen')) { w.style.display = 'none'; return; }
+    if (m && dl) dl.innerHTML = (Array.isArray(m.klassen) ? m.klassen : []).map(function (k) { return '<option value="' + esc(k) + '"></option>'; }).join('');
+    if (hl) hl.innerHTML = m ? esc('Der Gutachterausschuss ordnet seinen Vergleichsfaktor hier nach Gemarkung zu. Leer lassen: der Bericht liest sie aus der Bodenrichtwertabfrage. Eintragen nur, wenn er sie nicht findet (Grundbuchauszug).')
+      + (m.url ? ' <a href="' + esc(m.url) + '" target="_blank" rel="noopener">Zuordnung nachlesen</a>' : '') : '';
+    w.style.display = '';
+  }
+
   function pruefen() {
     var plz = wert('plz');
     var art = objektartCode();
     var bj = wert('baujahr');
-    var schl = [plz, art, bj].join('|');
+    var gem = wert('gemarkung_eigen');
+    var schl = [plz, art, bj, gem].join('|');
     if (!plz || !art) { _vgf = {}; darstellen(); _letzt = ''; return; }
     if (schl === _letzt) return;
     _letzt = schl;
     agsHolen(plz).then(function (ags) {
       if (!ags || _letzt !== schl) { if (!ags) { _vgf = {}; darstellen(); } return null; }
       return api('/marktbericht/register/probe?kennzahl=vergleichsfaktor&ags=' + encodeURIComponent(ags)
-        + '&objektart=' + encodeURIComponent(art) + (bj ? '&baujahr=' + encodeURIComponent(bj) : ''));
+        + '&objektart=' + encodeURIComponent(art) + (bj ? '&baujahr=' + encodeURIComponent(bj) : '')
+        + (gem ? '&gemarkung=' + encodeURIComponent(gem) : ''));
     }).then(function (r) {
       if (_letzt !== schl) return;
       var e = r && r.ergebnis;
@@ -122,6 +137,11 @@
       _vgf = {};
       fm.forEach(function (m) { if (FELDER.indexOf(m.feld) >= 0) _vgf[m.feld] = m; });
       darstellen();
+      /* gemarkung-1 · das Feld bleibt sichtbar, solange der Satz nach Gemarkung waehlt (auch mit Eintrag) */
+      var gm = null;
+      fm.forEach(function (m) { if (m.feld === 'gemarkung') gm = m; });
+      if (!gm && e && (e.gemarkung_wahl || /^gemarkung_/.test(String(e.grund || '')))) gm = { klassen: [].concat.apply([], Object.keys(e.gemarkung_klassen || {}).map(function (k) { return e.gemarkung_klassen[k]; })).filter(function (k) { return !/^alle übrigen/.test(k); }), url: e.quelle_url || null };
+      gemarkungZeigen(gm);
     });
   }
 
@@ -139,7 +159,7 @@
         });
       }
     });
-    ['plz', 'objart', 'baujahr', 'ort'].forEach(function (id) {
+    ['plz', 'objart', 'baujahr', 'ort', 'gemarkung_eigen' /* gemarkung-1 */].forEach(function (id) {
       var el = $(id);
       if (el && !el._vgfDran) { el._vgfDran = true; el.addEventListener('change', planen); }
     });

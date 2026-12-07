@@ -260,6 +260,9 @@ export const ReportOrchestrator = {
       lzs_pct: input.lzs_pct ? Number(input.lzs_pct) : null,
       /* v2282 · eigener Umrechnungskoeffizient Grundstuecksgroesse */
       uk_flaeche: Number(input.uk_flaeche) > 0 ? Number(input.uk_flaeche) : null,
+      /* gemarkung-1 · 07.12.2026 · eigene Angabe der Gemarkung (Grundbuchauszug) - nur Rueckfall, wenn die
+         Bodenrichtwertabfrage keine liefert (vergleichsfaktor_eingabe.js) */
+      gemarkung_eigen: String(input.gemarkung_eigen || '').trim().slice(0, 80) || null,
       /* v3008 · eigene Angaben zu Klassen des Gutachterausschusses (Vergleichsfaktor-Merkmalsmatrix):
          Wohnlage nach der Lagekarte, Ausstattungsklasse nach dem Merkmalskatalog. Wortlaut wie im Dokument;
          geprueft wird gegen die Klassen des Satzes in der Leseroutine, nicht hier. */
@@ -694,9 +697,11 @@ export const ReportOrchestrator = {
        den Bodenrichtwert holen. */
     try {
       const _bpG = (landValue && landValue.properties_raw) || {};
-      ref.gemarkung = ref.gemarkung || _bpG.Gemarkungsname || _bpG.gemarkungsname || null;
+      /* gemarkung-1 · 07.12.2026: BORIS-D liefert in NRW teils " " (Leerzeichen) - das ist keine Gemarkung */
+      ref.gemarkung = ref.gemarkung || String(_bpG.Gemarkungsname || _bpG.gemarkungsname || '').trim() || null;
       ref.gemarkungsnr = ref.gemarkungsnr
         || String(_bpG.Gemarkungsnummer || _bpG.gemarkungsnummer || '').trim() || null;
+      if (ref.gemarkung && !ref.gemarkung_quelle) ref.gemarkung_quelle = 'aus der Bodenrichtwertabfrage (BORIS)';
     } catch (e) { /* ohne Gemarkung bleibt die Lage unbestimmt - das ist ein
                      ehrliches Ergebnis, kein Fehler */ }
     step('ort: ' + (ref.gemeinde || 'KEINER')
@@ -858,6 +863,16 @@ export const ReportOrchestrator = {
             + ' Tabellen ' + (_niZone.tabellen_ids.join('/') || '-') : 'keine Wahl (' + _w.grund + ')'));
       } else if (_nz) step('ni-zone: ' + _nz.grund);
     } catch (e) { _niZone = null; }
+    /* gemarkung-1 · 07.12.2026 · Rueckfall Niedersachsen/Bremen: die Gemarkung der Bodenrichtwertzone aus
+       BORIS-NI (boris:gemarkung, Nummer + Name), wenn BORIS-D sie nicht geliefert hat. */
+    try {
+      if (!ref.gemarkung && _niZone && _niZone.gemarkung) {
+        ref.gemarkung = _niZone.gemarkung;
+        ref.gemarkungsnr = ref.gemarkungsnr || _niZone.gemarkungsnr || null;
+        ref.gemarkung_quelle = (_niZone.land === 'HB' ? 'BORIS-HB' : 'BORIS-NI') + ', Bodenrichtwertzone ' + (_niZone.bodenrichtwert_nummer || _niZone.zone_id);
+        step('gemarkung aus ' + ref.gemarkung_quelle + ': ' + ref.gemarkung + (ref.gemarkungsnr ? ' (' + ref.gemarkungsnr + ')' : ''));
+      }
+    } catch (e) { /* ohne Gemarkung bleibt es beim Weg zum Ausschuss */ }
     try {
       const _bp2 = (landValue && landValue.properties_raw) || {};
       let _refQm = parseFloat(String(_bp2['Fläche'] || _bp2.Flaeche || '').replace(',', '.'));
