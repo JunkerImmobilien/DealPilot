@@ -125,7 +125,8 @@ function app(o) {
   const ms = o.ohneMs ? null : Object.assign(K.mietspiegelAus(reg, {}), { werte: { zelle: 'Baualter 1949 bis 1977, 50 bis 70 m², normale Lage', rechnung: 'x', seite: '12', dokument: reg.dokument, gemeinde: 'Musterstadt' } });
   const w = Object.assign({ i: 0, nr: '4', lage: '2. OG links', art: 'wohnen', wfl: 60, zimmer: 2, status: 'vermietet', ist: 390, mv_art: '', soll: { vgl_qm: 8.2 } }, o.w || {});
   const e = Object.assign({ nr: '4', lage: '2. OG links', mv_mieter: MIETER, mv_beginn: '2019-05-01', erhoehungen: [{ datum: '2024-02-01', art: '558', von: 360, auf: 390 }] }, o.e || {});
-  g._currentObjData = { str: 'Beispielstraße', hnr: '7', plz: '12345', ort: 'Musterstadt', baujahr: '1968' };
+  g._currentObjData = { str: 'Beispielstraße', hnr: '7', plz: '12345', ort: 'Musterstadt', baujahr: '1968', halter: o.halter || '' };
+  g.DealPilotMandanten = { getList: () => (o.mandanten || [{ id: 'privat', name: 'Privat', rechtsform: 'privat' }]).slice() };   /* v6510d · Halter als Absender */
   g._dpMfh = { einheiten: [e] };
   const vgl = o.ohneMs ? { quelle_art: 'dealpilot_naeherung', qm: 7.4, naeherung: { qm: 7.4, oben: 8.0 }, herkunft: 'DealPilot-Näherung' } : { quelle_art: 'mietspiegel_qualifiziert', qm: 8.2 };
   g.DpPotenzial = { modell: () => ({ art: 'mfh', kappung: { pct: o.kapp || 15, text: 'Kappungsgrenze 15 %' }, vgl: vgl, wohnungen: [w] }),
@@ -220,20 +221,21 @@ const ABLAGE_STUB = { ablegen: async (u, x) => { AUFRUFE.ablage.push(x); return 
 MS._setzeDeps({ rechnen: rechnenStub(), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER, appLink: (c, w) => 'https://app.example.invalid/?zu=' + w.zu + '&datei=' + (w.datei || '') });
 const CTX = { userId: 'u-1', basis: 'https://api.example.invalid', merkeObjekt: () => {} };
 const json = (x) => JSON.stringify(x);
+const texte2 = (l) => l.filter(Boolean).join(' ');
 let r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026' });
 ok(r.ok === false && r.nicht_ausgefuehrt && r.vorschau && !AUFRUFE.pdf.length && !AUFRUFE.ablage.length, 'ohne bestaetigt: nur Rückfrage, kein PDF, nichts abgelegt');
 ok(r.vorschau.verlangt_monat === 420 && r.vorschau.zustimmung_bis === '28.02.2027' && r.vorschau.wirksam_ab === '01.03.2027', 'Rückfrage: 420 € (Mittelwert), Zustimmung bis 28.02.2027, wirksam 01.03.2027 (wie der Brief der App)');
 ok(!json(r).includes(MIETER) && /nicht an den Chat/.test(r.vorschau.mieter), 'Rückfrage ohne Mieternamen');
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026', bestaetigt: true });
 ok(r.ok === true && AUFRUFE.pdf.length === 1 && AUFRUFE.pdf[0].art === 'dok_mieterhoehung' && AUFRUFE.pdf[0].oid === OID
-  && json(AUFRUFE.pdf[0].opt) === json({ nr: '4', stufe: 'mittel', zugang: '2026-12-10' }), 'nach dem Ja: PDF über den PDF-Dienst (dok_mieterhoehung, App baut den Brief) mit nr, stufe, zugang');
+  && json(AUFRUFE.pdf[0].opt) === json({ nr: '4', stufe: 'mittel', zugang: '2026-12-10', absender: 'profil' }), 'nach dem Ja: PDF über den PDF-Dienst (dok_mieterhoehung, App baut den Brief) mit nr, stufe, zugang, absender');
 ok(AUFRUFE.ablage.length >= 1 && AUFRUFE.ablage[0].ordner === 'Mietverträge/Mieterhöhung' && AUFRUFE.ablage[0].objectId === OID && !AUFRUFE.ablage[0].name.includes(MIETER),
   'abgelegt im Objekt, Ordner Mietverträge/Mieterhöhung, Dateiname ohne Mieternamen');
 ok(!json(r).includes(MIETER) && /zu=datei/.test(r.link) && r.abgelegt === true, 'Ergebnis an den Chat: Link in DealPilot, kein Mietername');
 ok(r.verlangt_monat === 420 && r.wirksam_ab === '01.03.2027' && !r.abweichung, 'Betrag und Termin aus dem Titel des Schreibens, gleich der Rückfrage: keine Abweichung');
 PDF_NAME.wert = 'Mieterhöhungsverlangen Wohnung 4, 2. OG links auf 411,50 EUR ab 01.03.2027.pdf';
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026', bestaetigt: true });
-ok(r.ok && r.verlangt_monat === 411.5 && /411,50 €/.test(r.abweichung || '') && /es gilt das Schreiben/.test(r.abweichung || ''), 'App rechnet anders (Mietspiegel-Feld): Ergebnis nennt den Betrag des Schreibens und die Abweichung');
+ok(r.ok && r.verlangt_monat === 411.5 && r.abweichung === undefined, 'v6510d · Ergebnis nennt den Betrag des Schreibens, der Hinweis „Abweichung“ ist entfallen (Rückfrage und Brief fragen die Route gleich, mietspiegel-gleichlauf-pruefen)');
 PDF_NAME.wert = 'Mieterhöhungsverlangen Wohnung 4, 2. OG links auf 420,00 EUR ab 01.03.2027.pdf';
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', bestaetigt: true, _version: 2 });
 ok(r.ok === false && /geändert/.test(r.hinweis), 'Versionsbindung: Objekt seit der Rückfrage geändert, nichts erstellt');
@@ -263,6 +265,59 @@ ok(kt.schreiben && kt.schreiben.werkzeug === 'mieterhoehung_schreiben' && kt.sch
 const UI = fs.readFileSync(B('services/mcp/ui/mietpotenzial.html'), 'utf8');
 ok(/data-w=/.test(UI) && /'mieterhoehung_schreiben'/.test(UI) && /Ja, erstellen/.test(UI) && !/mv_mieter|mieter_name/.test(UI), 'Ansicht: Knopf, Rückfrage „Ja, erstellen“, keine Mieterfelder');
 ok(MP.UI_URI === 'ui://dealpilot/mietpotenzial-v6510.html', 'neue Ansichts-Adresse (neuer Inhalt, neue Version)');
+
+/* ── H · v6510d · Absender: Halter des Objekts (Gesellschaft) mit Anschrift aus den Mandanten, sonst das Profil ── */
+console.log('H  Absender Halter oder Profil (Kern briefAbsender, App, Connector)');
+const GES = { id: 'mtest1', name: 'Beispiel Immobilien GmbH', rechtsform: 'gmbh', ident: { strasse: 'Musterallee 5', ort: '54321 Beispielstadt' } };
+const GES_OHNE = { id: 'mtest2', name: 'Muster Verwaltung UG', rechtsform: 'ug', ident: {} };
+const MAND = [{ id: 'privat', name: 'Privat', rechtsform: 'privat' }, GES, GES_OHNE];
+let ab = KF.briefAbsender({ profil: VERMIETER, halter_id: 'mtest1', mandanten: MAND });
+ok(ab.quelle === 'halter' && ab.anzeigename === 'Beispiel Immobilien GmbH' && ab.strasse === 'Musterallee 5' && ab.plz === '54321' && ab.ort === 'Beispielstadt' && ab.vollstaendig && ab.halter_moeglich && !ab.hinweis,
+  'Kern: Halter mit Anschrift ist Vorgabe (Name, Straße, PLZ, Ort aus den Mandanten)');
+ab = KF.briefAbsender({ profil: VERMIETER, halter_id: 'mtest1', mandanten: MAND, wahl: 'profil' });
+ok(ab.quelle === 'profil' && ab.anzeigename === 'Max Beispielvermieter' && ab.halter_moeglich, 'Kern: Umschalten auf Profil');
+ab = KF.briefAbsender({ profil: VERMIETER, halter_id: 'mtest2', mandanten: MAND });
+ok(ab.quelle === 'profil' && ab.anzeigename === 'Max Beispielvermieter' && !ab.halter_moeglich && /keine vollständige Anschrift/.test(ab.hinweis || ''), 'Kern: Halter ohne Anschrift, Hinweis und Profil als Vorgabe');
+ab = KF.briefAbsender({ profil: VERMIETER, halter_id: 'mtest2', mandanten: MAND, wahl: 'halter' });
+ok(ab.quelle === 'profil', 'Kern: Halter gewählt, aber ohne Anschrift: trotzdem Profil (nie ein Brief ohne Absenderanschrift)');
+ab = KF.briefAbsender({ profil: VERMIETER, halter_id: 'privat', mandanten: MAND });
+ok(ab.quelle === 'profil' && !ab.halter && !ab.hinweis, 'Kern: privat gehalten: Profil, kein Hinweis');
+ab = KF.briefAbsender({ profil: VERMIETER, halter_id: 'weg', mandanten: MAND });
+ok(ab.quelle === 'profil' && /nicht zu finden/.test(ab.hinweis || ''), 'Kern: Halter nicht in den Mandanten: Profil mit Hinweis');
+ok(JSON.stringify(KB.briefAbsender({ profil: VERMIETER, halter_id: 'mtest1', mandanten: MAND })) === JSON.stringify(KF.briefAbsender({ profil: VERMIETER, halter_id: 'mtest1', mandanten: MAND })), 'Kern: Spiegelung im Backend gleich');
+A = app({ halter: 'mtest1', mandanten: MAND });
+d = A.DpMhSchreiben.daten(OPT);
+let hH = sichtbar(await A.DpMhSchreiben.dokument(OPT));
+ok(d.ok && d.vermieter.quelle === 'halter' && hH.includes('Beispiel Immobilien GmbH') && hH.includes('Musterallee 5') && hH.includes('54321 Beispielstadt') && !hH.includes('Max Beispielvermieter'),
+  'App: Objekt der Gesellschaft, Brief mit Name und Anschrift der Gesellschaft, nicht dem Profil');
+hH = sichtbar(await A.DpMhSchreiben.dokument(Object.assign({}, OPT, { absender: 'profil' })));
+ok(hH.includes('Max Beispielvermieter') && !hH.includes('Musterallee 5'), 'App: Umschalten auf Profil (absender profil)');
+A = app({ halter: 'mtest2', mandanten: MAND });
+d = A.DpMhSchreiben.daten(OPT);
+ok(d.ok && d.vermieter.quelle === 'profil' && d.hinweise.some((x) => /keine vollständige Anschrift/.test(x)), 'App: Gesellschaft ohne Anschrift, Hinweis und Profil als Vorgabe');
+A = app({ halter: 'mtest1', mandanten: MAND, profil: null });
+d = A.DpMhSchreiben.daten(OPT);
+ok(d.ok && d.vermieter.quelle === 'halter', 'App: ohne Profil, aber mit Halteranschrift: Schreiben geht (Absender Gesellschaft)');
+const rechnenHalter = (hid) => async (ctx, id, nr) => { const x = await rechnenStub()(ctx, id, nr); if (x) x.o.data.halter = hid; return x; };
+const vorH = AUFRUFE.pdf.length;
+MS._setzeDeps({ rechnen: rechnenHalter('mtest1'), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => ({}), mandanten: async () => MAND, appLink: (c, w) => 'https://app.example.invalid/?zu=' + w.zu });
+r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026' });
+ok(r.vorschau && r.vorschau.absender === 'Beispiel Immobilien GmbH (aus Objekt, Halter)' && r.vorschau.absender_quelle === 'halter' && /absender profil/.test(r.vorschau.absender_umschalten || '') && /Absender Beispiel Immobilien GmbH/.test(r.bestaetigungsfrage || ''),
+  'Connector: Rückfrage nennt den Halter als Absender (aus Objekt), ohne Profil kein Abbruch');
+r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026', bestaetigt: true });
+ok(r.ok && AUFRUFE.pdf.length === vorH + 1 && AUFRUFE.pdf[vorH].opt.absender === 'halter' && !json(r).includes(MIETER), 'Connector: PDF mit absender halter (dieselbe Wahl wie die Rückfrage)');
+MS._setzeDeps({ rechnen: rechnenHalter('mtest1'), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER, mandanten: async () => MAND });
+r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026', absender: 'profil' });
+ok(r.vorschau && r.vorschau.absender === 'Max Beispielvermieter (aus Profil)', 'Connector: absender profil schaltet um');
+MS._setzeDeps({ rechnen: rechnenHalter('mtest2'), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER, mandanten: async () => MAND });
+r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026' });
+ok(r.vorschau && r.vorschau.absender_quelle === 'profil' && /keine vollständige Anschrift/.test(r.vorschau.absender_hinweis || ''), 'Connector: Gesellschaft ohne Anschrift: Hinweis, Profil als Vorgabe');
+MS._setzeDeps({ rechnen: rechnenHalter('mtest2'), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => ({}), mandanten: async () => MAND, appLink: () => 'https://app.example.invalid/?zu=einstellungen' });
+r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', bestaetigt: true });
+ok(r.ok === false && /Einstellungen › Profil/.test(r.hinweis) && /keine vollständige Anschrift/.test(r.hinweis), 'Connector: weder Halteranschrift noch Profil: abgewiesen mit beidem');
+ok(!/[–—;]/.test(texte2([KF.briefAbsender({ profil: VERMIETER, halter_id: 'mtest2', mandanten: MAND }).hinweis, KF.briefAbsender({ profil: VERMIETER, halter_id: 'weg', mandanten: MAND }).hinweis])), 'Hinweise ohne Gedankenstrich und Semikolon');
+const MHS_TXT = fs.readFileSync(F('js/mieterhoehung-schreiben.js'), 'utf8');
+ok(/\(aus Objekt\)/.test(MHS_TXT) && /Profil verwenden/.test(MHS_TXT) && /data-a="abs-halter"|abs-halter/.test(MHS_TXT), 'Fenster: „Absender: … (aus Objekt)“ mit Knopf zum Umschalten');
 
 /* ── G · PDF ── */
 let pdfText = '';

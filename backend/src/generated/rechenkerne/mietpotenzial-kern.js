@@ -920,6 +920,87 @@
   function monatsErster(iso) { return iso.slice(0, 7) + '-01'; }
   /** erster Monatserste am oder nach iso */
   function abMonatserstem(iso) { return iso.slice(8, 10) === '01' ? iso : plusMonate(iso, 1) + '-01'; }
+  /* ── v6510d · EINE Abbildung Objekt → Parameter der Mietspiegel-Route ─────────────────────────────────
+     Gemessen 07.12.2026 (2026-032 Wohnung 1): die App fragte die Route MIT den Merkmalen der Wohnung (Ausstattung,
+     Lage, Straße, Zu-/Abschläge), der Connector OHNE (Weg des Quick-Checks) und dazu mit der Wohnungsfläche als
+     Fläche des ganzen Objekts. Rückfrage 654,00 €, Brief 604,80 €. Seitdem bilden beide die Abfrage HIER:
+     App potenzial.js msMerkmalQuery/msWerteFuer, Connector services/mcp/mietspiegel.js routeAnfrage (mieterhoehung,
+     mietpotenzial, mietspiegel). wert: function(feld) bzw. Objekt { feld: wert } (App: Eingabefeld, Backend:
+     gespeicherte Daten). Reihenfolge, trim und erstes Komma zu Punkt wie bis v6510 in potenzial.js. */
+  var MS_MERKMAL_FELDER = [['standardstufe', 'standardstufe'], ['mikrolage', 'mikrolage'], ['mod_punkte', 'mod_punkte'],
+    ['zustand', 'ds2_zustand'], ['zieljahr', 'zb_fertig_jahr'], ['mietstg', 'mietstg'],
+    ['lage', 'ms_lage'], ['ausstattung', 'ms_ausst'], ['merkmale', 'ms_merk'],   /* v3880 · Merkmale laut Mietspiegel */
+    ['strasse', 'str'], ['hnr', 'hnr'],   /* v5910 · Lage laut Mietspiegel je Adresse */
+    ['objektart', 'objart']];   /* v5080 · Häuser: Zuschlag oder Ausschluss laut Mietspiegel */
+  function msMerkmalPaare(wert) {
+    var get = typeof wert === 'function' ? wert : function (f) { return wert ? wert[f] : null; };
+    var out = [];
+    MS_MERKMAL_FELDER.forEach(function (x) {
+      var v = get(x[1]);
+      if (v == null) return;
+      v = String(v).trim();
+      /* Dezimalkomma zu Punkt NUR bei einer Zahl („3,5“ Punkte). Bis v6510 traf replace(',', '.') jeden Wert: aus der Liste
+         „balkon,gegensprechanlage“ wurde „balkon.gegensprechanlage“, die Route (split an ',') kannte dann keines der beiden
+         Merkmale. Gemessen 07.12.2026 mit tools/mietspiegel-gleichlauf-pruefen.mjs (Gegenprobe K), Minden 35 m²: ohne die
+         Zuschläge 10,20 statt 11,09 €/m² oben (Balkon und Gegensprechanlage fehlten). */
+      if (v !== '') out.push([x[0], /^[-+]?\d+,\d+$/.test(v) ? v.replace(',', '.') : v]);
+    });
+    return out;
+  }
+  /** Zahl der erfassten Wohnungen für die Route (alle Einheiten außer Gewerbe, auch ohne Fläche) */
+  function msEinheitenZahl(einheiten) { return (Array.isArray(einheiten) ? einheiten : []).filter(function (e) { return e && e.art !== 'gewerbe'; }).length; }
+  /** Fläche: { fl (Zahl, auf 2 Stellen), ganz (keine Einheiten erfasst: Fläche des ganzen Objekts), einheiten_objekt (Feld Einheiten),
+      einheiten_erfasst (msEinheitenZahl) } → [[name, wert]]. Ganzes Objekt: wfl_objekt (+ einheiten aus dem Feld), die Route teilt
+      nach EINER Regel (naeherung.js wohnungQuery). Mit Einheiten: wfl = Wohnungsgröße, einheiten = erfasste Wohnungen (auch 1). */
+  function msFlaechePaare(o) {
+    o = o || {};
+    var fl = Math.round(Number(o.fl) * 100) / 100;
+    if (o.ganz) {
+      var p = [['wfl_objekt', String(fl)]];
+      if (Number(o.einheiten_objekt) > 0) p.push(['einheiten', String(Math.round(Number(o.einheiten_objekt)))]);
+      return p;
+    }
+    var q = [['wfl', String(fl)]];
+    if (Number(o.einheiten_erfasst) >= 1) q.push(['einheiten', String(Math.round(Number(o.einheiten_erfasst)))]);
+    return q;
+  }
+
+  /* ── v6510d · Absender des Mieterhöhungsschreibens (App mieterhoehung-schreiben.js und Connector mieterhoehungSchreiben.js) ──
+     Gehört das Objekt einem Halter (Feld halter = Mandant, nicht „privat“), schreibt der Halter: Name und Anschrift aus
+     den Mandanten (Einstellungen › Mandanten › Identifikation: ident.strasse, ident.ort „PLZ Ort“). Sonst und wenn dort die
+     Anschrift fehlt, das Profil (user_company, user_name, pdf_address, pdf_plz, pdf_city). Telefon und E-Mail kommen immer
+     aus dem Profil (Kontakt). o = { profil, halter_id, mandanten (Liste), wahl ('halter' | 'profil' | leer = Vorgabe) } */
+  function briefAbsender(o) {
+    o = o || {};
+    var s = o.profil || {};
+    var t = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
+    var prof = { firma: t(s.user_company), name: t(s.user_name), strasse: t(s.pdf_address), plz: t(s.pdf_plz), ort: t(s.pdf_city) };
+    var kontakt = { telefon: t(s.pdf_phone), email: t(s.pdf_email) };
+    var hid = t(o.halter_id);
+    var h = null, hinweis = null;
+    if (hid && hid !== 'privat') {
+      var m = (Array.isArray(o.mandanten) ? o.mandanten : []).filter(function (x) { return x && String(x.id) === hid; })[0] || null;
+      if (!m) hinweis = 'Der Halter am Objekt ist in den Mandanten nicht zu finden. Absender ist dein Profil.';
+      else {
+        var id = m.ident || {};
+        var oz = t(id.ort), mz = /^(\d{4,5})\s+(.+)$/.exec(oz);
+        h = { firma: t(m.name), name: '', strasse: t(id.strasse), plz: mz ? mz[1] : '', ort: mz ? t(mz[2]) : oz, rechtsform: m.rechtsform || null };
+        h.anschrift = !!(h.firma && h.strasse && oz);
+        if (!h.anschrift) hinweis = 'Das Objekt gehört ' + (h.firma || 'einer Gesellschaft') + ', dort ist keine vollständige Anschrift hinterlegt (Einstellungen › Mandanten › Identifikation). Absender ist deshalb dein Profil.';
+      }
+    }
+    var halterGeht = !!(h && h.anschrift);
+    var quelle = o.wahl === 'profil' ? 'profil' : (halterGeht ? 'halter' : 'profil');
+    var q = quelle === 'halter' ? h : prof;
+    var v = { quelle: quelle, firma: q.firma, name: q.name, strasse: q.strasse, plz: q.plz, ort: q.ort, telefon: kontakt.telefon, email: kontakt.email,
+      halter: h ? { name: h.firma, anschrift: h.anschrift, rechtsform: h.rechtsform } : null, halter_moeglich: halterGeht, hinweis: hinweis };
+    v.anzeigename = v.firma || v.name;
+    v.ortzeile = (v.plz + ' ' + v.ort).trim();
+    v.vollstaendig = !!(v.anzeigename && v.strasse && v.ortzeile);
+    v.profil_vollstaendig = !!((prof.firma || prof.name) && prof.strasse && (prof.plz + prof.ort));
+    return v;
+  }
+
   /** § 558b: Zugang -> { zustimmung_bis (Ablauf des zweiten Kalendermonats), wirksam_ab (Beginn des dritten) } */
   function fristen558b(zugang) {
     if (!istIso(zugang)) return null;
@@ -987,6 +1068,8 @@
 
   g.DpMietpotenzial = {
     fristen558b: fristen558b, verlangen558: verlangen558, letzteAenderung: letzteAenderung, isoPlusMonate: isoPlusMonate,   /* v6510 · Mieterhöhungsschreiben */
+    MS_MERKMAL_FELDER: MS_MERKMAL_FELDER, msMerkmalPaare: msMerkmalPaare, msEinheitenZahl: msEinheitenZahl, msFlaechePaare: msFlaechePaare,   /* v6510d · EINE Abfrage App und Connector */
+    briefAbsender: briefAbsender,   /* v6510d · Absender Halter oder Profil */
     MS_ART: MS_ART, MS_WAHL: MS_WAHL, HW_MS: HW_MS,   /* v3246 */
     ymAus: ymAus, mietspiegelAus: mietspiegelAus, mietspiegelWert: mietspiegelWert, abschlagStufe: abschlagStufe, vglAusAngebot: vglAusAngebot,   /* v3246 */
     MS_REG: MS_REG, mietspiegelRegister: mietspiegelRegister,   /* v3250 */

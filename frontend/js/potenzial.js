@@ -1243,14 +1243,11 @@
      Die Merkmale der Einordnung (Standardstufe, Mikrolage, Modernisierungspunkte, Zustand) und das Zielbild-Jahr reisen
      als Parameter mit; die Antwort liegt je Schlüssel in _msVz. */
   var _msVz = {};
+  /* v6510d · Merkmale (Standardstufe, Mikrolage, Punkte, Zustand, Zieljahr, Mietsteigerung, Lage/Ausstattung/Zu- und Abschläge laut
+     Mietspiegel, Straße, Objektart) bildet der Kern (DpMietpotenzial.msMerkmalPaare), derselbe, mit dem der Connector die Route fragt. */
   function msMerkmalQuery() {
-    var q = [['standardstufe', wert('standardstufe')], ['mikrolage', wert('mikrolage')], ['mod_punkte', wert('mod_punkte')],
-      ['zustand', wert('ds2_zustand')], ['zieljahr', wert('zb_fertig_jahr')], ['mietstg', wert('mietstg')],
-      ['lage', wert('ms_lage')], ['ausstattung', wert('ms_ausst')], ['merkmale', wert('ms_merk')],   /* v3880 · Merkmale laut Mietspiegel */
-      ['strasse', wert('str')], ['hnr', wert('hnr')],   /* v5910 · Lage laut Mietspiegel je Adresse (Frankfurt: Lage-Verzeichnis der Stadt im mb-Backend) */
-      ['objektart', (el('objart') && el('objart').value) || '']]   /* v5080 · Häuser: Zuschlag oder Ausschluss laut Mietspiegel */
-      .filter(function (x) { return x[1] != null && String(x[1]).trim() !== ''; })
-      .map(function (x) { return '&' + x[0] + '=' + encodeURIComponent(String(x[1]).trim().replace(',', '.')); });
+    var q = K.msMerkmalPaare(function (f) { return wert(f); })
+      .map(function (x) { return '&' + x[0] + '=' + encodeURIComponent(x[1]); });
     return q.join('') + (window.DpMieteRegel ? DpMieteRegel.query() : '') + msMarktQuery();   /* v3845, M1a */
   }
   /* M1a · Marcel 30.11.2026: ohne Mietpreisbremse ist das Maximum der Neuvermietung die Angebotsmiete der Marktbewertung
@@ -1305,7 +1302,7 @@
     return w > 0 && Math.abs(w - fl) < 0.01;
   }
   /* D6 · F-G · der Schluessel traegt auch die Zahl der erfassten Einheiten (1 gegen 2 gleich grosse Einheiten = andere Abfrage) */
-  function msSchluessel(g, bj, fl) { var _D = window._dpMfh, _nE = (artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? _D.einheiten.filter(function (e) { return e && e.art !== 'gewerbe'; }).length : 0;
+  function msSchluessel(g, bj, fl) { var _D = window._dpMfh, _nE = (artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? K.msEinheitenZahl(_D.einheiten) : 0;
     return g + '|' + bj + '|' + fl + '|' + msMerkmalQuery() + (msGanzesObjekt(fl) ? '|o' + (wert('einheiten') || '') : '|e' + _nE); }
   function msWerteFuer(wflW) {
     var g = agsJetzt(), reg = msRegister();
@@ -1316,9 +1313,11 @@
     var k = msSchluessel(g, bj, fl), ganz = msGanzesObjekt(fl);   /* D4 */
     if (k in _msWerte) { var c = _msWerte[k]; return c && typeof c.then !== 'function' ? c : null; }
     if (!window.Auth || typeof Auth.apiCall !== 'function') return null;
-    var _D = window._dpMfh, _nE = (!ganz && artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? _D.einheiten.filter(function (e) { return e && e.art !== 'gewerbe'; }).length : 0;
+    var _D = window._dpMfh, _nE = (!ganz && artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? K.msEinheitenZahl(_D.einheiten) : 0;
     /* D4 · mit erfassten Einheiten ist fl die Wohnungsgröße, die Zahl der Wohnungen sagt der Route „keine Haus-Regel“ */
-    var flQ = ganz ? '&wfl_objekt=' + fl + (zahl(wert('einheiten')) > 0 ? '&einheiten=' + Math.round(zahl(wert('einheiten'))) : '') : '&wfl=' + fl + (_nE >= 1 ? '&einheiten=' + _nE : '');   /* D5 · F4: auch bei genau 1 erfassten Einheit, sonst setzt die Route beim ZFH 2 an */
+    /* D5 · F4: auch bei genau 1 erfassten Einheit, sonst setzt die Route beim ZFH 2 an. v6510d · gebildet im Kern (msFlaechePaare), wie im Connector */
+    var flQ = K.msFlaechePaare({ fl: fl, ganz: ganz, einheiten_objekt: zahl(wert('einheiten')), einheiten_erfasst: _nE })
+      .map(function (x) { return '&' + x[0] + '=' + x[1]; }).join('');
     _msWerte[k] = Auth.apiCall('/marktbericht/mietspiegel?ags=' + encodeURIComponent(g) + '&baujahr=' + bj + flQ + msMerkmalQuery(), { method: 'GET' }).then(function (a) {
       _msWerte[k] = a && a.werte ? a.werte : null;
       _msNz[k] = a && a.naeherung ? a.naeherung : null;   /* v3266 */

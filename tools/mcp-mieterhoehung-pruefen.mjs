@@ -68,11 +68,12 @@ const query = async (sql, p) => {
   return { rows: [], rowCount: 0 };
 };
 /* Mietspiegel-Route: feste Antwort (oben 9,10, Mittel 8,20 €/m²), AGS Bielefeld */
-const MS = { aufrufe: 0, ziel: null };
-const qc = { mietspiegelZu: async () => { MS.aufrufe++; return { ags: '05711000', msRoh: { werte: { oben: 9.1, mittel: 8.2 }, ziel_maximum: MS.ziel } }; },
-  _deps: () => ({ faktorOhne: async () => null }) };
+/* v6510d · die Route wird mit DERSELBEN Abfrage wie die App gefragt (Kern msMerkmalPaare/msFlaechePaare), hier mitgeschrieben */
+const MS = { aufrufe: 0, ziel: null, abfragen: [] };
+const qc = { _deps: () => ({ faktorOhne: async () => null }) };
 let KERNE = () => K;
-M._setzeDeps({ query: query, qc: () => qc, kerne: () => KERNE(), heute: () => '2026-12-06', appLink: (c, w) => 'https://app.staging.dealpilot.immo/?obj=' + w.obj });
+M._setzeDeps({ query: query, qc: () => qc, ags: async () => '05711000',
+  msRoute: async (uid, paare) => { MS.aufrufe++; MS.abfragen.push(paare); return { werte: { oben: 9.1, mittel: 8.2 }, ziel_maximum: MS.ziel }; }, kerne: () => KERNE(), heute: () => '2026-12-06', appLink: (c, w) => 'https://app.staging.dealpilot.immo/?obj=' + w.obj });
 const BASIS = 'https://app.staging.dealpilot.immo';
 const ctx = () => ({ userId: U1, zugangId: 7, kanal: 'mcp', basis: BASIS, merkeObjekt() {} });
 const z = { user_id: U1, zugang_id: 7, kanal: 'mcp', zustand: {} };
@@ -125,7 +126,11 @@ ok(w1.zulaessig.monat === Math.round(s1.miete_monat * 100) / 100 && w1.zulaessig
 ok(w2.zulaessig.monat === null && w2.ziel && w2.ziel.gilt === 'ab der Neuvermietung', 'Wohnung 2 leer: keine Erhöhung, Ziel ab der Neuvermietung');
 ok(/Staffel/.test(w3.zulaessig.text) && w3.zulaessig.monat === 600, 'Wohnung 3 Staffel: keine Erhöhung nach § 558 (Text des Kerns)');
 ok(r.summe.ist_monat === 1020 && r.summe.zulaessig_monat === 1083, 'Summen über die Wohnungen (heute 1.020 €, zulässig 1.083 €)');
-ok(MS.aufrufe > 0, 'Vergleichsmiete je Wohnungsgröße über die Mietspiegel-Route des Quick-Checks');
+ok(MS.aufrufe > 0, 'Vergleichsmiete je Wohnungsgröße über die Mietspiegel-Route (Abfrage wie die App)');
+{ /* v6510d · je Wohnung wfl = Wohnungsgröße mit Zahl der erfassten Wohnungen, nie wfl_objekt daneben (bis v6510 ging die Wohnung als ganzes Objekt) */
+  const mfh = MS.abfragen.filter((q) => q.some(([k]) => k === 'wfl'));
+  ok(mfh.length > 0 && MS.abfragen.every((q) => !(q.some(([k]) => k === 'wfl') && q.some(([k]) => k === 'wfl_objekt'))), 'Abfrage je Wohnung: wfl und einheiten wie die App, kein wfl_objekt daneben (v6510d)');
+}
 r = await M.mieterhoehung_berechnen(ctx(), { id: MFH, einheit: '1' });
 ok(r.wohnungen.length === 1 && r.wohnungen[0].nr === '1', 'einheit: nur diese Wohnung');
 r = await M.mieterhoehung_berechnen(ctx(), { id: 'bbbbbbbb-1111-4111-8111-111111111111' });

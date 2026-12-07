@@ -29,7 +29,7 @@
 (function (global) {
   'use strict';
   if (global.DpMhSchreiben) return;
-  var VERSION = 'v6510';
+  var VERSION = 'v6510d';
   var ORDNER = 'Mietverträge/Mieterhöhung';
   var STUFEN = { mittel: 'Mittelwert', oben: 'oberer Spannenwert' };
   var MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -56,15 +56,20 @@
   function sauber(t) { return String(t == null ? '' : t).replace(/\s*[–—]\s*/g, ', ').replace(/\s*;\s*/g, '. ').replace(/,\s*,/g, ',').replace(/\.\s*\./g, '.').trim(); }
   function satz(t) { t = sauber(t); return t && !/[.!?]$/.test(t) ? t + '.' : t; }
 
-  /* ── Vermieter aus Einstellungen › Profil (der Brief braucht ihn, unabhängig vom Branding des Plans) ── */
-  function vermieter() {
+  /* ── Absender (v6510d): gehört das Objekt einem Halter (Feld halter, Einstellungen › Mandanten), schreibt der Halter mit Name und
+     Anschrift aus den Mandanten, sonst bzw. ohne Anschrift dort das Profil (Einstellungen › Profil). Die Regel steht im Kern
+     (DpMietpotenzial.briefAbsender), derselbe Kern prüft im Connector vorab. opt.absender: 'halter' | 'profil' | leer = Vorgabe. ── */
+  var _mandFern = null;   /* Liste vom Server, falls die Mandanten im Fenster (PDF-Dienst) noch nicht geladen sind */
+  function halterId() { var d = global._currentObjData || {}; return String(wert('halter') || d.halter || '').trim(); }
+  function mandantenListe() {
+    var l = []; try { l = global.DealPilotMandanten && DealPilotMandanten.getList ? (DealPilotMandanten.getList() || []) : []; } catch (e) { l = []; }
+    var h = halterId();
+    if (h && h !== 'privat' && !l.some(function (m) { return m && String(m.id) === h; }) && _mandFern) l = l.concat(_mandFern);
+    return l;
+  }
+  function vermieter(wahl) {
     var s = {}; try { s = (typeof Settings !== 'undefined' && Settings.get) ? (Settings.get() || {}) : {}; } catch (e) { s = {}; }
-    var v = { firma: String(s.user_company || '').trim(), name: String(s.user_name || '').trim(), strasse: String(s.pdf_address || '').trim(),
-      plz: String(s.pdf_plz || '').trim(), ort: String(s.pdf_city || '').trim(), telefon: String(s.pdf_phone || '').trim(), email: String(s.pdf_email || '').trim() };
-    v.anzeigename = v.firma || v.name;
-    v.ortzeile = (v.plz + ' ' + v.ort).trim();
-    v.vollstaendig = !!(v.anzeigename && v.strasse && v.ortzeile);
-    return v;
+    return K().briefAbsender({ profil: s, halter_id: halterId(), mandanten: mandantenListe(), wahl: wahl || '' });
   }
 
   /* ── Rohdaten der Einheit (MFH: Eintrag in _dpMfh.einheiten, Einzelobjekt: das Objekt) ── */
@@ -132,9 +137,10 @@
       titel: mfh ? 'Wohnung ' + (w.nr || '') + (w.lage || e.lage ? ', ' + (w.lage || e.lage) : '') : 'Wohnung' };
     r.objekt = { anschrift: a.text, strasse: a.strasse, ort: a.ort, baujahr: parseInt(wert('baujahr') || (global._currentObjData || {}).baujahr, 10) || null };
     r.stufe = stufe; r.stufe_text = STUFEN[stufe]; r.heute = heute; r.datum = heute;
-    r.vermieter = vermieter();
+    r.vermieter = vermieter(opt.absender);
     var mieter = String(opt.mieter != null ? opt.mieter : (e.mv_mieter || '')).replace(/\s+/g, ' ').trim().slice(0, 160);
     r.mieter = { name: mieter, hinterlegt: !!mieter };
+    if (r.vermieter.hinweis) r.hinweise.push(r.vermieter.hinweis);
     if (!r.vermieter.vollstaendig) r.fehler.push('Absender fehlt: Name oder Firma und Anschrift unter Einstellungen › Profil eintragen.');
     if (w.art === 'gewerbe') { r.fehler.push('Gewerbe: § 558 BGB gilt nur für Wohnraum.'); return r; }
     var ist = w.status === 'leer' ? 0 : zahl(w.ist);
@@ -202,6 +208,16 @@
     var schritte = [];
     try { if (Pp.kappungLaden) schritte.push(Promise.resolve(Pp.kappungLaden()).catch(function () {})); } catch (e) {}
     try { if (Pp.agsHolen) schritte.push(Promise.resolve(Pp.agsHolen()).catch(function () {})); } catch (e) {}
+    /* v6510d · Halter am Objekt, aber die Mandanten sind (frisches Fenster im PDF-Dienst) noch nicht da: einmal lesen */
+    try {
+      var h = halterId();
+      if (h && h !== 'privat' && !mandantenListe().some(function (m) { return m && String(m.id) === h; }) && global.Auth && Auth.apiCall) {
+        schritte.push(Promise.resolve(Auth.apiCall('/user-settings/mandanten', { method: 'GET' })).then(function (x) {
+          var w = x && x.wert; if (typeof w === 'string') { try { w = JSON.parse(w); } catch (e) { w = null; } }
+          _mandFern = w && Array.isArray(w.list) ? w.list : (Array.isArray(w) ? w : null);
+        }).catch(function () {}));
+      }
+    } catch (e) {}
     return Promise.all(schritte).then(function () {
       try { if (Pp.msRegisterHolen) Pp.msRegisterHolen(); } catch (e) {}
       var bis = Date.now() + 12000;
@@ -420,7 +436,10 @@
       '#dp-mhs .fuss{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px solid #EFE7D6}',
       '#dp-mhs .fuss button{border-radius:999px;padding:9px 16px;font:600 13px Inter,sans-serif;cursor:pointer;border:1px solid #D9CFB8;background:#fff;color:#2A2727}',
       '#dp-mhs .fuss button.p{background:var(--wl-c9a84c, #C9A84C);border-color:var(--wl-c9a84c, #C9A84C);color:#0a0a0a}#dp-mhs .fuss button:disabled{opacity:.5;cursor:default}',
-      '#dp-mhs .klein{font-size:11.5px;color:#8A8272;margin-top:10px}'
+      '#dp-mhs .klein{font-size:11.5px;color:#8A8272;margin-top:10px}',
+      '#dp-mhs .abs{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #E3DCCB;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}',
+      '#dp-mhs .abs b{font-weight:600}#dp-mhs .abs i{font-style:normal;color:#7A7370;font-size:12px}#dp-mhs .abs .aq{display:block;font-weight:400;color:#7A7370;font-size:12px}',
+      '#dp-mhs .abs .ab-k{border:1px solid #D9CFB8;background:#FDFCFA;border-radius:999px;padding:5px 11px;font:600 12px Inter,sans-serif;cursor:pointer;color:#2A2727;flex:0 0 auto}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -435,15 +454,27 @@
     w.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-labelledby="dp-mhs-t"><div class="kopf"><i></i><h3 id="dp-mhs-t">Mieterhöhungsschreiben</h3><button type="button" class="x" data-a="zu" aria-label="Schließen">×</button></div>'
       + '<div class="inh"><div style="font-size:13px;color:#7A7370">' + esc((d0.einheit && d0.einheit.titel) || '') + (d0.objekt ? ' · ' + esc(d0.objekt.anschrift) : '') + '</div>'
       + '<label>Verlangt wird</label><div class="stufen"><label><input type="radio" name="dp-mhs-st" value="mittel" checked> Mittelwert (Vorgabe)</label><label><input type="radio" name="dp-mhs-st" value="oben"> oberer Spannenwert</label></div>'
+      + '<label>Absender</label><div id="dp-mhs-abs"></div>'
       + '<label for="dp-mhs-zug">Zugang beim Mieter voraussichtlich am</label><input type="date" id="dp-mhs-zug" value="' + esc(zug0) + '">'
       + '<label for="dp-mhs-mieter">Mieter (Name, alle laut Vertrag)</label><input type="text" id="dp-mhs-mieter" maxlength="160" autocomplete="off" placeholder="z. B. Erika Mustermann" value="' + esc((d0.mieter && d0.mieter.name) || '') + '">'
       + '<div class="erg" id="dp-mhs-erg"></div>'
       + '<p class="klein">Musterschreiben, keine Rechtsberatung, vor Versand prüfen. Das PDF landet in der Ablage des Objekts (Ordner ' + esc(ORDNER) + '). Den Versand machst du selbst.</p></div>'
       + '<div class="fuss"><button type="button" data-a="zu">Schließen</button><button type="button" data-a="vorschau">Vorschau</button><button type="button" class="p" data-a="pdf">PDF erstellen und ablegen</button></div></div>';
     document.body.appendChild(w);
-    function wahl() { var r = w.querySelector('input[name="dp-mhs-st"]:checked'); return { stufe: r ? r.value : 'mittel', zugang: el('dp-mhs-zug').value, mieter: el('dp-mhs-mieter').value }; }
+    var absWahl = '';   /* v6510d · leer = Vorgabe (Halter, wenn mit Anschrift hinterlegt) */
+    function wahl() { var r = w.querySelector('input[name="dp-mhs-st"]:checked'); return { stufe: r ? r.value : 'mittel', zugang: el('dp-mhs-zug').value, mieter: el('dp-mhs-mieter').value, absender: absWahl }; }
+    function absZeichnen(V) {
+      var b = el('dp-mhs-abs'); if (!b) return;
+      var wer = esc(V.anzeigename || 'nicht hinterlegt') + (V.ortzeile ? '<span class="aq">' + esc([V.strasse, V.ortzeile].filter(Boolean).join(', ')) + '</span>' : '');
+      var knopf = V.halter_moeglich ? (V.quelle === 'halter'
+        ? '<button type="button" class="ab-k" data-a="abs-profil">Profil verwenden</button>'
+        : '<button type="button" class="ab-k" data-a="abs-halter">' + esc(V.halter.name) + ' verwenden</button>') : '';
+      b.innerHTML = '<div class="abs"><div><b data-absender="' + esc(V.quelle) + '">' + wer + '</b> <i>' + (V.quelle === 'halter' ? '(aus Objekt)' : '(aus Profil)') + '</i></div>' + knopf + '</div>'
+        + (V.hinweis ? '<p class="hw" data-abs-hinweis="1">' + esc(V.hinweis) + '</p>' : '');
+    }
     function zeichnen() {
       var d = daten(Object.assign({}, opt, wahl())), e = el('dp-mhs-erg');
+      if (d.vermieter) absZeichnen(d.vermieter);
       var z = function (k, v) { return '<div class="z"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>'; };
       e.innerHTML = (d.neu && d.ist ? z('Heute', eur(d.ist.monat) + ' · ' + qm(d.ist.qm)) + z('Verlangt', eur(d.neu.monat) + ' · ' + qm(d.neu.qm)) + z('Erhöhung', '+' + eur(d.neu.plus_monat) + ' im Monat') : '')
         + (d.fristen ? z('Zustimmung bis', deDatum(d.fristen.zustimmung_bis)) + z('Wirksam ab', deDatum(d.fristen.wirksam_ab)) : '')
@@ -462,6 +493,7 @@
     w.addEventListener('click', function (ev) {
       var a = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-a');
       if (a === 'zu') zu();
+      if (a === 'abs-profil' || a === 'abs-halter') { absWahl = a === 'abs-profil' ? 'profil' : 'halter'; zeichnen(); }
       if (a === 'vorschau') { dokument(Object.assign({}, opt, wahl())).then(function (h) { D().vorschau(h, 'Mieterhöhungsverlangen'); }, function (x) { hinweis(x.message); }); }
       if (a === 'pdf') {
         var b = ev.target; b.disabled = true; b.textContent = 'Wird erstellt …';

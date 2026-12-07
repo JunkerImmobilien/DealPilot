@@ -2177,7 +2177,7 @@
     jahresabschluss: jahresabschluss,   /* v3480 · Jahresabschluss der Gesellschaft */
     vermoegen: vermoegenDok,   /* v3226 · Vermögen & Haushalt */
     /* v6510 · Mieterhöhungsverlangen § 558a BGB (mieterhoehung-schreiben.js), opt { nr, stufe, zugang } - auch für den PDF-Dienst (dok_mieterhoehung) */
-    mieterhoehung: function (o) { return window.DpMhSchreiben ? window.DpMhSchreiben.dokument({ nr: o.nr, stufe: o.stufe, zugang: o.zugang }) : Promise.reject(nutzerFehler('Das Mieterhöhungsschreiben ist nicht geladen.')); }
+    mieterhoehung: function (o) { return window.DpMhSchreiben ? window.DpMhSchreiben.dokument({ nr: o.nr, stufe: o.stufe, zugang: o.zugang, absender: o.absender }) : Promise.reject(nutzerFehler('Das Mieterhöhungsschreiben ist nicht geladen.')); }
   };
   function dokument(typ, opt) {
     if (!TYPEN[typ]) return Promise.reject(new Error('Unbekanntes Dokument: ' + typ));

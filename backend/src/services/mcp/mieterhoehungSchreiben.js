@@ -36,6 +36,8 @@ const STANDARD = {
     let w = r.rows[0] && r.rows[0].wert; if (typeof w === 'string') { try { w = JSON.parse(w); } catch (e) { w = null; } }
     return (w && (w.settings || w)) || {};
   },
+  /* v6510d · Mandanten des Kontos (user_settings mandanten), für den Halter als Absender. Dieselbe Liste wie objekt_steuer. */
+  mandanten: async (userId) => { const OE = require('../objektEinordnung'); return OE.mandantenListe(await OE.mandantenLesen(userId)); },
   heute: () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })
 };
 let D = Object.assign({}, STANDARD);
@@ -80,12 +82,14 @@ async function _pruefen(ctx, a) {
   let zugang = a.zugang ? _datum(a.zugang) : plusTage(heute, 3);
   if (a.zugang && !zugang) return { fehler: 'Zugang bitte als TT.MM.JJJJ (der Tag, an dem der Mieter das Schreiben erhält).' };
   if (zugang < heute) return { fehler: 'Der Zugang liegt in der Vergangenheit. Bitte einen Tag ab heute angeben.' };
-  /* Absender: ohne Name bzw. Firma und Anschrift baut die App keinen Brief, also vorher sagen */
+  /* Absender (v6510d): Halter des Objekts mit Anschrift aus den Mandanten, sonst das Profil. Dieselbe Regel wie die App (Kern briefAbsender).
+     Ohne Name bzw. Firma und Anschrift baut die App keinen Brief, also vorher sagen. */
   let pr = {}; try { pr = (await D.profil(ctx.userId)) || {}; } catch (e) { pr = {}; }
-  const t = (k) => String(pr[k] || '').trim();
-  if (!((t('user_company') || t('user_name')) && t('pdf_address') && (t('pdf_plz') || t('pdf_city')))) {
-    return { fehler: 'Absender fehlt: In DealPilot unter Einstellungen › Profil Name oder Firma und Anschrift eintragen, dann das Schreiben erstellen.',
-      link: D.appLink(ctx, { zu: 'einstellungen', tab: 'profil' }) };
+  let mand = []; try { mand = (await D.mandanten(ctx.userId)) || []; } catch (e) { mand = []; }
+  const abs = D.kerne().DpMietpotenzial.briefAbsender({ profil: pr, halter_id: r.o.data.halter, mandanten: mand, wahl: a.absender === 'profil' || a.absender === 'halter' ? a.absender : '' });
+  if (!abs.vollstaendig) {
+    return { fehler: 'Absender fehlt: In DealPilot unter Einstellungen › Profil Name oder Firma und Anschrift eintragen, dann das Schreiben erstellen.'
+      + (abs.hinweis ? ' ' + ohne(abs.hinweis) : ''), link: D.appLink(ctx, { zu: 'einstellungen', tab: 'profil' }) };
   }
   const zl = z.zulaessig || {};
   if (z.status === 'leer') return { fehler: 'Die Wohnung steht leer. Ein Mieterhöhungsverlangen gibt es nur im laufenden Mietvertrag.' };
@@ -117,11 +121,14 @@ async function _pruefen(ctx, a) {
     begruendung: naeherung ? 'ohne Mietspiegel: das Schreiben lässt drei Vergleichswohnungen frei (§ 558a Abs. 2 Nr. 4 BGB), du trägst sie ein oder fügst ein Gutachten bei'
       : 'Mietspiegel (Name, Stand, Feld und Spanne stehen im Schreiben)',
     mieter: mieter ? 'im Schreiben aus DealPilot eingesetzt (geht nicht an den Chat)' : 'nicht hinterlegt, im Schreiben bleibt die Zeile frei',
+    absender: ohne(abs.anzeigename) + (abs.quelle === 'halter' ? ' (aus Objekt, Halter)' : ' (aus Profil)'),   /* v6510d */
+    absender_quelle: abs.quelle, absender_umschalten: abs.halter_moeglich ? (abs.quelle === 'halter' ? 'mit absender profil kommt das Profil als Absender' : 'mit absender halter schreibt ' + ohne(abs.halter.name)) : undefined,
+    absender_hinweis: abs.hinweis ? ohne(abs.hinweis) : undefined,
     ablage: 'Dokumentenablage des Objekts, Ordner ' + ORDNER,
     hinweise: f.hinweise.map(ohne).concat(stufe === 'oben' ? ['Der obere Wert braucht eine Begründung mit Ausstattung, Lage oder Zustand, das Schreiben lässt dafür eine Zeile frei.'] : []),
     recht: RECHT
   };
-  return { vorschau, r, z, stufe, zugang: f.zugang, f };
+  return { vorschau, r, z, stufe, zugang: f.zugang, f, absender: abs.quelle };
 }
 function _adresse(d) { return [[d.str, d.hnr].filter(Boolean).join(' '), [d.plz, d.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ') || 'ohne Anschrift'; }
 
@@ -134,13 +141,13 @@ async function mieterhoehung_schreiben(ctx, a) {
   if (a.bestaetigt !== true) {
     return { ok: false, nicht_ausgefuehrt: true, vorschau: v,
       bestaetigungsfrage: 'Soll DealPilot für ' + v.wo + ' (' + v.objekt + ') das Mieterhöhungsverlangen erstellen: ' + eur(v.heute_monat) + ' auf ' + eur(v.verlangt_monat)
-        + ' im Monat (' + v.stufe + '), Zustimmung bis ' + v.zustimmung_bis + ', wirksam ab ' + v.wirksam_ab + ' bei Zugang am ' + v.zugang + ', und in der Ablage speichern?' };
+        + ' im Monat (' + v.stufe + '), Zustimmung bis ' + v.zustimmung_bis + ', wirksam ab ' + v.wirksam_ab + ' bei Zugang am ' + v.zugang + ', Absender ' + v.absender + ', und in der Ablage speichern?' };
   }
   const pdf = D.pdf();
   if (!pdf.verfuegbar()) return { ok: false, kein_dienst: true, hinweis: 'Der PDF-Dienst ist hier nicht eingerichtet. In DealPilot: Reiter Miete, Mietleiter, Knopf Mieterhöhungsschreiben.' };
   let x;
   try {
-    x = await pdf.erzeugen(ctx.userId, 'dok_mieterhoehung', p.r.o.id, null, { nr: p.r.mfh ? String(p.z.nr) : '', stufe: p.stufe, zugang: p.zugang });
+    x = await pdf.erzeugen(ctx.userId, 'dok_mieterhoehung', p.r.o.id, null, { nr: p.r.mfh ? String(p.z.nr) : '', stufe: p.stufe, zugang: p.zugang, absender: p.absender });
   } catch (e) {
     return { ok: false, hinweis: ohne(pdf.fehlerSatz(e, 'dok_mieterhoehung')) };
   }
@@ -152,16 +159,13 @@ async function mieterhoehung_schreiben(ctx, a) {
       meta: { art: 'mieterhoehung', einheit: p.r.mfh ? String(p.z.nr) : null, wirksam_ab: p.f.wirksam_ab, jahr: Number(D.heute().slice(0, 4)) } });
   } catch (e) { grund = String((e && e.message) || e); }
   /* Was im Schreiben steht, sagt der Titel des Dokuments (PDF-Dienst: Dateiname), gebaut von der App: „… auf 604,80 EUR ab 01.03.2027“.
-     Die Rückfrage rechnet mit der Mietspiegel-Route des Backends, die App mit dem Mietspiegel-Feld der Wohnung (Merkmale, Lage). Weichen
-     beide ab, wird es gesagt, das Schreiben gilt. */
+     v6510d · Rückfrage und Brief fragen die Mietspiegel-Route mit derselben Abfrage (Kern msMerkmalPaare/msFlaechePaare), gemessen gleich
+     (tools/mietspiegel-gleichlauf-pruefen.mjs). Der Hinweis „Abweichung“ aus v6510b ist deshalb entfallen, gemeldet wird der Betrag des Schreibens. */
   const tm = /auf ([\d.]+,\d{2}) EUR ab (\d{2}\.\d{2}\.\d{4})/.exec(String(x.dateiname || ''));
   const imBrief = tm ? { monat: Number(tm[1].replace(/\./g, '').replace(',', '.')), wirksam_ab: tm[2] } : null;
   const aus = { ok: true, art: 'mieterhoehung_schreiben', id: p.r.o.id, objektnummer: v.objektnummer, wo: v.wo, dateiname: name, groesse_kb: Math.round(x.pdf.length / 1024),
     verlangt_monat: imBrief ? imBrief.monat : v.verlangt_monat, heute_monat: v.heute_monat, zustimmung_bis: v.zustimmung_bis, wirksam_ab: imBrief ? imBrief.wirksam_ab : v.wirksam_ab, zugang: v.zugang, mieter: v.mieter };
-  if (imBrief && (Math.abs(imBrief.monat - v.verlangt_monat) > 0.005 || imBrief.wirksam_ab !== v.wirksam_ab)) {
-    aus.abweichung = 'Das Schreiben verlangt ' + eur(imBrief.monat) + ' ab ' + imBrief.wirksam_ab + ', die Rückfrage nannte ' + eur(v.verlangt_monat) + ' ab ' + v.wirksam_ab
-      + '. Das Schreiben rechnet mit dem Mietspiegel-Feld der Wohnung in der App (Merkmale, Lage), es gilt das Schreiben. Bitte dem Nutzer so sagen.';
-  }
+  aus.absender = v.absender;
   if (datei && datei.id) {
     aus.abgelegt = true; aus.ordner = ORDNER; aus.datei_id = datei.id;
     aus.link = D.appLink(ctx, { zu: 'datei', datei: datei.id });
@@ -179,7 +183,7 @@ async function mieterhoehung_schreiben(ctx, a) {
 const WERKZEUGE = [
   { name: 'mieterhoehung_schreiben', stufe: 'schreiben', fn: mieterhoehung_schreiben, titel: 'Mieterhöhungsschreiben erstellen',
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    beschreibung: 'Erstellt das Mieterhöhungsverlangen nach § 558a BGB für EINE Wohnung als PDF im DealPilot-Design (Vermieter aus dem Profil, Mieter aus den '
+    beschreibung: 'Erstellt das Mieterhöhungsverlangen nach § 558a BGB für EINE Wohnung als PDF im DealPilot-Design (Vermieter: Halter des Objekts, z. B. die Gesellschaft, sonst das Profil, Mieter aus den '
       + 'Daten in DealPilot, bisherige und neue Nettokaltmiete in € und €/m², Begründung mit dem Mietspiegel, Kappungsgrenze, Zustimmungsfrist und Wirksamkeit '
       + 'nach § 558b BGB, Zustimmungserklärung, Prüfblatt) und legt es in der Ablage des Objekts ab (Ordner Mietverträge/Mieterhöhung). Verlangt wird der '
       + 'Mittelwert der Vergleichsmiete (Vorgabe) oder der obere Wert. Nie über der zulässigen Miete, nie vor der Sperrfrist. Erster Aufruf nur Rückfrage, '
@@ -190,7 +194,8 @@ const WERKZEUGE = [
       id: { type: 'string', description: 'Objekt-UUID aus objekte_liste' },
       einheit: { type: 'string', maxLength: 20, description: 'Nummer der Wohnung (bei mehreren Wohnungen Pflicht)' },
       stufe: { type: 'string', enum: ['mittel', 'oben'], description: 'mittel (Vorgabe, rechtlich meist durchsetzbar) oder oben (braucht eine Begründung mit Ausstattung, Lage, Zustand)' },
-      zugang: { type: 'string', maxLength: 10, description: 'Tag, an dem der Mieter das Schreiben erhält (TT.MM.JJJJ), ohne Angabe in drei Tagen' } },
+      zugang: { type: 'string', maxLength: 10, description: 'Tag, an dem der Mieter das Schreiben erhält (TT.MM.JJJJ), ohne Angabe in drei Tagen' },
+      absender: { type: 'string', enum: ['halter', 'profil'], description: 'Absender: halter (Gesellschaft bzw. Halter des Objekts mit Anschrift aus den Mandanten, Vorgabe, wenn hinterlegt) oder profil (Einstellungen › Profil)' } },
       required: ['id'], additionalProperties: false } }
 ];
 

@@ -256,4 +256,4 @@ async function mandantenLesen(userId) {
   } catch (e) { return null; }
 }
 
-module.exports = { mandantenLesen, istBestand, bestandHebel, lageAbgleich, ekRenditeDefinitionen, steuerEinordnung, STUFE, LAGE_FELDER, EK_DEFINITIONEN, _berichtKarte };
+module.exports = { mandantenLesen, mandantenListe: _mandantenListe /* v6510d */, istBestand, bestandHebel, lageAbgleich, ekRenditeDefinitionen, steuerEinordnung, STUFE, LAGE_FELDER, EK_DEFINITIONEN, _berichtKarte };

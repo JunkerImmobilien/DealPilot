@@ -86,9 +86,11 @@ const query = async (sql, p) => {
   return { rows: [], rowCount: 0 };
 };
 /* Mietspiegel-Route: feste Antwort, AGS nach PLZ (33602 Bielefeld 15 %, 32609 Hüllhorst 20 %) */
-const qc = { mietspiegelZu: async (c, i) => ({ ags: i.plz === '32609' ? '05770016' : '05711000', msRoh: { werte: { oben: 9.1, mittel: 8.2 } } }), _deps: () => ({ faktorOhne: async () => null }) };
+/* v6510d · Route über msRoute (Abfrage wie die App, Kern msMerkmalPaare/msFlaechePaare) */
+const qc = { _deps: () => ({ faktorOhne: async () => null }) };
 let KERNE = () => K;
-M._setzeDeps({ query: query, qc: () => qc, kerne: () => KERNE(), heute: () => HEUTE, appLink: (c, w) => 'https://app.staging.dealpilot.immo/?obj=' + w.obj });
+M._setzeDeps({ query: query, qc: () => qc, ags: async (d) => (String(d.plz) === '32609' ? '05770016' : '05711000'),
+  msRoute: async () => ({ werte: { oben: 9.1, mittel: 8.2 } }), kerne: () => KERNE(), heute: () => HEUTE, appLink: (c, w) => 'https://app.staging.dealpilot.immo/?obj=' + w.obj });
 MP._setzeDeps({ query: query, appLink: (c, w) => 'https://app.staging.dealpilot.immo/?obj=' + w.obj });
 const BASIS = 'https://app.staging.dealpilot.immo';
 const ctx = (u) => ({ userId: u || U1, zugangId: 7, kanal: 'mcp', basis: BASIS, merkeObjekt() {} });

@@ -42,16 +42,30 @@ function _datum(s) {
 }
 function _json(v) { if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return null; } } return v || null; }
 
-/* ── Parameter wie die App (potenzial.js msMerkmalQuery, Z. 1218): gleiche Namen, gleiche Reihenfolge, gleiche
-      Aufbereitung (trim, erstes Komma zu Punkt). Leere Werte gehen nicht mit. ── */
-const MERKMAL_FELDER = [['standardstufe', 'standardstufe'], ['mikrolage', 'mikrolage'], ['mod_punkte', 'mod_punkte'],
-  ['zustand', 'ds2_zustand'], ['zieljahr', 'zb_fertig_jahr'], ['mietstg', 'mietstg'],
-  ['lage', 'ms_lage'], ['ausstattung', 'ms_ausst'], ['merkmale', 'ms_merk'],
-  ['strasse', 'str'], ['hnr', 'hnr'], ['objektart', 'objart']];
-function _merkmalPaare(werte) {
-  return MERKMAL_FELDER.map(([q, f]) => [q, werte[f]])
-    .filter((x) => x[1] != null && String(x[1]).trim() !== '')
-    .map((x) => [x[0], String(x[1]).trim().replace(',', '.')]);
+/* ── Parameter wie die App: v6510d · NICHT mehr hier abgeschrieben, sondern aus dem gespiegelten Kern
+      (frontend/js/mietpotenzial-kern.js msMerkmalPaare, msFlaechePaare, msEinheitenZahl), den auch potenzial.js
+      msMerkmalQuery/msWerteFuer ruft. Bis v6510 stand die Liste hier als Kopie, und mcp/mieterhoehung.js fragte die Route
+      ganz ohne sie (Rückfrage 654,00 € gegen Brief 604,80 €, 2026-032 Wohnung 1). ── */
+function _Km(K) { return K || require('../rechenkerne').qcKerne().DpMietpotenzial; }
+function _merkmalPaare(werte, K) { return _Km(K).msMerkmalPaare(werte || {}); }
+/** v6510d · Die Abfrage der Route für EINE Wohnung bzw. das ganze Objekt, wie potenzial.js msWerteFuer:
+ *  o = { ags, wfl (Wohnungs- bzw. Objektfläche), ganz (keine Einheiten erfasst), einheiten_erfasst, faktor_ohne } → [[name, wert]] */
+function routeAnfrage(werte, o, K) {
+  const Km = _Km(K);
+  werte = werte || {}; o = o || {};
+  const q = [['ags', String(o.ags)]];
+  const bj = parseInt(werte.baujahr, 10);
+  if (bj > 1000) q.push(['baujahr', String(bj)]);
+  if (Number(o.wfl) > 0) Km.msFlaechePaare({ fl: Number(o.wfl), ganz: !!o.ganz, einheiten_objekt: _zahl(werte.einheiten) || 0, einheiten_erfasst: o.einheiten_erfasst || 0 }).forEach((x) => q.push(x));
+  Km.msMerkmalPaare(werte).forEach((x) => q.push(x));
+  if (o.faktor_ohne && Math.abs(Number(o.faktor_ohne) - 1.2) >= 0.001) q.push(['faktor_ohne', String(o.faktor_ohne)]);   /* = DpMieteRegel.query() */
+  return q;
+}
+/** Route mit nur freigegebenen Werten (Ausgabe verlässt DealPilot), → Antwort oder null */
+async function routeHolen(userId, paare) {
+  const qo = {}; (paare || []).forEach(([k, v]) => { qo[k] = v; });
+  const r = await mb().mietspiegelHolen(userId, qo, { nurFrei: true });
+  return r && r.status === 200 && r.data && !r.data.error ? r.data : null;
 }
 
 /** Neuvermietung ohne Bremse: Einstellung des Kontos (miete-regel.js, browser_vorgaben keys.dp_miete_neu_faktor). Bei 120 % nichts. */
@@ -290,32 +304,23 @@ async function mietspiegel(ctx, args) {
   if (!ag) return { ok: false, gefunden: false, hinweis: 'Zu dieser Angabe finde ich keine Gemeinde. Bitte PLZ, Ort oder Gemeindeschlüssel nennen.', anfrage: { plz: werte.plz || null, ort: werte.ort || null } };
 
   const bj = parseInt(werte.baujahr, 10);
-  const paare = _merkmalPaare(werte);
   const fo = await _faktorOhne(userId);
-  if (fo) paare.push(['faktor_ohne', String(fo)]);   /* = DpMieteRegel.query() */
   const angaben = { lage: werte.ms_lage || null, ausstattung: werte.ms_ausst || null, merkmale: werte.ms_merk || null, objektart: werte.objart || null };
 
   /* Wohnungen: wie potenzial.js msWerteFuer. Mit erfassten Einheiten je Wohnungsgröße (&wfl=&einheiten=n), sonst das ganze
      Objekt (&wfl_objekt=&einheiten=), die Route teilt dann nach EINER Regel (naeherung.js wohnungQuery). */
   const anfragen = [];
-  const basis = (extra) => {
-    const q = [['ags', ag.ags]];
-    if (bj > 1000) q.push(['baujahr', String(bj)]);
-    extra.forEach((x) => q.push(x));
-    return q.concat(paare);
-  };
+  const basis = (o2) => routeAnfrage(werte, Object.assign({ ags: ag.ags, faktor_ohne: fo }, o2));   /* v6510d · EINE Abfrage, Kern */
   const eh = o && !a.wohnflaeche ? _einheiten(d) : [];
   if (eh.length) {
+    const nE = _Km().msEinheitenZahl(d._mfh.einheiten);   /* wie die App: alle erfassten Wohnungen, auch ohne Fläche */
     const flaechen = [...new Set(eh.map((e) => Math.round(_zahl(e.wfl) * 100) / 100))].slice(0, 20);
     flaechen.forEach((fl) => anfragen.push({ wfl: fl, anzahl: eh.filter((e) => Math.round(_zahl(e.wfl) * 100) / 100 === fl).length,
-      q: basis([['wfl', String(fl)], ['einheiten', String(eh.length)]]) }));
+      q: basis({ wfl: fl, ganz: false, einheiten_erfasst: nE }) }));
   } else {
     const fl = Math.round((_zahl(werte.wfl) || 0) * 100) / 100;
-    if (fl > 0) {
-      const ex = [['wfl_objekt', String(fl)]];
-      if (_zahl(werte.einheiten) > 0) ex.push(['einheiten', String(Math.round(_zahl(werte.einheiten)))]);
-      anfragen.push({ wfl: fl, anzahl: 1, ganzes_objekt: true, q: basis(ex) });
-    } else anfragen.push({ wfl: null, anzahl: 0, q: basis([]) });
+    if (fl > 0) anfragen.push({ wfl: fl, anzahl: 1, ganzes_objekt: true, q: basis({ wfl: fl, ganz: true }) });
+    else anfragen.push({ wfl: null, anzahl: 0, q: basis({}) });
   }
 
   const antworten = [];
@@ -401,4 +406,4 @@ const WERKZEUGE = [
       additionalProperties: false } }
 ];
 
-module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl };   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */
+module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, routeAnfrage, routeHolen, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl };   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */
