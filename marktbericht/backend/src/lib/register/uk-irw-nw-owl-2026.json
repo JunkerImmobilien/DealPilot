@@ -1808,6 +1808,8 @@
           "id": "vollgeschosse",
           "name": "Anzahl der Vollgeschosse",
           "eingabe": "geschosse",
+          "vollgeschosse_aus_nhk": true,
+          "vollgeschosse_aus_nhk_beleg": "Merkmal „Anzahl der Vollgeschosse“ (LGDIR_2_0531700_2026.pdf S. 1 Normobjekt „1“, Tabelle S. 3 mit 1 und 2); das Dachgeschoss führt der Ausschuss nicht als eigene Klasse. Grundstücksmarktbericht 2026 S. 55–56: „Typisch für Doppelhaushälften … ist die eingeschossige Bauweise“, Reihenhäuser „zweigeschossig“ — gezählt werden Vollgeschosse ohne das (ausgebaute) Dachgeschoss. Passt zur Ableitung aus der NHK-Gebäudeart (x.0y/x.2y = 1, x.1y/x.3y = 2), Marcel 07.12.2026.",
           "art": "klassen",
           "norm_feld": "ANZG",
           "norm": "1",
