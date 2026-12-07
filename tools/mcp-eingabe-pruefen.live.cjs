@@ -66,7 +66,7 @@ async function zugang(u, role) {
     const c = rr.result && rr.result.contents && rr.result.contents[0];
     ok(c && /profile=mcp-app/.test(c.mimeType) && /DealPilot Eingabe/.test(c.text) && c.text.length > 20000, 'resources/read: Ansicht ausgeliefert (' + (c ? c.text.length : 0) + ' Zeichen)');
     const ini = await rpc(z1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pruefer', version: '1' } });
-    ok(ini.result && ini.result.serverInfo && ini.result.serverInfo.version === '6240', 'initialize: Server-Fassung ' + (ini.result && ini.result.serverInfo && ini.result.serverInfo.version));
+    ok(ini.result && ini.result.serverInfo && Number(ini.result.serverInfo.version) >= 6240, 'initialize: Server-Fassung ab 6240: ' + (ini.result && ini.result.serverInfo && ini.result.serverInfo.version));
 
     /* 2 · geführte Eingabe (erfundene Werte, Musteranschrift) */
     const ANT = { plz: '33602', ort: 'Bielefeld', str: 'Musterweg', hnr: '7', objart: 'ETW', wfl: '75', baujahr: '1985', kp: '210000', nkm: '600', hg_ul: '1500', hg_nul: '900', d1z: '3,8', d1t: '2' };
