@@ -253,7 +253,9 @@ if (!window._wlc) {
                          kurz: _ab.kurz || null };   /* v2672 · Ausschuss + Jahrgang fuer die Fusszeile */
       }
     } catch (e) {}
-    try { if (global.DealPilotAbschlag) global.DealPilotAbschlag.anwenden(out); } catch (e) {}
+    /* mb-altabschlag · mv mitgeben: ein Bericht ohne angebot_abschlag (vor v2367) wird NICHT nachtraeglich
+       abgeschlagen, die Karte traegt dann abschlag_fehlt (marktwert-abschlag.js altbericht) */
+    try { if (global.DealPilotAbschlag) global.DealPilotAbschlag.anwenden(out, mv); } catch (e) {}
     return out;
   }
 

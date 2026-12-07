@@ -353,7 +353,9 @@ if (!window._wlc) {
                          kurz: _ab.kurz || null };   /* v2672 · Ausschuss + Jahrgang fuer die Fusszeile */
       }
     } catch (e) {}
-    try { if (global.DealPilotAbschlag) global.DealPilotAbschlag.anwenden(out); } catch (e) {}
+    /* mb-altabschlag · mv mitgeben: ein Bericht ohne angebot_abschlag (vor v2367) wird NICHT nachtraeglich
+       abgeschlagen, die Karte traegt dann abschlag_fehlt (marktwert-abschlag.js altbericht) */
+    try { if (global.DealPilotAbschlag) global.DealPilotAbschlag.anwenden(out, mv); } catch (e) {}
     return out;
   }
 
@@ -771,6 +773,10 @@ if (!window._wlc) {
     if (c && !c.bericht_datum && s.ts) {
       try { c.bericht_datum = new Date(s.ts).toLocaleDateString('de-DE'); } catch (e) {}
     }
+    /* mb-altabschlag · eine gespeicherte Karte mit Wert, aber ohne Abschlag stammt aus einem Bericht
+       vor v2367 (seit v2367 traegt jede Karte den Abschlag des Berichts, auch 0 %). Der Wert bleibt,
+       wie er ist, die Karte sagt nur, dass er ohne Abschlag steht. */
+    if (c && c.mw && !c.abschlag && !c.abschlag_fehlt) c.abschlag_fehlt = { grund: 'bericht_vor_v2367' };
     D = c; mode = s.mode || _prefSpan() || 'med'; collapsed = true; /* v564-collapsed-default; v969c */ render();
   }
 

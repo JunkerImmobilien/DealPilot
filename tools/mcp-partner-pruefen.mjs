@@ -86,7 +86,7 @@ const STAENDE = () => [
     kaufpreis: 310000, dscr: 1.45, cf_ns: 2400, bmy: 5.6, score: 78, anm_entwurf: 0, anm_offen: 0, anm_rueckfrage: 0, anm_erledigt: 2, deal_won: true }
 ];
 const ANM = { [SH1]: [
-  { nr: 1, art: 'nachreichen', text: 'Frau Testkundin, bitte den Kaufvertrag nachreichen', status: 'entwurf', feld_label: 'Kaufpreis', created_at: '2026-12-06T09:00:00Z' },
+  { nr: 1, art: 'nachreichen', text: 'Frau Testkundin, bitte den Kaufvertrag nachreichen', vorschlag: 'Lindenweg 12', status: 'entwurf', feld_label: 'Kaufpreis', created_at: '2026-12-06T09:00:00Z' },
   { nr: 2, art: 'pruefen', text: 'Bitte die Miete prüfen', status: 'offen', antwort: 'Anna Testkundin: passt so, Rückfragen an anna@kunde.test', created_at: '2026-12-06T09:00:00Z' }], [SH2]: [] };
 const AUFGABEN = () => [
   { id: 'a1', titel: 'Steuerjahr 2025 für Anna Testkundin', art: 'steuerjahr', steuerjahr: 2025, status: 'offen', erstellt_am: '2026-12-01', faellig_am: '2027-01-31', kunden: [{ client_id: C1, status: 'offen' }, { client_id: C2, status: 'erledigt' }] },
@@ -201,6 +201,7 @@ const dj = D.j;
 ok(dj.ok === true && dj.kunde.bezeichnung === 'Kunde 2' && dj.staende.length === 1 && dj.staende[0].liste.length === 2, 'Kunde 2: ein Stand mit zwei Anmerkungen');
 ok(/^Kunde 2, bitte den Kaufvertrag/.test(dj.staende[0].liste[0].text.replace(/^Frau /, '')) && /Kunde 2: passt so/.test(dj.staende[0].liste[1].antwort) && !verboten(D.text).length,
   'Namen in Anmerkung und Antwort durch „Kunde 2“ ersetzt, keine E-Mail' + (verboten(D.text).length ? ' (' + verboten(D.text).join(', ') + ')' : ''));
+ok(dj.staende[0].liste[0].vorschlag === 'die Anschrift', 'Straße des Kundenobjekts im Vorschlag einer Anmerkung ersetzt (Befund Staging 07.12.)');
 ok(dj.staende[0].liste[1].status === 'rueckfrage' && dj.staende[0].liste[0].status === 'entwurf' && dj.staende[0].liste[0].feld === 'Kaufpreis', 'Status: Entwurf und Antwort des Kunden, Feld');
 ok(dj.aufgaben.length === 2 && dj.aufgaben.some((a) => a.titel === 'Rückmeldung zu Eigentumswohnung, 32052 Herford') && dj.aufgaben.some((a) => /Steuerjahr 2025 für Kunde 2/.test(a.titel)), 'Aufgaben: Rückmeldung ohne Anschrift, Name im Titel ersetzt');
 ok(dj.darf_schreiben === true && dj.kennzahlen.entwuerfe === 1 && dj.kennzahlen.rueckfragen === 1, 'darf schreiben, Kennzahlen des Kunden');
