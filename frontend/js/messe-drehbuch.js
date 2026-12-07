@@ -12053,9 +12053,11 @@
         await warteAuf(function () { return q('#dpsv .dpsw-k'); }, 5000);
         await warte(2200);   /* Stand je Verbindung kommt per GET nach */
         var namen = [].filter.call(document.querySelectorAll('#dpsv .dpsv-zeile'), function (z) { return z.offsetWidth && !z.hidden; })
-          .map(function (z) { var b = z.querySelector('b'); return b ? r6Text(b) : ''; }).filter(Boolean).slice(0, 7);
+          .map(function (z) { var b = z.querySelector('b'); return b ? r6Text(b) : ''; }).filter(Boolean);
+        /* Prüflauf vid-1207 (2): sieben Namen waren zu lang für die Karte; genannt werden die vier aus Marcels Auftrag, der Rest gezählt */
+        var haupt = namen.filter(function (n) { return /^(Claude|ChatGPT|ViVi|Telegram-Bot)$/.test(n); }), rest = namen.length - haupt.length;
         await zeige(function () { return q('#dpsv .dpsw-k'); }, 8);
-        await b2oZeile(s, 'Verbindungen', (namen.length ? '<b>' + e1Liste(namen) + '</b>, ' : '') + 'jede mit ihrem Stand. Verbunden wird nur, was du willst, Zugangsdaten bleiben verschlüsselt.');
+        await b2oZeile(s, 'Verbindungen', (haupt.length ? '<b>' + e1Liste(haupt) + '</b>' + (rest > 0 ? ' und ' + rest + ' weitere' : '') + ', ' : '') + 'jede mit ihrem Stand. Verbunden wird nur, was du willst, Zugangsdaten bleiben verschlüsselt.');
         await b2oZeile(s, 'Mit Claude oder ChatGPT', 'Einmal verbunden, fragst du deine Objekte im Chat ab: Kennzahlen, Steuer, Unterlagen. Rechnen tut DealPilot, der Chat erklärt.');
         e1Zu(); startZu(); await warte(700);
         try { if (typeof setMainView === 'function') setMainView('single'); } catch (e) {} reiter('s0'); await warte(700);
