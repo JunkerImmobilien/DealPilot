@@ -69,7 +69,7 @@ Siehe Abschnitt in `wissen/2026-12-07.md` (Runde 9).
 ## Offen für Marcel
 
 1. Nordenham: Kreis-Mietspiegel (Herausgeber Landkreis, KdU-Fachdienst) als Mietspiegel nutzen? Gebaut, leicht zurückzunehmen.
-2. Norden: nach Marcels Emden/Aurich-Regel gebaut (Stützpunkte linear, außen kein Wert). Norddeich (+13 % / +23 %) nicht abgebildet.
+2. Norden: nach Marcels Emden/Aurich-Regel gebaut (Stützpunkte linear, außen kein Wert). Norddeich (+13 % / +23 %) nicht abgebildet. **Erledigt 07.12.2026 (Marcel „ja“):** Gebiets-Zuschlag `lage:norddeich` nur bei Auswahl, Wohnungen +13 % (Spanne −4 %/+38 %), RH/DHH +23 % (+9 %/+45 %), EFH kein Wert (S. 8); Zweig ms-norddeich-1207, nur Staging.
 3. Ist die Aufzählung eines Gutachterausschusses ohne „nur“ (Oldenburg-Cloppenburg, Aurich, Hameln-Hannover) als Kreisaussage
    „keiner“ zu werten? Dann würden rund 20 weitere NI-Orte „keiner“. Umgesetzt nur bei Otterndorf (ausdrückliche Liste
    „Für folgende Bereiche liegt ein Mietspiegel vor“).
