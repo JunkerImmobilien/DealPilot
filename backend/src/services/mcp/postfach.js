@@ -24,7 +24,7 @@ const path = require('path');
 
 const NAME = 'postfach';
 const HUB_LISTE = 'mails';
-const UI_URI = 'ui://dealpilot/postfach-v6140c.html';   /* v6140c · Mail-Datum in Berliner Zeit, neuer Name */
+const UI_URI = 'ui://dealpilot/postfach-v6400.html';   /* v6140c · Mail-Datum in Berliner Zeit, neuer Name */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'postfach.html');
 const MAX_STUNDEN = 336;
@@ -66,7 +66,7 @@ function eintrag(s) {
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-postfach', title: 'DealPilot Postfach', mimeType: UI_MIME,
   description: 'Mails des verknüpften Hubs im DealPilot-Design (MCP App): Liste, Mail lesen, Antwort entwerfen und senden, Exposé an DealPilot.' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 function ressourceLesen(uri) {
   if (uri !== UI_URI) return null;
   return { contents: [{ uri: UI_URI, mimeType: UI_MIME, text: uiHtml(), _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }] };

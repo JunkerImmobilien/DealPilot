@@ -257,10 +257,10 @@ function schritte(c, jb, jahr) {
      DSCR, Rendite   _jahresstaende des Jahres (kz), sonst die Kennzahl am Objekt (Stand heute, so gekennzeichnet)
      Belege          steuer_checkliste (_dok_eingang.buchungen bzw. ViVi-Belege des Jahres)
      veraltet        _tax_overrides yJ weicht vom gespeicherten Satz ab: in DealPilot öffnen, beim Speichern rechnet die App neu */
-const JA_URI = 'ui://dealpilot/jahresabschluss-v6210.html';
+const JA_URI = 'ui://dealpilot/jahresabschluss-v6400.html';
 const JA_DATEI = require('path').join(__dirname, 'ui', 'jahresabschluss.html');
 let _jaHtml = null;
-function uiHtml() { return _jaHtml || (_jaHtml = require('fs').readFileSync(JA_DATEI, 'utf8')); }
+function uiHtml() { return _jaHtml || (_jaHtml = require('./ansichtStil').einbetten(require('fs').readFileSync(JA_DATEI, 'utf8'))); }
 const RESSOURCE = { uri: JA_URI, name: 'dealpilot-jahresabschluss', title: 'DealPilot Jahresabschluss', mimeType: 'text/html;profile=mcp-app',
   description: 'Jahresabschluss je Objekt (Einnahmen und Ausgaben bis zum Ergebnis, Cashflow, Ist gegen Plan, Schritte) und für das Portfolio (MCP App).' };
 const GRUPPE_NAME = Object.fromEntries(WK_GRUPPEN.map((g) => [g[0], g[1]]).concat([['anlage_v_weitere', 'Weitere Angaben der Anlage V']]));
@@ -375,6 +375,41 @@ function abschluss(z, jahr, roh, trJ, sv, c, sch, k, basis) {
     durchfuehren: durchfuehren, pdf: pdf, sprung: sp
   };
 }
+/* ══ v6400 · DIE STRECKE ════════════════════════════════════════════════
+   Marcel 07.12.2026: „dass wir die visuelle Strecke haben für den Jahresabschluss“. Die fünf Schritte des Assistenten als Strecke:
+   je Schritt Stand, was fehlt (nur aus dem, was schon gerechnet und gespeichert ist, nichts geschätzt) und EIN nächster Schritt.
+   Der Knopf eines Schritts stößt ihn im Chat an (Nachricht), Haus und Belege lädt direkt in der Ansicht hoch (unterlagen_hochladen
+   mit id und jahr). Festschreiben nie aus der Ansicht: der Knopf schickt nur die Bitte, der Chat fragt vorher (Bestätigungstor).
+   aktiv = der erste Schritt, der weder erledigt noch festgeschrieben ist. Rein, der Prüfer ruft sie direkt. */
+function strecke(sch, x, fehlt, jahr, bez, id) {
+  x = x || {};
+  const ip = x.ist_plan || {}, st = x.steuer || null, laufend = jahr >= heuteJahr();
+  const fertig = (s) => s === 'erledigt' || s === 'festgeschrieben';
+  const offen4 = sch.filter((s) => s.schritt !== 'fest' && !fertig(s.stand)).map((s) => s.name);
+  const F = {
+    miete: [ip.miete_ist == null ? 'Ist-Kaltmiete ' + jahr : null, ip.leer_monate == null ? 'Leerstand in Monaten' : null, ip.restschuld_ist == null ? 'Restschuld zum 31.12.' + jahr : null],
+    wert: ['Wert zum Stichtag setzt DealPilot mit einem Marktbericht, im Chat nur ansehen'],
+    haus: (fehlt || []).map((u) => u.unterlage),
+    steuer: [!st ? 'Anlage V ' + jahr + ' ist noch nicht gespeichert' : null, st && st.stand !== 'erklaert' && st.stand !== 'bescheid' ? 'Steuererklärung noch nicht abgegeben' : null,
+      st && st.stand === 'erklaert' ? 'Steuerbescheid fehlt' : null, st && st.veraltet ? 'geänderte Posten noch nicht eingerechnet' : null],
+    fest: laufend ? ['geht erst nach dem 31.12.' + jahr] : offen4.map((n) => n + ' noch offen')
+  };
+  const N = {
+    miete: { knopf: 'Miete im Chat erfassen', nachricht: 'Führ mich durch den Schritt Miete ' + jahr + ' für ' + bez + '. Frag Ist-Kaltmiete, Leerstand und Restschuld nacheinander ab.' },
+    wert: { knopf: 'Wert ansehen', nachricht: 'Zeig mir den Marktbericht und den Wert von ' + bez + ' für ' + jahr + '.' },
+    haus: { knopf: 'Belege nachreichen', hochladen: { id: id, jahr: jahr }, nachricht: 'Ich will Belege ' + jahr + ' für ' + bez + ' nachreichen.' },
+    steuer: { knopf: 'Steuer im Chat prüfen', nachricht: 'Führ mich durch den Schritt Steuer ' + jahr + ' für ' + bez + '.' },
+    fest: laufend ? { knopf: 'Was fehlt noch?', nachricht: 'Was fehlt noch, damit ich ' + jahr + ' für ' + bez + ' nach Jahresende festschreiben kann?' }
+      : { knopf: 'Festschreiben anfragen', nachricht: 'Ich möchte ' + jahr + ' für ' + bez + ' festschreiben. Zeig mir vorher, was festgeschrieben wird, und frag mich.' }
+  };
+  let aktiv = null;
+  const aus = sch.map((s) => {
+    const f = fertig(s.stand) ? [] : (F[s.schritt] || []).filter(Boolean);
+    if (!aktiv && !fertig(s.stand)) aktiv = s.schritt;
+    return { schritt: s.schritt, name: s.name, stand: s.stand, fertig: fertig(s.stand), fehlt: f, naechster: fertig(s.stand) ? null : N[s.schritt] };
+  });
+  return { aktiv: aktiv, laufendes_jahr: laufend || undefined, schritte: aus };
+}
 function dez(v) { if (v == null || v === '') return null; const n = typeof v === 'number' ? v : Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; }
 /** Rein: Summen und Kennzahlen des Portfolios aus den Abschlüssen (einfache Summen und Mittelwerte der gespeicherten Werte). */
 function portfolioBlock(liste, jahr) {
@@ -431,13 +466,15 @@ async function jahresabschluss(ctx, a) {
       .map((p) => ({ unterlage: UNTERLAGE[p.punkt], fuer: p.punkt, stand: p.stand }));
     const sch = schritte(c, jb, jahr);
     const k = kopf(z);
+    const ab = abschluss(z, jahr, roh, trJ, sv, c, sch, k, ctx.basis);
     liste.push(Object.assign(k, {
       ampel: c.ampel, fehlt_anzahl: c.fehlt, teilweise_anzahl: c.teilweise,
       schritte: sch,
-      abschluss: abschluss(z, jahr, roh, trJ, sv, c, sch, k, ctx.basis),
+      abschluss: ab,
       checkliste: c.punkte,
       steuer: sv, jahresbuch: pi,
       unterlagen_fehlen: fehlt,
+      strecke: strecke(sch, ab, fehlt, jahr, k.bezeichnung, z.id),   /* v6400 · die fünf Schritte als Strecke für die Ansicht */
       hochladen: { werkzeug: 'unterlagen_hochladen', argumente: { id: z.id, jahr: jahr } },
       festschreiben: jahr < heute ? { werkzeug: 'jahresabschluss_festschreiben', argumente: { id: z.id, jahr: jahr } } : undefined,
       link: link(ctx.basis, z.id, 'pilot')
@@ -605,4 +642,4 @@ function markdown(e) {
   return e.hinweis || '';
 }
 
-module.exports = { JA_URI, RESSOURCE, uiHtml, verlaufRoh, abschluss, portfolioBlock, sprungLinks, hausgeld, WERKZEUGE, markdown, steuer_verlauf, objekt_cockpit, jahresabschluss, jahresabschluss_festschreiben, verlaufZeile, wendepunkt, planGegenIst, schritte, WK_GRUPPEN, UNTERLAGE };
+module.exports = { strecke, JA_URI, RESSOURCE, uiHtml, verlaufRoh, abschluss, portfolioBlock, sprungLinks, hausgeld, WERKZEUGE, markdown, steuer_verlauf, objekt_cockpit, jahresabschluss, jahresabschluss_festschreiben, verlaufZeile, wendepunkt, planGegenIst, schritte, WK_GRUPPEN, UNTERLAGE };

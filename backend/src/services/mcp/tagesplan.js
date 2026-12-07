@@ -26,7 +26,7 @@ const path = require('path');
 
 const NAME = 'tagesplan';
 const HUB_LISTE = 'tagesliste';
-const UI_URI = 'ui://dealpilot/tagesplan-v6140c.html';   /* v6140c · neuer Name, damit kein Host die alte Fassung zeigt */
+const UI_URI = 'ui://dealpilot/tagesplan-v6400.html';   /* v6140c · neuer Name, damit kein Host die alte Fassung zeigt */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'tagesplan.html');
 
@@ -65,7 +65,7 @@ function eintrag(s) {
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-tagesplan', title: 'DealPilot Tagesplan', mimeType: UI_MIME,
   description: 'Termine und Aufgaben des verknüpften Hubs im DealPilot-Design (MCP App): Zeitleiste, Aufgaben nach Fälligkeit, abhaken, verschieben, Notiz, löschen.' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 function ressourceLesen(uri) {
   if (uri !== UI_URI) return null;
   return { contents: [{ uri: UI_URI, mimeType: UI_MIME, text: uiHtml(), _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }] };

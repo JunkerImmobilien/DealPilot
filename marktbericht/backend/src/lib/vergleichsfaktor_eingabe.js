@@ -51,6 +51,13 @@ export function regVfEingabe({ ref, landValue, ags, brw, rnd, bgf, extra }) {
             const m = /Lageklasse\s*(\d+(?:[.,]\d+)?)/i.exec(String(_bp.BEM || _bp.bem || ''));
             return m ? Number(m[1].replace(',', '.')) : null;
           })(),
+          /* gemarkung-1 · 07.12.2026 · Gemarkung fuer Saetze mit Gemarkungs-Geltungsbereich: zuerst aus der
+             Bodenrichtwertabfrage (ReportOrchestrator: BORIS-D Gemarkungsname/-nummer, in NI ersatzweise
+             BORIS-NI boris:gemarkung), sonst die eigene Angabe (Feld „Gemarkung“, Grundbuchauszug). */
+          gemarkung: ref.gemarkung || ref.gemarkung_eigen || null,
+          gemarkungsnr: ref.gemarkung ? (ref.gemarkungsnr || null) : null,
+          gemarkung_herkunft: ref.gemarkung ? (ref.gemarkung_quelle || 'aus der Bodenrichtwertabfrage')
+            : (ref.gemarkung_eigen ? 'eigene Angabe' : null),
           ortsteil_brw: (function () {
             const _bp = (landValue && landValue.properties_raw) || {};
             return String(_bp.ORTST || _bp.ortst || '').trim() || null;
@@ -147,10 +154,12 @@ export function regVfErgebnis(_r, { ref, bgf, hhNorm, step }) {
               quellenvermerk: _r.quellenvermerk || null,
               /* v3008 · Herkunft der Merkmale (Wohnlage, Ausstattung) und gepruefte Korrekturen */
               merkmale: _r.merkmale || [], korrekturen_geprueft: _r.korrekturen_geprueft || [],
+              gemarkung_wahl: _r.gemarkung_wahl || null,   /* gemarkung-1 · ueber welche Gemarkung der Satz gewaehlt wurde */
               quellen_zusatz: (_hhNorm && /normbrw/.test(JSON.stringify(_r.korrekturen || []))) ? [_hhNorm.quelle] : [],
               lizenz: _r.lizenz || null,
               stichtag: _r.stichtag || null, bezugsgroesse: _r.bezugsgroesse || null,
-              hinweis: ((_r.hinweise && _r.hinweise.length) ? _r.hinweise.join(' ') + ' ' : '')
+              hinweis: (_r.gemarkung_wahl ? 'Satz über die Gemarkung gewählt: ' + _r.gemarkung_wahl.text + '. ' : '')   /* gemarkung-1 */
+                + ((_r.hinweise && _r.hinweise.length) ? _r.hinweise.join(' ') + ' ' : '')
                 + 'Amtlicher Vergleichsfaktor nach § 20 ImmoWertV, abgeleitet aus '
                 + 'der Kaufpreissammlung des Gutachterausschusses. Anders als '
                 + 'Angebotspreise beruht er auf beurkundeten Kaufpreisen (§ 25 Abs. 1 '
@@ -165,7 +174,8 @@ export function regVfErgebnis(_r, { ref, bgf, hhNorm, step }) {
             zugang: _r.zugang || null, quelle_url: _r.quelle_url || _r.bestell_url || null, ausschuss: _r.ausschuss || null,
             /* v3008 · W1/Konstanz: was fehlt und wo man es eintraegt, mit Rechenweg-Zeile bis in den Bericht */
             fehlende_merkmale: _r.fehlende_merkmale || null, korrekturen_offen: (_r.korrekturen_offen && _r.korrekturen_offen.length) ? _r.korrekturen_offen : null,
-            rechenweg: _r.rechenweg || null, faktor_tabelle: _r.faktor_tabelle ?? null, stichtag: _r.stichtag || null };
+            rechenweg: _r.rechenweg || null, faktor_tabelle: _r.faktor_tabelle ?? null, stichtag: _r.stichtag || null,
+            gemarkung_wahl: _r.gemarkung_wahl || null, gemarkung_klassen: _r.gemarkung_klassen || null };   /* gemarkung-1 */
         }
   } catch (e) { if (!(e && e._abbruch)) throw e; }
   return _regVf;

@@ -67,7 +67,7 @@ const REGELN = [
   // sollen nicht an die KI. Nur nach einer Rollenbezeichnung - ein Strassen- oder Firmenname
   // ohne Rolle davor bleibt stehen.
   { name: 'rolle_name',
-    re: new RegExp('\\b((?:Ihr(?:e)?\\s+)?(?:Ansprechpartner(?:in)?|Kontaktperson|Kontakt|Makler(?:in)?|Berater(?:in)?|Verkäufer(?:in)?|Eigentümer(?:in)?|Vermieter(?:in)?|Mieter(?:in)?|Verwalter(?:in)?|Sachbearbeiter(?:in)?)\\s*:?\\s+)(?!\\[)' + W_NAME + '\\s+' + W_NAME + '(?:\\s+' + W_NAME + ')?(?=[\\s,.;)]|$)', 'g'),
+    re: new RegExp('\\b((?:Ihr(?:e)?\\s+)?(?:Ansprechpartner(?:in)?|Kontaktperson|Kontakt|Makler(?:in)?|Berater(?:in)?|Verkäufer(?:in)?|Eigentümer(?:in)?|Vermieter(?:in)?|Mieter(?:in)?|Verwalter(?:in)?|Sachbearbeiter(?:in)?|Rechnungssteller(?:in)?|Hausmeister(?:in)?|Handwerker(?:in)?|Kontoinhaber(?:in)?|Zahlungsempfänger(?:in)?|Empfänger(?:in)?|Auftragnehmer(?:in)?|Inhaber(?:in)?)\\s*:?\\s+)(?!\\[)' + W_NAME + '\\s+' + W_NAME + '(?:\\s+' + W_NAME + ')?(?=[\\s,.;)]|$)', 'g'),
     ersatz: (m, p1) => p1 + '[Name]' },
   // Anrede + Name (bis drei Wörter, Titel erlaubt)
   { name: 'anrede',

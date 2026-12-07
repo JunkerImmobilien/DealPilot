@@ -470,10 +470,10 @@ function markdown(e) {
 }
 
 const N = { type: ['number', 'null'] }, S = { type: ['string', 'null'] };
-const UI_URI = 'ui://dealpilot/marktbericht-v6200.html';   /* v6200 · Ansicht im Aufbau des Profi-PDFs */
+const UI_URI = 'ui://dealpilot/marktbericht-v6400.html';   /* v6200 · Ansicht im Aufbau des Profi-PDFs */
 const UI_DATEI = require('path').join(__dirname, 'ui', 'marktbericht.html');
 let _html = null;
-function uiHtml() { return _html || (_html = require('fs').readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(require('fs').readFileSync(UI_DATEI, 'utf8'))); }
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-marktbericht', title: 'DealPilot Marktbericht', mimeType: 'text/html;profile=mcp-app',
   description: 'Marktbericht im Aufbau und in der Optik des Profi-PDFs: Deckblatt, Wertspanne, Verfahren, Lage, Miete, Rechenwege, Markt, Quellen, KI-Text (MCP App).' };
 const WERKZEUG = {

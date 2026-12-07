@@ -212,6 +212,7 @@ th.u{text-align:center;max-width:140px;overflow-wrap:anywhere;white-space:normal
     return anfrage('tools/call', { name: name, arguments: args });
   }
   function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);   /* v6400 · Brücke aus ansichtStil.js: content als Liste, Kopierhilfe, Rückmeldung */
     if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return Promise.resolve(window.openai.sendFollowUpMessage({ prompt: text }));
     return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
   }
@@ -262,7 +263,7 @@ th.u{text-align:center;max-width:140px;overflow-wrap:anywhere;white-space:normal
     if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); }
   }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Makler', version: '6360' }, clientInfo: { name: 'DealPilot Makler', version: '6360' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Makler', version: '6400' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });

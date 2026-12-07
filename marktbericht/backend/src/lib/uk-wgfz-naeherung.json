@@ -1,10 +1,10 @@
 {
-  "stand": "2026-12-06",
+  "stand": "2026-12-07",
   "form": "UK(WGFZ Objekt)/UK(WGFZ Richtwert) = (WGFZ Objekt / WGFZ Richtwert)^b",
   "herkunft": "DealPilot-Naeherung aus allen amtlichen WGFZ-Umrechnungstabellen und -formeln des Registers (Werte und interne Stuetzstellen), Median der Exponenten je Kurve; gleiche Zahlenreihen einmal gezaehlt",
   "kennzeichnung": "abgeleitet aus der DealPilot-Formel (nie amtlich)",
   "stufe": "N",
-  "empfehlung": "Ein Exponent fuer den Geschosswohnungsbau (b = 0.5 aus 83 Kurven, 15 Laender). Individueller Wohnungsbau getrennt waere flacher (b = 0.342), aber nur 6 Kurven aus BY/NW - zu wenig; dort rechnen die Ausschuesse ueber die Flaeche, keine WGFZ-Naeherung. Gewerbe/Geschaeft nicht einbezogen (b = 0.825, fast proportional). Mit dem Bodenrichtwert steigt b in den Tabellen mit BRW-Zeilen deutlich (VW-RL-Typ), getragen von nur 22 Kurven aus NW/HE/HB - als Befund dokumentiert, nicht getrennt.",
+  "empfehlung": "Ein Exponent fuer den Geschosswohnungsbau (b = 0.498 aus 84 Kurven, 15 Laender). Individueller Wohnungsbau getrennt waere flacher (b = 0.342), aber nur 6 Kurven aus BY/NW - zu wenig; dort rechnen die Ausschuesse ueber die Flaeche, keine WGFZ-Naeherung. Gewerbe/Geschaeft nicht einbezogen (b = 0.825, fast proportional). Mit dem Bodenrichtwert steigt b in den Tabellen mit BRW-Zeilen deutlich (VW-RL-Typ), getragen von nur 22 Kurven aus NW/HE/HB - als Befund dokumentiert, nicht getrennt.",
   "gilt_fuer": {
     "verhaeltnis_von": 0.5,
     "verhaeltnis_bis": 2,
@@ -20,32 +20,32 @@
   },
   "mindest_tabellen": 8,
   "alle": {
-    "b": 0.495,
+    "b": 0.494,
     "b_q1": 0.37,
     "b_q3": 0.556,
     "b_min": 0,
     "b_max": 1.185,
     "b_p10": 0.237,
-    "b_p90": 0.744,
+    "b_p90": 0.741,
     "pruefung": {
       "loto": {
-        "median_pct": 3.495,
-        "p80_pct": 9.238,
-        "p95_pct": 19.279,
-        "punkte": 15484
+        "median_pct": 3.476,
+        "p80_pct": 9.224,
+        "p95_pct": 19.261,
+        "punkte": 15594
       },
       "lolo": {
-        "median_pct": 3.405,
-        "p80_pct": 9.315,
-        "p95_pct": 19.473,
-        "punkte": 15484
+        "median_pct": 3.39,
+        "p80_pct": 9.263,
+        "p95_pct": 19.413,
+        "punkte": 15594
       },
-      "spanne_b_deckung_pct": 78.5,
+      "spanne_b_deckung_pct": 78.4,
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
-    "tabellen": 89,
-    "uebernahmen": 264,
-    "punkte": 15484,
+    "tabellen": 90,
+    "uebernahmen": 318,
+    "punkte": 15594,
     "laender": [
       "BB",
       "BE",
@@ -65,8 +65,8 @@
     ],
     "wgfz_median_von": 0.4,
     "wgfz_median_bis": 3,
-    "abweichung_median_pct": 3.468,
-    "abweichung_p90_pct": 14.361
+    "abweichung_median_pct": 3.429,
+    "abweichung_p90_pct": 14.327
   },
   "ifw": {
     "b": 0.342,
@@ -106,32 +106,32 @@
     "zu_wenige_kurven": true
   },
   "gwb": {
-    "b": 0.5,
-    "b_q1": 0.376,
-    "b_q3": 0.565,
+    "b": 0.498,
+    "b_q1": 0.379,
+    "b_q3": 0.564,
     "b_min": 0,
     "b_max": 1.185,
     "b_p10": 0.256,
-    "b_p90": 0.765,
+    "b_p90": 0.761,
     "pruefung": {
       "loto": {
-        "median_pct": 3.454,
-        "p80_pct": 9.225,
-        "p95_pct": 19.218,
-        "punkte": 14963
+        "median_pct": 3.45,
+        "p80_pct": 9.183,
+        "p95_pct": 19.22,
+        "punkte": 15073
       },
       "lolo": {
-        "median_pct": 3.403,
-        "p80_pct": 9.247,
-        "p95_pct": 19.364,
-        "punkte": 14963
+        "median_pct": 3.383,
+        "p80_pct": 9.205,
+        "p95_pct": 19.374,
+        "punkte": 15073
       },
-      "spanne_b_deckung_pct": 78.2,
+      "spanne_b_deckung_pct": 78.3,
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
-    "tabellen": 83,
-    "uebernahmen": 258,
-    "punkte": 14963,
+    "tabellen": 84,
+    "uebernahmen": 312,
+    "punkte": 15073,
     "laender": [
       "BB",
       "BE",
@@ -151,8 +151,8 @@
     ],
     "wgfz_median_von": 0.4,
     "wgfz_median_bis": 3,
-    "abweichung_median_pct": 3.422,
-    "abweichung_p90_pct": 14.268
+    "abweichung_median_pct": 3.414,
+    "abweichung_p90_pct": 14.219
   },
   "gewerbe_nicht_in_der_formel": {
     "b": 0.825,
@@ -194,8 +194,8 @@
     "abweichung_p90_pct": 12.912
   },
   "nur_werte": {
-    "b": 0.491,
-    "b_q1": 0.401,
+    "b": 0.49,
+    "b_q1": 0.411,
     "b_q3": 0.553,
     "b_min": 0,
     "b_max": 1.185,
@@ -203,23 +203,23 @@
     "b_p90": 0.736,
     "pruefung": {
       "loto": {
-        "median_pct": 3.368,
-        "p80_pct": 8.926,
-        "p95_pct": 19.225,
-        "punkte": 13009
+        "median_pct": 3.347,
+        "p80_pct": 8.85,
+        "p95_pct": 19.075,
+        "punkte": 13119
       },
       "lolo": {
-        "median_pct": 3.27,
-        "p80_pct": 8.962,
-        "p95_pct": 19.454,
-        "punkte": 13009
+        "median_pct": 3.231,
+        "p80_pct": 8.904,
+        "p95_pct": 19.397,
+        "punkte": 13119
       },
       "spanne_b_deckung_pct": 76.4,
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
-    "tabellen": 72,
-    "uebernahmen": 207,
-    "punkte": 13009,
+    "tabellen": 73,
+    "uebernahmen": 218,
+    "punkte": 13119,
     "laender": [
       "BB",
       "BE",
@@ -227,6 +227,7 @@
       "BY",
       "HB",
       "HE",
+      "NI",
       "NW",
       "RP",
       "SH",
@@ -235,36 +236,36 @@
     ],
     "wgfz_median_von": 0.4,
     "wgfz_median_bis": 3,
-    "abweichung_median_pct": 3.337,
-    "abweichung_p90_pct": 14.167
+    "abweichung_median_pct": 3.325,
+    "abweichung_p90_pct": 14.097
   },
   "stadt": {
-    "b": 0.509,
+    "b": 0.508,
     "b_q1": 0.414,
-    "b_q3": 0.586,
+    "b_q3": 0.576,
     "b_min": 0.125,
     "b_max": 1.185,
-    "b_p10": 0.27,
-    "b_p90": 0.779,
+    "b_p10": 0.271,
+    "b_p90": 0.775,
     "pruefung": {
       "loto": {
-        "median_pct": 3.258,
-        "p80_pct": 9.011,
-        "p95_pct": 18.668,
-        "punkte": 14174
+        "median_pct": 3.234,
+        "p80_pct": 8.957,
+        "p95_pct": 18.557,
+        "punkte": 14284
       },
       "lolo": {
-        "median_pct": 3.196,
-        "p80_pct": 9.058,
-        "p95_pct": 18.753,
-        "punkte": 14174
+        "median_pct": 3.187,
+        "p80_pct": 9.01,
+        "p95_pct": 18.742,
+        "punkte": 14284
       },
       "spanne_b_deckung_pct": 78.4,
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
-    "tabellen": 79,
-    "uebernahmen": 240,
-    "punkte": 14174,
+    "tabellen": 80,
+    "uebernahmen": 288,
+    "punkte": 14284,
     "laender": [
       "BB",
       "BE",
@@ -283,8 +284,8 @@
     ],
     "wgfz_median_von": 0.4,
     "wgfz_median_bis": 3,
-    "abweichung_median_pct": 3.237,
-    "abweichung_p90_pct": 13.815
+    "abweichung_median_pct": 3.221,
+    "abweichung_p90_pct": 13.746
   },
   "land": {
     "b": 0.291,
@@ -311,7 +312,7 @@
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
     "tabellen": 10,
-    "uebernahmen": 24,
+    "uebernahmen": 30,
     "punkte": 1310,
     "laender": [
       "HE",
@@ -390,7 +391,7 @@
         "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
       },
       "tabellen": 6,
-      "uebernahmen": 35,
+      "uebernahmen": 41,
       "punkte": 945,
       "laender": [
         "HB",
@@ -481,7 +482,7 @@
   ],
   "quer": {
     "ifw_mit_gesamt_b": {
-      "b": 0.495,
+      "b": 0.494,
       "b_q1": 0.229,
       "b_q3": 0.413,
       "b_min": 0.163,
@@ -498,21 +499,21 @@
       ],
       "wgfz_median_von": 0.2,
       "wgfz_median_bis": 1.175,
-      "abweichung_median_pct": 3.501,
-      "abweichung_p90_pct": 15.518
+      "abweichung_median_pct": 3.488,
+      "abweichung_p90_pct": 15.438
     },
     "gwb_mit_gesamt_b": {
-      "b": 0.495,
-      "b_q1": 0.376,
-      "b_q3": 0.565,
+      "b": 0.494,
+      "b_q1": 0.379,
+      "b_q3": 0.564,
       "b_min": 0,
       "b_max": 1.185,
       "b_p10": 0.256,
-      "b_p90": 0.765,
+      "b_p90": 0.761,
       "pruefung": null,
-      "tabellen": 83,
-      "uebernahmen": 258,
-      "punkte": 14963,
+      "tabellen": 84,
+      "uebernahmen": 312,
+      "punkte": 15073,
       "laender": [
         "BB",
         "BE",
@@ -532,8 +533,8 @@
       ],
       "wgfz_median_von": 0.4,
       "wgfz_median_bis": 3,
-      "abweichung_median_pct": 3.464,
-      "abweichung_p90_pct": 14.305
+      "abweichung_median_pct": 3.429,
+      "abweichung_p90_pct": 14.247
     }
   },
   "kurven": [
@@ -791,6 +792,7 @@
         "BW Winterbach [alle]",
         "BW Remshalden [alle]",
         "NI Stadt Salzgitter [mfh] Tab. 0050003",
+        "NI Stadt Salzgitter [mfh_0050003]",
         "NW Stadt Duisburg [mfh]",
         "NW Stadt Dinslaken [mfh]",
         "NW Stadt Oberhausen [mfh]",
@@ -989,7 +991,13 @@
         "NI Neu Wulmstorf [mfh] Tab. 0871025",
         "NI Seevetal [mfh] Tab. 0871025",
         "NI Stadt Winsen (Luhe) [mfh] Tab. 0871025",
-        "NI Hansestadt Lüneburg [mfh] Tab. 0871025"
+        "NI Hansestadt Lüneburg [mfh] Tab. 0871025",
+        "NI Stadt Buchholz in der Nordheid [mfh_0871025]",
+        "NI Jesteburg [mfh_0871025]",
+        "NI Neu Wulmstorf [mfh_0871025]",
+        "NI Seevetal [mfh_0871025]",
+        "NI Stadt Winsen (Luhe) [mfh_0871025]",
+        "NI Hansestadt Lüneburg [mfh_0871025]"
       ]
     },
     {
@@ -1151,7 +1159,9 @@
       "punkte": 179,
       "uebernommen_von": [
         "NI Braunschweig. Stadt [mfh] Tab. 0012002",
-        "NI Wolfsburg, Stadt [mfh] Tab. 0910004"
+        "NI Wolfsburg, Stadt [mfh] Tab. 0910004",
+        "NI Braunschweig. Stadt [mfh_0012002]",
+        "NI Wolfsburg, Stadt [mfh_0910004]"
       ]
     },
     {
@@ -1176,7 +1186,11 @@
       "quelle": "stuetzstelle (NI zonenabhaengig)",
       "brw": null,
       "b": 0.304,
-      "punkte": 123
+      "punkte": 123,
+      "uebernommen_von": [
+        "NI Hannover, Landeshauptst. [mfh] Tab. 0430008",
+        "NI Hannover, Landeshauptst. [mfh_0430008]"
+      ]
     },
     {
       "wo": "NI Hannover, Landeshauptst. [mfh] Tab. 0430009",
@@ -1202,7 +1216,23 @@
         "NI Ronnenberg, Stadt [mfh] Tab. 0430009",
         "NI Seelze, Stadt [mfh] Tab. 0430009",
         "NI Springe, Stadt [mfh] Tab. 0430009",
-        "NI Wunstorf, Stadt [mfh] Tab. 0430009"
+        "NI Wunstorf, Stadt [mfh] Tab. 0430009",
+        "NI Hannover, Landeshauptst. [mfh_0430009]",
+        "NI Barsinghausen, Stadt [mfh_0430009]",
+        "NI Burgdorf, Stadt [mfh_0430009]",
+        "NI Garbsen, Stadt [mfh_0430009]",
+        "NI Gehrden, Stadt [mfh_0430009]",
+        "NI Hemmingen, Stadt [mfh_0430009]",
+        "NI Isernhagen [mfh_0430009]",
+        "NI Laatzen, Stadt [mfh_0430009]",
+        "NI Langenhagen, Stadt [mfh_0430009]",
+        "NI Lehrte, Stadt [mfh_0430009]",
+        "NI Neustadt a. Rbge., Stadt [mfh_0430009]",
+        "NI Pattensen, Stadt [mfh_0430009]",
+        "NI Ronnenberg, Stadt [mfh_0430009]",
+        "NI Seelze, Stadt [mfh_0430009]",
+        "NI Springe, Stadt [mfh_0430009]",
+        "NI Wunstorf, Stadt [mfh_0430009]"
       ]
     },
     {
@@ -1212,7 +1242,11 @@
       "quelle": "stuetzstelle (NI zonenabhaengig)",
       "brw": null,
       "b": 0.382,
-      "punkte": 134
+      "punkte": 134,
+      "uebernommen_von": [
+        "NI Hannover, Landeshauptst. [mfh] Tab. 0430007",
+        "NI Hannover, Landeshauptst. [mfh_0430007]"
+      ]
     },
     {
       "wo": "NI Bendestorf [mfh] Tab. 0871024",
@@ -1239,7 +1273,24 @@
         "NI Reppenstedt [mfh] Tab. 0871024",
         "NI Scharnebeck [mfh] Tab. 0871024",
         "NI Vögelsen [mfh] Tab. 0871024",
-        "NI Wendisch Evern [mfh] Tab. 0871024"
+        "NI Wendisch Evern [mfh] Tab. 0871024",
+        "NI Bendestorf [mfh_0871024]",
+        "NI Stadt Buchholz in der Nordheid [mfh_0871024]",
+        "NI Seevetal [mfh_0871024]",
+        "NI Stelle [mfh_0871024]",
+        "NI Tostedt [mfh_0871024]",
+        "NI Vierhöfen [mfh_0871024]",
+        "NI Stadt Winsen (Luhe) [mfh_0871024]",
+        "NI Adendorf [mfh_0871024]",
+        "NI Amelinghausen [mfh_0871024]",
+        "NI Flecken Bardowick [mfh_0871024]",
+        "NI Embsen [mfh_0871024]",
+        "NI Lüdersburg [mfh_0871024]",
+        "NI Hansestadt Lüneburg [mfh_0871024]",
+        "NI Reppenstedt [mfh_0871024]",
+        "NI Scharnebeck [mfh_0871024]",
+        "NI Vögelsen [mfh_0871024]",
+        "NI Wendisch Evern [mfh_0871024]"
       ]
     },
     {
@@ -1256,7 +1307,28 @@
         "NI Seevetal [mfh] Tab. 0871026",
         "NI Stadt Winsen (Luhe) [mfh] Tab. 0871026",
         "NI Hansestadt Lüneburg [mfh] Tab. 0871026",
-        "NI Reppenstedt [mfh] Tab. 0871026"
+        "NI Reppenstedt [mfh] Tab. 0871026",
+        "NI Stadt Buchholz in der Nordheid [mfh_0871026]",
+        "NI Neu Wulmstorf [mfh_0871026]",
+        "NI Seevetal [mfh_0871026]",
+        "NI Stadt Winsen (Luhe) [mfh_0871026]",
+        "NI Hansestadt Lüneburg [mfh_0871026]",
+        "NI Reppenstedt [mfh_0871026]"
+      ]
+    },
+    {
+      "wo": "NI Bovenden FL [mfh_0590120]",
+      "land": "NI",
+      "klasse": "gwb",
+      "quelle": "wert",
+      "brw": null,
+      "b": 0.472,
+      "punkte": 110,
+      "uebernommen_von": [
+        "NI Bovenden FL [mfh_0590120]",
+        "NI Göttingen ST [mfh_0590120]",
+        "NI Hann. Münden ST [mfh_0590120]",
+        "NI Rosdorf [mfh_0590120]"
       ]
     },
     {

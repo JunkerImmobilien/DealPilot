@@ -139,7 +139,7 @@ console.log('keine, nach Grund:', JSON.stringify(art));
    = Zeile dieser Lage; Rotenburg = Gemeinde steht wörtlich in der Klasse, Faktor gleich. Kein Satz darf
    für ein Gebiet stehen, das noch eine Sperre derselben Kennzahl/Zweig trägt. */
 let gegen = 0; const gfehl = [];
-const gebaut = alle.filter((s) => s.zuordnung_herkunft && s.vollstaendig !== false);
+const gebaut = alle.filter((s) => s.zuordnung_herkunft && s.vollstaendig !== false && !(s.geltungsbereich || {}).gemarkung_wahl);
 for (const s of gebaut) {
   const z = s.zuordnung_herkunft; gegen++;
   if (/^2026_vg_rh_nom/.test(z.tabelle)) {
@@ -154,6 +154,102 @@ for (const s of gebaut) {
   if (alle.some((x) => x !== s && x.vollstaendig === false && x.kennzahl === s.kennzahl && x.zweig === s.zweig && x.ags === s.ags)) gfehl.push(`${s.ags} ${s.zweig}: Sperre desselben Gebiets steht noch`);
 }
 console.log('Gegenprobe gebaute Zuordnungssätze:', gegen, 'Sätze,', gfehl.length, 'Fehler');
+
+/* ══ gemarkung-1 · 07.12.2026 · Gegenprobe der Gemarkungs-Sätze (vgf-gemarkung-2026.json) ══════════
+   1  jede genannte Gemarkung hat laut Zuordnungstabelle genau diese Klasse (RH: Blatt 25 über die Nummer;
+      EFH: Ort im Klassenwortlaut bzw. „übrige“; ST: Spalte Großstadtrandlage), und keine Gemarkung steht in
+      zwei Klassen derselben Gemeinde und Baujahrsgruppe;
+   2  NI: Klassen zusammen = alle Gemarkungen des BORIS-NI-Verzeichnisses minus der offen genannten;
+   3  keine Sperre desselben Gebiets und derselben Objektart mehr;
+   4  am echten Kern: ohne Gemarkung KEIN Wert (gemarkung_noetig), mit einer fremden Gemarkung KEIN Wert,
+      mit der Gemarkung der Klasse der Satz dieser Klasse (Nie ein Wert ohne Gemarkung). */
+const { vergleichsfaktor: _vf } = await import('../marktbericht/backend/src/lib/gutachterausschuss.js');
+const gm = alle.filter((s) => s.vollstaendig !== false && (s.geltungsbereich || {}).gemarkung_wahl);
+const gmf = [];
+const efhTab = (id) => nom.tabellen.find((t) => t.id === id);
+for (const s of gm) {
+  const w = s.geltungsbereich.gemarkung_wahl; const z = s.zuordnung_herkunft || {};
+  if (/^2026_vg_rh_nom/.test(z.tabelle)) {
+    const t = tab(z.tabelle);
+    for (const g of w.gemarkungen) { const e = t.eintraege.find((x) => x.gemarkungsnr === g.nr); if (!e || 'LAGE ' + e.klasse.slice(4) !== w.klasse) gmf.push(`${s.ags} ${s.zweig}: ${g.name} laut Blatt ${e ? e.klasse : 'fehlt'}, Satz ${w.klasse}`); }
+  } else if (/UK LAGE$/.test(z.tabelle)) {
+    const t = efhTab(z.tabelle);
+    if (!t) gmf.push(`${s.ags}: Tabelle ${z.tabelle} fehlt`);
+    else if (!/^Modell Stadt/.test(w.klasse) && !t.eintraege.some((e) => n(e.klasse) === n(w.klasse.replace(/\s*\(\d\)\s*/, ' ($&) ').replace(/\s+/g, ' ')) || n(e.klasse) === n(w.klasse))) gmf.push(`${s.ags}: Klasse ${w.klasse} nicht in ${z.tabelle}`);
+    if (!/übrige|Ortsteile$|^Modell Stadt/.test(w.klasse)) {
+      const orte = ((/\s-\s(.*)$/.exec(w.klasse) || [])[1] || '').split(/,\s*|\s+und\s+/).map(n);
+      for (const g of w.gemarkungen) if (!orte.includes(n(g.name))) gmf.push(`${s.ags} ${s.zweig}: ${g.name} steht nicht im Klassenwortlaut`);
+    }
+  } else if (z.tabelle === 'regionstypen/GRL') {
+    const liste = st.tabellen[0].eintraege.map((e) => n(e.gemarkung));
+    for (const g of (w.gemarkungen || w.ausser)) if (!liste.includes(n(g.name))) gmf.push(`${s.ags} ${s.zweig}: ${g.name} nicht in der Spalte Großstadtrandlage`);
+  } else gmf.push(`${s.ags} ${s.zweig}: unbekannte Tabelle ${z.tabelle}`);
+  if (alle.some((x) => x.vollstaendig === false && x.kennzahl === s.kennzahl && x.ags === s.ags && (x.zweig === s.objektart || x.objektart === s.objektart) && String(x.quelle_url).split('/views/')[1]?.split('/')[0] === String(s.quelle_url).split('/views/')[1]?.split('/')[0])) gmf.push(`${s.ags} ${s.objektart}: Sperre desselben Gebiets steht noch`);
+}
+const gruppen = {};
+for (const s of gm) (gruppen[s.ags + '|' + s.objektart + '|' + (s.baujahr_von ?? '') + '|' + (s.baujahr_bis ?? '')] ||= []).push(s);
+let kernFaelle = 0;
+const ART = { rhdhh: 'Reihenhaus', ezfh: 'Einfamilienhaus' };
+for (const [k, L] of Object.entries(gruppen)) {
+  const [ags, art, bv, bb] = k.split('|');
+  const seen = new Map();
+  for (const s of L) for (const g of (s.geltungsbereich.gemarkung_wahl.gemarkungen || [])) {
+    const id = g.nr || n(g.name); if (seen.has(id) && seen.get(id) !== s.geltungsbereich.gemarkung_wahl.klasse) gmf.push(`${k}: ${g.name} in zwei Klassen`); seen.set(id, s.geltungsbereich.gemarkung_wahl.klasse);
+  }
+  if (L[0].land_code === 'NI') {
+    const offen = new Set((L[0].zuordnung_herkunft.nicht_zugeordnet || []));
+    const v = verz(ags).filter((g) => !offen.has(g.gemarkung));
+    const fehlt = v.filter((g) => !seen.has(g.gemarkungsnr));
+    if (fehlt.length) gmf.push(`${k}: Gemarkungen ohne Klasse: ${fehlt.map((g) => g.gemarkung).join(', ')}`);
+  }
+  /* Kern: ohne Gemarkung / fremde Gemarkung / je Klasse eine Gemarkung */
+  const bj = bv ? Number(bv) + 30 : (bb ? Number(bb) - 30 : 1980);
+  const basis = { ags, objektart: ART[art], baujahr: bj };
+  const r0 = _vf(basis); kernFaelle++;
+  if (r0.verfuegbar || r0.grund !== 'gemarkung_noetig') gmf.push(`${k}: ohne Gemarkung ${r0.verfuegbar ? 'WERT' : r0.grund}`);
+  /* fremde Gemarkung: ohne Rest-Satz kein Wert; mit Rest-Satz (ST, „alle nicht genannten“) genau der Rest-Satz */
+  const rest = gm.find((s) => s.ags === ags && s.objektart === art && s.geltungsbereich.gemarkung_wahl.ausser
+    && (s.baujahr_von == null || bj >= s.baujahr_von) && (s.baujahr_bis == null || bj <= s.baujahr_bis));
+  const r1 = _vf({ ...basis, gemarkung: 'Musterfeld', gemarkungsnr: '999999' }); kernFaelle++;
+  if (rest) { if (!r1.gemarkung_wahl || r1.gemarkung_wahl.klasse !== rest.geltungsbereich.gemarkung_wahl.klasse) gmf.push(`${k}: fremde Gemarkung nicht auf den Rest-Satz`); }
+  else if (r1.verfuegbar || !/^gemarkung_/.test(r1.grund || '')) gmf.push(`${k}: fremde Gemarkung ${r1.verfuegbar ? 'WERT' : r1.grund}`);
+  /* Gemarkung der Großstadtrandlage darf NIE auf den Rest-Satz fallen */
+  if (rest) { const g = rest.geltungsbereich.gemarkung_wahl.ausser[0]; const r2 = _vf({ ...basis, gemarkung: g.name }); kernFaelle++;
+    if (!r2.gemarkung_wahl || r2.gemarkung_wahl.klasse === rest.geltungsbereich.gemarkung_wahl.klasse) gmf.push(`${k}: ${g.name} fiel auf den Rest-Satz`); }
+  for (const s of L) {
+    const w = s.geltungsbereich.gemarkung_wahl;
+    const g = w.gemarkungen ? w.gemarkungen[0] : { name: 'Musterdorf' };
+    const r = _vf({ ...basis, gemarkung: g.name, gemarkungsnr: g.nr || null }); kernFaelle++;
+    if (!r.gemarkung_wahl || r.gemarkung_wahl.klasse !== w.klasse) gmf.push(`${k}: Gemarkung ${g.name} → ${r.gemarkung_wahl ? r.gemarkung_wahl.klasse : (r.grund || 'nichts')}, erwartet ${w.klasse}`);
+  }
+}
+/* ══ gemarkung-1 Stufe 3 · Gegenprobe WGFZ je Zone (uk-wgfz-ni-zone-2026.json) ══════════════════════
+   je mit_zone-Sperre: jede Tabelle mit Satz → Wert nur mit genau dieser Tabellen-ID der Zone;
+   Zone ohne Tabelle / unbekannt → Sperre; jeder Zonensatz gehört zu einer Tabelle, die BORIS-NI der Gemeinde zuordnet. */
+const W = await import('../marktbericht/backend/src/lib/umrechnung_wgfz.js');
+const zs = alle.filter((s) => s.kennzahl === 'umrechnungskoeffizient_wgfz' && s.vollstaendig !== false && (s.geltungsbereich || {}).nur_ueber_tabellen_id);
+const zf = []; let zk = 0, verdrahtet = 0;
+for (const sp of frei.filter((s) => s.land_code === 'NI' && s.kennzahl === 'umrechnungskoeffizient_wgfz')) {
+  const z = bor.wgfz_zonen.find((x) => x.ags === sp.ags && x.zweig === sp.zweig);
+  const eig = zs.filter((s) => s.ags === sp.ags);
+  if (eig.length) verdrahtet++;
+  for (const s of eig) {
+    const id = s.geltungsbereich.boris_tabellen[0];
+    if (!z || !z.tabellen.includes(id)) zf.push(`${sp.ags}: Satz für ${id}, BORIS-NI ordnet die Tabelle hier nicht zu`);
+    const mit = W.wgfzAnpassung({ ags: sp.ags, objektart: 'mfh', brw_eur_qm: 200, wgfz_zone: s.formel.norm_wgfz || 1, wgfz_objekt: (s.formel.norm_wgfz || 1) + 0.2, tabellen_id: [id] }); zk++;
+    if (!mit.verfuegbar || !mit.zone_wahl || mit.zone_wahl.tabelle_id !== id) zf.push(`${sp.ags} ${id}: mit Tabelle der Zone kein Wert (${mit.grund})`);
+  }
+  for (const ids of [[], undefined, ['DENIBR0000UW9999']]) {
+    const r = W.wgfzAnpassung({ ags: sp.ags, objektart: 'mfh', brw_eur_qm: 200, wgfz_zone: 1, wgfz_objekt: 1.2, tabellen_id: ids }); zk++;
+    if (r.verfuegbar) zf.push(`${sp.ags}: Wert ohne passende Tabelle (${JSON.stringify(ids)})`);
+  }
+}
+console.log('Gegenprobe WGFZ je Zone:', zs.length, 'Zonensätze,', verdrahtet, 'von', frei.filter((s) => s.land_code === 'NI' && s.kennzahl === 'umrechnungskoeffizient_wgfz').length, 'Zonen-Sperren mit Satz,', zk, 'Kernfälle,', zf.length, 'Fehler');
+for (const f of zf.slice(0, 20)) console.log('  ROT', f);
+if (zf.length) process.exitCode = 1;
+console.log('Gegenprobe Gemarkungs-Sätze:', gm.length, 'Sätze,', Object.keys(gruppen).length, 'Gruppen,', kernFaelle, 'Kernfälle,', gmf.length, 'Fehler');
+for (const f of gmf.slice(0, 30)) console.log('  ROT', f);
+if (gmf.length) process.exitCode = 1;
 for (const f of gfehl) console.log('  ROT', f);
 if (gfehl.length) process.exitCode = 1;
 if (process.argv.includes('--saetze')) for (const e of erg) if (e.ergebnis !== 'keine' || process.argv.includes('--alle')) console.log(e.ergebnis.padEnd(13), e.s.land_code, e.s.kennzahl.slice(0, 12).padEnd(12), e.s.ags.padEnd(8), String(e.s.zweig).padEnd(6), String(e.s.gebiet_name).slice(0, 38).padEnd(38), '|', e.grund.slice(0, 150));

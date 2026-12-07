@@ -236,7 +236,7 @@ if (dumpArg) { const d = dumpArg.slice(7); fs.mkdirSync(d, { recursive: true });
 console.log('C · v6210 Jahresabschluss je Objekt und Portfolio, Durchführen');
 zeile = Object.assign({}, zeile, { data: Object.assign({}, zeile.data, { _jahre: JSON.parse(JSON.stringify(jahreVorher)) }), version: zeile.version + 1 });
 const T6 = {}; (await rpc('tools/list')).result.tools.forEach((t) => { T6[t.name] = t; });
-ok(T6.jahresabschluss._meta.ui.resourceUri === 'ui://dealpilot/jahresabschluss-v6210.html' && T6.jahresabschluss.inputSchema.properties.objekt_id && T6.jahresabschluss.annotations.readOnlyHint === true,
+ok(T6.jahresabschluss._meta.ui.resourceUri === 'ui://dealpilot/jahresabschluss-v6400.html' && T6.jahresabschluss.inputSchema.properties.objekt_id && T6.jahresabschluss.annotations.readOnlyHint === true,
   'tools/list: jahresabschluss mit eigener Ansicht jahresabschluss-v6210 und Parameter objekt_id, nur lesend');
 ok((await rpc('resources/list')).result.resources.some((r) => r.uri === J.JA_URI), 'resources/list führt die Ansicht');
 const rj = (await rpc('resources/read', { uri: J.JA_URI })).result.contents[0];
@@ -424,8 +424,10 @@ hinweis:!!d.querySelector('[data-steuer-hinweis]'),fertig:t('[data-fertig]'),h:M
       if (m.ergebnis !== (x.steuer ? eurVz(x.steuer.ergebnis_vv) : 'n. v.')) f.push('Ergebnis-Karte „' + m.ergebnis + '“ statt ' + (x.steuer ? eurVz(x.steuer.ergebnis_vv) : 'n. v.'));
       const soll = (x.wasserfall || []).map((w) => Math.round(w.art === 'minus' ? -w.betrag : w.betrag));
       if (JSON.stringify(m.wf) !== JSON.stringify(soll)) f.push('Wasserfall ' + JSON.stringify(m.wf) + ' statt ' + JSON.stringify(soll));
-      const offen = x.durchfuehren.filter((d) => d.in_claude !== 'nein').length + ((e.objekte[0].unterlagen_fehlen || []).length ? 1 : 0);
-      if (m.fuehren !== offen) f.push(m.fuehren + ' Knöpfe „Mit Claude durchführen“ statt ' + offen);
+      /* v6400 · die Strecke ersetzt die Liste der Schritte: EIN Knopf für den gewählten (aktiven) Schritt, sonst keiner */
+      const S = e.objekte[0].strecke, ak = S && S.schritte.find((s) => s.schritt === (S.aktiv || 'fest'));
+      const offen = S ? (ak && ak.naechster ? 1 : 0) : x.durchfuehren.filter((d) => d.in_claude !== 'nein').length + ((e.objekte[0].unterlagen_fehlen || []).length ? 1 : 0);
+      if (m.fuehren !== offen) f.push(m.fuehren + ' Knöpfe „Im Chat“ statt ' + offen);
       if (m.pdf !== !!x.pdf) f.push('PDF-Knopf ' + (m.pdf ? 'da, obwohl die App kein PDF hat' : 'fehlt'));
       if (m.hinweis !== !!x.steuer_hinweis) f.push('Hinweis zur Anlage V ' + (m.hinweis ? 'zu viel' : 'fehlt'));
       if (!!m.fertig !== !!x.zusammenfassung) f.push('Zusammenfassung ' + (m.fertig ? 'zu viel' : 'fehlt'));
@@ -453,7 +455,7 @@ hinweis:!!d.querySelector('[data-steuer-hinweis]'),fertig:t('[data-fertig]'),h:M
       await laden('objekt', 'light', 1280);
       await js(`${D}.querySelector('[data-a="fuehren"]').click()`); await new Promise((r) => setTimeout(r, 200));
       const n = await js('window.__nachrichten');
-      ok(n && n.length === 1 && /Führ mich durch den Schritt/.test(JSON.stringify(n[0])), '„Mit Claude durchführen“ schickt Claude die Bitte (ui/message)');
+      ok(n && n.length === 1 && Array.isArray(n[0].content) && /Führ mich durch den Schritt|Zeig mir|nachreichen|festschreiben|Was fehlt/.test(JSON.stringify(n[0])), 'Knopf der Strecke schickt dem Chat die Bitte (ui/message, content als Liste)');
     }
     const fx = faelle.objekt ? 'objekt' : Object.keys(faelle)[0];
     ansicht = res.text.replace('</head>', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"></head>');

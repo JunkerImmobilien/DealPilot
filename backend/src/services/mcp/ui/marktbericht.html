@@ -349,8 +349,8 @@ ol.quellen{padding-left:20px;font-size:12.5px;color:var(--tx2)}ol.quellen li{mar
 
   /* ── Liste der Berichte des Kontos ── */
   function liste(e) {
-    if (!e.berichte || !e.berichte.length) return '<div class="seite"><h2>Marktberichte</h2><p class="sub">Noch kein Marktbericht in diesem Konto.</p></div>';
-    return '<div class="seite liste"><div class="eyebrow">Marktberichte</div><h2>' + e.anzahl + (e.anzahl === 1 ? ' Bericht' : ' Berichte') + '</h2>'
+    if (!e.berichte || !e.berichte.length) return '<div class="marke"><i></i>DealPilot · Marktberichte</div><div class="seite"><h2>Marktberichte</h2><p class="sub">Noch kein Marktbericht in diesem Konto.</p></div>';
+    return '<div class="marke"><i></i>DealPilot · Marktberichte</div><div class="seite liste"><div class="eyebrow">Marktberichte</div><h2>' + e.anzahl + (e.anzahl === 1 ? ' Bericht' : ' Berichte') + '</h2>'
       + '<p class="sub">Antippen blendet den Bericht im Aufbau des PDFs ein.' + (e.ohne_objekt ? ' ' + e.ohne_objekt + ' davon ohne Objekt.' : '') + '</p>'
       + e.berichte.map(function (b) {
         return '<button class="zeile" type="button" data-rid="' + esc(b.report_id) + '" data-oid="' + esc(b.objekt_id || '') + '"><span class="nr">Nr. ' + esc(b.report_id) + '</span>'
@@ -369,7 +369,7 @@ ol.quellen{padding-left:20px;font-size:12.5px;color:var(--tx2)}ol.quellen li{mar
     app.innerHTML = bericht(e);
   }
   function meldung(t) { var m = document.getElementById('mb-meldung'); if (m) m.textContent = t || ''; }
-  function oeffnen(url) { return anfrage('ui/open-link', { url: url }).catch(function () { try { window.open(url, '_blank', 'noopener'); } catch (x) {} }); }
+  function oeffnen(url) { return (window.DPB ? window.DPB.link(url) : anfrage('ui/open-link', { url: url })).catch(function () { try { window.open(url, '_blank', 'noopener'); } catch (x) {} }); }
   document.addEventListener('click', function (ev) {
     var t = ev.target && ev.target.closest ? ev.target.closest('[data-a],[data-rid],[data-ziel]') : null;
     if (!t) return;
@@ -410,6 +410,7 @@ ol.quellen{padding-left:20px;font-size:12.5px;color:var(--tx2)}ol.quellen li{mar
     return anfrage('tools/call', { name: name, arguments: args });
   }
   function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);   /* v6400 · Brücke aus ansichtStil.js: content als Liste, Kopierhilfe, Rückmeldung */
     if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
     return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
   }
@@ -428,7 +429,7 @@ ol.quellen{padding-left:20px;font-size:12.5px;color:var(--tx2)}ol.quellen li{mar
   var letzteH = 0;
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Marktbericht', version: '6200' }, clientInfo: { name: 'DealPilot Marktbericht', version: '6200' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Marktbericht', version: '6400' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });

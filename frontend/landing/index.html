@@ -119,6 +119,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
           <li><a href="/haus-check.html#dealcheck" data-nav="Haus-Check"><b>Haus-Check</b><span>Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten</span></a></li>
           <li><a href="/leistungsumfang.html" data-nav="Alle Funktionen"><b>Alle Funktionen</b><span>Vom Fund bis zur Bank, alles auf einer Seite</span></a></li>
           <li><a href="/leistungsumfang.html#lu-marktdaten" data-nav="Marktbericht und Wertermittlung"><b>Marktbericht und Wertermittlung</b><span>Was das Objekt wert ist, mit amtlichen Daten und Rechenweg</span></a></li>
+          <li><a href="/claude-chatgpt.html" data-nav="In Claude und ChatGPT"><b>In Claude und ChatGPT</b><span>Deine Objekte im KI-Assistenten, ab Paket Investor</span></a></li>
         </ul></div>
         <div class="kopf-spalte"><h4>Für wen</h4><ul class="kopf-eintr">
           <li><a href="/#workflow" data-nav="Für Investoren"><b>Für Investoren</b><span>Vom Exposé bis in den Bestand</span></a></li>
@@ -313,7 +314,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
           <div class="tk-price" data-m="34.99" data-y="384"><b>34,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
           <div class="tk-note" data-save="36">oder 384 €/Jahr</div>
           <div class="tk-ker"><span>◗</span>10 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>25 Objekte</li><li>Investor Deal Score (24 KPIs)</li><li>Track-Record-PDF · Bankexport</li><li>Mit Claude verbinden</li></ul>
+          <ul class="tk-feat"><li>25 Objekte</li><li>Investor Deal Score (24 KPIs)</li><li>Track-Record-PDF · Bankexport</li><li><a href="/claude-chatgpt.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Mit Claude und ChatGPT verbinden</a></li></ul>
           <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=investor">Investor wählen</a>
         </div>
         <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-03</b></div>
@@ -520,6 +521,27 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
   <div class="n6-sb-fuss"><span class="n6-bu">Beispieldaten. Nach jeder Unterlage rechnet der Rechenkern von DealPilot neu, der Score startet ab 70 % der 24 Kennzahlen.</span>
     <button class="n6-knopf n6-nochmal" type="button">↻ Nochmal einlesen</button></div>
 </div></section>
+<!-- ══ IN CLAUDE UND CHATGPT ══════════════════════════════════════════
+     landing-connector-1 · Marcel 07.12.2026: „Landing page, dass wir das dort auch angeben, mit irgendwie allen Funktionen.“
+     Kurz hier, die volle Liste steht auf claude-chatgpt.html. Bild: echte Ansicht des Connectors mit Beispieldaten. ═══ -->
+<style>
+#claude h2{font-size:clamp(28px,3.4vw,42px);margin:14px 0 12px;line-height:1.1}
+#claude .cg-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:center}
+#claude .cg-l{margin:18px 0 22px;padding:0;list-style:none;color:var(--inkm);font-size:15px}
+#claude .cg-l li{padding:6px 0 6px 22px;position:relative;line-height:1.5}
+#claude .cg-l li::before{content:'';position:absolute;left:2px;top:13px;width:9px;height:5px;border-left:1.6px solid var(--grn);border-bottom:1.6px solid var(--grn);transform:rotate(-45deg)}
+#claude .cg-b{margin:0;background:#fff;border:1px solid var(--cream-line);padding:10px;max-height:520px;overflow:hidden}
+#claude .cg-b img{display:block;width:100%;height:auto}
+@media(max-width:900px){#claude .cg-g{grid-template-columns:minmax(0,1fr);gap:24px}}
+</style>
+<section class="sec sec-paper" id="claude"><div class="wrap cg-g">
+  <div><div class="eye">Connector · ab Paket Investor</div>
+    <h2>DealPilot <span class="ac">in Claude und ChatGPT.</span></h2>
+    <p>Frag deinen KI-Assistenten nach deinen Objekten. Er rechnet mit denselben Kernen wie die App und antwortet mit Ansichten im DealPilot-Design.</p>
+    <ul class="cg-l"><li>Objekte, Portfolio und Score im Detail</li><li>Quick-Check mit Urteil und Zielkaufpreis</li><li>Unterlagen einlesen, Mieterhöhung prüfen, Jahresabschluss vorbereiten</li><li>Speichern und Bewertungen nur nach deinem Ja, Löschen ausgeschlossen</li></ul>
+    <a class="btn-p" href="/claude-chatgpt.html">Alle Funktionen ansehen →</a></div>
+  <figure class="cg-b"><img src="assets/connector/portfolio.webp" width="720" height="1000" loading="lazy" alt="Ansicht Portfolio im DealPilot-Connector mit Beispieldaten"></figure>
+</div></section>
 
 <!-- ══ DEAL-CHECK ════════════════════════════════════════════════════
      landing-kern-2 · Marcel 11.11.2026: öffentlicher Mini-Deal-Check ohne Anmeldung.
@@ -708,7 +730,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       <p class="footer-mail"><span class="fm-z"><span class="fm-l">Allgemein:</span> <span class="fm-adr">info@dealpilot.immo</span><button type="button" class="fm-kop" data-mail="info@dealpilot.immo" aria-label="E-Mail-Adresse info@dealpilot.immo kopieren"><span class="fm-kop-t">Kopieren</span></button></span><span class="fm-z"><span class="fm-l">Support:</span> <span class="fm-adr">support@dealpilot.immo</span><button type="button" class="fm-kop" data-mail="support@dealpilot.immo" aria-label="E-Mail-Adresse support@dealpilot.immo kopieren"><span class="fm-kop-t">Kopieren</span></button></span></p>
     </div>
     <div><h4>Produkt</h4>
-      <a href="/leistungsumfang.html">Alle Funktionen</a><a href="/preise.html">Preise</a><a href="/videothek.html">Videothek</a><a href="/geschichten.html">Typische Situationen</a><a href="/forschung.html">Forschung und Entwicklung</a></div>
+      <a href="/leistungsumfang.html">Alle Funktionen</a><a href="/preise.html">Preise</a><a href="/videothek.html">Videothek</a><a href="/geschichten.html">Typische Situationen</a><a href="/forschung.html">Forschung und Entwicklung</a><a href="/claude-chatgpt.html">In Claude und ChatGPT</a></div>
     <div><h4>Für Partner</h4>
       <a href="/partner.html">Partnerprogramm</a><a href="/preise.html#partner-plan">Eigene Marke</a><a href="/loesungen.html#makler-hub">Makler-Hub</a><a href="/loesungen.html">Individuelle Lösungen</a><a href="/api.html">API</a></div>
     <div><h4>Wissen</h4>

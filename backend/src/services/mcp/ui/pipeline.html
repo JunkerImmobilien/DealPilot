@@ -145,7 +145,7 @@ button:disabled{opacity:.5;cursor:wait}
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button[data-k]'); if (!b) return;
     var k = KN[+b.getAttribute('data-k')]; if (!k) return;
-    if (k.link) { anfrage('ui/open-link', { url: k.link }).catch(function () { try { window.open(k.link, '_blank', 'noopener'); } catch (e) {} }); return; }
+    if (k.link) { (window.DPB ? window.DPB.link(k.link) : anfrage('ui/open-link', { url: k.link })).catch(function () { try { window.open(k.link, '_blank', 'noopener'); } catch (e) {} }); return; }
     b.disabled = true;
     Promise.resolve(werkzeug(k.name, k.arguments || {})).then(function (r) {
       b.disabled = false;
@@ -174,6 +174,7 @@ button:disabled{opacity:.5;cursor:wait}
     return anfrage('tools/call', { name: name, arguments: args });
   }
   function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);   /* v6400 · Brücke aus ansichtStil.js: content als Liste, Kopierhilfe, Rückmeldung */
     if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
     return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
   }
@@ -192,7 +193,7 @@ button:disabled{opacity:.5;cursor:wait}
   var letzteH = 0;
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Akquise-Pipeline', version: '6150' }, clientInfo: { name: 'DealPilot Akquise-Pipeline', version: '6150' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Akquise-Pipeline', version: '6400' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });

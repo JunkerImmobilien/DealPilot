@@ -29,8 +29,12 @@ for (const d of dateien) {
     if (f.form === 'wgfz_tabelle') {
       for (const z of f.zeilen || []) {
         if ((z.uk || []).length !== f.wgfz.length) fehler(wo + ' BRW ' + z.brw + ': ' + (z.uk || []).length + ' Zellen statt ' + f.wgfz.length);
-        const i1 = f.wgfz.indexOf(1);
-        if (i1 >= 0 && z.uk[i1] != null && Math.abs(z.uk[i1] - 1) > 1e-9) fehler(wo + ' BRW ' + z.brw + ': ' + z.uk[i1] + ' bei WGFZ 1,0');
+        /* gemarkung-1 Stufe 3 · Normierungsstelle: 1,0, ausser die Tabelle nennt selbst eine andere (Hannover 0430008
+           auf WGFZ 1,5, 0430007 auf 2,0 - formel.norm_wgfz, im Beispiel der Tabellendatei belegt) */
+        const nw = f.norm_wgfz != null ? Number(f.norm_wgfz) : 1;
+        const i1 = f.wgfz.indexOf(nw);
+        if (i1 >= 0 && z.uk[i1] != null && Math.abs(z.uk[i1] - 1) > 1e-9) fehler(wo + ' BRW ' + z.brw + ': ' + z.uk[i1] + ' bei WGFZ ' + String(nw).replace('.', ','));
+        if (f.norm_wgfz != null && i1 < 0) fehler(wo + ': Normierungsstelle ' + nw + ' nicht in der Tabelle');
         const v = (z.uk || []).filter((x) => x != null);
         for (let i = 1; i < v.length; i++) if (v[i] < v[i - 1]) fehler(wo + ' BRW ' + z.brw + ': faellt bei Spalte ' + i);
       }

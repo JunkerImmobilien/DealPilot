@@ -98925,37 +98925,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03155001",
-  "ebene": "gemeinde",
-  "gebiet_name": "Bad Gandersheim (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "etw",
   "objektart": "etw",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -100185,37 +100154,6 @@
   "ebene": "gemeinde",
   "gebiet_name": "Dassel (Landkreis Northeim)",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155003",
-  "ebene": "gemeinde",
-  "gebiet_name": "Dassel (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "etw",
   "objektart": "etw",
   "vollstaendig": false,
@@ -100723,37 +100661,6 @@
   "ags": "03155005",
   "ebene": "gemeinde",
   "gebiet_name": "Hardegsen (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155005",
-  "ebene": "gemeinde",
-  "gebiet_name": "Hardegsen (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -101458,37 +101365,6 @@
   "ags": "03155006",
   "ebene": "gemeinde",
   "gebiet_name": "Kalefeld (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155006",
-  "ebene": "gemeinde",
-  "gebiet_name": "Kalefeld (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -102541,37 +102417,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03155009",
-  "ebene": "gemeinde",
-  "gebiet_name": "Moringen (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "etw",
   "objektart": "etw",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -102776,44 +102621,6 @@
   "ags": "03155009",
   "ebene": "gemeinde",
   "gebiet_name": "Moringen (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155010",
-  "ebene": "gemeinde",
-  "gebiet_name": "Nörten-Hardenberg (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Nörten-Hardenberg: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Nörten-Hardenberg (1) - Nörten-Hardenberg und Angerstein“ 1,2694 · „Nörten-Hardenberg (2) - übrige Ortsteile ohne Angerstein“ 1,0784). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "unvollstaendig_grund": "Gemeinde Nörten-Hardenberg: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Nörten-Hardenberg (1) - Nörten-Hardenberg und Angerstein“ 1,2694 · „Nörten-Hardenberg (2) - übrige Ortsteile ohne Angerstein“ 1,0784). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomnom/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomnom/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Nörten-Hardenberg: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Nörten-Hardenberg (1) - Nörten-Hardenberg und Angerstein“ 1,2694 · „Nörten-Hardenberg (2) - übrige Ortsteile ohne Angerstein“ 1,0784). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomnom/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Nörten-Hardenberg (1) - Nörten-Hardenberg und Angerstein": 1.2694,
-    "Nörten-Hardenberg (2) - übrige Ortsteile ohne Angerstein": 1.0784
-   }
-  },
-  "baujahr_von": 1950
  },
  {
   "land_code": "NI",
@@ -103061,37 +102868,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03155010",
-  "ebene": "gemeinde",
-  "gebiet_name": "Nörten-Hardenberg (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "etw",
   "objektart": "etw",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -103296,44 +103072,6 @@
   "ags": "03155010",
   "ebene": "gemeinde",
   "gebiet_name": "Nörten-Hardenberg (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155011",
-  "ebene": "gemeinde",
-  "gebiet_name": "Northeim (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Northeim: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Northeim (1) - Northeim“ 1,2694 · „Northeim (2) - Ortsteile“ 1,0784). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "unvollstaendig_grund": "Gemeinde Northeim: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Northeim (1) - Northeim“ 1,2694 · „Northeim (2) - Ortsteile“ 1,0784). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomnom/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomnom/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Northeim: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Northeim (1) - Northeim“ 1,2694 · „Northeim (2) - Ortsteile“ 1,0784). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomnom/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Northeim (1) - Northeim": 1.2694,
-    "Northeim (2) - Ortsteile": 1.0784
-   }
-  },
-  "baujahr_von": 1950
  },
  {
   "land_code": "NI",
@@ -103571,37 +103309,6 @@
   "ags": "03155011",
   "ebene": "gemeinde",
   "gebiet_name": "Northeim (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155011",
-  "ebene": "gemeinde",
-  "gebiet_name": "Northeim (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -104316,37 +104023,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03155012",
-  "ebene": "gemeinde",
-  "gebiet_name": "Uslar (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "etw",
   "objektart": "etw",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -104551,44 +104227,6 @@
   "ags": "03155012",
   "ebene": "gemeinde",
   "gebiet_name": "Uslar (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155013",
-  "ebene": "gemeinde",
-  "gebiet_name": "Einbeck (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Einbeck: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Einbeck (1) - Einbeck“ 1,2694 · „Einbeck (2) - Ortsteile“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "unvollstaendig_grund": "Gemeinde Einbeck: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Einbeck (1) - Einbeck“ 1,2694 · „Einbeck (2) - Ortsteile“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomnom/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomnom/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Einbeck: das Dashboard 2026_efh_vg_nomnom teilt die Lage nach Ortsteilen („Einbeck (1) - Einbeck“ 1,2694 · „Einbeck (2) - Ortsteile“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomnom/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Einbeck (1) - Einbeck": 1.2694,
-    "Einbeck (2) - Ortsteile": 1
-   }
-  },
-  "baujahr_von": 1950
  },
  {
   "land_code": "NI",
@@ -104836,37 +104474,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03155013",
-  "ebene": "gemeinde",
-  "gebiet_name": "Einbeck (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "etw",
   "objektart": "etw",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -105071,44 +104678,6 @@
   "ags": "03155013",
   "ebene": "gemeinde",
   "gebiet_name": "Einbeck (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153002",
-  "ebene": "gemeinde",
-  "gebiet_name": "Bad Harzburg (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Bad Harzburg: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Bad Harzburg (1) - Bad Harzburg und Bündheim“ 1,1508 · „Bad Harzburg (2) - übrige Ortsteile ohne Bündheim“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "unvollstaendig_grund": "Gemeinde Bad Harzburg: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Bad Harzburg (1) - Bad Harzburg und Bündheim“ 1,1508 · „Bad Harzburg (2) - übrige Ortsteile ohne Bündheim“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomgs/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Bad Harzburg: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Bad Harzburg (1) - Bad Harzburg und Bündheim“ 1,1508 · „Bad Harzburg (2) - übrige Ortsteile ohne Bündheim“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Bad Harzburg (1) - Bad Harzburg und Bündheim": 1.1508,
-    "Bad Harzburg (2) - übrige Ortsteile ohne Bündheim": 1
-   }
-  },
-  "baujahr_von": 1950
  },
  {
   "land_code": "NI",
@@ -105368,37 +104937,6 @@
   "ags": "03153002",
   "ebene": "gemeinde",
   "gebiet_name": "Bad Harzburg (Landkreis Goslar)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153002",
-  "ebene": "gemeinde",
-  "gebiet_name": "Bad Harzburg (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomgs/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -106582,44 +106120,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03153016",
-  "ebene": "gemeinde",
-  "gebiet_name": "Braunlage (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Braunlage: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Braunlage (1) - Braunlage“ 1 · „Braunlage (2) - Ortsteile“ 0,8499). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "unvollstaendig_grund": "Gemeinde Braunlage: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Braunlage (1) - Braunlage“ 1 · „Braunlage (2) - Ortsteile“ 0,8499). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomgs/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Braunlage: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Braunlage (1) - Braunlage“ 1 · „Braunlage (2) - Ortsteile“ 0,8499). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Braunlage (1) - Braunlage": 1,
-    "Braunlage (2) - Ortsteile": 0.8499
-   }
-  },
-  "baujahr_von": 1950
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "ezfh",
   "objektart": "ezfh",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -106928,44 +106428,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03153017",
-  "ebene": "gemeinde",
-  "gebiet_name": "Goslar (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Goslar: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Goslar (1) - Goslar und Grauhof“ 1,1978 · „Goslar (2) - übrige Ortsteile ohne Grauhof“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "unvollstaendig_grund": "Gemeinde Goslar: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Goslar (1) - Goslar und Grauhof“ 1,1978 · „Goslar (2) - übrige Ortsteile ohne Grauhof“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomgs/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Goslar: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Goslar (1) - Goslar und Grauhof“ 1,1978 · „Goslar (2) - übrige Ortsteile ohne Grauhof“ 1). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Goslar (1) - Goslar und Grauhof": 1.1978,
-    "Goslar (2) - übrige Ortsteile ohne Grauhof": 1
-   }
-  },
-  "baujahr_von": 1950
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "ezfh",
   "objektart": "ezfh",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -107229,37 +106691,6 @@
   "ebene": "gemeinde",
   "gebiet_name": "Goslar (Landkreis Goslar)",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomgs/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153017",
-  "ebene": "gemeinde",
-  "gebiet_name": "Goslar (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "etw",
   "objektart": "etw",
   "vollstaendig": false,
@@ -107295,44 +106726,6 @@
     "Altenau": 0.9564
    }
   }
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153018",
-  "ebene": "gemeinde",
-  "gebiet_name": "Clausthal-Zellerfeld, Berg- und Universitätsstadt (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Gemeinde Clausthal-Zellerfeld: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Clausthal-Zellerfeld (1) - Clausthal und Zellerfeld“ 1 · „Clausthal-Zellerfeld (2) - Ortsteile“ 0,8499). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "unvollstaendig_grund": "Gemeinde Clausthal-Zellerfeld: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Clausthal-Zellerfeld (1) - Clausthal und Zellerfeld“ 1 · „Clausthal-Zellerfeld (2) - Ortsteile“ 0,8499). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_nomgs/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Gemeinde Clausthal-Zellerfeld: das Dashboard 2026_efh_vg_nomgs teilt die Lage nach Ortsteilen („Clausthal-Zellerfeld (1) - Clausthal und Zellerfeld“ 1 · „Clausthal-Zellerfeld (2) - Ortsteile“ 0,8499). Der Gemeindeschlüssel bestimmt den Ortsteil nicht — kein Wert. Weg: Dashboard öffnen, Ortsteil wählen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Clausthal-Zellerfeld (1) - Clausthal und Zellerfeld": 1,
-    "Clausthal-Zellerfeld (2) - Ortsteile": 0.8499
-   }
-  },
-  "baujahr_von": 1950
  },
  {
   "land_code": "NI",

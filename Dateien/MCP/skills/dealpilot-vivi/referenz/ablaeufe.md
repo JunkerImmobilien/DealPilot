@@ -54,7 +54,7 @@ Werkzeuge mit Namen in `code` gehören zum Connector DealPilot. „Connector ViV
 
 ## 5 · Jahresabschluss je Objekt
 
-1. `jahresabschluss` (jahr, id) → Schritte und Jahreszahlen. Ohne Werkzeug `steuer_checkliste`.
+1. `jahresabschluss` (jahr, id) → Strecke mit fünf Schritten (Miete, Wert, Haus und Belege, Steuer, Festschreiben), je Schritt was fehlt, und die Jahreszahlen. Ohne Werkzeug `steuer_checkliste`. Fehlende Belege über `unterlagen_hochladen` (id, jahr), in der Ansicht per Ziehen, danach `einlesen_stand`.
 2. Abläufe 1 bis 3 für das Objekt in Kurzform.
 3. `vivi_vorgaenge` (id, nur_offen true) und `vivi_handwerker` (id) → offene Schäden, Aufträge ohne Rechnung.
 4. `vivi_darlehen` (id, jahr) → Restschuld zum 31.12. und Zinsen des Jahres.

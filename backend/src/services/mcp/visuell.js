@@ -23,8 +23,8 @@ const { query } = require('../../db/pool');
 
 /* v6030 · neuer Inhalt = neuer Name (Regel 5): Investor-Score in zwei Teilen, Steuerverlauf, Cockpit, Jahresabschluss, Hochladen
    v6050 · Steckbrief im Stil des Investment-Case-PDFs mit Gesamtbewertung und Marktberichten, Ansicht marktbericht_anzeigen */
-const UI_URI = 'ui://dealpilot/auswertung-v6190.html';   /* v6190 · Kopf des Steckbriefs nach Breite der Ansicht */
-const HOCH_URI = 'ui://dealpilot/hochladen-v6190.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
+const UI_URI = 'ui://dealpilot/auswertung-v6400.html';   /* v6190 · Kopf des Steckbriefs nach Breite der Ansicht */
+const HOCH_URI = 'ui://dealpilot/hochladen-v6400.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'auswertung.html');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -700,7 +700,7 @@ const RESSOURCEN = [{ uri: UI_URI, name: 'dealpilot-auswertung', title: 'DealPil
 { uri: HOCH_URI, name: 'dealpilot-hochladen', title: 'DealPilot Unterlagen hochladen', mimeType: UI_MIME,
   description: 'Unterlagen direkt im Chat an DealPilot hochladen (MCP App). Rückfall ist der Link auf die Hochlade-Seite.' }];
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 /** connectDomains: nur der eigene DealPilot-Ursprung (für das Hochladen aus der Ansicht, v6030), sonst nichts. */
 function herkunft(basis) { try { const u = new URL(String(basis || '')); return u.protocol === 'https:' || u.hostname === 'localhost' ? u.origin : null; } catch (e) { return null; } }
 RESSOURCEN.push(QC.RESSOURCE);   /* v6090 */
@@ -886,4 +886,4 @@ function antwort(name, erg, ctx) {
   return res;
 }
 
-module.exports = { _investorPlan, _zeile, gesamtbewertung, HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };
+module.exports = { stufeZu, _investorPlan, _zeile, gesamtbewertung, HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };

@@ -502,7 +502,7 @@ ok(aj1.akquise_vorgang === j1.vorgang && qj1.miete && qj1.miete.angenommen && /^
 const qj1b = await QCM.quickcheck_auswertung(ctx(), Object.assign({}, aj1, { nettokaltmiete_monat: 520 }));
 ok(qj1b.miete && !qj1b.miete.angenommen && qj1b.annahmen[0] !== mj1.text, 'Ansicht mit eigener Miete (520 €): keine Kennzeichnung mehr');
 const htmlQ = QCM.uiHtml();
-ok(/m\.angenommen \? '<small class="angen">' \+ esc\(m\.angenommen\.hinweis\)/.test(htmlQ) && /\.miete \.v small\.angen\{/.test(htmlQ) && /quickcheck-v6170\.html/.test(QCM.UI_URI),
+ok(/m\.angenommen \? '<small class="angen">' \+ esc\(m\.angenommen\.hinweis\)/.test(htmlQ) && /\.miete \.v small\.angen\{/.test(htmlQ) && /quickcheck-v6400\.html/.test(QCM.UI_URI),
   'Ansicht (quickcheck.html) zeigt die Kennzeichnung, neue Ressource ' + QCM.UI_URI);
 /* J1b · zweiter Aufruf derselben Anschrift: wiederverwendete Indikation, kein Abruf */
 const j1b = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });

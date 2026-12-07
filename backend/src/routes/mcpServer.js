@@ -101,7 +101,7 @@ router.post('/oauth2/register', registrierBremse, async function (req, res) {
 function seiteFehler(res, text) {
   res.status(400).type('html').send('<!doctype html><meta charset="utf-8"><title>DealPilot</title>'
     + '<body style="font-family:Inter,Arial,sans-serif;background:#050505;color:#FDFCFA;padding:40px">'
-    + '<h2 style="color:#C9A84C;display:flex;align-items:center;gap:10px"><img src="/assets/dp-pwa-192.png" alt="" width="36" height="36" style="border-radius:8px">DealPilot</h2><p>'
+    + '<h2 style="margin:0 0 18px"><img src="/assets/dealpilot-logo-rahmen.png" alt="DealPilot" height="44" style="display:block;height:44px;width:auto"></h2><p>'
     + String(text).replace(/[<>&]/g, '') + '</p><p style="color:#a7a195;font-size:13px">Fragen: info@dealpilot.immo</p></body>');
 }
 router.get('/oauth2/authorize', async function (req, res) {

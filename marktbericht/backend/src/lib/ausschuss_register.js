@@ -504,6 +504,13 @@ export const SAATDATEIEN = ['lzs-nrw.json', 'swf-nrw.json', 'lzs-he-2026.json', 
                                mit fester Lage aus „UK LAGE“. Herkunft der Lage je Satz in zuordnung_herkunft
                                (register/zuordnung/*.json). Bau: tools/swf-register/ernter/vizql/bau-zuordnung.mjs */
                             'vgf-ni-2026-zuordnung.json',
+                            /* gemarkung-1 (07.12.2026, Marcel „1 ja“): Vergleichsfaktoren, die an der GEMARKUNG haengen -
+                               je Klasse ein Gemeindesatz mit geltungsbereich.gemarkung_wahl (NI RH Lagezone je Gemarkung
+                               Northeim/Goslar, NI EFH Lage je Ortsteil Northeim/Goslar/Goettingen, ST Grossstadtrandlage
+                               Magdeburg/Wolfsburg in Boerde, Jerichower Land, Salzlandkreis). Der Kern waehlt nur bei
+                               passender Gemarkung (gutachterausschuss.js _gemarkungWaehlen). Bau:
+                               tools/swf-register/ernter/vizql/bau-gemarkung.mjs */
+                            'vgf-gemarkung-2026.json',
                             /* Ernte 27.10.2026 (HE): Vergleichsfaktoren des Landes Hessen 2026
                                (ZGGH, Stichtag 01.01.2026, Version 1.1 vom 31.08.2026), alle 17
                                Ausschuesse: EFH/ZFH und RH/DHH = Tabelle Wohnflaeche x
@@ -567,6 +574,10 @@ export const SAATDATEIEN = ['lzs-nrw.json', 'swf-nrw.json', 'lzs-he-2026.json', 
                             /* v2366: Ernte 17.10.2026 - BE, HH, HE, BY, HB, NI: 18 Werte (Berlin, Frankfurt, Wiesbaden,
                                Kassel, Giessen, Fulda, Offenbach, Muenchen, Regensburg, Bremen ...), 78 Sperren mit Weg. */
                             'uk-wgfz-laender-2026.json',
+                            /* gemarkung-1 Stufe 3 (07.12.2026): NI WGFZ je Bodenrichtwertzone - je Gemeinde und Tabelle ein
+                               Satz mit geltungsbereich.boris_tabellen + nur_ueber_tabellen_id (Tabellen-ID der Zone aus
+                               BORIS-NI). Die Sperren oben bleiben als Weg fuer Zonen ohne Tabelle. Bau: bau-wgfz-zone.mjs */
+                            'uk-wgfz-ni-zone-2026.json',
                             /* v2373: Ernte 18.10.2026 - WGFZ fuer NRW (uebrige 75 Ausschuesse: 23 Werte, u. a. Solingen,
                                Leverkusen, Muenster, Herne, Neuss, Wuppertal, Moenchengladbach, Lippe), BW (Wert nur Heilbronn,
                                sonst Sperren je Gemeinde, Lizenz/Gebuehr) und BB/SN/ST/TH/MV/SH/RP/SL (Werte Oberhavel,

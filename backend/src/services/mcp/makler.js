@@ -55,7 +55,7 @@ function istMakler(nameOhne) { return _istMakler[String(nameOhne || '')] === tru
 const LINIENFREI = ['unterschrift_anfordern', 'unterschrift_status', 'vorhaben_bestaetigen'];
 function brauchtLinie(nameOhne) { return istMakler(nameOhne) && LINIENFREI.indexOf(String(nameOhne)) < 0; }
 
-const UI_URI = 'ui://dealpilot/makler-v6360.html';
+const UI_URI = 'ui://dealpilot/makler-v6400.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'makler.html');
 const ANSICHT = { vorgaenge: 'makler_vorgaenge', vorgang: 'makler_vorgang', unterschrift_status: 'makler_unterschrift' };
@@ -64,7 +64,7 @@ function mitAnsicht(nameOhne) { return !!ANSICHT[nameOhne]; }
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-makler', title: 'DealPilot Makler', mimeType: UI_MIME,
   description: 'Vorgänge, ein Vorgang mit Dokumenten und Interessenten und der Stand der Unterschriften aus dem Hub (Linie Makler), im DealPilot-Design (MCP App).' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 function ressourceLesen(uri) {
   if (uri !== UI_URI) return null;
   return { contents: [{ uri: UI_URI, mimeType: UI_MIME, text: uiHtml(), _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }] };

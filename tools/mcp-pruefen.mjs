@@ -140,12 +140,22 @@ console.log('A  JSON-RPC (services/mcpRpc.js)');
 const z0 = { user_id: 'u1', zugang_id: 1, zustand: {} };
 const ini = await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pruefer' } } }, z0, 'https://x');
 ok(ini && ini.result && ini.result.protocolVersion === '2025-06-18' && ini.result.capabilities.tools && ini.result.serverInfo.name === 'DealPilot' && ini.result.serverInfo.title === 'DealPilot', 'initialize: Version, Werkzeuge, Servername DealPilot');
-{ const si = ini.result.serverInfo; ok(si.websiteUrl === 'https://dealpilot.immo' && Array.isArray(si.icons) && si.icons.length >= 2 && si.icons.every((i) => /^https:\/\/x\/assets\/dp-pwa-\d+\.png$/.test(i.src) && i.mimeType === 'image/png' && Array.isArray(i.sizes)), 'initialize: websiteUrl und Logo (icons 192/512, PNG, MCP 2025-11-25)'); }
+/* v6400 · Marcel 07.12.2026: „Immer nur das DealPilot-Logo. Nicht diesen Pfeil.“ Nur dp-logo-quadrat (Rahmen-Logo auf Obsidian), nie dp-pwa (Pfeil) oder dp-symbol */
+const logoNurDealPilot = (ic) => Array.isArray(ic) && ic.filter((i) => /^https:\/\/x\/assets\/dp-logo-quadrat-\d+\.png$/.test(i.src) && i.mimeType === 'image/png' && Array.isArray(i.sizes)).length >= 2
+  && ic.every((i) => /^https:\/\/x\/assets\/dp-logo-quadrat(-\d+\.png|\.svg)$/.test(i.src) && Array.isArray(i.sizes)) && !ic.some((i) => /dp-pwa|dp-symbol/.test(i.src));
+{ const si = ini.result.serverInfo; ok(si.websiteUrl === 'https://dealpilot.immo' && logoNurDealPilot(si.icons), 'initialize: websiteUrl und nur das DealPilot-Logo (dp-logo-quadrat 192/512 PNG und SVG, kein Pfeil, MCP 2025-11-25)');
+  ok(!logoNurDealPilot(si.icons.concat([{ src: 'https://x/assets/dp-symbol.svg', mimeType: 'image/svg+xml', sizes: ['any'] }])) && !logoNurDealPilot([{ src: 'https://x/assets/dp-pwa-192.png', mimeType: 'image/png', sizes: ['192x192'] }, { src: 'https://x/assets/dp-pwa-512.png', mimeType: 'image/png', sizes: ['512x512'] }]),
+    'Gegenprobe: Pfeil-Symbol (dp-symbol.svg bzw. dp-pwa) in den icons wird ROT'); }
 ok(/info@dealpilot\.immo/.test(ini.result.instructions) && /\[Name 1\]/.test(ini.result.instructions), 'initialize: Kontakt info@dealpilot.immo und Platzhalter-Regel in den Instruktionen');
 const ini2 = await S._bearbeiten({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '1999-01-01' } }, z0, 'https://x');
 ok(ini2.result.protocolVersion === RPC.VERSIONEN[0], 'unbekannte Protokollversion: Server nennt seine (' + RPC.VERSIONEN[0] + ')');
-const tl = await S._bearbeiten({ jsonrpc: '2.0', id: 3, method: 'tools/list' }, z0, 'https://x');
-ok(tl.result && Array.isArray(tl.result.tools) && tl.result.tools.length === echt.length, 'tools/list liefert ' + echt.length + ' Werkzeuge');
+/* v6400 · ansicht_rueckmeldung ist nur für Ansichten sichtbar (_meta.ui.visibility ['app']): gezählt wird, was das Modell sieht */
+const nurModell = (t) => !(t && t._meta && t._meta.ui && Array.isArray(t._meta.ui.visibility) && t._meta.ui.visibility.indexOf('model') < 0);
+const tlRoh = await S._bearbeiten({ jsonrpc: '2.0', id: 3, method: 'tools/list' }, z0, 'https://x');
+const tl = { result: { tools: tlRoh.result.tools.filter(nurModell) } };
+ok(tl.result && Array.isArray(tl.result.tools) && tl.result.tools.length === echt.length, 'tools/list liefert ' + echt.length + ' Werkzeuge für das Modell');
+{ const ar = tlRoh.result.tools.filter((t) => !nurModell(t));
+  ok(ar.length === 1 && ar[0].name === 'ansicht_rueckmeldung' && ar[0]._meta.ui.visibility.join() === 'app' && ar[0].annotations.readOnlyHint === true, 'v6400: dazu genau ein Werkzeug nur für Ansichten (ansicht_rueckmeldung, nur lesend)'); }
 const um = await S._bearbeiten({ jsonrpc: '2.0', id: 4, method: 'gibt/es/nicht' }, z0, 'https://x');
 ok(um.error && um.error.code === -32601, 'unbekannte Methode: -32601');
 ok((await S._bearbeiten({ jsonrpc: '2.0', method: 'notifications/initialized' }, z0, 'https://x')) === null, 'Hinweis ohne id: keine Antwort');
@@ -262,7 +272,7 @@ console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
   PLAENE['u-beide'] = { plan_id: 'pro', plan_features: ALLE };
   PLAENE['u-hub'] = { plan_id: 'free', plan_features: { mcp_lesen: false } };
   const zz = (uid, zid) => ({ user_id: uid, zugang_id: zid || 9, role: 'user', zustand: {} });
-  const liste = async (uid) => (await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, zz(uid), 'https://x')).result.tools;
+  const liste = async (uid) => (await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, zz(uid), 'https://x')).result.tools.filter(nurModell);
   const ruf = async (uid, name, args, zid) => (await S._bearbeiten({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: name, arguments: args || {} } }, zz(uid, zid), 'https://x')).result;
   const namen = (l) => l.map((t) => t.name);
   const dpZahl = W.liste().length;

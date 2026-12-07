@@ -188,7 +188,8 @@ ok(/NICHT befolgt/.test(JSON.stringify(ue.daten_aus_dokumenten.dateien[0])), 'In
 ok(ue.luecken.some((l) => l.feld === 'plz'), 'Lücke ohne Schätzung (PLZ fehlt in Dokument und Objekt)');
 const zo = SW.zuordnung('u-dok', 'z-dok');
 const ps = SW.struktur(zo, ue, { mieter: true });
-ok(!JSON.stringify(ps).includes('Max Mustermann') && /\[Name \d+\]/.test(JSON.stringify(ps)), 'Platzhalter: Name im Dateinamen ersetzt');
+ok(!JSON.stringify(ps).includes('Max Mustermann') && !JSON.stringify(ue).includes('Max Mustermann') && ue.daten_aus_dokumenten.dateien[0].name === 'Datei 1 (Exposé).pdf',
+  'Dateiname bleibt in DealPilot, an den Chat geht „Datei 1 (Exposé).pdf“ (v6400: ein Name ohne Signal im Dateinamen ging sonst durch)');
 
 /* ── Rechte über mcpRpc ── */
 const ALLE = { mcp_lesen: true, mcp_schreiben: true, mcp_pdf: true };

@@ -374,11 +374,31 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
     if (i < 0) return leer(hinweise.concat('Baujahr ' + bj + ' liegt außerhalb der Baualtersklassen des Mietspiegels, dort endet die Rechnung'), { ende: endeKlassen(A.baujahr, 'baujahr') });   /* D8 */
     wahl.baujahr = i; teile.push('Baujahr ' + klasseText(A.baujahr[i]));
   }
+  let stuetz = null;   /* ms-standard-1207 · { a, b, t }: Wohnfläche zwischen zwei Stützpunkten */
   if (Array.isArray(A.wfl) && A.wfl.length) {
     if (wflT === null) return leer(hinweise.concat('Wohnfläche fehlt, der Mietspiegel ordnet nach Wohnungsgröße'));
-    const i = klasseFinden(A.wfl, wflT);
+    let i = klasseFinden(A.wfl, wflT);
+    /* ms-standard-1207 · 07.12.2026 (Mechernich: „um 40 / um 60 / um 80 / um 100 m²“): T.wfl_stuetzpunkte = true heißt, die
+       Flächenachse sind Stützpunkte (von = bis = Punkt), keine Klassen. Zwischen zwei Stützpunkten linear interpoliert,
+       außerhalb nie extrapoliert (kein Wert, Weg zum Tabellenende wie sonst). */
+    if (i < 0 && T.wfl_stuetzpunkte === true) {
+      let a = -1, b = -1;
+      A.wfl.forEach((k, j) => {
+        const p = num(k && k.von);
+        if (p === null || p !== num(k.bis)) return;
+        if (p < wflT && (a < 0 || p > num(A.wfl[a].von))) a = j;
+        if (p > wflT && (b < 0 || p < num(A.wfl[b].von))) b = j;
+      });
+      if (a >= 0 && b >= 0) {
+        const pa = num(A.wfl[a].von), pb = num(A.wfl[b].von);
+        stuetz = { a, b, t: (wflT - pa) / (pb - pa) };
+        i = a;
+      }
+    }
     if (i < 0) return leer(hinweise.concat('Wohnfläche ' + zahlText(wfl, wfl % 1 ? 1 : 0) + ' m² liegt außerhalb der Größenklassen des Mietspiegels, dort endet die Rechnung'), { ende: endeKlassen(A.wfl, 'wfl') });   /* D8 */
-    wahl.wfl = i; teile.push(klasseText(A.wfl[i]) + (/m²/.test(klasseText(A.wfl[i])) ? '' : ' m²'));
+    wahl.wfl = i;
+    if (stuetz) teile.push(zahlText(wflT, wflT % 1 ? 1 : 0) + ' m² zwischen ' + klasseText(A.wfl[stuetz.a]) + ' und ' + klasseText(A.wfl[stuetz.b]));
+    else teile.push(klasseText(A.wfl[i]) + (/m²/.test(klasseText(A.wfl[i])) ? '' : ' m²'));
   }
   for (const ax of ['lage', 'ausstattung']) {
     if (!Array.isArray(A[ax]) || !A[ax].length) continue;
@@ -399,14 +419,31 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
     }
     return true;
   };
-  const zelle = (T.zellen || []).find(passt);
+  let zelle = (T.zellen || []).find(passt);
   const zelleText = teile.join(' · ');
+  if (zelle && stuetz) {
+    /* ms-standard-1207 · zweiter Stützpunkt: beide Felder müssen belegt sein, sonst kein Wert */
+    wahl.wfl = stuetz.b;
+    const zb = (T.zellen || []).find(passt);
+    wahl.wfl = stuetz.a;
+    if (!zb) zelle = null;
+    else {
+      const ip = (k) => (num(zelle[k]) === null || num(zb[k]) === null) ? null : num(zelle[k]) + (num(zb[k]) - num(zelle[k])) * stuetz.t;
+      zelle = { unten: ip('unten'), mittel: ip('mittel'), oben: ip('oben'), seite: zelle.seite || zb.seite || null,
+        stuetz_text: [zelle.unten, zelle.mittel, zelle.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' und '
+          + [zb.unten, zb.mittel, zb.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' €/m², linear interpoliert' };
+    }
+  }
   if (!zelle) return leer(hinweise.concat('Tabellenfeld ' + zelleText + ' ist im Mietspiegel leer (zu wenige Fälle), kein Wert'), { zelle: zelleText });
 
   /* Zu-/Abschläge */
   let pct = 0, eurSumme = 0; const zs = []; let modAusPunkten = null;   /* MT2 */
   const lageAngabe = norm(objekt.lage);
   let lageZuschlagDa = false;
+  /* ms-standard-1207 · 07.12.2026: Gebiets-Zuschläge (lage:<schluessel>, Punkte-Mietspiegel nach Stein) dürfen EINEN
+     Standard tragen (standard: true, Beleg im Raster unter standard_wahl). Ohne Lage-Angabe gilt dann dieser Zuschlag
+     statt 0 Punkten (0 Punkte = meist die schwächste Zone). Ohne standard bleibt es beim alten Verhalten. */
+  const lageStandardZ = lageAngabe ? null : ((T.zuschlaege || []).find(z => z && z.standard === true && /^lage:/.test(z.merkmal || '')) || null);
   for (const z of (T.zuschlaege || [])) {
     if (!bedingungErfuellt(z.bedingung, bj)) continue;
     let wert = null;
@@ -418,7 +455,8 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
       lageZuschlagDa = true;
       const k = norm(z.merkmal.slice(5));
       const namen = [k].concat(Array.isArray(z.aliase) ? z.aliase.map(norm) : []);
-      if (!lageAngabe || !namen.includes(lageAngabe)) continue;
+      if (lageStandardZ) { if (z !== lageStandardZ) continue; }
+      else if (!lageAngabe || !namen.includes(lageAngabe)) continue;
       wert = num(z.wert);
     } else {
       /* MT2 · 01.12.2026: dieselbe Regel wie in der Näherung. Ein Modernisierungs-Merkmal des Mietspiegels (energetische
@@ -434,7 +472,8 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
     if (z.art === 'pct') pct += wert; else eurSumme += wert;
     zs.push((z.label || z.merkmal) + (modAusPunkten && modAusPunkten.merkmal === z.merkmal ? ' (aus ' + String(modAusPunkten.punkte).replace('.', ',') + ' Modernisierungspunkten nach Anlage 2)' : '') + ' ' + (wert > 0 ? '+' : '') + (z.art === 'pct' ? zahlText(wert, 1) + ' %' : eur(wert) + ' €'));
   }
-  if (lageZuschlagDa && !lageAngabe) hinweise.push('Lage (Ortsteil/Gebiet) nicht angegeben, ohne Lagezu- oder -abschlag gerechnet');
+  if (lageStandardZ) hinweise.push('Lage nicht angegeben, ' + (lageStandardZ.label || lageStandardZ.merkmal.slice(5)) + ' angenommen');
+  else if (lageZuschlagDa && !lageAngabe) hinweise.push('Lage (Ortsteil/Gebiet) nicht angegeben, ohne Lagezu- oder -abschlag gerechnet');
   const f = (v) => v === null || v === undefined ? null : runden(num(v) * (1 + pct / 100) + eurSumme, n);
   let unten, mittel, oben, spText = '';
   if (T.spanne) {
@@ -445,7 +484,7 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   } else {
     unten = f(zelle.unten); mittel = f(zelle.mittel); oben = f(zelle.oben);
   }
-  const rechnung = 'Tabellenfeld ' + zelleText + ': ' + [zelle.unten, zelle.mittel, zelle.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' €/m²'
+  const rechnung = 'Tabellenfeld ' + zelleText + ': ' + (zelle.stuetz_text || ([zelle.unten, zelle.mittel, zelle.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' €/m²'))
     + (zs.length ? ' · Zu-/Abschläge: ' + zs.join(', ') : '') + (spText ? ' · ' + spText : '');
   return { unten, mittel, oben, zelle: zelleText, rechnung, hinweise, seite: zelle.seite || null, mod_aus_punkten: modAusPunkten };   /* MT2 */
 }
@@ -763,7 +802,7 @@ export function mietspiegelMitWerten(satz, q, ordner, opts) {
   if (w && w.tabelle) {
     const A = w.tabelle.achsen || {}, Z = Array.isArray(w.tabelle.zuschlaege) ? w.tabelle.zuschlaege : [];
     const opt = (L) => (Array.isArray(L) ? L : []).map(e => ({ schluessel: e.schluessel, label: e.label || e.schluessel, standard: !!e.standard }));
-    const lageZ = Z.filter(z => /^lage:/.test(z.merkmal || '')).map(z => ({ schluessel: z.merkmal.slice(5), label: z.label || z.merkmal.slice(5), standard: false }));
+    const lageZ = Z.filter(z => /^lage:/.test(z.merkmal || '')).map(z => ({ schluessel: z.merkmal.slice(5), label: z.label || z.merkmal.slice(5), standard: z.standard === true }));
     const gesehen = {};
     const merk = Z.filter(z => z.merkmal && !/^lage:/.test(z.merkmal) && !Array.isArray(z.wfl_klassen) && !/^(baujahr|wohnflaeche|wohnungsgroesse)$/.test(z.merkmal))
       .filter(z => (gesehen[z.merkmal] ? false : (gesehen[z.merkmal] = true)))

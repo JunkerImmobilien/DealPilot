@@ -88,7 +88,7 @@ function dateienForm(liste) { const fd = new FormData(); liste.forEach((d) => fd
     const tools = ((await rpc(tok, 'tools/list')).j.result || {}).tools || [];
     ok(['steuer_verlauf', 'objekt_cockpit', 'jahresabschluss', 'jahresabschluss_festschreiben'].every((n) => tools.some((x) => x.name === n)), 'tools/list: die vier neuen Werkzeuge');
     const hl = tools.find((x) => x.name === 'unterlagen_hochladen');
-    ok(hl && hl._meta && /hochladen-v60[3-9]0/.test(hl._meta.ui.resourceUri), 'unterlagen_hochladen mit Hochlade-Ansicht');
+    ok(hl && hl._meta && /hochladen-v6[0-9]{2}0/.test(hl._meta.ui.resourceUri), 'unterlagen_hochladen mit Hochlade-Ansicht');
     const rr = await rpc(tok, 'resources/read', { uri: hl._meta.ui.resourceUri });
     ok(rr.j.result && JSON.stringify(rr.j.result.contents[0]._meta.ui.csp.connectDomains) === JSON.stringify([new URL(BASIS).origin]), 'Hochlade-Ansicht: connectDomains = ' + new URL(BASIS).origin);
 

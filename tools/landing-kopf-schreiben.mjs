@@ -32,7 +32,8 @@ const UEBERBLICK = [   /* landing-menue-4 · Marcel 02.12.2026: Überblick schla
     ['/#dealcheck', 'Deal-Check', 'Lohnt sich die Wohnung? Antwort in 30 Sekunden'],
     ['/haus-check.html#dealcheck', 'Haus-Check', 'Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten'],
     ['/leistungsumfang.html', 'Alle Funktionen', 'Vom Fund bis zur Bank, alles auf einer Seite'],
-    ['/leistungsumfang.html#lu-marktdaten', 'Marktbericht und Wertermittlung', 'Was das Objekt wert ist, mit amtlichen Daten und Rechenweg'] ] },
+    ['/leistungsumfang.html#lu-marktdaten', 'Marktbericht und Wertermittlung', 'Was das Objekt wert ist, mit amtlichen Daten und Rechenweg'],
+    ['/claude-chatgpt.html', 'In Claude und ChatGPT', 'Deine Objekte im KI-Assistenten, ab Paket Investor'] ] },   /* landing-connector-1 · Marcel 07.12.2026 */
   { titel: 'Für wen', eintr: [
     ['/#workflow', 'Für Investoren', 'Vom Exposé bis in den Bestand'],
     ['/haus-check.html#dealcheck', 'Fürs eigene Haus', 'Fairer Preis, kaufen oder mieten'],
@@ -54,7 +55,7 @@ const FUSS_MARKE = ['<div class="mark mark-gross" style="color:#fff"><span class
   '      <p class="footer-mail"><span class="fm-z"><span class="fm-l">Allgemein:</span> <span class="fm-adr">info@dealpilot.immo</span><button type="button" class="fm-kop" data-mail="info@dealpilot.immo" aria-label="E-Mail-Adresse info@dealpilot.immo kopieren"><span class="fm-kop-t">Kopieren</span></button></span><span class="fm-z"><span class="fm-l">Support:</span> <span class="fm-adr">support@dealpilot.immo</span><button type="button" class="fm-kop" data-mail="support@dealpilot.immo" aria-label="E-Mail-Adresse support@dealpilot.immo kopieren"><span class="fm-kop-t">Kopieren</span></button></span></p>'].join(String.fromCharCode(10));
 const FUSS = [
   ['Produkt', [['/leistungsumfang.html', 'Alle Funktionen'], ['/preise.html', 'Preise'], ['/videothek.html', 'Videothek'],
-    ['/geschichten.html', 'Typische Situationen'], ['/forschung.html', 'Forschung und Entwicklung']]],
+    ['/geschichten.html', 'Typische Situationen'], ['/forschung.html', 'Forschung und Entwicklung'], ['/claude-chatgpt.html', 'In Claude und ChatGPT']]],
   ['Für Partner', [['/partner.html', 'Partnerprogramm'], ['/preise.html#partner-plan', 'Eigene Marke'], ['/loesungen.html#makler-hub', 'Makler-Hub'],
     ['/loesungen.html', 'Individuelle Lösungen'], ['/api.html', 'API']]],
   ['Wissen', [['/ratgeber.html', 'Ratgeber'], ['/glossar.html', 'Glossar'], ['/fragen.html', 'Häufige Fragen'],

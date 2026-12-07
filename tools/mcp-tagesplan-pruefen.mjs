@@ -227,7 +227,7 @@ ok(/\| Nr \| Zeit \| Titel/.test(md) && /\| Nr \| Fällig \| Titel/.test(md) && 
 ok(JSON.parse(r1.content[1].text).art === 'tagesplan' && !r1.isError, 'JSON als zweiter Text, kein isError');
 ok(Object.keys(e1.aktionen).length === 8 && e1.aktionen.loeschen_bestaetigen === 'hub_loeschen_bestaetigen' && e1.aktionen.termin_verschieben === 'hub_termin_verschieben', 'Aktionen nur aus der Hub-Liste (8, mit termin_verschieben)');
 ok(e1.termine.find((t) => t.id === 't-201').verschiebbar === true && e1.termine.find((t) => t.id === 't-202').verschiebbar === false, 'verschiebbar nur für hub:true');
-ok(TP.UI_URI === 'ui://dealpilot/tagesplan-v6140c.html' && /hub_termin_verschieben/.test(tw.description), 'Ansicht v6140c, Beschreibung nennt hub_termin_verschieben');
+ok(TP.UI_URI === 'ui://dealpilot/tagesplan-v6400.html' && /hub_termin_verschieben/.test(tw.description), 'Ansicht v6140c, Beschreibung nennt hub_termin_verschieben');
 const eOhne = TP.aufbereiten({ tag: HEUTE, termine: [], aufgaben: [] }, { heute: HEUTE });
 ok(eOhne.so_sagen === 'Heute hast du keine Termine und keine offenen Aufgaben.' && Object.keys(eOhne.aktionen).length === 0, 'leerer Tag: so_sagen und keine Knöpfe ohne Hub-Werkzeuge');
 ok(TP.aufbereiten({ tag: P(1), termine: [{ nr: 'T1', titel: 'x', start: P(1) + 'T08:00' }], aufgaben: [] }, { heute: HEUTE }).so_sagen.indexOf('Morgen hast du einen Termin') === 0, 'so_sagen für morgen, ein Termin');
@@ -330,7 +330,7 @@ const stb = lH.find((t) => t.name === 'objekt_steckbrief'), tpH = lH.find((t) =>
 const metaSchl = (t) => JSON.stringify(Object.keys((t && t._meta) || {}).sort()) + JSON.stringify(Object.keys((t && t._meta && t._meta.ui) || {}).sort()) + JSON.stringify(((t && t._meta && t._meta.ui) || {}).visibility || null);
 ok(stb && tpH && metaSchl(stb) === metaSchl(tpH), 'tools/list: tagesplan trägt dieselben _meta-Schlüssel wie objekt_steckbrief ' + metaSchl(tpH));
 ok(tpH && Object.keys(tpH).sort().join() === Object.keys(stb).sort().join(), 'tools/list: dieselben Felder wie objekt_steckbrief (' + Object.keys(tpH).sort().join(', ') + ')');
-ok(tpH && tpH._meta.ui.resourceUri === tpH._meta['openai/outputTemplate'] && /^ui:\/\/dealpilot\/tagesplan-v6140c\.html$/.test(tpH._meta.ui.resourceUri), 'Ansicht mit neuem Namen ' + (tpH && tpH._meta.ui.resourceUri));
+ok(tpH && tpH._meta.ui.resourceUri === tpH._meta['openai/outputTemplate'] && /^ui:\/\/dealpilot\/tagesplan-v6400\.html$/.test(tpH._meta.ui.resourceUri), 'Ansicht mit neuem Namen ' + (tpH && tpH._meta.ui.resourceUri));
 const rlH = (await rpc('u-tp', 'resources/list')).resources;
 const resStb = rlH.find((r) => r.uri === stb._meta.ui.resourceUri), resTp = rlH.find((r) => r.uri === tpH._meta.ui.resourceUri);
 ok(resStb && resTp && resStb.mimeType === resTp.mimeType && Object.keys(resStb).sort().join() === Object.keys(resTp).sort().join(), 'resources/list: Eintrag gleich gebaut wie die Auswertung');

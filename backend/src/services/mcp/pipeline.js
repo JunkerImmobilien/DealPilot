@@ -470,7 +470,7 @@ function markdown(e) {
 
 /* ── Katalog ───────────────────────────────────────────────────────────── */
 const PID = { type: 'string', maxLength: 40, description: 'pipeline_id aus akquise_pipeline' };
-const UI_URI = 'ui://dealpilot/pipeline-v6150.html';
+const UI_URI = 'ui://dealpilot/pipeline-v6400.html';
 const UI_DATEI = path.join(__dirname, 'ui', 'pipeline.html');
 const LESEN = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const SCHREIBT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
@@ -520,7 +520,7 @@ const WERKZEUGE = [
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-pipeline', title: 'DealPilot Akquise-Pipeline', mimeType: 'text/html;profile=mcp-app',
   description: 'Akquise-Fälle als Board nach Status im DealPilot-Design (MCP App), Karten mit Preis, Rendite, Score und Knöpfen.' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 
 /** EINE Zeile in mcpWerkzeuge.js (die drei schreibenden). akquise_pipeline mit Ansicht registriert visuell.js. */
 function registrieren(eigene) {
