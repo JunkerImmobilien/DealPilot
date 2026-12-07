@@ -60,7 +60,7 @@
               'Die generierten Texte und Bewertungen entstehen auf statistischer Basis und können ' +
               '<strong>Fehler oder ungenaue Darstellungen enthalten</strong>. Jede KI-Aussage muss ' +
               'durch einen qualifizierten Berater verifiziert werden. Details zur Datenübermittlung ' +
-              'an OpenAI siehe <a href="/datenschutz.html#openai" target="_blank">Datenschutzerklärung Ziffer 6</a>.'
+              'an OpenAI siehe <a href="/datenschutz.html#ki" target="_blank">Datenschutzerklärung Ziffer 6</a>.'
       },
       {
         titel: '4. Pflicht zur Beraterkonsultation',

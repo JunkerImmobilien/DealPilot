@@ -60,6 +60,8 @@ pre{overflow-x:auto;max-width:100%}  /* landing-pruefung-1: auch am Desktop, son
 .grp h3{font-size:14px;color:var(--ink);margin-bottom:4px}
 .grp .gd{color:var(--mut);font-size:12.5px;margin-bottom:8px}
 .grp code{margin:2px 3px 2px 0;display:inline-block}
+.aa-grp .ep{background:transparent;margin:6px 0;padding:8px 12px}  /* api-auf-anfrage-1: Endpunkte in der Gruppe ohne zweite weisse Karte */
+.aa-grp h3 .aa-tag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--gdd);border:1px solid var(--cream-line);border-radius:20px;padding:2px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .note{background:#FAF9F4;border:1px solid var(--line);border-left:3px solid var(--gd);border-radius:10px;padding:14px 16px;margin:16px 0;font-size:13.5px}
 .pill{display:inline-block;background:#F2EEE3;color:#6b551c;border-radius:20px;padding:3px 11px;font-size:12px;font-weight:600}
 #intro .dpi-ring .pill{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%) scale(.6);font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#57c088;border:1.5px solid #3FA56C;border-radius:20px;padding:4px 13px;white-space:nowrap;opacity:0;background:rgba(63,165,108,.1)}
@@ -180,6 +182,7 @@ table.fldt tr td:first-child{white-space:normal;overflow-wrap:anywhere;width:38%
           <a href="#ap-fehler" data-t="fehler"><span class="n">06</span> Fehler &amp; Limits</a>
           <a href="#ap-grenzen" data-t="grenzen"><span class="n">07</span> Grenzen &amp; Roadmap</a>
           <a href="#ap-mcp" data-t="mcp"><span class="n">08</span> Connector (MCP)</a>
+          <a href="#ap-anfrage" data-t="anfrage"><span class="n">09</span> Auf Anfrage</a>
         </nav>
         <div>
           <div class="apsec" id="ap-was"><h2><span class="num">01</span> Was du damit machst</h2>
@@ -209,6 +212,7 @@ curl -X PUT -H <span class="s">"X-API-Key: dpk_live_KEY"</span> -H <span class="
             <tr><td>Sichtbarkeit</td><td>Klartext-Key wird genau <b>einmal</b> bei Erstellung angezeigt</td></tr>
             <tr><td>Widerruf</td><td>Jederzeit in den Einstellungen, gilt sofort</td></tr>
             <tr><td>Bereich</td><td><code>read</code> nur lesen, <code>write</code> lesen und schreiben, <code>crud</code> dazu löschen, <code>delete</code> darf löschen. Ein Aufruf außerhalb des Bereichs bekommt <code>403</code>. Der Bereich <code>flow</code> ist der Schlüssel des Makler-Hubs und darf nur die Flow-Endpunkte unten</td></tr>
+            <tr><td>Freigabe</td><td>Ein Schlüssel erreicht genau die Endpunkte, die unter 04 stehen. Jeder andere Pfad der App antwortet mit <code>403</code> und dem Code <code>API_ROUTE_NICHT_FREIGEGEBEN</code>. In der App angemeldet bleibt alles wie gewohnt</td></tr>
             <tr><td>Rechenkerne</td><td><code>/rechenkerne/rnd</code> und <code>/rechenkerne/verkehrswert</code> brauchen zusätzlich den Zusatz „Schnittstelle Rechenkerne“, Stand über <code>GET /rechenkerne/kontingent</code></td></tr></table>
           </div>
           <div class="apsec" id="ap-ep"><h2><span class="num">04</span> Endpunkte</h2>
@@ -257,9 +261,14 @@ curl -X PUT -H <span class="s">"X-API-Key: dpk_live_KEY"</span> -H <span class="
             <div class="ep"><span class="mm post">POST</span><span class="path">/objects/:id/berechnen</span><span class="desc">Kennzahlen, Deal Score und Quick-Check auf dem Server mit dem Profil des Kontos, kostenlos. <code>{ expectedVersion, speichern }</code></span></div>
             <div class="ep"><span class="mm post">POST</span><span class="path">/objects/:id/offerte</span><span class="desc">Kaufpreis-Offerte aus der Objekt-ID, nichts wird versendet. <code>{ expectedVersion, speichern, vorschau }</code></span></div>
             <div class="ep"><span class="mm post">POST</span><span class="path">/agent/frage</span><span class="desc">Frage an den Co-Piloten: <code>{ text, objekt_id, darf_kosten, kosten_token, verlauf }</code>. Schreibvorschläge kommen als Token zurück, dann <code>/agent/bestaetigen</code> bzw. <code>/agent/verwerfen</code> mit <code>{ token }</code></span></div>
+            <div class="ep"><span class="mm post">POST</span><span class="path">/agent/bestaetigen</span><span class="desc">Schreibvorschlag des Co-Piloten ausführen: <code>{ token }</code></span></div>
+            <div class="ep"><span class="mm post">POST</span><span class="path">/agent/verwerfen</span><span class="desc">Schreibvorschlag verwerfen: <code>{ token }</code></span></div>
             <div class="ep"><span class="mm post">POST</span><span class="path">/kosten/anfrage</span><span class="desc">Freigabe für einen kostenpflichtigen Abruf anfragen: <code>{ stufe, objekt_id }</code> (Stufe 1 bis 3). Danach <code>/kosten/freigeben</code> oder <code>/kosten/ablehnen</code> mit <code>{ token }</code></span></div>
+            <div class="ep"><span class="mm post">POST</span><span class="path">/kosten/freigeben</span><span class="desc">Angefragte Freigabe bestätigen: <code>{ token }</code>, danach gilt sie als <code>kosten_token</code></span></div>
+            <div class="ep"><span class="mm post">POST</span><span class="path">/kosten/ablehnen</span><span class="desc">Angefragte Freigabe ablehnen: <code>{ token }</code></span></div>
             <div class="ep"><span class="mm post">POST</span><span class="path">/marktbericht/reports/from-dealpilot</span><span class="desc">Marktbericht zu einem Objekt abrufen, nur mit freigegebenem <code>kosten_token</code></span></div>
             <div class="ep"><span class="mm get">GET</span><span class="path">/flow/profil</span><span class="desc">Richtwerte und Ziele des Kontos lesen, <code>PUT</code> setzt sie (dieselben Einstellungen wie in der App)</span></div>
+            <div class="ep"><span class="mm put">PUT</span><span class="path">/flow/profil</span><span class="desc">Richtwerte und Ziele setzen, dieselben Felder wie beim Lesen</span></div>
             <div class="ep"><span class="mm get">GET</span><span class="path">/immometrica/ereignisse</span><span class="desc">Ereignisse der ImmoMetrica-Suchaufträge (neu, Preis gesenkt, unter Zielpreis) seit <code>?seit=</code> (Zeit oder Ereignis-ID, sonst 7 Tage)</span></div>
 
             <p class="lead" style="margin-top:18px">Antwort-Beispiel <code>GET /objects/:id</code> (gekürzt):</p>
@@ -287,7 +296,7 @@ curl -X PUT -H <span class="s">"X-API-Key: dpk_live_KEY"</span> -H <span class="
           <div class="apsec" id="ap-fehler"><h2><span class="num">06</span> Fehler &amp; Limits</h2>
             <table><tr><th>Status</th><th>Bedeutung</th></tr>
             <tr><td><code>401</code></td><td>Kein/ung&uuml;ltiger Key</td></tr>
-            <tr><td><code>403</code></td><td>Kein Pro / deaktiviert, oder der Bereich des Schlüssels erlaubt den Aufruf nicht</td></tr>
+            <tr><td><code>403</code></td><td>Kein Pro / deaktiviert, der Bereich des Schlüssels erlaubt den Aufruf nicht, oder der Endpunkt ist für API-Schlüssel nicht freigegeben</td></tr>
             <tr><td><code>409</code></td><td>Versionskonflikt: <code>expectedVersion</code> passt nicht mehr, erst neu lesen</td></tr>
             <tr><td><code>404</code></td><td>Objekt nicht gefunden</td></tr>
             <tr><td><code>400</code></td><td>Validierungsfehler, Details stehen im Antwort-Body</td></tr>
@@ -330,7 +339,70 @@ curl -X POST -H <span class="s">"Authorization: Bearer TOKEN"</span> -H <span cl
               <div class="c"><h3>Das kann sie heute</h3><p>Vollen Lese- und Schreibzugriff auf deine Objekte (CRUD), Summaries mit letztem KPI-Stand, Fotos und KI-Analyse-Text inklusive. Ideal für Import, Sync und eigenes Reporting.</p></div>
               <div class="c"><h3>Berechnungen</h3><p>Deal Score, DSCR, Cashflow und Steuer werden in der App gerechnet. Die API liefert dafür Rohdaten plus den zuletzt gespeicherten KPI-Stand. <b>Restnutzungsdauer und Verkehrswert rechnet die API auf Zuruf</b>, über <code>POST /rechenkerne/rnd</code> und <code>POST /rechenkerne/verkehrswert</code>, mit denselben Kernen wie die App.</p></div>
               <div class="c"><h3>Noch nicht per API</h3><p>Webhooks bei Änderungen, Volltextsuche und Filter (aktuell <code>limit</code>/<code>offset</code>) und eine OpenAPI-Beschreibung. Deal Score, Co-Pilot und Marktbericht auf Zuruf gibt es heute über die Flow-Endpunkte des Makler-Hubs und über den <a href="#ap-mcp">Connector</a>, PDFs über <code>/rechenkerne/dok-pdf</code>.</p></div>
-              <div class="c"><h3>Roadmap</h3><p>Genau diese Punkte stehen auf der Ausbauliste. Du brauchst einen davon zuerst? Schreib an <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a>, API-Wünsche fließen direkt in die Priorisierung.</p></div>
+              <div class="c"><h3>Roadmap</h3><p>Genau diese Punkte stehen auf der Ausbauliste. Weitere Schnittstellen der App gibt es schon, sie werden <a href="#ap-anfrage">auf Anfrage</a> für deinen Schlüssel freigeschaltet. Du brauchst einen davon zuerst? Schreib an <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a>, API-Wünsche fließen direkt in die Priorisierung.</p></div>
+            </div>
+          </div>
+          <div class="apsec" id="ap-anfrage"><h2><span class="num">09</span> Auf Anfrage</h2>
+            <!-- api-auf-anfrage-1 · Liste aus backend/src/middleware/apiSchluessel.js API_AUF_ANFRAGE, der Pruefer tools/api-schluessel-zugang-pruefen.mjs (A7) haelt beide gleich -->
+            <p class="lead">Diese Schnittstellen gibt es in DealPilot bereits. Für API-Schlüssel sind sie heute nicht freigegeben, ein Aufruf mit Schlüssel antwortet mit <code>403</code> und <code>API_ROUTE_NICHT_FREIGEGEBEN</code>. <b>Wir schalten sie auf Anfrage für deinen Schlüssel frei.</b></p>
+            <div class="note">Schreib an <a href="mailto:info@dealpilot.immo?subject=API%20auf%20Anfrage">info@dealpilot.immo</a>, welche Gruppe du brauchst und wofür. Die Liste zeigt je Gruppe Beispiele, nicht jeden Endpunkt. Was freigeschaltet ist, steht danach unter <a href="#ap-ep">Endpunkte</a>.</div>
+            <div class="grp aa-grp" data-gruppe="steuer"><h3>Steuer und Anlage V<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Steuerwerte je Objekt und Jahr, Werbungskosten, Zeiträume des Einkommens und die Kaufpreisaufteilung. Für die Anbindung an Steuerberater und Buchhaltung.</p>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/tax-records</span><span class="desc">Steuerwerte aller Objekte je Jahr</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/tax-records/object/:id</span><span class="desc">Steuerwerte eines Objekts je Jahr</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/tax-records/object/:id</span><span class="desc">Jahreswert eines Objekts speichern</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/tax-snapshots</span><span class="desc">Werbungskosten je Objekt und Jahr, wie die App sie gerechnet hat</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/tax-periods</span><span class="desc">Zeiträume des zu versteuernden Einkommens</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/bmf/aufteilung</span><span class="desc">Kaufpreisaufteilung nach der Arbeitshilfe des BMF</span></div>
+            </div>
+            <div class="grp aa-grp" data-gruppe="portfolio"><h3>Portfolio und Bankübersicht<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Kennzahlen über den ganzen Bestand, so wie sie im Cockpit stehen, und das Ergebnis aus Vermietung je Jahr. Die Bankübersicht als PDF gibt es schon heute über /rechenkerne/dok-pdf.</p>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/portfolio-spiegel</span><span class="desc">Portfolio-Kennzahlen, zuletzt in der App gerechnet</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/objects/wk-aggregate</span><span class="desc">Überschuss oder Verlust aus Vermietung aller gekauften Objekte je Jahr</span></div>
+            </div>
+            <div class="grp aa-grp" data-gruppe="bewertung"><h3>Marktbericht und Bewertung<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Marktbericht auf Zuruf und die amtlichen Bausteine der Wertermittlung einzeln, mit Herkunft je Zahl.</p>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/marktbericht/reports/generate</span><span class="desc">Marktbericht zu einem Objekt erzeugen, zählt gegen das Kontingent</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/marktbericht/beleihungswert</span><span class="desc">Indikativer Beleihungswert</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/marktbericht/wertparameter/zinssatz</span><span class="desc">Liegenschaftszinssatz für ein Objekt mit Stufe und Herkunft</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/marktbericht/boris</span><span class="desc">Bodenrichtwert zu einer Lage</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/marktbericht/zensus/objekt</span><span class="desc">Zensusdaten zur Lage eines Objekts</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/marktbericht/lage/gemessen</span><span class="desc">Gemessene Lage: Wege, Versorgung, Umfeld</span></div>
+            </div>
+            <div class="grp aa-grp" data-gruppe="miete"><h3>Miete und Mieterhöhung<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Vergleichsmiete, Mietpotenzial und der zulässige Weg zur Erhöhung. Für Verwalter und Vermieter-Software.</p>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/marktbericht/mietspiegel</span><span class="desc">Mietspiegelwert zu Wohnung und Lage</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/marktbericht/potenzial</span><span class="desc">Mietpotenzial und zulässige Erhöhung nach Kappung und Sperrfrist</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/marktbericht/potenzial/markt</span><span class="desc">Marktmiete zu Wohnung und Lage</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/marktbericht/potenzial/markt/verlauf</span><span class="desc">Verlauf der Marktmiete</span></div>
+            </div>
+            <div class="grp aa-grp" data-gruppe="unterlagen"><h3>Unterlagen-Auswertung<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Exposé, Teilungserklärung, Protokolle und Belege lesen lassen. Die Werte kommen als Vorschlag zurück und werden erst nach Bestätigung übernommen.</p>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/ai/dokument-arten</span><span class="desc">Welche Unterlagen ausgewertet werden</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/ai/dokumente-auswerten</span><span class="desc">Mehrere Unterlagen eines Objekts auswerten</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/ai/extract-dokument</span><span class="desc">Eine Unterlage lesen</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/ai/extract-expose</span><span class="desc">Exposé lesen und Objektdaten vorschlagen</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/ai/extract-beleg</span><span class="desc">Beleg lesen (Betrag, Datum, Kostenart)</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/dateien/:id/vorschlag</span><span class="desc">Vorschlag zu einer Datei der Ablage erzeugen</span></div>
+            </div>
+            <div class="grp aa-grp" data-gruppe="aemter"><h3>Unterlagen bei Ämtern anfordern<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Zuständiges Amt finden und das Anschreiben für Grundbuch, Bauakte, Flurkarte oder Baulasten vorbereiten. Versendet wird nichts.</p>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/unterlagen/arten</span><span class="desc">Welche Unterlagen angefordert werden können</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/unterlagen/amt</span><span class="desc">Zuständiges Amt zu einem Objekt ermitteln</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/unterlagen/entwurf</span><span class="desc">Anschreiben erzeugen</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/unterlagen/objekt/:id</span><span class="desc">Laufende Anfragen zu einem Objekt</span></div>
+              <div class="ep"><span class="mm put">PUT</span><span class="path">/unterlagen/anfrage/:id</span><span class="desc">Stand einer Anfrage setzen (gesendet, erledigt)</span></div>
+            </div>
+            <div class="grp aa-grp" data-gruppe="copilot"><h3>KI-Co-Pilot und Analyse<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Fragen an den Co-Piloten und die KI-Auswertungen der App, gegen das KI-Kontingent des Kontos.</p>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/ai/copilot</span><span class="desc">Frage an den Co-Piloten zu einem Objekt</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/ai/analyze</span><span class="desc">KI-Analyse eines Objekts</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/ai/lage</span><span class="desc">Lageeinschätzung</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/ai/quickcheck-analyse</span><span class="desc">Auswertung eines Quick-Checks</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/ai/kontingent</span><span class="desc">Verbleibendes KI-Kontingent</span></div>
+            </div>
+            <div class="grp aa-grp" data-gruppe="erinnerungen"><h3>Erinnerungen<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Erinnerung vor einer möglichen Mieterhöhung lesen und setzen. Jede Änderung wird mit Wortlaut und Zeitpunkt nachgewiesen.</p>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/erinnerungen</span><span class="desc">Stand der Erinnerung vor Mieterhöhung</span></div>
+              <div class="ep"><span class="mm put">PUT</span><span class="path">/erinnerungen</span><span class="desc">Erinnerung ein- oder ausschalten</span></div>
+            </div>
+            <div class="grp aa-grp" data-gruppe="suche"><h3>Suchaufträge (ImmoMetrica)<span class="aa-tag">AUF ANFRAGE</span></h3><p class="gd">Suchaufträge anlegen und ihre Treffer lesen. Die Ereignisse der Suchaufträge sind schon heute freigegeben.</p>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/immometrica/searches</span><span class="desc">Suchaufträge des Kontos</span></div>
+              <div class="ep"><span class="mm post">POST</span><span class="path">/immometrica/searches</span><span class="desc">Suchauftrag anlegen</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/immometrica/searches/:id/results</span><span class="desc">Treffer eines Suchauftrags</span></div>
+              <div class="ep"><span class="mm get">GET</span><span class="path">/immometrica/searches/:id/aenderungen</span><span class="desc">Änderungen an den Treffern</span></div>
             </div>
           </div>
         </div>

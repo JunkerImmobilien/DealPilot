@@ -217,6 +217,46 @@ for (const f of liste) {
   if (!LEISE) console.log('Häuser: ' + nHaus + ' Dateien mit Hausregel');
 }
 
+/* ms-standard-1207 · 07.12.2026 · zwei kleine Kern-Erweiterungen an einer künstlichen Tabelle (Gegenprobe: je Erweiterung
+   ausgebaut → rot):
+   L  Gebiets-Zuschlag lage:<x> mit standard: true gilt ohne Lage-Angabe (Punkte-Mietspiegel nach Stein, Kernstadt), eine
+      Angabe schlägt ihn, ohne standard bleibt es bei 0 Punkten; höchstens EIN Standard je Datei.
+   S  tabelle.wfl_stuetzpunkte: zwischen zwei Stützpunkten linear interpoliert, auf dem Stützpunkt exakt, außerhalb kein
+      Wert (nie extrapoliert), fehlt ein Nachbarfeld, kein Wert; ohne wfl_stuetzpunkte bleibt die Lücke ohne Wert. */
+{
+  const T0 = (stuetz, std) => ({ ags: '00000000', form: 'tabelle', rundung: 2, tabelle: Object.assign(stuetz ? { wfl_stuetzpunkte: true } : {}, {
+    achsen: { baujahr: [{ von: null, bis: 1990 }, { von: 1991, bis: null }], wfl: stuetz ? [{ von: 40, bis: 40 }, { von: 60, bis: 60 }, { von: 80, bis: 80 }] : [{ von: null, bis: 60 }, { von: 60, von_inkl: false, bis: null }] },
+    zellen: [{ baujahr: 0, wfl: 0, unten: 5, mittel: 6, oben: 7 }, { baujahr: 0, wfl: 1, unten: 4, mittel: 5, oben: 6 }, { baujahr: 0, wfl: 2, unten: 3, mittel: 4, oben: 5 },
+      { baujahr: 1, wfl: 0, unten: 8, mittel: 9, oben: 10 }],
+    zuschlaege: [{ merkmal: 'lage:zone_a', art: 'pct', wert: 0, label: 'Zone A' }, Object.assign({ merkmal: 'lage:zone_b', art: 'pct', wert: 10, label: 'Zone B' }, std ? { standard: true } : {})]
+  }) });
+  const W = (w, e) => mietspiegelWerteFuer(w, e);
+  const K = (t, ok) => { if (!ok) F('kern', t); };
+  /* L */
+  K('L1 Standard-Zone ohne Lage-Angabe nicht angewandt', W(T0(true, true), { baujahr: 1980, wfl: 40 }).mittel === 6.6);
+  K('L2 Hinweis „Zone B angenommen“ fehlt', (W(T0(true, true), { baujahr: 1980, wfl: 40 }).hinweise || []).some(h => /Zone B angenommen/.test(h)));
+  K('L3 Lage-Angabe schlägt den Standard nicht', W(T0(true, true), { baujahr: 1980, wfl: 40, lage: 'zone_a' }).mittel === 6);
+  K('L4 ohne standard nicht mehr 0 Punkte', W(T0(true, false), { baujahr: 1980, wfl: 40 }).mittel === 6);
+  /* S */
+  const s50 = W(T0(true, false), { baujahr: 1980, wfl: 50 });
+  K('S1 zwischen 40 und 60 m² nicht linear (' + s50.unten + '/' + s50.mittel + '/' + s50.oben + ')', s50.unten === 4.5 && s50.mittel === 5.5 && s50.oben === 6.5);
+  K('S2 75 m² nicht 4,25', W(T0(true, false), { baujahr: 1980, wfl: 75 }).mittel === 4.25);
+  K('S3 auf dem Stützpunkt nicht exakt', W(T0(true, false), { baujahr: 1980, wfl: 60 }).mittel === 5);
+  K('S4 über dem letzten Stützpunkt extrapoliert', W(T0(true, false), { baujahr: 1980, wfl: 85 }).mittel === null);
+  K('S5 unter dem ersten Stützpunkt extrapoliert', W(T0(true, false), { baujahr: 1980, wfl: 30 }).mittel === null);
+  K('S6 Nachbarfeld fehlt, trotzdem ein Wert', W(T0(true, false), { baujahr: 2000, wfl: 50 }).mittel === null);
+  K('S7 Stützpunkt mit Zuschlag nicht (Interpolation × Zuschlag)', W(T0(true, true), { baujahr: 1980, wfl: 50 }).mittel === 6.05);
+  K('S8 ohne wfl_stuetzpunkte gilt die Klasse nicht mehr', W(T0(false, false), { baujahr: 1980, wfl: 50 }).mittel === 6);
+  /* Struktur aller Dateien: höchstens ein Lage-Standard, Stützpunkte nur als von = bis */
+  for (const f of liste) {
+    let w; try { w = JSON.parse(fs.readFileSync(path.join(ORDNER, f), 'utf8')); } catch (e) { continue; }
+    const T = w.tabelle || {};
+    const n = (T.zuschlaege || []).filter(z => z && z.standard === true && /^lage:/.test(z.merkmal || '')).length;
+    if (n > 1) F(f, n + ' Gebiets-Zuschläge mit standard: true (höchstens einer)');
+    if (T.wfl_stuetzpunkte === true && !((T.achsen || {}).wfl || []).every(k => isNum(k.von) && k.von === k.bis)) F(f, 'wfl_stuetzpunkte: jede Flächenstufe braucht von = bis (Stützpunkt)');
+  }
+}
+
 /* v5110 · DealPilot-Näherung: Spanne (oben/unten) und amtliche Marktmiete (EE6, Marcel 26.11.2026 „nicht zu niedrig") */
 {
   const NZ = await import(new URL('../marktbericht/backend/src/lib/mietspiegel/naeherung.js', import.meta.url).href);

@@ -1,0 +1,348 @@
+{
+ "ags": "05954020",
+ "gemeinde": "Herdecke",
+ "art": "einfach",
+ "stand": "2024-12-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2024-12-01",
+ "gueltig_bis": "2028-11-30",
+ "naechste_ausgabe": "Anpassung an die Marktentwicklung nach zwei Jahren angekündigt (ab 12/2026), am 07.12.2026 nicht veröffentlicht",
+ "quelle": {
+  "url": "https://www.herdecke.de/downloads/datei/YzBkMmFhOThjMmVhNWU2ZTI5Y01Zdk1ETHhMdkNtZEhLdm81VDZIRGJYd0VIMThGY3pGZVQ0SzBHemxuSDJQV0tTMkpaWlFRY21YbEw2Zkg2L0JSbDFxbHZDZDg4aklJeS9SVlpIakYwOHp1Mml1T0Iwc2hyUWVicWYxQ1E5ME4xa0xYdTkyY0s3TEhtRDF2cVBYcE0wQ3I3aGwzWFdhM25oREQ0QlVKNzZPM3Z1UHl1OW5XdGVSMG1WMD0",
+  "dokument": "Vergleichsmietentabelle für Wetter (Ruhr) und Herdecke, gültig ab 01.12.2024, mit „Dokumentation gemäß § 4 Mietspiegelverordnung“ (einfacher Mietspiegel; Haus & Grund Wetter e. V., Haus und Grund Herdecke und Ende e. V., Mieterverein Herdecke und Wetter e. V.; Fragebogenversand durch die Städte Wetter und Herdecke; „Die beteiligten Vereine sowie die Städte Wetter und Herdecke haben den Mietspiegel anerkannt“), Download auf der Dienstleistungsseite der Stadt Herdecke",
+  "seite": "PDF-S. 1 (Tabelle, quer, Lage a/b/c, gültig ab 01.12.2024), S. 2 (Zu- und Abschläge, Erläuterungen, Wohnlagen), S. 3 (Dokumentation, einfacher Mietspiegel, Anerkennung, Laufzeit vier Jahre)",
+  "lizenz": "kein Rechtevorbehalt und keine Nutzungsbedingungen im Dokument (3 Seiten am Druckbild gesichtet), geprüft am 2026-12-07",
+  "abgerufen": "2026-12-07"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 07.12.2026 (Runde 8, West). Bild-PDF ohne Textschicht, alle Werte am Druckbild abgelesen (S. 1 gedreht, 160 dpi). Die Zeilen a/b/c stehen in der Tabelle unter „Ausstattung“, die Erläuterung auf S. 1 sagt aber „a) = einfache Wohnlage, b) = mittlere Wohnlage, c) = gute Wohnlage“; abgebildet als Lage, Standard mittlere Wohnlage („Die meisten Wohnungen innerhalb des Stadtgebietes liegen in diesen Wohngegenden“, S. 2). Fett gedruckter Wert = mittel, darunter die Spanne. Tabellenwerte gelten für Wohnungen mit Bad/WC und Heizung („eingebaute Wanne und gefliestes Bad oder Dusche“, sonst −8 %). Zu-/Abschläge laut S. 2 „auf der Grundlage des jeweiligen Mittelwertes“; der Kern wendet % auf Mittel und Spanne an. Größe: Kleinwohnungen/Appartements bis 30/35/40/45 m² +25/15/10/5 % (laut Dokument nur für Appartements, der Kern unterscheidet das nicht), über 100 m² −5 %, über 120 m² −10 %. Weitere Zuschläge nur hier: Isolierverglasung, Fassaden-, Dachdämmung ab 2015 je +10 % (nur ohne Modernisierungsmieterhöhung § 559), alleinige Gartennutzung +2 %, Garten-Mitbenutzung +1 %, Balkon/Terrasse ab 4 m² +2 %, Dusche und Wanne getrennt +2 %, Parkett/hochwertige Fliesen +3 %; Abschlag WC außerhalb −25 %, gewerbliche Wärmelieferung −0,15 €/m². Kein Anwendungsbeispiel im Dokument, Prüfbeispiele sind Tabellenzellen. Zu Ein- und Zweifamilienhäusern sagt das Dokument nichts. Gemeinsamer Mietspiegel für Wetter (Ruhr) 05954032 und Herdecke 05954020, beide Dateien gleich.",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1949,
+     "label": "bis 1949"
+    },
+    {
+     "von": 1950,
+     "bis": 1967,
+     "label": "1950–1967"
+    },
+    {
+     "von": 1968,
+     "bis": 1983,
+     "label": "1968–1983"
+    },
+    {
+     "von": 1984,
+     "bis": 1999,
+     "label": "1984–1999"
+    },
+    {
+     "von": 2000,
+     "bis": 2015,
+     "label": "2000–2015"
+    },
+    {
+     "von": 2016,
+     "bis": null,
+     "label": "ab 2016"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "einfach",
+     "label": "a) einfache Wohnlage",
+     "aliase": [
+      "einfache",
+      "a"
+     ]
+    },
+    {
+     "schluessel": "mittel",
+     "label": "b) mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittlere",
+      "normal",
+      "b"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "c) gute Wohnlage",
+     "aliase": [
+      "gute",
+      "c"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "unten": 4.9,
+    "mittel": 5.5,
+    "oben": 6.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "unten": 5,
+    "mittel": 5.7,
+    "oben": 6.4,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "unten": 5.55,
+    "mittel": 5.9,
+    "oben": 6.35,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "einfach",
+    "unten": 5.3,
+    "mittel": 5.8,
+    "oben": 6.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "unten": 5.3,
+    "mittel": 5.9,
+    "oben": 6.5,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "unten": 5.4,
+    "mittel": 6,
+    "oben": 6.6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "einfach",
+    "unten": 5.45,
+    "mittel": 6.1,
+    "oben": 6.5,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "unten": 5.7,
+    "mittel": 6.3,
+    "oben": 6.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "unten": 5.8,
+    "mittel": 6.5,
+    "oben": 7.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "einfach",
+    "unten": 6.05,
+    "mittel": 6.7,
+    "oben": 7.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "unten": 6.4,
+    "mittel": 7,
+    "oben": 7.6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "unten": 6.8,
+    "mittel": 7.5,
+    "oben": 8.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "einfach",
+    "unten": 6.7,
+    "mittel": 7.5,
+    "oben": 8.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "unten": 7.1,
+    "mittel": 7.9,
+    "oben": 8.7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "unten": 7.5,
+    "mittel": 8.4,
+    "oben": 9.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "einfach",
+    "unten": 7.7,
+    "mittel": 8.6,
+    "oben": 9.5,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "unten": 8,
+    "mittel": 8.95,
+    "oben": 9.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "unten": 8.6,
+    "mittel": 9.5,
+    "oben": 10.4,
+    "seite": "1"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "wohnungsgroesse",
+    "art": "pct",
+    "label": "Kleinwohnungen (Appartements) / große Wohnungen",
+    "beleg": "S. 2 Zuschläge und Abschläge",
+    "wfl_klassen": [
+     {
+      "von": null,
+      "bis": 30,
+      "wert": 25
+     },
+     {
+      "von": 30,
+      "von_inkl": false,
+      "bis": 35,
+      "wert": 15
+     },
+     {
+      "von": 35,
+      "von_inkl": false,
+      "bis": 40,
+      "wert": 10
+     },
+     {
+      "von": 40,
+      "von_inkl": false,
+      "bis": 45,
+      "wert": 5
+     },
+     {
+      "von": 100,
+      "von_inkl": false,
+      "bis": 120,
+      "wert": -5
+     },
+     {
+      "von": 120,
+      "von_inkl": false,
+      "bis": null,
+      "wert": -10
+     }
+    ]
+   },
+   {
+    "merkmal": "gaeste_wc",
+    "art": "pct",
+    "wert": 5,
+    "label": "Zusätzliche Toilette / Gäste-WC",
+    "beleg": "S. 2 Zuschläge"
+   },
+   {
+    "merkmal": "fehlende_beheizung",
+    "art": "pct",
+    "wert": -25,
+    "label": "fehlende Heizung",
+    "beleg": "S. 2 Abschläge"
+   },
+   {
+    "merkmal": "einfache_verglasung",
+    "art": "pct",
+    "wert": -5,
+    "label": "einfache Verglasung",
+    "beleg": "S. 2 Abschläge"
+   },
+   {
+    "merkmal": "fehlender_kellerraum_oder_abstellraum",
+    "art": "pct",
+    "wert": -3,
+    "label": "fehlender Kellerraum",
+    "beleg": "S. 2 Abschläge"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70,
+    "lage": "mittel"
+   },
+   "erwartet": {
+    "unten": 5.7,
+    "mittel": 6.3,
+    "oben": 6.9
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1940,
+    "wfl": 80,
+    "lage": "einfach"
+   },
+   "erwartet": {
+    "unten": 4.9,
+    "mittel": 5.5,
+    "oben": 6.1
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2018,
+    "wfl": 90,
+    "lage": "gut"
+   },
+   "erwartet": {
+    "unten": 8.6,
+    "mittel": 9.5,
+    "oben": 10.4
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  }
+ ]
+}
