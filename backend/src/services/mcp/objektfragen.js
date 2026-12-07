@@ -13,7 +13,8 @@
  *                         (_kpis_bindung_ende der App), Mieterhöhung verlangbar ab (_soll_einheiten, dieselbe Quelle wie die
  *                         Erinnerungs-Mail, mieterhoehungErinnerung.js), Ende der Zehnjahresfrist (Kern frist23), 15-%-Frist und
  *                         WEG-Punkte (objektWissen.todos), Befristung des Mietvertrags, Nebenkostenabrechnung (§ 556 Abs. 3 BGB),
- *                         Steuererklärung (§ 149 AO mit § 108 Abs. 3 AO), Grundsteuer (§ 28 GrStG), Erinnerung der App an oder aus.
+ *                         Steuererklärung (§ 149 AO mit § 108 Abs. 3 AO), Grundsteuer (§ 28 GrStG), Erinnerung der App an oder aus,
+ *                         v6420 Ablauf des Energieausweises (Feld ea_gueltig_bis aus dem Einlesen, sonst Kernfakten der Unterlagen).
  *   objekt_versicherungen Was zu Versicherungen im Objekt steht: Belege je Jahr (nur Summe und Anzahl), Unterlagen, Ablage (nur
  *                         Ordner und Jahr, keine Dateinamen), Stand der Steuer-Checkliste (mcpWerkzeuge.checklistePunkte), dazu
  *                         welche Policen bei dieser Objektart üblich sind, als Hinweis.
@@ -29,7 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/objektfragen-v6410.html';
+const UI_URI = 'ui://dealpilot/objektfragen-v6420.html';   /* v6420 · Ansicht zeigt gültig bis und Wärmeerzeuger des Energieausweises (neuer Inhalt, neue Adresse) */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'objektfragen.html');
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-objektfragen', title: 'DealPilot Verkauf, Termine, Versicherungen, Energie', mimeType: UI_MIME,
@@ -282,6 +283,28 @@ function grundsteuerNaechste(heute) {   /* § 28 Abs. 1 GrStG */
   return l.find((t) => t >= h);
 }
 function lage(tage) { return tage == null ? 'offen' : (tage < 0 ? 'vorbei' : (tage <= 62 ? 'bald' : 'spaeter')); }
+/* v6420 · Energieausweis: gültig bis, Baujahr des Wärmeerzeugers und Energieträger. Seit v6420 schreibt das Einlesen sie in eigene Felder
+   (dokument-import.js ZIEL, mcp/dokumente.js). Ältere Objekte tragen sie nur als Kernfakten der Unterlagen (_dok_auswertung.dokumente[].fakten,
+   object-actions.js _dokFakten seit v5610f, „gültig bis TT.MM.JJJJ“, „Wärmeerzeuger Baujahr JJJJ“, „Energieträger …“), daraus als Rückfall. */
+function ausweisAus(d) {
+  d = d || {};
+  const o = { gueltig_bis: isoTag(d.ea_gueltig_bis), baujahr_waermeerzeuger: null, energietraeger: d.ea_energietraeger ? String(d.ea_energietraeger).trim().slice(0, 80) : null, quelle: null };
+  const bj = zahl(d.ea_bj_waermeerzeuger); if (bj >= 1900 && bj <= 2100) o.baujahr_waermeerzeuger = Math.round(bj);
+  if (o.gueltig_bis || o.baujahr_waermeerzeuger || o.energietraeger) o.quelle = 'eingelesener Energieausweis';
+  const aus = json(d._dok_auswertung) || {};
+  const doks = (Array.isArray(aus.dokumente) ? aus.dokumente : []).filter((y) => y && !y.entfernt && /energieausweis/i.test(String(y.typ || '') + ' ' + String(y.label || '')) && Array.isArray(y.fakten));
+  doks.reverse().forEach((y) => {   /* der zuletzt gelesene Ausweis zuerst */
+    let neu = false;
+    y.fakten.forEach((f) => {
+      const t = String(f || '');
+      let m = /^gültig bis\s+(.+)$/i.exec(t); if (m && !o.gueltig_bis && isoTag(m[1].trim())) { o.gueltig_bis = isoTag(m[1].trim()); neu = true; }
+      m = /^Wärmeerzeuger Baujahr\s+(\d{4})/.exec(t); if (m && !o.baujahr_waermeerzeuger) { o.baujahr_waermeerzeuger = +m[1]; neu = true; }
+      m = /^Energieträger\s+(.+)$/.exec(t); if (m && !o.energietraeger) { o.energietraeger = m[1].trim().slice(0, 80); neu = true; }
+    });
+    if (neu && !o.quelle) o.quelle = 'Unterlagen, Energieausweis';
+  });
+  return o;
+}
 function termineAus(z, x) {
   x = x || {};
   const d = z.data || {}, k = kopf(z), heute = x.heute || new Date(), hj = heute.getUTCFullYear();
@@ -324,6 +347,18 @@ function termineAus(z, x) {
       was: 'Mieterhöhung verlangen' + (e.nr ? ', Whg ' + e.nr : (se.einheiten.length > 1 ? ', Einheit ' + (i + 1) : '')) + (plus != null ? ', plus ' + eur(plus) + ' im Monat' : '')
         + (isoTag(e.wirksam_ab) ? ', wirksam ab ' + mmjj(e.wirksam_ab) : '') + ' (§ 558 BGB).', quelle: 'Mieterhöhung der App, Stand ' + (se.stand ? de(se.stand) : 'unbekannt'), link: L('miete', 'mv-erh-host') });
   });
+  /* v6420 · Ablauf des Energieausweises (§ 79 Abs. 3 GModG: zehn Jahre gültig), aus dem eingelesenen Ausweis */
+  const ea = ausweisAus(d);
+  if (ea.gueltig_bis) {
+    const abgelaufen = ea.gueltig_bis < iso(heute);
+    add({ art: 'Energie', datum: ea.gueltig_bis,
+      was: (abgelaufen ? 'Energieausweis ist abgelaufen am ' : 'Energieausweis läuft ab am ') + de(ea.gueltig_bis) + '. Für Verkauf oder Neuvermietung brauchst du danach einen neuen Ausweis (§ 80 Abs. 3 bis 5 GModG, gültig zehn Jahre nach § 79 Abs. 3 GModG).',
+      quelle: ea.quelle, link: L('objekt', 'ds2_energie') });
+  } else {
+    const aw = json(d._dok_auswertung) || {};
+    if ((Array.isArray(aw.dokumente) ? aw.dokumente : []).some((y) => y && !y.entfernt && /energieausweis/i.test(String(y.typ || '') + ' ' + String(y.label || ''))))
+      fehlt.push({ was: 'Energieausweis gültig bis', wo: 'Energieausweis erneut einlesen, DealPilot übernimmt das Datum', link: L('objekt'), werkzeug: 'unterlagen_hochladen', argumente: { id: z.id } });
+  }
   /* Befristung des Mietvertrags */
   const bef = isoTag(d.mv_befristet_bis);
   if (bef) add({ art: 'Miete', datum: bef, was: 'Befristeter Mietvertrag endet.', quelle: 'Reiter Miete', link: L('miete') });
@@ -471,8 +506,10 @@ function energieAus(z, x) {
     .map((y) => ({ art: y.label || 'Energieausweis', datum: y.datum || null }));
   const ausweisAblage = (x.dateien || []).filter((f) => /energieausweis/i.test(String(f.ordner || '') + ' ' + String(f.name || ''))).map((f) => ({ ordner: f.ordner || 'Energieausweis', jahr: f.jahr || null }));
   const klasse = d.ds2_energie || d.energieklasse || null;
+  const ea = ausweisAus(d);   /* v6420 */
   const heiz = { art: HEIZART[String(d.eq_heating || '')] || (d.eq_heating ? String(d.eq_heating) : null), modernisiert: d.mod_heizung || null,
-    standardstufe: d.ausst_heizung != null && d.ausst_heizung !== '' ? String(d.ausst_heizung).replace('.', ',') : null };
+    standardstufe: d.ausst_heizung != null && d.ausst_heizung !== '' ? String(d.ausst_heizung).replace('.', ',') : null,
+    baujahr_waermeerzeuger: ea.baujahr_waermeerzeuger, energietraeger: ea.energietraeger };
   const nr = nachruesten(d);
   const kaufdat = isoTag(d.kaufdat);
   const we = zahl(d.einheiten);
@@ -484,7 +521,8 @@ function energieAus(z, x) {
   const pflichten = [];
   pflichten.push({ thema: 'Energieausweis', paragraf: '§ 80 Abs. 3 bis 5, § 79 Abs. 3 GModG',
     text: 'Bei Verkauf oder Vermietung legst du den Energieausweis spätestens bei der Besichtigung vor und übergibst ihn nach Vertragsschluss. Er gilt zehn Jahre.',
-    stand: ausweisDoks.length || ausweisAblage.length ? 'in DealPilot vorhanden' : 'in DealPilot nicht vorhanden' });
+    stand: (ausweisDoks.length || ausweisAblage.length ? 'in DealPilot vorhanden' : 'in DealPilot nicht vorhanden')
+      + (ea.gueltig_bis ? (ea.gueltig_bis < iso(heute) ? ', abgelaufen am ' : ', gültig bis ') + de(ea.gueltig_bis) : '') });
   pflichten.push({ thema: 'Immobilienanzeige', paragraf: '§ 87 GModG', text: 'In einer Anzeige stehen Art des Ausweises, Energiekennwert, wesentlicher Energieträger, Baujahr und bei Wohngebäuden die Effizienzklasse.', stand: klasse ? 'Klasse ' + klasse + ' hinterlegt' : 'Klasse fehlt' });
   if (nr.etw) pflichten.push({ thema: 'Nachrüstpflichten', paragraf: '§ 35, § 69 GModG', text: 'Dämmung der obersten Geschossdecke und der Leitungen betrifft das Gemeinschaftseigentum. Darum kümmert sich die Eigentümergemeinschaft, Beschlüsse stehen im Protokoll.', stand: 'Gemeinschaft' });
   else if (nr.keine) pflichten.push({ thema: 'Nachrüstpflichten', paragraf: '§ 35, § 69 GModG', text: 'Keine Nachrüstpflicht: Baujahr ' + nr.baujahr + ', gebaut nach der Energieeinsparverordnung. Dämmung der obersten Geschossdecke und der Leitungen war beim Bau schon vorgeschrieben.', stand: 'keine' });
@@ -497,9 +535,11 @@ function energieAus(z, x) {
   }
   pflichten.push({ thema: 'Heizung', paragraf: '§§ 71 bis 73 GModG aufgehoben, § 43 GModG',
     text: 'Die frühere Austauschpflicht für alte Heizkessel und die 65-%-Regel sind entfallen. Wer ab dem 29.07.2026 eine neue Öl- oder Gasheizung einbaut, muss einen wachsenden Anteil Biobrennstoff oder Wasserstoff nutzen, 10 % ab 2029 bis 60 % ab 2040.',
-    stand: heiz.modernisiert ? 'Heizung zuletzt modernisiert: ' + heiz.modernisiert : (zahl(d.baujahr) ? 'ohne Angabe, Alter wie das Haus (Baujahr ' + zahl(d.baujahr) + ')' : 'ohne Angabe') });
+    stand: ea.baujahr_waermeerzeuger ? 'Wärmeerzeuger von ' + ea.baujahr_waermeerzeuger + ' laut Energieausweis' + (ea.energietraeger ? ', ' + ea.energietraeger : '')
+      : (heiz.modernisiert ? 'Heizung zuletzt modernisiert: ' + heiz.modernisiert : (zahl(d.baujahr) ? 'ohne Angabe, Alter wie das Haus (Baujahr ' + zahl(d.baujahr) + ')' : 'ohne Angabe')) });
   return Object.assign({ ok: true, art: 'energie' }, k, {
-    energieklasse: klasse, heizung: heiz, energieausweis: { unterlagen: ausweisDoks, ablage: ausweisAblage, vorhanden: !!(ausweisDoks.length || ausweisAblage.length) },
+    energieklasse: klasse, heizung: heiz, energieausweis: { unterlagen: ausweisDoks, ablage: ausweisAblage, vorhanden: !!(ausweisDoks.length || ausweisAblage.length),
+      gueltig_bis: ea.gueltig_bis ? de(ea.gueltig_bis) : null, abgelaufen: ea.gueltig_bis ? ea.gueltig_bis < iso(heute) : null, quelle: ea.quelle },
     wohneinheiten: we, pflichten: pflichten, fehlt: fehlt,
     gesetz: 'Gebäudemodernisierungsgesetz (GModG), vormals Gebäudeenergiegesetz, in Kraft seit 29.07.2026.',
     knoepfe: [{ titel: 'Energieausweis einlesen', werkzeug: 'unterlagen_hochladen', argumente: { id: z.id } },
@@ -566,7 +606,8 @@ function versicherungMd(e) {
 function energieMd(e) {
   const t = [titel(e, 'Energie und Gebäudemodernisierungsgesetz')];
   t.push(tab(['Angabe', 'Wert'], [['Energieklasse', e.energieklasse || FEHLT], ['Heizung', e.heizung.art || FEHLT], ['Heizung zuletzt modernisiert', e.heizung.modernisiert || FEHLT],
-    ['Energieausweis', e.energieausweis.vorhanden ? 'in DealPilot vorhanden' : FEHLT], ['Baujahr', e.baujahr || FEHLT]]));
+    ['Wärmeerzeuger', e.heizung.baujahr_waermeerzeuger ? 'Baujahr ' + e.heizung.baujahr_waermeerzeuger + (e.heizung.energietraeger ? ', ' + e.heizung.energietraeger : '') : FEHLT],
+    ['Energieausweis', e.energieausweis.vorhanden ? 'in DealPilot vorhanden' + (e.energieausweis.gueltig_bis ? (e.energieausweis.abgelaufen ? ', abgelaufen am ' : ', gültig bis ') + e.energieausweis.gueltig_bis : '') : FEHLT], ['Baujahr', e.baujahr || FEHLT]]));
   t.push(tab(['Thema', 'Paragraf', 'Was gilt', 'Hier'], e.pflichten.map((p) => [p.thema, p.paragraf, p.text, p.stand || ''])));
   t.push(e.gesetz);
   const f = fehltMd(e); if (f) t.push(f);
@@ -597,8 +638,8 @@ const WERKZEUGE = [
       required: ['id'], additionalProperties: false } },
   { name: 'objekt_termine', stufe: 'lesen', fn: objekt_termine, titel: 'Termine und Fristen',
     beschreibung: 'Termine und Fristen eines Objekts oder des ganzen Bestands: Ende der Zinsbindung je Darlehen, Mieterhöhung verlangbar ab, Ende der Zehnjahresfrist (§ 23 EStG), '
-      + '15-%-Frist für anschaffungsnahe Kosten, WEG-Maßnahmen, Befristung, Nebenkostenabrechnung (§ 556 Abs. 3 BGB), Steuererklärung (§ 149 AO), Grundsteuer (§ 28 GrStG), Erinnerung der App. Mit Ansicht. '
-      + 'Wann nehmen: bei „welche Termine habe ich?“, „wann endet die Zinsbindung?“, „wann kann ich die Miete erhöhen?“, „was steht dieses Jahr an?“, Fristen. '
+      + '15-%-Frist für anschaffungsnahe Kosten, WEG-Maßnahmen, Befristung, Nebenkostenabrechnung (§ 556 Abs. 3 BGB), Steuererklärung (§ 149 AO), Grundsteuer (§ 28 GrStG), Ablauf des Energieausweises, Erinnerung der App. Mit Ansicht. '
+      + 'Wann nehmen: bei „welche Termine habe ich?“, „wann endet die Zinsbindung?“, „wann kann ich die Miete erhöhen?“, „wann läuft der Energieausweis ab?“, „was steht dieses Jahr an?“, Fristen. '
       + 'Wann nicht: für offene Punkte aus Unterlagen (portfolio_todos) oder den Tagesplan des Makler-Hubs (tagesplan).',
     parameter: { type: 'object', properties: { id: { type: 'string', description: 'Objekt-UUID aus objekte_liste, ohne Angabe alle Objekte im Bestand' } }, additionalProperties: false } },
   { name: 'objekt_versicherungen', stufe: 'lesen', fn: objekt_versicherungen, titel: 'Versicherungen',
@@ -617,4 +658,4 @@ function registrieren(eigene) { WERKZEUGE.forEach((w) => { if (!eigene.some((x) 
 
 module.exports = { UI_URI, UI_MIME, RESSOURCE, WERKZEUGE_MIT_ANSICHT, WERKZEUGE, registrieren, uiHtml, art, markdown,
   objekt_verkauf, objekt_termine, objekt_versicherungen, objekt_energie, verkaufRechnen, termineAus, versicherungAus, energieAus,
-  wertAnsatz, afaSerie, abgabefrist, grundsteuerNaechste, nachruesten, sauber, isoTag, _setzeDeps, FEHLT, STEUER_HINWEIS };
+  wertAnsatz, afaSerie, abgabefrist, grundsteuerNaechste, nachruesten, sauber, isoTag, ausweisAus, _setzeDeps, FEHLT, STEUER_HINWEIS };

@@ -206,7 +206,11 @@ td.z{text-align:right;white-space:nowrap}
     h += '<div class="kpis">' + kpi('Energieklasse', e.energieklasse || FEHLT, e.energieklasse ? 'am Objekt' : '', e.energieklasse ? '' : 'fehlt')
       + kpi('Heizung', hz.art || FEHLT, hz.standardstufe ? 'Standardstufe ' + hz.standardstufe : '', hz.art ? '' : 'fehlt')
       + kpi('Heizung modernisiert', hz.modernisiert || FEHLT, hz.modernisiert ? 'zuletzt' : '', hz.modernisiert ? '' : 'fehlt')
-      + kpi('Energieausweis', e.energieausweis && e.energieausweis.vorhanden ? 'vorhanden' : FEHLT, e.energieausweis && e.energieausweis.vorhanden ? 'in Unterlagen oder Ablage' : '', e.energieausweis && e.energieausweis.vorhanden ? 'pos' : 'fehlt') + '</div>';
+      + kpi('Wärmeerzeuger', hz.baujahr_waermeerzeuger ? 'Baujahr ' + hz.baujahr_waermeerzeuger : FEHLT, hz.energietraeger || (hz.baujahr_waermeerzeuger ? 'laut Energieausweis' : ''), hz.baujahr_waermeerzeuger ? '' : 'fehlt')
+      /* v6420 · gültig bis aus dem eingelesenen Ausweis */
+      + kpi('Energieausweis', e.energieausweis && e.energieausweis.vorhanden ? 'vorhanden' : FEHLT,
+        e.energieausweis && e.energieausweis.gueltig_bis ? (e.energieausweis.abgelaufen ? 'abgelaufen am ' : 'gültig bis ') + e.energieausweis.gueltig_bis : (e.energieausweis && e.energieausweis.vorhanden ? 'in Unterlagen oder Ablage' : ''),
+        e.energieausweis && e.energieausweis.vorhanden ? (e.energieausweis.abgelaufen ? 'fehlt' : 'pos') : 'fehlt') + '</div>';
     var i = KLASSEN.indexOf(String(e.energieklasse || '').toUpperCase());
     h += '<div class="panel" style="margin-top:12px"><h2>Effizienzklasse</h2><div class="skala" role="img" aria-label="Energieklasse ' + esc(e.energieklasse || 'offen') + '">' + KLASSEN.map(function (k, j) {
       return '<span class="' + (j === i ? 'an' : '') + '" style="background:' + KFARBE[j] + '">' + esc(k) + '</span>'; }).join('') + '</div>'
@@ -272,7 +276,7 @@ td.z{text-align:right;white-space:nowrap}
   var letzteH = 0;
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Objektfragen', version: '6410' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Objektfragen', version: '6420' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });

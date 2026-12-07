@@ -284,6 +284,19 @@ export const EINTRAEGE = [
   { id: 'todos', rubriken: ['aufgaben'], frage: 'Was ist bei meinen Objekten noch offen?',
     antwort: 'Claude sammelt je Objekt die offenen Punkte aus deinen Daten, etwa Fragen an Verwalter oder Verkäufer aus den Unterlagen, auslaufende Zinsbindungen und fällige Schritte, jeweils mit Quelle und Fälligkeit.',
     sagen: 'Was ist bei meinen Objekten gerade offen?', werkzeuge: ['portfolio_todos'], worte: 'offen offene punkte todos to do erledigen faellig' },
+  /* v6420 · die vier Objektfragen aus v6410 (backend/src/services/mcp/objektfragen.js) */
+  { id: 'objekt_termine', rubriken: ['aufgaben', 'ansichten'], frage: 'Welche Termine und Fristen hat mein Objekt?',
+    antwort: 'Claude zeigt je Objekt oder für den ganzen Bestand die Termine aus deinen Daten: Ende der Zinsbindung, ab wann eine Mieterhöhung geht, Ende der Zehnjahresfrist, Steuererklärung, Grundsteuer, Nebenkostenabrechnung und den Ablauf des Energieausweises. Der Paragraf steht jeweils dabei.',
+    sagen: 'Welche Termine und Fristen stehen bei meinen Objekten an?', werkzeuge: ['objekt_termine'], worte: 'termine fristen kalender zinsbindung mieterhoehung zehnjahresfrist energieausweis ablauf grundsteuer steuererklaerung' },
+  { id: 'objekt_verkauf', rubriken: ['lesen', 'ansichten'], frage: 'Was bleibt mir beim Verkauf eines Objekts?',
+    antwort: 'Claude rechnet aus deinen gespeicherten Werten, was nach Restschuld und Steuer vom Verkaufspreis bleibt, und sagt, ab wann der Verkauf nach der Zehnjahresfrist steuerfrei ist. Fehlt ein Wert, steht dort, wo du ihn einträgst.',
+    sagen: 'Was bleibt mir, wenn ich Objekt 2026-001 verkaufe?', werkzeuge: ['objekt_verkauf'], worte: 'verkauf verkaufen exit erloes spekulationsfrist zehnjahresfrist steuerfrei restschuld' },
+  { id: 'objekt_versicherungen', rubriken: ['lesen', 'ansichten'], frage: 'Wie ist mein Objekt versichert?',
+    antwort: 'Claude zeigt, was in DealPilot zu Versicherungen steht, also Belege je Jahr, Unterlagen und den Stand der Steuer-Checkliste, und welche Policen bei dieser Objektart üblich sind. Versicherer nennt Claude nicht.',
+    sagen: 'Wie ist Objekt 2026-001 versichert?', werkzeuge: ['objekt_versicherungen'], worte: 'versicherung versichert police gebaeudeversicherung haftpflicht elementar praemie' },
+  { id: 'objekt_energie', rubriken: ['lesen', 'ansichten'], frage: 'Welche Pflichten gelten für Heizung und Energieausweis?',
+    antwort: 'Claude zeigt Energieklasse, Heizung und Energieausweis deines Objekts und die Pflichten nach dem Gebäudemodernisierungsgesetz mit Paragraf, etwa zum Energieausweis, zur Immobilienanzeige und zur Dämmung. Die frühere Austauschpflicht für alte Heizkessel gibt es seit dem 29.07.2026 nicht mehr.',
+    sagen: 'Muss ich bei Objekt 2026-001 die Heizung tauschen?', werkzeuge: ['objekt_energie'], worte: 'energie energieausweis energieklasse heizung geg gmodg gebaeudemodernisierungsgesetz daemmung pflicht' },
 
   /* ── Verbinden und Einrichten ── */
   { id: 'verbinden_wie', rubriken: ['verbinden'], frage: 'Wie verbinde ich Claude mit DealPilot?',

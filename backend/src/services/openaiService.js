@@ -4792,7 +4792,7 @@ async function extractDokument(text, typ, opts) {
     return ext[f] === null || ext[f] === undefined || ext[f] === '';
   });
 
-  /* v5610dk · Risiken ohne woertlichen Beleg, Binsen und falsche § 72 GEG raus - gemeldet, nicht still */
+  /* v5610dk · Risiken ohne woertlichen Beleg, Binsen und die aufgehobene Austauschpflicht (§ 72 GEG, v6420) raus - gemeldet, nicht still */
   let risikenVerworfen = [];
   if (Array.isArray(ext.risiken)) {
     const rp = dokumentSchemas.risikenPruefen(ext, text);
@@ -4987,7 +4987,8 @@ async function dokumenteAuswerten(dokumente, objekt, opts) {
     /* v5610f · erledigte Modernisierungen (Modernisierungsliste) wurden als „hohe Instandhaltungskosten, Risiko hoch“ gefuehrt */
     'Erledigte Massnahmen der Vergangenheit (Modernisierungsliste, Rechnungen) sind kein Risiko, sondern ein Zustandsbeleg. Ein Risiko ist nur kuenftiger, belegter Bedarf.',
     'Keine Binsen als Risiko: Vollvermietung, reine Wohnnutzung, fehlender Einnahmenmix oder fehlende Stellplaetze. Fehlende oder unklare Angaben sind kein Risiko, sondern gehoeren in "offene_fragen".',
-    'Austauschpflicht nach § 72 GEG nur, wenn ein Dokument das Baujahr des Waermeerzeugers nennt und es mehr als 30 Jahre zurueckliegt. Widersprechen sich zwei Unterlagen, ist das eine offene Frage, kein Risiko.',
+    /* v6420 · § 72 GEG ist seit 29.07.2026 gestrichen (Art. 1 Nr. 32, BGBl. 2026 I Nr. 226), das GEG heisst Gebaeudemodernisierungsgesetz (GModG) */
+    'Keine Austauschpflicht fuer alte Heizkessel nennen: § 72 GEG ist seit 29.07.2026 aufgehoben (Gebaeudemodernisierungsgesetz). Nennt ein Dokument ein Baujahr des Waermeerzeugers, das mehr als 30 Jahre zurueckliegt, ist das ein Kostenpunkt (Erneuerung absehbar), keine Pflicht. Widersprechen sich zwei Unterlagen, ist das eine offene Frage, kein Risiko.',
     '',
     'Antworte NUR mit JSON:',
     '{',
@@ -5030,7 +5031,7 @@ async function dokumenteAuswerten(dokumente, objekt, opts) {
   const r = await callOpenAI(promptGesamt, { userApiKey: o.userApiKey, maxTokens: 8000, noWebSearch: true /* v3318 · v3430: 8000, weg.jahre kommt dazu */ });
   const parsed = extractJson(r.text);
   if (!parsed) return { success: false, error: 'KI-Antwort konnte nicht ausgewertet werden.' };
-  /* v5610dk · Binsen, Aussagen ueber Fehlendes und falsche § 72 GEG auch in der Gesamtauswertung verwerfen */
+  /* v5610dk · Binsen, Aussagen ueber Fehlendes und die aufgehobene Austauschpflicht (§ 72 GEG, v6420) auch in der Gesamtauswertung verwerfen */
   const ap = dokumentSchemas.auswertungRisikenPruefen(parsed, doks);
   return { success: true, model: r.model, auswertung: ap.auswertung, risiken_verworfen: ap.verworfen };
 }

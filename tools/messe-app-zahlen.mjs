@@ -43,7 +43,7 @@ const bereich = (f) => f.startsWith('frontend/') ? 'frontend' : f.startsWith('ba
 const Z = { zeilen: 0, dateien: 0, funktionen: 0, klassen: 0, module: 0, schnittstellen: 0, je_bereich: {} };
 const tabellen = new Set();
 const para = {};   // Gesetz -> Set(§)
-const GESETZE = 'ImmoWertV|ImmoWertA|EStG|BewG|BGB|UStG|BelWertV|GNotKG|HGB|AO|GrEStG|BauGB|WEG|BetrKV|WoFlV|BDSG|DDG|TDDDG|MStV|KStG|GewStG|ErbStG|GBO|BauNVO|GEG|ZVG|EStDV|WertR|SW-RL|EW-RL|VW-RL|ZPO';
+const GESETZE = 'ImmoWertV|ImmoWertA|EStG|BewG|BGB|UStG|BelWertV|GNotKG|HGB|AO|GrEStG|BauGB|WEG|BetrKV|WoFlV|BDSG|DDG|TDDDG|MStV|KStG|GewStG|ErbStG|GBO|BauNVO|GEG|GModG|ZVG|EStDV|WertR|SW-RL|EW-RL|VW-RL|ZPO';
 const RE_PARA = new RegExp('§§?\\s*(\\d+[a-z]?)(?:\\s*Abs\\.\\s*\\d+[a-z]?)?(?:\\s*(?:S\\.|Satz|Nr\\.)\\s*\\d+)*\\s+(' + GESETZE + ')\\b', 'g');
 const RE_ART = /Art\.\s*(\d+)(?:\s*Abs\.\s*\d+)?(?:\s*lit\.\s*[a-z])?\s+DSGVO\b/g;
 

@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6420 GModG statt GEG, Energieausweis gültig bis, Skill um die vier Objektfragen · FERTIG 07.12.2026, Staging d504bbcbe (nicht Prod)
+Befund: § 72 GEG (Austauschpflicht Heizkessel) stand in der Risikoprüfung der Unterlagen, im KI-Prompt der Gesamtauswertung, in Besichtigung, Eigennutzer und der Landing-Checkliste als geltendes Recht. Belegt an der Verkündung BGBl. 2026 I Nr. 226 (Art. 1 Nr. 32, §§ 71 bis 73 gestrichen, in Kraft 29.07.2026), gesetze-im-internet.de war nicht erreichbar, Zweitquelle buzer.de. Gültig-bis und Wärmeerzeuger des Energieausweises wurden gelesen, aber nicht gespeichert: jetzt drei Felder, objekt_termine führt den Ablauf. Skill dealpilot-vivi und Pilot-Tabelle um die vier v6410-Werkzeuge. Einzelheiten wissen/2026-12-07.md.
+
 ## ✓ v6410 Connector: Verkauf und Exit, Termine und Fristen, Versicherungen, Energie je Objekt · FERTIG 07.12.2026, Staging f4bce00f4 (nicht Prod)
 Befund: Die vier Lücken der Abdeckungsliste v6400 hatten kein Werkzeug. § 23 EStG lag nur im Browser-Kern (`ueberfuehrung-kern.js`), jetzt gespiegelt. Versicherungen haben keine Felder am Objekt, gelesen werden Belege, Unterlagen, Ablage. Am Demokonto zehn Objekte mit Wertangabe ohne Herkunft (v6410a: nie als Verkaufspreis). **Offen:** Abnahme in Claude/ChatGPT, § 72 GEG in `dokumentSchemas.js`, Gültig-bis des Energieausweises speichern.
 

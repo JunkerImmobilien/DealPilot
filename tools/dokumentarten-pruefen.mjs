@@ -74,7 +74,8 @@ const DS = mod.exports;
 {
   const pE = DS.baueprompt('energieausweis', 'TEXT');
   const pG = DS.baueprompt('grundsteuerbescheid', 'TEXT');
-  ok(/"zitat"/.test(pE) && /Binsen/.test(pE) && /§ 72 GEG nur/.test(pE), 'C Energieausweis-Prompt trägt die Risiko-Regeln (Zitat, Binsen, § 72)');
+  ok(/"zitat"/.test(pE) && /Binsen/.test(pE) && /Keine Austauschpflicht fuer alte Heizkessel nennen: § 72 GEG ist seit 29\.07\.2026 aufgehoben/.test(pE) && !/Austauschpflicht § 72 GEG|Austauschpflicht nach § 72 GEG nur/.test(pE), 'C Energieausweis-Prompt trägt die Risiko-Regeln (Zitat, Binsen, § 72 GEG aufgehoben seit 29.07.2026, v6420)');
+  ok(DS.DOKUMENT_TYPEN.energieausweis.keywords.indexOf('GModG') >= 0 && /GEG bzw\. GModG/.test(pE), 'C Energieausweis erkannt und gelesen nach GEG und GModG (v6420)');
   ok(!/Regeln fuer "risiken"/.test(pG), 'C Schemata ohne "risiken" bekommen keine Risiko-Regeln');
   const text = 'Energieausweis für Wohngebäude. Baujahr Wärmeerzeuger 2015. Anzahl der Wohnungen 5. '
     + 'TOP 4 Dachsanierung beschlossen, Sonderumlage 45.000 € fällig am 01.03.2027. Die Erhaltungsrücklage beträgt 0,00 €.';
@@ -97,9 +98,12 @@ const DS = mod.exports;
   ok(!bt.includes('Feuchte im Keller'), 'C Zitat, das nicht im Dokument steht, verworfen');
   ok(!bt.includes('Ohne Zitat'), 'C Risiko ohne Zitat verworfen');
   ok(r.verworfen.length === 5 && r.verworfen.every((v) => v.grund), 'C jedes verworfene Risiko trägt einen Grund (nie still) (Ist ' + r.verworfen.length + ')');
-  /* § 72 bleibt, wenn der Wärmeerzeuger alt ist */
-  const alt = DS.risikenPruefen({ baujahr_waermeerzeuger: 1988, risiken: [risk('Austauschpflicht Heizkessel', 'Kessel von 1988, § 72 GEG.', 'Baujahr Wärmeerzeuger 1988')] }, 'Baujahr Wärmeerzeuger 1988', new Date('2026-12-01'));
-  ok(alt.behalten.length === 1, 'C Gegenprobe: § 72 GEG bei Wärmeerzeuger 1988 bleibt');
+  /* v6420 · § 72 GEG ist seit 29.07.2026 gestrichen (Art. 1 Nr. 32, BGBl. 2026 I Nr. 226): auch beim alten Kessel keine Pflicht mehr.
+     Bis v6410 blieb das Risiko bei Wärmeerzeuger 1988 stehen. Das Alter als Kostenpunkt (ohne „Pflicht“) bleibt. */
+  const alt = DS.risikenPruefen({ baujahr_waermeerzeuger: 1988, risiken: [risk('Austauschpflicht Heizkessel', 'Kessel von 1988, § 72 GEG.', 'Baujahr Wärmeerzeuger 1988'),
+    risk('Heizkessel über 30 Jahre alt', 'Kessel von 1988, Erneuerung absehbar.', 'Baujahr Wärmeerzeuger 1988')] }, 'Baujahr Wärmeerzeuger 1988', new Date('2026-12-01'));
+  ok(alt.verworfen.length === 1 && /aufgehoben/.test(alt.verworfen[0].grund) && alt.behalten.length === 1 && alt.behalten[0].titel === 'Heizkessel über 30 Jahre alt',
+    'C Austauschpflicht auch bei Wärmeerzeuger 1988 verworfen (Grund: aufgehoben), der alte Kessel als Kostenpunkt bleibt');
   /* OCR: Zeilenumbruch und Satzzeichen im Zitat */
   const ocr = DS.risikenPruefen({ risiken: [risk('Sonderumlage Dach', 'x', 'Dachsanierung  beschlossen,\nSonderumlage 45.000 €')] }, text, new Date('2026-12-01'));
   ok(ocr.behalten.length === 1, 'C Zitat mit Zeilenumbruch und doppeltem Leerzeichen wird gefunden');

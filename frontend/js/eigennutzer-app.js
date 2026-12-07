@@ -348,7 +348,7 @@
           + '<p>Baujahr ' + e.bj + (mp != null ? ', ' + kom(mp, 0) + ' Modernisierungspunkte nach Anlage 2 ImmoWertV' : ', ohne Modernisierungspunkte') + '.</p><ul>' + Z.punkte.concat(Z.hinweise).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>')
         + karte('Energie und Heizung', kz('Heizkosten im Monat', eur(K.leistbarkeit.aufstellung && (K.leistbarkeit.aufstellung.filter(function (x) { return /Heiz/.test(x.l); })[0] || {}).eur),
             (H.kwh_qm ? kom(H.kwh_qm, 0) + ' kWh je m² und Jahr' : '') + (e.energieklasse ? ', Energieklasse ' + esc(e.energieklasse) : ', ohne Energieklasse') + '. ' + esc(H.herkunft || ''))
-          + '<p class="eig-hinweis">Heizungen über 30 Jahre: nach dem Eigentümerwechsel kann eine Austauschpflicht greifen.</p>')
+          + '<p class="eig-hinweis">Heizungen über 30 Jahre: Erneuerung einplanen. Eine Austauschpflicht gibt es seit dem 29.07.2026 nicht mehr (Gebäudemodernisierungsgesetz).</p>')
         + karte('Was genauer macht', '<ul><li>Modernisierungspunkte unten im Reiter Objekt eintragen</li><li>Energieklasse aus dem Ausweis wählen</li><li>Marktbericht Stufe 3 abrufen, dann rechnet der Wert nach ImmoWertV</li></ul>')
         + '</div><div class="eig-unter">Angaben zum Haus · Reiter Objekt</div>';
     }
