@@ -3050,8 +3050,14 @@ function dpMbAbrufZeigen() {
   }, 350);
 }
 function dpMbBerichteZeigen() {
-  /* v6640 · die Berichte stehen im Reiter Objekt (mb-berichtsliste.js), dort auch im Modus „Selbst nutzen“ */
-  if (window.DpMbBerichte && typeof window.DpMbBerichte.zeigen === 'function') { window.DpMbBerichte.zeigen(); return; }
+  /* v6690 · Marcel 08.12.2026: Kapitalanlage springt zur Liste in der Deal-Aktion, „Selbst nutzen“ (ohne diesen
+     Reiter) öffnet das Fenster „Marktberichte dieses Objekts“ (mb-berichtsliste.js). v6640 zeigte beide Male die
+     Liste im Reiter Objekt, die es seit v6690 nicht mehr gibt. */
+  if (window.DpMbBerichte && typeof window.DpMbBerichte.zeigen === 'function') {
+    if (document.body.classList.contains('eig-obj') || typeof window.DpMbBerichte.zurDealAktion !== 'function') window.DpMbBerichte.zeigen();
+    else window.DpMbBerichte.zurDealAktion();
+    return;
+  }
   try { if (document.body.classList.contains('mb-standalone-active') && typeof window._mbLeiseSchliessen === 'function') window._mbLeiseSchliessen(); } catch (e) {}
   if (typeof setMainView === 'function') { try { setMainView('single'); } catch (e) {} }
   var host = document.getElementById('dab-mb-host');

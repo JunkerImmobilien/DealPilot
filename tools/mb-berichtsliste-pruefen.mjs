@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* mb-berichtsliste-pruefen.mjs · v6640 (08.12.2026)
+/* mb-berichtsliste-pruefen.mjs · v6640 (08.12.2026), v6690 (D: Kopfzeile, Fenster „Alle Berichte“, Ausblenden statt Löschen)
  *
  * Berichte am Objekt (Reiter Objekt) und Übernahme nach Rückfrage, Altbestand nur als Vorschlag.
  *   A  Adressprüfung (marktbericht/backend/src/lib/bericht_zuordnung.js), echte Funktion: Straße + Hausnummer genau,
@@ -113,7 +113,7 @@ const reset = ST.slice(ST.indexOf('var resetFields'), ST.indexOf('var resetField
 ok('_mb_uebernahme gespeichert (FIELDS) und beim Laden zurückgesetzt (resetFields)', /'_mb_uebernahme'/.test(felder) && /'_mb_uebernahme'/.test(reset));
 ok('verstecktes Feld _mb_uebernahme in index.html', /<input type="hidden" id="_mb_uebernahme" value="">/.test(IX));
 const buster = (f) => (IX.match(new RegExp('js/' + f.replace('.', '\\.') + '\\?v=([^"]+)"')) || [])[1];
-ok('Skript mb-berichtsliste.js v6640 nach mb-auftrag.js geladen', /^v6640/.test(buster('mb-berichtsliste.js') || '') && IX.indexOf('<script src="js/mb-berichtsliste.js') > IX.indexOf('<script src="js/mb-auftrag.js'));
+ok('Skript mb-berichtsliste.js ab v6690 nach mb-auftrag.js geladen', /^v669\d|^v6[7-9]\d\d|^v[7-9]\d{3}/.test(buster('mb-berichtsliste.js') || '') && IX.indexOf('<script src="js/mb-berichtsliste.js') > IX.indexOf('<script src="js/mb-auftrag.js'));
 ok('Buster der geänderten Dateien ab v6640', ['storage.js', 'objekt-reiter.js', 'ui.js', 'modal-boarding-skin.js'].every((f) => /^v66[4-9]\d|^v6[7-9]\d\d|^v[7-9]\d{3}/.test(buster(f) || '')), ['storage.js', 'objekt-reiter.js', 'ui.js', 'modal-boarding-skin.js'].map((f) => f + '=' + buster(f)));
 function fensterBefund(q) {
   const f = [];
@@ -127,11 +127,125 @@ function fensterBefund(q) {
 ok('Fenster: nur Schließen/×/Esc, kein Klick daneben, Boarding-Rahmen, „Übernehmen“/„Nicht jetzt“', fensterBefund(QUELLE).length === 0, fensterBefund(QUELLE));
 const iH = SK.indexOf("'aus dem marktbericht'"), iM = SK.indexOf("t.indexOf('expos') >= 0 || t.indexOf('markt') >= 0");
 ok('Kopf des Fensters: eigene Regel VOR der Regel „markt“ (sonst Titel „Unterlagen: PDF oder Foto“)', iH > 0 && iM > iH);
-ok('„Berichte ansehen“ und dpMbBerichteZeigen zeigen die Liste im Reiter Objekt', /closest\('#oe-mb-liste'\)\) \{[\s\S]{0,400}DpMbBerichte\.zeigen\(\)/.test(OR) && /function dpMbBerichteZeigen\(\) \{[\s\S]{0,300}DpMbBerichte\.zeigen\(\)/.test(UI));
+ok('„Alle Berichte“ (#oe-mb-liste) öffnet das Fenster; dpMbBerichteZeigen: Selbst nutzen Fenster, Kapitalanlage Deal-Aktion', /closest\('#oe-mb-liste'\)\) \{[\s\S]{0,700}DpMbBerichte\.zeigen\(\)/.test(OR) && /function dpMbBerichteZeigen\(\) \{[\s\S]{0,700}eig-obj[\s\S]{0,200}DpMbBerichte\.zeigen\(\)[\s\S]{0,80}DpMbBerichte\.zurDealAktion\(\)/.test(UI));
 ok('Proxy: Anschrift aus der Objekt-Tabelle des angemeldeten Nutzers, nie aus dem Browser', /FROM objects WHERE id = \$1 AND user_id = \$2", \[ref, req\.user\.id\]/.test(BE) && /router\.post\('\/objects\/zuordnen', authenticate/.test(BE) && /router\.get\('\/objects\/ohne-bezug', authenticate/.test(BE) && !/b\.str|req\.query\.str/.test(BE.slice(BE.indexOf('_objektAnschrift'), BE.indexOf('_objektAnschrift') + 2500)));
 ok('mb-Backend: Liste UND Zuordnen prüfen dieselbe Anschrift (adressePasst), nur ohne Objektbezug', (MB.match(/adressePasst\(/g) || []).length >= 2 && /external_ref IS NULL AND report_id IS NOT NULL/.test(MB) && /schon_zugeordnet/.test(MB) && /adresse_passt_nicht/.test(MB) && /AND external_ref IS NULL", \[ref, s\.id, uid\]/.test(MB));
 ok('nacktes fetch nicht verwendet (zentraler 401-Handler)', !/\bfetch\(/.test(QUELLE));
 ok('Gold nur über Whitelabel-Token', !/#C9A84C(?!\))/i.test(QUELLE.replace(/var\(--wl-c9a84c, #C9A84C\)/g, '')) && !/#E8CC7A(?!\))/i.test(QUELLE.replace(/var\(--wl-e8cc7a, #E8CC7A\)/g, '')) && !/#b8932f(?!\))/i.test(QUELLE.replace(/var\(--wl-b8932f, #b8932f\)/g, '')));
+
+/* ── D · v6690: Kopfzeile, Fenster „Alle Berichte“, Ausblenden statt Löschen ── */
+console.log('── D · Kopfzeile nur jüngster Bericht, Fenster, Ausblenden (v6690)');
+/* Modul im vm mit Feldern, Spionen für Backend und Speichern. Gibt { M, felder, api, gespeichert, streifen } zurück. */
+function modulMitDom(quelle, o = {}) {
+  const felder = { _mb_ausgeblendet: { value: o.aus || '' }, _mb_uebernahme: { value: '{"rid":9001}' }, _mb_state: { value: '{"ts":"x","sv":{"wert":1}}' } };
+  Object.values(felder).forEach((f) => { f.dispatchEvent = () => true; });
+  const streifen = { innerHTML: '', parentNode: { classList: { toggle() {} } } };
+  const api = [], gespeichert = [], geschickt = [];
+  const fenster = {
+    document: {
+      readyState: 'complete', body: { classList: { contains: (k) => k === 'eig-obj' ? !!o.eig : false }, appendChild() {} },
+      getElementById: (id) => felder[id] || (id === 'oe-mb-letzter' ? streifen : null),
+      querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {},
+      head: { appendChild() {} }, createElement: () => ({ style: {}, setAttribute() {} })
+    },
+    _currentObjKey: '11111111-2222-4333-8444-555555555555',
+    Auth: { apiCall: (pfad, opt) => { api.push(((opt && opt.method) || 'GET') + ' ' + pfad); return Promise.resolve({ history: [] }); } },
+    fetch: (u, opt) => { api.push('fetch ' + ((opt && opt.method) || 'GET') + ' ' + u); return Promise.resolve({}); },
+    saveObj: () => { gespeichert.push(1); },
+    Event: function (t) { this.type = t; }, CustomEvent: function (t) { this.type = t; },
+    dispatchEvent: (e) => { geschickt.push(e.type); return true; },
+    addEventListener() {}, setTimeout: () => 0, clearTimeout() {}, Intl, Date, JSON, Math, Number, String, Object, Array, Promise, isFinite, parseFloat, parseInt
+  };
+  fenster.window = fenster;
+  vm.createContext(fenster);
+  vm.runInContext(quelle, fenster, { filename: 'mb-berichtsliste.js' });
+  const M = fenster.DpMbBerichte;
+  M._zustand().key = fenster._currentObjKey;
+  M._zustand().liste = [
+    { report_id: 9003, created_at: '2026-12-08T09:00:00Z', wert_stufe: '1', market_value: 300000, angebot_abschlag_pct: 5 },
+    { report_id: 9002, created_at: '2026-12-08T08:00:00Z', wert_stufe: '3', fuehrend: 'sachwert', sachwert_eur: 392124, market_value: 434000, angebot_abschlag_pct: 5.8, wertermittlungsstichtag: '{"datum":"2026-11-04"}' },
+    { report_id: 9001, created_at: '2026-12-01T08:00:00Z', wert_stufe: '2', market_value: 410000, angebot_abschlag_pct: 5.8 }
+  ];
+  return { M, felder, api, gespeichert, geschickt, streifen };
+}
+const ZAEHL_DAT = (h) => (h.match(/\d{2}\.\d{2}\.\d{4}/g) || []).length;
+function streifenBefund(quelle) {
+  const f = [];
+  const a = modulMitDom(quelle);
+  const s1 = a.M._streifenHtml();
+  if (ZAEHL_DAT(s1) !== 1) f.push('mehr als ein Bericht in der Zeile (' + ZAEHL_DAT(s1) + ' Daten)');
+  if (!/data-mbk-rid="9003"/.test(s1)) f.push('nicht der jüngste Bericht (9003, Stufe 1)');
+  if (!/Stufe 1/.test(s1) || !/300\.000 €/.test(s1)) f.push('Stufe oder Wert fehlt');
+  if (!/id="oe-mb-liste"[^>]*>Alle Berichte \(3\)</.test(s1)) f.push('„Alle Berichte (3)“ fehlt');
+  if (!/data-mbl-deal/.test(s1)) f.push('Kapitalanlage ohne Absprung in die Deal-Aktion');
+  const b = modulMitDom(quelle, { aus: '{"9003":"2026-12-08T10:00:00Z"}' });
+  const s2 = b.M._streifenHtml();
+  if (!/data-mbk-rid="9002"/.test(s2) || !/392\.124 €/.test(s2) || !/Verkehrswert/.test(s2)) f.push('ausgeblendeter Bericht steht noch in der Zeile');
+  if (!/data-mbl-ansehen="9002"/.test(s2) || !/data-mbl-pdf="9002"/.test(s2)) f.push('Stufe 3 ohne Ansehen/PDF');
+  if (!/Alle Berichte \(2\)/.test(s2)) f.push('Zahl ohne die ausgeblendeten falsch');
+  const c = modulMitDom(quelle, { eig: true });
+  if (/data-mbl-deal/.test(c.M._streifenHtml())) f.push('Selbst nutzen mit Absprung in die Deal-Aktion (die es dort nicht gibt)');
+  return f;
+}
+ok('Kopfzeile: nur der jüngste eingeblendete Bericht (Datum, Stufe, Wert, Ansehen/PDF, „Alle Berichte (n)“), Deal-Aktion nur bei Kapitalanlage', streifenBefund(QUELLE).length === 0, streifenBefund(QUELLE));
+async function ausblendenBefund(quelle) {
+  const f = [];
+  const a = modulMitDom(quelle);
+  const vorher = { u: a.felder._mb_uebernahme.value, s: a.felder._mb_state.value };
+  const r = a.M.ausblenden(9002);
+  await new Promise((x) => setImmediate(x));
+  if (!r) f.push('ausblenden() meldet false');
+  if (a.api.length) f.push('Aufruf ans Backend: ' + a.api.join(', '));
+  let o = null; try { o = JSON.parse(a.felder._mb_ausgeblendet.value); } catch (e) {}
+  if (!o || !o['9002']) f.push('kein Merker am Objekt');
+  if (!a.M.istAusgeblendet(9002)) f.push('istAusgeblendet falsch');
+  if (!a.gespeichert.length) f.push('nicht gespeichert');
+  if (a.felder._mb_uebernahme.value !== vorher.u || a.felder._mb_state.value !== vorher.s) f.push('_mb_uebernahme oder _mb_state verändert');
+  if (!a.geschickt.includes('dp:mb-berichte-geaendert')) f.push('Deal-Aktion erfährt nichts');
+  if (!a.M._zustand().liste.some((x) => x.report_id === 9002)) f.push('Bericht aus der Liste entfernt statt ausgeblendet');
+  a.M.einblenden(9002);
+  if (a.M.istAusgeblendet(9002) || a.felder._mb_ausgeblendet.value !== '') f.push('Rückgängig wirkt nicht');
+  if (a.api.length) f.push('Einblenden ruft das Backend');
+  return f;
+}
+const ausBefund = await ausblendenBefund(QUELLE);
+ok('Ausblenden: nur Merker am Objekt, kein Backend (kein DELETE, kein Kontingent), Übernahme/Karte unberührt, Rückgängig', ausBefund.length === 0, ausBefund);
+ok('Quelltext: kein endgültiges Löschen im Modul (kein DELETE, keine Route reports/:id)', !/method:\s*'DELETE'|'DELETE'|reports\/'\s*\+/.test(QUELLE));
+{
+  const a = modulMitDom(QUELLE, { aus: '{"9002":"2026-12-08T10:00:00Z"}' });
+  a.M._zustand().liste.unshift({ report_id: 9004, created_at: '2026-12-08T11:00:00Z', wert_stufe: '3', fuehrend: 'sachwert', sachwert_eur: 400000 });
+  a.M.ausblenden(9004); a.api.length = 0;
+  a.M._zustand().liste.push({ report_id: 9000, created_at: '2026-12-08T07:00:00Z', wert_stufe: '3', fuehrend: 'sachwert', sachwert_eur: 380000 });
+  a.M.fragen();
+  ok('Rückfrage zur Übernahme nimmt nur eingeblendete Stufe-3-Berichte (9004 und 9002 ausgeblendet → 9000)', a.api.length === 1 && /reports\/one\?id=9000$/.test(a.api[0]), a.api);
+}
+const DAB = lies('frontend/js/deal-action-boarding.js');
+ok('Deal-Aktion: ✕ blendet über DpMbBerichte.ausblendenFragen aus, Liste ohne Ausgeblendete, „Alle Berichte im Fenster“, hört auf dp:mb-berichte-geaendert',
+  /onclick="DpMbBerichte\.ausblendenFragen\(' \+ rid \+ ', this\)">✕</.test(DAB) && /_MB\.istAusgeblendet\(h\.report_id\)/.test(DAB) && /onclick="DpMbBerichte\.zeigen\(\)">Alle Berichte im Fenster/.test(DAB) && /'dp:mb-berichte-geaendert'/.test(DAB));
+function listenFensterBefund(q) {
+  const f = [];
+  const i = q.indexOf('function fensterOeffnen()'), j = q.indexOf('function fensterZu()');
+  const teil = i > 0 && j > i ? q.slice(i, j) : '';
+  if (!teil) f.push('fensterOeffnen fehlt');
+  if (/e\.target === ov|ov\.onclick\s*=|ov\.addEventListener\('click'/.test(teil)) f.push('Klick daneben schließt');
+  if (!/e\.key !== 'Escape'/.test(teil)) f.push('kein Esc');
+  if (!/className = 'oabi-ov dp-mbl-mode'/.test(teil)) f.push('nicht im Boarding-Rahmen');
+  if (!/<div class="oabi-foot"><button type="button" class="oabi-btn" data-mbl-zu="1">Schließen</.test(teil)) f.push('„Schließen“ ist nicht der erste Knopf (das × klickt ihn)');
+  if (!/<h3>Marktberichte dieses Objekts<\/h3>/.test(teil)) f.push('Titel fehlt');
+  return f;
+}
+ok('Fenster „Alle Berichte“: nur Schließen/×/Esc, kein Klick daneben, Boarding-Rahmen', listenFensterBefund(QUELLE).length === 0, listenFensterBefund(QUELLE));
+const iL = SK.indexOf("'marktberichte dieses objekts'");
+ok('Kopf des Fensters „Alle Berichte“: eigene Regel VOR der Regel „markt“', iL > 0 && iM > iL);
+ok('Fenster: Zeilen mit Ansehen, PDF, Werte übernehmen (Stufe 3), Ausblenden; Bereiche Vorschläge und Ausgeblendet mit „wieder einblenden“',
+  /data-mbl-uebernehmen=/.test(QUELLE) && /data-mbl-aus=/.test(QUELLE) && /data-mbl-ein=/.test(QUELLE) && /data-mbl-zuordnen=/.test(QUELLE) && />Ausgeblendet · ' \+ B\.length/.test(QUELLE) && /Rückgängig/.test(QUELLE));
+{
+  const box = IX.slice(IX.indexOf('<div id="oe-abruf-box"'), IX.indexOf('<div id="oe-abruf-box"') + 1600);
+  ok('index.html: Kopfzeile #oe-mb-letzter im Titel der Box, die Fußzeile mit der Liste ist weg, Feld _mb_ausgeblendet',
+    /<div class="card-title">Marktbericht abrufen [\s\S]{0,120}<span id="oe-mb-letzter" class="oe-mbk"><\/span>/.test(box) && !/class="oe-abruf-foot"/.test(box) && /<input type="hidden" id="_mb_ausgeblendet" value="">/.test(IX));
+}
+ok('_mb_ausgeblendet gespeichert (FIELDS) und beim Laden zurückgesetzt (resetFields)', /'_mb_ausgeblendet'/.test(felder) && /'_mb_ausgeblendet'/.test(reset));
+ok('Buster ab v6690: deal-action-boarding, objekt-reiter, ui, storage, modal-boarding-skin', ['deal-action-boarding.js', 'objekt-reiter.js', 'ui.js', 'storage.js', 'modal-boarding-skin.js'].every((f) => /^v669\d|^v6[7-9]\d\d|^v[7-9]\d{3}/.test(buster(f) || '')), ['deal-action-boarding.js', 'objekt-reiter.js', 'ui.js', 'storage.js', 'modal-boarding-skin.js'].map((f) => f + '=' + buster(f)));
 
 /* ── G · Gegenprobe ──────────────────────────────────────────────── */
 console.log('── G · Gegenprobe');
@@ -143,6 +257,13 @@ const WZ = MZ.werteAus(PAYLOAD, ZEILE, LEER);
 ok('vorgehakter Zins wird rot', z(WZ, 'lzs_pct').an === true);
 ok('Fenster mit Klick daneben wird rot', fensterBefund(QUELLE.replace("ov.addEventListener('click', function (e) {", "ov.addEventListener('click', function (e) { if (e.target === ov) { zu(true); return; }")).includes('Klick daneben schließt'));
 ok('ohne resetFields-Eintrag wird rot', !/'_mb_uebernahme'/.test(ST.replace(/\n\s*'_mb_uebernahme',\s*\/\* v6640: sonst[^\n]*/, '').slice(ST.indexOf('var resetFields'), ST.indexOf('var resetFields') + 14000)));
+
+/* v6690 · Gegenproben */
+ok('Zeile mit allen Berichten statt nur dem jüngsten wird rot', streifenBefund(QUELLE.replace("var h = A[0], w = hauptwert(h), st = String(h.wert_stufe || '');", "var h = A[0], w = hauptwert(h), st = String(h.wert_stufe || ''); return A.map(function (x) { return datum(x.created_at); }).join(' ') + ' data-mbk-rid=\"' + (h.report_id | 0) + '\"';")).length > 0);
+ok('Zeile ohne Rücksicht auf Ausgeblendete wird rot', streifenBefund(QUELLE.replace('function aktive() { return Z.liste.filter(function (x) { return !istAus(x.report_id); }); }', 'function aktive() { return Z.liste.slice(); }')).length > 0);
+ok('Ausblenden als endgültiges Löschen (DELETE ans Backend) wird rot', (await ausblendenBefund(QUELLE.replace("var o = aus(); o[String(rid)] = new Date().toISOString();", "api('/marktbericht/reports/' + rid, { method: 'DELETE' }); var o = aus(); o[String(rid)] = new Date().toISOString();"))).length > 0);
+ok('Ausblenden, das den Bericht aus der Liste entfernt, wird rot', (await ausblendenBefund(QUELLE.replace("Z.zuletztAus = rid; Z.ausFrage = null;", "Z.zuletztAus = rid; Z.ausFrage = null; Z.liste = Z.liste.filter(function (x) { return (x.report_id | 0) !== rid; });"))).length > 0);
+ok('Fenster „Alle Berichte“ mit Klick daneben wird rot', listenFensterBefund(QUELLE.replace("doc.body.appendChild(ov);\n    function escL(e) {", "doc.body.appendChild(ov);\n    ov.addEventListener('click', function (e) { if (e.target === ov) fensterZu(); });\n    function escL(e) {")).includes('Klick daneben schließt'));
 
 /* ── --live · Staging, nur lesend ────────────────────────────────── */
 if (process.argv.includes('--live')) {
