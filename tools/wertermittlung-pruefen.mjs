@@ -2313,13 +2313,23 @@ try {
     const ref = (r && r.ref) || (r && r.input) || r || {};
     pruefe('B', 'B-GEW7', 'Mapper: ausst_anteile -> ausstattung_anteile (nur zwei und mehr Stufen)', JSON.stringify(ref.ausstattung_anteile) === '{"fussboeden":[2,4]}', JSON.stringify(ref.ausstattung_anteile));
   } else pruefe('B', 'B-GEW7', 'Mapper-Funktion gefunden', false, Object.keys(mfn).join(','));
-  /* Kette: Orchestrator setzt ausstattung_herkunft.woher und reicht ausstattung_anteile durch, CrossCheck gibt beides in BEIDE Sachwertlaeufe */
-  const srcCC = fs.readFileSync(path.join(SRC, 'services/CrossCheckService.js'), 'utf8');
+  /* Kette, ECHTER Lauf (v6590a): CrossCheck.compute mit ref + Parametern so, wie der Orchestrator sie baut
+     (p.ausstattung ist dort IMMER gesetzt). Bis v6590 las dieser Punkt nur den Quelltext und war gruen, waehrend
+     die Herkunft im Nur-Wert-Lauf auf Staging nie ankam. */
   const srcRO = fs.readFileSync(path.join(SRC, 'services/ReportOrchestrator.js'), 'utf8');
-  pruefe('B', 'B-GEW8', 'Kette: CrossCheck reicht ausstattung_woher und ausstattung_anteile in beide Sachwertläufe, Orchestrator führt beide',
-    (srcCC.match(/ausstattung_woher: \(p && p\.ausstattung\) \? null : \(\(ref\.ausstattung_herkunft && ref\.ausstattung_herkunft\.woher\)/g) || []).length === 2
-    && (srcCC.match(/ausstattung_anteile: \(p && p\.ausstattung_anteile\) \|\| ref\.ausstattung_anteile/g) || []).length === 2
+  const parBlock = srcRO.slice(srcRO.indexOf('/* WNHK-2 · Sachwert-Eingaben */'), srcRO.indexOf('ags: ref.ags || null,   /* v1075-WAGS-2'));
+  pruefe('B', 'B-GEW8', 'Orchestrator-Parameter führen ausstattung_woher und ausstattung_anteile (Sachwert-Eingaben)',
+    /ausstattung_woher: \(ref\.ausstattung_herkunft && ref\.ausstattung_herkunft\.woher\) \|\| null/.test(parBlock) && /ausstattung_anteile: ref\.ausstattung_anteile \|\| null/.test(parBlock)
     && /ausstattung_anteile: \(input\.ausstattung_anteile/.test(srcRO) && /woher: _zus\.woher/.test(srcRO));
+  const refH = { property_type: 'haus', property_subtype: 'efh', living_area: 140, build_year: 2007, plot_area: 730, nhk_typ: '1.21', standardstufe: 4, bgf: 190,
+    ausstattung: aus, ausstattung_herkunft: { woher } };
+  const parH = (x) => Object.assign({ brw_sqm: 200, nhk_typ: '1.21', standardstufe: 4, bgf_direkt: 190, ausstattung: aus,
+    ausstattung_woher: woher }, x || {});
+  const lvH = { available: true, value_sqm: 200 };
+  const k1 = kw((compute(refH, lvH, null, null, parH()) || {}).sachwert || { staffel: [] });
+  wert('B', 'B-GEW9', 'Kette compute (Parameter wie Orchestrator): Habighorst rechnet Stufe 4', k1, 1215);
+  const k2 = kw((compute(Object.assign({}, refH, { ausstattung_herkunft: null }), lvH, null, null, parH({ ausstattung_woher: null })) || {}).sachwert || { staffel: [] });
+  wert('B', 'B-GEW9', 'Gegenprobe compute: Parameter ohne Herkunft -> gewogen 1.074 (der Fehler bis v6590)', k2, 1074);
   E.B.faelle++;
 } catch (e) { pruefe('B', 'B-GEW0', 'Gewerke-Abschnitt', false, e.message); }
 

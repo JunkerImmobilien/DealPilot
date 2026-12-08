@@ -747,7 +747,7 @@ export const CrossCheckService = {
         /* v1074-WAUS9-5 · Kette. */
         ausstattung: (p && p.ausstattung) || ref.ausstattung || null,
         /* gewerke-tipps-1 (v6590): Herkunft je Gewerk (eigene Angabe / abgeleitet) und Mehrfachauswahl */
-        ausstattung_woher: (p && p.ausstattung) ? null : ((ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null),
+        ausstattung_woher: (p && p.ausstattung_woher) || (ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null,
         ausstattung_anteile: (p && p.ausstattung_anteile) || ref.ausstattung_anteile || null,
         bauteile_hk: (p && p.bauteile_hk) || ref.bauteile_hk || null,
         bauteile_detail: (p && p.bauteile_detail) || ref.bauteile_detail || null,
@@ -939,7 +939,7 @@ export const CrossCheckService = {
             garagen_baujahr: (p && p.garagen_baujahr) || ref.garagen_baujahr || null, baujahr_haus: ref.build_year || null, stichtag_jahr: _wst.datum.getFullYear(),   /* v3043 */
             /* v1074-WAUS9-9 · Kette, zweiter Lauf. */
             ausstattung: (p && p.ausstattung) || ref.ausstattung || null,
-            ausstattung_woher: (p && p.ausstattung) ? null : ((ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null),   /* v6590 */
+            ausstattung_woher: (p && p.ausstattung_woher) || (ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null,   /* v6590 */
             ausstattung_anteile: (p && p.ausstattung_anteile) || ref.ausstattung_anteile || null,
             bauteile_hk: (p && p.bauteile_hk) || ref.bauteile_hk || null,
             bauteile_detail: (p && p.bauteile_detail) || ref.bauteile_detail || null,
