@@ -81,7 +81,7 @@ setTimeout(function(){h.removeAttribute('data-wl-wartet');},3000);var lw=functio
 <link rel="stylesheet" href="css/finanzierung-raster.css?v=v5240f1"><!-- v3238 - Marcel 09.11.2026: Reiter Finanzierung in Gruppen, Anschlussfinanzierung als eigener Kasten; v3261: Eckdaten-Kacheln und eingeklappte Gruppen je Darlehen -->
 <link rel="stylesheet" href="css/deal-aktion-karten.css?v=v3253"><!-- v3232 · Marcel 08.11.2026: Deal-Aktion in weißen Karten wie Reiter Objekt -->
 <link rel="stylesheet" href="css/objekt-ansichten.css?v=v5670">
-<link rel="stylesheet" href="css/objekt-profi.css?v=v6760a"><!-- v6760 objekt-profi-1 · Marcel 08.12.2026: Lage-Kacheln, Wertanker, Unterschiede als Karten --><!-- v3237 · Marcel 09.11.2026: Reiter Objekt - Lage kompakt, Wertparameter als Kacheln, Bodenrichtwert-Karte -->
+<link rel="stylesheet" href="css/objekt-profi.css?v=v6760b"><!-- v6760 objekt-profi-1 · Marcel 08.12.2026: Lage-Kacheln, Wertanker, Unterschiede als Karten --><!-- v3237 · Marcel 09.11.2026: Reiter Objekt - Lage kompakt, Wertparameter als Kacheln, Bodenrichtwert-Karte -->
   <link rel="stylesheet" href="css/legal.css?v=v3370">
 <link rel="stylesheet" href="css/pricing-modal.css?v=v3410">
 <!-- V63.77: RND-Modul (Restnutzungsdauer-Gutachten) -->
@@ -1409,7 +1409,7 @@ label.dp-required.qc-required::after {
           
           <div class="f"><label>Zusätzliche Fläche / Hinterland (m²)</label><div class="iw"><input id="hinterland_qm" type="text" inputmode="decimal" placeholder="außerhalb des Baulands" class="tr"><span class="sfx">m²</span></div></div>
       <!-- hinterland-1 · 08.12.2026 · Knopf „berechnen“: Vorschlag (amtlich, sonst DealPilot-Näherung), Übernahme nur per Klick (hinterland-vorschlag.js) -->
-      <div class="f"><label>Wertansatz Hinterland (€/m²) <button type="button" class="btn-brw" id="hinterland-btn" onclick="DpHinterland.berechnen()" title="Wertansatz vorschlagen: amtlicher Ansatz des Gutachterausschusses, sonst DealPilot-Näherung. Übernommen wird nur per Klick." style="padding:0 7px;font-size:11px;margin-left:4px">berechnen</button></label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div><input type="hidden" id="hinterland_herkunft"></div>
+      <div class="f"><label>Wertansatz Hinterland (€/m²) <button type="button" id="hinterland-btn" onclick="DpHinterland.berechnen()" title="Wertansatz vorschlagen: amtlicher Ansatz des Gutachterausschusses, sonst DealPilot-Näherung. Übernommen wird nur per Klick." style="margin-left:6px;padding:0 6px;font-size:10.5px;line-height:15px;height:17px;border:1px solid var(--wl-c9a84c, #C9A84C);border-radius:4px;background:transparent;color:inherit;cursor:pointer;vertical-align:baseline">berechnen</button></label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div><input type="hidden" id="hinterland_herkunft"></div>
       <!-- hinterland-1 · Art statt Haken „rentierlich“ (Altbestand: rentierlich ja = verpachtet); hinterland_rentierlich folgt versteckt -->
       <div class="f"><label>Art der Zusatzfläche</label><div class="iw"><select id="hinterland_art">
         <option value="">Garten / Hinterland · ohne eigenen Ertrag (Standard)</option>
@@ -4303,7 +4303,7 @@ label.dp-required.qc-required::after {
 <script src="js/qc-bridge.js?v=v6540"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
 <script src="js/flurstueck-vorschlag.js?v=v6610a"></script>
-<script src="js/hinterland-vorschlag.js?v=v6670"></script>
+<script src="js/hinterland-vorschlag.js?v=v6670g"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
 <script src="js/objektart-felder.js?v=v5470d4"></script>
@@ -4312,7 +4312,7 @@ label.dp-required.qc-required::after {
 <!-- v3073: Detailgrad Einsteiger · Fortgeschritten · Experte - Zuordnung (erzeugt aus design/Vorschläge/arbeitsbereich-detailgrad-zuordnung.json) und Modul -->
 <script src="js/data/detailgrad-zuordnung.js?v=v3950"></script>
 <script src="js/detailgrad.js?v=v4810m"></script>
-<script src="js/objekt-reiter.js?v=v6760a"></script>
+<script src="js/objekt-reiter.js?v=v6760b"></script>
 <script src="js/stufe3-vorschau.js?v=v6680"></script><!-- v6680 · stufe3-vorschau-1: erreichbare Qualitätsstufe des Berichts Stufe 3 unter der Karte Detailgrad -->
 <script src="js/data/gebaeudestandard-anlage4.js?v=v6720"></script><script src="js/gewerke-tipps.js?v=v6720"></script><!-- v6590 gewerke-tipps-1 · v6720 gewerke-praxis-1 -->
 <script src="js/paket-import.js?v=v4810m"></script><!-- v3202 · Portfolio/Paket aus mehreren Objekten -->
