@@ -277,6 +277,21 @@ function gewerkeAus(d) {
   });
   return n ? o : null;
 }
+/* v6590 · gewerke-tipps-1 · Mehrfachauswahl je Gewerk (Feld `ausst_anteile`, JSON
+   { "fussboeden": [3, 4] }). Nur ganze Stufen 1-5, mindestens zwei verschiedene; ob das
+   Mittel zur eingetragenen Stufe passt, prueft der Rechenkern (nhk2010.anteileFuer). */
+function anteileAus(d) {
+  let roh = d.ausst_anteile;
+  if (!roh) return null;
+  if (typeof roh === 'string') { try { roh = JSON.parse(roh); } catch (e) { return null; } }
+  if (!roh || typeof roh !== 'object') return null;
+  const o = {};
+  Object.keys(GEWERKE).forEach((k) => {
+    const a = Array.isArray(roh[k]) ? [...new Set(roh[k].map(Number).filter((v) => Number.isInteger(v) && v >= 1 && v <= 5))] : [];
+    if (a.length >= 2) o[k] = a.sort();
+  });
+  return Object.keys(o).length ? o : null;
+}
 
 /* v2210 · GEWERBE AUS DEN MFH-EINHEITEN.
    Bis hier kam von den Einheiten nur die ANZAHL an. Ein Wohn- und
@@ -650,6 +665,7 @@ export const DealPilotObjectMapper = {
       aussenanlagen: num(pick(d, ['aussenanlagen'])),
       bes_bauteile: num(pick(d, ['bes_bauteile'])),
       ausstattung: gewerkeAus(d),
+      ausstattung_anteile: anteileAus(d),   /* v6590 */
       /* v2383 · Die Felder sind Euro (Formular: „Balkone (€)"). Ein Betrag unter 100 € ist keine
          Herstellungskostenangabe, sondern fast sicher eine STUECKZAHL (gemessen: btl_balkone = 2 und 1).
          Er wird nicht gerechnet und im Bericht benannt. */
