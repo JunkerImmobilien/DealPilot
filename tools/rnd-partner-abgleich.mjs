@@ -23,6 +23,11 @@
    ══════════════════════════════════════════════════════════════════════ */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import pfad from 'node:path';
+/* v6910 · die Jahreszahl des Partners kommt aus der EINEN Stelle (evalionClient.ergebnisNormal) */
+const evN = createRequire(import.meta.url)(pfad.join(pfad.dirname(fileURLToPath(import.meta.url)), '..', 'backend/src/services/evalionClient.js')).ergebnisNormal;
 
 const arg = process.argv.slice(2);
 const hat = (n) => arg.includes('--' + n);
@@ -50,10 +55,10 @@ export function faelleBauen(roh) {
     const e = r.ergebnis || {}, k = r.kern || {}, ein = r.eingaben || {};
     const bj = (ein.property && ein.property.constructionYear) || (k.eingabe && k.eingabe.baujahr) || null;
     const punkte = k.eingabe && k.eingabe.modPoints != null ? Number(k.eingabe.modPoints) : null;
-    /* v6900 · Vertrag 0.2.0: ohne Mittelwert zaehlt die Untergrenze der Spanne (darauf stuetzt der Partner seine AfA) */
-    const mitMittel = e.finalAverageRUL != null;
-    const partner = Number(mitMittel ? e.finalAverageRUL : e.lowerBoundRUL), kern = k.final_rnd != null ? Number(k.final_rnd) : null;
-    return { nr: r.nr, zeit: r.zeit, objekt: r.objekt, umgebung: r.umgebung, baujahr: bj, punkte, partner, partnerBasis: mitMittel ? 'mittelwert' : 'untergrenze', spanne: e.finalRangeRUL || null,
+    /* v6910 · Vertrag 0.2.0: ohne Mittelwert zaehlt die MITTE der Spanne (Marcel 08.12.2026), Regel in evalionClient.ergebnisNormal */
+    const n = evN(e) || {};
+    const partner = Number(n.rnd_jahre), kern = k.final_rnd != null ? Number(k.final_rnd) : null;
+    return { nr: r.nr, zeit: r.zeit, objekt: r.objekt, umgebung: r.umgebung, baujahr: bj, punkte, partner, partnerBasis: n.rnd_basis || null, spanne: e.finalRangeRUL || null,
       partnerAfa: e.annualDepreciation, technisch: e.technicalMethodResult, punktraster: e.pointGridMethodResult,
       kern, kernVerfahren: k.verfahren || null, kernFehlt: k.fehlt || (kern == null ? 'kein Kernwert' : null),
       diff: kern != null && isFinite(partner) ? kern - partner : null };

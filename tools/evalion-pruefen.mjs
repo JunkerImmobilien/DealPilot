@@ -336,16 +336,29 @@ pruefe('Schalter: verbindliches Absenden an gutachten.org Standard AUS (Status �
 
 /* ── G v6900 · Vertrag 0.2.0 (08.12.2026): kein Mittelwert, Mail-Meldung des Partners ── */
 console.log('G  Ergebnis ohne Mittelwert, Mail-Meldung (evalionClient.ergebnisNormal / kundenMail)');
+/* v6910 · Marcel 08.12.2026: RND = MITTE der Spanne, kaufmaennisch auf ganze Jahre gerundet; die AfA des Partners bleibt 100 / Untergrenze */
 const n020 = ev.ergebnisNormal({ finalRangeRUL: '28 - 32', annualDepreciation: 3.57, lowerBoundRUL: 28, upperBoundRUL: 32 });
-pruefe('0.2.0: RND = Untergrenze der Spanne (wie die AfA des Partners: 100 / 28 = 3,57)', n020.rnd_jahre === 28 && n020.rnd_basis === 'untergrenze' && Math.round(10000 / n020.rnd_jahre) / 100 === 3.57, JSON.stringify(n020));
+pruefe('0.2.0: RND = Mitte der Spanne 28–32 → 30, AfA des Partners (3,57 = 100 / 28) bleibt unverändert', n020.rnd_jahre === 30 && n020.rnd_basis === 'mitte'
+  && n020.rnd_spanne_unten === 28 && n020.rnd_spanne_oben === 32 && n020.annualDepreciation === 3.57, JSON.stringify(n020));
+const n04224 = ev.ergebnisNormal({ finalRangeRUL: '33 - 37', lowerBoundRUL: 33, upperBoundRUL: 37, annualDepreciation: 3.03 });
+const n04225 = ev.ergebnisNormal({ finalRangeRUL: '18 - 22', lowerBoundRUL: 18, upperBoundRUL: 22, annualDepreciation: 5.56 });
+pruefe('26DP04224 (33–37) → 35, AfA 100 ÷ 35 = 2,86 %; 26DP04225 (18–22) → 20, AfA 5,00 %', n04224.rnd_jahre === 35 && Math.round(10000 / n04224.rnd_jahre) / 100 === 2.86
+  && n04225.rnd_jahre === 20 && Math.round(10000 / n04225.rnd_jahre) / 100 === 5, JSON.stringify([n04224.rnd_jahre, n04225.rnd_jahre]));
+const nUngerade = ev.ergebnisNormal({ lowerBoundRUL: 33, upperBoundRUL: 36 }), nUngerade2 = ev.ergebnisNormal({ lowerBoundRUL: 18, upperBoundRUL: 21 });
+pruefe('ungerade Breite: kaufmännisch gerundet (33–36 = 34,5 → 35; 18–21 = 19,5 → 20)', nUngerade.rnd_jahre === 35 && nUngerade2.rnd_jahre === 20, JSON.stringify([nUngerade.rnd_jahre, nUngerade2.rnd_jahre]));
+pruefe('nur Untergrenze bekannt: Untergrenze, so beschriftet', ev.ergebnisNormal({ lowerBoundRUL: 25 }).rnd_jahre === 25 && ev.ergebnisNormal({ lowerBoundRUL: 25 }).rnd_basis === 'untergrenze');
+pruefe('alte Ableitung im gespeicherten Ergebnis wird neu gerechnet (rnd_jahre 33 / untergrenze → 35 / mitte)',
+  ev.ergebnisNormal({ rnd_jahre: 33, rnd_basis: 'untergrenze', lowerBoundRUL: 33, upperBoundRUL: 37 }).rnd_jahre === 35);
 const nAlt = ev.ergebnisNormal({ finalRangeRUL: '12 - 16', finalAverageRUL: 10, lowerBoundRUL: 12, annualDepreciation: 8 });
 pruefe('alte Zeile mit Mittelwert bleibt beim Mittelwert (auch wenn er außerhalb der Spanne liegt)', nAlt.rnd_jahre === 10 && nAlt.rnd_basis === 'mittelwert');
 const nText = ev.ergebnisNormal({ finalRangeRUL: '22 - 26' });
-pruefe('nur Spannentext: Untergrenze aus dem Text, nie ein selbst gebildeter Mittelwert', nText.rnd_jahre === 22 && nText.rnd_basis === 'untergrenze');
+pruefe('nur Spannentext: Mitte aus dem Text (22–26 → 24)', nText.rnd_jahre === 24 && nText.rnd_basis === 'mitte');
 pruefe('ohne Zahl kein RND (leer, null, Text ohne Spanne)', ev.ergebnisNormal({}).rnd_jahre === undefined && ev.ergebnisNormal(null) === null && ev.ergebnisNormal({ finalRangeRUL: 'k. A.' }).rnd_jahre === undefined);
-/* Gegenprobe: ein Normalisierer, der den Mittelwert selbst bildet, muss hier rot werden */
-const falschNormal = (e) => Object.assign({}, e, { rnd_jahre: (Number(e.lowerBoundRUL) + Number(e.upperBoundRUL)) / 2 });
-pruefe('Gegenprobe: selbst gebildeter Mittelwert (30) wird erkannt', falschNormal({ lowerBoundRUL: 28, upperBoundRUL: 32 }).rnd_jahre !== n020.rnd_jahre);
+/* Gegenprobe: der alte Normalisierer (Untergrenze, v6900) muss gegen die Regel rot werden, ebenso ein ungerundeter Mittelwert */
+const untergrenzeNormal = (e) => Object.assign({}, e, { rnd_jahre: Number(e.lowerBoundRUL), rnd_basis: 'untergrenze' });
+const ungerundetNormal = (e) => Object.assign({}, e, { rnd_jahre: (Number(e.lowerBoundRUL) + Number(e.upperBoundRUL)) / 2 });
+pruefe('Gegenprobe: Untergrenze (33 statt 35) wird erkannt', untergrenzeNormal({ lowerBoundRUL: 33, upperBoundRUL: 37 }).rnd_jahre !== n04224.rnd_jahre);
+pruefe('Gegenprobe: ungerundeter Mittelwert (34,5 statt 35) wird erkannt', ungerundetNormal({ lowerBoundRUL: 33, upperBoundRUL: 36 }).rnd_jahre !== nUngerade.rnd_jahre);
 pruefe('Mail-Meldung: nur boolean des Partners, sonst null (nie geraten)', ev.kundenMail({ customerEmailWillBeSentByEvalion: false }) === false
   && ev.kundenMail({ customerEmailWillBeSentByEvalion: true }) === true && ev.kundenMail({ customerEmailWillBeSentByEvalion: 'false' }) === null && ev.kundenMail({}) === null && ev.kundenMail(null) === null);
 pruefe('Direktweg hält kunden_mail je Anfrage fest, Lesen führt zusammen statt zu ersetzen', route.includes('kunden_mail: ev.kundenMail(d)') && route.includes('COALESCE(ergebnis,jsonb_build_object()) || $5::jsonb')
@@ -353,8 +366,24 @@ pruefe('Direktweg hält kunden_mail je Anfrage fest, Lesen führt zusammen statt
 const direktRumpf = ev.liteZuDirekt({ requester: { email: 'a@b.test', firstName: 'A', lastName: 'B', title: 'company', companyName: 'C', phoneNumber: '+49 1' }, property: { type: 'apartment', constructionYear: 1998 } }, 'dp-x');
 pruefe('Direktweg sendet nur Vertragsfelder (kein ungeprüfter Mail-Schalter, Vertrag: additionalProperties false)', Object.keys(direktRumpf).sort().join(',') === 'idempotencyKey,property,requestDetails,requester'
   && Object.keys(direktRumpf.requester).every((k2) => ['title', 'firstName', 'lastName', 'companyName', 'email', 'phoneNumber', 'address'].includes(k2)) && direktRumpf.requester.email === 'a@b.test');
-pruefe('UI: Jahreszahl nur über rndJahre (rnd_jahre, Rückfall finalAverageRUL), Untergrenze beschriftet', /function rndJahre\(r\)/.test(ui) && (ui.match(/finalAverageRUL/g) || []).length === 2
-  && ui.includes('untere Grenze der Spanne'));
+pruefe('UI: Jahreszahl nur über rndJahre (rnd_jahre, Rückfall finalAverageRUL), Mitte und Untergrenze beschriftet', /function rndJahre\(r\)/.test(ui) && (ui.match(/finalAverageRUL/g) || []).length === 2
+  && ui.includes('Mitte der Spanne ') && ui.includes('untere Grenze der Spanne') && ui.includes('rechnet mit der Untergrenze'));
+/* v6910 · UI-Texte am echten Modul (vm, ohne DOM) */
+{
+  const vm = require('vm');
+  const fen = { addEventListener() {} };
+  const ctx = { window: fen, document: { readyState: 'loading', addEventListener() {} }, console, setTimeout, clearTimeout };
+  vm.createContext(ctx); vm.runInContext(ui, ctx);
+  const G = fen.DpGutachterpartner;
+  const herk = G._rndHerkunft(n04224), afaP = G._partnerAfaText(n04224, G._unsereAfa(G._rndJahre(n04224)));
+  pruefe('UI 26DP04224: „35 Jahre, Mitte der Spanne 33 bis 37“, AfA 2,86 %, Partner „rechnet mit der Untergrenze: 3,03 % (100 ÷ 33 Jahre)“',
+    G._rndJahre(n04224) === 35 && herk === 'Restnutzungsdauer, Mitte der Spanne 33 bis 37 Jahre' && Math.round(G._unsereAfa(35) * 100) / 100 === 2.86
+    && afaP === 'gutachten.org rechnet mit der Untergrenze: 3,03 % (100 ÷ 33 Jahre)', JSON.stringify([herk, afaP]));
+  pruefe('UI: Grundlage für den Reiter Steuer nennt die Spanne', G._rndZusatz(n04225) === 'Mitte der Spanne 18 bis 22 Jahre', G._rndZusatz(n04225));
+  pruefe('UI: Partner-AfA nicht auf der Untergrenze → „nennt“, gleich unserer → kein Zusatz',
+    G._partnerAfaText({ annualDepreciation: 4.1, rnd_spanne_unten: 33 }, 2.86) === 'gutachten.org nennt 4,10 %' && G._partnerAfaText({ annualDepreciation: 2.86 }, 100 / 35) === '');
+  pruefe('Gegenprobe UI: mit Untergrenze-Ergebnis stünde „untere Grenze“ statt „Mitte“', G._rndHerkunft(untergrenzeNormal({ lowerBoundRUL: 33, upperBoundRUL: 37 })).indexOf('Mitte') === -1);
+}
 
 /* ── D Live gegen die TEST-Umgebung ─────────────────────────────────── */
 if (arg('live')) {

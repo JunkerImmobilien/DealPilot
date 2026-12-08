@@ -197,17 +197,30 @@ function pfadVonDirekt(p) {
    Deshalb EINE Stelle fuer die Jahreszahl: alter Mittelwert, wo er gespeichert ist, sonst die Untergrenze der Spanne
    (dieselbe Zahl, auf die gutachten.org seine AfA stuetzt). Kein selbst gebildeter Mittelwert.
    Dazu meldet die Antwort customerEmailWillBeSentByEvalion (boolean, nur Antwortfeld) — ob der Partner selbst eine
-   Mail an den Anfragenden schickt. Ein Eingabefeld zum Abschalten steht im Vertrag NICHT (additionalProperties: false). */
+   Mail an den Anfragenden schickt. Ein Eingabefeld zum Abschalten steht im Vertrag NICHT (additionalProperties: false).
+
+   v6910 · Entscheidung Marcel 08.12.2026: als Restnutzungsdauer gilt die MITTE der Spanne, nicht die Untergrenze.
+   Regel: Mitte = (Untergrenze + Obergrenze) / 2, auf ganze Jahre kaufmaennisch gerundet (x,5 nach oben):
+   33–37 → 35, 18–22 → 20, 33–36 → 34,5 → 35. Grenzen aus lowerBoundRUL/upperBoundRUL, sonst aus dem Spannentext.
+   Rangfolge: gespeicherter alter Mittelwert (finalAverageRUL, API vor 0.2.0) → Mitte der Spanne → nur Untergrenze
+   bekannt → Untergrenze (rnd_basis 'untergrenze'). Die AfA des Partners (annualDepreciation = 100 / Untergrenze)
+   bleibt unveraendert im Ergebnis; die Oberflaeche nennt sie getrennt („rechnet mit der Untergrenze“). */
+function grenzeZahl(v) { if (v == null || v === '') return NaN; const n = Number(String(v).replace(',', '.')); return isFinite(n) && n > 0 ? n : NaN; }
 function ergebnisNormal(e) {
   if (!e || typeof e !== 'object') return e || null;
   const r = Object.assign({}, e);
-  const mittel = Number(e.finalAverageRUL), unten = Number(e.lowerBoundRUL);
+  delete r.rnd_jahre; delete r.rnd_basis; delete r.rnd_spanne_unten; delete r.rnd_spanne_oben;   /* nie eine alte Ableitung durchreichen */
+  const mittel = Number(e.finalAverageRUL);
   let m = null;
   if (e.finalRangeRUL != null) m = String(e.finalRangeRUL).match(/(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/);
-  const untenAusText = m ? Number(m[1].replace(',', '.')) : NaN;
+  let unten = grenzeZahl(e.lowerBoundRUL), oben = grenzeZahl(e.upperBoundRUL);
+  if (!isFinite(unten) && m) unten = grenzeZahl(m[1]);
+  if (!isFinite(oben) && m) oben = grenzeZahl(m[2]);
+  if (isFinite(unten)) r.rnd_spanne_unten = unten;
+  if (isFinite(oben) && isFinite(unten) && oben >= unten) r.rnd_spanne_oben = oben;
   if (e.finalAverageRUL != null && isFinite(mittel) && mittel > 0) { r.rnd_jahre = mittel; r.rnd_basis = 'mittelwert'; }
-  else if (e.lowerBoundRUL != null && isFinite(unten) && unten > 0) { r.rnd_jahre = unten; r.rnd_basis = 'untergrenze'; }
-  else if (isFinite(untenAusText) && untenAusText > 0) { r.rnd_jahre = untenAusText; r.rnd_basis = 'untergrenze'; }
+  else if (r.rnd_spanne_oben != null) { r.rnd_jahre = Math.floor((unten + oben) / 2 + 0.5); r.rnd_basis = 'mitte'; }
+  else if (isFinite(unten)) { r.rnd_jahre = unten; r.rnd_basis = 'untergrenze'; }
   return r;
 }
 /** Mail-Meldung der Direct-API: true/false, wenn der Partner es sagt, sonst null (nie geraten). */
