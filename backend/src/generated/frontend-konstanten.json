@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T07:18:38.910Z",
+ "erzeugt_am": "2026-12-08T07:25:45.365Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "39831e9a0b00fe09",
-  "index-html": "cb294c806ff13841",
+  "index-html": "9794f088c2333ebf",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -4415,7 +4415,7 @@
      },
      {
       "h": "Alte Berichte wiederfinden",
-      "text": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an zwei Stellen:\n\n• Deal-Aktion → Abschnitt Marktberichte („Gespeicherte Berichte als PDF“): neueste zuerst, mit Datum, Uhrzeit und Marktwert. PDF abrufen lädt den Bericht herunter, ✕ löscht ihn endgültig. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf Verlauf ansehen.\n• Pilot-Analyse → Unter-Reiter Marktbericht-Verlauf. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt Marktbericht erstellen in den Reiter Objekt zur Box Marktbericht abrufen."
+      "text": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an drei Stellen:\n\n• Reiter Objekt → Box Marktbericht abrufen → Berichte dieses Objekts (auch im Modus „Selbst nutzen“, dort im Reiter Haus): neueste zuerst, mit Datum, Stufe und Verkehrswert bzw. Marktpreisindikation, PDF und bei Stufe 3 Werte übernehmen. Ein neuer Bericht der Stufe 3 fragt einmal, welche Werte in die Felder sollen (alt → neu, mit Haken je Zeile). Darunter stehen ältere Berichte an genau dieser Anschrift, die noch keinem Objekt gehören, mit diesem Objekt zuordnen.\n• Deal-Aktion → Abschnitt Marktberichte („Gespeicherte Berichte als PDF“): neueste zuerst, mit Datum, Uhrzeit und Marktwert. PDF abrufen lädt den Bericht herunter, ✕ löscht ihn endgültig. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf Verlauf ansehen.\n• Pilot-Analyse → Unter-Reiter Marktbericht-Verlauf. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt Marktbericht erstellen in den Reiter Objekt zur Box Marktbericht abrufen."
      },
      {
       "h": "Verkehrswert ins Objekt übernehmen",
@@ -15835,7 +15835,7 @@
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",
-  "hilfe": "68614590de08cfe6",
+  "hilfe": "e52d3cd87775da17",
   "bewertung": "7fe4c89d01384737",
   "landing_fragen": "c95130eb227eb91e"
  }

@@ -1172,7 +1172,11 @@ router.get('/objects/ohne-bezug', async (req, res) => {
       'SELECT id, report_id, created_at, address, property_type, living_area, build_year, market_value,'
       + " (data->'ref'->>'wert_stufe') AS wert_stufe,"
       + " (data->'cross_check'->'sachwert'->>'value_eur')::numeric AS sachwert_eur,"
-      + " (data->'cross_check'->'ertragswert'->>'value_eur')::numeric AS ertragswert_eur"
+      + " (data->'cross_check'->'ertragswert'->>'value_eur')::numeric AS ertragswert_eur,"
+      + " (data->'cross_check'->'sachwert'->>'vorlaeufig')::boolean AS sachwert_vorlaeufig,"
+      + " (data->'cross_check'->'sachwert'->>'marktangepasst')::boolean AS sw_marktangepasst,"
+      + " (data->'cross_check'->'verfahrenswahl'->>'verfahren') AS fuehrend,"
+      + " (data->'valuation'->'market_value'->'angebot_abschlag'->>'pct')::numeric AS angebot_abschlag_pct"
       + ' FROM mb.object_snapshots'
       + ' WHERE user_id = $1 AND external_ref IS NULL AND report_id IS NOT NULL AND address LIKE $2'
       + ' ORDER BY created_at DESC, id DESC LIMIT 200',
