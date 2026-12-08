@@ -87,7 +87,7 @@ export const ReportOrchestrator = {
     const t0 = Date.now();
     const step = (msg) => {
       const line = `[bericht +${Date.now() - t0}ms] ${msg}`;
-      if (!(opts && opts.ohneAblage)) console.log(line);   /* v3940 · ohne Ablage: auch keine Koordinaten im Protokoll */
+      if (!(opts && (opts.ohneAblage || opts.leise))) console.log(line);   /* stufe3-vorschau-1: leise */   /* v3940 · ohne Ablage: auch keine Koordinaten im Protokoll */
       trace.push(msg);
       if (opts && typeof opts.onStep === 'function') { try { opts.onStep(msg); } catch {} }
     };
@@ -101,6 +101,9 @@ export const ReportOrchestrator = {
        Marktkontext, kein GeoMap-Kontostand, kein KI-Text, kein Bericht. Die
        Rueckgabe endet direkt nach CrossCheckService.compute (siehe unten). */
     const NUR_WERT = !!(opts && opts.nurWertBasis);
+    /* stufe3-vorschau-1 · 08.12.2026 · Vorschau der Qualitaetsstufe waehrend der Eingabe: derselbe Nur-Wert-Lauf,
+       aber Kauf- und Mietangebote NUR aus dem Zwischenspeicher (kein neuer, kostenpflichtiger Marktdatenabruf). */
+    const OHNE_MARKT = NUR_WERT && !!(opts && opts.ohneMarktdaten);
     /* v3940 · OHNE ABLAGE fuer den Einzel-Check der Landing (Besucher ohne Konto): derselbe Rechenweg,
        aber keine Zeile in mb.addresses, mb.properties, mb.valuation_results, mb.deal_scores,
        mb.market_reports, mb.object_snapshots, mb.laufzeiten und keine Protokollzeilen mit Koordinaten.
@@ -464,12 +467,12 @@ export const ReportOrchestrator = {
       (e) => { _lz.push({ name, ms: Date.now() - _lzStart, ok: false }); throw e; });
     const balanceBeforeP = NUR_WERT ? Promise.resolve(null) : GeoMapConnector.getBalance().catch(() => null);   /* v2430 */
 
-    const saleP = MarketAnalysisService.saleLevel(ref)
+    const saleP = MarketAnalysisService.saleLevel(ref, OHNE_MARKT ? { nurCache: true } : {})
       .then((r) => { step(`Vergleichspreise: ${r.sample_size} Objekte`); return r; });
     /* v5330g3 · bis zu 10 Mietangebote mit Details mitholen (1 Cent je Angebot), nur fuer die Messung.
        Nicht in NUR_WERT (Zielbild/Potenzial): dort wird kein Kontostand gelesen, die Kosten stuenden in keinem
        Protokoll, und der Lauf wiederholt sich je Objekt. */
-    const rentP = MarketAnalysisService.rentLevel(ref, { listings: NUR_WERT ? 0 : cfg.geomap.reportMietListings })
+    const rentP = MarketAnalysisService.rentLevel(ref, { listings: NUR_WERT ? 0 : cfg.geomap.reportMietListings, nurCache: OHNE_MARKT })
       .then((r) => { step(`Vergleichsmieten: ${r.sample_size} Objekte`); return r; });
 
     /* v2430: die Mikrolage traegt nur die Verfahrenswahl, nicht den Ertragswert */
@@ -1546,6 +1549,15 @@ export const ReportOrchestrator = {
         }
         _flaeche.kern = _k;
       }
+      /* stufe3-vorschau-1 · 08.12.2026 · Herkunft der Groessenanpassung als EIN Feld (bisher nur im
+         Hinweistext). Liest lib/stufe3_vorschau.js - fuer die Vorschau UND fuer den gespeicherten Bericht. */
+      if (_flaeche) {
+        try {
+          _flaeche.uk_herkunft = (_uk && _uk.verfuegbar && (_uk.koeffizient_angewandt || _uk.naeherung || _uk.gruen_qm > 0))
+            ? (_uk.naeherung ? 'N' : (/eigene/i.test(String(_uk.quelle_art || '')) ? 'E' : 'A'))
+            : (_flaeche.bodenwert_nicht_angepasst ? ((_ukReg && _ukReg.grund === 'sperre') ? 'S' : 'F') : null);
+        } catch (e) { /* nur Auskunft */ }
+      }
 
       /* WNHK-1 · Sachwertfaktor aus derselben Kaskade wie der Zinssatz.
        * Er steht in denselben Grundstuecksmarktberichten — die Ernte
@@ -1749,6 +1761,24 @@ export const ReportOrchestrator = {
     let erbbau = null;
     let erbbauMpi = null;   /* v5300h2 · Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026) */
     let _erbEin = null, _erbZinsSatz = null;   /* v5300h2 · fuer die zweite Rechnung am fuehrenden Verfahren */
+    let _erbZinsWeg = null;   /* v6790 · ohne oertlichen Satz und ohne eigene Angabe: der Weg zum zustaendigen Ausschuss */
+    /* v6790 · Weg-Satz und Kennzeichnung an ein Erbbau-Ergebnis haengen, wenn der angemessene Satz NICHT aus dem
+       Register oder der eigenen Angabe kommt (hilfsweise Liegenschaftszins oder fehlend). Ueberschreibt nichts. */
+    const _erbWegAnhaengen = (r) => {
+      if (!r || !_erbZinsWeg) return r;
+      const a = r.annahmen || (r.annahmen = {});
+      const _h = a.zinssatzAngemessenHerkunft;
+      const _fehlt = Array.isArray(r.fehlt) && r.fehlt.includes('zinssatz_angemessen');
+      if ((_h !== 'liegenschaftszins' && !_fehlt) || a.zinsWeg) return r;   /* a.zinsWeg: schon angehaengt (flache Kopie teilt annahmen) */
+      a.zinsWeg = _erbZinsWeg;
+      if (!a.zinsAusschuss && _erbZinsWeg.stelle) a.zinsAusschuss = _erbZinsWeg.stelle;
+      if (Array.isArray(r.hinweise)) {
+        r.hinweise.push('Der angemessene Erbbauzinssatz für diesen Ort fehlt im Register. Wo veröffentlicht, steht er im '
+          + 'Grundstücksmarktbericht: ' + (_erbZinsWeg.stelle || 'zuständiger Gutachterausschuss')
+          + (_erbZinsWeg.url ? ', ' + _erbZinsWeg.url : '') + '. Als eigene Angabe im Reiter Objekt eingetragen, rechnet der Bericht damit.');
+      }
+      return r;
+    };
     if (ref && ref.leasehold) {
       try {
         /* Bodenwert: Bodenrichtwert mal Flaeche, bei einer ETW auf den
@@ -1797,6 +1827,14 @@ export const ReportOrchestrator = {
         let _zinsEigen = false;
         if (ref.leasehold_rate_pct != null && ref.leasehold_rate_pct > 0) {
           _zinsAmtlich = ref.leasehold_rate_pct; _zinsQuelle = 'eigene Angabe'; _zinsHinweis = null; _zinsEigen = true;
+        }
+        /* v6790 · keine Vorgabe 3,5 % mehr (Marcel 08.12.2026). Ohne Satz: Weg zum zustaendigen Ausschuss. */
+        if (_zinsAmtlich == null) {
+          try {
+            const _wAgs = (macroBundle && macroBundle.agsInfo && macroBundle.agsInfo.gemeinde_ags) || (p && p.ags) || ref.ags || null;
+            const _q = _wAgs ? quelleFuer(_wAgs) : null;
+            _erbZinsWeg = { stelle: (_q && _q.stelle) || null, url: (_q && _q.url) || null };
+          } catch (e) { _erbZinsWeg = { stelle: null, url: null }; }
         }
 
         const _mv = (valuation && valuation.market_value && valuation.market_value.estimated != null)
@@ -1851,7 +1889,7 @@ export const ReportOrchestrator = {
            Ausgewiesen als „Marktpreisindikation für Volleigentum X, im Erbbaurecht Y". */
         try {
           const _m = (erbbau && erbbau.ok) ? { ...erbbau } : Erbbaurecht.vorlaeufigOhneBodenwert(_erbEin);
-          if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _m; }
+          if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _erbWegAnhaengen(_m); }
         } catch (e) { /* ohne Umrechnung bleibt die Indikation Volleigentum, mit Hinweis im Text */ }
         if (_zinsAmtlich != null) _erbZinsSatz = { wert: _zinsAmtlich, quelle: _zinsQuelle, hinweis: _zinsHinweis, eigen: _zinsEigen, ausschuss: _zinsEigen ? null : _zinsAusschuss };
 
@@ -1905,7 +1943,7 @@ export const ReportOrchestrator = {
             const _einM = { ..._erbEin, bodenwert: _bwCc, kapitalzins: (crossCheck && crossCheck.ertragswert && Number(crossCheck.ertragswert.lzs_pct) > 0) ? Number(crossCheck.ertragswert.lzs_pct) : _erbEin.kapitalzins };   /* v5320e3 */
             const _c = Erbbaurecht.compute(_einM);
             const _m = (_c && _c.ok) ? _c : Erbbaurecht.vorlaeufigOhneBodenwert(_einM);
-            if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _m; }
+            if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _erbWegAnhaengen(_m); }
           } catch (e) { /* bleibt die erste Rechnung */ }
         }
         if (_vf) _ein2.volleigentum = _vf.wert;
@@ -1942,6 +1980,7 @@ export const ReportOrchestrator = {
         }
         if (!(_e2 && _e2.ok)) _e2 = Erbbaurecht.vorlaeufigOhneBodenwert(_ein2) || _e2;
         if (_e2) {
+          _erbWegAnhaengen(_e2);   /* v6790 */
           _e2.basis = _vf ? _vf.basis : 'marktpreisindikation';
           _e2.volleigentum_eur = _ein2.volleigentum != null ? Math.round(Number(_ein2.volleigentum)) : null;
           erbbau = _e2;

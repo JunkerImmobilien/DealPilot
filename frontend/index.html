@@ -1409,7 +1409,7 @@ label.dp-required.qc-required::after {
           
           <div class="f"><label>Zusätzliche Fläche / Hinterland (m²)</label><div class="iw"><input id="hinterland_qm" type="text" inputmode="decimal" placeholder="außerhalb des Baulands" class="tr"><span class="sfx">m²</span></div></div>
       <!-- hinterland-1 · 08.12.2026 · Knopf „berechnen“: Vorschlag (amtlich, sonst DealPilot-Näherung), Übernahme nur per Klick (hinterland-vorschlag.js) -->
-      <div class="f"><label>Wertansatz Hinterland (€/m²) <button type="button" id="hinterland-btn" onclick="DpHinterland.berechnen()" title="Wertansatz vorschlagen: amtlicher Ansatz des Gutachterausschusses, sonst DealPilot-Näherung. Übernommen wird nur per Klick." style="margin-left:6px;padding:0 6px;font-size:10.5px;line-height:15px;height:17px;border:1px solid var(--wl-c9a84c, #C9A84C);border-radius:4px;background:transparent;color:inherit;cursor:pointer;vertical-align:baseline">berechnen</button></label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div><input type="hidden" id="hinterland_herkunft"></div>
+      <div class="f"><label>Wertansatz Hinterland (€/m²) <button type="button" class="btn-clean" id="hinterland-btn" onclick="DpHinterland.berechnen()" title="Wertansatz vorschlagen: amtlicher Ansatz des Gutachterausschusses, sonst DealPilot-Näherung. Übernommen wird nur per Klick." style="margin-left:6px;padding:0 6px;font-size:10.5px;line-height:15px;height:17px;border:1px solid var(--wl-c9a84c, #C9A84C);border-radius:4px;background:transparent;color:inherit;cursor:pointer;vertical-align:baseline">berechnen</button></label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div><input type="hidden" id="hinterland_herkunft"></div>
       <!-- hinterland-1 · Art statt Haken „rentierlich“ (Altbestand: rentierlich ja = verpachtet); hinterland_rentierlich folgt versteckt -->
       <div class="f"><label>Art der Zusatzfläche</label><div class="iw"><select id="hinterland_art">
         <option value="">Garten / Hinterland · ohne eigenen Ertrag (Standard)</option>
@@ -1429,7 +1429,7 @@ label.dp-required.qc-required::after {
           <div class="g2">
             <div class="f"><label>Erbbauzins (€ pro Jahr)</label><div class="iw"><span class="pfx">€</span><input id="erbbauzins" type="text" inputmode="decimal" placeholder="1.800" class="trl" oninput="calc()"></div></div>
             <div class="f"><label>Restlaufzeit (Jahre)</label><div class="iw"><input id="erb_restlz" type="text" inputmode="numeric" placeholder="55" class="tr" oninput="calc()"><span class="sfx">J</span></div></div>
-            <div class="f"><label>Angemessener Erbbauzinssatz (%)</label><div class="iw"><input id="erb_zs_ang" type="text" inputmode="decimal" placeholder="3,5" class="tr" oninput="calc()"><span class="sfx">%</span></div></div>
+            <div class="f"><label>Angemessener Erbbauzinssatz (%)</label><div class="iw"><input id="erb_zs_ang" type="text" inputmode="decimal" placeholder="örtlicher Satz" class="tr" oninput="calc()"><span class="sfx">%</span></div></div>
             <div class="f"><label>Entschädigung bei Zeitablauf (%)</label><div class="iw"><input id="erb_entsch" type="text" inputmode="decimal" placeholder="66,7" class="tr" oninput="calc()"><span class="sfx">%</span></div></div>
             <div class="f s2"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;font-size:12px;color:var(--muted)"><input type="checkbox" id="erb_wert_ist_erb" onchange="calc()"><span>Marktwert/Verkehrswert ist bereits der Erbbaurechtswert (dann nicht noch einmal kürzen)</span></label></div>
           </div>
@@ -4157,8 +4157,8 @@ label.dp-required.qc-required::after {
 <script src="js/afa-engine.js?v=v4810"></script>
 <script src="js/irr-engine.js?v=v1260"></script>
 <!-- v1312: Erbbaurecht - Rechenkern (rein) + DOM-Schicht -->
-<script src="js/erbbau-engine.js?v=v5320e3"></script>
-<script src="js/erbbau-ui.js?v=v5340e4"></script>
+<script src="js/erbbau-engine.js?v=v6790"></script>
+<script src="js/erbbau-ui.js?v=v6790"></script>
   <script src="js/afa-ui.js?v=v5600j"></script>
   <script src="js/steuer-kontext.js?v=v3942"></script><!-- v3700 · P2 Rechenkontext: im Kundenstand rechnet die Steuer mit dem Steuerprofil des Kunden -->
   <script src="js/zve-manager.js?v=v3700"></script>
@@ -4303,7 +4303,7 @@ label.dp-required.qc-required::after {
 <script src="js/qc-bridge.js?v=v6540"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
 <script src="js/flurstueck-vorschlag.js?v=v6610a"></script>
-<script src="js/hinterland-vorschlag.js?v=v6670g"></script>
+<script src="js/hinterland-vorschlag.js?v=v6670j"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
 <script src="js/objektart-felder.js?v=v5470d4"></script>
@@ -4313,10 +4313,11 @@ label.dp-required.qc-required::after {
 <script src="js/data/detailgrad-zuordnung.js?v=v3950"></script>
 <script src="js/detailgrad.js?v=v4810m"></script>
 <script src="js/objekt-reiter.js?v=v6760b"></script>
+<script src="js/stufe3-vorschau.js?v=v6680"></script><!-- v6680 · stufe3-vorschau-1: erreichbare Qualitätsstufe des Berichts Stufe 3 unter der Karte Detailgrad -->
 <script src="js/data/gebaeudestandard-anlage4.js?v=v6720"></script><script src="js/gewerke-tipps.js?v=v6720"></script><!-- v6590 gewerke-tipps-1 · v6720 gewerke-praxis-1 -->
 <script src="js/paket-import.js?v=v4810m"></script><!-- v3202 · Portfolio/Paket aus mehreren Objekten -->
 <script src="js/objekt-bloecke.js?v=v3034"></script><!-- v3034 -->
-<script src="js/data/feld-erklaerungen.js?v=v6670e"></script><script src="js/feld-hilfe.js?v=v6730"></script><!-- v6730 feld-erklaerungen-1: Erklärung je Feld aus EINER Datendatei -->
+<script src="js/data/feld-erklaerungen.js?v=v6790"></script><script src="js/feld-hilfe.js?v=v6730"></script><!-- v6730 feld-erklaerungen-1: Erklärung je Feld aus EINER Datendatei -->
 <script src="js/bgf-herleitung.js?v=v4810"></script>
 <script src="js/mfh-einheiten.js?v=v6510"></script>
 <script src="js/mfh-felder.js?v=v4810"></script><!-- v3003 · Objekt mit Einheiten: Erklaerkasten, Felder aus den Einheiten, Zustand des Gebaeudes -->
