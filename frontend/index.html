@@ -80,7 +80,8 @@ setTimeout(function(){h.removeAttribute('data-wl-wartet');},3000);var lw=functio
 <link rel="stylesheet" href="css/objektdaten-raster.css?v=v5850"><!-- v3225 - Marcel 08.11.2026: Objektdaten in Gruppen, Wertanker-Vergleich als eigene Zeile -->
 <link rel="stylesheet" href="css/finanzierung-raster.css?v=v5240f1"><!-- v3238 - Marcel 09.11.2026: Reiter Finanzierung in Gruppen, Anschlussfinanzierung als eigener Kasten; v3261: Eckdaten-Kacheln und eingeklappte Gruppen je Darlehen -->
 <link rel="stylesheet" href="css/deal-aktion-karten.css?v=v3253"><!-- v3232 · Marcel 08.11.2026: Deal-Aktion in weißen Karten wie Reiter Objekt -->
-<link rel="stylesheet" href="css/objekt-ansichten.css?v=v5670"><!-- v3237 · Marcel 09.11.2026: Reiter Objekt - Lage kompakt, Wertparameter als Kacheln, Bodenrichtwert-Karte -->
+<link rel="stylesheet" href="css/objekt-ansichten.css?v=v5670">
+<link rel="stylesheet" href="css/objekt-profi.css?v=v6730"><!-- v6730 objekt-profi-1 · Marcel 08.12.2026: Lage-Kacheln, Wertanker, Unterschiede als Karten --><!-- v3237 · Marcel 09.11.2026: Reiter Objekt - Lage kompakt, Wertparameter als Kacheln, Bodenrichtwert-Karte -->
   <link rel="stylesheet" href="css/legal.css?v=v3370">
 <link rel="stylesheet" href="css/pricing-modal.css?v=v3410">
 <!-- V63.77: RND-Modul (Restnutzungsdauer-Gutachten) -->
@@ -1513,9 +1514,11 @@ label.dp-required.qc-required::after {
         <!-- v3003 · Marcel 27.10.2026: „Marktwert/Verkehrswert, Herkunft und welcher Bericht in EINE Zeile, darunter Bankbewertung und Wert nach Sanierung."
              Feld-IDs unverändert; eigenes Raster (wa-raster), weil .g3 unter 900 px einspaltig fällt. -->
         <div class="wa-raster wa-z1">
-      <div class="f"><label title="Ein Verkehrswert nach § 194 BauGB entsteht nur durch ein Gutachten. Daneben wählen, woher der Wert stammt: Nur Gutachten und Bankbewertung tragen den LTV. Den Wertpuffer tragen auch Marktbericht und eigene Schätzung, die Marktpreisindikation aus Angeboten nicht.">Marktwert / Verkehrswert <span class="cf-hint">(Herkunft daneben wählen)</span> <button type="button" class="dp-tip" data-tip-id="tab1.verkehrswert" tabindex="-1" aria-label="Hilfe zu Verkehrswert"></button></label><div class="iw"><span class="pfx">€</span><input id="svwert" type="text" inputmode="decimal" placeholder="237000" class="trl" oninput="calc()"></div><!-- v2996 · die Herkunft entscheidet, was der Wert ist (Beschriftung, Wert-Anker, LTV-Basis) --></div>
-      <div class="f wa-herkunft"><label title="Woher stammt der Wert? Nur ein Gutachten ist ein Verkehrswert nach § 194 BauGB.">Herkunft</label><select id="svw_herkunft" class="svw-herkunft" onchange="calc()" title="Woher stammt der Wert? Nur ein Gutachten ist ein Verkehrswert nach § 194 BauGB; der LTV rechnet nur mit einem Gutachten- oder Bankwert, der Wertpuffer mit jeder Angabe außer der Marktpreisindikation aus Angeboten." style="width:100%"><option value="">Herkunft: automatisch</option><option value="gutachten">Verkehrswertgutachten (§ 194 BauGB)</option><option value="bank">Bankbewertung (Marktwert)</option><option value="marktbericht">DealPilot-Marktbericht (Ertrags-/Sach-/Vergleichswert)</option><option value="indikation">Marktpreisindikation (Angebotspreise)</option><option value="eigene">eigene Schätzung</option></select></div>
-      <div class="f wa-bericht"><label title="Werte aus den Marktberichten dieses Objekts — auswählen und übernehmen">Bericht</label><div id="oe-vw" class="oe-vw" style="display:none"></div><span class="cf-hint wa-leer">noch kein Marktbericht</span></div>
+      <!-- v6730 objekt-profi-1 · Marcel 08.12.2026: „das Feld Verkehrswert ein bisschen schmaler, Übernehmen dahinter oder davor, und dass es amtlich ist“.
+           Zeile 1: Wert (schmal) · Knopf „als Verkehrswert übernehmen“ direkt daneben · Auswahl des Berichts; unter dem Wert die Stufe (objekt-reiter.js wertStatus).
+           Die Herkunft steht jetzt in Zeile 2 neben „Wert nach Sanierung“. Stil: css/objekt-profi.css -->
+      <div class="f wa-wert"><label title="Ein Verkehrswert nach § 194 BauGB entsteht nur durch ein Gutachten. Darunter wählen, woher der Wert stammt: Nur Gutachten und Bankbewertung tragen den LTV. Den Wertpuffer tragen auch Marktbericht und eigene Schätzung, die Marktpreisindikation aus Angeboten nicht.">Marktwert / Verkehrswert <span class="cf-hint">(Herkunft unten)</span> <button type="button" class="dp-tip" data-tip-id="tab1.verkehrswert" tabindex="-1" aria-label="Hilfe zu Verkehrswert"></button></label><div class="iw"><span class="pfx">€</span><input id="svwert" type="text" inputmode="decimal" placeholder="237000" class="trl" oninput="calc()"></div><!-- v2996 · die Herkunft entscheidet, was der Wert ist (Beschriftung, Wert-Anker, LTV-Basis) --></div>
+      <div class="f wa-bericht"><label title="Werte aus den Marktberichten dieses Objekts — auswählen und übernehmen">aus dem Marktbericht</label><div id="oe-vw" class="oe-vw" style="display:none"></div><span class="cf-hint wa-leer">noch kein Marktbericht</span></div>
         </div>
         <!-- v3225 - Marcel 08.11.2026: "Unterschied zum Bericht vom ... nimmt viel Platz, links ist sehr viel Weiss". Der Vergleich stand IN der
              dritten Spalte (Bericht) und zog die ganze Zeile in die Hoehe. Jetzt eine eigene, volle Zeile unter dem Raster, eingeklappt
@@ -1526,7 +1529,10 @@ label.dp-required.qc-required::after {
         <input type="hidden" id="bankval_migriert" value="">
         <div class="wa-raster2 wa-z2">
   <div class="f wa-weg" aria-hidden="true"><label>Bankbewertung <button type="button" class="dp-tip" data-tip-id="tab1.bankbewertung" tabindex="-1" aria-label="Hilfe zu tab1.bankbewertung"></button></label><div class="iw"><span class="pfx">€</span><input id="bankval" type="text" inputmode="decimal" placeholder="234000" class="trl" oninput="calc()"></div></div>
-      <div class="f"><label title="Erwarteter Wert nach Abschluss der Sanierung/Modernisierung (stabilisierter Zustand). Banken rechnen Sanierungsfinanzierungen gegen diesen Wert (as-completed).">Wert nach Sanierung <span class="cf-hint">(optional · stabilisiert)</span></label><div class="iw"><span class="pfx">€</span><input id="wert_soll" type="text" inputmode="decimal" placeholder="z.B. 1.250.000" class="trl" oninput="calc()"></div></div>
+      <div class="f wa-herkunft"><label title="Woher stammt der Wert? Nur ein Gutachten ist ein Verkehrswert nach § 194 BauGB.">Herkunft des Werts</label><select id="svw_herkunft" class="svw-herkunft" onchange="calc()" title="Woher stammt der Wert? Nur ein Gutachten ist ein Verkehrswert nach § 194 BauGB; der LTV rechnet nur mit einem Gutachten- oder Bankwert, der Wertpuffer mit jeder Angabe außer der Marktpreisindikation aus Angeboten." style="width:100%"><option value="">Herkunft: automatisch</option><option value="gutachten">Verkehrswertgutachten (§ 194 BauGB)</option><option value="bank">Bankbewertung (Marktwert)</option><option value="marktbericht">DealPilot-Marktbericht (Ertrags-/Sach-/Vergleichswert)</option><option value="indikation">Marktpreisindikation (Angebotspreise)</option><option value="eigene">eigene Schätzung</option></select></div>
+      <!-- v6730 objekt-profi-1 · Marcel 08.12.2026: „Was macht dort das Feld ‚Wert nach Sanierung (optional)‘? Das verstehe ich nicht.“ Es rechnet nur in der
+           Sanierungsfinanzierung (calc.js v1445, LTV nach Sanierung). Sichtbar nur mit Sanierungskosten oder eingetragenem Wert (objekt-reiter.js sanierungFeld). -->
+      <div class="f wa-sanierung" id="wa-sanierung"><label title="Erwarteter Wert, wenn die Sanierung fertig ist (stabilisierter Zustand). Banken rechnen eine Sanierungsfinanzierung gegen diesen Wert.">Wert nach Sanierung <span class="cf-hint">(für den LTV nach Sanierung)</span></label><div class="iw"><span class="pfx">€</span><input id="wert_soll" type="text" inputmode="decimal" placeholder="z. B. 450.000" class="trl" oninput="calc()"></div><div class="cf-hint wa-san-hinweis" id="wa-sanierung-hinweis">Erwarteter Wert, wenn die Sanierung fertig ist. Ab Sanierungskosten von 15 % des Kaufpreises rechnet DealPilot damit den LTV nach Sanierung, so wie die Bank bei einer Sanierungsfinanzierung.</div></div>
         </div>
 </div>
 
@@ -4301,7 +4307,7 @@ label.dp-required.qc-required::after {
 <!-- v3073: Detailgrad Einsteiger · Fortgeschritten · Experte - Zuordnung (erzeugt aus design/Vorschläge/arbeitsbereich-detailgrad-zuordnung.json) und Modul -->
 <script src="js/data/detailgrad-zuordnung.js?v=v3950"></script>
 <script src="js/detailgrad.js?v=v4810m"></script>
-<script src="js/objekt-reiter.js?v=v6690"></script>
+<script src="js/objekt-reiter.js?v=v6730"></script>
 <script src="js/data/gebaeudestandard-anlage4.js?v=v6590"></script><script src="js/gewerke-tipps.js?v=v6590g"></script><!-- v6590 gewerke-tipps-1 -->
 <script src="js/paket-import.js?v=v4810m"></script><!-- v3202 · Portfolio/Paket aus mehreren Objekten -->
 <script src="js/objekt-bloecke.js?v=v3034"></script><!-- v3034 -->
