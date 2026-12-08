@@ -78,11 +78,44 @@ function requesterFuerPartner(a, art) {
   if (art === 'lite') Object.assign(r, { leadSource: 'other', leadSourceDetails: 'DealPilot', acceptPrivacy: true, acceptTerms: true });
   return r;
 }
-/* Vereinbarung beim vollstaendigen Gutachten: Marcel beauftragt als Firma, Zahlung auf Rechnung (an Marcel) */
+/* ── v6980 · Zahlungsart waehlbar (Marcel 08.12.2026: „soll der Kunde dann auswählen können“) ──────────
+   Gemessen 08.12.2026 an der Testumgebung (26DP04230, prePay): nach dem Absenden status „awaitingPayment“,
+   customerStatus „paymentOutstanding“, allowedActions nur „view“ — KEIN Zahlungslink, keine Aktion, kein Betrag in
+   der Partner-API (Vertrag 0.2.0: PartnerRequest additionalProperties false, kein Zahlungsfeld, keine Webhooks;
+   das Vollformular erfasst ausdruecklich keinen abweichenden Rechnungsempfaenger). Den Zahlungslink schickt der
+   Partner per E-Mail an den ANFRAGENDEN (Mailvorlage „no-initial-assessment-prePay-pay“ mit paymentLink und drei
+   Erinnerungen in der Web-App des Partners). Deshalb: bei Vorkasse ist der KUNDE der Anfragende beim Partner,
+   nur in diesem Fall; Nach Erhalt (Vorgabe) bleibt Junker Solution. Ersteinschaetzung unveraendert.
+   Schalter GUTACHTEN_VORKASSE_AKTIV (Standard AUS): ohne ihn gibt es die Wahl nicht und es gilt postPay —
+   offen ist, wer bei Vorkasse abrechnet (der Partner nach SEINER Preisliste, nicht Junker Immobilien). */
+const ZAHLARTEN = { nach_erhalt: 'postPay', vorkasse: 'prePay' };
+function vorkasseAktiv() { return String(process.env.GUTACHTEN_VORKASSE_AKTIV || '').trim().toLowerCase() === 'true'; }
+/** Die geltende Zahlungsart: 'vorkasse' nur mit Schalter und ausdruecklicher Wahl, sonst 'nach_erhalt'. */
+function zahlartPruefen(auswahl) { return vorkasseAktiv() && auswahl && auswahl.zahlart === 'vorkasse' ? 'vorkasse' : 'nach_erhalt'; }
+/** Kunde als Anfragender beim Partner (nur Vorkasse). null, wenn eine Pflichtangabe des Partners fehlt. */
+function requesterKunde(k) {
+  k = k || {};
+  const s = (x) => String(x == null ? '' : x).trim();
+  const name = s(k.nachname) || s(k.firma);
+  if (!name || !s(k.strasse) || !s(k.hnr) || !s(k.plz) || !s(k.ort) || !s(k.email) || !s(k.telefon)) return null;
+  const r = { title: s(k.firma) ? 'company' : 'other', firstName: s(k.vorname) || '-', lastName: name,
+    address: { streetName: s(k.strasse), streetNumber: s(k.hnr), postalCode: s(k.plz), city: s(k.ort), country: 'DE' },
+    phoneNumber: s(k.telefon), email: s(k.email) };
+  if (s(k.firma)) r.companyName = s(k.firma);
+  return r;
+}
+/** Zahlungsstand NUR aus dem, was der Partner meldet (nie geraten): 'offen' bei awaitingPayment/paymentOutstanding, sonst null. */
+function zahlungsStand(d) {
+  d = d || {};
+  if (d.status === 'awaitingPayment' || d.customerStatus === 'paymentOutstanding') return 'offen';
+  return null;
+}
+
+/* Vereinbarung beim vollstaendigen Gutachten: Vorgabe Zahlung nach Erhalt (Rechnung an Junker Solution), v6980 Vorkasse waehlbar */
 const BESICHTIGUNG_PARTNER = { keine: 'none', aussen: 'onSiteInspection', innen_aussen: 'interiorExteriorOnSiteInspection' };
 function vereinbarungFuerPartner(auswahl) {
   const b = BESICHTIGUNG_PARTNER[(auswahl && auswahl.besichtigung) || 'keine'] || 'none';
-  return { desiredProducts: 'noAssessment', paymentType: 'postPay', addonService: b, taxPlausibilityCheckService: 'none',
+  return { desiredProducts: 'noAssessment', paymentType: ZAHLARTEN[zahlartPruefen(auswahl)], addonService: b, taxPlausibilityCheckService: 'none',
     leadSource: 'other', leadSourceDetails: 'DealPilot', acceptPrivacy: true, acceptTerms: true, acceptServiceWithdrawalTerms: true,
     generalComments: (auswahl && auswahl.express ? 'Expresszuschlag beauftragt (Fertigstellung binnen einer Woche). ' : '') + 'Beauftragt über Junker Immobilien (DealPilot).' };
 }
@@ -110,6 +143,7 @@ async function benachrichtigen(auftrag) {
     p.rabatt ? 'Rabatt: ' + p.rabatt.text + ' −' + eur(p.rabatt.betrag) : 'Rabatt: –',
     'Endpreis: ' + eur(p.endpreis) + ' (§ 19 UStG, keine USt)',
     'Express: ' + (auftrag.auswahl && auftrag.auswahl.express ? 'ja' : 'nein'),
+    'Zahlung: ' + (zahlartPruefen(auftrag.auswahl) === 'vorkasse' ? 'Vorkasse direkt bei gutachten.org (Kunde ist Anfragender, Zahlungslink per Mail vom Partner, keine eigene Rechnung)' : 'nach Erhalt des Gutachtens (Rechnung Junker Immobilien)'),
     'gutachten.org Anfrage-Nr.: ' + (auftrag.request_number || '–'), 'Zeit: ' + new Date().toISOString()].join('\n');
   try {
     await mailer.sendMail({ to: an, subject: 'Gutachtenauftrag ' + (auftrag.request_number || '') + ' · ' + eur(p.endpreis), text });
@@ -118,4 +152,5 @@ async function benachrichtigen(auftrag) {
 }
 
 module.exports = { preisliste, beauftragungAktiv, preisBerechnen, auftraggeber, requesterFuerPartner, vereinbarungFuerPartner, BESICHTIGUNG_PARTNER,
+  ZAHLARTEN, vorkasseAktiv, zahlartPruefen, requesterKunde, zahlungsStand,
   benachrichtigen, istTestadresse, istStaging, mailEmpfaenger };
