@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="file:///E:/DealPilot/repo/frontend/fonts/dp-fonts.css">
+<script src="basis.js"></script>
+<style>
+/* Fassung v3 (08.12.2026) · Tafeln für BEIDE Filme: Werbefilm „DealPilot für Claude und ChatGPT“ (film=w, schnitt-claude-v3.mjs)
+   und Erklärvideo „DealPilot in Claude und ChatGPT“ (film=e, schnitt-erklaervideo-v3.mjs).
+   Marcel 08.12.2026: „design könnte auch etwas frischer sein“, „wir können jetzt auch www.dealpilot.immo auf die werbung schreiben“.
+   Zwei Stile: stil=a (hell: Creme-Fläche, Obsidian-Schrift, Gold als Akzent und Textmarker) und stil=b (Obsidian, aber heller:
+   Goldlicht, Creme-Rahmen um die Aufnahme, Gold-Chips). Gleiche Geometrie, gleiche Inhalte.
+   t = Zeitpunkt der Einblendung in s (das Schnittskript rendert 0 bis 1,6 s als Bildfolge), ohne t steht alles.
+   Das Loch für die Claude-Aufnahme ist eine echte Aussparung (Maske mit evenodd), damit der Hintergrund ein Verlauf sein darf.
+   Herstellerlogos unverändert aus logos-hersteller/, auf dunklen Kacheln, weil die Blossom-Datei weiß ist. */
+html,body{background:transparent!important}
+#c{background:transparent!important}
+:root{--bg:#FDFCFA;--ink:#050505;--ink2:rgba(5,5,5,.72);--ink3:rgba(5,5,5,.52);--karte:#FFFFFF;--linie:rgba(184,147,47,.55);
+ --chipbg:#050505;--chipfg:#FDFCFA;--chipnr:#E8CC7A;--schatten:0 28px 70px rgba(70,52,12,.20),0 6px 18px rgba(70,52,12,.10)}
+.b{--bg:#050505;--ink:#FDFCFA;--ink2:rgba(253,252,250,.82);--ink3:rgba(253,252,250,.6);--karte:#FDFCFA;--linie:rgba(232,204,122,.7);
+ --chipbg:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);--chipfg:#050505;--chipnr:#050505;--schatten:0 30px 90px rgba(0,0,0,.65),0 0 60px rgba(201,168,76,.18)}
+.ebene{position:absolute;inset:0}
+.flaeche{position:absolute;inset:0}
+.a .flaeche{background:radial-gradient(ellipse 75% 38% at 88% 0%,rgba(232,204,122,.42),transparent 72%),radial-gradient(ellipse 65% 34% at 0% 100%,rgba(201,168,76,.20),transparent 70%),linear-gradient(180deg,#FDFCFA 0%,#FBF6E9 100%)}
+.b .flaeche{background:radial-gradient(ellipse 80% 42% at 88% 0%,rgba(232,204,122,.30),transparent 72%),radial-gradient(ellipse 70% 38% at 0% 100%,rgba(201,168,76,.16),transparent 70%),linear-gradient(180deg,#0d0b08 0%,#050505 100%)}
+.flaeche::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(184,147,47,.22) 1.4px,transparent 1.6px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 70% 55% at 80% 10%,#000 0%,transparent 70%)}
+.b .flaeche::after{background-image:radial-gradient(rgba(232,204,122,.16) 1.4px,transparent 1.6px)}
+.h{color:var(--ink)}
+.a .h em{font-style:normal;color:var(--ink);background:linear-gradient(180deg,transparent 60%,rgba(201,168,76,.55) 60%,rgba(232,204,122,.55) 92%,transparent 92%);padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.chip{display:inline-flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;border-radius:999px;background:var(--chipbg);color:var(--chipfg);font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.chip b{display:grid;place-items:center;min-width:2.1em;height:2.1em;border-radius:999px;background:rgba(232,204,122,.16);color:var(--chipnr);font-weight:700;letter-spacing:0}
+.b .chip b{background:rgba(5,5,5,.14)}
+.chip.leer{padding:10px 22px}
+.blase{display:inline-block;background:var(--karte);color:#050505;border-radius:26px 26px 26px 6px;box-shadow:var(--schatten);border:1.5px solid rgba(201,168,76,.35);font-family:var(--body);font-weight:500;line-height:1.35}
+.blase small{display:block;font-family:var(--mono);font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#b8932f;margin-bottom:8px}
+.url{display:inline-flex;align-items:center;gap:.5em;font-family:var(--disp);font-weight:700;letter-spacing:-.01em;border-radius:999px;white-space:nowrap}
+.url.gross{background:#050505;color:#E8CC7A;box-shadow:var(--schatten);border:2px solid #C9A84C}
+.b .url.gross{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#050505;border:0}
+.url.dezent{color:var(--ink2);border:1.5px solid var(--linie);background:rgba(255,255,255,.35)}
+.b .url.dezent{background:rgba(253,252,250,.05)}
+.url i{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:#3FA56C;box-shadow:0 0 0 .14em rgba(63,165,108,.22)}
+.fussz{position:absolute;line-height:1.45;color:var(--ink3)}
+.kachel3{display:grid;place-items:center;border-radius:30%;background:#050505;border:2px solid rgba(201,168,76,.6);box-shadow:var(--schatten)}
+.lab{font-family:var(--disp);font-weight:700;color:var(--ink)}
+.ring{position:absolute;pointer-events:none}
+.karte{background:var(--karte);border-radius:24px;box-shadow:var(--schatten);border:1.5px solid rgba(201,168,76,.4)}
+.fort{display:flex;gap:6px;align-items:center}
+.fort i{display:block;height:6px;border-radius:3px;background:rgba(184,147,47,.28)}
+.fort i.an{background:#C9A84C}
+.ut{position:absolute;font-family:var(--body);font-weight:600;line-height:1.32;letter-spacing:-.005em}
+.ut span{box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.1em .42em;border-radius:10px}
+.a .ut span{background:rgba(255,255,255,.96);color:#050505;box-shadow:0 8px 24px rgba(70,52,12,.18);border-left:5px solid #C9A84C}
+.b .ut span{background:rgba(5,5,5,.86);color:#FDFCFA;border:1.5px solid rgba(201,168,76,.6)}
+</style></head><body><div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search);const T=P.get('teil')||'Vintro';
+const FMT=P.get('fmt')||'916';const F45=FMT==='45',QUER=FMT==='169';
+const STIL=P.get('stil')==='b'?'b':'a';
+const W=QUER?1920:1080,H=QUER?1080:(F45?1350:1920);const C=document.getElementById('c');C.style.width=W+'px';C.style.height=H+'px';C.className=STIL;
+const tt=P.has('t')?parseFloat(P.get('t')):99;   // Einblendung
+const ein=(a,d=0.45,dy=22,sk=0)=>{const x=aus(ez(a,a+d,tt));return `opacity:${x.toFixed(3)};transform:translateY(${((1-x)*dy).toFixed(1)}px) scale(${(1-sk*(1-x)).toFixed(4)})`;};
+const URL_TXT='www.dealpilot.immo';
+const MARKE='Claude ist eine Marke von Anthropic. ChatGPT ist eine Marke von OpenAI.';
+const LOGO_HER='logos-hersteller/';
+const zahl=(n,d)=>{const v=parseFloat(P.get(n));return isFinite(v)?v:d;};
+const url=(fs,art='gross',st='')=>`<div class="url ${art}" style="font-size:${fs}px;padding:${(fs*0.42).toFixed(0)}px ${(fs*0.9).toFixed(0)}px;${st}"><i></i>${URL_TXT}</div>`;
+const chip=(k,fs)=>{const m=k.match(/^(\d+)\s*·\s*(.*)$/);return m?`<div class="chip" style="font-size:${fs}px"><b>${m[1]}</b><span>${m[2]}</span></div>`:`<div class="chip leer" style="font-size:${fs}px"><span>${k}</span></div>`;};
+const fort=(nr,von,b)=>`<div class="fort">${Array.from({length:von},(_,i)=>`<i class="${i<nr?'an':''}" style="width:${i===nr-1?b*2.2:b}px"></i>`).join('')}</div>`;
+/* Aussparung: Pfad mit Außenrechteck und abgerundetem Loch, evenodd. Ohne Loch: ganze Fläche. */
+function maske(L,r){
+ if(!L)return '';
+ const {x,y,w,h}=L;const d=`M0 0H${W}V${H}H0Z M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
+ const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}'><path fill-rule='evenodd' d='${d}'/></svg>`;
+ const u=`url('data:image/svg+xml;utf8,${encodeURIComponent(svg).replace(/'/g,'%27')}')`; // einfache Anführungszeichen: das style-Attribut steht in doppelten
+ return `-webkit-mask-image:${u};-webkit-mask-size:${W}px ${H}px;-webkit-mask-repeat:no-repeat;`;
+}
+/* Rahmen um das Loch: ansicht = Schatten + Goldlinie (Stil b: Creme-Rand wie ein Gerät), eingabe = weiße Karte mit Rand */
+function rahmen(L,eing){
+ if(eing){const p=F45||QUER?22:26;return `<div class="ring karte" style="left:${L.x-p}px;top:${L.y-p}px;width:${L.w+2*p}px;height:${L.h+2*p}px;border-radius:20px;background:#fff"></div>
+`;}
+ return STIL==='a'
+  ?`<div class="ring" style="left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px;border-radius:26px;box-shadow:0 0 0 2px rgba(201,168,76,.75),0 0 0 9px rgba(255,255,255,.9),0 0 0 10.5px rgba(201,168,76,.35),var(--schatten)"></div>`
+  :`<div class="ring" style="left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px;border-radius:26px;box-shadow:0 0 0 10px #FDFCFA,0 0 0 12px rgba(201,168,76,.8),var(--schatten)"></div>`;
+}
+const LOGO=(w,st='')=>`<img src="${LOGO_RAHMEN}" style="width:${w}px;display:block;${st}">`;
+/* Logo-Gabel: DealPilot oben, Linien zu ChatGPT und Claude (Werbefilm- und Erklärvideo-Intro) */
+function gabel(g){
+ const mx=W/2,x1=mx-g.abst/2,x2=mx+g.abst/2,box=g.kach;
+ const zug=aus(ez(0.35,1.0,tt));const len=Math.hypot(g.abst/2,g.lin);
+ return `<svg width="${W}" height="${g.lin}" style="display:block;margin-top:${g.mt}px" viewBox="0 0 ${W} ${g.lin}">
+   <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8CC7A"/><stop offset="1" stop-color="#b8932f"/></linearGradient></defs>
+   <circle cx="${mx}" cy="7" r="7" fill="#C9A84C" style="${ein(0.3,0.3,0)}"/>
+   <path d="M${mx} 7 L${x1} ${g.lin-2}" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="${len}" stroke-dashoffset="${(len*(1-zug)).toFixed(1)}"/>
+   <path d="M${mx} 7 L${x2} ${g.lin-2}" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="${len}" stroke-dashoffset="${(len*(1-zug)).toFixed(1)}"/></svg>
+  <div style="position:relative;width:${W}px;height:${box+g.lab*1.9}px">
+   <div style="position:absolute;left:${x1-box/2}px;width:${box}px;top:0;display:flex;flex-direction:column;align-items:center;${ein(0.75,0.45,18,0.12)}">
+    <div class="kachel3" style="width:${box}px;height:${box}px"><img src="${LOGO_HER}openai-blossom-white.svg" style="width:${box*1.02}px;height:${box*1.02}px;display:block"></div>
+    <div class="lab" style="font-size:${g.lab}px;margin-top:${g.lab*0.45}px">ChatGPT</div></div>
+   <div style="position:absolute;left:${x2-box/2}px;width:${box}px;top:0;display:flex;flex-direction:column;align-items:center;${ein(0.9,0.45,18,0.12)}">
+    <div class="kachel3" style="width:${box}px;height:${box}px"><img src="${LOGO_HER}claude-spark-clay.svg" style="width:${box*0.5}px;display:block"></div>
+    <div class="lab" style="font-size:${g.lab}px;margin-top:${g.lab*0.45}px">Claude</div></div>
+  </div>`;
+}
+/* ---------- Werbefilm (film=w) ---------- */
+const LT={
+ L1:{k:'01 · Bestand',h:'Deine Objekte. <em>Als Karten.</em>',u:'Welche Objekte habe ich in Musterstadt?'},
+ L2:{k:'02 · Steckbrief',h:'Ein Objekt. <em>Eine Karte.</em>',u:'Zeig mir den Steckbrief von 2026-039.'},
+ L3:{k:'03 · Quick-Check',h:'Fehlt eine Zahl, <em>wird nachgefragt.</em>',u:'Quick-Check: Wohnung in Musterstadt, 72 m², Baujahr 1975. Was sollte ich bieten?'},
+ L4:{k:'04 · Bewertung',h:'Jeder Score. <em>Mit Begründung.</em>',u:'Zeig mir die Bewertung von 2026-039.'},
+ L5:{k:'05 · Marktbericht',h:'Wertermittlung. <em>Mit Spanne.</em>',u:'Zeig mir den Marktbericht zu 2026-043.'},
+ L6:{k:'06 · Jahresabschluss',h:'Anlage V. <em>Schritt für Schritt.</em>',u:'Wie weit ist mein Jahresabschluss 2026 für 2026-039?'},
+ L7:{k:'07 · Portfolio',h:'Alle Objekte. <em>Ein Cockpit.</em>',u:'Wie steht mein Portfolio?'},
+ L8:{k:'08 · Hilfe',h:'Die ganze Hilfe. <em>Direkt im Chat.</em>',u:'Was ist der Liegenschaftszins? Erklär es mir mit der DealPilot-Hilfe.'},
+ L9:{k:'09 · Hilfe',h:'Kappungsgrenze. <em>Erklärt und gerechnet.</em>',u:'Wie funktioniert die Kappungsgrenze? Zeig es mir in der DealPilot-Hilfe.'},
+ L10:{k:'10 · Daten von außen',h:'Aktuelle Bauzinsen. <em>Gleich mitgerechnet.</em>',u:'Wie hoch sind die aktuellen Bauzinsen, und was heißt das für die Anschlussfinanzierung von 2026-039?'},
+};
+const FUSS_W='Echte Aufnahme aus Claude mit einem Demokonto, alle Daten erfunden. Ab dem Paket Investor.';
+/* ---------- Erklärvideo (film=e) ---------- */
+const ES={
+ E1:{k:'01 · Spracheingabe',h:'Einfach fragen. <em>Auch per Mikrofon.</em>',u:'Was sind gerade die Bauzinsen laut DealPilot? Und wie hoch darf ich nach der Kappungsgrenze erhöhen?'},
+ E2:{k:'02 · Ankauf',h:'Quick-Check. <em>Fehlt eine Zahl, wird nachgefragt.</em>',u:'Mach mir einen Quick-Check: Eigentumswohnung in Bielefeld, 68 Quadratmeter. Frag mich nach dem, was fehlt.'},
+ E3:{k:'03 · Steckbrief',h:'Ein Objekt. <em>Alle Scores.</em>',u:'Zeig mir den Steckbrief von 2026-1041, Westerfeldstraße 140.'},
+ E4:{k:'04 · Marktbericht',h:'Was ist es wert? <em>Mit Spanne.</em>',u:'Zeig mir den neuesten Marktbericht zu 2026-1041.'},
+ E5:{k:'05 · Bestand',h:'Plan gegen Ist. <em>Auf einen Blick.</em>',u:'Wie läuft 2026-1041 im Jahr 2026 gegen den Plan?'},
+ E6:{k:'06 · Strategie',h:'Das Zielbild. <em>Mit Steuer und Exit.</em>',u:'Zeig mir für 2026-1041 das Zielbild und die Steuer.',f:'Allgemeine Information, keine Steuerberatung.'},
+ E7:{k:'07 · Mieterhöhung',h:'Mietpotenzial. <em>Das Schreiben gleich dazu.</em>',u:'Wo kann ich bei 2026-1041 die Miete erhöhen?',f:'Musterschreiben, keine Rechtsberatung.'},
+ E8:{k:'08 · Buchhaltung mit ViVi',h:'Gebucht gegen Soll. <em>Was noch fehlt.</em>',u:'Gleich die ViVi-Buchhaltung von 2026-1188 mit DealPilot ab.',f:'Allgemeine Information, keine Steuerberatung.'},
+ E9:{k:'09 · Für Partner',h:'Alle Kunden. <em>Ein Cockpit.</em>',u:'Zeig mir mein Partner-Cockpit.'},
+};
+const FUSS_E='Echte Aufnahme aus Claude mit einem Demokonto. Alle Objektdaten erfunden.';
+let html='';
+const L={x:zahl('lx',60),y:zahl('ly',600),w:zahl('lw',960),h:zahl('lh',900)};
+const LOCH=P.has('lx')?L:null;const EING=P.get('art')==='eingabe';
+if(T==='Vintro'||T==='Eintro'){
+ const g=QUER?{logo:420,top:70,lin:120,kach:150,abst:640,lab:34,h:60,mt:22,u:28}
+   :F45?{logo:400,top:120,lin:140,kach:170,abst:560,lab:36,h:58,mt:26,u:28}:{logo:540,top:250,lin:210,kach:220,abst:600,lab:46,h:76,mt:36,u:34};
+ const titel=T==='Vintro'?'Frag Claude oder ChatGPT.<br><em>DealPilot rechnet.</em>':'DealPilot in Claude <em>und ChatGPT.</em>';
+ html=`<div class="flaeche"></div><div style="position:absolute;left:0;right:0;top:${g.top}px;display:flex;flex-direction:column;align-items:center;text-align:center">
+  ${LOGO(g.logo,ein(0,0.55,0,0.08))}${gabel(g)}
+  <div class="h" style="font-size:${g.h}px;margin-top:${QUER?14:F45?24:56}px;${ein(1.05,0.5,26)}">${titel}</div>
+  <div style="margin-top:${QUER?26:F45?30:52}px;${ein(1.3,0.45,14)}">${url(g.u,'dezent')}</div></div>
+  <div class="fussz" style="left:60px;right:60px;bottom:${QUER?20:F45?34:240}px;font-size:${QUER?16:F45?17:19}px;text-align:center">${MARKE}</div>`;
+}else if(T==='Vschluss'||T==='Eschluss'){
+ const g=QUER?{logo:360,h:62,s:28,u:64,p:'0 80px 90px'}:F45?{logo:360,h:60,s:27,u:58,p:'0 70px 70px'}:{logo:460,h:72,s:31,u:66,p:'0 70px 230px'};
+ const sub=T==='Vschluss'?'Mit Claude oder ChatGPT verbinden,<br>ab dem Paket Investor.':`Mit Claude oder ChatGPT verbinden,${QUER?' ':'<br>'}ab dem Paket Investor.`;
+ html=`<div class="flaeche"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:${g.p};text-align:center">
+  ${LOGO(g.logo,ein(0,0.5,0,0.08))}
+  <div class="h" style="font-size:${g.h}px;margin-top:${QUER?34:F45?40:60}px;${ein(0.25,0.5,24)}">Die Immobiliensoftware<br><em>für Ankauf und Bestand.</em></div>
+  <div style="font-size:${g.s}px;color:var(--ink2);margin-top:${QUER?20:26}px;line-height:1.4;${ein(0.45,0.45,16)}">${sub}</div>
+  <div style="margin-top:${QUER?40:F45?40:64}px;${ein(0.7,0.55,10,0.1)}">${url(g.u)}</div></div>
+  <div class="fussz" style="left:60px;right:60px;bottom:${QUER?20:F45?30:240}px;font-size:${QUER?16:F45?17:19}px;text-align:center">${T==='Vschluss'?'Demokonto, alle Daten erfunden.<br>':'Demokonto, alle Objektdaten erfunden. '}${MARKE}</div>`;
+}else if(T==='Lvivi'){
+ const g=F45?{logo:180,lx:60,ly:44,top:150,hs:58,us:25,ks:18,kz:28,kp:28,gap:22}:{logo:240,lx:72,ly:150,top:290,hs:70,us:28,ks:21,kz:34,kp:32,gap:28};
+ const pkt=[['Belege zuordnen','Jeder Beleg landet bei der richtigen Zeile der Anlage V.'],['Jahresabschluss','Schritt für Schritt, mit Belegen und Steuer.'],['Erst nach deinem Ja','Gebucht wird nur, wenn du zustimmst.']];
+ html=`<div class="flaeche"></div>
+  <div style="position:absolute;left:${g.lx}px;top:${g.ly}px;${ein(0,0.4,0)}">${LOGO(g.logo)}</div>
+  <div style="position:absolute;left:${g.lx}px;right:${g.lx}px;top:${g.top}px">
+   <div style="${ein(0.05,0.4,12)}">${chip('11 · Buchhaltung',g.ks)}</div>
+   <div class="h" style="font-size:${g.hs}px;margin-top:22px;${ein(0.2,0.5,22)}">Mit dem Skill.<br><em>Auch die Buchhaltung mit ViVi.</em></div>
+   <div style="font-size:${g.us}px;line-height:1.4;color:var(--ink2);margin-top:20px;${ein(0.35,0.45,14)}">Der DealPilot-Skill verbindet Claude mit ViVi.</div>
+   <div style="display:flex;flex-direction:column;gap:${g.gap}px;margin-top:${F45?34:60}px">
+   ${pkt.map((p,i)=>`<div class="karte" style="display:flex;gap:26px;align-items:flex-start;padding:${F45?22:32}px ${F45?26:34}px;${i===2?'border:2px solid #C9A84C;':''}${ein(0.55+0.18*i,0.45,0)};transform:translateX(${((1-aus(ez(0.55+0.18*i,1.0+0.18*i,tt)))*50).toFixed(1)}px)">
+     <div style="flex:0 0 auto;width:${g.kz*1.7}px;height:${g.kz*1.7}px;border-radius:50%;background:var(--rw);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:${g.kz}px;color:#050505">${i+1}</div>
+     <div><div style="font-family:var(--disp);font-weight:700;font-size:${g.kp+6}px;color:#050505">${p[0]}</div>
+     <div style="font-size:${g.kp-4}px;line-height:1.35;color:rgba(5,5,5,.7);margin-top:8px">${p[1]}</div></div></div>`).join('')}
+   </div></div>
+  <div class="fussz" style="left:${g.lx}px;right:${g.lx}px;bottom:${F45?36:250}px;font-size:${F45?17:19}px">Allgemeine Information, keine Steuerberatung.</div>`;
+}else if(T==='Eweg'){
+ const st=[['Ankauf','Quick-Check · Steckbrief · Marktbericht'],['Bestand','Ist-Soll · Mietpotenzial · Buchhaltung mit ViVi'],['Strategie','Zielbild · Steuer · Exit']];
+ const k=QUER?{logo:280,top:330,box:500,gap:60,hs:58,ts:44,us:23}:{logo:280,top:400,box:880,gap:34,hs:64,ts:52,us:28};
+ const karte=(s,i)=>`<div class="karte" style="width:${k.box}px;padding:${QUER?'32px 34px':'32px 40px'};${i===1?'border:2px solid #C9A84C;':''}${ein(0.35+0.2*i,0.45,24)}">
+   <div style="font-family:var(--mono);font-size:20px;letter-spacing:.2em;color:#b8932f;font-weight:700">0${i+1}</div>
+   <div style="font-family:var(--disp);font-weight:700;font-size:${k.ts}px;color:#050505;margin-top:8px">${s[0]}</div>
+   <div style="font-size:${k.us}px;line-height:1.4;color:rgba(5,5,5,.7);margin-top:10px">${s[1]}</div></div>`;
+ const pfeil=(i)=>`<div style="font-family:var(--disp);font-size:54px;line-height:1;color:#C9A84C;${ein(0.5+0.2*i,0.3,0)}">${QUER?'→':'↓'}</div>`;
+ html=`<div class="flaeche"></div>
+  <div style="position:absolute;left:0;right:0;top:${QUER?80:150}px;display:flex;flex-direction:column;align-items:center;text-align:center">
+   ${LOGO(k.logo,ein(0,0.4,0))}
+   <div class="h" style="font-size:${k.hs}px;margin-top:${QUER?40:60}px;${ein(0.15,0.45,20)}">Eine Software. <em>Der ganze Weg.</em></div></div>
+  <div style="position:absolute;left:0;right:0;top:${k.top+(QUER?60:150)}px;display:flex;flex-direction:${QUER?'row':'column'};align-items:center;justify-content:center;gap:${k.gap/2}px">
+   ${st.map((s,i)=>karte(s,i)+(i<2?pfeil(i):'')).join('')}</div>`;
+}else if(T==='ut'||T==='utm'){
+ const t=P.get('text')||'';
+ html=QUER
+  ?(T==='utm'?`<div class="ut" style="left:210px;right:210px;bottom:64px;font-size:34px;text-align:center"><span>${t}</span></div>`
+             :`<div class="ut" style="left:80px;width:690px;bottom:120px;font-size:33px"><span>${t}</span></div>`)
+  :`<div class="ut" style="left:60px;right:60px;top:1414px;font-size:38px;text-align:center"><span>${t}</span></div>`;
+}else if(LT[T]||ES[T]){
+ const werbe=!!LT[T];const s=werbe?LT[T]:ES[T];
+ const nr=parseInt(s.k);const von=werbe?11:9;
+ const g=QUER?{logo:210,lx:80,ly:64,top:200,hs:54,us:22,ks:17,w:690}
+   :F45?{logo:170,lx:50,ly:36,top:104,hs:48,us:20,ks:16,w:980}
+   :werbe?{logo:230,lx:72,ly:116,top:214,hs:60,us:25,ks:19,w:936}:{logo:210,lx:80,ly:70,top:170,hs:52,us:22,ks:17,w:920};
+ const fussT=werbe?FUSS_W:((s.f?s.f+' ':'')+FUSS_E);
+ const fussPos=QUER?`left:80px;width:700px;bottom:40px;font-size:16px`
+   :F45?`left:${g.lx}px;right:${g.lx}px;bottom:18px;font-size:16px`
+   :werbe?`left:${g.lx}px;right:${g.lx}px;bottom:300px;font-size:19px`:`left:60px;right:60px;bottom:60px;font-size:19px;text-align:center`;
+ const blase=LOCH&&!EING?'':werbe&&!F45?`<div style="margin-top:22px;${ein(0.35,0.5,18)}"><div class="blase" style="font-size:${g.us+1}px;padding:16px 24px;max-width:${g.w}px"><small style="font-size:${g.ks-2}px">Deine Frage</small>„${s.u}“</div></div>`
+   :`<div style="font-family:var(--mono);font-size:${g.us}px;line-height:1.4;color:var(--ink2);margin-top:${F45?12:18}px;${ein(0.35,0.5,14)}">„${s.u}“</div>`;
+ html=`<div class="ebene" style="${maske(LOCH,EING?8:26)}"><div class="flaeche"></div>${LOCH?rahmen(LOCH,EING):''}
+   <div style="position:absolute;left:${g.lx}px;top:${g.ly}px;display:flex;align-items:center;justify-content:space-between;width:${W-2*g.lx}px">${LOGO(g.logo)}${QUER?'':`<div style="${ein(0,0.4,0)}">${fort(nr,von,F45?16:22)}</div>`}</div>
+   <div style="position:absolute;left:${g.lx}px;width:${g.w}px;top:${g.top}px">
+    <div style="${ein(0,0.4,12)}">${chip(s.k,g.ks)}</div>
+    <div class="h" style="font-size:${g.hs}px;margin-top:${F45?12:18}px;${ein(0.12,0.5,22)}">${s.h}</div>
+    ${blase}</div>
+   ${QUER?`<div style="position:absolute;left:80px;top:${H-150}px;${ein(0,0.4,0)}">${fort(nr,von,22)}</div>`:''}
+   <div class="fussz" style="${fussPos}">${fussT}</div></div>`;
+}
+C.innerHTML=html;
+meldeFertig();
+</script></body></html>
