@@ -34,7 +34,7 @@ export const cfg = {
     mode: ((process.env.REPORT_AI_MODE || 'stub').trim().toLowerCase() === 'stub') ? 'stub' : 'openai',
     openaiKey: process.env.OPENAI_API_KEY || '',
     model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
-    base: 'https://api.openai.com/v1',
+    base: (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),   /* v7110 · EU-Datenresidenz, Server-Schluessel */
   },
 
   // Marktdaten-Quelle für Vergleichsobjekte.

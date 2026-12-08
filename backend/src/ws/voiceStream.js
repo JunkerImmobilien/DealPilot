@@ -21,7 +21,8 @@ let jwtUtil = null;
 try { jwtUtil = require('../utils/jwt'); } catch (e) { jwtUtil = null; }
 
 const WS_PATH = '/api/v1/ai/voice-stream';
-const REALTIME_URL = process.env.OPENAI_REALTIME_URL || 'wss://api.openai.com/v1/realtime?intent=transcription';
+/* v7110 · ohne OPENAI_REALTIME_URL aus OPENAI_BASE_URL abgeleitet (Server-Schluessel, EU-Datenresidenz) */
+const REALTIME_URL = process.env.OPENAI_REALTIME_URL || require('../services/kiSchluessel').openaiUrl('/realtime?intent=transcription', false).replace(/^http/, 'ws');
 const LIVE_MODEL = process.env.OPENAI_REALTIME_MODEL || 'gpt-realtime-whisper';
 const LIVE_LANG = process.env.OPENAI_REALTIME_LANG || 'de';
 // Kurzer Vokabular-Prompt (Domain-Begriffe) — laut OpenAI-Guide KEINE langen

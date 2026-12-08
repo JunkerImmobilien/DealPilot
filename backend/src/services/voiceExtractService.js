@@ -194,7 +194,7 @@ async function transcribe(buf, mime, apiKey, sammler) {
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) });   /* v3318 */
   let r;
   try {
-    r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+    r = await fetch(kiSchluessel.openaiUrl('/audio/transcriptions', _eigen(apiKey)), {   /* v7110 */
       signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS),   /* v1440 */
       method: 'POST',
       headers: { Authorization: 'Bearer ' + apiKey },
@@ -404,7 +404,7 @@ async function extractFields(transcript, catalog, apiKey, sammler, zusatz) {
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) });   /* v3318 */
   let r;
   try {
-    r = await fetch('https://api.openai.com/v1/responses', {
+    r = await fetch(kiSchluessel.openaiUrl('/responses', _eigen(apiKey)), {   /* v7110 */
       signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS),   /* v1440 */
       method: 'POST',
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
@@ -577,7 +577,7 @@ async function quickMatch(transcript, catalog, apiKey) {
   try { apiKey = (await kiSchluessel.aufloesen({ vorschlag: apiKey })).apiKey; await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) }); } catch (e) { return { ids: [] }; }
   let r;
   try {
-    r = await fetch('https://api.openai.com/v1/responses', {
+    r = await fetch(kiSchluessel.openaiUrl('/responses', _eigen(apiKey)), {   /* v7110 */
       signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS),   /* v1440 */
       method: 'POST',
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
@@ -676,7 +676,7 @@ async function verifyFields(transcript, prev, catalog, apiKey, sammler) {
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) });   /* v3318 */
   let r;
   try {
-    r = await fetch('https://api.openai.com/v1/responses', {
+    r = await fetch(kiSchluessel.openaiUrl('/responses', _eigen(apiKey)), {   /* v7110 */
       signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS),   /* v1440 */
       method: 'POST',
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },

@@ -236,7 +236,18 @@ async function entfernen(uid) {
   return (r && r.rowCount) || 0;
 }
 
+/* v7110 · EU-Datenresidenz (Marcel 08.12.2026). OPENAI_BASE_URL (z. B. https://eu.api.openai.com/v1) gilt NUR fuer
+   unseren Server-Schluessel aus dem Projekt mit Region Europe. Ein eigener Schluessel des Kunden gehoert zu SEINEM
+   Projekt und bleibt auf der Standardadresse, sonst lehnt OpenAI ihn ab. Ohne Einstellung aendert sich nichts. */
+const OPENAI_STANDARD = 'https://api.openai.com/v1';
+function openaiBasis(eigener) {
+  const eu = String(process.env.OPENAI_BASE_URL || '').trim().replace(/\/+$/, '');
+  return (eu && !eigener) ? eu : OPENAI_STANDARD;
+}
+function openaiUrl(pfad, eigener) { return openaiBasis(eigener) + pfad; }
+
 module.exports = {
+  openaiBasis, openaiUrl, OPENAI_STANDARD,
   VORSCHAU, ANBIETER, eingerichtet, verschluesseln, entschluesseln, endung, formFehler, artAus, fehler, TEXTE,
   aktiv, aufloesen, fehlerNachAntwort, statusSetzen, testen, anzeige, speichern, gespeichertTesten, entfernen,
   cacheLeeren, _setzeQuery, _setzeDarf
