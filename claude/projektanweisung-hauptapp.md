@@ -47055,3 +47055,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `32d72ea15` (v6560), Zusammenführung mit v6550/v6570/v6590 `e17f71b23`, `fc3df7851`, auf `staging` gepusht, Backend auf Staging neu gebaut.
 - **Nachweis:** `mcp-partner-portal-pruefen` 106 (Browser, Bilder `Dateien/MCP/ansichten-partner-portal/`), `.live.cjs` auf Staging alles grün (Testkonto, abgeräumt), `mcp-partner-pruefen.live.cjs` grün, alle `mcp-*`, `mcp-pruefen`, `hub-dp`, `partner-kunden`, `objekt-uebergabe`, `vorschau`, `buster-ebenen`, `claude-pilot` RC 0.
 - **Rest:** In Claude mit einem Partnerkonto abnehmen. Logo als Bild in `partner_marke` offen (Entscheidung Marcel). Prod nicht.
+
+## Rollout-Journal · 08.12.2026 · v6580 Skill DealPilot mit ViVi und Makler-Hub, ViVi-Hinweis im Connector (nur Staging)
+
+- **Was:** Skill `dealpilot-vivi` mit Erklärung, Einstieg, Prüfung der Verbindungen zu Beginn (Chat + `integrationen_status`), Vorschlag einmal je Chat, Anleitungen (`referenz/einrichtung.md`), allen Funktionen (`referenz/funktionen.md`), Buchen nur über den Connector ViVi, Makler-Hub. Connector: `services/mcp/viviHinweis.js`, Satz in den instructions, wenn ViVi im Konto fehlt, `vivi_*` ohne Token mit Link. `SERVER_VERSION` 6580, Buster v6580 (mcp-apps.js, SKILL_ZIP).
+- **Commit:** `4518cb1f3` (v6580), `11f37db6a` (v6580a Partner-Portal in funktionen.md), Zusammenführungen `0b02c9a9f`, `1d5d74e47`, `feded18a6` auf `staging`.
+- **Nachweis:** `mcp-integrationen-pruefen` 114, `--live --netz` 141, alle `mcp-*`, buster-ebenen, vorschau, frontend-konstanten RC 0. Staging: Container 6580, 37 von 46 Konten ohne Token mit Hinweis, Konto mit Token ohne, ZIP ausgeliefert.
+- **Rest:** Prod. Marcel lädt das ZIP neu in Claude hoch (G:/Meine Ablage/DealPilot/App/Claude-Skill/). Prompt `abrechnung_mit_vivi` ohne Kontoprüfung.
