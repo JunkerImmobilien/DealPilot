@@ -307,6 +307,28 @@ delete process.env.GUTACHTEN_BEAUFTRAGUNG_AKTIV;
 pruefe('Schalter: verbindliches Absenden an gutachten.org Standard AUS (Status „bestellt“)', GA.beauftragungAktiv() === false && route.includes("const anPartner = b.beauftragen === true && ga.beauftragungAktiv();")
   && route.includes("(anPartner ? 'beauftragt' : 'bestellt')"));
 
+/* ── G v6900 · Vertrag 0.2.0 (08.12.2026): kein Mittelwert, Mail-Meldung des Partners ── */
+console.log('G  Ergebnis ohne Mittelwert, Mail-Meldung (evalionClient.ergebnisNormal / kundenMail)');
+const n020 = ev.ergebnisNormal({ finalRangeRUL: '28 - 32', annualDepreciation: 3.57, lowerBoundRUL: 28, upperBoundRUL: 32 });
+pruefe('0.2.0: RND = Untergrenze der Spanne (wie die AfA des Partners: 100 / 28 = 3,57)', n020.rnd_jahre === 28 && n020.rnd_basis === 'untergrenze' && Math.round(10000 / n020.rnd_jahre) / 100 === 3.57, JSON.stringify(n020));
+const nAlt = ev.ergebnisNormal({ finalRangeRUL: '12 - 16', finalAverageRUL: 10, lowerBoundRUL: 12, annualDepreciation: 8 });
+pruefe('alte Zeile mit Mittelwert bleibt beim Mittelwert (auch wenn er außerhalb der Spanne liegt)', nAlt.rnd_jahre === 10 && nAlt.rnd_basis === 'mittelwert');
+const nText = ev.ergebnisNormal({ finalRangeRUL: '22 - 26' });
+pruefe('nur Spannentext: Untergrenze aus dem Text, nie ein selbst gebildeter Mittelwert', nText.rnd_jahre === 22 && nText.rnd_basis === 'untergrenze');
+pruefe('ohne Zahl kein RND (leer, null, Text ohne Spanne)', ev.ergebnisNormal({}).rnd_jahre === undefined && ev.ergebnisNormal(null) === null && ev.ergebnisNormal({ finalRangeRUL: 'k. A.' }).rnd_jahre === undefined);
+/* Gegenprobe: ein Normalisierer, der den Mittelwert selbst bildet, muss hier rot werden */
+const falschNormal = (e) => Object.assign({}, e, { rnd_jahre: (Number(e.lowerBoundRUL) + Number(e.upperBoundRUL)) / 2 });
+pruefe('Gegenprobe: selbst gebildeter Mittelwert (30) wird erkannt', falschNormal({ lowerBoundRUL: 28, upperBoundRUL: 32 }).rnd_jahre !== n020.rnd_jahre);
+pruefe('Mail-Meldung: nur boolean des Partners, sonst null (nie geraten)', ev.kundenMail({ customerEmailWillBeSentByEvalion: false }) === false
+  && ev.kundenMail({ customerEmailWillBeSentByEvalion: true }) === true && ev.kundenMail({ customerEmailWillBeSentByEvalion: 'false' }) === null && ev.kundenMail({}) === null && ev.kundenMail(null) === null);
+pruefe('Direktweg hält kunden_mail je Anfrage fest, Lesen führt zusammen statt zu ersetzen', route.includes('kunden_mail: ev.kundenMail(d)') && route.includes('COALESCE(ergebnis,jsonb_build_object()) || $5::jsonb')
+  && route.includes('result: ev.ergebnisNormal('));
+const direktRumpf = ev.liteZuDirekt({ requester: { email: 'a@b.test', firstName: 'A', lastName: 'B', title: 'company', companyName: 'C', phoneNumber: '+49 1' }, property: { type: 'apartment', constructionYear: 1998 } }, 'dp-x');
+pruefe('Direktweg sendet nur Vertragsfelder (kein ungeprüfter Mail-Schalter, Vertrag: additionalProperties false)', Object.keys(direktRumpf).sort().join(',') === 'idempotencyKey,property,requestDetails,requester'
+  && Object.keys(direktRumpf.requester).every((k2) => ['title', 'firstName', 'lastName', 'companyName', 'email', 'phoneNumber', 'address'].includes(k2)) && direktRumpf.requester.email === 'a@b.test');
+pruefe('UI: Jahreszahl nur über rndJahre (rnd_jahre, Rückfall finalAverageRUL), Untergrenze beschriftet', /function rndJahre\(r\)/.test(ui) && (ui.match(/finalAverageRUL/g) || []).length === 2
+  && ui.includes('untere Grenze der Spanne'));
+
 /* ── D Live gegen die TEST-Umgebung ─────────────────────────────────── */
 if (arg('live')) {
   console.log('D  Live (nur Testumgebung)');
@@ -362,10 +384,11 @@ if (arg('live')) {
       A.setzen(data, 'requester.acceptPrivacy', true);
       const t0 = Date.now();
       const r = await ev.api.direkt(ev.liteZuDirekt(data, ev.idemSchluessel('dp-pruef-lite')));
-      const dd = (r.body && r.body.data) || {}, res = dd.result;
-      pruefe('Lite ' + (i + 1) + ' (Direktweg): 201 mit Ergebnis sofort', r.status === 201 && res && res.finalAverageRUL > 0, r.status + ' ' + JSON.stringify(r.body).slice(0, 400));
+      const dd = (r.body && r.body.data) || {}, res = ev.ergebnisNormal(dd.result);
+      pruefe('Lite ' + (i + 1) + ' (Direktweg): 201 mit Ergebnis sofort', r.status === 201 && res && res.rnd_jahre > 0, r.status + ' ' + JSON.stringify(r.body).slice(0, 400));
+      console.log('       customerEmailWillBeSentByEvalion = ' + JSON.stringify(dd.customerEmailWillBeSentByEvalion));
       ids.push({ art: 'lite direkt', fall: fall.objart + ' ' + fall.str + ' ' + fall.hnr + ', ' + fall.ort + ', Bj ' + fall.baujahr, requestId: dd.evalionRequestId, nummer: dd.evalionRequestNumber,
-        status: 'Ergebnis nach ' + (Date.now() - t0) + ' ms', rnd: res && res.finalAverageRUL, afa: res && res.annualDepreciation, spanne: res && res.finalRangeRUL });
+        status: 'Ergebnis nach ' + (Date.now() - t0) + ' ms', rnd: res && res.rnd_jahre, afa: res && res.annualDepreciation, spanne: res && res.finalRangeRUL });
     }
     for (let i = 0; i < n && arg('formularweg'); i++) {
       const fall = faelle[i % faelle.length];
@@ -378,10 +401,10 @@ if (arg('live')) {
       if (!c.ok) continue;
       const rid = c.body.data.requestId;
       const s = await ev.api.absenden(rid, c.etag, ev.idemSchluessel('dp-pruef-absenden'));
-      const res = s.body && s.body.data && s.body.data.result;
-      pruefe('Lite ' + (i + 1) + ': absenden (200) mit Ergebnis', s.ok && res && res.finalAverageRUL > 0, s.status + ' ' + JSON.stringify(s.body).slice(0, 400));
+      const res = ev.ergebnisNormal(s.body && s.body.data && s.body.data.result);
+      pruefe('Lite ' + (i + 1) + ': absenden (200) mit Ergebnis', s.ok && res && res.rnd_jahre > 0, s.status + ' ' + JSON.stringify(s.body).slice(0, 400));
       ids.push({ art: 'lite', fall: fall.objart + ' ' + fall.str + ' ' + fall.hnr + ', ' + fall.ort + ', Bj ' + fall.baujahr, requestId: rid, nummer: c.body.data.requestNumber,
-        status: s.body && s.body.data && s.body.data.status, rnd: res && res.finalAverageRUL, afa: res && res.annualDepreciation, spanne: res && res.finalRangeRUL });
+        status: s.body && s.body.data && s.body.data.status, rnd: res && res.rnd_jahre, afa: res && res.annualDepreciation, spanne: res && res.finalRangeRUL });
       const l = await ev.api.lesen(rid);
       pruefe('Lite ' + (i + 1) + ': Stand lesen (200)', l.ok && l.body.data.requestId === rid, l.status);
     }

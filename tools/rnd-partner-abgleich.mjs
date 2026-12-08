@@ -31,7 +31,7 @@ const SERVER = hat('prod') ? 'root@157.90.117.167' : 'root@116.203.214.11';
 
 const SQL = "SELECT COALESCE(json_agg(json_build_object('nr', request_number, 'zeit', created_at, 'objekt', objekt_id, 'umgebung', umgebung, "
   + "'ergebnis', ergebnis, 'eingaben', eingaben, 'kern', kern) ORDER BY created_at), '[]'::json) FROM gutachter_anfragen "
-  + "WHERE formular = 'remaining-useful-life-lite' AND ergebnis ? 'finalAverageRUL'";
+  + "WHERE formular = 'remaining-useful-life-lite' AND (ergebnis ? 'finalAverageRUL' OR ergebnis ? 'lowerBoundRUL')";   /* v6900: Vertrag 0.2.0 ohne Mittelwert */
 
 export function laden() {
   const d = wert('datei');
@@ -50,8 +50,10 @@ export function faelleBauen(roh) {
     const e = r.ergebnis || {}, k = r.kern || {}, ein = r.eingaben || {};
     const bj = (ein.property && ein.property.constructionYear) || (k.eingabe && k.eingabe.baujahr) || null;
     const punkte = k.eingabe && k.eingabe.modPoints != null ? Number(k.eingabe.modPoints) : null;
-    const partner = Number(e.finalAverageRUL), kern = k.final_rnd != null ? Number(k.final_rnd) : null;
-    return { nr: r.nr, zeit: r.zeit, objekt: r.objekt, umgebung: r.umgebung, baujahr: bj, punkte, partner, spanne: e.finalRangeRUL || null,
+    /* v6900 · Vertrag 0.2.0: ohne Mittelwert zaehlt die Untergrenze der Spanne (darauf stuetzt der Partner seine AfA) */
+    const mitMittel = e.finalAverageRUL != null;
+    const partner = Number(mitMittel ? e.finalAverageRUL : e.lowerBoundRUL), kern = k.final_rnd != null ? Number(k.final_rnd) : null;
+    return { nr: r.nr, zeit: r.zeit, objekt: r.objekt, umgebung: r.umgebung, baujahr: bj, punkte, partner, partnerBasis: mitMittel ? 'mittelwert' : 'untergrenze', spanne: e.finalRangeRUL || null,
       partnerAfa: e.annualDepreciation, technisch: e.technicalMethodResult, punktraster: e.pointGridMethodResult,
       kern, kernVerfahren: k.verfahren || null, kernFehlt: k.fehlt || (kern == null ? 'kein Kernwert' : null),
       diff: kern != null && isFinite(partner) ? kern - partner : null };

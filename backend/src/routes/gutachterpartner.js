@@ -103,7 +103,7 @@ function sicht(d, zeile) {
     allowed_actions: d.allowedActions || [],
     data: d.data || null,
     attachments: (d.attachments || []).map((a) => ({ fileId: a.fileId, filename: a.filename, fieldId: a.fieldId, uploadStatus: a.uploadStatus, sizeBytes: a.sizeBytes })),
-    result: d.result || (zeile && zeile.ergebnis) || null,
+    result: ev.ergebnisNormal(d.result ? Object.assign({}, (zeile && zeile.ergebnis) || {}, d.result) : ((zeile && zeile.ergebnis) || null)),   /* v6900 */
     objekt_id: zeile ? zeile.objekt_id : null,
     umgebung: zeile ? zeile.umgebung : null,
     created_at: d.createdAt || (zeile && zeile.created_at) || null,
@@ -118,7 +118,8 @@ async function zeileHolen(userId, rid) {
 async function zeileFortschreiben(rid, r) {
   const d = (r.body && r.body.data) || {};
   await query('UPDATE gutachter_anfragen SET status=COALESCE($2,status), etag=COALESCE($3,etag), request_number=COALESCE($4,request_number), '
-    + 'ergebnis=COALESCE($5::jsonb,ergebnis), updated_at=NOW() WHERE request_id=$1',
+    /* v6900 · zusammenfuehren statt ersetzen: weg, ms und kunden_mail aus dem Direktweg bleiben stehen */
+    + 'ergebnis=CASE WHEN $5::jsonb IS NULL THEN ergebnis ELSE COALESCE(ergebnis,jsonb_build_object()) || $5::jsonb END, updated_at=NOW() WHERE request_id=$1',
     [rid, d.status || null, r.etag || null, d.requestNumber || null, d.result ? JSON.stringify(d.result) : null]);
 }
 
@@ -216,7 +217,9 @@ async function liteDirekt(req, res, objekt, data) {
     return fehler(res, r);
   }
   const k = ev.konfig();
-  const ergebnis = Object.assign({}, d.result || {}, { weg: 'direkt', ms: r.ms });
+  /* v6900 · kunden_mail: Antwortfeld customerEmailWillBeSentByEvalion (true/false/null), festgehalten je Anfrage */
+  const ergebnis = Object.assign({}, d.result || {}, { weg: 'direkt', ms: r.ms, kunden_mail: ev.kundenMail(d) });
+  try { console.log('[gutachterpartner] direkt kunden_mail=' + String(ev.kundenMail(d))); } catch (e) {}
   const kern = await kernMessen(req.user.id, objekt);   /* v3580 · Kern gegen Partner */
   await query('INSERT INTO gutachter_anfragen (user_id, objekt_id, formular, umgebung, request_id, request_number, status, etag, idem_submit, ergebnis, eingaben, kern) '
     + 'VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,$8,$9::jsonb,$10::jsonb,$11::jsonb) ON CONFLICT (request_id) DO NOTHING',

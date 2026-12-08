@@ -189,6 +189,32 @@ function pfadVonDirekt(p) {
   return p;
 }
 
+/* ── v6900 · Ergebnis der Ersteinschaetzung nach Vertrag 0.2.0 ────────────
+   Gelesen 08.12.2026 (app.evalion.net/docs/api/partners/remaining-useful-life/initial-assessment-requests/openapi.yaml,
+   „Evalion Partner API“ 0.2.0): „removes method results and average from public results (including historical
+   replays), retaining the saved range and its two-decimal depreciation“. Es gibt kein finalAverageRUL mehr, nur
+   finalRangeRUL, lowerBoundRUL, upperBoundRUL und annualDepreciation = 100 / lowerBoundRUL.
+   Deshalb EINE Stelle fuer die Jahreszahl: alter Mittelwert, wo er gespeichert ist, sonst die Untergrenze der Spanne
+   (dieselbe Zahl, auf die gutachten.org seine AfA stuetzt). Kein selbst gebildeter Mittelwert.
+   Dazu meldet die Antwort customerEmailWillBeSentByEvalion (boolean, nur Antwortfeld) — ob der Partner selbst eine
+   Mail an den Anfragenden schickt. Ein Eingabefeld zum Abschalten steht im Vertrag NICHT (additionalProperties: false). */
+function ergebnisNormal(e) {
+  if (!e || typeof e !== 'object') return e || null;
+  const r = Object.assign({}, e);
+  const mittel = Number(e.finalAverageRUL), unten = Number(e.lowerBoundRUL);
+  let m = null;
+  if (e.finalRangeRUL != null) m = String(e.finalRangeRUL).match(/(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/);
+  const untenAusText = m ? Number(m[1].replace(',', '.')) : NaN;
+  if (e.finalAverageRUL != null && isFinite(mittel) && mittel > 0) { r.rnd_jahre = mittel; r.rnd_basis = 'mittelwert'; }
+  else if (e.lowerBoundRUL != null && isFinite(unten) && unten > 0) { r.rnd_jahre = unten; r.rnd_basis = 'untergrenze'; }
+  else if (isFinite(untenAusText) && untenAusText > 0) { r.rnd_jahre = untenAusText; r.rnd_basis = 'untergrenze'; }
+  return r;
+}
+/** Mail-Meldung der Direct-API: true/false, wenn der Partner es sagt, sonst null (nie geraten). */
+function kundenMail(d) {
+  return d && typeof d.customerEmailWillBeSentByEvalion === 'boolean' ? d.customerEmailWillBeSentByEvalion : null;
+}
+
 /* ── die Aufrufe des Vertrags ─────────────────────────────────────────── */
 const P = '/api/v1/partner';
 const enc = encodeURIComponent;
@@ -206,4 +232,4 @@ const api = {
 };
 
 module.exports = { konfig, FORMULARE, LEER_SHA256, sha256Hex, kanonisch, signieren, signaturKoepfe, multipart, idemSchluessel,
-  neutral, fehlerText, aufruf, api, liteWegDirekt, liteZuDirekt, pfadVonDirekt, GEWERBE_SCHLUESSEL };
+  neutral, fehlerText, aufruf, api, liteWegDirekt, liteZuDirekt, pfadVonDirekt, GEWERBE_SCHLUESSEL, ergebnisNormal, kundenMail };

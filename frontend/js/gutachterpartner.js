@@ -188,6 +188,9 @@
   function zahl(n, d) { return Number(n).toLocaleString('de-DE', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   /* Unsere AfA: 100 ÷ RND (Marcel 16.11.2026) — dieselbe Rechnung wie afa-eigen.js setzen() */
   function unsereAfa(rnd) { var n = Math.round(Number(rnd)); return n > 0 ? 100 / n : null; }
+  /* v6900 · Partner-API 0.2.0 liefert keinen Mittelwert mehr: die Jahreszahl kommt aus dem Backend (rnd_jahre,
+     Backend ergebnisNormal: alter Mittelwert oder Untergrenze der Spanne), alte Zeilen tragen finalAverageRUL */
+  function rndJahre(r) { r = r || {}; var n = Number(r.rnd_jahre != null ? r.rnd_jahre : r.finalAverageRUL); return n > 0 ? n : null; }
 
   function oeffnen(art, opt) {
     opt = opt || {};
@@ -219,10 +222,10 @@
         return '<div class="gp-zeile" data-rid="' + esc(a.request_id) + '">'
           + '<span>' + esc(datum(a.created_at)) + ' · ' + (a.art === 'lite' ? 'Ersteinschätzung' : 'Gutachten') + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</span>'
           + '<span class="gp-herk" data-gp="stat">' + esc(STATUS_TEXT[a.status] || a.status || '') + (a.umgebung === 'test' ? ' · Testumgebung' : '') + '</span>'
-          + (r.finalAverageRUL ? '<b>' + zahl(r.finalAverageRUL) + ' Jahre · AfA ' + zahl(unsereAfa(r.finalAverageRUL), 2) + ' %</b>' : '')
+          + (rndJahre(r) ? '<b>' + zahl(rndJahre(r)) + ' Jahre · AfA ' + zahl(unsereAfa(rndJahre(r)), 2) + ' %</b>' : '')
           + '<span style="flex:1"></span>'
           + '<button type="button" class="gp-knopf" data-gp="stand">Stand abrufen</button>'
-          + (r.finalAverageRUL ? '<button type="button" class="gp-knopf" data-gp="uebernehmen" data-rnd="' + esc(r.finalAverageRUL) + '" data-datum="' + esc(datum(a.created_at)) + '">Als RND übernehmen</button>' : '')
+          + (rndJahre(r) ? '<button type="button" class="gp-knopf" data-gp="uebernehmen" data-rnd="' + esc(rndJahre(r)) + '" data-datum="' + esc(datum(a.created_at)) + '">Als RND übernehmen</button>' : '')
           + '</div>';
       }).join('') + '</section>';
   }
@@ -623,12 +626,13 @@
 
   /* Hauptzahl: unsere AfA (100 ÷ RND); die AfA von gutachten.org nur klein daneben (Marcel 16.11.2026) */
   function ergebnisKarte(a, ms) {
-    var r = a.result || {}, unsere = unsereAfa(r.finalAverageRUL);
+    var r = a.result || {}, jahre = rndJahre(r), unsere = unsereAfa(jahre);
+    var untergrenze = r.rnd_basis === 'untergrenze';
     var partner = Number(r.annualDepreciation);
     var abw = isFinite(partner) && unsere && Math.abs(partner - unsere) >= 0.005;
     return '<div class="gp-erg"><div class="gp-herk" style="text-transform:uppercase;letter-spacing:1.4px;font-weight:600">Ersteinschätzung von ' + MARKE + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + (a.umgebung === 'test' ? ' · Testumgebung' : '') + (ms ? ' · in ' + zahl(ms / 1000, 1) + ' s' : '') + '</div>'
-      + '<div style="display:flex;gap:32px;flex-wrap:wrap;margin:6px 0 8px"><div><div class="gp-zahl">' + zahl(r.finalAverageRUL) + ' Jahre</div><div class="gp-herk">voraussichtliche Restnutzungsdauer' + (r.finalRangeRUL ? ' (Spanne ' + esc(String(r.finalRangeRUL).replace(/\s*[-–]\s*/, ' bis ')) + ' Jahre)' : '') + '</div></div>'
-      + (unsere ? '<div><div class="gp-zahl">' + zahl(unsere, 2) + ' %</div><div class="gp-herk">jährliche AfA (100 ÷ ' + zahl(Math.round(r.finalAverageRUL)) + ' Jahre)' + (abw ? ' · ' + MARKE + ' nennt ' + zahl(partner, 2) + ' %' : '') + '</div></div>' : '') + '</div>'
+      + '<div style="display:flex;gap:32px;flex-wrap:wrap;margin:6px 0 8px"><div><div class="gp-zahl">' + zahl(jahre) + ' Jahre</div><div class="gp-herk">' + (untergrenze ? 'Restnutzungsdauer, untere Grenze der Spanne' : 'voraussichtliche Restnutzungsdauer') + (r.finalRangeRUL ? ' (Spanne ' + esc(String(r.finalRangeRUL).replace(/\s*[-–]\s*/, ' bis ')) + ' Jahre)' : '') + '</div></div>'
+      + (unsere ? '<div><div class="gp-zahl">' + zahl(unsere, 2) + ' %</div><div class="gp-herk">jährliche AfA (100 ÷ ' + zahl(Math.round(jahre)) + ' Jahre)' + (abw ? ' · ' + MARKE + ' nennt ' + zahl(partner, 2) + ' %' : '') + '</div></div>' : '') + '</div>'
       + '<p class="gp-herk" style="margin:0 0 10px">Ersteinschätzung, kein Gutachten. Für einen eigenen AfA-Satz verlangt das Finanzamt ein Gutachten.</p>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gp-knopf" id="gp-uebernehmen">Als Restnutzungsdauer übernehmen</button>'
       + '<button type="button" class="gp-knopf gp-primaer" id="gp-zum-gutachten">Gutachten beauftragen →</button></div>'
@@ -640,9 +644,9 @@
     reiterZeigen(st.reiterListe.length - 1);
     var r = a.result || {};
     if (st.art === 'lite') {
-      if (r.finalAverageRUL) {
+      if (rndJahre(r)) {
         box.innerHTML = ergebnisKarte(a, a.dauer_ms || ms);
-        el('gp-uebernehmen').onclick = function () { uebernehmen(r.finalAverageRUL, datum(a.updated_at || new Date())); };
+        el('gp-uebernehmen').onclick = function () { uebernehmen(rndJahre(r), datum(a.updated_at || new Date())); };
         el('gp-zum-gutachten').onclick = function () { oeffnen('voll', { vorlage: st.gesendet || {} }); };
       } else {
         box.innerHTML = '<div class="gp-erg"><div class="gp-herk">Anfrage gestellt' + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</div>'
@@ -652,7 +656,7 @@
         var abrufen = function (vonHand) {
           api('/anfragen/' + encodeURIComponent(a.request_id || st.rid)).then(function (x) {
             var n = x.anfrage || {};
-            if (n.result && n.result.finalAverageRUL) { ergebnisZeigen(n, true); return; }
+            if (rndJahre(n.result)) { ergebnisZeigen(n, true); return; }
             versuch++;
             if (!vonHand && versuch < 3) st.takt = setTimeout(function () { abrufen(false); }, 5000);
             else if (el('gp-warte')) el('gp-warte').textContent = 'Das Ergebnis ist noch nicht abrufbar (Stand: ' + (STATUS_TEXT[n.status] || n.status || '') + '). Bitte später „Ergebnis abrufen“, die Anfrage bleibt am Objekt gespeichert.';
@@ -677,9 +681,9 @@
       var zeile = knopf && knopf.closest('.gp-zeile');
       if (zeile) {
         var sp = zeile.querySelector('[data-gp="stat"]'); if (sp) sp.textContent = (STATUS_TEXT[a.status] || a.status || '') + (a.umgebung === 'test' ? ' · Testumgebung' : '');
-        if (res.finalAverageRUL && !zeile.querySelector('[data-gp="uebernehmen"]')) {
+        if (rndJahre(res) && !zeile.querySelector('[data-gp="uebernehmen"]')) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'gp-knopf'; b.textContent = 'Als RND übernehmen';
-          b.onclick = function () { uebernehmen(res.finalAverageRUL, datum(a.updated_at)); }; zeile.appendChild(b);
+          b.onclick = function () { uebernehmen(rndJahre(res), datum(a.updated_at)); }; zeile.appendChild(b);
         }
       }
       if (knopf) knopf.textContent = 'aktuell';
@@ -695,5 +699,5 @@
     if (ok) { schliessen(); if (typeof window.toast === 'function') window.toast('Restnutzungsdauer ' + n + ' Jahre übernommen. Für das Finanzamt braucht es ein Gutachten.'); }
   }
 
-  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, _mitNull: mitNull, _unsereAfa: unsereAfa, _REITER: REITER };
+  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, _mitNull: mitNull, _unsereAfa: unsereAfa, _rndJahre: rndJahre, _REITER: REITER };
 })();
