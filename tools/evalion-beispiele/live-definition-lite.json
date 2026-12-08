@@ -1,377 +1,1611 @@
 {
  "status": "success",
  "data": {
-  "metadata": {
-   "formType": "remaining-useful-life-lite",
-   "schemaVersion": 1,
-   "revision": "2026-10-14.1",
-   "publishedAt": "2026-10-14T00:00:00.000Z",
-   "locale": "de",
-   "capabilities": [
-    "partialUpdates",
-    "files",
-    "submit",
-    "resultView",
-    "synchronousInitialAssessmentResult"
-   ],
-   "submission": {
-    "resultMode": "synchronous",
-    "resultType": "remaining-useful-life-initial-assessment"
-   }
+  "ui": {
+   "groups": [
+    {
+     "id": "property",
+     "help": "Geben Sie die vollständige Adresse der Immobilie für eine genaue Bewertung ein.",
+     "label": "Objekt",
+     "order": 1,
+     "fields": [
+      {
+       "id": "property.type",
+       "help": "Wählen Sie den Immobilientyp, der am besten zur Immobilie passt. Wenn keiner zutrifft, wählen Sie 'Sonstiges' und geben Sie den Typ unten an.",
+       "path": "/property/type",
+       "label": "Objektart",
+       "order": 1,
+       "options": [
+        {
+         "label": "Wohnung",
+         "value": "apartment"
+        },
+        {
+         "label": "Ein­familien­haus",
+         "value": "singleFamilyHouse"
+        },
+        {
+         "label": "Mehr­familien­haus",
+         "value": "apartmentBuilding"
+        },
+        {
+         "label": "Wohn- & Gewerbe­objekt",
+         "value": "residentialAndCommercialProperty"
+        },
+        {
+         "label": "Gewerbe­objekt",
+         "value": "commercialProperty"
+        },
+        {
+         "label": "Sonstiges (Bitte eintragen)",
+         "value": "other"
+        }
+       ],
+       "inputType": "select",
+       "placeholder": "Objektart auswählen"
+      },
+      {
+       "id": "property.description",
+       "help": "Geben Sie die Art der Immobilie an, z. B. Schule, Krankenhaus, Bürogebäude oder Lagerhalle.",
+       "path": "/property/description",
+       "label": "Definition des Objekttyps",
+       "order": 2,
+       "inputType": "text",
+       "placeholder": "Objektart eingeben",
+       "visibleWhen": {
+        "==": [
+         {
+          "var": "property.type"
+         },
+         "apartment"
+        ]
+       }
+      },
+      {
+       "id": "property.address.streetName",
+       "path": "/property/address/streetName",
+       "label": "Straße",
+       "order": 3,
+       "inputType": "text",
+       "placeholder": "Straße eingeben"
+      },
+      {
+       "id": "property.address.streetNumber",
+       "path": "/property/address/streetNumber",
+       "label": "Hausnummer",
+       "order": 4,
+       "inputType": "text",
+       "placeholder": "Hausnummer eingeben"
+      },
+      {
+       "id": "property.address.postalCode",
+       "path": "/property/address/postalCode",
+       "label": "PLZ",
+       "order": 5,
+       "inputType": "text",
+       "placeholder": "PLZ eingeben"
+      },
+      {
+       "id": "property.address.city",
+       "path": "/property/address/city",
+       "label": "Ort",
+       "order": 6,
+       "inputType": "text",
+       "placeholder": "Ort eingeben"
+      },
+      {
+       "id": "property.address.country",
+       "path": "/property/address/country",
+       "label": "Land",
+       "order": 7,
+       "options": [
+        {
+         "label": "Albanien",
+         "value": "AL"
+        },
+        {
+         "label": "Andorra",
+         "value": "AD"
+        },
+        {
+         "label": "Armenien",
+         "value": "AM"
+        },
+        {
+         "label": "Österreich",
+         "value": "AT"
+        },
+        {
+         "label": "Aserbaidschan",
+         "value": "AZ"
+        },
+        {
+         "label": "Belarus",
+         "value": "BY"
+        },
+        {
+         "label": "Belgien",
+         "value": "BE"
+        },
+        {
+         "label": "Bosnien und Herzegowina",
+         "value": "BA"
+        },
+        {
+         "label": "Bulgarien",
+         "value": "BG"
+        },
+        {
+         "label": "Kroatien",
+         "value": "HR"
+        },
+        {
+         "label": "Zypern",
+         "value": "CY"
+        },
+        {
+         "label": "Tschechien",
+         "value": "CZ"
+        },
+        {
+         "label": "Dänemark",
+         "value": "DK"
+        },
+        {
+         "label": "Estland",
+         "value": "EE"
+        },
+        {
+         "label": "Finnland",
+         "value": "FI"
+        },
+        {
+         "label": "Frankreich",
+         "value": "FR"
+        },
+        {
+         "label": "Georgien",
+         "value": "GE"
+        },
+        {
+         "label": "Deutschland",
+         "value": "DE"
+        },
+        {
+         "label": "Griechenland",
+         "value": "GR"
+        },
+        {
+         "label": "Ungarn",
+         "value": "HU"
+        },
+        {
+         "label": "Island",
+         "value": "IS"
+        },
+        {
+         "label": "Irland",
+         "value": "IE"
+        },
+        {
+         "label": "Italien",
+         "value": "IT"
+        },
+        {
+         "label": "Kasachstan",
+         "value": "KZ"
+        },
+        {
+         "label": "Kosovo",
+         "value": "XK"
+        },
+        {
+         "label": "Lettland",
+         "value": "LV"
+        },
+        {
+         "label": "Liechtenstein",
+         "value": "LI"
+        },
+        {
+         "label": "Litauen",
+         "value": "LT"
+        },
+        {
+         "label": "Luxemburg",
+         "value": "LU"
+        },
+        {
+         "label": "Malta",
+         "value": "MT"
+        },
+        {
+         "label": "Republik Moldau",
+         "value": "MD"
+        },
+        {
+         "label": "Monaco",
+         "value": "MC"
+        },
+        {
+         "label": "Montenegro",
+         "value": "ME"
+        },
+        {
+         "label": "Niederlande",
+         "value": "NL"
+        },
+        {
+         "label": "Nordmazedonien",
+         "value": "MK"
+        },
+        {
+         "label": "Norwegen",
+         "value": "NO"
+        },
+        {
+         "label": "Polen",
+         "value": "PL"
+        },
+        {
+         "label": "Portugal",
+         "value": "PT"
+        },
+        {
+         "label": "Rumänien",
+         "value": "RO"
+        },
+        {
+         "label": "Russland",
+         "value": "RU"
+        },
+        {
+         "label": "San Marino",
+         "value": "SM"
+        },
+        {
+         "label": "Serbien",
+         "value": "RS"
+        },
+        {
+         "label": "Slowakei",
+         "value": "SK"
+        },
+        {
+         "label": "Slowenien",
+         "value": "SI"
+        },
+        {
+         "label": "Spanien",
+         "value": "ES"
+        },
+        {
+         "label": "Schweden",
+         "value": "SE"
+        },
+        {
+         "label": "Schweiz",
+         "value": "CH"
+        },
+        {
+         "label": "Türkei",
+         "value": "TR"
+        },
+        {
+         "label": "Ukraine",
+         "value": "UA"
+        },
+        {
+         "label": "Vereinigtes Königreich",
+         "value": "GB"
+        },
+        {
+         "label": "Vatikanstadt",
+         "value": "VA"
+        }
+       ],
+       "inputType": "select"
+      },
+      {
+       "id": "property.address.latitude",
+       "path": "/property/address/latitude",
+       "label": "Breitengrad",
+       "order": 8,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "property.address.longitude",
+       "path": "/property/address/longitude",
+       "label": "Längengrad",
+       "order": 9,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "property.address.formattedAddress",
+       "path": "/property/address/formattedAddress",
+       "label": "Formatierte Adresse",
+       "order": 10,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "property.address.geocodingProvider",
+       "path": "/property/address/geocodingProvider",
+       "label": "Geokodierungsanbieter",
+       "order": 11,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "property.address.geocodingProviderId",
+       "path": "/property/address/geocodingProviderId",
+       "label": "Geokodierungskennung",
+       "order": 12,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "property.address.coordinatesVerifiedAt",
+       "path": "/property/address/coordinatesVerifiedAt",
+       "label": "Koordinatenprüfung",
+       "order": 13,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "property.address.locationEntryMode",
+       "path": "/property/address/locationEntryMode",
+       "label": "Adresseingabe",
+       "order": 14,
+       "hidden": true,
+       "options": [
+        {
+         "label": "Manuell eingeben",
+         "value": "manual"
+        },
+        {
+         "label": "Verifizierte Adresse ausgewählt",
+         "value": "verified"
+        }
+       ],
+       "inputType": "hidden"
+      },
+      {
+       "id": "property.constructionYear",
+       "path": "/property/constructionYear",
+       "label": "Baujahr",
+       "order": 15,
+       "inputType": "number"
+      },
+      {
+       "id": "property.description",
+       "help": "Geben Sie die Art der Immobilie an, z. B. Schule, Krankenhaus, Bürogebäude oder Lagerhalle.",
+       "path": "/property/description",
+       "label": "Definition des Objekttyps",
+       "order": 16,
+       "options": [
+        {
+         "label": "Büro / Bank / Praxis",
+         "value": "Büro / Bank / Praxis"
+        },
+        {
+         "label": "Laden / Geschäftshaus",
+         "value": "Laden / Geschäftshaus"
+        },
+        {
+         "label": "Hotel / Gastronomie / Pension",
+         "value": "Hotel / Gastronomie / Pension"
+        },
+        {
+         "label": "Lager / Produktion / Werkstatt",
+         "value": "Lager / Produktion / Werkstatt"
+        },
+        {
+         "label": "Supermarkt / Autohaus",
+         "value": "Supermarkt / Autohaus"
+        },
+        {
+         "label": "Parkhaus / Tiefgarage",
+         "value": "Parkhaus / Tiefgarage"
+        },
+        {
+         "label": "Schule / Kita / Pflegeheim",
+         "value": "Schule / Kita / Pflegeheim"
+        },
+        {
+         "label": "Krankenhaus / Klinik",
+         "value": "Krankenhaus / Klinik"
+        },
+        {
+         "label": "Sporthalle / Freizeitbad / Heilbad",
+         "value": "Sporthalle / Freizeitbad / Heilbad"
+        },
+        {
+         "label": "Gemeindezentrum / Saalbau / Veranstaltungsgebäude",
+         "value": "Gemeindezentrum / Saalbau / Veranstaltungsgebäude"
+        },
+        {
+         "label": "Landwirtschaft",
+         "value": "Landwirtschaft"
+        },
+        {
+         "label": "Sonstiges",
+         "value": "Sonstiges"
+        }
+       ],
+       "inputType": "select",
+       "placeholder": "Objektart eingeben",
+       "visibleWhen": {
+        "in": [
+         {
+          "var": "property.type"
+         },
+         [
+          "commercialProperty",
+          "other"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "modernizations",
+     "help": "Geben Sie an, wann die letzten Modernisierungen der Gebäudeteile durchgeführt wurden. Falls das genaue Datum nicht bekannt ist, schätzen Sie bitte.",
+     "label": "Modernisierungen",
+     "order": 2,
+     "fields": [
+      {
+       "id": "modernizations.roof",
+       "path": "/modernizations/roof",
+       "label": "Dach",
+       "order": 1,
+       "options": [
+        {
+         "label": "Unter 5 Jahren",
+         "value": "fiveYears"
+        },
+        {
+         "label": "5-10 Jahre",
+         "value": "fiveToTenYears"
+        },
+        {
+         "label": "10-15 Jahre",
+         "value": "tenToFifteenYears"
+        },
+        {
+         "label": "15-20 Jahre",
+         "value": "fifteenToTwentyYears"
+        },
+        {
+         "label": "Über 20 Jahre",
+         "value": "moreThanTwentyYears"
+        },
+        {
+         "label": "Keine",
+         "value": "none"
+        }
+       ],
+       "inputType": "radio",
+       "placeholder": "Auswählen"
+      },
+      {
+       "id": "modernizations.outsideInsulation",
+       "path": "/modernizations/outsideInsulation",
+       "label": "Außendämmung",
+       "order": 2,
+       "options": [
+        {
+         "label": "Unter 5 Jahren",
+         "value": "fiveYears"
+        },
+        {
+         "label": "5-10 Jahre",
+         "value": "fiveToTenYears"
+        },
+        {
+         "label": "10-15 Jahre",
+         "value": "tenToFifteenYears"
+        },
+        {
+         "label": "15-20 Jahre",
+         "value": "fifteenToTwentyYears"
+        },
+        {
+         "label": "Über 20 Jahre",
+         "value": "moreThanTwentyYears"
+        },
+        {
+         "label": "Keine",
+         "value": "none"
+        }
+       ],
+       "inputType": "radio",
+       "placeholder": "Auswählen"
+      },
+      {
+       "id": "modernizations.windowsAndExternalDoors",
+       "path": "/modernizations/windowsAndExternalDoors",
+       "label": "Fenster und Außentüren",
+       "order": 3,
+       "options": [
+        {
+         "label": "Unter 5 Jahren",
+         "value": "fiveYears"
+        },
+        {
+         "label": "5-10 Jahre",
+         "value": "fiveToTenYears"
+        },
+        {
+         "label": "10-15 Jahre",
+         "value": "tenToFifteenYears"
+        },
+        {
+         "label": "15-20 Jahre",
+         "value": "fifteenToTwentyYears"
+        },
+        {
+         "label": "Über 20 Jahre",
+         "value": "moreThanTwentyYears"
+        },
+        {
+         "label": "Keine",
+         "value": "none"
+        }
+       ],
+       "inputType": "radio",
+       "placeholder": "Auswählen"
+      },
+      {
+       "id": "modernizations.heatingSystem",
+       "path": "/modernizations/heatingSystem",
+       "label": "Heizung",
+       "order": 4,
+       "options": [
+        {
+         "label": "Unter 5 Jahren",
+         "value": "fiveYears"
+        },
+        {
+         "label": "5-10 Jahre",
+         "value": "fiveToTenYears"
+        },
+        {
+         "label": "10-15 Jahre",
+         "value": "tenToFifteenYears"
+        },
+        {
+         "label": "15-20 Jahre",
+         "value": "fifteenToTwentyYears"
+        },
+        {
+         "label": "Über 20 Jahre",
+         "value": "moreThanTwentyYears"
+        },
+        {
+         "label": "Keine",
+         "value": "none"
+        }
+       ],
+       "inputType": "radio",
+       "placeholder": "Auswählen"
+      },
+      {
+       "id": "modernizations.interior",
+       "path": "/modernizations/interior",
+       "label": "Innenausbau",
+       "order": 5,
+       "options": [
+        {
+         "label": "Unter 5 Jahren",
+         "value": "fiveYears"
+        },
+        {
+         "label": "5-10 Jahre",
+         "value": "fiveToTenYears"
+        },
+        {
+         "label": "10-15 Jahre",
+         "value": "tenToFifteenYears"
+        },
+        {
+         "label": "15-20 Jahre",
+         "value": "fifteenToTwentyYears"
+        },
+        {
+         "label": "Über 20 Jahre",
+         "value": "moreThanTwentyYears"
+        },
+        {
+         "label": "Keine",
+         "value": "none"
+        }
+       ],
+       "inputType": "radio",
+       "placeholder": "Auswählen"
+      },
+      {
+       "id": "modernizations.bathroom",
+       "path": "/modernizations/bathroom",
+       "label": "Bäder",
+       "order": 6,
+       "options": [
+        {
+         "label": "Unter 5 Jahren",
+         "value": "fiveYears"
+        },
+        {
+         "label": "5-10 Jahre",
+         "value": "fiveToTenYears"
+        },
+        {
+         "label": "10-15 Jahre",
+         "value": "tenToFifteenYears"
+        },
+        {
+         "label": "15-20 Jahre",
+         "value": "fifteenToTwentyYears"
+        },
+        {
+         "label": "Über 20 Jahre",
+         "value": "moreThanTwentyYears"
+        },
+        {
+         "label": "Keine",
+         "value": "none"
+        }
+       ],
+       "inputType": "radio",
+       "placeholder": "Auswählen"
+      },
+      {
+       "id": "modernizations.technicalEquipment",
+       "path": "/modernizations/technicalEquipment",
+       "label": "Technische Ausstattung",
+       "order": 7,
+       "options": [
+        {
+         "label": "Unter 5 Jahren",
+         "value": "fiveYears"
+        },
+        {
+         "label": "5-10 Jahre",
+         "value": "fiveToTenYears"
+        },
+        {
+         "label": "10-15 Jahre",
+         "value": "tenToFifteenYears"
+        },
+        {
+         "label": "15-20 Jahre",
+         "value": "fifteenToTwentyYears"
+        },
+        {
+         "label": "Über 20 Jahre",
+         "value": "moreThanTwentyYears"
+        },
+        {
+         "label": "Keine",
+         "value": "none"
+        }
+       ],
+       "inputType": "radio",
+       "placeholder": "Auswählen"
+      },
+      {
+       "id": "modernizations.floorPlan.age",
+       "path": "/modernizations/floorPlan/age",
+       "label": "Grundriss",
+       "order": 8,
+       "options": [
+        {
+         "label": "Unter 5 Jahren",
+         "value": "fiveYears"
+        },
+        {
+         "label": "5-10 Jahre",
+         "value": "fiveToTenYears"
+        },
+        {
+         "label": "10-15 Jahre",
+         "value": "tenToFifteenYears"
+        },
+        {
+         "label": "15-20 Jahre",
+         "value": "fifteenToTwentyYears"
+        },
+        {
+         "label": "Über 20 Jahre",
+         "value": "moreThanTwentyYears"
+        },
+        {
+         "label": "Keine",
+         "value": "none"
+        }
+       ],
+       "inputType": "radio",
+       "placeholder": "Auswählen"
+      },
+      {
+       "id": "modernizations.floorPlan.scopeOfChanges",
+       "path": "/modernizations/floorPlan/scopeOfChanges",
+       "label": "Umfang der Grundrissänderung",
+       "order": 9,
+       "options": [
+        {
+         "label": "Vollständig",
+         "value": "fully"
+        },
+        {
+         "label": "Teilweise",
+         "value": "partly"
+        }
+       ],
+       "inputType": "radio",
+       "visibleWhen": {
+        "in": [
+         {
+          "var": "modernizations.floorPlan.age"
+         },
+         [
+          "fiveYears",
+          "fiveToTenYears",
+          "tenToFifteenYears",
+          "fifteenToTwentyYears",
+          "moreThanTwentyYears"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "modernizations.remarks",
+       "path": "/modernizations/remarks",
+       "label": "Anmerkungen zu Modernisierungen",
+       "order": 10,
+       "inputType": "textarea"
+      }
+     ]
+    },
+    {
+     "id": "renovation",
+     "label": "Kernsanierung",
+     "order": 3,
+     "fields": [
+      {
+       "id": "renovation.hasRenovations",
+       "path": "/renovation/hasRenovations",
+       "label": "Wurde das Objekt kernsaniert?",
+       "order": 1,
+       "options": [
+        {
+         "label": "Ja",
+         "value": "yes"
+        },
+        {
+         "label": "Nein",
+         "value": "no"
+        }
+       ],
+       "inputType": "radio"
+      },
+      {
+       "id": "renovation.year",
+       "path": "/renovation/year",
+       "label": "Jahr der Kernsanierung",
+       "order": 2,
+       "inputType": "number",
+       "visibleWhen": {
+        "in": [
+         {
+          "var": "renovation.hasRenovations"
+         },
+         [
+          "yes"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "renovation.description",
+       "path": "/renovation/description",
+       "label": "Beschreibung der Kernsanierung",
+       "order": 3,
+       "inputType": "textarea",
+       "visibleWhen": {
+        "==": [
+         {
+          "var": "renovation.hasRenovations"
+         },
+         "yes"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "requester",
+     "label": "Auftraggeber",
+     "order": 4,
+     "fields": [
+      {
+       "id": "requester.title",
+       "path": "/requester/title",
+       "label": "Anrede",
+       "order": 1,
+       "options": [
+        {
+         "label": "Herr",
+         "value": "mr"
+        },
+        {
+         "label": "Frau",
+         "value": "miss"
+        },
+        {
+         "label": "Firma",
+         "value": "company"
+        },
+        {
+         "label": "Divers",
+         "value": "other"
+        }
+       ],
+       "inputType": "select"
+      },
+      {
+       "id": "requester.companyName",
+       "path": "/requester/companyName",
+       "label": "Firmenname",
+       "order": 2,
+       "inputType": "text",
+       "placeholder": "Firmenname",
+       "visibleWhen": {
+        "in": [
+         {
+          "var": "requester.title"
+         },
+         [
+          "company"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "requester.firstName",
+       "path": "/requester/firstName",
+       "label": "Vorname",
+       "order": 3,
+       "inputType": "text",
+       "placeholder": "Vorname eingeben"
+      },
+      {
+       "id": "requester.lastName",
+       "path": "/requester/lastName",
+       "label": "Nachname",
+       "order": 4,
+       "inputType": "text",
+       "placeholder": "Nachname eingeben"
+      },
+      {
+       "id": "requester.phoneNumber",
+       "path": "/requester/phoneNumber",
+       "label": "Telefonnummer",
+       "order": 5,
+       "inputType": "text"
+      },
+      {
+       "id": "requester.email",
+       "path": "/requester/email",
+       "label": "E-Mail-Adresse",
+       "order": 6,
+       "inputType": "email",
+       "placeholder": "E-Mail-Adresse eingeben"
+      },
+      {
+       "id": "requester.address.streetName",
+       "path": "/requester/address/streetName",
+       "label": "Straße",
+       "order": 7,
+       "inputType": "text",
+       "placeholder": "Straße eingeben"
+      },
+      {
+       "id": "requester.address.streetNumber",
+       "path": "/requester/address/streetNumber",
+       "label": "Hausnummer",
+       "order": 8,
+       "inputType": "text",
+       "placeholder": "Hausnummer eingeben"
+      },
+      {
+       "id": "requester.address.postalCode",
+       "path": "/requester/address/postalCode",
+       "label": "PLZ",
+       "order": 9,
+       "inputType": "text",
+       "placeholder": "PLZ eingeben"
+      },
+      {
+       "id": "requester.address.city",
+       "path": "/requester/address/city",
+       "label": "Ort",
+       "order": 10,
+       "inputType": "text",
+       "placeholder": "Ort eingeben"
+      },
+      {
+       "id": "requester.address.country",
+       "path": "/requester/address/country",
+       "label": "Land",
+       "order": 11,
+       "options": [
+        {
+         "label": "Albanien",
+         "value": "AL"
+        },
+        {
+         "label": "Andorra",
+         "value": "AD"
+        },
+        {
+         "label": "Armenien",
+         "value": "AM"
+        },
+        {
+         "label": "Österreich",
+         "value": "AT"
+        },
+        {
+         "label": "Aserbaidschan",
+         "value": "AZ"
+        },
+        {
+         "label": "Belarus",
+         "value": "BY"
+        },
+        {
+         "label": "Belgien",
+         "value": "BE"
+        },
+        {
+         "label": "Bosnien und Herzegowina",
+         "value": "BA"
+        },
+        {
+         "label": "Bulgarien",
+         "value": "BG"
+        },
+        {
+         "label": "Kroatien",
+         "value": "HR"
+        },
+        {
+         "label": "Zypern",
+         "value": "CY"
+        },
+        {
+         "label": "Tschechien",
+         "value": "CZ"
+        },
+        {
+         "label": "Dänemark",
+         "value": "DK"
+        },
+        {
+         "label": "Estland",
+         "value": "EE"
+        },
+        {
+         "label": "Finnland",
+         "value": "FI"
+        },
+        {
+         "label": "Frankreich",
+         "value": "FR"
+        },
+        {
+         "label": "Georgien",
+         "value": "GE"
+        },
+        {
+         "label": "Deutschland",
+         "value": "DE"
+        },
+        {
+         "label": "Griechenland",
+         "value": "GR"
+        },
+        {
+         "label": "Ungarn",
+         "value": "HU"
+        },
+        {
+         "label": "Island",
+         "value": "IS"
+        },
+        {
+         "label": "Irland",
+         "value": "IE"
+        },
+        {
+         "label": "Italien",
+         "value": "IT"
+        },
+        {
+         "label": "Kasachstan",
+         "value": "KZ"
+        },
+        {
+         "label": "Kosovo",
+         "value": "XK"
+        },
+        {
+         "label": "Lettland",
+         "value": "LV"
+        },
+        {
+         "label": "Liechtenstein",
+         "value": "LI"
+        },
+        {
+         "label": "Litauen",
+         "value": "LT"
+        },
+        {
+         "label": "Luxemburg",
+         "value": "LU"
+        },
+        {
+         "label": "Malta",
+         "value": "MT"
+        },
+        {
+         "label": "Republik Moldau",
+         "value": "MD"
+        },
+        {
+         "label": "Monaco",
+         "value": "MC"
+        },
+        {
+         "label": "Montenegro",
+         "value": "ME"
+        },
+        {
+         "label": "Niederlande",
+         "value": "NL"
+        },
+        {
+         "label": "Nordmazedonien",
+         "value": "MK"
+        },
+        {
+         "label": "Norwegen",
+         "value": "NO"
+        },
+        {
+         "label": "Polen",
+         "value": "PL"
+        },
+        {
+         "label": "Portugal",
+         "value": "PT"
+        },
+        {
+         "label": "Rumänien",
+         "value": "RO"
+        },
+        {
+         "label": "Russland",
+         "value": "RU"
+        },
+        {
+         "label": "San Marino",
+         "value": "SM"
+        },
+        {
+         "label": "Serbien",
+         "value": "RS"
+        },
+        {
+         "label": "Slowakei",
+         "value": "SK"
+        },
+        {
+         "label": "Slowenien",
+         "value": "SI"
+        },
+        {
+         "label": "Spanien",
+         "value": "ES"
+        },
+        {
+         "label": "Schweden",
+         "value": "SE"
+        },
+        {
+         "label": "Schweiz",
+         "value": "CH"
+        },
+        {
+         "label": "Türkei",
+         "value": "TR"
+        },
+        {
+         "label": "Ukraine",
+         "value": "UA"
+        },
+        {
+         "label": "Vereinigtes Königreich",
+         "value": "GB"
+        },
+        {
+         "label": "Vatikanstadt",
+         "value": "VA"
+        }
+       ],
+       "inputType": "select"
+      },
+      {
+       "id": "requester.address.latitude",
+       "path": "/requester/address/latitude",
+       "label": "Breitengrad",
+       "order": 12,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "requester.address.longitude",
+       "path": "/requester/address/longitude",
+       "label": "Längengrad",
+       "order": 13,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "requester.address.formattedAddress",
+       "path": "/requester/address/formattedAddress",
+       "label": "Formatierte Adresse",
+       "order": 14,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "requester.address.geocodingProvider",
+       "path": "/requester/address/geocodingProvider",
+       "label": "Geokodierungsanbieter",
+       "order": 15,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "requester.address.geocodingProviderId",
+       "path": "/requester/address/geocodingProviderId",
+       "label": "Geokodierungskennung",
+       "order": 16,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "requester.address.coordinatesVerifiedAt",
+       "path": "/requester/address/coordinatesVerifiedAt",
+       "label": "Koordinatenprüfung",
+       "order": 17,
+       "hidden": true,
+       "inputType": "hidden"
+      },
+      {
+       "id": "requester.address.locationEntryMode",
+       "path": "/requester/address/locationEntryMode",
+       "label": "Adresseingabe",
+       "order": 18,
+       "hidden": true,
+       "options": [
+        {
+         "label": "Manuell eingeben",
+         "value": "manual"
+        },
+        {
+         "label": "Verifizierte Adresse ausgewählt",
+         "value": "verified"
+        }
+       ],
+       "inputType": "hidden"
+      },
+      {
+       "id": "requester.leadSource",
+       "path": "/requester/leadSource",
+       "label": "Wie sind Sie auf uns aufmerksam geworden?",
+       "order": 19,
+       "options": [
+        {
+         "label": "Keine Angabe",
+         "value": "none"
+        },
+        {
+         "label": "Persönliche Empfehlung",
+         "value": "personalRecommendation"
+        },
+        {
+         "label": "Immocation",
+         "value": "immocation"
+        },
+        {
+         "label": "FAZ",
+         "value": "faz"
+        },
+        {
+         "label": "LinkedIn",
+         "value": "linkedIn"
+        },
+        {
+         "label": "Soziale Medien (Instagram, Facebook, etc.)",
+         "value": "socialMedia"
+        },
+        {
+         "label": "Internetrecherche (Google, Bing, etc.)",
+         "value": "internetSearch"
+        },
+        {
+         "label": "Künstliche Intelligenz (ChatGPT, Claude, etc.)",
+         "value": "artificialIntelligence"
+        },
+        {
+         "label": "Sonstige",
+         "value": "other"
+        }
+       ],
+       "inputType": "select"
+      },
+      {
+       "id": "requester.leadSourceDetails",
+       "path": "/requester/leadSourceDetails",
+       "label": "Details zur Herkunft",
+       "order": 20,
+       "inputType": "text",
+       "visibleWhen": {
+        "in": [
+         {
+          "var": "requester.leadSource"
+         },
+         [
+          "personalRecommendation",
+          "other"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "requester.acceptPrivacy",
+       "path": "/requester/acceptPrivacy",
+       "label": "Datenschutz akzeptieren",
+       "order": 21,
+       "inputType": "checkbox",
+       "visibleWhen": {
+        "in": [
+         {
+          "var": "requester.leadSource"
+         },
+         [
+          "none",
+          "personalRecommendation",
+          "immocation",
+          "faz",
+          "linkedIn",
+          "socialMedia",
+          "internetSearch",
+          "artificialIntelligence",
+          "other"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "requester.acceptTerms",
+       "path": "/requester/acceptTerms",
+       "label": "Ja, ich möchte per E-Mail über ähnliche Angebote und Leistungen der Evalion GmbH informiert werden. Meine Einwilligung kann ich jederzeit mit Wirkung für die Zukunft widerrufen, z. B. per Abmeldelink in jeder E-Mail.",
+       "order": 22,
+       "inputType": "checkbox"
+      }
+     ]
+    }
+   ]
   },
   "schema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "requester",
-    "property",
-    "modernizations",
-    "renovation"
-   ],
-   "properties": {
-    "requester": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "title",
-      "firstName",
-      "lastName",
-      "address",
-      "phoneNumber",
-      "email",
-      "leadSource",
-      "acceptPrivacy"
-     ],
-     "properties": {
-      "title": {
-       "type": "string",
-       "enum": [
-        "mr",
-        "miss",
-        "company",
-        "other"
-       ]
-      },
-      "companyName": {
-       "type": "string"
-      },
-      "firstName": {
-       "type": "string",
-       "minLength": 1
-      },
-      "lastName": {
-       "type": "string",
-       "minLength": 1
-      },
-      "address": {
-       "type": "object",
-       "additionalProperties": false,
-       "required": [
-        "streetName",
-        "streetNumber",
-        "postalCode",
-        "city",
-        "country"
-       ],
-       "properties": {
-        "streetName": {
-         "type": "string",
-         "minLength": 1
-        },
-        "streetNumber": {
-         "type": "string",
-         "minLength": 1
-        },
-        "postalCode": {
-         "type": "string",
-         "minLength": 1
-        },
-        "city": {
-         "type": "string",
-         "minLength": 1
-        },
-        "country": {
-         "type": "string",
-         "enum": [
-          "AL",
-          "AD",
-          "AM",
-          "AT",
-          "AZ",
-          "BY",
-          "BE",
-          "BA",
-          "BG",
-          "HR",
-          "CY",
-          "CZ",
-          "DK",
-          "EE",
-          "FI",
-          "FR",
-          "GE",
-          "DE",
-          "GR",
-          "HU",
-          "IS",
-          "IE",
-          "IT",
-          "KZ",
-          "XK",
-          "LV",
-          "LI",
-          "LT",
-          "LU",
-          "MT",
-          "MD",
-          "MC",
-          "ME",
-          "NL",
-          "MK",
-          "NO",
-          "PL",
-          "PT",
-          "RO",
-          "RU",
-          "SM",
-          "RS",
-          "SK",
-          "SI",
-          "ES",
-          "SE",
-          "CH",
-          "TR",
-          "UA",
-          "GB",
-          "VA"
-         ]
-        },
-        "latitude": {
-         "type": "number"
-        },
-        "longitude": {
-         "type": "number"
-        },
-        "formattedAddress": {
-         "type": "string"
-        },
-        "geocodingProvider": {
-         "type": "string"
-        },
-        "geocodingProviderId": {
-         "type": "string"
-        },
-        "geocodingMetadata": {
-         "type": "object",
-         "additionalProperties": true
-        },
-        "coordinatesVerifiedAt": {
-         "type": "string"
-        },
-        "locationEntryMode": {
-         "type": "string"
+   "allOf": [
+    {
+     "if": {
+      "required": [
+       "requester"
+      ],
+      "properties": {
+       "requester": {
+        "required": [
+         "title"
+        ],
+        "properties": {
+         "title": {
+          "enum": [
+           "company"
+          ]
+         }
         }
        }
-      },
-      "phoneNumber": {
-       "type": "string",
-       "minLength": 1
-      },
-      "email": {
-       "type": "string",
-       "format": "email"
-      },
-      "leadSource": {
-       "type": "string",
-       "enum": [
-        "none",
-        "personalRecommendation",
-        "immocation",
-        "faz",
-        "linkedIn",
-        "socialMedia",
-        "internetSearch",
-        "artificialIntelligence",
-        "other"
-       ]
-      },
-      "leadSourceDetails": {
-       "type": "string"
-      },
-      "acceptPrivacy": {
-       "type": "boolean"
-      },
-      "acceptTerms": {
-       "type": "boolean"
-      }
-     }
-    },
-    "property": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "type",
-      "address",
-      "constructionYear"
-     ],
-     "properties": {
-      "type": {
-       "type": "string",
-       "enum": [
-        "apartment",
-        "singleFamilyHouse",
-        "apartmentBuilding",
-        "residentialAndCommercialProperty",
-        "commercialProperty",
-        "other"
-       ]
-      },
-      "description": {
-       "type": "string"
-      },
-      "address": {
-       "type": "object",
-       "additionalProperties": false,
-       "required": [
-        "streetName",
-        "streetNumber",
-        "postalCode",
-        "city",
-        "country"
-       ],
-       "properties": {
-        "streetName": {
-         "type": "string",
-         "minLength": 1
-        },
-        "streetNumber": {
-         "type": "string",
-         "minLength": 1
-        },
-        "postalCode": {
-         "type": "string",
-         "minLength": 1
-        },
-        "city": {
-         "type": "string",
-         "minLength": 1
-        },
-        "country": {
-         "type": "string",
-         "enum": [
-          "AL",
-          "AD",
-          "AM",
-          "AT",
-          "AZ",
-          "BY",
-          "BE",
-          "BA",
-          "BG",
-          "HR",
-          "CY",
-          "CZ",
-          "DK",
-          "EE",
-          "FI",
-          "FR",
-          "GE",
-          "DE",
-          "GR",
-          "HU",
-          "IS",
-          "IE",
-          "IT",
-          "KZ",
-          "XK",
-          "LV",
-          "LI",
-          "LT",
-          "LU",
-          "MT",
-          "MD",
-          "MC",
-          "ME",
-          "NL",
-          "MK",
-          "NO",
-          "PL",
-          "PT",
-          "RO",
-          "RU",
-          "SM",
-          "RS",
-          "SK",
-          "SI",
-          "ES",
-          "SE",
-          "CH",
-          "TR",
-          "UA",
-          "GB",
-          "VA"
-         ]
-        },
-        "latitude": {
-         "type": "number"
-        },
-        "longitude": {
-         "type": "number"
-        },
-        "formattedAddress": {
-         "type": "string"
-        },
-        "geocodingProvider": {
-         "type": "string"
-        },
-        "geocodingProviderId": {
-         "type": "string"
-        },
-        "geocodingMetadata": {
-         "type": "object",
-         "additionalProperties": true
-        },
-        "coordinatesVerifiedAt": {
-         "type": "string"
-        },
-        "locationEntryMode": {
-         "type": "string"
-        }
-       }
-      },
-      "constructionYear": {
-       "type": "integer",
-       "minimum": 1800,
-       "maximum": 2026
       }
      },
-     "allOf": [
-      {
-       "if": {
+     "else": {},
+     "then": {
+      "allOf": [
+       {
+        "required": [
+         "requester"
+        ],
+        "properties": {
+         "requester": {
+          "required": [
+           "companyName"
+          ],
+          "properties": {
+           "companyName": {
+            "type": "string",
+            "pattern": "\\S"
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "property"
+      ],
+      "properties": {
+       "property": {
         "required": [
          "type"
         ],
         "properties": {
          "type": {
-          "const": "apartment"
-         }
-        }
-       },
-       "then": {
-        "required": [
-         "description"
-        ],
-        "properties": {
-         "description": {
-          "type": "string",
-          "minLength": 1
+          "enum": [
+           "apartment",
+           "commercialProperty",
+           "other"
+          ]
          }
         }
        }
-      },
-      {
-       "if": {
+      }
+     },
+     "else": {},
+     "then": {
+      "allOf": [
+       {
+        "required": [
+         "property"
+        ],
+        "properties": {
+         "property": {
+          "required": [
+           "description"
+          ],
+          "properties": {
+           "description": {
+            "type": "string",
+            "pattern": "\\S"
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "modernizations"
+      ],
+      "properties": {
+       "modernizations": {
+        "required": [
+         "floorPlan"
+        ],
+        "properties": {
+         "floorPlan": {
+          "required": [
+           "age"
+          ],
+          "properties": {
+           "age": {
+            "enum": [
+             "fiveYears",
+             "fiveToTenYears",
+             "tenToFifteenYears",
+             "fifteenToTwentyYears",
+             "moreThanTwentyYears"
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "else": {},
+     "then": {
+      "allOf": [
+       {
+        "required": [
+         "modernizations"
+        ],
+        "properties": {
+         "modernizations": {
+          "required": [
+           "floorPlan"
+          ],
+          "properties": {
+           "floorPlan": {
+            "required": [
+             "scopeOfChanges"
+            ],
+            "properties": {
+             "scopeOfChanges": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "requester"
+      ],
+      "properties": {
+       "requester": {
+        "required": [
+         "acceptPrivacy"
+        ],
+        "properties": {
+         "acceptPrivacy": {
+          "enum": [
+           true
+          ]
+         }
+        }
+       }
+      }
+     },
+     "else": {
+      "allOf": [
+       {
+        "required": [
+         "requester"
+        ],
+        "properties": {
+         "requester": {
+          "required": [
+           "acceptPrivacy"
+          ],
+          "properties": {
+           "acceptPrivacy": {}
+          }
+         }
+        }
+       }
+      ]
+     },
+     "then": {}
+    },
+    {
+     "if": {
+      "required": [
+       "requester"
+      ],
+      "properties": {
+       "requester": {
+        "required": [
+         "leadSource"
+        ],
+        "properties": {
+         "leadSource": {
+          "enum": [
+           "none",
+           "personalRecommendation",
+           "immocation",
+           "faz",
+           "linkedIn",
+           "socialMedia",
+           "internetSearch",
+           "artificialIntelligence",
+           "other"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "else": {},
+     "then": {
+      "allOf": [
+       {
+        "required": [
+         "requester"
+        ],
+        "properties": {
+         "requester": {
+          "required": [
+           "acceptPrivacy"
+          ],
+          "properties": {
+           "acceptPrivacy": {
+            "const": true
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "renovation"
+      ],
+      "properties": {
+       "renovation": {
+        "required": [
+         "hasRenovations"
+        ],
+        "properties": {
+         "hasRenovations": {
+          "enum": [
+           "yes"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "else": {},
+     "then": {
+      "allOf": [
+       {
+        "required": [
+         "renovation"
+        ],
+        "properties": {
+         "renovation": {
+          "required": [
+           "year"
+          ],
+          "properties": {
+           "year": {}
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "property"
+      ],
+      "properties": {
+       "property": {
         "required": [
          "type"
         ],
@@ -383,14 +1617,20 @@
           ]
          }
         }
-       },
-       "then": {
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "property"
+      ],
+      "properties": {
+       "property": {
         "required": [
          "description"
         ],
         "properties": {
          "description": {
-          "type": "string",
           "enum": [
            "Büro / Bank / Praxis",
            "Laden / Geschäftshaus",
@@ -409,11 +1649,394 @@
         }
        }
       }
-     ]
+     }
+    }
+   ],
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "required": [
+    "requester",
+    "property",
+    "modernizations",
+    "renovation"
+   ],
+   "properties": {
+    "property": {
+     "type": "object",
+     "required": [
+      "type",
+      "address",
+      "constructionYear"
+     ],
+     "properties": {
+      "type": {
+       "enum": [
+        "apartment",
+        "singleFamilyHouse",
+        "apartmentBuilding",
+        "residentialAndCommercialProperty",
+        "commercialProperty",
+        "other"
+       ],
+       "type": "string"
+      },
+      "address": {
+       "type": "object",
+       "required": [
+        "streetName",
+        "streetNumber",
+        "postalCode",
+        "city",
+        "country"
+       ],
+       "properties": {
+        "city": {
+         "type": "string",
+         "minLength": 1
+        },
+        "country": {
+         "enum": [
+          "AL",
+          "AD",
+          "AM",
+          "AT",
+          "AZ",
+          "BY",
+          "BE",
+          "BA",
+          "BG",
+          "HR",
+          "CY",
+          "CZ",
+          "DK",
+          "EE",
+          "FI",
+          "FR",
+          "GE",
+          "DE",
+          "GR",
+          "HU",
+          "IS",
+          "IE",
+          "IT",
+          "KZ",
+          "XK",
+          "LV",
+          "LI",
+          "LT",
+          "LU",
+          "MT",
+          "MD",
+          "MC",
+          "ME",
+          "NL",
+          "MK",
+          "NO",
+          "PL",
+          "PT",
+          "RO",
+          "RU",
+          "SM",
+          "RS",
+          "SK",
+          "SI",
+          "ES",
+          "SE",
+          "CH",
+          "TR",
+          "UA",
+          "GB",
+          "VA"
+         ],
+         "type": "string"
+        },
+        "latitude": {
+         "type": "number"
+        },
+        "longitude": {
+         "type": "number"
+        },
+        "postalCode": {
+         "type": "string",
+         "minLength": 1
+        },
+        "streetName": {
+         "type": "string",
+         "minLength": 1
+        },
+        "streetNumber": {
+         "type": "string",
+         "minLength": 1
+        },
+        "formattedAddress": {
+         "type": "string"
+        },
+        "geocodingMetadata": {
+         "type": [
+          "object",
+          "null"
+         ],
+         "additionalProperties": true
+        },
+        "geocodingProvider": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "locationEntryMode": {
+         "enum": [
+          "manual",
+          "verified"
+         ],
+         "type": "string"
+        },
+        "geocodingProviderId": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "coordinatesVerifiedAt": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "additionalProperties": false
+      },
+      "description": {
+       "type": "string"
+      },
+      "constructionYear": {
+       "type": "integer",
+       "maximum": 2026,
+       "minimum": 1800,
+       "x-evalion-current-year": true
+      }
+     },
+     "additionalProperties": false
+    },
+    "requester": {
+     "type": "object",
+     "required": [
+      "title",
+      "firstName",
+      "lastName",
+      "phoneNumber",
+      "email",
+      "address",
+      "leadSource"
+     ],
+     "properties": {
+      "email": {
+       "type": "string",
+       "format": "email"
+      },
+      "title": {
+       "enum": [
+        "mr",
+        "miss",
+        "company",
+        "other"
+       ],
+       "type": "string"
+      },
+      "address": {
+       "type": "object",
+       "required": [
+        "streetName",
+        "streetNumber",
+        "postalCode",
+        "city",
+        "country"
+       ],
+       "properties": {
+        "city": {
+         "type": "string",
+         "minLength": 1
+        },
+        "country": {
+         "enum": [
+          "AL",
+          "AD",
+          "AM",
+          "AT",
+          "AZ",
+          "BY",
+          "BE",
+          "BA",
+          "BG",
+          "HR",
+          "CY",
+          "CZ",
+          "DK",
+          "EE",
+          "FI",
+          "FR",
+          "GE",
+          "DE",
+          "GR",
+          "HU",
+          "IS",
+          "IE",
+          "IT",
+          "KZ",
+          "XK",
+          "LV",
+          "LI",
+          "LT",
+          "LU",
+          "MT",
+          "MD",
+          "MC",
+          "ME",
+          "NL",
+          "MK",
+          "NO",
+          "PL",
+          "PT",
+          "RO",
+          "RU",
+          "SM",
+          "RS",
+          "SK",
+          "SI",
+          "ES",
+          "SE",
+          "CH",
+          "TR",
+          "UA",
+          "GB",
+          "VA"
+         ],
+         "type": "string"
+        },
+        "latitude": {
+         "type": "number"
+        },
+        "longitude": {
+         "type": "number"
+        },
+        "postalCode": {
+         "type": "string",
+         "minLength": 1
+        },
+        "streetName": {
+         "type": "string",
+         "minLength": 1
+        },
+        "streetNumber": {
+         "type": "string",
+         "minLength": 1
+        },
+        "formattedAddress": {
+         "type": "string"
+        },
+        "geocodingMetadata": {
+         "type": [
+          "object",
+          "null"
+         ],
+         "additionalProperties": true
+        },
+        "geocodingProvider": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "locationEntryMode": {
+         "enum": [
+          "manual",
+          "verified"
+         ],
+         "type": "string"
+        },
+        "geocodingProviderId": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "coordinatesVerifiedAt": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "additionalProperties": false
+      },
+      "lastName": {
+       "type": "string",
+       "minLength": 1
+      },
+      "firstName": {
+       "type": "string",
+       "minLength": 1
+      },
+      "leadSource": {
+       "enum": [
+        "none",
+        "personalRecommendation",
+        "immocation",
+        "faz",
+        "linkedIn",
+        "socialMedia",
+        "internetSearch",
+        "artificialIntelligence",
+        "other"
+       ],
+       "type": "string"
+      },
+      "acceptTerms": {
+       "type": "boolean",
+       "default": false
+      },
+      "companyName": {
+       "type": "string"
+      },
+      "phoneNumber": {
+       "type": "string",
+       "minLength": 3
+      },
+      "acceptPrivacy": {
+       "type": "boolean"
+      },
+      "leadSourceDetails": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": false
+    },
+    "renovation": {
+     "type": "object",
+     "required": [
+      "hasRenovations"
+     ],
+     "properties": {
+      "year": {
+       "type": "integer",
+       "maximum": 2026,
+       "minimum": 1800,
+       "x-evalion-current-year": true
+      },
+      "description": {
+       "type": "string"
+      },
+      "hasRenovations": {
+       "enum": [
+        "yes",
+        "no"
+       ],
+       "type": "string"
+      }
+     },
+     "additionalProperties": false
     },
     "modernizations": {
      "type": "object",
-     "additionalProperties": false,
      "required": [
       "roof",
       "outsideInsulation",
@@ -426,7 +2049,6 @@
      ],
      "properties": {
       "roof": {
-       "type": "string",
        "enum": [
         "fiveYears",
         "fiveToTenYears",
@@ -434,54 +2056,13 @@
         "fifteenToTwentyYears",
         "moreThanTwentyYears",
         "none"
-       ]
+       ],
+       "type": "string"
       },
-      "outsideInsulation": {
-       "type": "string",
-       "enum": [
-        "fiveYears",
-        "fiveToTenYears",
-        "tenToFifteenYears",
-        "fifteenToTwentyYears",
-        "moreThanTwentyYears",
-        "none"
-       ]
-      },
-      "windowsAndExternalDoors": {
-       "type": "string",
-       "enum": [
-        "fiveYears",
-        "fiveToTenYears",
-        "tenToFifteenYears",
-        "fifteenToTwentyYears",
-        "moreThanTwentyYears",
-        "none"
-       ]
-      },
-      "heatingSystem": {
-       "type": "string",
-       "enum": [
-        "fiveYears",
-        "fiveToTenYears",
-        "tenToFifteenYears",
-        "fifteenToTwentyYears",
-        "moreThanTwentyYears",
-        "none"
-       ]
-      },
-      "interior": {
-       "type": "string",
-       "enum": [
-        "fiveYears",
-        "fiveToTenYears",
-        "tenToFifteenYears",
-        "fifteenToTwentyYears",
-        "moreThanTwentyYears",
-        "none"
-       ]
+      "remarks": {
+       "type": "string"
       },
       "bathroom": {
-       "type": "string",
        "enum": [
         "fiveYears",
         "fiveToTenYears",
@@ -489,10 +2070,10 @@
         "fifteenToTwentyYears",
         "moreThanTwentyYears",
         "none"
-       ]
+       ],
+       "type": "string"
       },
-      "technicalEquipment": {
-       "type": "string",
+      "interior": {
        "enum": [
         "fiveYears",
         "fiveToTenYears",
@@ -500,17 +2081,16 @@
         "fifteenToTwentyYears",
         "moreThanTwentyYears",
         "none"
-       ]
+       ],
+       "type": "string"
       },
       "floorPlan": {
        "type": "object",
-       "additionalProperties": false,
        "required": [
         "age"
        ],
        "properties": {
         "age": {
-         "type": "string",
          "enum": [
           "fiveYears",
           "fiveToTenYears",
@@ -518,1168 +2098,100 @@
           "fifteenToTwentyYears",
           "moreThanTwentyYears",
           "none"
-         ]
+         ],
+         "type": "string"
         },
         "scopeOfChanges": {
-         "type": "string",
          "enum": [
           "fully",
           "partly"
-         ]
+         ],
+         "type": "string"
         }
-       }
+       },
+       "additionalProperties": false
       },
-      "remarks": {
-       "type": "string"
-      }
-     }
-    },
-    "renovation": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "hasRenovations"
-     ],
-     "properties": {
-      "hasRenovations": {
-       "type": "string",
+      "heatingSystem": {
        "enum": [
-        "yes",
-        "no"
-       ]
+        "fiveYears",
+        "fiveToTenYears",
+        "tenToFifteenYears",
+        "fifteenToTwentyYears",
+        "moreThanTwentyYears",
+        "none"
+       ],
+       "type": "string"
       },
-      "year": {
-       "type": "integer",
-       "minimum": 1800,
-       "maximum": 2026
+      "outsideInsulation": {
+       "enum": [
+        "fiveYears",
+        "fiveToTenYears",
+        "tenToFifteenYears",
+        "fifteenToTwentyYears",
+        "moreThanTwentyYears",
+        "none"
+       ],
+       "type": "string"
       },
-      "description": {
+      "technicalEquipment": {
+       "enum": [
+        "fiveYears",
+        "fiveToTenYears",
+        "tenToFifteenYears",
+        "fifteenToTwentyYears",
+        "moreThanTwentyYears",
+        "none"
+       ],
+       "type": "string"
+      },
+      "windowsAndExternalDoors": {
+       "enum": [
+        "fiveYears",
+        "fiveToTenYears",
+        "tenToFifteenYears",
+        "fifteenToTwentyYears",
+        "moreThanTwentyYears",
+        "none"
+       ],
        "type": "string"
       }
-     }
+     },
+     "additionalProperties": false
     }
-   }
+   },
+   "additionalProperties": false
   },
-  "ui": {
-   "groups": [
-    {
-     "id": "propertyType",
-     "order": 1,
-     "label": "Objektart",
-     "fields": [
-      {
-       "id": "property.type",
-       "path": "/property/type",
-       "order": 1,
-       "label": "Objektart",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "apartment",
-         "label": "apartment"
-        },
-        {
-         "value": "singleFamilyHouse",
-         "label": "singleFamilyHouse"
-        },
-        {
-         "value": "apartmentBuilding",
-         "label": "apartmentBuilding"
-        },
-        {
-         "value": "residentialAndCommercialProperty",
-         "label": "residentialAndCommercialProperty"
-        },
-        {
-         "value": "commercialProperty",
-         "label": "commercialProperty"
-        },
-        {
-         "value": "other",
-         "label": "other"
-        }
-       ]
-      },
-      {
-       "id": "property.description",
-       "path": "/property/description",
-       "order": 2,
-       "label": "Objektbeschreibung",
-       "inputType": "text",
-       "visibleWhen": {
-        "==": [
-         {
-          "var": "property.type"
-         },
-         "apartment"
-        ]
-       }
-      },
-      {
-       "id": "property.description",
-       "path": "/property/description",
-       "order": 3,
-       "label": "Objektbeschreibung",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "Büro / Bank / Praxis",
-         "label": "Büro / Bank / Praxis"
-        },
-        {
-         "value": "Laden / Geschäftshaus",
-         "label": "Laden / Geschäftshaus"
-        },
-        {
-         "value": "Hotel / Gastronomie / Pension",
-         "label": "Hotel / Gastronomie / Pension"
-        },
-        {
-         "value": "Lager / Produktion / Werkstatt",
-         "label": "Lager / Produktion / Werkstatt"
-        },
-        {
-         "value": "Supermarkt / Autohaus",
-         "label": "Supermarkt / Autohaus"
-        },
-        {
-         "value": "Parkhaus / Tiefgarage",
-         "label": "Parkhaus / Tiefgarage"
-        },
-        {
-         "value": "Schule / Kita / Pflegeheim",
-         "label": "Schule / Kita / Pflegeheim"
-        },
-        {
-         "value": "Krankenhaus / Klinik",
-         "label": "Krankenhaus / Klinik"
-        },
-        {
-         "value": "Sporthalle / Freizeitbad / Heilbad",
-         "label": "Sporthalle / Freizeitbad / Heilbad"
-        },
-        {
-         "value": "Gemeindezentrum / Saalbau / Veranstaltungsgebäude",
-         "label": "Gemeindezentrum / Saalbau / Veranstaltungsgebäude"
-        },
-        {
-         "value": "Landwirtschaft",
-         "label": "Landwirtschaft"
-        },
-        {
-         "value": "Sonstiges",
-         "label": "Sonstiges"
-        }
-       ],
-       "visibleWhen": {
-        "in": [
-         {
-          "var": "property.type"
-         },
-         [
-          "commercialProperty",
-          "other"
-         ]
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "id": "constructionYear",
-     "order": 2,
-     "label": "Baujahr",
-     "fields": [
-      {
-       "id": "property.constructionYear",
-       "path": "/property/constructionYear",
-       "order": 1,
-       "label": "Baujahr",
-       "inputType": "number"
-      }
-     ]
-    },
-    {
-     "id": "modernizations",
-     "order": 3,
-     "label": "Modernisierungen",
-     "fields": [
-      {
-       "id": "modernizations.roof",
-       "path": "/modernizations/roof",
-       "order": 1,
-       "label": "Dach",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fiveYears",
-         "label": "fiveYears"
-        },
-        {
-         "value": "fiveToTenYears",
-         "label": "fiveToTenYears"
-        },
-        {
-         "value": "tenToFifteenYears",
-         "label": "tenToFifteenYears"
-        },
-        {
-         "value": "fifteenToTwentyYears",
-         "label": "fifteenToTwentyYears"
-        },
-        {
-         "value": "moreThanTwentyYears",
-         "label": "moreThanTwentyYears"
-        },
-        {
-         "value": "none",
-         "label": "none"
-        }
-       ]
-      },
-      {
-       "id": "modernizations.outsideInsulation",
-       "path": "/modernizations/outsideInsulation",
-       "order": 2,
-       "label": "Außendämmung",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fiveYears",
-         "label": "fiveYears"
-        },
-        {
-         "value": "fiveToTenYears",
-         "label": "fiveToTenYears"
-        },
-        {
-         "value": "tenToFifteenYears",
-         "label": "tenToFifteenYears"
-        },
-        {
-         "value": "fifteenToTwentyYears",
-         "label": "fifteenToTwentyYears"
-        },
-        {
-         "value": "moreThanTwentyYears",
-         "label": "moreThanTwentyYears"
-        },
-        {
-         "value": "none",
-         "label": "none"
-        }
-       ]
-      },
-      {
-       "id": "modernizations.windowsAndExternalDoors",
-       "path": "/modernizations/windowsAndExternalDoors",
-       "order": 3,
-       "label": "Fenster und Außentüren",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fiveYears",
-         "label": "fiveYears"
-        },
-        {
-         "value": "fiveToTenYears",
-         "label": "fiveToTenYears"
-        },
-        {
-         "value": "tenToFifteenYears",
-         "label": "tenToFifteenYears"
-        },
-        {
-         "value": "fifteenToTwentyYears",
-         "label": "fifteenToTwentyYears"
-        },
-        {
-         "value": "moreThanTwentyYears",
-         "label": "moreThanTwentyYears"
-        },
-        {
-         "value": "none",
-         "label": "none"
-        }
-       ]
-      },
-      {
-       "id": "modernizations.heatingSystem",
-       "path": "/modernizations/heatingSystem",
-       "order": 4,
-       "label": "Heizung",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fiveYears",
-         "label": "fiveYears"
-        },
-        {
-         "value": "fiveToTenYears",
-         "label": "fiveToTenYears"
-        },
-        {
-         "value": "tenToFifteenYears",
-         "label": "tenToFifteenYears"
-        },
-        {
-         "value": "fifteenToTwentyYears",
-         "label": "fifteenToTwentyYears"
-        },
-        {
-         "value": "moreThanTwentyYears",
-         "label": "moreThanTwentyYears"
-        },
-        {
-         "value": "none",
-         "label": "none"
-        }
-       ]
-      },
-      {
-       "id": "modernizations.interior",
-       "path": "/modernizations/interior",
-       "order": 5,
-       "label": "Innenausbau",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fiveYears",
-         "label": "fiveYears"
-        },
-        {
-         "value": "fiveToTenYears",
-         "label": "fiveToTenYears"
-        },
-        {
-         "value": "tenToFifteenYears",
-         "label": "tenToFifteenYears"
-        },
-        {
-         "value": "fifteenToTwentyYears",
-         "label": "fifteenToTwentyYears"
-        },
-        {
-         "value": "moreThanTwentyYears",
-         "label": "moreThanTwentyYears"
-        },
-        {
-         "value": "none",
-         "label": "none"
-        }
-       ]
-      },
-      {
-       "id": "modernizations.bathroom",
-       "path": "/modernizations/bathroom",
-       "order": 6,
-       "label": "Bäder",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fiveYears",
-         "label": "fiveYears"
-        },
-        {
-         "value": "fiveToTenYears",
-         "label": "fiveToTenYears"
-        },
-        {
-         "value": "tenToFifteenYears",
-         "label": "tenToFifteenYears"
-        },
-        {
-         "value": "fifteenToTwentyYears",
-         "label": "fifteenToTwentyYears"
-        },
-        {
-         "value": "moreThanTwentyYears",
-         "label": "moreThanTwentyYears"
-        },
-        {
-         "value": "none",
-         "label": "none"
-        }
-       ]
-      },
-      {
-       "id": "modernizations.technicalEquipment",
-       "path": "/modernizations/technicalEquipment",
-       "order": 7,
-       "label": "Leitungen",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fiveYears",
-         "label": "fiveYears"
-        },
-        {
-         "value": "fiveToTenYears",
-         "label": "fiveToTenYears"
-        },
-        {
-         "value": "tenToFifteenYears",
-         "label": "tenToFifteenYears"
-        },
-        {
-         "value": "fifteenToTwentyYears",
-         "label": "fifteenToTwentyYears"
-        },
-        {
-         "value": "moreThanTwentyYears",
-         "label": "moreThanTwentyYears"
-        },
-        {
-         "value": "none",
-         "label": "none"
-        }
-       ]
-      },
-      {
-       "id": "modernizations.floorPlan.age",
-       "path": "/modernizations/floorPlan/age",
-       "order": 8,
-       "label": "Grundriss",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fiveYears",
-         "label": "fiveYears"
-        },
-        {
-         "value": "fiveToTenYears",
-         "label": "fiveToTenYears"
-        },
-        {
-         "value": "tenToFifteenYears",
-         "label": "tenToFifteenYears"
-        },
-        {
-         "value": "fifteenToTwentyYears",
-         "label": "fifteenToTwentyYears"
-        },
-        {
-         "value": "moreThanTwentyYears",
-         "label": "moreThanTwentyYears"
-        },
-        {
-         "value": "none",
-         "label": "none"
-        }
-       ]
-      },
-      {
-       "id": "modernizations.floorPlan.scopeOfChanges",
-       "path": "/modernizations/floorPlan/scopeOfChanges",
-       "order": 9,
-       "label": "Umfang der Grundrissänderung",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "fully",
-         "label": "fully"
-        },
-        {
-         "value": "partly",
-         "label": "partly"
-        }
-       ],
-       "visibleWhen": {
-        "!=": [
-         {
-          "var": "modernizations.floorPlan.age"
-         },
-         "none"
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "id": "renovation",
-     "order": 4,
-     "label": "Kernsanierung",
-     "fields": [
-      {
-       "id": "renovation.hasRenovations",
-       "path": "/renovation/hasRenovations",
-       "order": 1,
-       "label": "Wurde das Objekt kernsaniert?",
-       "inputType": "radio",
-       "options": [
-        {
-         "value": "yes",
-         "label": "yes"
-        },
-        {
-         "value": "no",
-         "label": "no"
-        }
-       ]
-      },
-      {
-       "id": "renovation.year",
-       "path": "/renovation/year",
-       "order": 2,
-       "label": "Jahr der Kernsanierung",
-       "inputType": "number",
-       "visibleWhen": {
-        "==": [
-         {
-          "var": "renovation.hasRenovations"
-         },
-         "yes"
-        ]
-       }
-      },
-      {
-       "id": "renovation.description",
-       "path": "/renovation/description",
-       "order": 3,
-       "label": "Beschreibung der Kernsanierung",
-       "inputType": "textarea"
-      }
-     ]
-    },
-    {
-     "id": "propertyAddress",
-     "order": 5,
-     "label": "Objektadresse",
-     "fields": [
-      {
-       "id": "property.address.streetName",
-       "path": "/property/address/streetName",
-       "order": 1,
-       "label": "Straße",
-       "inputType": "text"
-      },
-      {
-       "id": "property.address.streetNumber",
-       "path": "/property/address/streetNumber",
-       "order": 2,
-       "label": "Hausnummer",
-       "inputType": "text"
-      },
-      {
-       "id": "property.address.postalCode",
-       "path": "/property/address/postalCode",
-       "order": 3,
-       "label": "Postleitzahl",
-       "inputType": "text"
-      },
-      {
-       "id": "property.address.city",
-       "path": "/property/address/city",
-       "order": 4,
-       "label": "Ort",
-       "inputType": "text"
-      },
-      {
-       "id": "property.address.country",
-       "path": "/property/address/country",
-       "order": 5,
-       "label": "Land",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "AL",
-         "label": "AL"
-        },
-        {
-         "value": "AD",
-         "label": "AD"
-        },
-        {
-         "value": "AM",
-         "label": "AM"
-        },
-        {
-         "value": "AT",
-         "label": "AT"
-        },
-        {
-         "value": "AZ",
-         "label": "AZ"
-        },
-        {
-         "value": "BY",
-         "label": "BY"
-        },
-        {
-         "value": "BE",
-         "label": "BE"
-        },
-        {
-         "value": "BA",
-         "label": "BA"
-        },
-        {
-         "value": "BG",
-         "label": "BG"
-        },
-        {
-         "value": "HR",
-         "label": "HR"
-        },
-        {
-         "value": "CY",
-         "label": "CY"
-        },
-        {
-         "value": "CZ",
-         "label": "CZ"
-        },
-        {
-         "value": "DK",
-         "label": "DK"
-        },
-        {
-         "value": "EE",
-         "label": "EE"
-        },
-        {
-         "value": "FI",
-         "label": "FI"
-        },
-        {
-         "value": "FR",
-         "label": "FR"
-        },
-        {
-         "value": "GE",
-         "label": "GE"
-        },
-        {
-         "value": "DE",
-         "label": "DE"
-        },
-        {
-         "value": "GR",
-         "label": "GR"
-        },
-        {
-         "value": "HU",
-         "label": "HU"
-        },
-        {
-         "value": "IS",
-         "label": "IS"
-        },
-        {
-         "value": "IE",
-         "label": "IE"
-        },
-        {
-         "value": "IT",
-         "label": "IT"
-        },
-        {
-         "value": "KZ",
-         "label": "KZ"
-        },
-        {
-         "value": "XK",
-         "label": "XK"
-        },
-        {
-         "value": "LV",
-         "label": "LV"
-        },
-        {
-         "value": "LI",
-         "label": "LI"
-        },
-        {
-         "value": "LT",
-         "label": "LT"
-        },
-        {
-         "value": "LU",
-         "label": "LU"
-        },
-        {
-         "value": "MT",
-         "label": "MT"
-        },
-        {
-         "value": "MD",
-         "label": "MD"
-        },
-        {
-         "value": "MC",
-         "label": "MC"
-        },
-        {
-         "value": "ME",
-         "label": "ME"
-        },
-        {
-         "value": "NL",
-         "label": "NL"
-        },
-        {
-         "value": "MK",
-         "label": "MK"
-        },
-        {
-         "value": "NO",
-         "label": "NO"
-        },
-        {
-         "value": "PL",
-         "label": "PL"
-        },
-        {
-         "value": "PT",
-         "label": "PT"
-        },
-        {
-         "value": "RO",
-         "label": "RO"
-        },
-        {
-         "value": "RU",
-         "label": "RU"
-        },
-        {
-         "value": "SM",
-         "label": "SM"
-        },
-        {
-         "value": "RS",
-         "label": "RS"
-        },
-        {
-         "value": "SK",
-         "label": "SK"
-        },
-        {
-         "value": "SI",
-         "label": "SI"
-        },
-        {
-         "value": "ES",
-         "label": "ES"
-        },
-        {
-         "value": "SE",
-         "label": "SE"
-        },
-        {
-         "value": "CH",
-         "label": "CH"
-        },
-        {
-         "value": "TR",
-         "label": "TR"
-        },
-        {
-         "value": "UA",
-         "label": "UA"
-        },
-        {
-         "value": "GB",
-         "label": "GB"
-        },
-        {
-         "value": "VA",
-         "label": "VA"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "requester",
-     "order": 6,
-     "label": "Kontaktdaten",
-     "fields": [
-      {
-       "id": "requester.title",
-       "path": "/requester/title",
-       "order": 1,
-       "label": "Anrede",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "mr",
-         "label": "mr"
-        },
-        {
-         "value": "miss",
-         "label": "miss"
-        },
-        {
-         "value": "company",
-         "label": "company"
-        },
-        {
-         "value": "other",
-         "label": "other"
-        }
-       ]
-      },
-      {
-       "id": "requester.companyName",
-       "path": "/requester/companyName",
-       "order": 2,
-       "label": "Firmenname",
-       "inputType": "text",
-       "visibleWhen": {
-        "==": [
-         {
-          "var": "requester.title"
-         },
-         "company"
-        ]
-       }
-      },
-      {
-       "id": "requester.firstName",
-       "path": "/requester/firstName",
-       "order": 3,
-       "label": "Vorname",
-       "inputType": "text"
-      },
-      {
-       "id": "requester.lastName",
-       "path": "/requester/lastName",
-       "order": 4,
-       "label": "Nachname",
-       "inputType": "text"
-      },
-      {
-       "id": "requester.address.streetName",
-       "path": "/requester/address/streetName",
-       "order": 5,
-       "label": "Straße",
-       "inputType": "text"
-      },
-      {
-       "id": "requester.address.streetNumber",
-       "path": "/requester/address/streetNumber",
-       "order": 6,
-       "label": "Hausnummer",
-       "inputType": "text"
-      },
-      {
-       "id": "requester.address.postalCode",
-       "path": "/requester/address/postalCode",
-       "order": 7,
-       "label": "Postleitzahl",
-       "inputType": "text"
-      },
-      {
-       "id": "requester.address.city",
-       "path": "/requester/address/city",
-       "order": 8,
-       "label": "Ort",
-       "inputType": "text"
-      },
-      {
-       "id": "requester.address.country",
-       "path": "/requester/address/country",
-       "order": 9,
-       "label": "Land",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "AL",
-         "label": "AL"
-        },
-        {
-         "value": "AD",
-         "label": "AD"
-        },
-        {
-         "value": "AM",
-         "label": "AM"
-        },
-        {
-         "value": "AT",
-         "label": "AT"
-        },
-        {
-         "value": "AZ",
-         "label": "AZ"
-        },
-        {
-         "value": "BY",
-         "label": "BY"
-        },
-        {
-         "value": "BE",
-         "label": "BE"
-        },
-        {
-         "value": "BA",
-         "label": "BA"
-        },
-        {
-         "value": "BG",
-         "label": "BG"
-        },
-        {
-         "value": "HR",
-         "label": "HR"
-        },
-        {
-         "value": "CY",
-         "label": "CY"
-        },
-        {
-         "value": "CZ",
-         "label": "CZ"
-        },
-        {
-         "value": "DK",
-         "label": "DK"
-        },
-        {
-         "value": "EE",
-         "label": "EE"
-        },
-        {
-         "value": "FI",
-         "label": "FI"
-        },
-        {
-         "value": "FR",
-         "label": "FR"
-        },
-        {
-         "value": "GE",
-         "label": "GE"
-        },
-        {
-         "value": "DE",
-         "label": "DE"
-        },
-        {
-         "value": "GR",
-         "label": "GR"
-        },
-        {
-         "value": "HU",
-         "label": "HU"
-        },
-        {
-         "value": "IS",
-         "label": "IS"
-        },
-        {
-         "value": "IE",
-         "label": "IE"
-        },
-        {
-         "value": "IT",
-         "label": "IT"
-        },
-        {
-         "value": "KZ",
-         "label": "KZ"
-        },
-        {
-         "value": "XK",
-         "label": "XK"
-        },
-        {
-         "value": "LV",
-         "label": "LV"
-        },
-        {
-         "value": "LI",
-         "label": "LI"
-        },
-        {
-         "value": "LT",
-         "label": "LT"
-        },
-        {
-         "value": "LU",
-         "label": "LU"
-        },
-        {
-         "value": "MT",
-         "label": "MT"
-        },
-        {
-         "value": "MD",
-         "label": "MD"
-        },
-        {
-         "value": "MC",
-         "label": "MC"
-        },
-        {
-         "value": "ME",
-         "label": "ME"
-        },
-        {
-         "value": "NL",
-         "label": "NL"
-        },
-        {
-         "value": "MK",
-         "label": "MK"
-        },
-        {
-         "value": "NO",
-         "label": "NO"
-        },
-        {
-         "value": "PL",
-         "label": "PL"
-        },
-        {
-         "value": "PT",
-         "label": "PT"
-        },
-        {
-         "value": "RO",
-         "label": "RO"
-        },
-        {
-         "value": "RU",
-         "label": "RU"
-        },
-        {
-         "value": "SM",
-         "label": "SM"
-        },
-        {
-         "value": "RS",
-         "label": "RS"
-        },
-        {
-         "value": "SK",
-         "label": "SK"
-        },
-        {
-         "value": "SI",
-         "label": "SI"
-        },
-        {
-         "value": "ES",
-         "label": "ES"
-        },
-        {
-         "value": "SE",
-         "label": "SE"
-        },
-        {
-         "value": "CH",
-         "label": "CH"
-        },
-        {
-         "value": "TR",
-         "label": "TR"
-        },
-        {
-         "value": "UA",
-         "label": "UA"
-        },
-        {
-         "value": "GB",
-         "label": "GB"
-        },
-        {
-         "value": "VA",
-         "label": "VA"
-        }
-       ]
-      },
-      {
-       "id": "requester.phoneNumber",
-       "path": "/requester/phoneNumber",
-       "order": 10,
-       "label": "Telefonnummer",
-       "inputType": "phone"
-      },
-      {
-       "id": "requester.email",
-       "path": "/requester/email",
-       "order": 11,
-       "label": "E-Mail-Adresse",
-       "inputType": "email"
-      },
-      {
-       "id": "requester.leadSource",
-       "path": "/requester/leadSource",
-       "order": 12,
-       "label": "Wie sind Sie auf uns aufmerksam geworden?",
-       "inputType": "select",
-       "options": [
-        {
-         "value": "none",
-         "label": "none"
-        },
-        {
-         "value": "personalRecommendation",
-         "label": "personalRecommendation"
-        },
-        {
-         "value": "immocation",
-         "label": "immocation"
-        },
-        {
-         "value": "faz",
-         "label": "faz"
-        },
-        {
-         "value": "linkedIn",
-         "label": "linkedIn"
-        },
-        {
-         "value": "socialMedia",
-         "label": "socialMedia"
-        },
-        {
-         "value": "internetSearch",
-         "label": "internetSearch"
-        },
-        {
-         "value": "artificialIntelligence",
-         "label": "artificialIntelligence"
-        },
-        {
-         "value": "other",
-         "label": "other"
-        }
-       ]
-      },
-      {
-       "id": "requester.leadSourceDetails",
-       "path": "/requester/leadSourceDetails",
-       "order": 13,
-       "label": "Details zur Herkunft",
-       "inputType": "text",
-       "visibleWhen": {
-        "==": [
-         {
-          "var": "requester.leadSource"
-         },
-         "other"
-        ]
-       }
-      },
-      {
-       "id": "requester.acceptPrivacy",
-       "path": "/requester/acceptPrivacy",
-       "order": 14,
-       "label": "Datenschutz akzeptieren",
-       "inputType": "checkbox"
-      },
-      {
-       "id": "requester.acceptTerms",
-       "path": "/requester/acceptTerms",
-       "order": 15,
-       "label": "AGB akzeptieren",
-       "inputType": "checkbox"
-      }
-     ]
-    }
-   ]
+  "metadata": {
+   "locale": "de",
+   "formType": "remaining-useful-life-lite",
+   "revision": "2026-12-01.2",
+   "submission": {
+    "resultMode": "synchronous",
+    "resultType": "remaining-useful-life-initial-assessment"
+   },
+   "publishedAt": "2026-12-07T07:41:31.163Z",
+   "capabilities": [
+    "partialUpdates",
+    "submit",
+    "resultView",
+    "synchronousInitialAssessmentResult"
+   ],
+   "schemaVersion": 2,
+   "lifecycle": {
+    "status": "active",
+    "latestVersion": 2,
+    "publishedAt": "2026-12-07T07:41:31.163Z",
+    "deprecatedAt": null,
+    "sunsetAt": null,
+    "migrationRequired": false
+   },
+   "submissionCapabilities": [
+    "initialAssessment"
+   ],
+   "legalLinks": {
+    "termsOfService": "http://evalion.net/agb/evalion",
+    "privacyPolicy": "http://evalion.net/datenschutz"
+   }
   }
  }
 }

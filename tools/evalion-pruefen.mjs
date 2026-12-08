@@ -138,7 +138,7 @@ pruefe('index.js montiert /api/v1/gutachterpartner', /app\.use\('\/api\/v1\/guta
 const mig = fs.readdirSync(path.join(WURZEL, 'backend/migrations')).filter((f) => /gutachterpartner/.test(f));
 pruefe('Migration gutachter_anfragen/gutachter_aufrufe vorhanden', mig.length === 1 && /gutachter_aufrufe/.test(fs.readFileSync(path.join(WURZEL, 'backend/migrations', mig[0]), 'utf8')));
 
-/* ── E Live-Definitionen (abgelegt 16.11.2026): Deutsch, Vorbelegung, Direktweg ── */
+/* ── E Live-Definitionen (abgelegt 08.12.2026, Revision 2026-12-01.2; die vom 16.11. liegen als *-20261116.json daneben) ── */
 console.log('E  Live-Definitionen lite + voll (tools/evalion-beispiele/live-definition-*.json)');
 /* Felder, die DealPilot bewusst NICHT vorbelegt — mit Grund. Jedes andere Feld braucht eine Regel. */
 const BEWUSST_LEER = {
@@ -156,7 +156,10 @@ const BEWUSST_LEER = {
   'agreement.addonService': 'Entscheidung des Nutzers (kostet)', 'agreement.taxPlausibilityCheckService': 'Entscheidung des Nutzers (kostet)',
   'agreement.acceptInitialAssessmentPrivacy': 'Zustimmung nur durch den Nutzer', 'agreement.acceptPrivacy': 'Zustimmung nur durch den Nutzer',
   'agreement.acceptTerms': 'Zustimmung nur durch den Nutzer', 'agreement.acceptServiceWithdrawalTerms': 'Zustimmung nur durch den Nutzer',
-  'agreement.generalComments': 'Freitext', 'requester.acceptPrivacy': 'Zustimmung nur durch den Nutzer', 'requester.acceptTerms': 'Zustimmung nur durch den Nutzer'
+  'agreement.generalComments': 'Freitext', 'requester.acceptPrivacy': 'Zustimmung nur durch den Nutzer', 'requester.acceptTerms': 'Zustimmung nur durch den Nutzer',
+  /* v6900 · neu in Revision 2026-12-01.2 */
+  'files': 'Datei wählt der Nutzer', 'frontViewPhoto': 'Foto wählt der Nutzer', 'agreement.acceptOffer': 'Vereinbarung setzt das Backend (Zustimmung des Nutzers im Bestellschritt)',
+  'agreement.acceptInitialAssessmentMarketingConsent': 'Werbeeinwilligung nie vorbelegt', 'agreement.discountCode': 'Rabatt rechnet Junker Immobilien selbst (Rabattcode im Bestellschritt)'
 };
 const OBJ_TEST = { objart: 'MFH', str: 'Ravensberger Weg', hnr: '38', plz: '33719', ort: 'Bielefeld', baujahr: '1978', wfl: '606', einheiten: '8', nhk_geschosse: '1',
   nhk_dach: '3', eq_floor: 'TEPPICH_LAMINAT', eq_windows: 'ZWEIFACHVERGLASUNG', eq_roof: 'DACHPFANNEN', eq_heating: 'ZENTRALHEIZUNG', eq_bath: 'MIT_FENSTER',
@@ -171,7 +174,8 @@ for (const art of ['lite', 'voll']) {
   A.felder(d).forEach((g) => g.fields.forEach((f) => {
     const p = A.feldPfad(f);
     A.optionen(f, d.schema).forEach((o) => { const t = A.optionText(p, o); if (t.unbekannt) unbek.push(p + ':' + o.value); if (/^[a-z]+[A-Z][A-Za-z]*$/.test(t.text) || (/^[a-z]+$/.test(t.text) && t.text === o.value)) engl.push(p + ':' + t.text); });
-    if (!BEWUSST_LEER[p] && !A.REGELN.some((r) => r[0].test(p))) ohneRegel.push(p);
+    /* v6900 · versteckte Felder des Partners (Geokodierung) zeigt die Oberfläche nicht, sie brauchen keine Regel */
+    if (!(f.hidden === true || f.inputType === 'hidden') && !BEWUSST_LEER[p] && !A.REGELN.some((r) => r[0].test(p))) ohneRegel.push(p);
   }));
   /* Unterfelder der Liste (Eigentuemer) */
   const items = (A.schemaAn(d.schema, 'owner.ownerDetailsData') || {}).items;
@@ -201,8 +205,31 @@ pruefe('Modernisierung: alle sechs Stufen deutsch', ['fiveYears', 'fiveToTenYear
   .every((x) => /^(vor|nie)/.test(A.optionText('modernizations.roof', { value: x, label: x }).text)));
 pruefe('echte deutsche Beschriftung des Partners gewinnt', A.optionText('property.type', { value: 'apartment', label: 'Wohnung' }).text === 'Wohnung');
 pruefe('unbekannter Schlüssel: lesbar, als „weitere Angabe“ markiert', A.optionText('x.y', { value: 'newThing', label: 'newThing' }).text === 'weitere Angabe (new thing)');
-pruefe('Pflichtfeld nach Bedingung (Energieklasse nur mit Ausweis)', (() => { const d = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/live-definition-voll.json'), 'utf8')).data;
-  return A.pflicht(d, 'construction.energyEfficiencyClass', { construction: { energyCertificate: 'available' } }) && A.pflicht(d, 'objectDetails.propertyMonument', {}) && !A.pflicht(d, 'valuation.valuationDateComments', {}); })());
+for (const datei of ['live-definition-voll-20261116.json', 'live-definition-voll.json']) {
+  pruefe('Pflichtfeld nach Bedingung (Energieklasse nur mit Ausweis), ' + datei, (() => { const d = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/' + datei), 'utf8')).data;
+    return A.pflicht(d, 'construction.energyEfficiencyClass', { construction: { energyCertificate: 'available' } }) && !A.pflicht(d, 'construction.energyEfficiencyClass', { construction: { energyCertificate: 'notAvailable' } })
+      && A.pflicht(d, 'objectDetails.propertyMonument', {}) && !A.pflicht(d, 'valuation.valuationDateComments', {}); })());
+}
+/* v6900 · Revision 2026-12-01.2: bedingte Pflicht im obersten schema.allOf (gemessen 08.12.2026, Sachsenstraße: Partner lehnte ab, UI meldete „alle gefüllt“) */
+{
+  const dN = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/live-definition-voll.json'), 'utf8')).data;
+  const dL = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/live-definition-lite.json'), 'utf8')).data;
+  pruefe('Revision 2026-12-01.2 abgelegt (Bedingungen im obersten allOf)', dN.metadata.revision === '2026-12-01.2' && (dN.schema.allOf || []).length >= 8 && !(A.schemaAn(dN.schema, 'construction') || {}).allOf);
+  pruefe('Wurzel-Bedingung: Sanierungsjahr nur mit Sanierung', A.pflicht(dN, 'construction.renovationsYearOfRenovations', { construction: { hasRenovations: 'yes' } })
+    && !A.pflicht(dN, 'construction.renovationsYearOfRenovations', { construction: { hasRenovations: 'no' } }) && !A.pflicht(dN, 'construction.renovationsYearOfRenovations', {}));
+  pruefe('Wurzel-Bedingung: Eigentümerdaten nur bei Miteigentum/Nichteigentümer', A.pflicht(dN, 'owner.ownerDetailsData', { owner: { ownershipType: 'notSoleOwner' } })
+    && !A.pflicht(dN, 'owner.ownerDetailsData', { owner: { ownershipType: 'soleOwner' } }));
+  pruefe('Wurzel-Bedingung: Umfang Grundriss nur mit Grundrissänderung (verschachtelt, drei Ebenen)', A.pflicht(dN, 'modernizations.floorPlan.scopeOfChanges', { modernizations: { floorPlan: { age: 'fiveYears' } } })
+    && !A.pflicht(dN, 'modernizations.floorPlan.scopeOfChanges', { modernizations: { floorPlan: { age: 'none' } } }));
+  pruefe('Wurzel-Bedingung lite: Beschreibung nur bei Wohnung/Gewerbe, Sanierungsjahr nur mit Sanierung', A.pflicht(dL, 'property.description', { property: { type: 'apartment' } })
+    && !A.pflicht(dL, 'property.description', { property: { type: 'singleFamilyHouse' } }) && A.pflicht(dL, 'renovation.year', { renovation: { hasRenovations: 'yes' } }) && !A.pflicht(dL, 'renovation.year', { renovation: { hasRenovations: 'no' } }));
+  /* Gegenprobe: ohne die Wurzel-Auswertung (nur Elternknoten) bliebe die Energieklasse frei - genau der gemessene Fehler */
+  const nurEltern = (d, pfad) => { const t = pfad.split('.'), l = t.pop(); const e = A.schemaAn(d.schema, t.join('.')); return !!(e && ((e.required || []).includes(l) || (e.allOf || []).some((x) => x.then && (x.then.required || []).includes(l)))); };
+  pruefe('Gegenprobe: reine Elternknoten-Prüfung übersieht die Energieklasse in 2026-12-01.2', nurEltern(dN, 'construction.energyEfficiencyClass') === false && A.pflicht(dN, 'construction.energyEfficiencyClass', { construction: { energyCertificate: 'available' } }) === true);
+  const uiQ = fs.readFileSync(path.join(WURZEL, 'frontend/js/gutachterpartner.js'), 'utf8');
+  const versteckt = A.felder(dN).flatMap((g) => g.fields).filter((f) => f.hidden === true || f.inputType === 'hidden').map((f) => A.feldPfad(f));
+  pruefe('versteckte Partnerfelder (Geokodierung) erscheinen nicht als Eingabe', versteckt.includes('property.address.latitude') && uiQ.includes('function verdeckt(f)') && uiQ.includes('if (ohneEingabe(f)) return;'));
+}
 const dir = ev.liteZuDirekt({ property: { type: 'commercialProperty', description: 'Büro / Bank / Praxis', constructionYear: 1984, address: { streetName: 'A', streetNumber: '1', postalCode: '10115', city: 'Berlin', country: 'DE' } },
   modernizations: { roof: 'none' }, renovation: { hasRenovations: 'no' }, requester: { title: 'company', companyName: 'X', firstName: 'a', lastName: 'b', email: 'e@example.com', phoneNumber: '1', acceptPrivacy: true, leadSource: 'other', address: { city: 'Berlin' } } }, 'k1');
 pruefe('Direktweg: Rumpf nach Direct-API (Adresse flach, requestDetails, Gewerbe-Schlüssel, ohne Formular-Zusätze)', dir.idempotencyKey === 'k1' && dir.property.streetName === 'A' && !dir.property.address
