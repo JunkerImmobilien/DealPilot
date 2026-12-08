@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ══════════════════════════════════════════════════════════════════════
-   DealPilot · tools/beleihungswert-pruefen.mjs · v2630, v6850
+   DealPilot · tools/beleihungswert-pruefen.mjs · v2630, v6850, v7070
 
    v6850 · Teil 1b: vollstaendiges Rechenbeispiel nach dem Wortlaut der BelWertV (MFH, 6 WE), Sollwerte
    von Hand mit Paragraf, Rechenweg je Verfahren, Kundentext ohne – und ;, Gegenproben G1 bis G7
@@ -226,6 +226,71 @@ ok('V', 'Vervielfaeltiger 5 % / 20 J (Tabellenwert 12,4622)', Math.round(K.vervi
       const gR = K.beleihungswert(eR, P).beleihungswert, gG = KG.beleihungswert(eG, P).beleihungswert;
       ok('16G', 'Kette aus dem Bericht: echter Kern deckelt auf das Erbbaurecht (413.000)', gR, 413000);
       ok('16G', 'Gegenprobe ohne Erbbaurecht-Eingang: wieder 431.000 (Prüfer würde rot)', gG, 431000);
+    } finally { try { fs.unlinkSync(tmp); } catch (e) {} }
+  }
+}
+
+{ // 17 v7070 · Erbbaurecht im Sachwert, Vergleichswert und Ertragswert (§ 21 BelWertV), Marktabschlag § 4 Abs. 2 Satz 4.
+  //    Zahlen eines Staging-Berichts vom 08.12.2026 (EFH Bj 2007, selbst genutzt, Erbbaurecht 80 J., 1.000 €/J.), Sollwerte von Hand:
+  //    Herstellungswert 446.880 − 10 % = 402.192 × 61/80 = 306.671, Garage 11.931 − 10 % = 10.738, Außenanlagen 5 % × 446.880 × 0,7625 = 17.037,
+  //    Volleigentum + Bodenwert 89.643 = 424.090, Erbbaurecht + Bodenwertanteil (2.689,29 − 1.000) × 42,2233 = 71.327 statt Boden = 405.774.
+  //    Sachwertfaktor des Berichts 0,882: Volleigentum 424.090 × 0,882 = 374.047 → 374.000, Erbbaurecht 405.774 × 0,882 = 357.893 → 357.000.
+  //    Vergleichswert 382.381 − (89.643 − 71.327) = 364.065 − 10 % = 327.659. Vor v7070: 424.090 → Deckel 396.695 → 396.000 (95 % des Verkehrswerts).
+  const sw = { hk_gebaeude: 446880, alterswertminderung: -106134, aussenanlagen: 28214, gebaeude_sachwert: 380891, bodenwert: 89643, wert_bericht: 415011, sachwertfaktor: 0.882 };
+  const et = { bodenwert: 89643, zinsvorteil: 71327.31, heimfall: 0, zins_angemessen_jahr: 2689.29, zins_vertrag_jahr: 1000, barwertfaktor: 42.2233, restlaufzeit: 80, kapitalzins_pct: 1.8 };
+  const E1 = basis({ objektart: 'haus', eigennutzung: true, sachwert: sw, bodenwert: 89643, rnd_jahre: 61, gnd_jahre: 80, verkehrswert: 415011,
+    verkehrswert_verfahren: 'sachwert', vergleichswert: { wert: 382381, amtlich: true, art: 'immobilienrichtwert' } });
+  const voll = K.beleihungswert(E1, P);
+  ok('17', 'Volleigentum: Sachwert BelWertV vor Marktabschlag 424.090', voll.sachwert.wert_vor_marktabschlag, 424090);
+  ok('17', 'Volleigentum: × Sachwertfaktor 0,882 = 374.047 (§ 4 Abs. 2 Satz 4)', voll.sachwert.wert, 374047);
+  ok('17', 'Volleigentum: Beleihungswert 374.000', voll.beleihungswert, 374000);
+  ok('17', 'Volleigentum: Rechenweg Zeile Marktlage mit § 4 Abs. 2 Satz 4', voll.rechenweg.sach.fundstellen.includes('§ 4 Abs. 2 Satz 4 BelWertV'), true);
+  ok('17', 'Volleigentum: Hinweis „Warum der Sachwert nach BelWertV …“', (voll.hinweise || []).some((h) => /^Warum der Sachwert nach BelWertV/.test(h) && /424\.090/.test(h) && /über dem Sachwert des Berichts/.test(h)), true);
+  const mit = K.beleihungswert(Object.assign({}, E1, { erbbaurecht: { wert: 396695.31, volleigentum: 415011, teile: et } }), P);
+  ok('17', 'Erbbaurecht: Sachwert vor Marktabschlag 405.774 (Bodenwertanteil statt Boden)', mit.sachwert.wert_vor_marktabschlag, 405774);
+  ok('17', 'Erbbaurecht: Sachwert des Erbbaurechts nach BelWertV 357.893', mit.sachwert.wert, 357893);
+  ok('17', 'Erbbaurecht: Beleihungswert 357.000 (kein Deckel nötig)', mit.beleihungswert, 357000);
+  ok('17', 'Erbbaurecht: 357.000 / 415.011 = 86,02 %', mit.verhaeltnis_zum_verkehrswert_pct, 86.02);
+  ok('17', 'Erbbaurecht: Rechenweg ohne vollen Bodenwert', mit.rechenweg.sach.zeilen.some((z) => z.pos === '+ Bodenwert'), false);
+  ok('17', 'Erbbaurecht: Rechenweg mit Bodenwertanteil 71.327', (mit.rechenweg.sach.zeilen.find((z) => /Bodenwertanteil des Erbbaurechts/.test(z.pos)) || {}).wert, 71327);
+  ok('17', 'Erbbaurecht: Vergleichswert nach BelWertV 327.659', mit.vergleichswert.wert, 327659);
+  ok('17', 'Erbbaurecht: Vergleichswert mit Abschlag für das Erbbaurecht 18.316', mit.vergleichswert.erbbau_abschlag, 18316);
+  ok('17', 'Erbbaurecht: Hinweis § 13 Abs. 2 PfandBG (Tilgung bis 70 Jahre)', (mit.hinweise || []).some((h) => /§ 13 Abs\. 2 PfandBG/.test(h) && /70 Jahren/.test(h)), true);
+  ok('17', 'Erbbaurecht: Erster Rechenweg-Posten heißt nicht mehr nur „Herstellungswert der baulichen Anlage“', mit.rechenweg.sach.zeilen[0].pos, 'Herstellungswert des Gebäudes, neu');
+  ok('17', 'Erbbaurecht: Kundentext ohne – und ;', /[–;]/.test(JSON.stringify(mit.hinweise) + JSON.stringify(mit.rechenweg.sach.zeilen.map((z) => z.detail))), false);
+  /* Gegenproben: ohne Sachwertfaktor kein Marktabschlag (alter Weg mit Deckel), Faktor über 1 nie ein Zuschlag */
+  const ohneF = K.beleihungswert(Object.assign({}, E1, { sachwert: Object.assign({}, sw, { sachwertfaktor: null }), erbbaurecht: { wert: 396695.31, volleigentum: 415011, teile: et } }), P);
+  ok('17G', 'ohne Sachwertfaktor: 405.774 auf den Erbbaurechtswert gedeckelt = 396.000', ohneF.beleihungswert, 396000);
+  const ueber = K.beleihungswert(Object.assign({}, E1, { sachwert: Object.assign({}, sw, { sachwertfaktor: 1.12 }) }), P);
+  ok('17G', 'Sachwertfaktor 1,12: kein Zuschlag, Deckel Verkehrswert 415.000', ueber.beleihungswert, 415000);
+  /* Ertragsweg im Erbbaurecht (vermietet): Erbbauzins statt Bodenwertverzinsung, Restlaufzeit 40 < RND 61, kein Bodenwert.
+     Reinertrag 9.600 − 1.992 = 7.608, − Erbbauzins 1.000 = 6.608 × V(5,5 %, 40 J.) 16,0461 = 106.033 */
+  const etK = Object.assign({}, et, { restlaufzeit: 40 });
+  const ew = K.beleihungswert(basis({ objektart: 'efh', rnd_jahre: 61, erbbaurecht: { wert: 1e9, teile: etK } }), P);
+  ok('17', 'Ertragsweg Erbbaurecht: (7.608 − 1.000) × V(5,5 %/40) = 106.033, kein Bodenwert', ew.ertragswert.wert, 106033, 2);
+  ok('17', 'Ertragsweg Erbbaurecht: Zeile Erbbauzins vertraglich', ew.rechenweg.ertrag.zeilen.some((z) => /Erbbauzins, vertraglich/.test(z.pos) && z.wert === 1000), true);
+  ok('17', 'Ertragsweg Erbbaurecht: Kontroll-Sachwert ohne Marktabschlag', K.beleihungswert(basis({ objektart: 'efh', rnd_jahre: 61, sachwert: sw, erbbaurecht: { wert: 1e9, teile: etK } }), P).sachwert.marktabschlag, 0);
+  /* Kette: eingabenAusBericht liest Teile und Sachwertfaktor aus dem gespeicherten Bericht */
+  const ccK = { sachwert: { available: true, value_eur: 415011, marktangepasst: true, sachwertfaktor: { wert: 0.882, stufe: 'A' }, staffel: [
+    { pos: '= Herstellungskosten Gebäude', wert: 446880 }, { pos: '− Alterswertminderung', wert: -106134 }, { pos: '+ Außenanlagen', wert: 28214 }],
+    gebaeude_sachwert_eur: 380891, bodenwert_eur: 89643, restnutzungsdauer_jahre: 61, gesamtnutzungsdauer_jahre: 80 },
+    erbbaurecht: { ok: true, erbbaurechtswert: 396695.31, volleigentum_eur: 415011, annahmen: { restlaufzeit: 80, kapitalzins: 1.8 },
+      teile: { bodenwert: 89643, zinsvorteil: 71327.31, heimfallabschlag: 0, zinsAngemessenEur: 2689.29, zinsVertragEur: 1000, barwertfaktor: 42.2233 } } };
+  const eK = K.eingabenAusBericht(ccK, { objektart: 'haus', eigennutzung: true });
+  ok('17', 'eingabenAusBericht: Sachwertfaktor 0,882 gelesen', eK.sachwert.sachwertfaktor, 0.882);
+  ok('17', 'eingabenAusBericht: Bodenwertanteil des Erbbaurechts gelesen', eK.erbbaurecht.teile && eK.erbbaurecht.teile.zinsvorteil, 71327.31, 0.01);
+  ok('17', 'Kette aus dem Bericht: 357.000', K.beleihungswert(eK, P).beleihungswert, 357000);
+  ok('17', 'eingabenAusBericht: vorläufiges Erbbaurecht ohne Teile', K.eingabenAusBericht({ sachwert: { available: true, value_eur: 1 }, erbbaurecht: { ok: true, vorlaeufig: true, erbbaurechtswert: 5, teile: { bodenwert: 1 } } }, { objektart: 'haus' }).erbbaurecht.teile, null);
+  /* Gegenprobe am Quelltext: ohne den Marktabschlag und ohne die Erbbau-Teile käme wieder der alte Wert (Prüfer würde rot) */
+  const src = fs.readFileSync(path.join(SRC, 'lib/beleihungswert.js'), 'utf8');
+  const kaputt = src.split("{ erbbau: et, marktabschlag: true }").join('{}');
+  const tmp = path.join(SRC, 'lib', '._gegenprobe-belw17-' + process.pid + '.mjs');
+  if (kaputt === src) ok('17G', 'Gegenprobe: Anker gefunden', false, true);
+  else {
+    fs.writeFileSync(tmp, kaputt);
+    try {
+      const KG = await import(pathToFileURL(tmp).href);
+      ok('17G', 'Gegenprobe ohne § 21 und § 4 Abs. 2 Satz 4: wieder 396.000 (Prüfer würde rot)', KG.beleihungswert(KG.eingabenAusBericht(ccK, { objektart: 'haus', eigennutzung: true }), P).beleihungswert, 396000);
     } finally { try { fs.unlinkSync(tmp); } catch (e) {} }
   }
 }
