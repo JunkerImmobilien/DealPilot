@@ -1385,7 +1385,7 @@
       return '<div class="oe-lk' + (x.w == null ? ' oe-lk-leer' : '') + '" title="' + esc(x.tip) + '">'
         + '<span class="oe-lk-k">' + esc(x.t) + '</span>'
         + (x.w != null ? '<span class="oe-lk-w">' + esc(x.w) + '<small>' + esc(x.e) + '</small></span>' + meter + skala
-          + '<span class="oe-lk-s">' + esc(gem ? (x.praefix || '') + opt(x.id, gem).toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }) : '') + '</span>'
+          + '<span class="oe-lk-s">' + esc(gem ? (x.praefix ? x.praefix + opt(x.id, gem).toLowerCase() : opt(x.id, gem)) : '') + '</span>'
           : '<span class="oe-lk-w oe-lk-w0">–</span><span class="oe-lk-s oe-leer">noch nicht gemessen</span>')
         + '<div class="oe-lk-eig"><span>Deine Einschätzung</span> <b>' + (eigen ? esc(opt(x.id, eigen)) : '<span class="oe-leer">keine</span>') + '</b>' + urteil + '</div>'
         + '</div>';
@@ -1549,6 +1549,7 @@
         _unterschiedZeigen(liste, _i);
         var _b = $('oe-vw-btn'); if (_b && liste[_i]) _b.textContent = _vwKnopf(liste[_i]);   /* v2255 */
         _trauZeigen(liste[_i]);   /* v2393 */
+        wertStatus();   /* v6760a */
       });
     }
     _unterschiedZeigen(liste, _s ? (parseInt(_s.value, 10) || 0) : 0);
@@ -1690,6 +1691,9 @@
       for (var i = 0; i < liste.length; i++) if (Math.abs(Math.round(Number(liste[i].wert)) - Math.round(w)) <= 1) { h = liste[i]; break; }
     }
     var t = h ? _trauen(h.trau) : null;
+    /* v6760a · zeigt die Auswahl denselben Eintrag, steht die Pille nur einmal (am Feld) */
+    var sel = $('oe-vw-wahl'), tr = $('oe-vw-trau'), gew = liste[sel ? (parseInt(sel.value, 10) || 0) : 0];
+    if (tr) tr.style.display = (h && t && gew === h) ? 'none' : '';
     if (!h || !t) { z.innerHTML = ''; return; }
     var art = h.art === 'Marktwert' ? 'Marktpreisindikation' : (h.art === 'Vergleichswert' && !h.amtlich ? 'Marktpreisindikation' : h.art);
     z.innerHTML = '<span class="wa-stufe" style="--sf:' + t.farbe + '" title="' + esc(t.lang) + '"><i></i>' + (t.buchst ? 'Stufe ' + t.buchst + ' · ' : '') + esc(t.kurz) + '</span>'
