@@ -130,7 +130,7 @@ ok(/if \(opts && opts\.nurCache\) return null;/.test(mas) && /if \(opts && opts\
 ok(/_flaeche\.uk_herkunft = /.test(ro), 'C  Bericht trägt uk_herkunft (Größenanpassung als ein Feld)');
 ok(/router\.post\('\/stufe3-vorschau', authenticate/.test(prox) && /forward\('POST', '\/reports\/stufe3-vorschau'/.test(prox), 'C  Proxy POST /marktbericht/stufe3-vorschau mit Anmeldung');
 ok(!/credits|kontingent\w*\(|abbuch\w*\(|verbrauch\w*\(|kiVerbrauch/i.test(prox.split("router.post('/stufe3-vorschau'")[1].split('router.post(')[0].replace(/\/\*[\s\S]*?\*\//g, '')), 'C  Proxy bucht kein Kontingent');
-ok(/<script src="js\/stufe3-vorschau\.js\?v=v6970"><\/script>/.test(idx), 'C  index.html lädt js/stufe3-vorschau.js?v=v6970');
+ok(/<script src="js\/stufe3-vorschau\.js\?v=v6970a"><\/script>/.test(idx), 'C  index.html lädt js/stufe3-vorschau.js?v=v6970a');
 ok(/'\/marktbericht\/stufe3-vorschau'/.test(fe) && /DealPilotMB\.inputs\(\)/.test(fe), 'C  Frontend fragt den Proxy mit DealPilotMB.inputs() (dieselben Daten wie der Abruf)');
 ok(/querySelector\('#oe-stufen \[data-oe-zeile="3"\]'\)/.test(fe) && /row\.insertBefore\(h, letzter\)/.test(fe), 'C  Platz: in der Karte Stufe 3, vor dem Knopf (Knopf bleibt letztes Kind)');
 ok(/new MutationObserver/.test(fe) && /observe\(box, \{ childList: true \}\)/.test(fe), 'C  nach jedem Neuzeichnen der Karten (objekt-reiter.js stufen) wieder angebracht');

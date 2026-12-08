@@ -29,7 +29,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = 'v6970';   /* stufe3-vorschau-1, stufenkarten-1, stufenkarten-kompakt-1 */
+  var VERSION = 'v6970a';   /* stufe3-vorschau-1, stufenkarten-1, stufenkarten-kompakt-1 */
   var KLASSE = { A: 's3a', B: 's3b', C: 's3b', E: 's3b', N: 's3n', M: 's3n', D: 's3x', S: 's3x', F: 's3x' };
   var ZUORDNUNG = {   /* welche Kennzahlen je Verfahren in die Erklärung gehören */
     ertragswert: ['lzs', 'brw', 'miete', 'uk', 'wgfz'],
@@ -112,10 +112,10 @@
           KR + ' .oe-btn{padding:3px 13px!important;font-size:11.5px!important;line-height:16px!important}',
           KR + ' .oe-sk-ab{display:inline;font:500 10px "JetBrains Mono",monospace;color:#7A7370}',
           KR + '>.oe-s3v{margin-top:6px;padding:0;border:0;background:none;gap:4px}',
-          K + ' .oe-s3v-lbl{flex:0 0 auto;font-size:9px}',
+          K + ' .oe-s3v-lbl{flex:0 0 auto;font-size:8.5px;letter-spacing:.06em}',
           K + ' .oe-s3v-lang{display:none}',
           K + ' .oe-s3v-kurz{display:inline}',
-          K + ' .oe-s3v-p{font-size:10.5px;padding:0 6px;line-height:17px;gap:4px}',
+          K + ' .oe-s3v-p{font-size:10.5px;padding:0 5px;line-height:17px;gap:3px}',   /* gemessen: zwei Pillen plus „Qualität“ passen bei 1280 px in eine Zeile */
           K + ' .oe-s3v-p b{height:14px;line-height:12px;font-size:9.5px;min-width:14px}',
           K + ' .oe-s3v-p i{font-size:8.5px}',
           K + ' .oe-s3v-q{font-size:10.5px}',
