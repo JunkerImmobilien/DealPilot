@@ -18,8 +18,9 @@
  *   partner_objekt_uebergeben  (schreiben)       Eigenes Objekt per E-Mail an einen Kunden übergeben (objektUebergabe.anlegen, derselbe Weg
  *                                                wie POST /reseller/uebergaben), Kundenplatz mitschicken wie in der App. Der Link geht nur
  *                                                in die Mail, nie an Claude.
- *   NICHT hier (bleibt in DealPilot): Plätze kaufen oder entziehen, Kunden einladen, entfernen oder trennen, Stufe und Rechte, Marke,
- *   Team, Abrechnung, Aufgaben anlegen, Kundenstand übernehmen. Das sind Geld-, Vertrags- oder Kontoentscheidungen.
+ *   v6560: Einladen, Einladungen, Plätze, Marke (lesen), Aufgaben, Meldungen und Übergabe widerrufen stehen in services/mcp/partnerPortal.js.
+ *   NICHT hier (bleibt in DealPilot): Plätze kaufen oder entziehen, Kunden entfernen oder trennen, Stufe und Rechte, Marke ändern,
+ *   Team, Abrechnung, Kundenstand übernehmen. Das sind Geld-, Vertrags- oder Kontoentscheidungen.
  *
  * RECHTE (wie routes/partnerKunden.js und partnerTeam.zugang): nur ein Konto mit Partner-Plan (Plan-Merkmal reseller) oder ein Berater
  * im Team eines solchen Partners. Sonst stehen die Werkzeuge nicht in tools/list (mcpRpc, mcpKanal) und jeder Aufruf wird abgewiesen.
@@ -39,13 +40,14 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/partner-v6520.html';
+const UI_URI = 'ui://dealpilot/partner-v6560.html';   /* v6560 · neue Ansicht mit Portal-Teilen (Einladungen, Plätze, Marke, Aufgaben, Meldungen) */
+const PP = require('./partnerPortal');   /* v6560 · Partner-Portal im Connector (services/mcp/partnerPortal.js), lädt partner.js nur verzögert */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'partner.html');
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-partner', title: 'DealPilot Partner-Cockpit', mimeType: UI_MIME,
   description: 'Partner-Cockpit mit Kunden, Plätzen, Kundenständen, Anmerkungen, Aufgaben und Übergaben im DealPilot-Design (MCP App). Kunden nur als Platzhalter.' };
-const WERKZEUGE_MIT_ANSICHT = ['partner_cockpit', 'partner_kunde'];
-const ARTEN = { partner_cockpit: true, partner_kunde: true, partner_aktion: true };
+const WERKZEUGE_MIT_ANSICHT = ['partner_cockpit', 'partner_kunde'].concat(PP.WERKZEUGE_MIT_ANSICHT);   /* v6560 */
+const ARTEN = Object.assign({ partner_cockpit: true, partner_kunde: true, partner_aktion: true }, PP.ARTEN);   /* v6560 */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -129,7 +131,7 @@ async function zugang(userId, plan) {
   return null;
 }
 const NAMEN = ['partner_cockpit', 'partner_kunde', 'partner_anmerkung_schreiben', 'partner_rueckmeldung_senden', 'partner_objekt_uebergeben'];
-function istPartnerWerkzeug(name) { return NAMEN.indexOf(String(name || '')) >= 0; }
+function istPartnerWerkzeug(name) { return NAMEN.indexOf(String(name || '')) >= 0 || PP.NAMEN.indexOf(String(name || '')) >= 0; }   /* v6560 · auch die Portal-Werkzeuge */
 /** tools/list: Partner-Werkzeuge nur mit Zugang (Liste wird nicht verändert, Kopie zurück). */
 async function filtern(liste, userId, plan) {
   if (!(liste || []).some((w) => istPartnerWerkzeug(w.name))) return liste;
@@ -283,11 +285,11 @@ async function partner_cockpit(ctx) {
 
   const ansteht = [];
   const wartet = (c.anfragen || []).length + (c.einladungen || []).length;
-  if (wartet) ansteht.push({ text: wartet + (wartet === 1 ? ' Anfrage wartet' : ' Anfragen warten') + ' auf die Bestätigung des Kunden.', link: D.link(ctx, { zu: 'partner', tab: 'kunden' }) });
+  if (wartet) ansteht.push({ text: wartet + (wartet === 1 ? ' Anfrage wartet' : ' Anfragen warten') + ' auf die Bestätigung des Kunden.', link: D.link(ctx, { zu: 'partner', tab: 'kunden' }), werkzeug: 'partner_einladungen', argumente: {} });   /* v6560 · Ansicht Einladungen, link bleibt für Clients ohne Ansicht */
   kunden.filter((x) => x.neu).forEach((x) => ansteht.push({ text: x.bezeichnung + ': ' + x.neu + (x.neu === 1 ? ' neuer Stand' : ' neue Stände') + '.', werkzeug: 'partner_kunde', argumente: { kunden_id: x.kunden_id } }));
   kunden.filter((x) => x.rueckfragen).forEach((x) => ansteht.push({ text: x.bezeichnung + ' hat ' + x.rueckfragen + (x.rueckfragen === 1 ? ' Anmerkung beantwortet oder nachgefragt.' : ' Anmerkungen beantwortet oder nachgefragt.'), werkzeug: 'partner_kunde', argumente: { kunden_id: x.kunden_id } }));
   kunden.filter((x) => x.entwuerfe).forEach((x) => ansteht.push({ text: x.entwuerfe + (x.entwuerfe === 1 ? ' Anmerkung an ' : ' Anmerkungen an ') + x.bezeichnung + ' noch nicht zurückgegeben.', werkzeug: 'partner_kunde', argumente: { kunden_id: x.kunden_id } }));
-  if (ohnePlatz) ansteht.push({ text: ohnePlatz + (ohnePlatz === 1 ? ' Kunde wartet' : ' Kunden warten') + ' auf einen Platz' + ((p.frei || 0) ? '.' : ', es ist keiner frei.'), link: D.link(ctx, { zu: 'partner', tab: (p.frei || 0) ? 'kunden' : 'verwaltung' }) });
+  if (ohnePlatz) ansteht.push({ text: ohnePlatz + (ohnePlatz === 1 ? ' Kunde wartet' : ' Kunden warten') + ' auf einen Platz' + ((p.frei || 0) ? '.' : ', es ist keiner frei.'), link: D.link(ctx, { zu: 'partner', tab: (p.frei || 0) ? 'kunden' : 'verwaltung' }), werkzeug: 'partner_plaetze', argumente: {} });   /* v6560 */
   if (c.meldungen_ungelesen) ansteht.push({ text: c.meldungen_ungelesen + (c.meldungen_ungelesen === 1 ? ' ungelesene Meldung.' : ' ungelesene Meldungen.'), link: D.link(ctx, { zu: 'partner', tab: 'meldungen' }) });
   if (!verbunden.length && !wartet) ansteht.push({ text: 'Noch keine Kunden. Lade deinen ersten Kunden in DealPilot ein.', link: D.link(ctx, { zu: 'partner', tab: 'einladen' }) });
 
@@ -307,7 +309,8 @@ async function partner_cockpit(ctx) {
     uebergaben: L.uebergaben.slice(0, 12).map((u) => uebergabeKarte(u, uebergabeAn(u, L.kunden, L.je))),
     link: link,
     hinweis: HINWEIS_PLATZHALTER + ' Details zu einem Kunden: partner_kunde. Anmerkungen: partner_anmerkung_schreiben, danach partner_rueckmeldung_senden. '
-      + 'Eigenes Objekt an einen Kunden: partner_objekt_uebergeben. Plätze, Einladen, Marke und Team nur in DealPilot (link).'
+      + 'Eigenes Objekt an einen Kunden: partner_objekt_uebergeben. Einladungen: partner_einladungen, partner_kunde_einladen. Plätze und Team: partner_plaetze. '
+      + 'Marke: partner_marke. Aufgaben: partner_aufgaben. Meldungen: partner_meldungen. Plätze kaufen, Marke ändern und Team einladen nur in DealPilot (link).'   /* v6560 */
   };
 }
 
@@ -515,6 +518,7 @@ function scoreText(s, st) { return s == null ? 'kein Score' : s + (st ? ' (' + s
 function markdown(e) {
   if (!e || e.ok === false) return (e && (e.hinweis || e.bestaetigungsfrage)) || 'Nichts gefunden.';
   if (e.art === 'partner_aktion') return e.hinweis || 'Erledigt.';
+  if (PP.ARTEN[e.art]) return PP.markdown(e);   /* v6560 */
   const t = [];
   if (e.art === 'partner_cockpit') {
     const z = e.kennzahlen || {}, p = z.plaetze || {};
@@ -601,11 +605,13 @@ const WERKZEUGE = [
 ];
 
 function registrieren(eigene) {
-  WERKZEUGE.forEach((w) => { if (!eigene.some((x) => x.name === w.name)) eigene.push(w); });
+  WERKZEUGE.concat(PP.WERKZEUGE).forEach((w) => { if (!eigene.some((x) => x.name === w.name)) eigene.push(w); });   /* v6560 · Portal-Werkzeuge dazu */
   const B = require('./bestaetigung').VORSCHAU;
   B.partner_anmerkung_schreiben = 'fn'; B.partner_rueckmeldung_senden = 'fn'; B.partner_objekt_uebergeben = 'fn';
+  PP.SCHREIBENDE.forEach((n) => { B[n] = 'fn'; });   /* v6560 · ohne bestaetigt nur die Rückfrage aus dem Werkzeug */
 }
 
 module.exports = { UI_URI, UI_MIME, RESSOURCE, WERKZEUGE_MIT_ANSICHT, WERKZEUGE, NAMEN, TEXT_GESPERRT, registrieren, uiHtml, art, markdown,
   zugang, filtern, istPartnerWerkzeug, nummerieren, ersatzListe, ohneNamen, objektTitel,
+  /* v6560 · für services/mcp/partnerPortal.js */ kontext, lesen, kundeFinden, gesperrt, fehlerErg, sauberText, datumDe, HINWEIS_PLATZHALTER, NICHT_GEFUNDEN, deps: () => D, PP,
   partner_cockpit, partner_kunde, partner_anmerkung_schreiben, partner_rueckmeldung_senden, partner_objekt_uebergeben, _setzeDeps };

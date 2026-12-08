@@ -152,8 +152,10 @@ console.log('C · Rechte je Plan, keine hub_-Werkzeuge');
   PLAN = Object.assign({}, ALLES, { reseller: true });
   PARTNER._setzeDeps({ plan: async () => ({ plan_id: 'partner', plan_features: PLAN }), beraterInhaber: async () => null });
   const mitP = (await KANAL.fuehreAus(K(), 'tools/list', {})).tools;
-  ok(PARTNER.NAMEN.every((x) => mitP.some((w) => w.name === x)) && mitP.length === soll.length + PARTNER.NAMEN.length,
-    'mit Partner-Paket: zusätzlich die ' + PARTNER.NAMEN.length + ' Partner-Werkzeuge (' + mitP.length + ')');
+  /* v6560 · dazu die Portal-Werkzeuge (services/mcp/partnerPortal.js), gezählt wie mcp/partner.istPartnerWerkzeug */
+  const pNamen = W.liste().map((w) => w.name).filter((x) => PARTNER.istPartnerWerkzeug(x));
+  ok(pNamen.length === PARTNER.NAMEN.length + PARTNER.PP.NAMEN.length && pNamen.every((x) => mitP.some((w) => w.name === x)) && mitP.length === soll.length + pNamen.length,
+    'mit Partner-Paket: zusätzlich die ' + pNamen.length + ' Partner-Werkzeuge, Cockpit und Portal (' + mitP.length + ')');
   PARTNER._setzeDeps({});
   PLAN = ALLES;
   ok(!alle.some((w) => w.name.startsWith('hub_')), 'keine hub_-Werkzeuge in tools/list');
