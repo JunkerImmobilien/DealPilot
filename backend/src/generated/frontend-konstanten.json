@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T07:56:08.217Z",
+ "erzeugt_am": "2026-12-08T08:05:55.277Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "8cd9cc56ccab55bf",
-  "index-html": "e15c1712a37eceb0",
+  "storage": "e234eec815f5d3c6",
+  "index-html": "d32820d43e174d20",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -780,6 +780,8 @@
    "hinterland_qm",
    "hinterland_eur_qm",
    "hinterland_rentierlich",
+   "hinterland_art",
+   "hinterland_herkunft",
    "garagen_bgf_qm",
    "garagen_stufe",
    "garagen_baujahr",
@@ -3015,18 +3017,22 @@
    {
     "id": "hinterland_eur_qm",
     "kind": "text",
-    "label": "Wertansatz Hinterland (€/m²)"
+    "label": "Wertansatz Hinterland (€/m²) berechnen"
    },
    {
-    "id": "hinterland_rentierlich",
+    "id": "hinterland_art",
     "kind": "select",
     "optionen": [
      {
-      "wert": "ja",
-      "text": "ja · wird vermietet oder verpachtet"
+      "wert": "teilflaeche",
+      "text": "selbständig nutzbare Teilfläche · z. B. bebaubar (§ 41)"
+     },
+     {
+      "wert": "verpachtet",
+      "text": "verpachtet oder vermietet · eigener Ertrag"
      }
     ],
-    "label": "Zusatzfläche ist rentierlich"
+    "label": "Art der Zusatzfläche"
    },
    {
     "id": "garagen_bgf_qm",
@@ -6019,6 +6025,8 @@
     "hinterland_qm",
     "hinterland_eur_qm",
     "hinterland_rentierlich",
+    "hinterland_art",
+    "hinterland_herkunft",
     "garagen_bgf_qm",
     "garagen_stufe",
     "garagen_baujahr",
@@ -15837,7 +15845,7 @@
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",
   "hilfe": "1c63ea9130cf5790",
-  "bewertung": "7fe4c89d01384737",
+  "bewertung": "38f4a7bd90fe153c",
   "landing_fragen": "c95130eb227eb91e"
  }
 }
