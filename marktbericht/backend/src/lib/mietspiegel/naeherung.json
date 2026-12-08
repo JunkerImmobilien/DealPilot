@@ -5,26 +5,26 @@
  "erzeugt_von": "tools/mietspiegel-naeherung-ableiten.mjs",
  "methode": "Mittelwert ≈ Faktor × Zensus-2022-Bestandsmiete der Gemeinde nach Baujahresklasse × nach Größenklasse / gesamt (Form klassen_faktor) bzw. Faktor × gesamt (gesamt_faktor); Faktor = Median der Quotienten Mietspiegel-Mittelwert / Zensus über alle Rasterpunkte der freien Mietspiegel. Kalibriert nur an freien Wertedateien (freigabe ≠ gesperrt); Mietspiegel mit Speicherverbot sind nicht im Register und gehen nie ein.",
  "modell": "klassen_faktor",
- "faktor": 1.114,
- "n_staedte": 248,
- "n_punkte": 4439,
+ "faktor": 1.115,
+ "n_staedte": 243,
+ "n_punkte": 4349,
  "guete": {
   "verfahren": "Leave-one-Stadt-out über das Raster (Baujahr 1955–2005 × 50/70/90 m²)",
   "mape_pct": 8.6,
   "mae_eur": 0.6,
   "anteil_5_pct": 37,
   "anteil_10_pct": 67,
-  "median_pct": 7.1,
-  "n": 4439
+  "median_pct": 7,
+  "n": 4349
  },
  "guete_normwohnung": {
   "objekt": "Baujahr 1975, 70 m²",
   "mape_pct": 6.3,
   "mae_eur": 0.42,
   "anteil_5_pct": 51,
-  "anteil_10_pct": 80,
-  "median_pct": 5,
-  "n": 247
+  "anteil_10_pct": 81,
+  "median_pct": 4.9,
+  "n": 242
  },
  "guete_region": {
   "Mitte": {
@@ -37,76 +37,76 @@
    "n": 467
   },
   "Nord": {
-   "staedte": 43,
-   "mape_pct": 9.7,
-   "mae_eur": 0.73,
-   "anteil_5_pct": 30,
-   "anteil_10_pct": 61,
-   "median_pct": 7.9,
-   "n": 772
+   "staedte": 39,
+   "mape_pct": 9.8,
+   "mae_eur": 0.75,
+   "anteil_5_pct": 31,
+   "anteil_10_pct": 62,
+   "median_pct": 7.8,
+   "n": 700
   },
   "Ost": {
    "staedte": 14,
-   "mape_pct": 8.7,
+   "mape_pct": 8.8,
    "mae_eur": 0.58,
-   "anteil_5_pct": 37,
-   "anteil_10_pct": 64,
-   "median_pct": 7.2,
+   "anteil_5_pct": 36,
+   "anteil_10_pct": 63,
+   "median_pct": 7.4,
    "n": 239
   },
   "Süd": {
    "staedte": 15,
    "mape_pct": 8.5,
    "mae_eur": 0.64,
-   "anteil_5_pct": 44,
+   "anteil_5_pct": 45,
    "anteil_10_pct": 72,
-   "median_pct": 6.2,
+   "median_pct": 6.1,
    "n": 261
   },
   "West": {
-   "staedte": 150,
+   "staedte": 149,
    "mape_pct": 8.4,
-   "mae_eur": 0.54,
+   "mae_eur": 0.53,
    "anteil_5_pct": 38,
-   "anteil_10_pct": 69,
-   "median_pct": 6.9,
-   "n": 2700
+   "anteil_10_pct": 68,
+   "median_pct": 6.8,
+   "n": 2682
   }
  },
  "marktmiete": {
-  "gewicht_gemeinde": 0,
+  "gewicht_gemeinde": 0.25,
   "gewicht_kreis": 0.25,
-  "g": 0.955,
+  "g": 0.954,
   "datei": "marktmiete-amtlich.json",
-  "staedte_mit_wert": 154,
+  "staedte_mit_wert": 153,
   "mape_ohne_pct": 8.7,
   "mape_mit_pct": 8.6
  },
  "spanne": {
-  "oben": 1.135,
+  "oben": 1.134,
   "unten": 0.87,
-  "n": 3971,
+  "n": 3881,
   "verfahren": "Median oben/Mittel bzw. unten/Mittel der freien Mietspiegel über das Raster"
  },
  "verzerrung": {
   "mittel_vorher_median_pct": 0,
-  "mittel_nachher_median_pct": 0.1,
+  "mittel_nachher_median_pct": 0,
   "oben_vorher_median_pct": -12.2,
-  "oben_nachher_median_pct": 0,
-  "anteil_unter_oben_vorher_pct": 82,
+  "oben_nachher_median_pct": -0.1,
+  "anteil_unter_oben_vorher_pct": 81,
   "anteil_unter_oben_nachher_pct": 50,
   "hinweis": "vorher rechnete die App mit dem Mittelwert der Näherung (oben fehlte), nachher mit Näherung × Spanne oben, wie beim Mietspiegel"
  },
  "vergleich": {
   "zensus_roh": {
-   "raster_mape_pct": 12.3,
+   "raster_mape_pct": 12.4,
    "raster_10_pct": 46,
-   "norm_mape_pct": 7.5
+   "norm_mape_pct": 7.6
   },
   "gesamt_faktor": {
    "raster_mape_pct": 10.7,
    "raster_10_pct": 56,
-   "norm_mape_pct": 8.6
+   "norm_mape_pct": 8.7
   },
   "klassen_faktor": {
    "raster_mape_pct": 8.6,
@@ -119,7 +119,7 @@
    "norm_mape_pct": 6.4
   },
   "vpi_fortschreibung": {
-   "raster_mape_pct": 9,
+   "raster_mape_pct": 9.1,
    "raster_10_pct": 64,
    "norm_mape_pct": 6.4
   },
@@ -426,15 +426,6 @@
    "quotient_median": 1.158
   },
   {
-   "ags": "03402000",
-   "gemeinde": "Emden",
-   "land": "NI",
-   "stand": "2023",
-   "marktlage": "mittel",
-   "punkte": 18,
-   "quotient_median": 1.109
-  },
-  {
    "ags": "03403000",
    "gemeinde": "Oldenburg (Oldenburg)",
    "land": "NI",
@@ -462,24 +453,6 @@
    "quotient_median": 1.012
   },
   {
-   "ags": "03452001",
-   "gemeinde": "Aurich",
-   "land": "NI",
-   "stand": "2023-07-12",
-   "marktlage": "mittel",
-   "punkte": 18,
-   "quotient_median": 1.108
-  },
-  {
-   "ags": "03452019",
-   "gemeinde": "Norden",
-   "land": "NI",
-   "stand": "2025",
-   "marktlage": "angespannt",
-   "punkte": 18,
-   "quotient_median": 1.061
-  },
-  {
    "ags": "03454032",
    "gemeinde": "Lingen (Ems)",
    "land": "NI",
@@ -505,15 +478,6 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 1.057
-  },
-  {
-   "ags": "03461007",
-   "gemeinde": "Nordenham",
-   "land": "NI",
-   "stand": "2024-07-24",
-   "marktlage": "mittel",
-   "punkte": 18,
-   "quotient_median": 0.98
   },
   {
    "ags": "04011000",
@@ -838,15 +802,6 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 1.042
-  },
-  {
-   "ags": "05370020",
-   "gemeinde": "Hückelhoven",
-   "land": "NW",
-   "stand": "2025-12-10",
-   "marktlage": "mittel",
-   "punkte": 18,
-   "quotient_median": 1.029
   },
   {
    "ags": "05370040",

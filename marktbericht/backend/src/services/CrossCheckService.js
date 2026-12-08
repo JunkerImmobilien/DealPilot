@@ -746,6 +746,9 @@ export const CrossCheckService = {
         bes_bauteile: (p && p.bes_bauteile) || null, aussenanlagen: (p && p.aussenanlagen) || null,
         /* v1074-WAUS9-5 · Kette. */
         ausstattung: (p && p.ausstattung) || ref.ausstattung || null,
+        /* gewerke-tipps-1 (v6590): Herkunft je Gewerk (eigene Angabe / abgeleitet) und Mehrfachauswahl */
+        ausstattung_woher: (p && p.ausstattung) ? null : ((ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null),
+        ausstattung_anteile: (p && p.ausstattung_anteile) || ref.ausstattung_anteile || null,
         bauteile_hk: (p && p.bauteile_hk) || ref.bauteile_hk || null,
         bauteile_detail: (p && p.bauteile_detail) || ref.bauteile_detail || null,
         /* v1072-WGAR-5 · Die Kette von A nach B — ohne diese vier Zeilen
@@ -936,6 +939,8 @@ export const CrossCheckService = {
             garagen_baujahr: (p && p.garagen_baujahr) || ref.garagen_baujahr || null, baujahr_haus: ref.build_year || null, stichtag_jahr: _wst.datum.getFullYear(),   /* v3043 */
             /* v1074-WAUS9-9 · Kette, zweiter Lauf. */
             ausstattung: (p && p.ausstattung) || ref.ausstattung || null,
+            ausstattung_woher: (p && p.ausstattung) ? null : ((ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null),   /* v6590 */
+            ausstattung_anteile: (p && p.ausstattung_anteile) || ref.ausstattung_anteile || null,
             bauteile_hk: (p && p.bauteile_hk) || ref.bauteile_hk || null,
             bauteile_detail: (p && p.bauteile_detail) || ref.bauteile_detail || null,
           }, _bwSw, {
@@ -1106,6 +1111,7 @@ export const CrossCheckService = {
            * nicht — Zahlen ohne Herleitung sind im Dossier wertlos. */
           hinweise: (_sw.hinweise && _sw.hinweise.length) ? _sw.hinweise : null,
           ausstattung_gewogen: _sw.ausstattung_gewogen || null,
+          ausstattung_nicht_gewogen: _sw.ausstattung_nicht_gewogen || null,   /* v6590 */
           bauteile_hk_eur: _sw.bauteile_hk_eur != null ? _sw.bauteile_hk_eur : null,
           bauteile_detail: _sw.bauteile_detail || null,
           garage: _sw.garage || null,

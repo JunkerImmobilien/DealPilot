@@ -381,6 +381,8 @@ export const ReportOrchestrator = {
       /* v1074-WAUS9-3 · Die ref-Liste ist ausdruecklich — wer hier fehlt,
        * kommt nicht an (Lehre aus v1071). */
       ausstattung: (input.ausstattung && typeof input.ausstattung === 'object') ? input.ausstattung : null,
+      /* v6590 · Mehrfachauswahl je Gewerk ({ fussboeden: [3, 4] }), gerechnet in nhk2010.gewogenerKennwert */
+      ausstattung_anteile: (input.ausstattung_anteile && typeof input.ausstattung_anteile === 'object') ? input.ausstattung_anteile : null,
       bauteile_hk: input.bauteile_hk ? Number(input.bauteile_hk) : null,
       bauteile_detail: (input.bauteile_detail && typeof input.bauteile_detail === 'object') ? input.bauteile_detail : null,
       bauteile_unplausibel: (input.bauteile_unplausibel && typeof input.bauteile_unplausibel === 'object') ? input.bauteile_unplausibel : null,   /* v2383 */

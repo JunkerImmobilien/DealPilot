@@ -8,18 +8,18 @@
  "gilt_auch": "Hausansatz der DealPilot-Näherung (werte.js hausAnsatzNaeherung): dieselbe Zahl. ZFH bzw. Haus mit zwei Wohnungen je Wohnung: Wert zfh.",
  "flaeche_hinweis": "Gemessen an der Normwohnung (110 m² bzw. 80 m²). Ab 180 m² liegt der Abstand der Näherung zum Hauswert gemessen höher (rund 37 %), aber nur aus 7 Familien; angesetzt ist derselbe Wert.",
  "gesamt": {
-  "n_familien": 33,
-  "median_pct": 8.6,
+  "n_familien": 32,
+  "median_pct": 8,
   "p25_pct": 5,
-  "p75_pct": 12.6
+  "p75_pct": 13.2
  },
  "bauform": {
   "efh": {
-   "pct": 8,
-   "n": 32,
-   "n_dokumente": 66,
+   "pct": 7.5,
+   "n": 31,
+   "n_dokumente": 65,
    "p25_pct": 5,
-   "p75_pct": 16,
+   "p75_pct": 16.5,
    "min_pct": -8.3,
    "max_pct": 27.5,
    "herkunft": "bauform"
@@ -45,11 +45,11 @@
    "herkunft": "bauform"
   },
   "rh": {
-   "pct": 7.9,
-   "n": 30,
-   "n_dokumente": 64,
+   "pct": 7.5,
+   "n": 29,
+   "n_dokumente": 63,
    "p25_pct": 5,
-   "p75_pct": 12,
+   "p75_pct": 12.5,
    "min_pct": 1.4,
    "max_pct": 27.5,
    "herkunft": "bauform"
@@ -72,7 +72,6 @@
    "hausundgrund-moers.de/fileadmin/moers/media/downloads": 22.5,
    "herten.de/fileadmin/user_upload/citkoBuerger/Sozialamt": 4.9,
    "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
-   "hueckelhoven.de/wp-content/uploads/09": 10,
    "idstein.de/umwelt-bauen/grundstuecke-hochbau/allgemeine-informationen/mietspiegel": 20,
    "kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel": 7,
    "lippstadt.de/fileadmin/user_upload": 10.5,
@@ -150,7 +149,6 @@
    "hausundgrund-moers.de/fileadmin/moers/media/downloads": 22.5,
    "herne.de/PDF/mietspiegel": 8.3,
    "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
-   "hueckelhoven.de/wp-content/uploads/09": 10,
    "idstein.de/umwelt-bauen/grundstuecke-hochbau/allgemeine-informationen/mietspiegel": 10,
    "kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel": 1.4,
    "lippstadt.de/fileadmin/user_upload": 10.5,

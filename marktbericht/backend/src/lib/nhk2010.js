@@ -601,7 +601,27 @@ export function nhkKennwert(typ, kellerDg, stufe) {
  * das Anwendungsbeispiel der Anlage 2, Gebaeudeart 1.01: 880 EUR/m2 BGF.
  * NUR fuer die Gebaeudearten 1. bis 3. — die Verordnung gibt die
  * Waegungsanteile nur fuer Ein- und Zweifamilienhaeuser. */
-export function gewogenerKennwert(typ, ausstattung) {
+/* gewerke-tipps-1 (v6590, Marcel 08.12.2026: „Geht bei Fußböden eigentlich auch eine Mehrfachauswahl?“):
+ * `anteile` ordnet ein Gewerk bei gemischter Ausstattung GLEICHMAESSIG mehreren
+ * Standardstufen zu, z. B. { fussboeden: [3, 4] } = je 2,5 der 5 Waegungsanteile
+ * auf Stufe 3 und 4 (SW-RL 2012 Anlage 2: ein Gewerk darf anteilig mehreren
+ * Stufen zugeordnet werden, die Summe bleibt der Waegungsanteil). Der Kennwert
+ * des Gewerks ist das Mittel der Einzelkennwerte, NICHT der Kennwert der
+ * mittleren Stufe (bei 2 und 4 liegt er wegen der nicht linearen Kennwerte
+ * ueber dem der Stufe 3). Gilt nur, wenn das Mittel der Anteile die
+ * eingetragene Stufe trifft (auf halbe Stufen gerundet) - ein veralteter
+ * Anteil, den die eingetragene Stufe widerlegt, zaehlt nicht. */
+export function anteileFuer(anteile, gewerk, stufe) {
+  const roh = anteile && anteile[gewerk];
+  if (!Array.isArray(roh)) return null;
+  const st = [...new Set(roh.map(Number).filter((v) => Number.isInteger(v) && v >= 1 && v <= 5))].sort();
+  if (st.length < 2) return null;
+  const mittel = st.reduce((a, v) => a + v, 0) / st.length;
+  if (Number.isFinite(stufe) && Math.abs(Math.round(mittel * 2) / 2 - stufe) > 1e-9) return null;
+  return st;
+}
+
+export function gewogenerKennwert(typ, ausstattung, anteile) {
   if (!/^[123]\./.test(String(typ || ''))) {
     return { verfuegbar: false,
       grund: 'Wägungsanteile sind nur für Ein-/Zweifamilien-, Doppel- und Reihenhäuser belegt.' };
@@ -627,16 +647,22 @@ export function gewogenerKennwert(typ, ausstattung) {
   let kw = 0, stufe = 0;
   const teile = [];
   for (const k of keys) {
-    const st = Number(a[k]);
-    const einzel = kwStufe(st);
+    let st = Number(a[k]);
+    const mehr = anteileFuer(anteile, k, st);
+    let einzel;
+    if (mehr) {
+      const kws = mehr.map(kwStufe);
+      einzel = kws.some((x) => x == null) ? null : kws.reduce((x, y) => x + y, 0) / kws.length;
+      st = mehr.reduce((x, y) => x + y, 0) / mehr.length;
+    } else einzel = kwStufe(st);
     if (einzel == null) {
       return { verfuegbar: false,
         grund: 'Für ' + typ + ' fehlt ein Kostenkennwert der Stufe ' + st + '.' };
     }
     kw += (G[k] / 100) * einzel;
     stufe += (G[k] / 100) * st;
-    teile.push({ gewerk: k, gewicht_pct: G[k], stufe: st,
-      kennwert_eur_qm: Math.round(einzel * 100) / 100 });
+    teile.push(Object.assign({ gewerk: k, gewicht_pct: G[k], stufe: Math.round(st * 100) / 100,
+      kennwert_eur_qm: Math.round(einzel * 100) / 100 }, mehr ? { stufen: mehr } : {}));
   }
   return { verfuegbar: true,
     /* Rundung auf volle Euro wie im Anwendungsbeispiel der SW-RL (880). */
@@ -762,8 +788,27 @@ export function sachwert(ein, bodenwertErgebnis, param) {
    * Gewerke), sonst die glatte Standardstufe. KEIN halber Weg: fehlt ein
    * Gewerk, wird glatt gerechnet und der Umstand ausgewiesen. */
   let _gewogen = null;
-  if (ein.ausstattung) {
-    const _g = gewogenerKennwert(ein.nhk_typ, ein.ausstattung);
+  /* gewerke-tipps-1 (v6590) · Habighorst 17 (08.12.2026): eingetragen war die
+   * Standardstufe 4, selbst eingeschaetzt vier Gewerke. Die uebrigen fuenf
+   * fuellte der Orchestrator aus den Ausstattungsangaben (Stufe D, z. B.
+   * „gedaemmt -> 3“) - damit waren neun von neun belegt, und die GEWOGENE
+   * Stufe 3,29 ueberstimmte die eingetragene 4 still (NHK 1.074 statt 1.215
+   * EUR/m2). Ein Vorschlag, der eine Eingabe ueberschreibt, ist kein Vorschlag:
+   * Ist eine Standardstufe eingetragen, wird nur gewogen, wenn KEIN Gewerk bloss
+   * abgeleitet ist. Ohne eingetragene Stufe bleibt es beim Bisherigen. */
+  const _eigeneStufe = Number(ein.standardstufe) >= 1 && Number(ein.standardstufe) <= 5;
+  const _woher = ein.ausstattung_woher || {};
+  const _gKeys = Object.keys(NHK_2010.gewerke_gewicht);
+  const _abgeleitet = _gKeys.filter((k) => _woher[k] === 'abgeleitet');
+  if (ein.ausstattung && _eigeneStufe && _abgeleitet.length) {
+    const nEigen = _gKeys.filter((k) => _woher[k] === 'eigene_angabe').length;
+    out.ausstattung_nicht_gewogen = { eigene_gewerke: nEigen, abgeleitete_gewerke: _abgeleitet,
+      standardstufe: Number(ein.standardstufe) };
+    out.hinweise.push('Ausstattung nach Gewerken nicht verwendet: ' + nEigen + ' von 9 Gewerken selbst eingeschätzt, '
+      + _abgeleitet.length + ' nur aus den Ausstattungsangaben abgeleitet. Gerechnet wurde mit der eingetragenen Standardstufe '
+      + String(ein.standardstufe).replace('.', ',') + '. Gewogen wird, sobald alle neun Gewerke selbst eingeschätzt sind.');
+  } else if (ein.ausstattung) {
+    const _g = gewogenerKennwert(ein.nhk_typ, ein.ausstattung, ein.ausstattung_anteile || null);
     if (_g.verfuegbar) _gewogen = _g;
     else out.hinweise.push('Ausstattung nach Gewerken nicht verwendet: ' + _g.grund
       + ' Gerechnet wurde mit der glatten Standardstufe.');

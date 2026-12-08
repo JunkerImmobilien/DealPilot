@@ -1377,7 +1377,7 @@ label.dp-required.qc-required::after {
     <tr><td class="oe-g">Decken / Treppen</td><td><span class="oe-leer">—</span></td><td><span class="oe-leer">—</span></td><td><div class="f oe-cell"><label class="oe-sr"><span class="oe-sr-g">Decken / Treppen · </span>Standardstufe</label><select id="ausst_decken"><option value="">–</option><option value="1">1</option><option value="1.5">1,5</option><option value="2">2</option><option value="2.5">2,5</option><option value="3">3</option><option value="3.5">3,5</option><option value="4">4</option><option value="4.5">4,5</option><option value="5">5</option></select></div></td><td class="oe-wg">11</td></tr>
     <tr><td class="oe-g">Technik / Leitungen <button type="button" class="dp-tip" data-tip-id="rnd.mod_leitungen" tabindex="-1" aria-label="Hilfe zu Leitungssysteme"></button></td><td><span class="oe-leer">—</span></td><td><div class="f oe-cell"><label class="oe-sr"><span class="oe-sr-g">Technik / Leitungen · </span>modernisiert</label><select id="mod_leitungen"><option value="">&ndash; keine Angabe &ndash;</option><option>Keine/Nie</option><option>&gt; 20 Jahre</option><option>10 - 20 Jahre</option><option>5 - 10 Jahre</option><option>&lt; 5 Jahre</option><option>Kernsanierung</option></select></div></td><td><div class="f oe-cell"><label class="oe-sr"><span class="oe-sr-g">Technik / Leitungen · </span>Standardstufe</label><select id="ausst_technik"><option value="">–</option><option value="1">1</option><option value="1.5">1,5</option><option value="2">2</option><option value="2.5">2,5</option><option value="3">3</option><option value="3.5">3,5</option><option value="4">4</option><option value="4.5">4,5</option><option value="5">5</option></select></div></td><td class="oe-wg">6</td></tr>
     <tr><td class="oe-g">Grundriss (Anlage 2) <button type="button" class="dp-tip" data-tip-id="rnd.mod_grundriss" tabindex="-1" aria-label="Hilfe zu Grundrissgestaltung"></button></td><td><span class="oe-leer">—</span></td><td><div class="f oe-cell"><label class="oe-sr"><span class="oe-sr-g">Grundriss (Anlage 2) · </span>modernisiert</label><select id="mod_grundriss"><option value="">&ndash; keine Angabe &ndash;</option><option>Keine/Nie</option><option>&gt; 20 Jahre</option><option>10 - 20 Jahre</option><option>5 - 10 Jahre</option><option>&lt; 5 Jahre</option><option>Kernsanierung</option></select></div></td><td><span class="oe-leer">—</span></td><td class="oe-wg">—</td></tr>
-        </tbody></table>
+        </tbody></table><input type="hidden" id="ausst_anteile"><!-- v6590: Mehrfachauswahl je Gewerk (JSON), js/gewerke-tipps.js -->
         <p class="hint oe-gew-hint" id="oe-gewerke-hint">Die Stufe je Gewerk wird aus Art und Modernisierung <b>vorgeschlagen</b> (gestrichelt) und lässt sich überschreiben. Aus den Stufen entstehen die Standardstufe oben, die Modernisierungspunkte (Anlage 2) und der Modernisierungsgrad der Restnutzungsdauer — früher die Sterne.</p>
 </div>
 <div class="card oe-karte" id="oe-karte-bauteile"><div class="ct ct-pro"><span class="ct-ico"><svg width="14" height="14"><use href="#i-land"/></svg></span>Bauteile &amp; Grundstück <span class="oe-ct-hint">verfeinert den Marktbericht</span></div>
@@ -4238,7 +4238,7 @@ label.dp-required.qc-required::after {
 <script src="js/ui.js?v=v6100"></script>
 <script src="js/ki-text.js?v=v4230"></script><!-- v4230 · KI-Text ohne Markdown (Co-Pilot, Portfolio-Pilot) -->
 <script src="js/sidebar-collapse.js?v=20260611174630"></script>
-<script src="js/storage.js?v=v6480vg"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
+<script src="js/storage.js?v=v6590"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
 <script src="js/nachrechnen.js?v=v3031"></script><!-- v3031: Kennzahlen/Scores gespeicherter Objekte neu rechnen (nur auf Aufruf) -->
 <!-- v845-newsearch-removed: sb-search.js entfernt (Kollision mit sidebar-search.js) -->
 <script src="js/inventar-sync.js?v=v3006c"></script><!-- V291-inv-sync-applied -->
@@ -4297,6 +4297,7 @@ label.dp-required.qc-required::after {
 <script src="js/data/detailgrad-zuordnung.js?v=v3950"></script>
 <script src="js/detailgrad.js?v=v4810m"></script>
 <script src="js/objekt-reiter.js?v=v6120"></script>
+<script src="js/data/gebaeudestandard-anlage4.js?v=v6590"></script><script src="js/gewerke-tipps.js?v=v6590"></script><!-- v6590 gewerke-tipps-1 -->
 <script src="js/paket-import.js?v=v4810m"></script><!-- v3202 · Portfolio/Paket aus mehreren Objekten -->
 <script src="js/objekt-bloecke.js?v=v3034"></script><!-- v3034 -->
 <script src="js/feld-hilfe.js?v=pilot-eins-1a"></script>
@@ -4376,7 +4377,7 @@ label.dp-required.qc-required::after {
 <script src="js/jahresbuch-grafik.js?v=v4090b"></script><!-- v3364 · Verlaufsgrafik Plan gegen Ist · v3430 Engine für Jahresabgleich und Haus -->
 <script src="js/jahresabgleich.js?v=v6310a"></script><script src="js/jahresabschluss.js?v=v5920a"></script><!-- v4100 · Assistent Jahresabschluss (ein Fenster, fünf Schritte) --><!-- v3420 · Jahresabgleich im Bestand: erster Unterreiter der Pilot-Analyse (Miete, Steuer, Wert, Haus) · v3430 Demo Fassung 2 -->
 <script src="js/wert-zielbild.js?v=v6540"></script><!-- v2840 · Tab Bewertung: Segment „Wert &amp; Zielbild"; Pilot-Analyse: Einfach | Genau -->
-<script src="js/dealpilot-mb.js?v=v6540"></script>
+<script src="js/dealpilot-mb.js?v=v6590"></script>
 <script src="js/mb-abgleich.js?v=v5270f4"></script><!-- v3002 · Abgleich mit dem Marktbericht in den Reitern Objekt und Miete -->
 <script src="js/mb-auftrag.js?v=v5850"></script>
   <script src="js/marktbericht-view.js?v=v5400d1e"></script>

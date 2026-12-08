@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T07:00:42.455Z",
+ "erzeugt_am": "2026-12-08T07:03:45.819Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "90de83ca829359d9",
-  "index-html": "fc07380cc5f4df77",
+  "storage": "abba1265b11087ad",
+  "index-html": "f6f8017b3b18219b",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -790,6 +790,7 @@
    "ausst_sanitaer",
    "ausst_heizung",
    "ausst_technik",
+   "ausst_anteile",
    "bes_bauteile",
    "btl_gauben",
    "btl_balkone",
@@ -6028,6 +6029,7 @@
     "ausst_sanitaer",
     "ausst_heizung",
     "ausst_technik",
+    "ausst_anteile",
     "bes_bauteile",
     "btl_gauben",
     "btl_balkone",
@@ -15831,7 +15833,7 @@
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",
   "hilfe": "68614590de08cfe6",
-  "bewertung": "650f74fd1aaa2537",
+  "bewertung": "7fe4c89d01384737",
   "landing_fragen": "c95130eb227eb91e"
  }
 }
