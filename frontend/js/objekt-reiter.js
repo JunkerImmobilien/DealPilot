@@ -345,6 +345,68 @@
     });
     return m;
   }
+  /* ══ v6760 objekt-profi-1 · UNTERSCHIEDE ALS KARTEN VORHER / NACHHER ═══════════════════════════════════
+     Marcel 08.12.2026: „‚Unterschiede zum Bericht vom 30.11.‘ könnte besser aufbereitet werden, vielleicht als
+     Karte vorher/nachher, die man durchklicken kann. Da müsste deutlich mehr Professionalität rein."
+     Vorher (seit v3225): eine eingeklappte Zeile, aufgeklappt eine Liste „Name: alt € → neu €", gemischt mit
+     „damals dabei, jetzt nicht". Gemessen an Habighorst 17 (Sachwert 8.12. gegen 30.11.): 9 Positionen,
+     davon zweimal derselbe Sachwertfaktor als „weg" und „neu", weil die Zahl im Namen steht (0,877 / 0,895).
+     Jetzt: Kopf mit dem Ergebnis des Verfahrens (alter Wert → neuer Wert, Änderung in %), darunter je Position
+     eine Karte mit Vorher und Nachher, durchzuklicken mit Pfeilen, Punkten und Pfeiltasten, am Handy wischen
+     (scroll-snap). Gepaart wird über den Namen ohne Zahlen, damit ein geänderter Faktor EINE Karte ist.
+     Nichts wird neu gerechnet: die Zahlen stammen aus den Rechenwegen der beiden Berichte, die Differenz
+     ist nur die Anzeige des Abstands. */
+  function _udSchluessel(pos) {
+    return String(pos || '').replace(/\s*\(.*$/, '').replace(/[-−+]?\d[\d.,]*\s*%?/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function _udName(pos) { return _udSchluessel(pos).replace(/^[-−+=×x*]\s*/, '').replace(/^[-−+=×x*]\s*/, '').trim() || String(pos || ''); }
+  function _udZahl(voll) {
+    var m = String(voll || '').replace(/\s*\(.*$/, '').match(/[-−]?\d[\d.]*(,\d+)?/);
+    if (!m) return null;
+    var n = Number(m[0].replace('−', '-').replace(/\./g, '').replace(',', '.'));
+    return isFinite(n) ? { n: n, txt: m[0].replace('-', '−'), nk: m[1] ? m[1].length - 1 : 0 } : null;
+  }
+  function _udWert(z) {
+    if (!z) return null;
+    if (z.wert != null && z.wert !== '' && isFinite(Number(z.wert))) return { n: Number(z.wert), txt: deNum(Number(z.wert)).replace('-', '−') + ' €', eur: true };
+    var x = _udZahl(z.voll); return x ? { n: x.n, txt: x.txt, nk: x.nk } : null;
+  }
+  function _udPaare(h, vor) {
+    var map = function (weg) {
+      var m = {}, reihe = [];
+      (weg || []).forEach(function (z) { if (!z || !z.pos) return; var k = _udSchluessel(z.pos); if (!(k in m)) reihe.push(k); m[k] = { wert: z.wert, voll: String(z.pos) }; });
+      return { m: m, reihe: reihe };
+    };
+    var A = map(h.weg), B = map(vor.weg), out = [];
+    A.reihe.forEach(function (k) {
+      var a = A.m[k], b = B.m[k];
+      if (!b) out.push({ art: 'neu', k: k, neu: a });
+      else {
+        var leer = (a.wert == null || a.wert === '') && (b.wert == null || b.wert === '');
+        if (String(a.wert) !== String(b.wert) || (leer && a.voll !== b.voll)) out.push({ art: 'anders', k: k, neu: a, alt: b });
+      }
+    });
+    /* weggefallene Positionen an ihre alte Stelle */
+    B.reihe.forEach(function (k, bi) {
+      if (k in A.m) return;
+      var vorg = null; for (var j = bi - 1; j >= 0; j--) if (B.reihe[j] in A.m) { vorg = B.reihe[j]; break; }
+      var p = vorg == null ? 0 : (function () { for (var q = 0; q < out.length; q++) if (out[q].k === vorg) return q + 1; return out.length; })();
+      out.splice(p, 0, { art: 'weg', k: k, alt: B.m[k] });
+    });
+    return out;
+  }
+  function _udProzent(a, b) {
+    if (!a || !b || !isFinite(a.n) || !isFinite(b.n) || a.n === 0) return '';
+    var p = (b.n - a.n) / Math.abs(a.n) * 100;
+    return (p > 0 ? '+' : p < 0 ? '−' : '±') + deNum(Math.abs(p), 1) + ' %';
+  }
+  function _udAbstand(a, b) {
+    if (!a || !b) return '';
+    var d = b.n - a.n, s = d > 0 ? '+' : d < 0 ? '−' : '±';
+    if (a.eur && b.eur) return s + deNum(Math.abs(Math.round(d))) + ' €';
+    var nk = Math.max(a.nk || 0, b.nk || 0);
+    return s + deNum(Math.abs(d), nk);
+  }
   function _unterschiedZeigen(liste, i) {
     var ziel = document.getElementById('oe-vw-diff');
     if (!ziel) return;
@@ -357,45 +419,86 @@
       if (liste[j].art === h.art && liste[j].weg && liste[j].weg.length) { vor = liste[j]; break; }
     }
     if (!vor) return;
-    var a = _wegMap(h.weg), b = _wegMap(vor.weg);
-    var zeilen = [];
-    Object.keys(b).forEach(function (k) {
-      if (!(k in a)) zeilen.push({ art: 'weg', k: k, voll: b[k].voll, wert: b[k].wert });
-    });
-    Object.keys(a).forEach(function (k) {
-      if (!(k in b)) zeilen.push({ art: 'neu', k: k, voll: a[k].voll, wert: a[k].wert });
-      else if (String(a[k].wert) !== String(b[k].wert)) {
-        zeilen.push({ art: 'anders', k: k, voll: a[k].voll, wert: a[k].wert, alt: b[k].wert });
-      }
-    });
+    var dA = _datum(vor.created_at), dN = _datum(h.created_at);
+    var kurz = function (d) { return String(d || '').replace(/(\d+\.\d+\.)\d{4}$/, '$1'); };
+    var zeilen = _udPaare(h, vor);
     if (!zeilen.length) {
-      ziel.innerHTML = '<span class="oe-q">Rechenweg identisch zum Bericht vom '
-        + _datum(vor.created_at) + '.</span>';
+      ziel.innerHTML = '<div class="oe-ud oe-ud-gleich"><span class="oe-ud-titel">Rechenweg identisch zum Bericht vom ' + esc(dA) + '</span></div>';
       return;
     }
-    /* v3225 · Marcel 08.11.2026: „Unterschied zum Bericht vom … nimmt viel Platz,
-       und links ist dann sehr viel Weiß". Der Block stand in der dritten Spalte
-       des Wertankers und zog die Zeile in die Höhe. Jetzt steht #oe-vw-diff als
-       eigene, volle Zeile unter dem Raster (index.html), eingeklappt: die
-       Kopfzeile nennt Datum und Zahl der Positionen, aufgeklappt stehen die
-       Zeilen nebeneinander im Raster. Der Auf/Zu-Zustand bleibt beim
-       Umschalten des Berichts stehen (ziel._offen). */
-    var MAX = 12;
+    var eA = { n: Number(vor.wert), eur: true }, eN = { n: Number(h.wert), eur: true };
+    var erg = (isFinite(eA.n) && isFinite(eN.n))
+      ? '<span class="oe-ud-erg">' + esc(h.art) + ' <b>' + deNum(eA.n) + ' €</b> <span class="oe-ud-pf">→</span> <b>' + deNum(eN.n) + ' €</b> <span class="oe-ud-d">' + esc(_udProzent(eA, eN)) + '</span></span>' : '';
+    var karte = function (z, n) {
+      var a = z.alt ? _udWert(z.alt) : null, b = z.neu ? _udWert(z.neu) : null;
+      var art = z.art === 'neu' ? 'neu im Rechenweg' : z.art === 'weg' ? 'nicht mehr im Rechenweg' : 'geändert';
+      var spalte = function (l, w, alt) {
+        return '<span class="oe-ud-sp' + (alt ? ' oe-ud-alt' : '') + '"><span class="oe-ud-l">' + esc(l) + '</span><span class="oe-ud-w">' + (w ? esc(w.txt) : '<i>nicht dabei</i>') + '</span></span>';
+      };
+      var d = (z.art === 'anders' && a && b) ? [_udAbstand(a, b), (a.eur ? _udProzent(a, b) : '')].filter(Boolean).join(' · ') : '';
+      var voll = z.neu ? z.neu.voll : z.alt.voll;
+      return '<div class="oe-ud-k oe-ud-' + z.art + '" data-ud-i="' + n + '" title="' + esc(voll) + '">'
+        + '<span class="oe-ud-art">' + esc(art) + '</span>'
+        + '<span class="oe-ud-pos">' + esc(_udName(voll)) + '</span>'
+        + '<span class="oe-ud-vn">' + spalte('vorher ' + kurz(dA), a, true) + '<span class="oe-ud-pf" aria-hidden="true">→</span>' + spalte('nachher ' + kurz(dN), b, false) + '</span>'
+        + '<span class="oe-ud-d">' + esc(d || (z.art === 'neu' ? 'kam dazu' : z.art === 'weg' ? 'fiel weg' : '')) + '</span>'
+        + '</div>';
+    };
     var pos = zeilen.length === 1 ? '1 Position' : zeilen.length + ' Positionen';
-    var kopf = '<summary><b>Unterschied zum Bericht vom ' + _datum(vor.created_at) + '</b>'
-      + '<span class="oe-q"> · ' + pos + ' im Rechenweg anders</span></summary>';
-    var txt = zeilen.slice(0, MAX).map(function (z) {
-      var w = (z.wert == null || z.wert === '') ? '' : deNum(Number(z.wert)) + ' €';
-      if (z.art === 'weg') return '<li class="oe-d-weg" title="damals dabei, jetzt nicht">− ' + esc(z.voll) + (w ? ' (' + w + ')' : '') + ' <i>damals dabei, jetzt nicht</i></li>';
-      if (z.art === 'neu') return '<li class="oe-d-neu" title="jetzt dabei, damals nicht">+ ' + esc(z.voll) + (w ? ' (' + w + ')' : '') + ' <i>jetzt dabei, damals nicht</i></li>';
-      return '<li class="oe-d-and">' + esc(z.k) + ': ' + deNum(Number(z.alt)) + ' € → ' + w + '</li>';
-    }).join('');
-    ziel.innerHTML = '<details class="oe-q oe-vw-diff-box"' + (ziel._offen ? ' open' : '') + '>' + kopf
-      + '<ul class="oe-vw-diff-liste">' + txt + '</ul>'
-      + (zeilen.length > MAX ? '<span class="oe-q">… und ' + (zeilen.length - MAX) + ' weitere</span>' : '')
-      + '</details>';
-    var det = ziel.querySelector('details');
-    if (det) det.addEventListener('toggle', function () { ziel._offen = det.open; });
+    var zu = !!ziel._zu;
+    ziel.innerHTML = '<section class="oe-ud' + (zu ? ' oe-ud-zu' : '') + '" aria-label="Unterschiede zum Bericht vom ' + esc(dA) + '">'
+      + '<div class="oe-ud-kopf">'
+      + '<button type="button" class="oe-ud-auf" aria-expanded="' + (!zu) + '" title="ein- oder ausklappen"><span class="oe-ud-chev" aria-hidden="true">' + (zu ? '▸' : '▾') + '</span>'
+      + '<span class="oe-ud-titel">Unterschiede zum Bericht vom ' + esc(dA) + '</span></button>'
+      + erg + '<span class="oe-ud-anz">' + pos + ' im Rechenweg anders</span>'
+      + '<span class="oe-ud-nav"><button type="button" class="oe-ud-zur" aria-label="vorige Position">‹</button><span class="oe-ud-zahl">1 / ' + zeilen.length + '</span>'
+      + '<button type="button" class="oe-ud-vor" aria-label="nächste Position">›</button></span></div>'
+      + '<div class="oe-ud-bahn" tabindex="0" role="group" aria-roledescription="Karussell" aria-label="Positionen, mit den Pfeiltasten blättern">' + zeilen.map(karte).join('') + '</div>'
+      + '<div class="oe-ud-punkte" aria-hidden="true">' + zeilen.map(function (z, n) { return '<i data-ud-p="' + n + '"' + (n === 0 ? ' class="an"' : '') + '></i>'; }).join('') + '</div>'
+      + '</section>';
+    var sec = ziel.querySelector('.oe-ud'), bahn = ziel.querySelector('.oe-ud-bahn');
+    var karten = bahn ? bahn.querySelectorAll('.oe-ud-k') : [];
+    var akt = 0;
+    var markieren = function (n) {
+      akt = Math.max(0, Math.min(karten.length - 1, n));
+      for (var q = 0; q < karten.length; q++) karten[q].classList.toggle('akt', q === akt);
+      var pz = ziel.querySelectorAll('.oe-ud-punkte i'); for (var r = 0; r < pz.length; r++) pz[r].classList.toggle('an', r === akt);
+      var zl = ziel.querySelector('.oe-ud-zahl'); if (zl) zl.textContent = (akt + 1) + ' / ' + karten.length;
+      var zb = ziel.querySelector('.oe-ud-zur'), vb = ziel.querySelector('.oe-ud-vor');
+      if (zb) zb.disabled = akt === 0; if (vb) vb.disabled = akt === karten.length - 1;
+    };
+    var gehe = function (n) {
+      n = Math.max(0, Math.min(karten.length - 1, n)); markieren(n);
+      var kk = karten[n]; if (!kk || !bahn) return;
+      try { bahn.scrollTo({ left: kk.offsetLeft - bahn.offsetLeft - (bahn.firstElementChild ? bahn.firstElementChild.offsetLeft - bahn.offsetLeft : 0), behavior: 'smooth' }); } catch (e) { bahn.scrollLeft = kk.offsetLeft - bahn.offsetLeft; }
+    };
+    markieren(0);
+    if (!sec || !bahn) return;
+    sec.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t.closest('.oe-ud-auf')) { ziel._zu = !ziel._zu; sec.classList.toggle('oe-ud-zu', ziel._zu); var ab = t.closest('.oe-ud-auf'); ab.setAttribute('aria-expanded', String(!ziel._zu)); ab.querySelector('.oe-ud-chev').textContent = ziel._zu ? '▸' : '▾'; return; }
+      if (t.closest('.oe-ud-zur')) { gehe(akt - 1); return; }
+      if (t.closest('.oe-ud-vor')) { gehe(akt + 1); return; }
+      var p = t.closest('[data-ud-p]'); if (p) { gehe(parseInt(p.getAttribute('data-ud-p'), 10) || 0); return; }
+      var kk = t.closest('.oe-ud-k'); if (kk) markieren(parseInt(kk.getAttribute('data-ud-i'), 10) || 0);
+    });
+    bahn.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); gehe(akt + 1); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); gehe(akt - 1); }
+      else if (ev.key === 'Home') { ev.preventDefault(); gehe(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); gehe(karten.length - 1); }
+    });
+    /* Wischen am Handy: nach dem Einrasten die Karte am linken Rand als aktuelle zählen */
+    var _tw = null;
+    bahn.addEventListener('scroll', function () {
+      clearTimeout(_tw);
+      _tw = setTimeout(function () {
+        var l = bahn.scrollLeft, best = 0, d0 = Infinity, basis = karten[0] ? karten[0].offsetLeft : 0;
+        for (var q = 0; q < karten.length; q++) { var d = Math.abs(karten[q].offsetLeft - basis - l); if (d < d0) { d0 = d; best = q; } }
+        if (bahn.scrollLeft + bahn.clientWidth >= bahn.scrollWidth - 4 && akt > best) return;   /* am Ende: die angeklickte bleibt */
+        markieren(best);
+      }, 120);
+    }, { passive: true });
   }
 
   /* ══ v3252 · WERT STATT STATUS ═══════════════════════════════════════
@@ -1177,7 +1280,12 @@
     var lauf = ++_gewLauf;
     var eq = {}; var n = 0; EQ.forEach(function (id) { var v = _v(id); if (v) { eq[id] = v; n++; } });
     var eigene = eigeneGewerke();
-    var r = n ? await api('/marktbericht/ausstattung/vorschlag', { eq: eq, gewerke: eigene }) : null;
+    /* gewerke-praxis-1 (v6720) · Baujahr und Modernisierung je Gewerk: die Jahreszahlen der Anlage 4
+       (Wärmeschutz nach ca. 1995 / 2005) entscheiden mit - dieselben Regeln wie im Bericht */
+    var kontext = { baujahr: parseInt(_v('baujahr'), 10) || null, mod: {} };
+    [['aussenwand', 'mod_aussenwand'], ['dach', 'mod_dach'], ['fenster', 'mod_fenster'], ['heizung', 'mod_heizung']]
+      .forEach(function (p) { var w = _v(p[1]); if (w) kontext.mod[p[0]] = w; });
+    var r = n ? await api('/marktbericht/ausstattung/vorschlag', { eq: eq, gewerke: eigene, kontext: kontext }) : null;
     if (lauf !== _gewLauf) return;
     var vor = (r && r.gewerke) || {};
     Object.keys(GEWERKE).forEach(function (k) { vorschlagZeigen($(GEWERKE[k]), vor[k] || null); });
@@ -1227,18 +1335,71 @@
        anderen sind Einschaetzungen. `_v()` liefert den rohen Wert (A/B/C),
        daraus wird "A-Lage". Leer bleibt leer und faellt durch den
        vorhandenen filter() heraus. */
-    var eig = [['Lageklasse', (_v('lageklasse') ? _v('lageklasse') + '-Lage' : '')], ['Makrolage', _v('makrolage')], ['Mikrolage', _v('mikrolage')], ['Bevölkerung', _v('ds2_bevoelkerung')], ['Nachfrage', _v('ds2_nachfrage')]]
-      .filter(function (p) { return p[1]; }).map(function (p) { return p[0] + ' <b>' + esc(p[1].replace(/_/g, ' ')) + '</b>'; });
-    if (!eig.length && !D) { box.style.display = 'none'; return; }
-    var dat = [];
-    if (D) {
-      if (D.makro && D.makro !== '–') dat.push('Makrolage <b>' + esc(D.makro) + '</b>');
-      if (D.mikro && D.mikro !== '–') dat.push('Mikrolage <b>' + esc(D.mikro) + '</b>');
-      if (D.tageRaw != null) dat.push('Vermarktungsdauer <b>' + esc(D.tageRaw) + ' Tage</b>');
-      if (D.bevRaw != null) dat.push('Bevölkerung <b>' + (D.bevRaw >= 0 ? '+' : '') + esc(deNum(D.bevRaw, 1)) + ' %</b>');
-    }
-    box.innerHTML = '<div class="oe-box"><h5>IHRE EINSCHÄTZUNG</h5>' + (eig.length ? eig.join(' · ') : '<span class="oe-leer">noch keine</span>') + '</div>'
-      + '<div class="oe-box"><h5>DATENLAGE · GEMESSEN' + _lageHerkunft(D) + '</h5>' + (dat.length ? dat.join(' · ') : '<span class="oe-leer">erscheint nach dem ersten Marktbericht</span>') + '</div>';
+    /* ══ v6760 objekt-profi-1 · KACHELN STATT ZWEI TEXTKÄSTEN ══════════════════════════════════════════
+       Marcel 08.12.2026: „unter Lage und Einschätzung die Karten für Einschätzung und Datenlage besser
+       darstellen, professionellere Kartenansicht mit Makro, Mikro und Vermarktungsdauer und Bevölkerung,
+       vielleicht auch kleine einzelne Karten, so ähnlich wie unter dem Objekt-Cockpit."
+       Vorher (gemessen, Habighorst 17): zwei Kästen „IHRE EINSCHÄTZUNG" und „DATENLAGE · GEMESSEN" mit je
+       einer Textzeile, die Vermarktungsdauer roh als „49.5 Tage" (Punkt). Jetzt je Kennzahl eine Kachel im
+       Stil der Cockpit-Karten (.dp-pa4-z: Kopflinie oben, Mono-Versalien, Zahl in Space Grotesk): gemessener
+       Wert, Messbalken, Stufe, darunter die eigene Einschätzung mit „passt" oder „≠ Messung".
+       Nichts wird neu gerechnet: Zahlen aus der Karte des Berichts (DealPilotMB.letzter()), Stufen über
+       DealPilotMB.lageStufen (dieselben Schwellen, mit denen der Bericht die Felder füllt), Wörter aus den
+       Auswahlfeldern selbst. Preisentwicklung als fünfte Kachel nur, wenn der Bericht sie trägt. */
+    var opt = function (id, val) {
+      var el = $(id), o = el && val ? el.querySelector('option[value="' + String(val).replace(/"/g, '') + '"]') : null;
+      return o ? o.textContent.replace(/\s*\(.*\)\s*$/, '').trim() : (val ? String(val).replace(/_/g, ' ') : '');
+    };
+    var S = (window.DealPilotMB && DealPilotMB.lageStufen) || {};
+    var stufe = function (fn, x) { try { return (typeof fn === 'function' && x != null && isFinite(x)) ? fn(x) : null; } catch (e) { return null; } };
+    var hat = function (x) { return x != null && x !== '' && isFinite(Number(x)); };
+    var kl = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+    var k = [];
+    var mk = D && hat(D.macroRaw) ? Number(D.macroRaw) : null;
+    k.push({ id: 'makrolage', t: 'Makrolage', w: mk != null ? deNum(mk / 10, 1) : null, e: '/ 10', bar: mk != null ? kl(mk, 0, 100) : null,
+      st: stufe(S.makro, mk), tip: 'Makrolage gemessen (0 bis 10): Region, Wirtschaft, Kaufkraft' });
+    var mi = D && hat(D.microRaw) ? Number(D.microRaw) : null;
+    k.push({ id: 'mikrolage', t: 'Mikrolage', w: mi != null ? deNum(mi / 10, 1) : null, e: '/ 10', bar: mi != null ? kl(mi, 0, 100) : null,
+      st: stufe(S.mikro, mi), tip: 'Mikrolage gemessen (0 bis 10): Umfeld und Versorgung an der Adresse' });
+    var tg = D && hat(D.tageRaw) ? Number(D.tageRaw) : null;
+    k.push({ id: 'ds2_nachfrage', t: 'Vermarktungsdauer', w: tg != null ? deNum(Math.round(tg), 0) : null, e: 'Tage', bar: tg != null ? kl((250 - tg) / 220 * 100, 3, 100) : null,
+      skala: ['über 200', 'bis 30'], st: stufe(S.nachfrage, tg), praefix: 'Nachfrage ', tip: 'Median der Vermarktungsdauer der Kaufangebote, letzte 12 Monate. Kürzer heißt stärkere Nachfrage.' });
+    var bv = D && hat(D.bevRaw) ? Number(D.bevRaw) : null;
+    var bvTxt = bv != null ? (Math.abs(bv) < 0.05 ? '±' : (bv > 0 ? '+' : '−')) + deNum(Math.abs(bv), 1) : null;
+    k.push({ id: 'ds2_bevoelkerung', t: 'Bevölkerung', w: bvTxt, e: '% p. a.', div: bv != null ? kl(bv / 1.5 * 50, -50, 50) : null,
+      skala: ['−1,5', '0', '+1,5'], st: stufe(S.bev, bv), tip: 'Bevölkerungsentwicklung der Gemeinde je Jahr' });
+    var pt = D && hat(D.trendRaw) ? Number(D.trendRaw) : null;
+    if (pt != null) k.push({ id: 'ds2_wertsteigerung', t: 'Preisentwicklung', w: (pt > 0 ? '+' : pt < 0 ? '−' : '±') + deNum(Math.abs(pt), 1), e: '% p. a.', div: kl(pt / 6 * 50, -50, 50),
+      skala: ['−6', '0', '+6'], st: stufe(S.wert, pt), praefix: 'Wertsteigerung ', tip: 'Preisentwicklung der Angebote je Jahr, daraus das Wertsteigerungs-Potenzial' });
+    var eigZahl = k.filter(function (x) { return _v(x.id); }).length;
+    if (!eigZahl && !D && !_v('lageklasse')) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    var kachel = function (x) {
+      var eigen = _v(x.id), gem = x.st;
+      var meter = '';
+      if (x.bar != null) meter = '<div class="oe-lk-meter"><i style="width:' + x.bar.toFixed(0) + '%"></i></div>';
+      else if (x.div != null) meter = '<div class="oe-lk-meter oe-lk-div"><i style="left:' + (x.div < 0 ? 50 + x.div : 50).toFixed(1) + '%;width:' + Math.max(1.5, Math.abs(x.div)).toFixed(1) + '%"></i></div>';
+      var skala = (meter && x.skala) ? '<div class="oe-lk-skala">' + x.skala.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' : '';
+      var urteil = '';
+      if (eigen && gem) urteil = eigen === gem ? '<span class="oe-lk-ok" title="Deine Einschätzung entspricht der Messung">✓ passt</span>'
+        : '<span class="oe-lk-ne" title="Gemessen: ' + esc(opt(x.id, gem)) + '">≠ Messung</span>';
+      return '<div class="oe-lk' + (x.w == null ? ' oe-lk-leer' : '') + '" title="' + esc(x.tip) + '">'
+        + '<span class="oe-lk-k">' + esc(x.t) + '</span>'
+        + (x.w != null ? '<span class="oe-lk-w">' + esc(x.w) + '<small>' + esc(x.e) + '</small></span>' + meter + skala
+          + '<span class="oe-lk-s">' + esc(gem ? (x.praefix ? x.praefix + opt(x.id, gem).toLowerCase() : opt(x.id, gem)) : '') + '</span>'
+          : '<span class="oe-lk-w oe-lk-w0">–</span><span class="oe-lk-s oe-leer">noch nicht gemessen</span>')
+        + '<div class="oe-lk-eig"><span>Deine Einschätzung</span> <b>' + (eigen ? esc(opt(x.id, eigen)) : '<span class="oe-leer">keine</span>') + '</b>' + urteil + '</div>'
+        + '</div>';
+    };
+    var lk = _v('lageklasse');
+    var fuss = [];
+    if (D && D.quelle_lage) fuss.push('Gemessen aus ' + esc(D.quelle_lage));
+    if (D && D.bericht_datum) fuss.push('Marktbericht vom ' + esc(D.bericht_datum));
+    if (!D) fuss.push('Die Messung erscheint mit dem ersten Marktbericht');
+    fuss.push('Deine Einschätzung geht in den Investor Deal Score');
+    box.innerHTML = '<div class="oe-lk-kopf"><span class="oe-lk-titel">Lage · gemessen und eingeschätzt</span>'
+      + (lk ? '<span class="oe-lk-pille" title="Bestimmt deine Zielrendite">Lageklasse ' + esc(lk) + ' · Ziel</span>' : '') + '</div>'
+      + '<div class="oe-lk-raster" data-n="' + k.length + '">' + k.map(kachel).join('') + '</div>'
+      + '<div class="oe-lk-fuss">' + fuss.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</div>';
     box.style.display = '';
   }
 
@@ -1342,7 +1503,7 @@
         liste.push(Object.assign({}, basis, { wert: mw, roh: (isFinite(abB) && Number(h.market_value_roh) > 0) ? Number(h.market_value_roh) : m, abschlag: ab, art: 'Marktwert', fuehrend: false, trau: 'I' }));
       }
     });
-    if (!liste.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    if (!liste.length) { box.style.display = 'none'; box.innerHTML = ''; box._liste = []; wertStatus(); return; }
     /* v1963: neueste zuerst. Innerhalb desselben Berichts bleibt die
        Einfuegereihenfolge (Ertrag, Sach, Markt) stehen - Array.sort ist
        in modernen Browsern stabil. */
@@ -1365,13 +1526,17 @@
         + _datum(h.created_at) + ' · ' + deNum(h.wert) + ' €' + _ab + _f + (_tr ? ' · ' + (_tr.buchst ? _tr.buchst + ' ' : '') + _tr.kurz : '') + '</option>';
     };
     var _k0 = liste[0].art === 'Marktwert' ? 'Marktpreisindikation' : (liste[0].art || 'Marktpreisindikation');
-    box.innerHTML = (liste.length > 1
-      ? '<select id="oe-vw-wahl" aria-label="Marktbericht wählen">' + liste.map(opt).join('') + '</select>'   /* v3225: #oe-vw-diff steht als eigene Zeile in index.html */
-      : '<span class="oe-q">' + _k0 + ' · '
-        + _datum(liste[0].created_at) + ': <b>' + deNum(liste[0].wert) + ' €</b></span>')
-      + '<span id="oe-vw-trau"></span>'
-      + '<button type="button" class="oe-btn" id="oe-vw-btn">' + _vwKnopf(liste[0]) + '</button>'
-      + (liste.length > 1 ? '<span class="oe-q">' + liste.length + ' Berichte im Verlauf</span>' : '');
+    /* v6760 objekt-profi-1 · Marcel 08.12.2026: „das Feld Verkehrswert ein bisschen schmaler, Übernehmen dahinter oder
+       davor, und dass es amtlich ist". Der Knopf steht jetzt VOR der Auswahl, also direkt neben dem Feld, in das er
+       übernimmt (Pfeil nach links), die Stufe und die Zahl der Berichte darunter (css/objekt-profi.css). */
+    box.innerHTML = '<div class="oe-vw-zeile">'
+      + '<button type="button" class="oe-btn oe-vw-ueb" id="oe-vw-btn">' + _vwKnopf(liste[0]) + '</button>'
+      + (liste.length > 1
+        ? '<select id="oe-vw-wahl" aria-label="Marktbericht wählen">' + liste.map(opt).join('') + '</select>'   /* v3225: #oe-vw-diff steht als eigene Zeile in index.html */
+        : '<span class="oe-q oe-vw-eins">' + _k0 + ' · '
+          + _datum(liste[0].created_at) + ': <b>' + deNum(liste[0].wert) + ' €</b></span>')
+      + '</div><div class="oe-vw-unter"><span id="oe-vw-trau"></span>'
+      + (liste.length > 1 ? '<span class="oe-q oe-vw-anz">' + liste.length + ' Berichte im Verlauf</span>' : '') + '</div>';
     box.style.display = '';
     box._liste = liste;
     /* v1979a: beim Rendern sofort den Unterschied des ersten Eintrags,
@@ -1384,10 +1549,12 @@
         _unterschiedZeigen(liste, _i);
         var _b = $('oe-vw-btn'); if (_b && liste[_i]) _b.textContent = _vwKnopf(liste[_i]);   /* v2255 */
         _trauZeigen(liste[_i]);   /* v2393 */
+        wertStatus();   /* v6760a */
       });
     }
     _unterschiedZeigen(liste, _s ? (parseInt(_s.value, 10) || 0) : 0);
     _trauZeigen(liste[_s ? (parseInt(_s.value, 10) || 0) : 0]);   /* v2393 */
+    wertStatus();   /* v6760 */
   }
   /* v2393 · Wie weit traut man dem Wert? Dieselben Stufen wie in Bericht und Hilfe
      („Herkunftsstufen A bis E", seit v2401 mit N). Ertragswert: Stufe des Liegenschaftszinssatzes;
@@ -1454,6 +1621,7 @@
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     if (typeof calc === 'function') { try { calc(); } catch (e) {} }
+    try { wertStatus(); } catch (e) {}   /* v6760 */
     if (typeof toast === 'function') { try { toast('✓ ' + (_amtlich ? h.art + ' als Verkehrswert' : 'Marktpreisindikation') + ' ' + deNum(_wert, 0) + ' € übernommen (Marktbericht ' + _datum(h.created_at) + ')'); } catch (e) {} }
   }
 
@@ -1507,7 +1675,49 @@
 
   var _tt = {};
   function spaeter(fn, ms) { var k = (fn && fn.name) || '_'; clearTimeout(_tt[k]); _tt[k] = setTimeout(fn, ms || 350); }
-  function alles() { zielAnwenden(); automatik(); gewerke(); lageVergleich(); verkehrswertUebernahme(); }
+  /* ══ v6760 objekt-profi-1 · WOHER DER WERT IM FELD STAMMT ═════════════════════════════════════════════
+     Marcel 08.12.2026: „und dass es amtlich ist". Die Stufe hing bisher an der AUSWAHL des Berichts, nicht am
+     Feld. Jetzt steht unter dem Feld, welchen Bericht es trägt: stimmt der Wert im Feld (auf den Euro) mit einem
+     Eintrag des Verlaufs überein und ist die Herkunft Marktbericht oder Marktpreisindikation, dieselbe Pille
+     wie bei der Auswahl (TRAUEN, Stufe A bis M) mit Art und Datum. Sonst bleibt die Zeile leer, kein Raten. */
+  function wertStatus() {
+    var el = $('svwert'), f = el && el.closest ? el.closest('.f') : null; if (!f) return;
+    var z = $('wa-wert-status');
+    if (!z) { z = document.createElement('div'); z.id = 'wa-wert-status'; z.className = 'wa-wert-status'; var iw = el.closest('.iw'); if (iw && iw.parentNode === f) iw.insertAdjacentElement('afterend', z); else f.appendChild(z); }
+    var box = $('oe-vw'), liste = (box && box._liste) || [], herk = _v('svw_herkunft');
+    var w = Number(String(el.value || '').replace(/\./g, '').replace(',', '.'));
+    var h = null;
+    if (w > 0 && (herk === '' || herk === 'marktbericht' || herk === 'indikation')) {
+      for (var i = 0; i < liste.length; i++) if (Math.abs(Math.round(Number(liste[i].wert)) - Math.round(w)) <= 1) { h = liste[i]; break; }
+    }
+    var t = h ? _trauen(h.trau) : null;
+    /* v6760a · zeigt die Auswahl denselben Eintrag, steht die Pille nur einmal (am Feld) */
+    var sel = $('oe-vw-wahl'), tr = $('oe-vw-trau'), gew = liste[sel ? (parseInt(sel.value, 10) || 0) : 0];
+    if (tr) tr.style.display = (h && t && gew === h) ? 'none' : '';
+    if (!h || !t) { z.innerHTML = ''; return; }
+    var art = h.art === 'Marktwert' ? 'Marktpreisindikation' : (h.art === 'Vergleichswert' && !h.amtlich ? 'Marktpreisindikation' : h.art);
+    z.innerHTML = '<span class="wa-stufe" style="--sf:' + t.farbe + '" title="' + esc(t.lang) + '"><i></i>' + (t.buchst ? 'Stufe ' + t.buchst + ' · ' : '') + esc(t.kurz) + '</span>'
+      + '<span class="wa-stufe-q">' + esc(art) + ', Bericht vom ' + esc(_datum(h.created_at)) + (h.fuehrend ? ', führend' : '') + '</span>';
+  }
+  /* ══ v6760 objekt-profi-1 · WERT NACH SANIERUNG NUR, WENN SANIERT WIRD ════════════════════════════════
+     Marcel 08.12.2026: „Was macht dort das Feld ‚Wert nach Sanierung (optional)‘? Das verstehe ich nicht."
+     Gemessen (calc.js, v1445): das Feld wirkt nur in der Sanierungsfinanzierung, also ab Sanierungskosten von
+     15 % des Kaufpreises, als LTV nach Sanierung = Darlehen / Wert nach Sanierung (Kennzahl in Finanzierung).
+     Ohne Sanierung rechnet es nichts. Deshalb erscheint es nur mit eingetragenen Sanierungskosten oder wenn
+     schon ein Wert drinsteht (gespeichert, nie versteckt verloren), mit einem Satz, wofür es da ist. */
+  function sanierungFeld() {
+    var f = $('wa-sanierung'); if (!f) return;
+    var zahl = function (id) { var x = _v(id); if (!x) return 0; var n = (typeof window.parseDe === 'function') ? window.parseDe(x) : Number(x.replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
+    var zeigen = zahl('san') > 0 || _v('wert_soll') !== '';
+    f.classList.toggle('wa-aus', !zeigen);
+    var hz = $('wa-sanierung-hinweis');
+    if (hz) {
+      var kp = zahl('kp'), sanFin = kp > 0 && zahl('san') >= 0.15 * kp;
+      hz.textContent = 'Erwarteter Wert, wenn die Sanierung fertig ist. Ab Sanierungskosten von 15 % des Kaufpreises rechnet DealPilot damit den LTV nach Sanierung, so wie die Bank bei einer Sanierungsfinanzierung.'
+        + (zahl('san') > 0 && !sanFin ? ' Deine Sanierung liegt darunter, das Feld rechnet deshalb gerade nicht mit.' : '');
+    }
+  }
+  function alles() { zielAnwenden(); automatik(); gewerke(); lageVergleich(); verkehrswertUebernahme(); sanierungFeld(); }
   var _verdrahtet = false;
   function verdrahten() {
     if (_verdrahtet || !$('oe-auto')) return;
@@ -1545,7 +1755,9 @@
       /* v3201 · Marcel 07.11.2026: die gespeicherten Berichte stehen in der Deal-Aktion - Absprung dorthin, Liste aufgeklappt */
       if (e.target.closest('#oe-mb-liste')) {
         /* v6640 · Marcel 08.12.2026: die Liste steht jetzt hier im Reiter Objekt (mb-berichtsliste.js), auch im Modus
-           „Selbst nutzen“, der keinen Reiter Deal-Aktion hat. Ohne das Modul bleibt der alte Weg. */
+           „Selbst nutzen“, der keinen Reiter Deal-Aktion hat. Ohne das Modul bleibt der alte Weg.
+           v6690 · der Knopf heißt „Alle Berichte (n)“, steht in der Kopfzeile der Box und öffnet in beiden Modi das
+           Fenster „Marktberichte dieses Objekts“. */
         if (window.DpMbBerichte && typeof window.DpMbBerichte.zeigen === 'function') { window.DpMbBerichte.zeigen(); return; }
         var host = document.getElementById('dab-mb-host');
         var sec = host ? host.closest('.sec') : document.getElementById('s8');
@@ -1584,7 +1796,8 @@
       el.addEventListener('change', function () { spaeter(automatik); });
       el.addEventListener('input', function () { spaeter(automatik, 700); });
     });
-    EQ.forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { spaeter(gewerke, 150); }); });
+    /* gewerke-praxis-1 (v6720): Baujahr und Modernisierung je Gewerk ändern den Vorschlag mit */
+    EQ.concat(['baujahr', 'mod_aussenwand', 'mod_dach', 'mod_fenster', 'mod_heizung']).forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { spaeter(gewerke, 150); }); });
     Object.keys(GEWERKE).forEach(function (k) {
       var el = $(GEWERKE[k]); if (!el) return;
       el.addEventListener('change', function () {
@@ -1599,7 +1812,10 @@
     MOD_FELDER.map(function (f) { return f[0]; }).forEach(function (id) {
       var el = $(id); if (el) el.addEventListener('change', function () { spaeter(automatik, 100); });
     });
-    ['makrolage', 'mikrolage', 'ds2_bevoelkerung', 'ds2_nachfrage'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { spaeter(lageVergleich, 100); }); });
+    ['makrolage', 'mikrolage', 'ds2_bevoelkerung', 'ds2_nachfrage', 'ds2_wertsteigerung', 'lageklasse'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { spaeter(lageVergleich, 100); }); });
+    /* v6760 · Feldanzeige Stufe und Sanierungsfeld folgen den Eingaben */
+    ['svwert', 'svw_herkunft'].forEach(function (id) { var el = $(id); if (el) { el.addEventListener('input', function () { spaeter(wertStatus, 250); }); el.addEventListener('change', function () { spaeter(wertStatus, 100); }); } });
+    ['san', 'kp', 'wert_soll'].forEach(function (id) { var el = $(id); if (el) { el.addEventListener('input', function () { spaeter(sanierungFeld, 300); }); el.addEventListener('change', function () { spaeter(sanierungFeld, 100); }); } });
     /* storage.js:206 feuert auf WINDOW, nicht auf document — ein Listener am
        document hoert es nie (gemessen v1851: die Leiste blieb auf
        „PLZ eintragen", obwohl die Hermannstrasse geladen war). Zweimal

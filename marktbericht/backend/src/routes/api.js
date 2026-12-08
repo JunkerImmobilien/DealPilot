@@ -45,6 +45,7 @@ import { sperrenAnfrageliste, ANFRAGE_STATUS, STATUS_NAME, GRUND_NAME as ANFRAGE
 import { DestatisConnector } from '../connectors/stubConnectors.js';
 import { AgsResolver } from '../connectors/AgsResolver.js';
 import { flurstueckZurKoordinate, WEG_MANUELL as WEG_FLURSTUECK } from '../lib/flurstueck.js';   /* flurstueck-1 */
+import { vorschlag as hinterlandVorschlag } from '../lib/hinterland.js';   /* hinterland-1 */
 import { IrwConnector, IRW_EBENEN, ebeneFuer as irwEbeneFuer } from '../connectors/IrwConnector.js';   /* vollgeschosse-feld */
 import { satzFuer as irwSatzFuer, geschosseMerkmal as irwGeschosseMerkmal } from '../lib/vergleichswert_irw.js';   /* vollgeschosse-feld */
 /* v1846 · fuer POST /wertparameter/zinssatz — der amtliche Zins und die
@@ -1957,6 +1958,26 @@ router.get('/geocode', async (req, res) => {
   res.json(g);
 });
 
+/* hinterland-1 · GET /hinterland/vorschlag?plz=&ort=&ags=&brw=&art=garten|teilflaeche|verpachtet
+   Vorschlag fuer den Wertansatz Hinterland (lib/hinterland.js, EINE Stelle). Die AGS kommt aus der Anfrage oder aus
+   PLZ/Ort (Gemeinde, wenn eindeutig, sonst Kreis). Schreibt nichts; uebernommen wird im Reiter Objekt per Klick. */
+router.get('/hinterland/vorschlag', async (req, res) => {
+  try {
+    const kurz = (x) => String(x == null ? '' : x).slice(0, 80);
+    let ags = kurz(req.query.ags).replace(/\D/g, '');
+    const plz = kurz(req.query.plz).replace(/\D/g, '').slice(0, 5);
+    if (!ags && /^\d{5}$/.test(plz)) {
+      const gem = await AgsResolver.gemeindeEindeutig(plz, kurz(req.query.ort)).catch(() => null);
+      ags = String((gem && (gem.ags || gem.gemeinde_ags)) || '').replace(/\D/g, '');
+      if (!ags) { const k = await AgsResolver.fromPostcode(plz).catch(() => null); ags = String((k && k.kreis_ags) || '').replace(/\D/g, ''); }   /* Kreis: die erste Gemeinde der PLZ ist bei Misch-PLZ geraten */
+    }
+    const brw = Number(String(req.query.brw || '').replace(',', '.'));
+    res.json(hinterlandVorschlag({ ags: ags || null, brw_eur_qm: Number.isFinite(brw) && brw > 0 ? brw : null, art: kurz(req.query.art) }));
+  } catch (e) {
+    res.json({ verfuegbar: false, grund: 'fehler', hinweis: 'Der Vorschlag ist gerade nicht verfügbar.' });
+  }
+});
+
 /* flurstueck-1 · GET /flurstueck?lat=&lon=&land=NW&strasse=&hnr= — Gemarkung, Flur, Flurstueck aus dem offenen
    ALKIS-Dienst des Landes (lib/flurstueck.js). Vorschlag fuer den Reiter Objekt, nie Eigentuemerangaben. */
 router.get('/flurstueck', async (req, res) => {
@@ -2041,7 +2062,9 @@ router.post('/ausstattung/vorschlag', async (req, res) => {
     const { standardstufeAusGewerken, WAEGUNGSANTEILE_EFH } = await import('../lib/anlage2.js');
     const eq = (req.body && req.body.eq) || {};
     const eigene = (req.body && req.body.gewerke) || {};
-    const av = ableiten(eq);
+    /* gewerke-praxis-1 (v6720) · Baujahr und Modernisierung je Gewerk: dieselben Jahresregeln wie im Bericht */
+    const kx = (req.body && req.body.kontext && typeof req.body.kontext === 'object') ? req.body.kontext : null;
+    const av = ableiten(eq, kx ? { baujahr: kx.baujahr, stichjahr: new Date().getFullYear(), mod: kx.mod || {} } : null);
     /* Die eigene Angabe gewinnt, der Vorschlag fuellt nur Leeres - dieselbe
        Regel wie im Orchestrator. Die Standardstufe des Gebaeudes kommt aus
        anlage2.js (volle 100 Anteile), sonst nur ein gewogener ROHWERT mit
@@ -2052,7 +2075,7 @@ router.post('/ausstattung/vorschlag', async (req, res) => {
     { let s = 0, g = 0;
       for (const [k, w] of Object.entries(WAEGUNGSANTEILE_EFH)) { const v = Number(zus.gewerke && zus.gewerke[k]); if (v >= 1 && v <= 5) { s += v * w; g += w; } }
       if (g > 0) { roh = Math.round((s / g) * 100) / 100; deckung = g; } }
-    res.json({ gewerke: av.gewerke || {}, herkunft: av.herkunft || {}, hinweise: av.hinweise || [],
+    res.json({ gewerke: av.gewerke || {}, herkunft: av.herkunft || {}, hinweise: av.hinweise || [], anteile: av.anteile || {},
                anzahl: av.anzahl || Object.keys(av.gewerke || {}).length, stufe: 'D',
                zusammen: zus.gewerke || {}, woher: zus.woher || {},
                standardstufe: ges.stufe, standardstufe_roh: roh, abdeckung_pct: deckung, grund: ges.grund || null });

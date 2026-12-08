@@ -611,14 +611,33 @@ export function nhkKennwert(typ, kellerDg, stufe) {
  * ueber dem der Stufe 3). Gilt nur, wenn das Mittel der Anteile die
  * eingetragene Stufe trifft (auf halbe Stufen gerundet) - ein veralteter
  * Anteil, den die eingetragene Stufe widerlegt, zaehlt nicht. */
-export function anteileFuer(anteile, gewerk, stufe) {
+/* gewerke-praxis-1 (v6720) · EINSTELLBARE ANTEILE (Marcel 08.12.2026, Frage 3).
+ * Das amtliche Anwendungsbeispiel teilt NICHT nur haelftig: Heizung 0,6 auf Stufe 3 und
+ * 0,4 auf Stufe 4 (ImmoWertA zu Anlage 4, IV.(III).5, Beispiel Kostenkennwert, S. 73-74;
+ * gleichlautend SW-RL 2012 Anlage 2). Neben der Liste (gleichmaessig) gilt deshalb auch
+ * die Form { heizung: { "3": 60, "4": 40 } } - Anteile in Prozent des Gewerks (oder als
+ * Bruch), normiert auf 1. Die Stufe im Select ist das gewogene Mittel auf halbe Stufen. */
+export function anteileGewichte(anteile, gewerk, stufe) {
   const roh = anteile && anteile[gewerk];
-  if (!Array.isArray(roh)) return null;
-  const st = [...new Set(roh.map(Number).filter((v) => Number.isInteger(v) && v >= 1 && v <= 5))].sort();
-  if (st.length < 2) return null;
-  const mittel = st.reduce((a, v) => a + v, 0) / st.length;
+  let paare = null;
+  if (Array.isArray(roh)) {
+    const st = [...new Set(roh.map(Number).filter((v) => Number.isInteger(v) && v >= 1 && v <= 5))].sort();
+    paare = st.map((s) => [s, 1 / st.length]);
+  } else if (roh && typeof roh === 'object') {
+    const p = Object.keys(roh).map((k) => [Number(k), Number(roh[k])])
+      .filter(([s, w]) => Number.isInteger(s) && s >= 1 && s <= 5 && Number.isFinite(w) && w > 0)
+      .sort((x, y) => x[0] - y[0]);
+    const summe = p.reduce((a, x) => a + x[1], 0);
+    paare = summe > 0 ? p.map(([s, w]) => [s, w / summe]) : [];
+  }
+  if (!paare || paare.length < 2) return null;
+  const mittel = paare.reduce((a, [s, w]) => a + s * w, 0);
   if (Number.isFinite(stufe) && Math.abs(Math.round(mittel * 2) / 2 - stufe) > 1e-9) return null;
-  return st;
+  return paare;
+}
+export function anteileFuer(anteile, gewerk, stufe) {
+  const p = anteileGewichte(anteile, gewerk, stufe);
+  return p ? p.map((x) => x[0]) : null;
 }
 
 export function gewogenerKennwert(typ, ausstattung, anteile) {
@@ -648,12 +667,13 @@ export function gewogenerKennwert(typ, ausstattung, anteile) {
   const teile = [];
   for (const k of keys) {
     let st = Number(a[k]);
-    const mehr = anteileFuer(anteile, k, st);
+    const paare = anteileGewichte(anteile, k, st);
+    const mehr = paare ? paare.map((x) => x[0]) : null;
     let einzel;
-    if (mehr) {
-      const kws = mehr.map(kwStufe);
-      einzel = kws.some((x) => x == null) ? null : kws.reduce((x, y) => x + y, 0) / kws.length;
-      st = mehr.reduce((x, y) => x + y, 0) / mehr.length;
+    if (paare) {
+      const kws = paare.map(([s]) => kwStufe(s));
+      einzel = kws.some((x) => x == null) ? null : paare.reduce((x, [, w], i) => x + w * kws[i], 0);
+      st = paare.reduce((x, [s, w]) => x + s * w, 0);
     } else einzel = kwStufe(st);
     if (einzel == null) {
       return { verfuegbar: false,
@@ -662,7 +682,8 @@ export function gewogenerKennwert(typ, ausstattung, anteile) {
     kw += (G[k] / 100) * einzel;
     stufe += (G[k] / 100) * st;
     teile.push(Object.assign({ gewerk: k, gewicht_pct: G[k], stufe: Math.round(st * 100) / 100,
-      kennwert_eur_qm: Math.round(einzel * 100) / 100 }, mehr ? { stufen: mehr } : {}));
+      kennwert_eur_qm: Math.round(einzel * 100) / 100 }, mehr ? { stufen: mehr,
+      anteile_pct: paare.map(([, w]) => Math.round(w * 1000) / 10) } : {}));
   }
   return { verfuegbar: true,
     /* Rundung auf volle Euro wie im Anwendungsbeispiel der SW-RL (880). */
@@ -820,6 +841,30 @@ export function sachwert(ein, bodenwertErgebnis, param) {
       teile: _gewogen.teile, quelle: _gewogen.quelle };
     out.hinweise.push('Kostenkennwert gewogen aus neun Gewerken (gewogene Standardstufe '
       + String(_gewogen.gewogene_stufe).replace('.', ',') + ') nach SW-RL 2012 Anlage 2.');
+    /* gewerke-praxis-1 (v6720) · WIDERSPRUCH ZUR EINGETRAGENEN STUFE (Marcel 08.12.2026, Frage 1).
+     * Gutachtenpraxis: der Kostenkennwert entsteht aus der Einstufung JE GEWERK (ImmoWertA zu
+     * Anlage 4, IV.(III).5: „Nach sachverstaendiger Wuerdigung werden den ... Standardmerkmalen
+     * die zutreffenden Standardstufen zugeordnet“, Kennwert = Summe Anteil x Waegung x Kennwert;
+     * SW-RL 4.1.1.2 Abs. 3: alle wertrelevanten Standardmerkmale sind sachverstaendig einzustufen).
+     * Die Gesamtstufe ist ERGEBNIS (Gebaeudestandardkennzahl, Sachwertmodell Bielefeld Anlage 2:
+     * 3 + (880 - 835) / (1005 - 835) = 3,3), keine zweite Eingabe, die den Kennwert ueberstimmt.
+     * Also bleibt die Gewichtung massgeblich - aber eine eingetragene Stufe, die nicht zur
+     * gewogenen passt, ist ein Widerspruch in den Angaben und wird gezeigt, nicht verschluckt.
+     * Grenze: mehr als eine halbe Stufe (die Ganzzahl-Zuordnung der Gebaeudestandardkennzahl,
+     * z. B. Gutachterausschuss Brandenburg: 2,6 bis 3,5 = Stufe 3). */
+    if (_eigeneStufe) {
+      const _ein = Number(ein.standardstufe);
+      const _diff = Math.round((_gewogen.gewogene_stufe - _ein) * 100) / 100;
+      if (Math.abs(_diff) > 0.5 + 1e-9) {
+        const _f = (x) => String(x).replace('.', ',');
+        out.standardstufe_widerspruch = { eingetragen: _ein, gewogen: _gewogen.gewogene_stufe, differenz: _diff,
+          massgeblich: 'gewogen', quelle: 'ImmoWertA zu Anlage 4, IV.(III).5; SW-RL 2012 Nr. 4.1.1.2 Abs. 3' };
+        out.hinweise.push('Widerspruch in den Angaben: eingetragen ist Standardstufe ' + _f(_ein) + ', die neun selbst '
+          + 'eingeschätzten Gewerke ergeben gewogen ' + _f(_gewogen.gewogene_stufe) + ' (' + (_diff > 0 ? '+' : '') + _f(_diff)
+          + ' Stufen). Gerechnet wird wie in der Gutachtenpraxis mit den Gewerken (ImmoWertA zu Anlage 4, IV.(III).5). '
+          + 'Bitte die Gewerke oder die Standardstufe prüfen.');
+      }
+    }
   }
   if (kw == null) {
     const istEfh = /^[123]\./.test(String(ein.nhk_typ || ''));
@@ -1064,9 +1109,34 @@ export function sachwert(ein, bodenwertErgebnis, param) {
       + (_etwOhneMea ? 'Miteigentumsanteil ergänzen, dann rechnet er.' : 'Grundstücksfläche bzw. Bodenrichtwert ergänzen, dann rechnet er.');
     return out;
   }
-  out.staffel.push({ pos: '+ Bodenwert', wert: bw });
-  out.bodenwert_eur = bw || null;   /* v1056-WSW-2 */
-  const vorlaeufig = geb + bw;
+  /* === hinterland-1 (v6670) · ZUSATZFLAECHE AUSSERHALB DER MARKTANPASSUNG ==========================================
+     Marcel 08.12.2026 „mach das alles so fertig“ (Befund flurstueck-1, Punkt 1). Bis v6610 stand das Hinterland im
+     vorlaeufigen Sachwert und wurde mit dem Sachwertfaktor multipliziert; es ging auch ins Nachschlagen des Faktors ein
+     (Sachwertverhaeltnis, Bodenwertanteil). Die Sachwertfaktoren werden aus Kaufpreisen abgeleitet, die um
+     selbstaendig nutzbare bzw. ueberschiessende Flaechen BEREINIGT sind (Modelle im Register, z. B. Luedenscheid GMB 2026
+     S. 36 f. „Kaufpreis um selbstständig nutzbare Flächen (Gartenland 20 %) bereinigt“, Ennepe-Ruhr „separat veräußerbare
+     Teile abgespalten“, IRW NRW „Nur der Baulandanteil … Garten-/Hinterland … besondere objektspezifische
+     Grundstücksmerkmale“). Modellkonform (§ 10 Abs. 1 ImmoWertV) gehoert die Zusatzflaeche deshalb NACH dem Faktor als
+     besonderes objektspezifisches Grundstuecksmerkmal (§ 8 Abs. 3) dazu. Regelfall, wenn das Modell nichts sagt;
+     nennt ein Modell die Flaechen ausdruecklich im Faktor (`ein.zusatzflaeche_im_modell`), bleibt es beim alten Weg.
+     Ohne Sachwertfaktor aendert sich am Ergebnis nichts: vorlaeufiger Sachwert + Zusatzflaeche. */
+  const _zus = (!ein.zusatzflaeche_im_modell && bodenwertErgebnis && Number(bodenwertErgebnis.wert_zusatzflaeche) > 0
+    && Number(bodenwertErgebnis.wert_zusatzflaeche) < bw) ? Math.round(Number(bodenwertErgebnis.wert_zusatzflaeche)) : 0;
+  const _zusInfo = (bodenwertErgebnis && bodenwertErgebnis.zusatzflaeche) || {};
+  const _zusPos = '+ ' + (_zusInfo.art === 'teilflaeche' ? 'selbständig nutzbare Teilfläche'
+    : _zusInfo.art === 'verpachtet' ? 'Zusatzfläche (verpachtet/vermietet)' : 'Hinterland/Gartenland');
+  if (_zus > 0) {
+    out.staffel.push({ pos: '+ Bodenwert', wert: bw - _zus,
+      detail: 'ohne die zusätzliche Fläche (' + _zus.toLocaleString('de-DE') + ' €), sie folgt nach der Marktanpassung' });
+    out.zusatzflaeche_eur = _zus;
+    out.zusatzflaeche = { wert_eur: _zus, art: _zusInfo.art || 'garten', qm: _zusInfo.qm || null, eur_qm: _zusInfo.eur_qm || null,
+      ausserhalb_marktanpassung: true };
+  } else {
+    out.staffel.push({ pos: '+ Bodenwert', wert: bw });
+  }
+  out.bodenwert_eur = (bw - _zus) || null;   /* v1056-WSW-2 · hinterland-1: ohne Zusatzflaeche (Nachschlagen des Faktors) */
+  if (_zus > 0) out.bodenwert_gesamt_eur = bw;
+  const vorlaeufig = geb + bw - _zus;
   out.vorlaeufiger_sachwert_eur = vorlaeufig;
   out.staffel.push({ pos: '= vorläufiger Sachwert', wert: vorlaeufig, summe: true });
 
@@ -1090,7 +1160,11 @@ export function sachwert(ein, bodenwertErgebnis, param) {
    * ihn doch setzt. */
   const swf = param && Number(param.wert != null ? param.wert : param.sachwertfaktor);
   if (!swf) {
-    out.wert = vorlaeufig;
+    out.wert = vorlaeufig + _zus;
+    if (_zus > 0) {   /* hinterland-1 · ohne Faktor: dieselbe Summe wie bisher, nur sichtbar getrennt */
+      out.staffel.push({ pos: _zusPos, wert: _zus, detail: 'besonderes objektspezifisches Grundstücksmerkmal (§ 8 Abs. 3 ImmoWertV)' });
+      out.staffel.push({ pos: '= Sachwert (ohne Marktanpassung)', wert: out.wert, summe: true });
+    }
     out.marktangepasst = false;
     out.warnungen.push('Kein Sachwertfaktor verfügbar. Ausgewiesen ist der vorläufige Sachwert '
       + 'ohne Marktanpassung — das ist eine Herstellungskostenrechnung, kein Marktwert. '
@@ -1115,6 +1189,16 @@ export function sachwert(ein, bodenwertErgebnis, param) {
   out.staffel.push({ pos: '= marktangepasster Sachwert', wert: marktwert, summe: true });
   out.marktangepasst = true;
   out.sachwertfaktor = { wert: swf, stufe: param.stufe || null, quelle: param.quelle || null };
+  /* hinterland-1 · die Zusatzflaeche nach dem Faktor (siehe oben). `_basis` ersetzt `marktwert` in allen Folgezeilen. */
+  const _basis = marktwert + _zus;
+  if (_zus > 0) {
+    out.staffel.push({ pos: _zusPos, wert: _zus,
+      detail: 'nach der Marktanpassung, besonderes objektspezifisches Grundstücksmerkmal (§ 8 Abs. 3 ImmoWertV); der Sachwertfaktor ist ohne solche Flächen abgeleitet' });
+    out.hinweise = out.hinweise || [];
+    out.hinweise.push('Die zusätzliche Grundstücksfläche (' + _zus.toLocaleString('de-DE') + ' €) ist nicht mit dem Sachwertfaktor '
+      + 'angepasst, sondern danach angesetzt: Sachwertfaktoren werden aus Kaufpreisen abgeleitet, die um selbständig nutzbare '
+      + 'und überschießende Flächen bereinigt sind (Modellkonformität, § 10 Abs. 1 ImmoWertV).');
+  }
 
   /* === v1338 - DIE STREUUNG DES SACHWERTFAKTORS GEHOERT AN DIE ZAHL ===
      Sie wird im Register gefuehrt (`satz.streuung`) und war bisher nur
@@ -1173,7 +1257,7 @@ export function sachwert(ein, bodenwertErgebnis, param) {
         + '\u00a7 8 Abs. 3 ImmoWertV, nach der Marktanpassung angesetzt',
       wert: _bomWert,
     });
-    out.wert = marktwert + _bomWert;
+    out.wert = _basis + _bomWert;
     out.staffel.push({ pos: '= Sachwert', wert: out.wert, summe: true });
 
     if (!ein.bom_grund) {
@@ -1198,7 +1282,7 @@ export function sachwert(ein, bodenwertErgebnis, param) {
     const _worst = Number(ein.bom_worst_eur);
     if (Number.isFinite(_worst) && _worst !== 0 && Math.round(_worst) !== _bomWert) {
       out.bom_worst_eur = Math.round(_worst);
-      out.wert_worst_eur = marktwert + Math.round(_worst);
+      out.wert_worst_eur = _basis + Math.round(_worst);
       out.hinweise.push('Ung\u00fcnstigstes Szenario: mit '
         + Math.abs(Math.round(_worst)).toLocaleString('de-DE')
         + ' \u20ac statt ' + Math.abs(_bomWert).toLocaleString('de-DE') + ' \u20ac ergibt sich '
@@ -1207,7 +1291,8 @@ export function sachwert(ein, bodenwertErgebnis, param) {
         + 'am oberen Rand herauskommt.');
     }
   } else {
-    out.wert = marktwert;
+    out.wert = _basis;
+    if (_zus > 0) out.staffel.push({ pos: '= Sachwert', wert: out.wert, summe: true });
   }
 
   /* === v1338 - DIE STREUUNG DES SACHWERTFAKTORS GEHOERT AN DIE ZAHL ===
@@ -1225,8 +1310,8 @@ export function sachwert(ein, bodenwertErgebnis, param) {
   if (Number.isFinite(_streu) && _streu > 0) {
     out.sachwertfaktor.streuung = _streu;
     out.sachwertfaktor.spanne_eur = [
-      Math.round(vorlaeufig * (swf - _streu)) + _bomWert,
-      Math.round(vorlaeufig * (swf + _streu)) + _bomWert,
+      Math.round(vorlaeufig * (swf - _streu)) + _bomWert + _zus,
+      Math.round(vorlaeufig * (swf + _streu)) + _bomWert + _zus,
     ];
     out.hinweise.push('Der Sachwertfaktor hat eine Standardabweichung von \u00b1'
       + String(_streu).replace('.', ',') + '. Daraus ergibt sich eine Spanne von '

@@ -601,7 +601,27 @@ export function nhkKennwert(typ, kellerDg, stufe) {
  * das Anwendungsbeispiel der Anlage 2, Gebaeudeart 1.01: 880 EUR/m2 BGF.
  * NUR fuer die Gebaeudearten 1. bis 3. — die Verordnung gibt die
  * Waegungsanteile nur fuer Ein- und Zweifamilienhaeuser. */
-export function gewogenerKennwert(typ, ausstattung) {
+/* gewerke-tipps-1 (v6590, Marcel 08.12.2026: „Geht bei Fußböden eigentlich auch eine Mehrfachauswahl?“):
+ * `anteile` ordnet ein Gewerk bei gemischter Ausstattung GLEICHMAESSIG mehreren
+ * Standardstufen zu, z. B. { fussboeden: [3, 4] } = je 2,5 der 5 Waegungsanteile
+ * auf Stufe 3 und 4 (SW-RL 2012 Anlage 2: ein Gewerk darf anteilig mehreren
+ * Stufen zugeordnet werden, die Summe bleibt der Waegungsanteil). Der Kennwert
+ * des Gewerks ist das Mittel der Einzelkennwerte, NICHT der Kennwert der
+ * mittleren Stufe (bei 2 und 4 liegt er wegen der nicht linearen Kennwerte
+ * ueber dem der Stufe 3). Gilt nur, wenn das Mittel der Anteile die
+ * eingetragene Stufe trifft (auf halbe Stufen gerundet) - ein veralteter
+ * Anteil, den die eingetragene Stufe widerlegt, zaehlt nicht. */
+export function anteileFuer(anteile, gewerk, stufe) {
+  const roh = anteile && anteile[gewerk];
+  if (!Array.isArray(roh)) return null;
+  const st = [...new Set(roh.map(Number).filter((v) => Number.isInteger(v) && v >= 1 && v <= 5))].sort();
+  if (st.length < 2) return null;
+  const mittel = st.reduce((a, v) => a + v, 0) / st.length;
+  if (Number.isFinite(stufe) && Math.abs(Math.round(mittel * 2) / 2 - stufe) > 1e-9) return null;
+  return st;
+}
+
+export function gewogenerKennwert(typ, ausstattung, anteile) {
   if (!/^[123]\./.test(String(typ || ''))) {
     return { verfuegbar: false,
       grund: 'Wägungsanteile sind nur für Ein-/Zweifamilien-, Doppel- und Reihenhäuser belegt.' };
@@ -627,16 +647,22 @@ export function gewogenerKennwert(typ, ausstattung) {
   let kw = 0, stufe = 0;
   const teile = [];
   for (const k of keys) {
-    const st = Number(a[k]);
-    const einzel = kwStufe(st);
+    let st = Number(a[k]);
+    const mehr = anteileFuer(anteile, k, st);
+    let einzel;
+    if (mehr) {
+      const kws = mehr.map(kwStufe);
+      einzel = kws.some((x) => x == null) ? null : kws.reduce((x, y) => x + y, 0) / kws.length;
+      st = mehr.reduce((x, y) => x + y, 0) / mehr.length;
+    } else einzel = kwStufe(st);
     if (einzel == null) {
       return { verfuegbar: false,
         grund: 'Für ' + typ + ' fehlt ein Kostenkennwert der Stufe ' + st + '.' };
     }
     kw += (G[k] / 100) * einzel;
     stufe += (G[k] / 100) * st;
-    teile.push({ gewerk: k, gewicht_pct: G[k], stufe: st,
-      kennwert_eur_qm: Math.round(einzel * 100) / 100 });
+    teile.push(Object.assign({ gewerk: k, gewicht_pct: G[k], stufe: Math.round(st * 100) / 100,
+      kennwert_eur_qm: Math.round(einzel * 100) / 100 }, mehr ? { stufen: mehr } : {}));
   }
   return { verfuegbar: true,
     /* Rundung auf volle Euro wie im Anwendungsbeispiel der SW-RL (880). */
@@ -762,8 +788,27 @@ export function sachwert(ein, bodenwertErgebnis, param) {
    * Gewerke), sonst die glatte Standardstufe. KEIN halber Weg: fehlt ein
    * Gewerk, wird glatt gerechnet und der Umstand ausgewiesen. */
   let _gewogen = null;
-  if (ein.ausstattung) {
-    const _g = gewogenerKennwert(ein.nhk_typ, ein.ausstattung);
+  /* gewerke-tipps-1 (v6590) · Habighorst 17 (08.12.2026): eingetragen war die
+   * Standardstufe 4, selbst eingeschaetzt vier Gewerke. Die uebrigen fuenf
+   * fuellte der Orchestrator aus den Ausstattungsangaben (Stufe D, z. B.
+   * „gedaemmt -> 3“) - damit waren neun von neun belegt, und die GEWOGENE
+   * Stufe 3,29 ueberstimmte die eingetragene 4 still (NHK 1.074 statt 1.215
+   * EUR/m2). Ein Vorschlag, der eine Eingabe ueberschreibt, ist kein Vorschlag:
+   * Ist eine Standardstufe eingetragen, wird nur gewogen, wenn KEIN Gewerk bloss
+   * abgeleitet ist. Ohne eingetragene Stufe bleibt es beim Bisherigen. */
+  const _eigeneStufe = Number(ein.standardstufe) >= 1 && Number(ein.standardstufe) <= 5;
+  const _woher = ein.ausstattung_woher || {};
+  const _gKeys = Object.keys(NHK_2010.gewerke_gewicht);
+  const _abgeleitet = _gKeys.filter((k) => _woher[k] === 'abgeleitet');
+  if (ein.ausstattung && _eigeneStufe && _abgeleitet.length) {
+    const nEigen = _gKeys.filter((k) => _woher[k] === 'eigene_angabe').length;
+    out.ausstattung_nicht_gewogen = { eigene_gewerke: nEigen, abgeleitete_gewerke: _abgeleitet,
+      standardstufe: Number(ein.standardstufe) };
+    out.hinweise.push('Ausstattung nach Gewerken nicht verwendet: ' + nEigen + ' von 9 Gewerken selbst eingeschätzt, '
+      + _abgeleitet.length + ' nur aus den Ausstattungsangaben abgeleitet. Gerechnet wurde mit der eingetragenen Standardstufe '
+      + String(ein.standardstufe).replace('.', ',') + '. Gewogen wird, sobald alle neun Gewerke selbst eingeschätzt sind.');
+  } else if (ein.ausstattung) {
+    const _g = gewogenerKennwert(ein.nhk_typ, ein.ausstattung, ein.ausstattung_anteile || null);
     if (_g.verfuegbar) _gewogen = _g;
     else out.hinweise.push('Ausstattung nach Gewerken nicht verwendet: ' + _g.grund
       + ' Gerechnet wurde mit der glatten Standardstufe.');
@@ -1019,9 +1064,34 @@ export function sachwert(ein, bodenwertErgebnis, param) {
       + (_etwOhneMea ? 'Miteigentumsanteil ergänzen, dann rechnet er.' : 'Grundstücksfläche bzw. Bodenrichtwert ergänzen, dann rechnet er.');
     return out;
   }
-  out.staffel.push({ pos: '+ Bodenwert', wert: bw });
-  out.bodenwert_eur = bw || null;   /* v1056-WSW-2 */
-  const vorlaeufig = geb + bw;
+  /* === hinterland-1 (v6670) · ZUSATZFLAECHE AUSSERHALB DER MARKTANPASSUNG ==========================================
+     Marcel 08.12.2026 „mach das alles so fertig“ (Befund flurstueck-1, Punkt 1). Bis v6610 stand das Hinterland im
+     vorlaeufigen Sachwert und wurde mit dem Sachwertfaktor multipliziert; es ging auch ins Nachschlagen des Faktors ein
+     (Sachwertverhaeltnis, Bodenwertanteil). Die Sachwertfaktoren werden aus Kaufpreisen abgeleitet, die um
+     selbstaendig nutzbare bzw. ueberschiessende Flaechen BEREINIGT sind (Modelle im Register, z. B. Luedenscheid GMB 2026
+     S. 36 f. „Kaufpreis um selbstständig nutzbare Flächen (Gartenland 20 %) bereinigt“, Ennepe-Ruhr „separat veräußerbare
+     Teile abgespalten“, IRW NRW „Nur der Baulandanteil … Garten-/Hinterland … besondere objektspezifische
+     Grundstücksmerkmale“). Modellkonform (§ 10 Abs. 1 ImmoWertV) gehoert die Zusatzflaeche deshalb NACH dem Faktor als
+     besonderes objektspezifisches Grundstuecksmerkmal (§ 8 Abs. 3) dazu. Regelfall, wenn das Modell nichts sagt;
+     nennt ein Modell die Flaechen ausdruecklich im Faktor (`ein.zusatzflaeche_im_modell`), bleibt es beim alten Weg.
+     Ohne Sachwertfaktor aendert sich am Ergebnis nichts: vorlaeufiger Sachwert + Zusatzflaeche. */
+  const _zus = (!ein.zusatzflaeche_im_modell && bodenwertErgebnis && Number(bodenwertErgebnis.wert_zusatzflaeche) > 0
+    && Number(bodenwertErgebnis.wert_zusatzflaeche) < bw) ? Math.round(Number(bodenwertErgebnis.wert_zusatzflaeche)) : 0;
+  const _zusInfo = (bodenwertErgebnis && bodenwertErgebnis.zusatzflaeche) || {};
+  const _zusPos = '+ ' + (_zusInfo.art === 'teilflaeche' ? 'selbständig nutzbare Teilfläche'
+    : _zusInfo.art === 'verpachtet' ? 'Zusatzfläche (verpachtet/vermietet)' : 'Hinterland/Gartenland');
+  if (_zus > 0) {
+    out.staffel.push({ pos: '+ Bodenwert', wert: bw - _zus,
+      detail: 'ohne die zusätzliche Fläche (' + _zus.toLocaleString('de-DE') + ' €), sie folgt nach der Marktanpassung' });
+    out.zusatzflaeche_eur = _zus;
+    out.zusatzflaeche = { wert_eur: _zus, art: _zusInfo.art || 'garten', qm: _zusInfo.qm || null, eur_qm: _zusInfo.eur_qm || null,
+      ausserhalb_marktanpassung: true };
+  } else {
+    out.staffel.push({ pos: '+ Bodenwert', wert: bw });
+  }
+  out.bodenwert_eur = (bw - _zus) || null;   /* v1056-WSW-2 · hinterland-1: ohne Zusatzflaeche (Nachschlagen des Faktors) */
+  if (_zus > 0) out.bodenwert_gesamt_eur = bw;
+  const vorlaeufig = geb + bw - _zus;
   out.vorlaeufiger_sachwert_eur = vorlaeufig;
   out.staffel.push({ pos: '= vorläufiger Sachwert', wert: vorlaeufig, summe: true });
 
@@ -1045,7 +1115,11 @@ export function sachwert(ein, bodenwertErgebnis, param) {
    * ihn doch setzt. */
   const swf = param && Number(param.wert != null ? param.wert : param.sachwertfaktor);
   if (!swf) {
-    out.wert = vorlaeufig;
+    out.wert = vorlaeufig + _zus;
+    if (_zus > 0) {   /* hinterland-1 · ohne Faktor: dieselbe Summe wie bisher, nur sichtbar getrennt */
+      out.staffel.push({ pos: _zusPos, wert: _zus, detail: 'besonderes objektspezifisches Grundstücksmerkmal (§ 8 Abs. 3 ImmoWertV)' });
+      out.staffel.push({ pos: '= Sachwert (ohne Marktanpassung)', wert: out.wert, summe: true });
+    }
     out.marktangepasst = false;
     out.warnungen.push('Kein Sachwertfaktor verfügbar. Ausgewiesen ist der vorläufige Sachwert '
       + 'ohne Marktanpassung — das ist eine Herstellungskostenrechnung, kein Marktwert. '
@@ -1070,6 +1144,16 @@ export function sachwert(ein, bodenwertErgebnis, param) {
   out.staffel.push({ pos: '= marktangepasster Sachwert', wert: marktwert, summe: true });
   out.marktangepasst = true;
   out.sachwertfaktor = { wert: swf, stufe: param.stufe || null, quelle: param.quelle || null };
+  /* hinterland-1 · die Zusatzflaeche nach dem Faktor (siehe oben). `_basis` ersetzt `marktwert` in allen Folgezeilen. */
+  const _basis = marktwert + _zus;
+  if (_zus > 0) {
+    out.staffel.push({ pos: _zusPos, wert: _zus,
+      detail: 'nach der Marktanpassung, besonderes objektspezifisches Grundstücksmerkmal (§ 8 Abs. 3 ImmoWertV); der Sachwertfaktor ist ohne solche Flächen abgeleitet' });
+    out.hinweise = out.hinweise || [];
+    out.hinweise.push('Die zusätzliche Grundstücksfläche (' + _zus.toLocaleString('de-DE') + ' €) ist nicht mit dem Sachwertfaktor '
+      + 'angepasst, sondern danach angesetzt: Sachwertfaktoren werden aus Kaufpreisen abgeleitet, die um selbständig nutzbare '
+      + 'und überschießende Flächen bereinigt sind (Modellkonformität, § 10 Abs. 1 ImmoWertV).');
+  }
 
   /* === v1338 - DIE STREUUNG DES SACHWERTFAKTORS GEHOERT AN DIE ZAHL ===
      Sie wird im Register gefuehrt (`satz.streuung`) und war bisher nur
@@ -1128,7 +1212,7 @@ export function sachwert(ein, bodenwertErgebnis, param) {
         + '\u00a7 8 Abs. 3 ImmoWertV, nach der Marktanpassung angesetzt',
       wert: _bomWert,
     });
-    out.wert = marktwert + _bomWert;
+    out.wert = _basis + _bomWert;
     out.staffel.push({ pos: '= Sachwert', wert: out.wert, summe: true });
 
     if (!ein.bom_grund) {
@@ -1153,7 +1237,7 @@ export function sachwert(ein, bodenwertErgebnis, param) {
     const _worst = Number(ein.bom_worst_eur);
     if (Number.isFinite(_worst) && _worst !== 0 && Math.round(_worst) !== _bomWert) {
       out.bom_worst_eur = Math.round(_worst);
-      out.wert_worst_eur = marktwert + Math.round(_worst);
+      out.wert_worst_eur = _basis + Math.round(_worst);
       out.hinweise.push('Ung\u00fcnstigstes Szenario: mit '
         + Math.abs(Math.round(_worst)).toLocaleString('de-DE')
         + ' \u20ac statt ' + Math.abs(_bomWert).toLocaleString('de-DE') + ' \u20ac ergibt sich '
@@ -1162,7 +1246,8 @@ export function sachwert(ein, bodenwertErgebnis, param) {
         + 'am oberen Rand herauskommt.');
     }
   } else {
-    out.wert = marktwert;
+    out.wert = _basis;
+    if (_zus > 0) out.staffel.push({ pos: '= Sachwert', wert: out.wert, summe: true });
   }
 
   /* === v1338 - DIE STREUUNG DES SACHWERTFAKTORS GEHOERT AN DIE ZAHL ===
@@ -1180,8 +1265,8 @@ export function sachwert(ein, bodenwertErgebnis, param) {
   if (Number.isFinite(_streu) && _streu > 0) {
     out.sachwertfaktor.streuung = _streu;
     out.sachwertfaktor.spanne_eur = [
-      Math.round(vorlaeufig * (swf - _streu)) + _bomWert,
-      Math.round(vorlaeufig * (swf + _streu)) + _bomWert,
+      Math.round(vorlaeufig * (swf - _streu)) + _bomWert + _zus,
+      Math.round(vorlaeufig * (swf + _streu)) + _bomWert + _zus,
     ];
     out.hinweise.push('Der Sachwertfaktor hat eine Standardabweichung von \u00b1'
       + String(_streu).replace('.', ',') + '. Daraus ergibt sich eine Spanne von '

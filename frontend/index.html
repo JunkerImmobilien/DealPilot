@@ -80,7 +80,8 @@ setTimeout(function(){h.removeAttribute('data-wl-wartet');},3000);var lw=functio
 <link rel="stylesheet" href="css/objektdaten-raster.css?v=v5850"><!-- v3225 - Marcel 08.11.2026: Objektdaten in Gruppen, Wertanker-Vergleich als eigene Zeile -->
 <link rel="stylesheet" href="css/finanzierung-raster.css?v=v5240f1"><!-- v3238 - Marcel 09.11.2026: Reiter Finanzierung in Gruppen, Anschlussfinanzierung als eigener Kasten; v3261: Eckdaten-Kacheln und eingeklappte Gruppen je Darlehen -->
 <link rel="stylesheet" href="css/deal-aktion-karten.css?v=v3253"><!-- v3232 · Marcel 08.11.2026: Deal-Aktion in weißen Karten wie Reiter Objekt -->
-<link rel="stylesheet" href="css/objekt-ansichten.css?v=v5670"><!-- v3237 · Marcel 09.11.2026: Reiter Objekt - Lage kompakt, Wertparameter als Kacheln, Bodenrichtwert-Karte -->
+<link rel="stylesheet" href="css/objekt-ansichten.css?v=v5670">
+<link rel="stylesheet" href="css/objekt-profi.css?v=v6760a"><!-- v6760 objekt-profi-1 · Marcel 08.12.2026: Lage-Kacheln, Wertanker, Unterschiede als Karten --><!-- v3237 · Marcel 09.11.2026: Reiter Objekt - Lage kompakt, Wertparameter als Kacheln, Bodenrichtwert-Karte -->
   <link rel="stylesheet" href="css/legal.css?v=v3370">
 <link rel="stylesheet" href="css/pricing-modal.css?v=v3410">
 <!-- V63.77: RND-Modul (Restnutzungsdauer-Gutachten) -->
@@ -1104,10 +1105,10 @@ label.dp-required.qc-required::after {
 <div id="ank-ansicht-host"></div>
 <div class="sec active" id="s0">
   <div id="obj-action-bar"></div>
-  <h2 class="sec-title">Objekt &amp; Fotos</h2><p class="sec-desc">Grunddaten, Lage und Objektfotos für den Bankexport</p><div id="oe-kopf" class="oe-kopf"><!-- v3073: Detailgrad Einsteiger · Fortgeschritten · Experte (js/detailgrad.js); seit v3078 ist die Marktbericht-Stufe eine eigene Wahl, freigegeben bis zum Detailgrad (v3094: Kommentar und Zusatz berichtigt). Ersetzt Eingabetiefe 1/2/3 und den Haken „weitere Objektdetails". Darunter die Abruf-Box --><div id="oe-ziel" class="oe-ziel"><span class="oe-ziel-lbl">Detailgrad</span><span id="oe-ziel-status" class="oe-ziel-status"></span></div><p class="hint oe-ziel-hint" id="oe-ziel-hint"></p><div id="oe-abruf-box" class="oe-abruf-box"><div class="card-title">Marktbericht abrufen <span class="oe-ct-hint">Stufe frei wählbar bis zum Detailgrad</span></div><div id="oe-stufen" class="oe-abruf"></div><div id="oe-fehlt" class="oe-fehlt" style="display:none"></div><div class="oe-abruf-foot"><span>Jeder Abruf landet im Verlauf und steht am Verkehrswert zur Übernahme.</span><!-- v3224 · Marcel 08.11.2026: „Im Marktbericht öffnen“ raus, „Berichte ansehen“ an seiner Stelle --><button type="button" class="oe-btn" id="oe-mb-liste" title="Gespeicherte Berichte dieses Objekts in der Deal-Aktion">Berichte ansehen →</button></div></div></div>
+  <h2 class="sec-title">Objekt &amp; Fotos</h2><p class="sec-desc">Grunddaten, Lage und Objektfotos für den Bankexport</p><div id="oe-kopf" class="oe-kopf"><!-- v3073: Detailgrad Einsteiger · Fortgeschritten · Experte (js/detailgrad.js); seit v3078 ist die Marktbericht-Stufe eine eigene Wahl, freigegeben bis zum Detailgrad (v3094: Kommentar und Zusatz berichtigt). Ersetzt Eingabetiefe 1/2/3 und den Haken „weitere Objektdetails". Darunter die Abruf-Box --><div id="oe-ziel" class="oe-ziel"><span class="oe-ziel-lbl">Detailgrad</span><span id="oe-ziel-status" class="oe-ziel-status"></span></div><p class="hint oe-ziel-hint" id="oe-ziel-hint"></p><div id="oe-abruf-box" class="oe-abruf-box"><div class="card-title">Marktbericht abrufen <span class="oe-ct-hint">Stufe frei wählbar bis zum Detailgrad</span><span id="oe-mb-letzter" class="oe-mbk"></span><!-- v6690: jüngster Bericht kompakt, „Alle Berichte“ öffnet das Fenster (js/mb-berichtsliste.js) --></div><div id="oe-stufen" class="oe-abruf"></div><div id="oe-fehlt" class="oe-fehlt" style="display:none"></div><!-- v6690: Fußzeile „Berichte ansehen →“ entfällt, der Knopf #oe-mb-liste heißt „Alle Berichte (n)“ und steht in der Kopfzeile --></div></div>
   <input type="hidden" id="_avm_state" value="">
   <input type="hidden" id="dp_stufe" value="">  <!-- v3073: Detailgrad JE OBJEKT (js/detailgrad.js): 1 Einsteiger · 2 Fortgeschritten · 3 Experte; leer bei einem Bestandsobjekt = Experte -->
-  <input type="hidden" id="_mb_state" value=""><input type="hidden" id="_mb_uebernahme" value=""><!-- v6640: übernommener bzw. gefragter Stufe-3-Bericht (js/mb-berichtsliste.js) -->  <!-- v540: DealPilot-Marktbewertung Snapshot -->
+  <input type="hidden" id="_mb_state" value=""><input type="hidden" id="_mb_uebernahme" value=""><input type="hidden" id="_mb_ausgeblendet" value=""><!-- v6690: ausgeblendete Berichte {report_id: Zeitpunkt}, nie gelöscht --><!-- v6640: übernommener bzw. gefragter Stufe-3-Bericht (js/mb-berichtsliste.js) -->  <!-- v540: DealPilot-Marktbewertung Snapshot -->
   <input type="hidden" id="_vivi" value="">  <!-- v3950: ViVi-Verknuepfung im Objekt (js/vivi-felder.js), JSON: verknuepft, stand, felder (Anzeige-Spiegel), eigen (lokal ueberschriebene Werte). Massgeblich bleibt vivi_werte im Backend -->
   <input type="hidden" id="_besichtigung" value="">  <input type="hidden" id="_nutzung" value="">  <input type="hidden" id="_haus_score" value="">  <!-- v5270f4: Haus-Score selbst genutzter Objekte, schreibt eigennutzer-app.js -->  <!-- v5120ii6: Demo Eigennutzer, '' = vermieten, 'eigen' = selbst nutzen -->  <!-- v5020: Checkliste der Besichtigung (js/besichtigung.js), JSON: Haken und Notizen je Punkt -->
   <input type="hidden" id="_ablage_ordner" value="">  <!-- v5660: eigene leere Ordner der Ablage (ablage-explorer.js), JSON-Liste -->
@@ -1407,11 +1408,15 @@ label.dp-required.qc-required::after {
         <div class="hint" id="flurstueck-hinweis" style="display:none;margin-top:6px"></div></div>
           
           <div class="f"><label>Zusätzliche Fläche / Hinterland (m²)</label><div class="iw"><input id="hinterland_qm" type="text" inputmode="decimal" placeholder="außerhalb des Baulands" class="tr"><span class="sfx">m²</span></div></div>
-      <div class="f"><label>Wertansatz Hinterland (€/m²)</label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div></div>
-      <div class="f"><label>Zusatzfläche ist rentierlich</label><div class="iw"><select id="hinterland_rentierlich">
-        <option value="">nein · wirft keinen Ertrag ab (Standard)</option>
-        <option value="ja">ja · wird vermietet oder verpachtet</option>
-      </select></div></div>
+      <!-- hinterland-1 · 08.12.2026 · Knopf „berechnen“: Vorschlag (amtlich, sonst DealPilot-Näherung), Übernahme nur per Klick (hinterland-vorschlag.js) -->
+      <div class="f"><label>Wertansatz Hinterland (€/m²) <button type="button" class="btn-brw" id="hinterland-btn" onclick="DpHinterland.berechnen()" title="Wertansatz vorschlagen: amtlicher Ansatz des Gutachterausschusses, sonst DealPilot-Näherung. Übernommen wird nur per Klick." style="padding:0 7px;font-size:11px;margin-left:4px">berechnen</button></label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div><input type="hidden" id="hinterland_herkunft"></div>
+      <!-- hinterland-1 · Art statt Haken „rentierlich“ (Altbestand: rentierlich ja = verpachtet); hinterland_rentierlich folgt versteckt -->
+      <div class="f"><label>Art der Zusatzfläche</label><div class="iw"><select id="hinterland_art">
+        <option value="">Garten / Hinterland · ohne eigenen Ertrag (Standard)</option>
+        <option value="teilflaeche">selbständig nutzbare Teilfläche · z. B. bebaubar (§ 41)</option>
+        <option value="verpachtet">verpachtet oder vermietet · eigener Ertrag</option>
+      </select></div><input type="hidden" id="hinterland_rentierlich"></div>
+      <div class="f s2"><div class="hint" id="hinterland-hinweis" style="display:none;margin-top:2px"></div></div>
           <div class="f s2" style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
             <input type="checkbox" id="erbpacht" onchange="if(window.DealPilotErbbau)DealPilotErbbau.toggle(this.checked);calc()">
@@ -1513,9 +1518,11 @@ label.dp-required.qc-required::after {
         <!-- v3003 · Marcel 27.10.2026: „Marktwert/Verkehrswert, Herkunft und welcher Bericht in EINE Zeile, darunter Bankbewertung und Wert nach Sanierung."
              Feld-IDs unverändert; eigenes Raster (wa-raster), weil .g3 unter 900 px einspaltig fällt. -->
         <div class="wa-raster wa-z1">
-      <div class="f"><label title="Ein Verkehrswert nach § 194 BauGB entsteht nur durch ein Gutachten. Daneben wählen, woher der Wert stammt: Nur Gutachten und Bankbewertung tragen den LTV. Den Wertpuffer tragen auch Marktbericht und eigene Schätzung, die Marktpreisindikation aus Angeboten nicht.">Marktwert / Verkehrswert <span class="cf-hint">(Herkunft daneben wählen)</span> <button type="button" class="dp-tip" data-tip-id="tab1.verkehrswert" tabindex="-1" aria-label="Hilfe zu Verkehrswert"></button></label><div class="iw"><span class="pfx">€</span><input id="svwert" type="text" inputmode="decimal" placeholder="237000" class="trl" oninput="calc()"></div><!-- v2996 · die Herkunft entscheidet, was der Wert ist (Beschriftung, Wert-Anker, LTV-Basis) --></div>
-      <div class="f wa-herkunft"><label title="Woher stammt der Wert? Nur ein Gutachten ist ein Verkehrswert nach § 194 BauGB.">Herkunft</label><select id="svw_herkunft" class="svw-herkunft" onchange="calc()" title="Woher stammt der Wert? Nur ein Gutachten ist ein Verkehrswert nach § 194 BauGB; der LTV rechnet nur mit einem Gutachten- oder Bankwert, der Wertpuffer mit jeder Angabe außer der Marktpreisindikation aus Angeboten." style="width:100%"><option value="">Herkunft: automatisch</option><option value="gutachten">Verkehrswertgutachten (§ 194 BauGB)</option><option value="bank">Bankbewertung (Marktwert)</option><option value="marktbericht">DealPilot-Marktbericht (Ertrags-/Sach-/Vergleichswert)</option><option value="indikation">Marktpreisindikation (Angebotspreise)</option><option value="eigene">eigene Schätzung</option></select></div>
-      <div class="f wa-bericht"><label title="Werte aus den Marktberichten dieses Objekts — auswählen und übernehmen">Bericht</label><div id="oe-vw" class="oe-vw" style="display:none"></div><span class="cf-hint wa-leer">noch kein Marktbericht</span></div>
+      <!-- v6760 objekt-profi-1 · Marcel 08.12.2026: „das Feld Verkehrswert ein bisschen schmaler, Übernehmen dahinter oder davor, und dass es amtlich ist“.
+           Zeile 1: Wert (schmal) · Knopf „als Verkehrswert übernehmen“ direkt daneben · Auswahl des Berichts; unter dem Wert die Stufe (objekt-reiter.js wertStatus).
+           Die Herkunft steht jetzt in Zeile 2 neben „Wert nach Sanierung“. Stil: css/objekt-profi.css -->
+      <div class="f wa-wert"><label title="Ein Verkehrswert nach § 194 BauGB entsteht nur durch ein Gutachten. Darunter wählen, woher der Wert stammt: Nur Gutachten und Bankbewertung tragen den LTV. Den Wertpuffer tragen auch Marktbericht und eigene Schätzung, die Marktpreisindikation aus Angeboten nicht.">Marktwert / Verkehrswert <span class="cf-hint">(Herkunft unten)</span> <button type="button" class="dp-tip" data-tip-id="tab1.verkehrswert" tabindex="-1" aria-label="Hilfe zu Verkehrswert"></button></label><div class="iw"><span class="pfx">€</span><input id="svwert" type="text" inputmode="decimal" placeholder="237000" class="trl" oninput="calc()"></div><!-- v2996 · die Herkunft entscheidet, was der Wert ist (Beschriftung, Wert-Anker, LTV-Basis) --></div>
+      <div class="f wa-bericht"><label title="Werte aus den Marktberichten dieses Objekts — auswählen und übernehmen">aus dem Marktbericht</label><div id="oe-vw" class="oe-vw" style="display:none"></div><span class="cf-hint wa-leer">noch kein Marktbericht</span></div>
         </div>
         <!-- v3225 - Marcel 08.11.2026: "Unterschied zum Bericht vom ... nimmt viel Platz, links ist sehr viel Weiss". Der Vergleich stand IN der
              dritten Spalte (Bericht) und zog die ganze Zeile in die Hoehe. Jetzt eine eigene, volle Zeile unter dem Raster, eingeklappt
@@ -1526,7 +1533,10 @@ label.dp-required.qc-required::after {
         <input type="hidden" id="bankval_migriert" value="">
         <div class="wa-raster2 wa-z2">
   <div class="f wa-weg" aria-hidden="true"><label>Bankbewertung <button type="button" class="dp-tip" data-tip-id="tab1.bankbewertung" tabindex="-1" aria-label="Hilfe zu tab1.bankbewertung"></button></label><div class="iw"><span class="pfx">€</span><input id="bankval" type="text" inputmode="decimal" placeholder="234000" class="trl" oninput="calc()"></div></div>
-      <div class="f"><label title="Erwarteter Wert nach Abschluss der Sanierung/Modernisierung (stabilisierter Zustand). Banken rechnen Sanierungsfinanzierungen gegen diesen Wert (as-completed).">Wert nach Sanierung <span class="cf-hint">(optional · stabilisiert)</span></label><div class="iw"><span class="pfx">€</span><input id="wert_soll" type="text" inputmode="decimal" placeholder="z.B. 1.250.000" class="trl" oninput="calc()"></div></div>
+      <div class="f wa-herkunft"><label title="Woher stammt der Wert? Nur ein Gutachten ist ein Verkehrswert nach § 194 BauGB.">Herkunft des Werts</label><select id="svw_herkunft" class="svw-herkunft" onchange="calc()" title="Woher stammt der Wert? Nur ein Gutachten ist ein Verkehrswert nach § 194 BauGB; der LTV rechnet nur mit einem Gutachten- oder Bankwert, der Wertpuffer mit jeder Angabe außer der Marktpreisindikation aus Angeboten." style="width:100%"><option value="">Herkunft: automatisch</option><option value="gutachten">Verkehrswertgutachten (§ 194 BauGB)</option><option value="bank">Bankbewertung (Marktwert)</option><option value="marktbericht">DealPilot-Marktbericht (Ertrags-/Sach-/Vergleichswert)</option><option value="indikation">Marktpreisindikation (Angebotspreise)</option><option value="eigene">eigene Schätzung</option></select></div>
+      <!-- v6760 objekt-profi-1 · Marcel 08.12.2026: „Was macht dort das Feld ‚Wert nach Sanierung (optional)‘? Das verstehe ich nicht.“ Es rechnet nur in der
+           Sanierungsfinanzierung (calc.js v1445, LTV nach Sanierung). Sichtbar nur mit Sanierungskosten oder eingetragenem Wert (objekt-reiter.js sanierungFeld). -->
+      <div class="f wa-sanierung" id="wa-sanierung"><label title="Erwarteter Wert, wenn die Sanierung fertig ist (stabilisierter Zustand). Banken rechnen eine Sanierungsfinanzierung gegen diesen Wert.">Wert nach Sanierung <span class="cf-hint">(für den LTV nach Sanierung)</span></label><div class="iw"><span class="pfx">€</span><input id="wert_soll" type="text" inputmode="decimal" placeholder="z. B. 450.000" class="trl" oninput="calc()"></div><div class="cf-hint wa-san-hinweis" id="wa-sanierung-hinweis">Erwarteter Wert, wenn die Sanierung fertig ist. Ab Sanierungskosten von 15 % des Kaufpreises rechnet DealPilot damit den LTV nach Sanierung, so wie die Bank bei einer Sanierungsfinanzierung.</div></div>
         </div>
 </div>
 
@@ -4130,8 +4140,8 @@ label.dp-required.qc-required::after {
 <script src="js/lagekarte.js?v=v4690"></script><!-- v3336 · Lagekarte (OSM) statt leerem Bildplatz im PDF -->
 <script src="js/pdf-investment-bank.js?v=v5690"></script>
 <script src="js/kpa-kosten.js?v=v3691"></script><!-- v3511 · Kosten der Kaufpreisaufteilung: Betrag und Einordnung -->
-<script src="js/bmf-modal.js?v=v5850"></script>
-<script src="js/bmf-modal-v292.js?v=v5740"></script>
+<script src="js/bmf-modal.js?v=v6670"></script>
+<script src="js/bmf-modal-v292.js?v=v6670"></script>
 <script src="js/bmf-bodenabschlag.js?v=v4810"></script>
 <script src="js/bmf-ausgabe.js?v=v3184b"></script><!-- v3184 · alle Ausgaben des BMF-Rechners an einer Stelle -->
 <script src="js/pdf-kaufpreisaufteilung.js?v=v4810"></script><!-- v987-v292-restore -->
@@ -4198,11 +4208,11 @@ label.dp-required.qc-required::after {
 <script src="js/qc-heuristik.js?v=marktvergleich-2"></script>
 <link rel="stylesheet" href="css/datenraum.css?v=W34">
 <script src="js/datenraum.js?v=v4810m"></script>
-<script src="js/tooltip-content.js?v=v6420"></script>
+<script src="js/tooltip-content.js?v=v6730"></script>
   <script src="js/tooltip-engine.js?v=pilotprod-2"></script><script src="js/feld-tipps.js?v=v5000m"></script><!-- v5000 · lange Feldtexte ins ⓘ -->
   <script src="js/immometrica-import.js?v=v5160v1"></script>
   <script src="js/immometrica-qc.js?v=v4810m"></script>
-  <script src="js/modal-boarding-skin.js?v=v6640"></script>
+  <script src="js/modal-boarding-skin.js?v=v6690"></script>
   <script src="js/provider-keys.js?v=v5850"></script>
   <script src="js/ueberfuehrung-kern.js?v=v4810"></script>
   <script src="js/mandanten.js?v=v4810"></script>
@@ -4239,10 +4249,10 @@ label.dp-required.qc-required::after {
 <script src="js/collapsible-cards.js?v=v3032"></script>
 <script src="js/v10.js?v=v2254"></script>
 <script src="js/marktdaten-modal.js?v=v2247c"></script>
-<script src="js/ui.js?v=v6640"></script>
+<script src="js/ui.js?v=v6690"></script>
 <script src="js/ki-text.js?v=v4230"></script><!-- v4230 · KI-Text ohne Markdown (Co-Pilot, Portfolio-Pilot) -->
 <script src="js/sidebar-collapse.js?v=20260611174630"></script>
-<script src="js/storage.js?v=v6640a"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
+<script src="js/storage.js?v=v6670m"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
 <script src="js/nachrechnen.js?v=v3031"></script><!-- v3031: Kennzahlen/Scores gespeicherter Objekte neu rechnen (nur auf Aufruf) -->
 <!-- v845-newsearch-removed: sb-search.js entfernt (Kollision mit sidebar-search.js) -->
 <script src="js/inventar-sync.js?v=v3006c"></script><!-- V291-inv-sync-applied -->
@@ -4293,6 +4303,7 @@ label.dp-required.qc-required::after {
 <script src="js/qc-bridge.js?v=v6540"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
 <script src="js/flurstueck-vorschlag.js?v=v6610a"></script>
+<script src="js/hinterland-vorschlag.js?v=v6670"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
 <script src="js/objektart-felder.js?v=v5470d4"></script>
@@ -4301,12 +4312,12 @@ label.dp-required.qc-required::after {
 <!-- v3073: Detailgrad Einsteiger · Fortgeschritten · Experte - Zuordnung (erzeugt aus design/Vorschläge/arbeitsbereich-detailgrad-zuordnung.json) und Modul -->
 <script src="js/data/detailgrad-zuordnung.js?v=v3950"></script>
 <script src="js/detailgrad.js?v=v4810m"></script>
-<script src="js/objekt-reiter.js?v=v6640"></script>
+<script src="js/objekt-reiter.js?v=v6760a"></script>
 <script src="js/stufe3-vorschau.js?v=v6680"></script><!-- v6680 · stufe3-vorschau-1: erreichbare Qualitätsstufe des Berichts Stufe 3 unter der Karte Detailgrad -->
-<script src="js/data/gebaeudestandard-anlage4.js?v=v6590"></script><script src="js/gewerke-tipps.js?v=v6590g"></script><!-- v6590 gewerke-tipps-1 -->
+<script src="js/data/gebaeudestandard-anlage4.js?v=v6720"></script><script src="js/gewerke-tipps.js?v=v6720"></script><!-- v6590 gewerke-tipps-1 · v6720 gewerke-praxis-1 -->
 <script src="js/paket-import.js?v=v4810m"></script><!-- v3202 · Portfolio/Paket aus mehreren Objekten -->
 <script src="js/objekt-bloecke.js?v=v3034"></script><!-- v3034 -->
-<script src="js/feld-hilfe.js?v=v6590e"></script>
+<script src="js/data/feld-erklaerungen.js?v=v6730"></script><script src="js/feld-hilfe.js?v=v6730"></script><!-- v6730 feld-erklaerungen-1: Erklärung je Feld aus EINER Datendatei -->
 <script src="js/bgf-herleitung.js?v=v4810"></script>
 <script src="js/mfh-einheiten.js?v=v6510"></script>
 <script src="js/mfh-felder.js?v=v4810"></script><!-- v3003 · Objekt mit Einheiten: Erklaerkasten, Felder aus den Einheiten, Zustand des Gebaeudes -->
@@ -4332,7 +4343,7 @@ label.dp-required.qc-required::after {
 <!-- V63.63: V25-Bank-Charts (4 SVG-basierte Charts: Equity-Aufbau, Cockpit, Waterfall, Stress) -->
 <script src="js/bank-charts.js?v=v5690b"></script>
 <!-- V63.70: User-Hilfe-System mit Suche + KI-Assistent -->
-<script src="js/help.js?v=v6640-2"></script>
+<script src="js/help.js?v=v6690"></script>
 <script src="js/modal-handy.js?v=pilotprod-2"></script>
 <script src="js/pilot-figur.js?v=v2189"></script>
 <script src="js/prozess-atlas.js?v=start-verbinden-1b"></script>
@@ -4364,7 +4375,7 @@ label.dp-required.qc-required::after {
 <script src="js/gutachterpartner-abbildung.js?v=v3590"></script>
 <script src="js/gutachterpartner.js?v=v5390r2"></script>
 <script src="js/deal-action-readycheck.js?v=v3073"></script>
-<script src="js/deal-action-boarding.js?v=v5400d1e"></script>
+<script src="js/deal-action-boarding.js?v=v6690"></script>
 <script src="js/deal-action-pilot.js?v=v5290f5"></script>
 <script src="js/netzwerk-einreichung.js?v=v2200"></script> <!-- v856-einreichung -->
   <script src="js/deal-action-bootstrap.js?v=v4810" defer></script>
@@ -4383,10 +4394,10 @@ label.dp-required.qc-required::after {
 <script src="js/jahresbuch-grafik.js?v=v4090b"></script><!-- v3364 · Verlaufsgrafik Plan gegen Ist · v3430 Engine für Jahresabgleich und Haus -->
 <script src="js/jahresabgleich.js?v=v6310a"></script><script src="js/jahresabschluss.js?v=v5920a"></script><!-- v4100 · Assistent Jahresabschluss (ein Fenster, fünf Schritte) --><!-- v3420 · Jahresabgleich im Bestand: erster Unterreiter der Pilot-Analyse (Miete, Steuer, Wert, Haus) · v3430 Demo Fassung 2 -->
 <script src="js/wert-zielbild.js?v=v6540"></script><!-- v2840 · Tab Bewertung: Segment „Wert &amp; Zielbild"; Pilot-Analyse: Einfach | Genau -->
-<script src="js/dealpilot-mb.js?v=v6590"></script>
+<script src="js/dealpilot-mb.js?v=v6670"></script>
 <script src="js/mb-abgleich.js?v=v5270f4"></script><!-- v3002 · Abgleich mit dem Marktbericht in den Reitern Objekt und Miete -->
 <script src="js/mb-auftrag.js?v=v5850"></script>
-<script src="js/mb-berichtsliste.js?v=v6640a"></script><!-- v6640 · Berichte am Objekt (Reiter Objekt) und Übernahme nach Rückfrage -->
+<script src="js/mb-berichtsliste.js?v=v6690a"></script><!-- v6640 · Berichte am Objekt (Reiter Objekt) und Übernahme nach Rückfrage -->
   <script src="js/marktbericht-view.js?v=v5400d1e"></script>
 <!-- V63.75: Selbstauskunft-PDF-Generator -->
 <script src="js/selbstauskunft.js?v=W40"></script>
@@ -4854,7 +4865,7 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 
-<script src="js/pilot-wissen.js?v=v6560"></script><script src="js/pilot-hilfe-daten.js?v=v6560"></script><script src="js/hilfe-suche-kern.js?v=v6450"></script><script src="js/pilot-eins.js?v=v6440"></script><!-- v6440 · EIN Suchkern für Pilot und Connector (hilfe-suche-kern.js), Daten wie hilfe_suchen (pilot-hilfe-daten.js) --><!-- v6260 Chip Einstiegsvideos · pilot-eins-1 · der EINE Pilot: Hilfe, Felder, Claude, Support und Feedback (Wissen aus tools/pilot-wissen.mjs) -->
+<script src="js/pilot-wissen.js?v=v6730"></script><script src="js/pilot-hilfe-daten.js?v=v6730"></script><script src="js/hilfe-suche-kern.js?v=v6450"></script><script src="js/pilot-eins.js?v=v6440"></script><!-- v6440 · EIN Suchkern für Pilot und Connector (hilfe-suche-kern.js), Daten wie hilfe_suchen (pilot-hilfe-daten.js) --><!-- v6260 Chip Einstiegsvideos · pilot-eins-1 · der EINE Pilot: Hilfe, Felder, Claude, Support und Feedback (Wissen aus tools/pilot-wissen.mjs) -->
 <script src="js/pilot-blase.js?v=pilot-aus-1a"></script><!-- pilot-aus-1 Ausblenden im Kopf · v3218 · W-4 · EINE Pilot-Blase unten rechts: Co-Pilot-Chat in jeder Ansicht, F1 bleibt Feld-Hilfe -->
 <script src="js/erinnerung-mieterhoehung.js?v=v4810"></script><!-- v3218 · W-12b · Einstellung Erinnerung vor Mieterhoehung -->
 <script src="js/copilot.js?v=v5270f4"></script>
