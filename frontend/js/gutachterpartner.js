@@ -96,18 +96,20 @@
   /* ── Reiter: Gruppen der Definition -> Reiter (wie die Schritte des RND-Rechners) ── */
   var REITER = {
     lite: [
-      { kurz: 'Objekt', titel: 'Objekt und Adresse', gruppen: ['propertyType', 'constructionYear', 'propertyAddress'] },
+      /* v6900 · Revision 2026-12-01.2 fasst Objektart, Baujahr und Adresse in der Gruppe „property“ zusammen (gemessen 08.12.2026);
+         ohne sie landete die Objektkarte im Reiter „Modernisierung“, und der Reiter „Objekt“ fiel weg */
+      { kurz: 'Objekt', titel: 'Objekt und Adresse', gruppen: ['property', 'propertyType', 'constructionYear', 'propertyAddress'] },
       { kurz: 'Modernisierung', titel: 'Modernisierung und Kernsanierung', gruppen: ['modernizations', 'renovation'] },
       /* v3590: die anfragende Person beim Partner ist Junker Solution (Backend) - keine Felder fuer den Kunden */
       { kurz: 'Absenden', titel: 'Ersteinschätzung anfordern', gruppen: ['requester'], letzter: true }
     ],
     voll: [
       { kurz: 'Objekt', titel: 'Objekt, Stichtag und Objektdaten', gruppen: ['property', 'valuation', 'objectDetails'] },
-      { kurz: 'Bauweise', titel: 'Bauweise und Ausstattung', gruppen: ['construction'] },
+      { kurz: 'Bauweise', titel: 'Bauweise, Ausstattung und Unterlagen', gruppen: ['construction', 'documents'] },   /* v6900: documents (Unterlagen, Foto) */
       { kurz: 'Modernisierung', titel: 'Modernisierungen', gruppen: ['modernizations'] },
       { kurz: 'Eigentümer', titel: 'Eigentümer', gruppen: ['owner'] },
       /* v3590: Bestellung bei Junker Immobilien (Preis, Kunde, Zustimmungen); die Vereinbarung beim Partner setzt das Backend */
-      { kurz: 'Bestellung', titel: 'Bestellung und Preis', gruppen: ['agreement'], letzter: true }
+      { kurz: 'Bestellung', titel: 'Bestellung und Preis', gruppen: ['agreement', 'requester'], letzter: true }   /* v6900: requester setzt das Backend */
     ]
   };
   /* Gruppen, die keine Zuordnung haben (neue Gruppe des Partners), kommen in den vorletzten Reiter */
@@ -275,6 +277,10 @@
 
   /* v3590 · diese Partnerfelder setzt das Backend (Junker Solution als Anfragender, Vereinbarung beim Gutachten) */
   function vomServer(p) { return /^requester\./.test(p) || (st.art === 'voll' && /^agreement\./.test(p)); }
+  /* v6900 · versteckte Felder des Partners (Geokodierung: latitude, longitude, formattedAddress …, inputType „hidden“, hidden: true)
+     erscheinen nicht als leere Eingabe. Gemessen 08.12.2026: sie standen als „Breitengrad“, „Längengrad“ … im Reiter Objekt. */
+  function verdeckt(f) { return !!(f && (f.hidden === true || f.inputType === 'hidden')); }
+  function ohneEingabe(f) { return vomServer(A().feldPfad(f)) || verdeckt(f); }
 
   /* ── v3590 · Bestellung bei Junker Immobilien (Preise aus GET /preise, gerechnet von POST /preis) ── */
   var KUNDE = [['firma', 'Firma (optional)', 'text'], ['vorname', 'Vorname', 'text'], ['nachname', 'Nachname', 'text'], ['strasse', 'Straße', 'text'], ['hnr', 'Hausnummer', 'text'],
@@ -338,10 +344,10 @@
       html += '<div class="gp-reiter" data-reiter="' + ri + '"' + (ri ? ' hidden' : '') + '>';
       if (ri === 0) html += listeHtml(liste);
       r.liste.forEach(function (g) {
-        if (!g.fields.some(function (f) { return !vomServer(A().feldPfad(f)); })) return;
+        if (!g.fields.some(function (f) { return !ohneEingabe(f); })) return;
         html += '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">' + N(g.label) + '</h3>'
           + (g.description ? '<p class="gp-herk">' + N(g.description) + '</p>' : '') + '<div class="rnd-wiz-grid rnd-hub-felder">';
-        g.fields.forEach(function (f) { if (vomServer(A().feldPfad(f))) return; html += feldHtml(f, alle.length); alle.push(Object.assign(f, { _reiter: ri })); });
+        g.fields.forEach(function (f) { if (ohneEingabe(f)) return; html += feldHtml(f, alle.length); alle.push(Object.assign(f, { _reiter: ri })); });
         html += '</div></section>';
       });
       if (r.letzter) {

@@ -82,12 +82,48 @@
     var e = s && (s.enum || (s.items && s.items.enum));
     return Array.isArray(e) ? e.map(function (v) { return { value: String(v), label: String(v) }; }) : [];
   }
+  /* v6900 · Seit Formular-Revision 2026-12-01.2 (gemessen 08.12.2026 an der Testumgebung) stehen die BEDINGTEN Pflichtfelder
+     im obersten schema.allOf, vom Wurzelobjekt aus verschachtelt:
+       { if: { required:['construction'], properties:{ construction:{ required:['energyCertificate'], properties:{ energyCertificate:{ enum:['available'] } } } } },
+         then: { allOf:[ { required:['construction'], properties:{ construction:{ required:['energyEfficiencyClass'] } } } ] } }
+     Bis dahin standen sie am Elternknoten (Form 2026-10-14.1, unten weiter unterstuetzt). Ohne diese Auswertung meldete die
+     Oberflaeche „alle Pflichtangaben gefüllt“, und der Partner lehnte das Absenden ab (Energieklasse, Sanierungsjahr,
+     Umfang Grundriss, Eigentuemerdaten). Kleiner Auswerter: required, properties, enum, const, not, allOf, if/then/else. */
+  function erfuellt(s, w) {
+    if (!s || typeof s !== 'object') return true;
+    if (s.not && erfuellt(s.not, w)) return false;
+    if (Array.isArray(s.allOf) && !s.allOf.every(function (x) { return erfuellt(x, w); })) return false;
+    if (s.const !== undefined && w !== s.const) return false;
+    if (Array.isArray(s.enum) && s.enum.indexOf(w) < 0) return false;
+    if (Array.isArray(s.required)) {
+      if (!w || typeof w !== 'object') return false;
+      if (!s.required.every(function (k) { return w[k] !== undefined && w[k] !== null; })) return false;
+    }
+    if (s.properties && w && typeof w === 'object') {
+      if (!Object.keys(s.properties).every(function (k) { return w[k] === undefined || erfuellt(s.properties[k], w[k]); })) return false;
+    }
+    return true;
+  }
+  /* verlangt das (Teil-)Schema den Pfad als Pflicht? (descends via properties, sammelt allOf) */
+  function verlangt(s, teile) {
+    if (!s || typeof s !== 'object' || !teile.length) return false;
+    if (Array.isArray(s.allOf) && s.allOf.some(function (x) { return verlangt(x, teile); })) return true;
+    if (teile.length === 1) return Array.isArray(s.required) && s.required.indexOf(teile[0]) >= 0;
+    return !!(s.properties && verlangt(s.properties[teile[0]], teile.slice(1)));
+  }
+  function pflichtVonWurzel(schema, teile, data) {
+    return ((schema && schema.allOf) || []).some(function (x) {
+      if (!x || !x['if']) return false;
+      return erfuellt(x['if'], data) ? verlangt(x.then, teile) : verlangt(x['else'], teile);
+    });
+  }
   /* Pflichtfeld nach JSON Schema: der Elternknoten fuehrt den letzten Pfadteil in `required` (auch im then-Zweig von allOf, wenn die Bedingung zutrifft) */
   function pflicht(def, pfad, data) {
     var teile = String(pfad).split('.'), letzter = teile.pop();
     var eltern = teile.length ? schemaAn(def && def.schema, teile.join('.')) : (def && def.schema);
     if (!eltern) return false;
     if (Array.isArray(eltern.required) && eltern.required.indexOf(letzter) >= 0) return true;
+    if (pflichtVonWurzel(def && def.schema, teile.concat([letzter]), data || {})) return true;   /* v6900 */
     return (eltern.allOf || []).some(function (x) {
       if (!x || !x.then || !Array.isArray(x.then.required) || x.then.required.indexOf(letzter) < 0) return false;
       var bed = x['if'] && x['if'].properties; if (!bed) return false;
