@@ -8,6 +8,10 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6670 bis v6670l hinterland-1: Hinterland nach dem Sachwertfaktor (boG), Art der Zusatzfläche, Knopf „berechnen“ mit DealPilot-Näherung, BMF Fläche 2 · FERTIG 08.12.2026, Staging 38bed762e … (nicht Prod)
+Marcel 08.12.: „ja mach das alles so fertig … Näherung oder Formel … mit einem kleinen Knopf“. Recherche `Dateien/Konzepte/Hinterland-Naeherung-2026-12-08.md`, Kern `lib/hinterland.js` + `data/hinterland-ansaetze.json` (35 amtliche Einträge, Näherung 27,5 % aus 20 Ausschüssen, LOO 10,8 Pp), Prüfer `tools/hinterland-pruefen.mjs`, `wertermittlung-pruefen` B80. Prüfobjekt 2026-001 unverändert.
+**Offen (Marcel):** Gartenland mitverzinsen? Spanne → Mitte oder Näherung? Tiefenaufteilung? Staging-Kopien 2026-001 „rentierlich ja“. Prod nach Marcels Blick (backend + mb-backend bauen).
+
 ## ✓ v6720 gewerke-praxis-1: Standardstufe nach Gutachtenpraxis (ImmoWertA), Ableitung nach Baujahr, einstellbare Anteile, MFH-Texte, ohne ⓘ · FERTIG 08.12.2026, Staging 9823a6bf7 / bfdb28ca7 (nicht Prod)
 
 **Befund (Recherche, Bericht `Dateien/Konzepte/Standardstufe-Gewerke-Recherche-2026-12-08.md`):** Der Kennwert entsteht je Gewerk, die Gesamtstufe ist Ergebnis (ImmoWertA zu Anlage 4, IV.(III).5; GA Bielefeld Gebäudestandardkennzahl). Die Jahreszahlen der Anlage 4 sind Wärmeschutz ihrer Zeit (IV.(III).5 a), die Ableitung kannte das Baujahr nicht. Das amtliche Beispiel teilt die Heizung 0,6/0,4, gleichmäßig allein trägt es nicht. MFH nur Stufe 3 bis 5, weil nicht zeitgemäße Merkmale dort über einen Abschlag gehen (IV.(III).3). Fernwärme stand mit 4 ohne Anhalt im Text.
