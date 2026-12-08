@@ -47034,3 +47034,11 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** 9251670a5 (Schnitt-Skripte), Doku dieser Nachtrag.
 - **Nachweis:** freigabe-pruefung 0 ROT; Bildprüfung ohne Personennamen außer Marcel/Junker Solution; Konnektor-Schalter wieder alle an.
 - **Rest:** siehe `wissen/2026-12-07.md` Abschnitt „Abend“ (Offen-Liste 1–8). Neuer oberster Backlog-Punkt: Einrichtung komplett über den Connector (Investorenset, Einstellungen, Detailgrad am Konto statt nur im Browser). ViVi auf info@ nur an Musterhof 8 verknüpft; ViVi-Buchen per Connector gibt es nicht.
+
+## Rollout-Journal · 08.12.2026 · v6550 Einrichtung über den Connector: Detailgrad am Konto (nur Staging)
+
+- **Was:** (Marcel 07.12.2026 abends: „die einrichtung soll über den mcp gehen … und auch welche stufe man abruft“) Detailgrad `dp_detailgrad_zuletzt` am Konto (`vorgaben-sync.js` KEYS + NACHZUG, Connector-Werte gewinnen beim Zusammenführen, Sofort-Anwenden ohne Neuladen). `services/mcp/einrichtung.js` v6550: Schritt Detailgrad (setzbar, Partner-Deckel aus `partnerKunden.aktiveVerbindung`), Stammdaten für PDFs (user_settings `stammdaten`, Marke `mcp_angelegt`, `konto-stammdaten.js` führt zusammen), Schritt Hilfe als Link, Abschluss setzt `onboarding_fertig`. `frontend-konstanten.json detailgrad` aus `onboarding.js DETAILGRAD`. Ansicht `start-v6550`, `SERVER_VERSION` 6550. Buster v6550: vorgaben-sync.js, konto-stammdaten.js, sprung.js (nur index.html).
+- **Commit:** 8d42490fc (staging).
+- **Nachweis:** `mcp-einrichtung-pruefen` 188/188 inkl. Ansicht headless, `--live` 131/131; alle `mcp-*`, `mcp-pruefen` 166, vorschau, buster-ebenen, frontend-konstanten --pruefen, rechenkerne-spiegeln --pruefen RC 0. Staging: Backend neu gebaut (VERSION v6550 im Container). E2E mit eigenem Headless-Chrome und Testkonto `e2e-detailgrad@mcp-einrichtung-pruefer.dealpilot.test`: über `/mcp` Fortgeschritten gesetzt → App Stufe 2 (Einstellungen zeigen Fortgeschritten), dann Experte → Stufe 3, Bestandsnutzer ohne Kontowert → Browserwert 3 hochgeschrieben ohne Neuladen. Konto und OAuth-Clients gelöscht.
+- **Rest:** Prod-Rollout (Backend-Build). Marktbericht-Stufe bleibt je Abruf (keine Kontovorgabe), der Detailgrad deckelt sie. Aussehen bleibt bewusst je Gerät.
+
