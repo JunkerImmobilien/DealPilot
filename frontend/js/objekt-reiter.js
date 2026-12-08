@@ -1544,6 +1544,9 @@
       if (e.target.closest('#oe-vw-btn')) { verkehrswertSetzen(); return; }
       /* v3201 · Marcel 07.11.2026: die gespeicherten Berichte stehen in der Deal-Aktion - Absprung dorthin, Liste aufgeklappt */
       if (e.target.closest('#oe-mb-liste')) {
+        /* v6640 · Marcel 08.12.2026: die Liste steht jetzt hier im Reiter Objekt (mb-berichtsliste.js), auch im Modus
+           „Selbst nutzen“, der keinen Reiter Deal-Aktion hat. Ohne das Modul bleibt der alte Weg. */
+        if (window.DpMbBerichte && typeof window.DpMbBerichte.zeigen === 'function') { window.DpMbBerichte.zeigen(); return; }
         var host = document.getElementById('dab-mb-host');
         var sec = host ? host.closest('.sec') : document.getElementById('s8');
         var tabs = document.querySelectorAll('.tab');

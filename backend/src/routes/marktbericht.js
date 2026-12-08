@@ -225,6 +225,33 @@ router.get('/reports/replay', authenticate, readGet('/reports/replay'));
 router.get('/reports/fixtures', authenticate, readGet('/reports/fixtures'));
 router.get('/objects', authenticate, readGetLabelled('/objects', function (d) { return d.objects; }));           /* v942 */
 router.get('/objects/history', authenticate, readGetLabelled('/objects/history', function (d) { return d.history; })); /* v942 */
+/* v6640 · Marcel 08.12.2026 (Habighorst 17): Berichte ohne Objektbezug (alte Marktbericht-App, object_key geo:…) an
+   derselben Anschrift als VORSCHLAG in der Berichtsliste am Objekt, zugeordnet nur auf Klick. Die Anschrift kommt aus der
+   Objekt-Tabelle des angemeldeten Nutzers, nie aus dem Browser; das mb-Backend prüft sie genau (lib/bericht_zuordnung.js). */
+async function _objektAnschrift(req, ref) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(ref || ''))) return null;
+  const { query } = require('../db/pool');
+  const r = await query("SELECT data::jsonb->>'str' AS str, data::jsonb->>'hnr' AS hnr, data::jsonb->>'plz' AS plz FROM objects WHERE id = $1 AND user_id = $2", [ref, req.user.id]);
+  return r.rows[0] || null;
+}
+router.get('/objects/ohne-bezug', authenticate, async function (req, res) {
+  try {
+    const o = await _objektAnschrift(req, req.query && req.query.ref);
+    if (!o) return res.status(404).json({ error: 'objekt_nicht_gefunden' });
+    const p = new URLSearchParams({ user_id: String(req.user.id), str: o.str || '', hnr: o.hnr || '', plz: o.plz || '' });
+    const out = await forward('GET', '/objects/ohne-bezug', { query: p.toString() });
+    res.status(out.status).json(out.data);
+  } catch (e) { res.status(502).json({ error: 'mb_unreachable', message: e.message }); }
+});
+router.post('/objects/zuordnen', authenticate, async function (req, res) {
+  try {
+    const b = req.body || {};
+    const o = await _objektAnschrift(req, b.ref);
+    if (!o) return res.status(404).json({ error: 'objekt_nicht_gefunden' });
+    const out = await forward('POST', '/objects/zuordnen', { body: { user_id: String(req.user.id), report_id: b.report_id, ref: String(b.ref), str: o.str, hnr: o.hnr, plz: o.plz } });
+    res.status(out.status).json(out.data);
+  } catch (e) { res.status(502).json({ error: 'mb_unreachable', message: e.message }); }
+});
 /* v2630 · indikativer Beleihungswert-Check aus den gespeicherten Berichten (kein Abruf, keine Kosten) */
 router.post('/beleihungswert', authenticate, async function (req, res) {
   try {

@@ -3050,6 +3050,8 @@ function dpMbAbrufZeigen() {
   }, 350);
 }
 function dpMbBerichteZeigen() {
+  /* v6640 · die Berichte stehen im Reiter Objekt (mb-berichtsliste.js), dort auch im Modus „Selbst nutzen“ */
+  if (window.DpMbBerichte && typeof window.DpMbBerichte.zeigen === 'function') { window.DpMbBerichte.zeigen(); return; }
   try { if (document.body.classList.contains('mb-standalone-active') && typeof window._mbLeiseSchliessen === 'function') window._mbLeiseSchliessen(); } catch (e) {}
   if (typeof setMainView === 'function') { try { setMainView('single'); } catch (e) {} }
   var host = document.getElementById('dab-mb-host');
