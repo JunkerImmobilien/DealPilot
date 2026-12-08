@@ -1409,7 +1409,7 @@ label.dp-required.qc-required::after {
           
           <div class="f"><label>Zusätzliche Fläche / Hinterland (m²)</label><div class="iw"><input id="hinterland_qm" type="text" inputmode="decimal" placeholder="außerhalb des Baulands" class="tr"><span class="sfx">m²</span></div></div>
       <!-- hinterland-1 · 08.12.2026 · Knopf „berechnen“: Vorschlag (amtlich, sonst DealPilot-Näherung), Übernahme nur per Klick (hinterland-vorschlag.js) -->
-      <div class="f"><label>Wertansatz Hinterland (€/m²) <button type="button" class="btn-brw" id="hinterland-btn" onclick="DpHinterland.berechnen()" title="Wertansatz vorschlagen: amtlicher Ansatz des Gutachterausschusses, sonst DealPilot-Näherung. Übernommen wird nur per Klick." style="padding:0 7px;font-size:11px;margin-left:4px">berechnen</button></label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div><input type="hidden" id="hinterland_herkunft"></div>
+      <div class="f"><label>Wertansatz Hinterland (€/m²) <button type="button" id="hinterland-btn" onclick="DpHinterland.berechnen()" title="Wertansatz vorschlagen: amtlicher Ansatz des Gutachterausschusses, sonst DealPilot-Näherung. Übernommen wird nur per Klick." style="margin-left:6px;padding:0 6px;font-size:10.5px;line-height:15px;height:17px;border:1px solid var(--wl-c9a84c, #C9A84C);border-radius:4px;background:transparent;color:inherit;cursor:pointer;vertical-align:baseline">berechnen</button></label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div><input type="hidden" id="hinterland_herkunft"></div>
       <!-- hinterland-1 · Art statt Haken „rentierlich“ (Altbestand: rentierlich ja = verpachtet); hinterland_rentierlich folgt versteckt -->
       <div class="f"><label>Art der Zusatzfläche</label><div class="iw"><select id="hinterland_art">
         <option value="">Garten / Hinterland · ohne eigenen Ertrag (Standard)</option>
@@ -4303,7 +4303,7 @@ label.dp-required.qc-required::after {
 <script src="js/qc-bridge.js?v=v6540"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
 <script src="js/flurstueck-vorschlag.js?v=v6610a"></script>
-<script src="js/hinterland-vorschlag.js?v=v6670"></script>
+<script src="js/hinterland-vorschlag.js?v=v6670g"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
 <script src="js/objektart-felder.js?v=v5470d4"></script>
