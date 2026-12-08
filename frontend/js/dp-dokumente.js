@@ -1251,7 +1251,7 @@
   async function bankEigen() {
     var B = D(), o = objektKopf(), key = window._currentObjKey;
     var name = 'Finanzierungsunterlage · selbst genutzt';
-    var z = await Promise.all([basis('Investment Case · Bankfassung'), objektInfo(key, o.adresse), stufe3Bericht(), pinKarte(o.adresse)]);
+    var z = await Promise.all([basis('Bankfassung · selbst genutzt'), objektInfo(key, o.adresse), stufe3Bericht(), pinKarte(o.adresse)]);
     var c = z[0], info = z[1], fotos = info.fotos, P3 = z[2]; if (z[3]) info.karte = z[3]; c.zeile = o.adresse; o.seq = info.seq || o.seq;
     var BW = await belwLaden(P3 && P3._report_id);
     var VW = eigenWert(B, P3);
