@@ -8,6 +8,10 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v7110 OpenAI-Adresse als Einstellung (EU-Datenresidenz vorbereitet) · FERTIG 08.12.2026, Staging df696d404 (nicht Prod)
+**Befund:** 11 Stellen hatten fest `api.openai.com`, kein EU-Endpunkt. Jetzt `kiSchluessel.openaiUrl(pfad, eigener)`: mit `OPENAI_BASE_URL` geht nur unser Server-Schlüssel an die EU-Adresse, ein eigener Kundenschlüssel bleibt auf der Standardadresse (gehört zu seinem Projekt). Realtime leitet wss ab, mb-Backend liest dieselbe Einstellung. ki-deckel-pruefen erkennt die neue Aufrufform (GRÜN). Im Staging-Container 5/5 Fälle der Adresswahl richtig, Einstellung leer, also unverändert.
+**Offen:** (1) Marcel fragt beim OpenAI-Vertrieb die EU-Datenresidenz an (Text 08.12. im Chat). (2) Neues Projekt Region Europe, Schlüssel von Marcel in die .env (OPENAI_API_KEY und OPENAI_BASE_URL=https://eu.api.openai.com/v1), dann jede KI-Funktion auf Staging einmal echt durchmessen. (3) Datenschutzerklärung und AVV-Seite nachziehen (OpenAI Ireland, Responses API, EU). (4) Prod.
+
 ## ✓ v7070 bis v7100 BelWertV im Erbbaurecht (Auslegung zu § 21), Bankfassung selbst genutzt, Gutachten-Zahlungsstand · FERTIG 08.12.2026, Staging 1b067c7fa / 1b94e4f74 / 941b1bfc4 / 19cbe4883 / f91719c7f (nicht Prod)
 **Befund:** Bericht 705 (EFH im Erbbaurecht) hatte einen Beleihungswert über dem Sachwert des Berichts, weil der volle Bodenwert stand. Nach der Recherche (Dateien/Konzepte/BelWertV-Recherche-2026-12-08.md Abschnitt 6) rechnet der Kern Volleigentum minus drei Abschläge, den Erbbauzins je nach Bestehenbleiben vom Wert oder als Vorlast. Habighorst gemessen: 396.000 → 357.000 (v7070) → 322.000 / 342.000 € (v7100).
 **Offen:** (1) Höhe des Vermietungsabzugs § 4 Abs. 2 Satz 2 belegen. (2) Volksbank-PDFs Habighorst neu erzeugen. (3) Prod.
