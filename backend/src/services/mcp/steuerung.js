@@ -200,12 +200,54 @@ function _mpiAus(m) {
   Object.keys(o).forEach((k) => { if (o[k] === undefined) delete o[k]; });
   return o;
 }
+/* v7130 · Marcel 08.12.2026 (Demo Akquise-Ablauf, Schritt 3): das Quick-Check-Fenster fragt von sich aus mit Ja und Nein nach der
+   Marktpreisindikation. Das Ja läuft über den bestehenden Weg mit Preisansage und Einmal-Token (marktpreis_ohne_objekt, dann genau dessen
+   naechster_aufruf, Regel 4). Danach rechnet das Fenster quickcheck_auswertung mit marktbericht_report_id neu: der eigene, schon bezahlte
+   Bericht (telegramMarktService.bericht, fremder Bericht = nicht gefunden) wird zur Karte, nichts wird ein zweites Mal verbraucht.
+   mpi_frage sagt dem Fenster, ob gefragt werden kann (Straße mit Hausnummer, Objektart, Fläche, Baujahr) und wie viele Abrufe frei sind. */
+async function mpiAusBericht(ctx, reportId, a) {
+  const d = deps();
+  let r = null;
+  try { r = await d.markt.bericht(ctx.userId, reportId); } catch (e) { r = null; }
+  if (!r || !r.ok || !r.data) return { status: 'fehler', hinweis: 'Den Bericht ' + String(reportId).slice(0, 20) + ' gibt es in diesem Konto nicht. Gerechnet ohne Marktspanne.' };
+  const karte = d.qc.karteAusBericht(r.data, Number(a.wohnflaeche) || 0);
+  if (!karte || !karte.mw) return { status: 'keine_daten', report_id: r.report_id, hinweis: 'Der Bericht enthält keine Marktspanne. Gerechnet ohne.' };
+  const jetzt = new Date(d.jetzt()).toISOString();
+  const frei = d.freiAus({ strasse: [a.strasse, a.hausnummer].filter(Boolean).join(' '), plz: a.plz, ort: a.ort, objektart: a.objektart, wohnflaeche: a.wohnflaeche, baujahr: a.baujahr });
+  if (!frei.fehlt.length) {
+    const m = { schluessel: mpiSchluessel(frei.frei), report_id: r.report_id || null, abgerufen_am: jetzt, karte: karte, zustimmung: 'Ja im Quick-Check-Fenster (Preisansage mit Einmal-Token)' };
+    try { await d.query('INSERT INTO mcp_mpi_merker (user_id, schluessel, mpi) VALUES ($1,$2,$3::jsonb) ON CONFLICT (user_id, schluessel) DO UPDATE SET mpi = EXCLUDED.mpi, abgerufen_at = NOW()', [ctx.userId, m.schluessel, JSON.stringify(m)]); } catch (e) { /* Merker ist Komfort */ }
+  }
+  return { status: 'aus_bericht', karte: karte, report_id: r.report_id || null, abgerufen_am: jetzt, hinweis: 'Marktspanne aus deiner Marktpreisindikation (Bericht ' + (r.report_id || reportId) + '), nichts erneut verbraucht.' };
+}
+async function mpiFrage(ctx, a) {
+  const d = deps();
+  const frei = d.freiAus({ strasse: [a.strasse, a.hausnummer].filter(Boolean).join(' '), plz: a.plz, ort: a.ort, objektart: a.objektart, wohnflaeche: a.wohnflaeche, baujahr: a.baujahr });
+  let rest = null; try { rest = await d.rest(ctx.userId); } catch (e) { rest = null; }
+  if (frei.fehlt.length) return { moeglich: false, fehlt: frei.fehlt, hinweis: 'Für eine Marktpreisindikation fehlt: ' + frei.fehlt.join(', ') + '. Mit der vollständigen Anschrift geht es.' };
+  if (rest != null && rest < 1) return { moeglich: false, kontingent_frei: 0, hinweis: 'Das Kontingent für Marktpreisindikationen ist aufgebraucht (0 Abrufe frei).' };
+  return { moeglich: true, kontingent_frei: rest, kostet_abrufe: 1,
+    frage: 'Soll ich eine Marktpreisindikation abrufen? Das kostet 1 Abruf aus deinem Kontingent' + (rest != null ? ' (' + rest + (rest === 1 ? ' Abruf' : ' Abrufe') + ' frei)' : '') + '. Danach steht die Marktspanne im Urteil.',
+    preisansage: { name: 'marktpreis_ohne_objekt', arguments: { strasse: [a.strasse, a.hausnummer].filter(Boolean).join(' '), plz: String(a.plz), ort: String(a.ort),
+      objektart: frei.frei.objart, wohnflaeche: frei.frei.wfl, baujahr: frei.frei.baujahr } } };
+}
 /** Hülle um quickcheck_auswertung (nur mit ausdrücklich eingeschalteter Einstellung, nur bei vollständigen Pflichtangaben) */
 function qcHuelle(orig) {
   const f = async function (ctx, a, opt) {
     if ((opt && opt.markt) || !a || a.akquise_vorgang) return orig(ctx, a, opt);
+    if (a.marktbericht_report_id != null && a.marktbericht_report_id !== '') {   /* v7130 */
+      const aa = Object.assign({}, a); delete aa.marktbericht_report_id;
+      const m = await mpiAusBericht(ctx, a.marktbericht_report_id, aa);
+      const r = await orig(ctx, aa, Object.assign({}, opt || {}, m.karte && m.karte.mw ? { markt: m.karte } : {}));
+      if (r && typeof r === 'object') r.marktpreisindikation = _mpiAus(m);
+      return r;
+    }
     let ein = false; try { ein = await an(ctx.userId, 'quickcheck'); } catch (e) { ein = false; }
-    if (!ein) return orig(ctx, a, opt);
+    if (!ein) {
+      const r = await orig(ctx, a, opt);
+      if (r && typeof r === 'object' && r.ok === true && !r.marktpreisindikation) { try { r.mpi_frage = await mpiFrage(ctx, a); } catch (e) { /* ohne Frage */ } }
+      return r;
+    }
     let fehlt = []; try { fehlt = deps().qc.pflichtPruefen(Object.assign({}, a)); } catch (e) { fehlt = ['?']; }
     if (fehlt.length) return orig(ctx, a, opt);   /* erst fragen, dann kosten */
     const m = await mpiFuerQuickcheck(ctx, a);

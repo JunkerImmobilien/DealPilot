@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/quickcheck-v6400.html';   /* v6170 · Ansicht kennzeichnet die angenommene Miete */
+const UI_URI = 'ui://dealpilot/quickcheck-v7130.html';   /* v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
 const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
 
 const rk = () => require('../rechenkerne');
@@ -151,6 +151,7 @@ const PARAMETER = { type: 'object', additionalProperties: false, properties: {  
   miete_kueche_monat: { type: 'number', description: 'davon Küche im Monat in Euro' },
   miete_sonstiges_monat: { type: 'number', description: 'davon Sonstiges im Monat in Euro' },
   akquise_vorgang: { type: 'string', description: 'v6130 · vorgang aus akquise_expose: nimmt die dort gespeicherte Marktpreisindikation (Marktspanne) mit, kostet nichts' },
+  marktbericht_report_id: { type: ['integer', 'string'], description: 'v7130 · report_id einer eigenen Marktpreisindikation (aus marktpreis_ohne_objekt_abrufen nach dem Ja des Nutzers): die Marktspanne kommt in die Auswertung, nichts wird erneut verbraucht' },
   objekt_id: { type: 'string', maxLength: 40, description: 'Objekt-UUID aus objekte_liste, wenn ein bestehendes Objekt geprüft wird: das Urteil (Preis über Markt, also verhandeln) misst den Kaufpreis dann an dessen gespeichertem Verkehrswert (Gutachten, Bank oder DealPilot-Bewertung), sonst am Durchschnitt der Gegend. Nichts wird gespeichert' }
 } };
 
@@ -265,6 +266,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
     try { const g = await _deps.akquiseMiete(ctx.userId, a.akquise_vorgang); if (require('./mietannahme').gilt(g, a.nettokaltmiete_monat)) mieteVorgang = g; } catch (e) { mieteVorgang = null; }
   }
   delete a.akquise_vorgang;
+  delete a.marktbericht_report_id;   /* v7130 · nur die Hülle (steuerung.js) liest ihn */
   /* marktvergleich-2 · Marcel 07.12.2026: ein Quick-Check zu einem bestehenden Objekt bekommt dessen gespeicherten Verkehrswert
      mit, das Urteil misst den Kaufpreis daran. Ohne objekt_id (oder ohne Verkehrswert am Objekt) alles wie bisher. */
   const objektId = a.objekt_id ? String(a.objekt_id) : null;
@@ -546,6 +548,7 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   entfaellt: { type: 'array', items: { type: 'string' } }, so_sagen: S,
   verhandlung: { type: ['object', 'null'] }, marktpreisindikation: { type: ['object', 'null'] },   /* v6130 */
   miete_annahme: { type: ['object', 'null'] },   /* v6170 */
+  mpi_frage: { type: ['object', 'null'] },   /* v7130 · Ja/Nein-Karte zur Marktpreisindikation (steuerung.js mpiFrage) */
   verkehrswert_objekt: { type: ['object', 'null'] }   /* marktvergleich-2 */
 } };
 

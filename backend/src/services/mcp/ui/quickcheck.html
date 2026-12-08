@@ -272,10 +272,38 @@ button:disabled{opacity:.55;cursor:default}
       + karte('kpi', 'Kennzahlen', GROSS.kpi[1](), 'breit')
       + karte('ann', 'Annahmen', annahmen(e), 'breit', true)
       + '</div>'
+      + mpiKarte(e)
       + schluss(e)
       + '<div id="aktion"></div>';
     app.innerHTML = h;
     melden();
+  }
+  /* v7130 · Marcel 08.12.2026: das Fenster fragt von sich aus nach der Marktpreisindikation. Ja = Preisansage (marktpreis_ohne_objekt)
+     und genau deren naechster_aufruf mit Einmal-Token, danach quickcheck_auswertung mit marktbericht_report_id. Kontingent als Zahl der
+     Abrufe, nie Euro. Ohne Anschrift kein Knopf, nur der Hinweis. */
+  function mpiKarte(e) {
+    var f = e.mpi_frage; if (!f) return '';
+    if (!f.moeglich) return '<section class="karte" id="mpi" style="margin-top:12px"><span class="lab">Marktpreisindikation</span><p class="fuss">' + esc(f.hinweis || '') + '</p></section>';
+    return '<section class="karte" id="mpi" style="margin-top:12px"><span class="lab">Marktpreisindikation' + (f.kontingent_frei != null ? ' · ' + esc(String(f.kontingent_frei)) + (f.kontingent_frei === 1 ? ' Abruf frei' : ' Abrufe frei') : '') + '</span>'
+      + '<p>' + esc(f.frage) + '</p><div class="knopfe"><button class="p" data-mpi="ja">Ja, abrufen</button><button data-mpi="nein">Nein</button></div><p class="fuss" id="mpi-stand"></p></section>';
+  }
+  function mpiAbrufen(knopf) {
+    var e = stand.e, f = e && e.mpi_frage, st = document.getElementById('mpi-stand');
+    if (!f || !f.preisansage) return;
+    var alle = document.querySelectorAll('[data-mpi]'); for (var i = 0; i < alle.length; i++) alle[i].disabled = true;
+    function fehler(t) { if (st) st.textContent = t; for (var j = 0; j < alle.length; j++) alle[j].disabled = false; melden(); }
+    if (st) st.textContent = 'Preis wird angefragt …'; melden();
+    Promise.resolve(werkzeug(f.preisansage.name, f.preisansage.arguments)).then(function (r) {
+      var a = ergebnis(r);
+      if (!a || !a.naechster_aufruf) return fehler((a && (a.hinweis || a.fehler)) || 'Die Preisansage kam nicht zurück. Nichts verbraucht.');
+      if (st) st.textContent = 'Wird abgerufen …'; melden();
+      return Promise.resolve(werkzeug(a.naechster_aufruf.name, a.naechster_aufruf.arguments)).then(function (r2) {
+        var b = ergebnis(r2), rid = b && (b.report_id || (b.zahlen && b.zahlen.report_id));
+        if (!rid) return fehler((b && (b.hinweis || b.fehler)) || 'Der Abruf hat keine Marktpreisindikation geliefert.');
+        var args = argumente(); args.marktbericht_report_id = rid;
+        return Promise.resolve(werkzeug('quickcheck_auswertung', args)).then(function (r3) { var j = ergebnis(r3); if (j) zeigen(j); else fehler('Abgerufen. Neu rechnen hat nicht geklappt.'); });
+      });
+    }, function () { fehler('Die Verbindung hat nicht geklappt. Nichts verbraucht.'); }).catch(function () { fehler('Das hat nicht geklappt.'); });
   }
   function kopfzeile(e) {
     var ein = (e && e.eingaben) || {};
@@ -426,6 +454,8 @@ button:disabled{opacity:.55;cursor:default}
     if (b.getAttribute('data-schliessen')) return zu();
     if (b.getAttribute('data-gross')) { var g = GROSS[b.getAttribute('data-gross')]; if (g) auf('<h2>' + esc(g[0]) + '</h2>' + g[1](true), true); return; }
     if (b.getAttribute('data-maske')) return maske([]);
+    if (b.getAttribute('data-mpi') === 'ja') return mpiAbrufen(b);   /* v7130 */
+    if (b.getAttribute('data-mpi') === 'nein') { var mk = document.getElementById('mpi'); if (mk) mk.parentNode.removeChild(mk); melden(); return; }
     if (b.getAttribute('data-lage')) {
       var e = stand.e; if (!e || !e.eingaben) return;
       var a = argumente(); a.lageklasse = b.getAttribute('data-lage');
