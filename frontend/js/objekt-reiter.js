@@ -448,11 +448,11 @@
     var zu = !!ziel._zu;
     ziel.innerHTML = '<section class="oe-ud' + (zu ? ' oe-ud-zu' : '') + '" aria-label="Unterschiede zum Bericht vom ' + esc(dA) + '">'
       + '<div class="oe-ud-kopf">'
-      + '<button type="button" class="oe-ud-auf" aria-expanded="' + (!zu) + '" title="ein- oder ausklappen"><span class="oe-ud-chev" aria-hidden="true">' + (zu ? '▸' : '▾') + '</span>'
+      + '<button type="button" class="oe-ud-auf btn-clean" aria-expanded="' + (!zu) + '" title="ein- oder ausklappen"><span class="oe-ud-chev" aria-hidden="true">' + (zu ? '▸' : '▾') + '</span>'
       + '<span class="oe-ud-titel">Unterschiede zum Bericht vom ' + esc(dA) + '</span></button>'
       + erg + '<span class="oe-ud-anz">' + pos + ' im Rechenweg anders</span>'
-      + '<span class="oe-ud-nav"><button type="button" class="oe-ud-zur" aria-label="vorige Position">‹</button><span class="oe-ud-zahl">1 / ' + zeilen.length + '</span>'
-      + '<button type="button" class="oe-ud-vor" aria-label="nächste Position">›</button></span></div>'
+      + '<span class="oe-ud-nav"><button type="button" class="oe-ud-zur btn-clean" aria-label="vorige Position">‹</button><span class="oe-ud-zahl">1 / ' + zeilen.length + '</span>'
+      + '<button type="button" class="oe-ud-vor btn-clean" aria-label="nächste Position">›</button></span></div>'
       + '<div class="oe-ud-bahn" tabindex="0" role="group" aria-roledescription="Karussell" aria-label="Positionen, mit den Pfeiltasten blättern">' + zeilen.map(karte).join('') + '</div>'
       + '<div class="oe-ud-punkte" aria-hidden="true">' + zeilen.map(function (z, n) { return '<i data-ud-p="' + n + '"' + (n === 0 ? ' class="an"' : '') + '></i>'; }).join('') + '</div>'
       + '</section>';

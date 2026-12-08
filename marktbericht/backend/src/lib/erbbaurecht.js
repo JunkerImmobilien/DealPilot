@@ -30,8 +30,17 @@
    bekommt, ist deshalb IMMER Volleigentum.
    ═══════════════════════════════════════════════════════════════════════ */
 
-export const ZINSSATZ_ANGEMESSEN = 3.5;   /* Wohnen, marktüblich 3-5 % */
-export const ENTSCHAEDIGUNG_PCT = 66.67;  /* § 27 ErbbauRG, Minimum Wohnraum */
+/* v6790 · KEINE bundesweite Vorgabe fuer den angemessenen Erbbauzinssatz mehr (Marcel 08.12.2026:
+   „nein" zur Frage, ob 3,5 % bleiben sollen). Bis v6790 stand hier 3.5 als „Marktmitte". Jetzt:
+   oertlicher Satz aus dem Register oder eigene Angabe, hilfsweise der Liegenschaftszins des Berichts
+   (ImmoWertA 50.1). Ohne beides und mit bekanntem Vertragszins fehlt die Angabe ('zinssatz_angemessen'),
+   der Bericht nennt den Weg zum Grundstuecksmarktbericht des zustaendigen Ausschusses. */
+export const ZINSSATZ_ANGEMESSEN = null;
+/* v6790 · Annahme, kein Gesetz: § 27 Abs. 2 ErbbauRG verlangt zwei Drittel nur bei Erbbaurechten zur
+   Wohnversorgung minderbemittelter Bevoelkerungskreise, sonst regelt der Vertrag die Hoehe (Abs. 1).
+   Hier stand bis v6790 „Minimum Wohnraum". Die Vorgabe 66,67 % bleibt (Marcel 08.12.2026), als Annahme
+   gekennzeichnet (annahmen.entschaedigungHerkunft = 'annahme'). */
+export const ENTSCHAEDIGUNG_PCT = 66.67;
 
 /* § 193 Abs. 4 S. 3 BewG. Gleiche Tabelle wie im Frontend. */
 const LIZ_NACH_ART = {
@@ -114,13 +123,20 @@ export function compute(e = {}) {
 
   let zsAng = zahl(e.zinssatzAngemessen);
   let zsAngHerkunft = 'angegeben';
+  const zinsVertragEin = zahl(e.erbbauzins);
+  const zinsBekannt = zinsVertragEin != null && zinsVertragEin >= 0;
   if (!(zsAng > 0)) {
     if (lizUebergeben) { zsAng = liz; zsAngHerkunft = 'liegenschaftszins'; }
-    else { zsAng = ZINSSATZ_ANGEMESSEN; zsAngHerkunft = 'marktmitte'; }
+    else if (zinsBekannt) {
+      /* v6790 · keine erfundene Marktmitte: ohne Satz kein Wert, sondern der Weg dorthin */
+      out.fehlt.push('zinssatz_angemessen');
+      return out;
+    } else { zsAng = null; zsAngHerkunft = 'nicht_benoetigt'; }   /* ohne Vertragszins Differenz null */
   }
 
   let ent = zahl(e.entschaedigungPct);
-  if (ent == null || ent < 0) ent = ENTSCHAEDIGUNG_PCT;
+  let entHerkunft = 'angegeben';
+  if (ent == null || ent < 0) { ent = ENTSCHAEDIGUNG_PCT; entHerkunft = 'annahme'; }
   if (ent > 100) ent = 100;
 
   /* === v1342 - EIN MARKTABGELEITETER KOEFFIZIENT SCHLAEGT DIE FORMEL ==
@@ -170,9 +186,8 @@ export function compute(e = {}) {
   const gebaeudeanteil = Math.max(0, voll - bw);
 
 
-  const zinsAngemessenEur = bw * (zsAng / 100);
-  let zinsVertragEur = zahl(e.erbbauzins);
-  const zinsBekannt = zinsVertragEur != null && zinsVertragEur >= 0;
+  const zinsAngemessenEur = zsAng != null ? bw * (zsAng / 100) : 0;
+  let zinsVertragEur = zinsVertragEin;
   if (!zinsBekannt) {
     zinsVertragEur = zinsAngemessenEur;
     out.hinweise.push('Kein Erbbauzins angegeben. Gerechnet wird mit einem marktgerechten Vertrag. '
@@ -245,6 +260,7 @@ export function compute(e = {}) {
     restlaufzeit: rlz, restnutzungsdauer: rnd, zinsGeschaetzt: !zinsBekannt,
     kapitalzinsHerkunft: lizUebergeben ? 'liegenschaftszins' : 'bewg193',
     zinssatzAngemessenHerkunft: zsAngHerkunft,
+    entschaedigungHerkunft: entHerkunft,
     quelle: lizUebergeben
       ? '§ 50 ImmoWertV 2021 mit ImmoWertA 50.1, 50.(2).1 und 50.(2).5, Entschädigung § 27 ErbbauRG'
       : '§ 50 ImmoWertV 2021, Näherung ohne Liegenschaftszins (Zinssätze § 193 Abs. 4 BewG), Entschädigung § 27 ErbbauRG',
@@ -303,6 +319,12 @@ export const SATZ_OHNE_BODENWERT = 'Grundstück im Erbbaurecht. Der Bodenwert is
   + 'der Wert gilt für das Erbbaurecht ohne Bodenwertanteil. Mit Erbbauzins und Restlaufzeit lässt er '
   + 'sich genauer bestimmen.';
 
+/* v6790 · der Satz, wenn der angemessene Erbbauzinssatz fehlt. Der Orchestrator haengt den Weg zum
+   zustaendigen Ausschuss an (quellen_links.js), hier steht nur, was ueberall gilt. */
+export const SATZ_FEHLT = 'Ein angemessener Erbbauzinssatz ist für diesen Ort nicht hinterlegt. Gutachterausschüsse '
+  + 'veröffentlichen ihn, wo vorhanden, im Grundstücksmarktbericht. Als eigene Angabe im Reiter Objekt eingetragen, '
+  + 'rechnet der Bericht damit.';
+
 export function vorlaeufigOhneBodenwert(e = {}) {
   const voll = zahl(e.volleigentum);
   const bw = zahl(e.bodenwert);
@@ -314,11 +336,14 @@ export function vorlaeufigOhneBodenwert(e = {}) {
   const wert = Math.max(0, voll - bw);
   /* Mit bekanntem Erbbauzins laesst sich der JAEHRLICHE Unterschied zum angemessenen Zins schon nennen,
      sein Barwert (§ 50 Abs. 3) braucht die Restlaufzeit. Genannt, nicht eingerechnet. */
+  /* v6790 · keine Vorgabe 3,5 % mehr: eigene Angabe oder oertlicher Satz, hilfsweise der Liegenschaftszins
+     (ImmoWertA 50.1, wie compute), sonst wird der Unterschied nicht genannt, sondern der Satz fehlt. */
   let zsAng = zahl(e.zinssatzAngemessen);
-  if (!(zsAng > 0)) zsAng = ZINSSATZ_ANGEMESSEN;
-  const zinsAng = zinsVertrag != null ? Math.round(bw * zsAng / 100) : null;
+  if (!(zsAng > 0)) zsAng = zahl(e.kapitalzins) > 0 ? zahl(e.kapitalzins) : null;
+  if (zinsVertrag != null && zsAng == null) fehlt.push('zinssatz_angemessen');
+  const zinsAng = (zinsVertrag != null && zsAng != null) ? Math.round(bw * zsAng / 100) : null;
   const tausend = (n) => Math.round(n).toLocaleString('de-DE');
-  const zinsSatz = zinsVertrag == null ? null
+  const zinsSatz = (zinsVertrag == null || zsAng == null) ? (zinsVertrag != null ? SATZ_FEHLT : null)
     : 'Vereinbart sind ' + tausend(zinsVertrag) + ' € Erbbauzins im Jahr. Angemessen wären bei '
       + String(zsAng).replace('.', ',') + ' % des Bodenwerts rund ' + tausend(zinsAng) + ' € im Jahr. '
       + (zinsAng > zinsVertrag
@@ -339,13 +364,15 @@ export function vorlaeufigOhneBodenwert(e = {}) {
     },
     annahmen: {
       zinssatzAngemessen: zinsVertrag != null ? zsAng : null, kapitalzins: null, entschaedigungPct: null,
+      zinssatzAngemessenHerkunft: zsAng == null ? 'fehlt' : (zahl(e.zinssatzAngemessen) > 0 ? 'angegeben' : 'liegenschaftszins'),
       restlaufzeit: null, restnutzungsdauer: zahl(e.restnutzungsdauer), zinsGeschaetzt: null,
       quelle: '§ 50 ImmoWertV 2021, vorläufig ohne Bodenwertanteil des Erbbaurechts',
     },
     markt: null,
     hinweise: [
       SATZ_OHNE_BODENWERT,
-      'Vorläufig: Ohne Restlaufzeit bleiben ein Vorteil oder Nachteil aus dem vereinbarten Erbbauzins '
+      'Vorläufig: Ohne ' + (fehlt.includes('restlaufzeit') ? 'Restlaufzeit' : 'angemessenen Erbbauzinssatz')
+        + ' bleiben ein Vorteil oder Nachteil aus dem vereinbarten Erbbauzins '
         + 'und der Heimfall bei Ablauf des Vertrags unberücksichtigt.',
     ].concat(zinsSatz ? [zinsSatz] : []),
   };
@@ -385,31 +412,50 @@ export function rechenweg(r, kontext = {}) {
     betrag: t.bodenwert, einheit: 'eur', art: 'minus' });
   z.push({ nr: 3, text: 'Gebäudewertanteil', betrag: t.gebaeudeanteil, einheit: 'eur', art: 'ergebnis' });
   if (r.vorlaeufig) {
-    z.push({ nr: 4, text: 'Vorteil oder Nachteil aus dem Erbbauzins und Heimfall: ohne Restlaufzeit nicht rechenbar, deshalb nicht eingerechnet',
+    const _ohne = (r.fehlt || []).includes('restlaufzeit') || !(r.fehlt || []).includes('zinssatz_angemessen')
+      ? 'ohne Restlaufzeit' : 'ohne angemessenen Erbbauzinssatz';   /* v6790 */
+    z.push({ nr: 4, text: 'Vorteil oder Nachteil aus dem Erbbauzins und Heimfall: ' + _ohne + ' nicht rechenbar, deshalb nicht eingerechnet'
+      + ((r.fehlt || []).includes('zinssatz_angemessen') ? '. Den Satz veröffentlicht, wo vorhanden, der Gutachterausschuss im Grundstücksmarktbericht'
+        + (kontext.ausschuss ? ' (' + String(kontext.ausschuss).replace(/^(Der|Die|Das)\s+/, '') + ')' : '') : ''),
       betrag: null, einheit: null, art: 'info' });
     z.push({ nr: 5, text: 'Vorläufiger Wert des Erbbaurechts ohne Bodenwertanteil', betrag: r.erbbaurechtswert, einheit: 'eur', art: 'ergebnis' });
     return { zeilen: z, fundstelle: '§ 50 ImmoWertV, ImmoWertA 50' };
   }
   const zsAng = zahl(a.zinssatzAngemessen);
+  /* v6790 · gespeicherte Berichte bis v6790 ohne Herkunft rechneten mit der bundesweiten Vorgabe 3,5 %: sie werden
+     nicht umgerechnet, der Rechenweg sagt aber, dass die Vorgabe nicht mehr gilt, und nennt den Weg (Hinweis statt Umrechnung). */
+  const _weg = kontext.ausschuss ? 'Erfragen beim ' + String(kontext.ausschuss).replace(/^(Der|Die|Das)\s+/, '').replace(/^Oberer /, 'Oberen ')
+    : 'Den örtlichen Satz veröffentlicht, wo vorhanden, der Gutachterausschuss im Grundstücksmarktbericht';
   const herkAng = a.zinssatzAngemessenHerkunft === 'angegeben'
     ? (a.zinsQuelle && a.zinsQuelle !== 'eigene Angabe' ? 'vom Gutachterausschuss vor Ort: ' + a.zinsQuelle : 'eigene Angabe')
     : a.zinssatzAngemessenHerkunft === 'liegenschaftszins'
-      ? 'kein örtlicher Satz veröffentlicht, hilfsweise der Liegenschaftszins (ImmoWertA 50.1)'
-      : 'bundesweite Marktmitte, kein örtlicher Satz';
-  z.push({ nr: 4, text: 'Angemessener Erbbauzins: ' + _tsd(t.bodenwert) + ' € × ' + _pz(zsAng, 2) + ' % (' + herkAng + ')',
-    betrag: t.zinsAngemessenEur, einheit: 'eur_jahr', art: 'wert' });
+      ? 'kein örtlicher Satz veröffentlicht, hilfsweise der Liegenschaftszins (ImmoWertA 50.1). ' + _weg
+      : (a.zinssatzAngemessenHerkunft === 'marktmitte' || (a.zinssatzAngemessenHerkunft == null && zsAng === 3.5))
+        ? 'bundesweite Vorgabe bis 08.12.2026, gilt nicht mehr. ' + _weg
+        : 'Angabe zum Objekt';
+  if (a.zinssatzAngemessenHerkunft === 'nicht_benoetigt' || zsAng == null) {
+    z.push({ nr: 4, text: 'Angemessener Erbbauzins: nicht nötig, ohne vertraglichen Erbbauzins gilt der Vertrag als marktgerecht',
+      betrag: null, einheit: null, art: 'info' });
+  } else {
+    z.push({ nr: 4, text: 'Angemessener Erbbauzins: ' + _tsd(t.bodenwert) + ' € × ' + _pz(zsAng, 2) + ' % (' + herkAng + ')',
+      betrag: t.zinsAngemessenEur, einheit: 'eur_jahr', art: 'wert' });
+  }
   z.push({ nr: 5, text: a.zinsGeschaetzt ? 'Vertraglicher Erbbauzins (nicht angegeben, marktgerecht angenommen)' : 'Vertraglicher Erbbauzins',
     betrag: t.zinsVertragEur, einheit: 'eur_jahr', art: 'minus' });
   const diff = zahl(t.zinsAngemessenEur) - zahl(t.zinsVertragEur);
-  z.push({ nr: 6, text: diff >= 0 ? 'Vorteil je Jahr' : 'Nachteil je Jahr', betrag: Math.abs(diff), einheit: 'eur_jahr', art: 'ergebnis' });
+  if (z[z.length - 1] && a.zinssatzAngemessenHerkunft === 'nicht_benoetigt') { z[z.length - 1].betrag = null; z[z.length - 1].einheit = null; z[z.length - 1].art = 'info'; }
+  else z.push({ nr: 6, text: diff >= 0 ? 'Vorteil je Jahr' : 'Nachteil je Jahr', betrag: Math.abs(diff), einheit: 'eur_jahr', art: 'ergebnis' });
   const herkKap = a.kapitalzinsHerkunft === 'liegenschaftszins' ? 'Liegenschaftszins des Berichts, ImmoWertA 50.(2).1' : 'Zinssatz nach § 193 BewG, kein Liegenschaftszins vorhanden';
   z.push({ nr: 7, text: 'Barwertfaktor für ' + _tsd(a.restlaufzeit) + ' Jahre Restlaufzeit bei ' + _pz(a.kapitalzins, 2) + ' % (' + herkKap + ')',
     betrag: t.barwertfaktor, einheit: 'faktor', art: 'wert' });
   z.push({ nr: 8, text: 'Bodenwertanteil des Erbbaurechts: ' + _tsd(Math.abs(diff)) + ' € × ' + _pz(t.barwertfaktor, 2),
     betrag: t.zinsvorteil, einheit: 'eur', art: t.zinsvorteil >= 0 ? 'plus' : 'minus' });
   if (zahl(t.heimfallabschlag) > 0) {
+    /* v6790 · ohne Angabe ist die Entschaedigung eine Annahme (zwei Drittel), kein Gesetz: § 27 Abs. 2 ErbbauRG nur bei Wohnversorgung minderbemittelter Kreise */
+    const _entAnn = a.entschaedigungHerkunft === 'annahme' || (a.entschaedigungHerkunft == null && Math.abs(zahl(a.entschaedigungPct) - ENTSCHAEDIGUNG_PCT) < 0.005);
     z.push({ nr: 9, text: 'Gebäudewert bei Ablauf ' + _tsd(t.gebaeuderestwertBeiAblauf) + ' €, davon nicht entschädigt ' + _pz(100 - zahl(a.entschaedigungPct), 1)
-      + ' %, abgezinst mit ' + _pz(t.abzinsfaktor, 4), betrag: t.heimfallabschlag, einheit: 'eur', art: 'minus' });
+      + ' %' + (_entAnn ? ' (Annahme zwei Drittel Entschädigung, maßgeblich ist der Erbbaurechtsvertrag)' : '')
+      + ', abgezinst mit ' + _pz(t.abzinsfaktor, 4), betrag: t.heimfallabschlag, einheit: 'eur', art: 'minus' });
   } else {
     z.push({ nr: 9, text: 'Gebäude bei Ablauf: ' + (a.restnutzungsdauer != null && a.restnutzungsdauer <= a.restlaufzeit
       ? 'die Restnutzungsdauer von ' + _tsd(a.restnutzungsdauer) + ' Jahren endet vor dem Vertrag, kein Heimfall'
@@ -464,6 +510,7 @@ export function pruefwert() {
   const r = compute({
     volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50,
     erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60,
+    zinssatzAngemessen: 3.5,   /* v6790 · ausdruecklich, seit es keine Vorgabe mehr gibt (Prueffall unveraendert) */
   });
   return r.ok ? Math.round(r.abschlag) : null;
 }

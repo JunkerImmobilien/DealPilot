@@ -67,6 +67,8 @@ export const MarketAnalysisService = {
     if (geomapEnabled()) {
       const gm = await this._geomapLevel(ref, listingType, opts);
       if (gm) return gm;
+      /* stufe3-vorschau-1 · nurCache: kein neuer Abruf (Vorschau waehrend der Eingabe, kostet je Abruf) */
+      if (opts && opts.nurCache) return keineDaten(listingType, 'Vorschau: keine Marktdaten abgerufen.');
       // GeoMap aktiv, aber kein Ergebnis -> EHRLICH keine Daten (kein Seed/Fake).
       return { listing_type: listingType, source: 'keine_daten', sample_size: 0,
                median_per_sqm: null, q25_per_sqm: null, q75_per_sqm: null,
@@ -128,6 +130,7 @@ export const MarketAnalysisService = {
     ].join('|');
     const cached = cacheGet(ck);
     if (cached) return { ...cached, cached: true };
+    if (opts && opts.nurCache) return null;   /* stufe3-vorschau-1 · nur lesen, was schon im Zwischenspeicher liegt */
 
     // n Abfragen einer Stufe, dann Median je Kennzahl (robust gegen Rauschen).
     const med = (arr) => { const s = arr.filter((x) => x != null).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -390,7 +393,7 @@ export const MarketAnalysisService = {
   async rentLevel(ref, opts = {}) {
     return this.marketLevel(ref, 'miete', opts);
   },
-  async saleLevel(ref) {
-    return this.marketLevel(ref, 'kauf');
+  async saleLevel(ref, opts = {}) {   /* stufe3-vorschau-1: opts.nurCache */
+    return this.marketLevel(ref, 'kauf', opts);
   },
 };
