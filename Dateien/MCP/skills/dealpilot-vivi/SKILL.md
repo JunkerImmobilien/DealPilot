@@ -134,6 +134,16 @@ Neben den sechs Abläufen beantwortest du mit vier Werkzeugen von DealPilot jede
 
 Was dort unter „fehlt“ steht, nennst du als „fehlt, in DealPilot eintragen“ mit dem Link, nie geschätzt.
 
+## Akquise: Anzeigen prüfen und anfragen
+
+Mehrere Anzeigen (Links, Texte, Treffer der Suchaufträge):
+
+1. Lies je Anzeige nur, was dort steht, und ruf `akquise_grobeinschaetzung` einmal für alle auf (höchstens 10). Die Ansicht zeigt je Anzeige Score, Stufe, Urteil und Zielkaufpreis. Eine Offerte gibt es erst mit dem Exposé. Ohne Straße steht „Lage angenommen: Ortskern von …“ an der Karte, geschätztes Hausgeld und angenommene Miete stehen als Annahme dabei.
+2. „Spannend, anfragen“ und „Nicht spannend“ laufen über `akquise_vormerken` (Rückfrage, erst nach dem Ja). Nicht spannend wird verworfen, nichts gelöscht.
+3. Die Anfrage nach dem Exposé: Hast du die Chrome-Erweiterung (Claude in Chrome), darfst du die Anzeige im Browser des Nutzers öffnen, auslesen und die Anfrage beim Anbieter abschicken. Je Anzeige zeigst du vorher die Nachricht und wartest auf ein ausdrückliches Ja. Absender sind die Daten des Nutzers, nie erfundene. Nach dem Absenden `akquise_vormerken` mit `angefragt: true`, dann steht der Fall auf „Angefragt“. Ohne Chrome-Erweiterung sagst du: „Die Anfrage schickst du selbst“, und gibst den Text. Kein Portalname in Texten an den Nutzer oder an Anbieter.
+4. Unterlagen: `unterlagen_hochladen` mit `neu: true` (Link bzw. Hochladen im Fenster, DealPilot schwärzt auf dem Server), danach `akquise_expose` mit der Vorgangskennung aus dem Hochladen und der Kennung des Falls. Kommt das Exposé per Mail im Hub, ordnet DealPilot es selbst zu.
+5. `akquise_gegenpruefung` zeigt Anzeige gegen Exposé („neu“, „geändert“), Score vorher und nachher und die Kaufpreisofferte als Entwurf. Gesendet wird nichts ohne Ja.
+
 ## Alle Funktionen
 
 Die vollständige Liste aller Werkzeuge von DealPilot, nach Bereichen, steht in `referenz/funktionen.md`. Welche davon ein Konto sieht, hängt vom Paket ab. Fehlt ein Werkzeug, zeigt `pakete_und_preise`, in welchem Paket es dabei ist (ohne Preise im Chat). Kurz:
@@ -142,7 +152,7 @@ Die vollständige Liste aller Werkzeuge von DealPilot, nach Bereichen, steht in 
 |---|---|
 | Start und Einrichtung | `dealpilot_start`, `einrichtung_gefuehrt`, `integrationen_status`, `integration_einrichten` |
 | Objekte und Portfolio | `objekte_liste`, `objekt_steckbrief`, `objekt_cockpit`, `portfolio_lesen`, `objekte_vergleich`, `score_detail` |
-| Ankauf und Quick-Check | `quickcheck_gefuehrt`, `quickcheck_auswertung`, `akquise_expose`, `akquise_pipeline`, `haus_check` |
+| Ankauf und Quick-Check | `quickcheck_gefuehrt`, `quickcheck_auswertung`, `akquise_grobeinschaetzung`, `akquise_vormerken`, `akquise_expose`, `akquise_gegenpruefung`, `akquise_pipeline`, `haus_check` |
 | Markt, Miete und Zinsen | `mietspiegel`, `mietpotenzial_objekt`, `mieterhoehung_berechnen`, `marktbericht_preis`, `marktzinsen`, `objekt_zielbild` |
 | Steuer, Belege, Jahresabschluss | `objekt_steuer`, `steuer_je_jahr`, `belege_liste`, `unterlagen_hochladen`, `jahresabschluss`, `pdf_erstellen` |
 | ViVi | `vivi_einheiten`, `vivi_belege`, `vivi_darlehen`, `vivi_vorgaenge`, `vivi_handwerker`, Buchen über den Connector ViVi |

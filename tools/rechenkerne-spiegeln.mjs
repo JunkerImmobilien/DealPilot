@@ -132,7 +132,14 @@ const KERNE = [
   { datei: 'ueberfuehrung-kern.js', global: 'DealPilotUeberfuehrungKern' },
   /* v6440 · Die Suche der Hilfe (Pilot auf F1 und hilfe_suchen im Connector), Marcel 07.12.2026: „ja, auch den Pilot anpassen“.
      EIN Kern für beide, die Daten bekommt er als Parameter (services/hilfeSuche.js bzw. pilot-eins.js). Hängt an nichts. */
-  { datei: 'hilfe-suche-kern.js', global: 'DpHilfeSuche' }
+  { datei: 'hilfe-suche-kern.js', global: 'DpHilfeSuche' },
+  /* v7120 · Grobeinschätzung mehrerer Anzeigen im Connector (services/mcp/grob.js), Marcel 08.12.2026: „Gerechnet mit den Angaben
+     der Anzeige und deinen Vorgaben“. Fehlt der Anzeige das Hausgeld bzw. die Bewirtschaftung, schätzt der Quick-Check der App sie
+     (quickcheck-app.html autoHg und nulSetzen): Hausgeld der Wohnung nach Baujahr (hausgeld-engine.js), Bewirtschaftung eines Hauses
+     und Anteil nicht umlagefähig nach ImmoWertV Anlage 3 (bwk-profil.js). Dieselben Dateien, das Profil des Kontos kommt als
+     Parameter des Fensters (services/rechenkerne.js bewirtschaftungWieQuickCheck). */
+  { datei: 'hausgeld-engine.js', global: 'Hausgeld' },
+  { datei: 'bwk-profil.js', global: 'DealPilotBwkProfil' }
 ];
 
 /* v6090 · Reine DATEN neben den Kernen: die Landesverordnungen zu Kappungsgrenze und Mietpreisbremse, die der Quick-Check

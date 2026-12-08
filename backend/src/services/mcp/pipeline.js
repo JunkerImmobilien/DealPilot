@@ -35,9 +35,10 @@ function _setzeDeps(d) {
 }
 
 const STATUS = ['treffer', 'angeschrieben', 'expose_erhalten', 'geprueft', 'entschieden'];
-const STATUS_WORT = { treffer: 'Treffer', angeschrieben: 'Angeschrieben', expose_erhalten: 'Exposé erhalten', geprueft: 'Geprüft', entschieden: 'Entschieden' };
+/* v7120 · Marcel 08.12.2026: angezeigt „Angefragt“, intern bleibt der Status angeschrieben (Hub, Prüfer, Datenbank) */
+const STATUS_WORT = { treffer: 'Treffer', angeschrieben: 'Angefragt', expose_erhalten: 'Exposé erhalten', geprueft: 'Geprüft', entschieden: 'Entschieden' };
 const NAECHSTER = {
-  treffer: 'Anbieter anschreiben und ein Exposé anfordern',
+  treffer: 'Beim Anbieter anfragen und ein Exposé anfordern',
   angeschrieben: 'Auf das Exposé warten. Kommt es im Postfach an, ordnet DealPilot es diesem Fall zu',
   expose_erhalten: 'Fehlende Angaben ergänzen, dann rechnet der Quick-Check',
   geprueft: 'Wie weiter? Als Objekt anlegen oder verwerfen',
@@ -97,8 +98,11 @@ function karte(r, ctx, voll) {
 function knoepfe(r) {
   const id = r.id, b = [];
   const s = (status, wort) => b.push({ wort: wort, name: 'akquise_status_setzen', arguments: { pipeline_id: id, status: status } });
-  if (r.status === 'treffer') { if (r.inserat_link) b.push({ wort: 'Inserat öffnen', link: r.inserat_link }); s('angeschrieben', 'Angeschrieben'); }
+  if (r.status === 'treffer') { if (r.inserat_link) b.push({ wort: 'Inserat öffnen', link: r.inserat_link }); s('angeschrieben', 'Angefragt'); }
   if (r.status === 'angeschrieben') s('expose_erhalten', 'Exposé ist da');
+  /* v7120 · Unterlagen über den Hochlade-Link (Schwärzen auf dem Server wie bei allen Dokumenten), dann akquise_expose mit dem Vorgang */
+  if (r.status === 'angeschrieben' || r.status === 'expose_erhalten') b.push({ wort: 'Unterlagen hochladen', nachricht: 'Ich habe Unterlagen zum Akquise-Fall ' + id + '. Gib mir den Link zum Hochladen (unterlagen_hochladen mit neu true) und lies sie danach mit akquise_expose (einlesen_vorgang, pipeline_id ' + id + ') aus.' });
+  if (_json(r.daten) && _json(r.daten).gegenpruefung) b.push({ wort: 'Gegenprüfung', name: 'akquise_gegenpruefung', arguments: { pipeline_id: id } });
   if (r.status === 'expose_erhalten' && r.expose_vorgang) b.push({ wort: 'Quick-Check', name: 'quickcheck_auswertung', arguments: { akquise_vorgang: r.expose_vorgang } });
   if (r.status === 'geprueft' && r.expose_vorgang && !r.objekt_id) b.push({ wort: 'Als Objekt anlegen', name: 'akquise_anlegen', arguments: { vorgang: r.expose_vorgang } });
   if (r.status === 'geprueft' && !r.expose_vorgang && r.immometrica_id && r.suche_id && !r.objekt_id) b.push({ wort: 'Als Objekt anlegen', name: 'immometrica_uebernehmen', arguments: { suche_id: r.suche_id, angebot_id: r.immometrica_id } });
@@ -397,7 +401,12 @@ async function exposeZuordnen(ctx, args, erg) {
   if (adresseText) { felder.adresse = adresseText; if (aSchl) felder.adresse_schluessel = aSchl; }
   const text = (gerechnet ? 'Exposé erhalten und geprüft: Score ' + Math.round(qc.score) + (qc.stufe ? ' ' + qc.stufe : '') + (g && g.urteil ? ', ' + g.urteil : '')
     : 'Exposé erhalten, für den Quick-Check fehlen Angaben') + (erg.offerte ? ', Offerte ' + euro(erg.offerte.preis) + ' vorbereitet' : '');
-  let neu = false;
+  let neu = false, gegen = null;
+  /* v7120 · Fall aus der Grobeinschätzung: Gegenprüfung Anzeige gegen Exposé mit Score vorher und nachher und Offerte (services/mcp/grob.js) */
+  if (r && (_json(r.daten) || {}).grob) {
+    try { gegen = await require('./grob').gegenpruefungRechnen(ctx, r, erg); } catch (e) { gegen = null; }
+    if (gegen) felder.daten.gegenpruefung = gegen;
+  }
   if (r) {
     if (r.kaufpreis != null && kp > 0 && _z(r.kaufpreis) !== kp) felder.kaufpreis_vorher = _z(r.kaufpreis);
     r = await aendern(userId, r.id, felder, _ereignis('expose', text, { zugeordnet_ueber: ueber }));
@@ -424,7 +433,10 @@ async function exposeZuordnen(ctx, args, erg) {
   if (ctx.kanal === 'hub') auf = { ort: 'hub', vom_hub: true, hinweis: 'Im Hub-Kanal legt der Hub seine Aufgabe selbst an (ref = pipeline_id). Titel und Notiz: aufgabe_vorschlag.' };
   else auf = await aufgabe(userId, r, vorschlag);
   return { pipeline_id: r.id, zugeordnet_ueber: ueber, neu: neu, status: (await holen(userId, r.id) || r).status, status_wort: STATUS_WORT[gerechnet ? 'geprueft' : 'expose_erhalten'],
-    aufgabe: auf, aufgabe_vorschlag: vorschlag };
+    aufgabe: auf, aufgabe_vorschlag: vorschlag,
+    gegenpruefung: gegen ? { saetze: gegen.saetze, offerte: gegen.offerte ? { preis: gegen.offerte.preis } : null, score_vorher: gegen.vorher ? gegen.vorher.score : null,
+      score_nachher: gegen.nachher.score, neu: gegen.zeilen.filter((x) => x.neu).length, geaendert: gegen.zeilen.filter((x) => x.geaendert).length,
+      ansicht: { name: 'akquise_gegenpruefung', arguments: { pipeline_id: r.id } } } : undefined };
 }
 
 /** Nach akquise_anlegen bzw. immometrica_uebernehmen: Fall auf entschieden (anlegen) mit Objekt. → pipeline_id oder null */
@@ -470,7 +482,7 @@ function markdown(e) {
 
 /* ── Katalog ───────────────────────────────────────────────────────────── */
 const PID = { type: 'string', maxLength: 40, description: 'pipeline_id aus akquise_pipeline' };
-const UI_URI = 'ui://dealpilot/pipeline-v6400.html';
+const UI_URI = 'ui://dealpilot/pipeline-v7120.html';   /* v7120 · Angefragt, alle Spalten sichtbar, Knopf Unterlagen hochladen */
 const UI_DATEI = path.join(__dirname, 'ui', 'pipeline.html');
 const LESEN = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const SCHREIBT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
@@ -478,7 +490,7 @@ const FALL_SCHEMA = { type: 'object' };
 const AUSGABE = { type: 'object', properties: { ok: { type: 'boolean' }, art: { type: 'string' }, ansicht: { type: 'string' }, spalten: { type: 'array' }, fall: FALL_SCHEMA, hinweis: { type: 'string' } } };
 
 const WERKZEUG_PIPELINE = { name: 'akquise_pipeline', stufe: 'lesen', fn: akquise_pipeline, titel: 'Akquise-Pipeline', uri: UI_URI, ausgabe: AUSGABE, annotations: LESEN,
-  beschreibung: 'Zeigt die Akquise-Fälle des Nutzers als Board nach Status: Treffer, Angeschrieben, Exposé erhalten, Geprüft, Entschieden. Je Fall Preis, '
+  beschreibung: 'Zeigt die Akquise-Fälle des Nutzers als Board nach Status: Treffer, Angefragt (intern angeschrieben), Exposé erhalten, Geprüft, Entschieden. Je Fall Preis, '
     + 'Preisänderung, Bruttorendite, Score und Urteil, Link zum Inserat, Verlauf und der nächste Schritt (anschreiben, auf das Exposé warten, Quick-Check, '
     + 'anlegen oder verwerfen). Mit pipeline_id ein Fall im Detail mit Gesamturteil und Offerte. Wann nehmen: „was ist in der Akquise offen?“, '
     + '„wie steht es um das Objekt aus dem Suchauftrag?“, Aufgaben zur Akquise. Wann nicht: eigene Objekte im Bestand (objekte_liste), Angebote einer Suche '

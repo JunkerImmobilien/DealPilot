@@ -80,6 +80,7 @@ const ARGS = {
   akquise_status_setzen: [{ pipeline_id: ID1, status: 'angeschrieben' }, { pipeline_id: ID1, status: 'geprueft' }],   /* v6150 */
   akquise_verwerfen: [{ pipeline_id: ID1, grund: 'Preis' }, { pipeline_id: ID1, grund: 'Lage' }],   /* v6150 */
   akquise_fall_anlegen: [{ titel: 'Inserat A' }, { titel: 'Inserat B' }],   /* v6150 */
+  akquise_vormerken: [{ wahl: 'anfragen', anzeige: { titel: 'Anzeige A', kaufpreis: 200000 } }, { wahl: 'anfragen', anzeige: { titel: 'Anzeige B', kaufpreis: 210000 } }],   /* v7120 */
   immometrica_regel_setzen: [{ suche_id: '110695', max_preis: 200000 }, { suche_id: '110695', max_preis: 210000 }],   /* v6150 */
   einstellung_mpi_automatik: [{ bereich: 'akquise', an: true }, { bereich: 'quickcheck', an: true }],   /* v6150 */
   hub_linien_setzen: [{ linien: ['privat', 'investor'] }, { linien: ['privat'] }],   /* v6180 */

@@ -78,7 +78,10 @@ Zeig diese Liste, wenn der Nutzer fragt „was kann DealPilot?“ oder „welche
 | `schnellcheck` | lesen | Schnellcheck aus Eckdaten |
 | `haus_check` | lesen | Haus-Check für Selbstnutzer |
 | `expose_text_einlesen` | lesen | Exposé-Text einlesen |
-| `akquise_expose` | lesen | Exposé einlesen und prüfen |
+| `akquise_grobeinschaetzung` | lesen | Mehrere Anzeigen grob einschätzen (Score, Urteil, Zielkaufpreis, ohne Offerte) |
+| `akquise_vormerken` | schreiben | Anzeige vormerken (anfragen) oder als nicht spannend verwerfen, nach dem Senden „Angefragt“ |
+| `akquise_gegenpruefung` | lesen | Anzeige gegen Exposé, Score vorher und nachher, Offerte |
+| `akquise_expose` | lesen | Exposé einlesen und prüfen (auch nach dem Hochlade-Link mit der Vorgangskennung) |
 | `akquise_anlegen` | schreiben | Akquise-Objekt anlegen |
 | `akquise_fall_anlegen` | schreiben | Akquise-Fall anlegen |
 | `akquise_status_setzen` | schreiben | Status eines Akquise-Falls |

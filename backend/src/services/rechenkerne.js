@@ -119,6 +119,7 @@ const GEBRAUCHT = [
   ['DpProfiDaten', 'bericht'],   /* v6200 · Datenaufbereitung des Profi-Marktberichts */
   ['DealPilotUeberfuehrungKern', 'paragraph23'],   /* v6410 · § 23 EStG für Verkauf und Exit im Connector */
   ['DpHilfeSuche', 'erstelle'],   /* v6440 · die Suche der Hilfe, dieselbe wie im Piloten (services/hilfeSuche.js) */
+  ['Hausgeld', 'estimate'], ['DealPilotBwkProfil', 'vorschlag'],   /* v7120 · Bewirtschaftung wie der Quick-Check der App (services/mcp/grob.js) */
   /* v2071 — der RND-Kern. `DealPilotRND_GND` stellt die
      Gesamtnutzungsdauer-Tabelle und muss VOR `DealPilotRND` stehen. */
   ['DpModernisierung', 'bestimmen'],   /* v3660 · vor rnd-calc.js */
@@ -369,6 +370,52 @@ function schwellenAus(investment) {
  *  liefert dieselben Zahlen und Texte, aus denen marktbericht-profi.js das PDF baut. Für services/mcp/marktbericht.js. */
 function profiDaten() { return _oder_wirf().DpProfiDaten; }
 
+/** v7120 · Hausgeld bzw. Bewirtschaftung und Anteil nicht umlagefähig, wie der Quick-Check der App sie vorbelegt, wenn die Angabe fehlt
+ *  (quickcheck-app.html autoHg und apply/nulSetzen): Haus (MFH, EFH, ZFH, DHH, RH) über DealPilotBwkProfil.vorschlag (ImmoWertV Anlage 3),
+ *  Wohnung über den eigenen Standard je m² aus den Einstellungen, sonst Hausgeld.estimate (DealPilot-Richtwert nach Baujahr). Anteil
+ *  über DealPilotBwkProfil.nulAnteil, bei Wohnungen mit eigenem Anteil aus den Einstellungen dieser, sonst der ETW-Anteil des Profils.
+ *  Keine eigene Formel: nur die Reihenfolge der App. Das Profil (user_settings bwk_profil) kommt als PARAMETER, es hängt nur für
+ *  diesen Aufruf als localStorage am Fenster (der Kern liest nie selbst eine Einstellung).
+ *  o = { objart, wfl, baujahr, energieklasse, einheiten, hg_monat? } → { hg_monat, hg_geschaetzt, hg_text, nul_pct, nul_text } | null */
+function bewirtschaftungWieQuickCheck(o, bwkProfil) {
+  const k = _oder_wirf(), ctx = k._ctx;
+  const H = ctx.Hausgeld, BP = ctx.DealPilotBwkProfil;
+  o = o || {};
+  ctx.localStorage = { getItem: function () { return bwkProfil && typeof bwkProfil === 'object' ? JSON.stringify(bwkProfil) : null; }, setItem: function () {} };
+  try {
+    const art = String(o.objart || '').toUpperCase(), wfl = Number(o.wfl) || 0;
+    const haus = /^(MFH|EFH|ZFH|DHH|RH)$/.test(art);
+    const de2 = (x) => (Math.round(x * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const p = BP.lesen(), S = BP.STANDARD;
+    let hg = Number(o.hg_monat) > 0 ? Number(o.hg_monat) : null, hgText = null, geschaetzt = false;
+    if (hg == null && wfl > 0) {
+      if (haus) {
+        const vs = BP.vorschlag({ objart: art, wfl: wfl, einheiten: Number(o.einheiten) || 0 });
+        if (vs) { hg = Math.round((vs.hg_ul + vs.hg_nul + vs.eigen_r) / 12); geschaetzt = true;
+          hgText = 'Bewirtschaftung geschätzt ' + hg.toLocaleString('de-DE') + ' € im Monat: ' + vs.text; }
+      } else {
+        const eig = p && p.etw && S.etw && isFinite(p.etw.hg_qm) && p.etw.hg_qm > 0 && Math.abs(p.etw.hg_qm - S.etw.hg_qm) > 1e-9 ? p.etw.hg_qm : null;
+        if (eig != null) { hg = Math.round(wfl * eig); geschaetzt = true;
+          hgText = 'Hausgeld geschätzt aus deinem Standard: ' + wfl.toLocaleString('de-DE') + ' m² × ' + de2(eig) + ' €/m² = ' + hg.toLocaleString('de-DE') + ' € im Monat'; }
+        else {
+          const est = H.estimate({ wohnflaeche: wfl, baujahr: o.baujahr || '', energieklasse: o.energieklasse || '' });
+          if (est && isFinite(est.monatlich) && est.monatlich > 0) { hg = Math.round(est.monatlich); geschaetzt = true;
+            hgText = 'Hausgeld geschätzt mit dem DealPilot-Richtwert nach Baujahr: ' + wfl.toLocaleString('de-DE') + ' m² × ' + de2(est.faktor) + ' €/m² = ' + hg.toLocaleString('de-DE') + ' € im Monat'; }
+        }
+      }
+    }
+    if (hg == null) return null;
+    let nul = null, nulText = null;
+    if (art === 'ETW' && p && p.etw && S.etw && isFinite(p.etw.nul_pct) && Math.abs(p.etw.nul_pct - S.etw.nul_pct) > 1e-9) { nul = p.etw.nul_pct; nulText = 'dein Anteil aus den Einstellungen'; }
+    else {
+      const r = BP.nulAnteil({ objart: art, wfl: wfl, hg_monat: hg, einheiten: o.einheiten });
+      if (r) { nul = r.pct; nulText = r.text; }
+    }
+    if (nul == null && p && p.etw && isFinite(p.etw.nul_pct)) { nul = p.etw.nul_pct; nulText = 'Vorgabe aus Einstellungen › Bewirtschaftung'; }
+    return { hg_monat: hg, hg_geschaetzt: geschaetzt, hg_text: hgText, nul_pct: nul, nul_text: nulText };
+  } finally { delete ctx.localStorage; }
+}
+
 /** v6370 · Eigennutzer-Kern (js/eigennutzer-kern.js, gespiegelt, im selben Fenster wie ScoreTier und DealPilotGnotkg):
  *  DpEigennutzerKern.rechneDemo(e, d) / .kern(e). Für den Haus-Check im Connector (services/mcp/einrichtung.js). */
 function eigennutzerKern() {
@@ -413,6 +460,7 @@ module.exports = {
   ds2Konfig, zweiScores, dscrAusGespeichert,   /* v6030 */
   qcKerne, schwellenAus,   /* v6090 */
   profiDaten,   /* v6200 */
+  bewirtschaftungWieQuickCheck,   /* v7120 */
   ueberfuehrungKern,   /* v6410 · Verkauf und Exit im Connector */
   hilfeSucheKern,   /* v6440 · Suche der Hilfe, Pilot und Connector */
   eigennutzerKern, ds2Presets,   /* v6370 · Einrichtung, Haus-Check im Connector */

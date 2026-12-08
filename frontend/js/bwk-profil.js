@@ -269,7 +269,7 @@
     }, true);
   });
   /* Objektwechsel: Markierungen gehoeren zum vorigen Objekt */
-  window.addEventListener('dp:object-ready', function () {
+  if (typeof window.addEventListener === 'function') window.addEventListener('dp:object-ready', function () {   /* v7120 · ohne Seite (Spiegel im Backend) kein Fensterereignis */
     ZIELE.forEach(function (id) { var f = el(id); if (f) f.removeAttribute('data-bwk-auto'); });
     setTimeout(leisteZeichnen, 300);
   });
@@ -344,7 +344,9 @@
     document.head.appendChild(st);
   }
 
-  function start() { css(); vomServer(); jahresFaktor(); setTimeout(leisteZeichnen, 1500); }
+  /* v7120 · ohne Seite (gespiegelt im Backend, services/rechenkerne.js) kein Stil und kein Abruf: dort gibt es kein
+     document.createElement. Die Rechnung (vorschlag, nulAnteil) braucht beides nicht. */
+  function start() { if (typeof document === 'undefined' || !document.createElement || !document.head) return; css(); vomServer(); jahresFaktor(); setTimeout(leisteZeichnen, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   /* v5800 · Verwaltungsanteil der Pauschale „nicht umlagefaehig“ nach Anlage 3 (fuer tax.js: Belege je Kostenart
