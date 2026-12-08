@@ -8,6 +8,21 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6790 Erbbaurecht: keine Vorgabe 3,5 % für den angemessenen Erbbauzinssatz, Entschädigung zwei Drittel als Annahme · FERTIG 08.12.2026, Staging 9963efae5 (nicht Prod)
+**Befund:** Kasten im Reiter Objekt und Zwilling im Marktbericht rechneten ohne eigene Angabe still mit 3,5 % „Marktmitte“; der Kommentar nannte zwei Drittel Entschädigung „gesetzliches Minimum für Wohnraum“ (§ 27 Abs. 2 ErbbauRG gilt nur bei Wohnversorgung minderbemittelter Kreise). Marcel 08.12.: 3,5 „nein“, 66,67 % „ja“. Jetzt: Satz aus Register oder eigener Angabe, hilfsweise Liegenschaftszins (ImmoWertA 50.1), sonst kein Wert und Weg zum Grundstücksmarktbericht; alte Berichte mit 3,5 nicht umgerechnet, Rechenweg sagt „gilt nicht mehr“. Betroffen auf Staging nur Habighorst 17 (Kasten mit Bericht unverändert, 3 % Herford). Prüfer wertermittlung B-ERB13 bis 20. Details wissen 08.12. „v6790“.
+**Offen:** Marcel entscheidet, ob auch „hilfsweise Liegenschaftszins“ entfällt. Prod.
+
+## ✓ v6670 bis v6670l hinterland-1: Hinterland nach dem Sachwertfaktor (boG), Art der Zusatzfläche, Knopf „berechnen“ mit DealPilot-Näherung, BMF Fläche 2 · FERTIG 08.12.2026, Staging 38bed762e … (nicht Prod)
+Marcel 08.12.: „ja mach das alles so fertig … Näherung oder Formel … mit einem kleinen Knopf“. Recherche `Dateien/Konzepte/Hinterland-Naeherung-2026-12-08.md`, Kern `lib/hinterland.js` + `data/hinterland-ansaetze.json` (35 amtliche Einträge, Näherung 27,5 % aus 20 Ausschüssen, LOO 10,8 Pp), Prüfer `tools/hinterland-pruefen.mjs`, `wertermittlung-pruefen` B80. Prüfobjekt 2026-001 unverändert.
+**Offen (Marcel):** Gartenland mitverzinsen? Spanne → Mitte oder Näherung? Tiefenaufteilung? Staging-Kopien 2026-001 „rentierlich ja“. Prod nach Marcels Blick (backend + mb-backend bauen).
+## ✓ v6760 bis v6760b objekt-profi-1: Lage als Kacheln, Wertanker mit Übernehmen neben dem Feld und Stufe, Unterschiede zum Bericht als Karten · FERTIG 08.12.2026, Staging a0882ed68 / bb35e48af / 88788a9df (nicht Prod)
+
+**Befund:** Lage stand als zwei Textkästen (Vermarktungsdauer roh „49.5 Tage“), der Knopf „als Verkehrswert übernehmen“ unter der Auswahl, die Stufe nur an der Auswahl, „Unterschied zum Bericht“ als Liste mit doppeltem Sachwertfaktor (Zahl im Namen), „Wert nach Sanierung“ ohne Erklärung, obwohl es nur in der Sanierungsfinanzierung rechnet (calc.js v1445).
+
+**Gebaut:** Kacheln Makro, Mikro, Vermarktungsdauer, Bevölkerung (+ Preisentwicklung) mit Messbalken und „passt / ≠ Messung“; Wertfeld schmal, Knopf direkt daneben, Stufe unter dem Feld; Karussell vorher/nachher (Pfeile, Punkte, Tasten, Wischen); „Wert nach Sanierung“ nur mit Sanierungskosten, mit Satz. Demo und Bilder `Dateien/Demos/objekt-profi-2026-12-08/`, wissen 08.12. „objekt-profi-1“.
+
+**Offen:** Marcel sieht an Habighorst 17 und Westerfeldstr. 146 an. Zu entscheiden: Preisentwicklung als fünfte Kachel, Karussell offen oder eingeklappt. Prod.
+
 ## ✓ v6720 gewerke-praxis-1: Standardstufe nach Gutachtenpraxis (ImmoWertA), Ableitung nach Baujahr, einstellbare Anteile, MFH-Texte, ohne ⓘ · FERTIG 08.12.2026, Staging 9823a6bf7 / bfdb28ca7 (nicht Prod)
 
 **Befund (Recherche, Bericht `Dateien/Konzepte/Standardstufe-Gewerke-Recherche-2026-12-08.md`):** Der Kennwert entsteht je Gewerk, die Gesamtstufe ist Ergebnis (ImmoWertA zu Anlage 4, IV.(III).5; GA Bielefeld Gebäudestandardkennzahl). Die Jahreszahlen der Anlage 4 sind Wärmeschutz ihrer Zeit (IV.(III).5 a), die Ableitung kannte das Baujahr nicht. Das amtliche Beispiel teilt die Heizung 0,6/0,4, gleichmäßig allein trägt es nicht. MFH nur Stufe 3 bis 5, weil nicht zeitgemäße Merkmale dort über einen Abschlag gehen (IV.(III).3). Fernwärme stand mit 4 ohne Anhalt im Text.

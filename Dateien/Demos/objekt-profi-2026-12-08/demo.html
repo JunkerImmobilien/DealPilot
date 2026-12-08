@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de" data-theme="hell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objekt professioneller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Demo objekt-profi-1 · 08.12.2026 · Werte gemessen auf Staging (Habighorst 17, Bericht 8.12.2026 gegen 30.11.2026) */
+:root, [data-theme="hell"] {
+  --bg: #F4F1EA; --karte: #FFFFFF; --kachel: #FDFCFA; --text: #2A2727; --muted: #7A7370; --linie: #E6E0D4;
+  --gold: #C9A84C; --gold-hi: #E8CC7A; --gold-lo: #b8932f; --gold-text: #9a7f33; --spur: #EEE9DE;
+}
+[data-theme="dunkel"] {
+  --bg: #050505; --karte: #111010; --kachel: #171615; --text: #F2EEE6; --muted: #A59E92; --linie: #2B2826;
+  --gold: #C9A84C; --gold-hi: #E8CC7A; --gold-lo: #b8932f; --gold-text: #E8CC7A; --spur: #2A2724;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 13px/1.5 Inter, system-ui, sans-serif; padding: 24px 16px 60px; }
+.wrap { max-width: 980px; margin: 0 auto; }
+h1 { font: 600 20px "Space Grotesk", sans-serif; margin: 0 0 4px; }
+.lead { color: var(--muted); margin: 0 0 22px; font-size: 12.5px; }
+.var { font: 600 10.5px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); margin: 26px 0 8px; display: flex; gap: 10px; align-items: center; }
+.var .emp { background: linear-gradient(110deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color: #050505; padding: 1px 8px; border-radius: 99px; font-size: 9.5px; }
+.card { background: var(--karte); border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 2px; padding: 16px 18px; }
+.ct { font: 600 10px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-text); margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+.ct::before { content: ""; width: 3px; height: 12px; background: var(--gold); }
+.ct .rechts { margin-left: auto; font-weight: 400; letter-spacing: .04em; text-transform: none; color: var(--muted); font-family: Inter, sans-serif; font-size: 11px; }
+
+/* ── (a) Lage-Kacheln ─────────────────────── */
+.lk-raster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.lk { background: var(--karte); border: 1px solid var(--linie); border-top: 3px solid var(--gold); border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.lk-k { font: 500 9.5px "JetBrains Mono", monospace; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.lk-w { font: 600 24px/1.05 "Space Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
+.lk-w small { font: 500 11.5px Inter, sans-serif; color: var(--muted); margin-left: 3px; }
+.lk-s { font-size: 12px; font-weight: 600; }
+.lk-meter { position: relative; height: 6px; border-radius: 3px; background: var(--spur); overflow: visible; }
+.lk-meter > i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 3px; background: linear-gradient(90deg, var(--gold-hi), var(--gold)); }
+.lk-meter.div > i { border-radius: 0; }
+.lk-meter.div::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted); opacity: .6; }
+.lk-meter > b { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--text); border-radius: 1px; }
+.lk-skala { display: flex; justify-content: space-between; font: 400 9px "JetBrains Mono", monospace; color: var(--muted); margin-top: -2px; }
+.lk-eig { margin-top: 2px; padding-top: 7px; border-top: 1px dashed var(--linie); font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.lk-eig b { color: var(--text); font-weight: 600; }
+.lk-ne { font: 600 9.5px "JetBrains Mono", monospace; color: var(--gold-text); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-radius: 99px; padding: 0 6px; margin-left: auto; }
+.lk-ok { font: 600 9.5px "JetBrains Mono", monospace; color: #3FA56C; margin-left: auto; }
+.lk-fuss { margin-top: 10px; font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.lk-pille { font: 600 10px "JetBrains Mono", monospace; letter-spacing: .05em; padding: 2px 8px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); color: var(--gold-text); }
+/* Variante A2: Leiste */
+.lb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--linie); border-radius: 6px; background: var(--kachel); }
+.lb > div { padding: 10px 14px; border-left: 1px solid var(--linie); }
+.lb > div:first-child { border-left: 0; }
+.lb .lk-w { font-size: 18px; }
+
+/* ── (b) Wertanker ───────────────────────── */
+.wa { display: grid; grid-template-columns: minmax(170px, 210px) auto minmax(0, 1fr); gap: 6px 10px; align-items: end; }
+.f label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 5px; }
+.f label .q { color: var(--muted); font-weight: 400; font-size: 11px; }
+.iw { display: flex; align-items: center; border: 1px solid var(--linie); border-radius: 2px; background: var(--karte); height: 38px; padding: 0 12px; gap: 8px; }
+.iw span { color: var(--muted); }
+.iw input { border: 0; background: transparent; color: var(--text); font: 500 15px Inter, sans-serif; text-align: right; width: 100%; outline: none; font-variant-numeric: tabular-nums; }
+select { height: 38px; border: 1px solid var(--linie); border-radius: 2px; background: var(--karte); color: var(--text); font: 12.5px Inter, sans-serif; padding: 0 10px; width: 100%; min-width: 0; }
+.ueb { height: 38px; border-radius: 2px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); color: var(--gold-text); font: 600 12px Inter, sans-serif; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; cursor: pointer; }
+.ueb svg { width: 14px; height: 14px; }
+.unter { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(170px, 210px) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.stufe { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; border: 1px solid #3FA56C; color: #3FA56C; font: 600 11px Inter, sans-serif; white-space: nowrap; }
+.stufe i { width: 7px; height: 7px; border-radius: 50%; background: #3FA56C; }
+.mini { font-size: 11px; color: var(--muted); }
+.wa2 { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linie); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.hinweis { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+
+/* ── (c) Unterschiede ────────────────────── */
+.ud { margin-top: 14px; border: 1px solid var(--linie); border-radius: 6px; background: var(--kachel); padding: 12px 14px; }
+.ud-kopf { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ud-titel { font: 600 10px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ud-erg { font-size: 12.5px; }
+.ud-erg b { font-variant-numeric: tabular-nums; }
+.ud-nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.ud-nav button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: transparent; color: var(--gold-text); cursor: pointer; font-size: 14px; }
+.ud-nav span { font: 500 11px "JetBrains Mono", monospace; color: var(--muted); min-width: 42px; text-align: center; }
+.ud-bahn { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 20px) / 3); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin-top: 10px; padding-bottom: 4px; scrollbar-width: none; }
+.ud-k { scroll-snap-align: start; background: var(--karte); border: 1px solid var(--linie); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ud-k.akt { border-color: color-mix(in srgb, var(--gold) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent); }
+.ud-pos { font-size: 12.5px; font-weight: 600; min-height: 2.9em; }
+.ud-art { font: 500 9px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ud-vn { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px; }
+.ud-vn .l { font: 500 9px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; }
+.ud-vn .w { font: 600 15px "Space Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
+.ud-vn .alt .w { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.ud-vn .pf { color: var(--gold); font-size: 16px; padding-bottom: 1px; }
+.ud-d { font: 500 11px "JetBrains Mono", monospace; color: var(--muted); }
+.ud-punkte { display: flex; gap: 5px; justify-content: center; margin-top: 8px; }
+.ud-punkte i { width: 6px; height: 6px; border-radius: 50%; background: var(--spur); }
+.ud-punkte i.an { background: var(--gold); width: 16px; border-radius: 3px; }
+/* C2 eine Karte groß */
+.ud2 .ud-bahn { grid-auto-columns: 100%; }
+.ud2 .ud-vn .w { font-size: 22px; }
+
+@media (max-width: 640px) {
+  .lk-raster, .lb { grid-template-columns: 1fr 1fr; }
+  .lb > div:nth-child(3) { border-left: 0; border-top: 1px solid var(--linie); }
+  .lb > div:nth-child(4) { border-top: 1px solid var(--linie); }
+  .lk-w { font-size: 20px; }
+  .wa { grid-template-columns: minmax(0, 1fr) auto; }
+  .wa .fsel { grid-column: 1 / -1; }
+  .unter { grid-template-columns: 1fr; gap: 6px; }
+  .wa2 { grid-template-columns: 1fr; }
+  .ud-bahn { grid-auto-columns: 86%; }
+  .ud-nav { margin-left: 0; width: 100%; justify-content: flex-end; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Reiter Objekt · professioneller</h1>
+<p class="lead">Demo 08.12.2026. Zahlen aus Staging, Objekt Habighorst 17 (Bericht 8.12.2026, Vergleich mit 30.11.2026). Keine neue Rechnung, nur Darstellung.</p>
+
+<!-- (a) -->
+<div class="var">A1 · Lage-Kacheln mit Messbalken <span class="emp">Empfehlung</span></div>
+<div class="card">
+  <div class="ct">Lage · gemessen und eingeschätzt <span class="rechts"><span class="lk-pille">Lageklasse B · Ziel</span></span></div>
+  <div class="lk-raster">
+    <div class="lk"><span class="lk-k">Makrolage</span><span class="lk-w">4,7<small>/ 10</small></span>
+      <div class="lk-meter"><i style="width:47%"></i></div><span class="lk-s">Durchschnittlich</span>
+      <div class="lk-eig">Deine Einschätzung <b>durchschnittlich</b><span class="lk-ok">✓ passt</span></div></div>
+    <div class="lk"><span class="lk-k">Mikrolage</span><span class="lk-w">5,1<small>/ 10</small></span>
+      <div class="lk-meter"><i style="width:51%"></i></div><span class="lk-s">Durchschnittlich</span>
+      <div class="lk-eig">Deine Einschätzung <b>schwach</b><span class="lk-ne" title="weicht von der Messung ab">≠ Messung</span></div></div>
+    <div class="lk"><span class="lk-k">Vermarktungsdauer</span><span class="lk-w">50<small>Tage</small></span>
+      <div class="lk-meter"><i style="width:80%"></i></div><div class="lk-skala"><span>über 200</span><span>bis 30</span></div><span class="lk-s">Nachfrage stark</span>
+      <div class="lk-eig">Deine Einschätzung <b>stark</b><span class="lk-ok">✓ passt</span></div></div>
+    <div class="lk"><span class="lk-k">Bevölkerung</span><span class="lk-w">±0,0<small>% p. a.</small></span>
+      <div class="lk-meter div"><i style="left:49%;width:2%"></i></div><div class="lk-skala"><span>−1,5</span><span>0</span><span>+1,5</span></div><span class="lk-s">Stabil</span>
+      <div class="lk-eig">Deine Einschätzung <b>stabil</b><span class="lk-ok">✓ passt</span></div></div>
+  </div>
+  <div class="lk-fuss"><span>Gemessen aus Standortdaten · Infrastrukturdaten</span><span>Marktbericht vom 8.12.2026</span><span>Deine Einschätzung zählt im Investor Deal Score</span></div>
+</div>
+
+<div class="var">A2 · Kompakte Leiste</div>
+<div class="card">
+  <div class="ct">Lage · gemessen <span class="rechts">Marktbericht vom 8.12.2026</span></div>
+  <div class="lb">
+    <div><span class="lk-k">Makrolage</span><div class="lk-w">4,7<small>/ 10</small></div><span class="mini">Durchschnittlich · du: durchschnittlich</span></div>
+    <div><span class="lk-k">Mikrolage</span><div class="lk-w">5,1<small>/ 10</small></div><span class="mini">Durchschnittlich · du: <b style="color:var(--gold-text)">schwach ≠</b></span></div>
+    <div><span class="lk-k">Vermarktung</span><div class="lk-w">50<small>Tage</small></div><span class="mini">stark · du: stark</span></div>
+    <div><span class="lk-k">Bevölkerung</span><div class="lk-w">±0,0<small>% p. a.</small></div><span class="mini">stabil · du: stabil</span></div>
+  </div>
+</div>
+
+<!-- (b) + (c) -->
+<div class="var">B1 + C1 · Wertanker: Feld schmal, Übernehmen direkt daneben, Unterschiede als Karten <span class="emp">Empfehlung</span></div>
+<div class="card">
+  <div class="ct">Wertanker</div>
+  <div class="wa">
+    <div class="f"><label>Verkehrswert <span class="q">(Stufe 3)</span></label><div class="iw"><span>€</span><input value="392.124"></div></div>
+    <button class="ueb" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 8H3M7 4L3 8l4 4"/></svg>als Verkehrswert übernehmen</button>
+    <div class="f fsel"><label>aus dem Marktbericht</label><select><option>Sachwert · 8.12.2026 · 392.124 € · führend</option></select></div>
+    <div class="unter">
+      <span class="stufe"><i></i>Stufe A · amtlich</span>
+      <span class="mini">Sachwert aus dem Bericht vom 8.12.2026, führendes Verfahren</span>
+      <span class="mini" style="text-align:right">34 Berichte im Verlauf</span>
+    </div>
+  </div>
+  <div class="ud">
+    <div class="ud-kopf"><span class="ud-titel">Unterschiede zum Bericht vom 30.11.2026</span>
+      <span class="ud-erg">Sachwert <b>422.933 €</b> → <b>392.124 €</b> <span class="ud-d">−7,3 %</span> · 9 Positionen</span>
+      <span class="ud-nav"><button aria-label="zurück">‹</button><span>1 / 9</span><button aria-label="weiter">›</button></span></div>
+    <div class="ud-bahn">
+      <div class="ud-k akt"><span class="ud-art">geändert</span><div class="ud-pos">Normalherstellungskosten</div>
+        <div class="ud-vn"><span class="alt"><span class="l">30.11.</span><span class="w">230.850 €</span></span><span class="pf">→</span><span><span class="l">8.12.</span><span class="w">204.060 €</span></span></div><span class="ud-d">−26.790 € · −11,6 %</span></div>
+      <div class="ud-k"><span class="ud-art">geändert</span><div class="ud-pos">Sachwertfaktor</div>
+        <div class="ud-vn"><span class="alt"><span class="l">30.11.</span><span class="w">0,877</span></span><span class="pf">→</span><span><span class="l">8.12.</span><span class="w">0,895</span></span></div><span class="ud-d">+0,018</span></div>
+      <div class="ud-k"><span class="ud-art">geändert</span><div class="ud-pos">Herstellungskosten Gebäude</div>
+        <div class="ud-vn"><span class="alt"><span class="l">30.11.</span><span class="w">461.700 €</span></span><span class="pf">→</span><span><span class="l">8.12.</span><span class="w">408.120 €</span></span></div><span class="ud-d">−53.580 € · −11,6 %</span></div>
+      <div class="ud-k"><span class="ud-art">geändert</span><div class="ud-pos">Alterswertminderung</div>
+        <div class="ud-vn"><span class="alt"><span class="l">30.11.</span><span class="w">−109.654 €</span></span><span class="pf">→</span><span><span class="l">8.12.</span><span class="w">−96.929 €</span></span></div><span class="ud-d">+12.725 €</span></div>
+    </div>
+    <div class="ud-punkte"><i class="an"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="wa2">
+    <div class="f"><label>Herkunft des Werts</label><select><option>DealPilot-Marktbericht (Ertrags-/Sachwert)</option></select></div>
+    <div class="f"><label>Wert nach Sanierung <span class="q">(für den LTV nach Sanierung)</span></label><div class="iw"><span>€</span><input placeholder="z. B. 450.000"></div>
+      <div class="hinweis">Nur bei geplanter Sanierung. Erwarteter Wert, wenn die Arbeiten fertig sind. Ab Sanierungskosten von 15 % des Kaufpreises rechnet DealPilot den LTV nach Sanierung gegen diesen Wert, so wie die Bank.</div></div>
+  </div>
+</div>
+
+<div class="var">B2 + C2 · Wertanker zweizeilig, Unterschiede als eine große Karte</div>
+<div class="card">
+  <div class="ct">Wertanker</div>
+  <div class="wa2" style="margin-top:0;padding-top:0;border:0">
+    <div class="f"><label>Verkehrswert</label><div class="iw"><span>€</span><input value="392.124"></div><div style="margin-top:6px"><span class="stufe"><i></i>Stufe A · amtlich</span></div></div>
+    <div class="f"><label>Herkunft</label><select><option>DealPilot-Marktbericht (Ertrags-/Sachwert)</option></select></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><select style="flex:1 1 260px"><option>Sachwert · 8.12.2026 · 392.124 € · führend · A amtlich</option></select><button class="ueb" type="button">↑ übernehmen</button></div>
+  <div class="ud ud2">
+    <div class="ud-kopf"><span class="ud-titel">Unterschiede zum Bericht vom 30.11.2026</span><span class="ud-nav"><button>‹</button><span>1 / 9</span><button>›</button></span></div>
+    <div class="ud-bahn"><div class="ud-k akt"><span class="ud-art">geändert</span><div class="ud-pos" style="min-height:0">Normalherstellungskosten</div>
+      <div class="ud-vn"><span class="alt"><span class="l">vorher 30.11.</span><span class="w">230.850 €</span></span><span class="pf">→</span><span><span class="l">nachher 8.12.</span><span class="w">204.060 €</span></span></div><span class="ud-d">−26.790 € · −11,6 %</span></div></div>
+    <div class="ud-punkte"><i class="an"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+</div>
+</body>
+</html>
