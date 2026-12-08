@@ -20,7 +20,8 @@
      F  Ansicht statisch: keine externen Quellen, eine innerHTML-Stelle, Kundentext ohne – und ;, nur feste Schlüssel, resources/read
      G  Ansicht im echten Chrome (eigenes Profil, Host nachgebaut): vier Darstellungen, Auswahl übernehmen und Annehmen gehen nur als
         Nachricht in den Chat, keine waagrechte Rolle bei 390 px. Bilder nach Dateien/MCP/v6570/
-   Aufruf:  node tools/mcp-hub-assistent-pruefen.mjs [--ohne-browser]     RC=0 sauber
+     L  --live NUR Staging: echter Code im Container, echtes Konto nur lesend, nachgebauter Hub (tools/mcp-hub-assistent-pruefen.live.cjs)
+   Aufruf:  node tools/mcp-hub-assistent-pruefen.mjs [--ohne-browser] [--live]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -542,6 +543,17 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
   } finally { try { ch.kill(); } catch (e) { /* weg */ } web.close(); }
 }
 if (!process.argv.includes('--ohne-browser')) await browserTeil();
+
+/* ── L · --live NUR Staging: echter Code im Image, echtes Konto (nur lesend), nachgebauter Hub im Container-Prozess ── */
+if (process.argv.includes('--live')) {
+  console.log('L  Staging im Container (echtes Konto, nachgebauter Hub, nichts geschrieben)');
+  const { spawnSync } = await import('node:child_process');
+  const rr = spawnSync('ssh', ['root@116.203.214.11', 'docker exec -i -w /app dealpilot-backend node -'], { input: fs.readFileSync(path.join(WURZEL, 'tools', 'mcp-hub-assistent-pruefen.live.cjs'), 'utf8'), encoding: 'utf8', timeout: 180000 });
+  const zeilen = String(rr.stdout || '').split('\n').filter((l) => /^(OK|ROT|INFO) /.test(l));
+  if (!zeilen.length) ok(false, 'kein Ergebnis aus dem Container: ' + String(rr.stderr || rr.stdout).trim().slice(0, 400));
+  for (const l of zeilen) { if (l.startsWith('INFO ')) { console.log('  ..  ' + l.slice(5)); continue; } ok(l.startsWith('OK '), l.slice(l.indexOf(' ') + 1)); }
+  if (!/^ENDE/m.test(String(rr.stdout || ''))) ok(false, 'Live-Lauf nicht bis zum Ende');
+}
 
 hubSrv.close();
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
