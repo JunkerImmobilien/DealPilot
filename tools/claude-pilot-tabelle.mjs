@@ -297,6 +297,16 @@ export const EINTRAEGE = [
   { id: 'partner_uebergeben', rubriken: ['aendern'], frage: 'Kann Claude ein Objekt an meinen Kunden übergeben?',
     antwort: 'Ja, ein eigenes Objekt. Claude fragt vorher, dann schickt DealPilot deinem Kunden eine E-Mail in deiner Marke mit einem Link, 30 Tage gültig. Er bekommt eine Kopie, dein Objekt bleibt bei dir. An eine neue Adresse geht es nur mit einem freien Kundenplatz.',
     sagen: 'Übergib Objekt 2026-004 an Kunde 2.', werkzeuge: ['partner_objekt_uebergeben'], worte: 'uebergeben uebergabe objekt schicken senden an kunden mandant weitergeben' },
+  /* v6560 · Partner-Portal im Connector (backend/src/services/mcp/partnerPortal.js), nur mit Partner-Paket */
+  { id: 'partner_portal', rubriken: ['ansichten', 'lesen'], frage: 'Kann Claude mein Partner-Portal zeigen?',
+    antwort: 'Ja, mit dem Paket Partner. Claude zeigt deine offenen Einladungen, Kundenplätze und Teamplätze mit Laufzeit, wer auf einen Platz wartet, den Stand deiner Marke mit Logo, Farben und Kontakt und die Meldungen des Portals. Plätze kaufen oder kündigen und die Marke ändern geht nur in DealPilot, dafür kommt der Link.',
+    sagen: 'Wie viele Kundenplätze habe ich noch frei?', werkzeuge: ['partner_einladungen', 'partner_plaetze', 'partner_marke', 'partner_meldungen', 'partner_meldungen_gelesen'], worte: 'partnerportal portal einladungen eingeladen plaetze teamplaetze team berater whitelabel marke logo farben meldungen frei' },
+  { id: 'partner_einladen', rubriken: ['aendern'], frage: 'Kann Claude Kunden für mich einladen?',
+    antwort: 'Ja. Claude fragt vorher, dann schickt DealPilot der Person eine Einladung in deiner Marke, auf Wunsch mit Kundenplatz. Claude zieht offene Einladungen zurück, gibt einem wartenden Kunden einen freien Platz und widerruft eine laufende Übergabe. Gekauft wird dabei nie etwas.',
+    sagen: 'Lade meinen Mandanten ein.', werkzeuge: ['partner_kunde_einladen', 'partner_einladung_widerrufen', 'partner_platz_zuweisen', 'partner_uebergabe_widerrufen'], worte: 'einladen einladung zurueckziehen widerrufen platz geben zuweisen neuer kunde mandant' },
+  { id: 'partner_aufgabe_stellen', rubriken: ['aufgaben'], frage: 'Kann Claude meinen Kunden Aufgaben stellen?',
+    antwort: 'Ja, mit dem Paket Partner. Claude zeigt alle Aufgaben an deine Kunden mit dem Stand je Kunde, stellt auf dein Ja eine neue Aufgabe wie Steuerjahr anfordern oder Bestand senden, erinnert Kunden und schließt erledigte Aufgaben ab.',
+    sagen: 'Fordere bei allen Kunden das Steuerjahr 2025 an.', werkzeuge: ['partner_aufgaben', 'partner_aufgabe_anlegen', 'partner_aufgabe_erinnern', 'partner_aufgabe_abschliessen'], worte: 'aufgabe stellen anfordern steuerjahr bestand senden erinnern abschliessen kunden' },
   { id: 'todos', rubriken: ['aufgaben'], frage: 'Was ist bei meinen Objekten noch offen?',
     antwort: 'Claude sammelt je Objekt die offenen Punkte aus deinen Daten, etwa Fragen an Verwalter oder Verkäufer aus den Unterlagen, auslaufende Zinsbindungen und fällige Schritte, jeweils mit Quelle und Fälligkeit.',
     sagen: 'Was ist bei meinen Objekten gerade offen?', werkzeuge: ['portfolio_todos'], worte: 'offen offene punkte todos to do erledigen faellig' },
@@ -471,7 +481,9 @@ export const TESTFRAGEN = [
   { q: 'Wo kann ich die Miete erhöhen?', erwartet: ['potenzial'] },
   { q: 'Beantwortet Claude Fachfragen?', erwartet: ['fachfragen'] },
   { q: 'Kann ich mit Claude meine Buchhaltung machen?', erwartet: ['buchhaltung_vivi'] },
-  { q: 'Kann Claude mein Partner-Cockpit zeigen?', erwartet: ['partner_cockpit'] }
+  { q: 'Kann Claude mein Partner-Cockpit zeigen?', erwartet: ['partner_cockpit'] },
+  { q: 'Kann Claude Kunden für mich einladen?', erwartet: ['partner_einladen'] },
+  { q: 'Kann Claude meinen Kunden Aufgaben stellen?', erwartet: ['partner_aufgabe_stellen'] }
 ];
 /* Fragen, die NICHTS finden dürfen (ehrliche Antwort statt Zufallstreffer) */
 export const TESTFRAGEN_LEER = ['Wie wird das Wetter morgen?', 'Kannst du mir ein Rezept für Pfannkuchen geben?'];
