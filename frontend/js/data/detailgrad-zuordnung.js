@@ -115,6 +115,7 @@ window.DpDetailgradZuordnung = {
      "erb_restlz",
      "erb_zs_ang",
      "erb_entsch",
+     "erbbauzins_bestehen_bleibt",
      "erb_wert_ist_erb"
     ]
    },

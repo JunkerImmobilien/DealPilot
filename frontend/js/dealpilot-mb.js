@@ -160,7 +160,7 @@ if (!window._wlc) {
        Block Wertermittlung KEIN Feld an (gemessen 04.10.2026). Dazu nkm, brw,
        mea und das Erbbaurecht, die der Mapper schon immer las und die die
        Karte nie schickte. */
-    'nkm', 'brw', 'mea', 'erbpacht', 'erbbauzins', 'erb_restlz', 'nutzungsart', 'garagen', 'stellpl_aussen', 'balkon_flae', 'bad_anz',
+    'nkm', 'brw', 'mea', 'erbpacht', 'erbbauzins', 'erb_restlz', 'erbbauzins_bestehen_bleibt' /* v7100 */, 'nutzungsart', 'garagen', 'stellpl_aussen', 'balkon_flae', 'bad_anz',
     'baustatus', 'bgf', 'standardstufe', 'grundriss', 'mod_punkte', 'mod_ableitung', 'ds2_zustand_quelle' /* v3660 */, 'sachwertfaktor', 'uk_flaeche' /* v2282 */, 'wgfz_objekt' /* v2361 */, 'vgf_wohnlage', 'vgf_ausstattung' /* v3008 */, 'gemarkung_eigen' /* gemarkung-1 */, 'vollgeschosse' /* vollgeschosse-feld */, 'nhk_haus', 'nhk_geschosse', 'nhk_dach',
     'hinterland_qm', 'hinterland_eur_qm', 'hinterland_rentierlich', 'hinterland_art', 'hinterland_herkunft', 'garagen_bgf_qm', 'garagen_stufe', 'garagen_baujahr' /* v3043 */, 'aussenanlagen_pct', 'aussenanlagen',
     'ausst_aussenwaende', 'ausst_dach', 'ausst_fenster', 'ausst_innenwaende', 'ausst_decken', 'ausst_fussboeden', 'ausst_sanitaer', 'ausst_heizung', 'ausst_technik', 'ausst_anteile' /* v6590 */,

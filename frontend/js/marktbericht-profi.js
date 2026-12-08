@@ -465,9 +465,10 @@
      Also wie es richtig gerechnet wird?“ Gerechnet wird im Marktbericht-Dienst (lib/beleihungswert.js, EINE Stelle)
      aus dem gespeicherten Bericht. Die Marktparameter (Mindestzins der BaFin) stehen in config.js und gehen mit,
      der Kern liest keine Einstellungen. Hier wird nur dargestellt. Fehler = kein Abschnitt. */
-  function beleihungLaden(id) {
+  /* v7100 · ezb: bleibt der Erbbauzins nach einer Versteigerung bestehen (Feld am Objekt, geht vor dem Stand des Berichts) */
+  function beleihungLaden(id, ezb) {
     var cfg = (window.DealPilotConfig && DealPilotConfig.beleihungswert) || {};
-    return api('/marktbericht/beleihungswert', { method: 'POST', body: { report_id: id, parameter: { mindestzins: cfg.mindestzins || null, rendite_30j: cfg.rendite_30j || null } } })
+    return api('/marktbericht/beleihungswert', { method: 'POST', body: { report_id: id, erbbauzins_bestehen_bleibt: ezb || null, parameter: { mindestzins: cfg.mindestzins || null, rendite_30j: cfg.rendite_30j || null } } })
       .then(function (j) { return (j && j.bericht && j.bericht.verfuegbar) ? j.bericht : null; })
       .catch(function () { return null; });
   }
@@ -495,7 +496,7 @@
           ((obj && obj.photos) || []).length ? Promise.resolve(null) : karte(lat, lon, 15, 1000, 800),
           zonenListe(lat, lon, 16, 1200, 620).catch(function () { return null; }),
           window.DealPilotPdfLogo ? DealPilotPdfLogo.fuerMarke(b).catch(function () { return null; }) : Promise.resolve(null),
-          _wer ? beleihungLaden(id) : Promise.resolve(null)   /* v6850 · Beleihungswert nach BelWertV zu genau diesem Bericht */
+          _wer ? beleihungLaden(id, (obj && obj.data && obj.data.erbbauzins_bestehen_bleibt) || null) : Promise.resolve(null)   /* v6850 · Beleihungswert nach BelWertV zu genau diesem Bericht */
         ]).then(function (z) {
           return { id: id, p: p, md: rep.report_md || p.report_md || '', erstellt: rep.created_at || null,
             obj: obj, fotos: (obj && obj.photos) || [], karteNah: z[0], karteFern: z[1], karteTitel: z[2], brwZonen: z[3], logo: z[4], marke: b, belw: z[5] };
@@ -695,6 +696,9 @@
       return '<div class="hinweis"><b>Beleihungswert nach BelWertV, indikativ: ' + eur(bw.beleihungswert) + '</b>'
         + (istZahl(bw.verhaeltnis_zum_verkehrswert_pct) ? ', das sind ' + zahl(bw.verhaeltnis_zum_verkehrswert_pct, 0) + ' % des Verkehrswerts' : '')
         + (bw.erbbaurecht && istZahl(bw.erbbaurecht.wert) ? ' und ' + zahl(bw.beleihungswert / bw.erbbaurecht.wert * 100, 0) + ' % des Werts des Erbbaurechts' : '')
+        /* v7100 · Erbbauzins unbekannt: beide Werte (bleibt bestehen bzw. nur Vorlast) */
+        + (bw.erbbauzins && bw.erbbauzins.spanne ? '. Bleibt der Erbbauzins nach einer Versteigerung nicht bestehen, sind es ' + eur(bw.erbbauzins.wert_vorlast)
+          + ', dann zählt er als Vorlast (pfandbrieffähig ' + eur(bw.erbbauzins.deckungsfaehig_vorlast) + '). Was gilt, steht im Erbbaurechtsvertrag' : '')
         + '. Eine Plausibilisierung nach der Systematik der Beleihungswertermittlungsverordnung, keine Beleihungswertermittlung durch die Bank. Rechenweg im Abschnitt Beleihungswert.</div>';
     }
     /* v5400d1 · Aussagekraft der Indikation, Marktpreisindikation im Erbbaurecht, Deal-Score, Angaben, die geprüft gehören */

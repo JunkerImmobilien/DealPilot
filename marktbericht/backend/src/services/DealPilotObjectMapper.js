@@ -552,6 +552,8 @@ export const DealPilotObjectMapper = {
       /* v3175 · die App rechnet mit beiden, der Bericht liess sie fallen (Habighorst B, 04.11.2026) */
       leasehold_rate_pct: num(pick(d, ['erb_zs_ang'])),
       leasehold_compensation_pct: num(pick(d, ['erb_entsch'])),
+      /* v7100 · BelWertV § 21: bleibt der Erbbauzins nach einer Versteigerung bestehen (ja / nein / leer = unbekannt) */
+      erbbauzins_bestehen_bleibt: (function (v) { v = String(v || '').toLowerCase(); return v === 'ja' || v === 'nein' ? v : null; })(pick(d, ['erbbauzins_bestehen_bleibt'])),
       /* v727-equipment: Ausstattungsdetails (fliessen in DealPilot-Marktanalyse ein) */
       heating: pick(d, ['eq_heating']),
       windows: pick(d, ['eq_windows']),

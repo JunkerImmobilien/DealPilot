@@ -786,7 +786,10 @@ router.post('/beleihungswert', async (req, res) => {
          ein selbst genutztes Haus über die fiktive Miete und den Mindestzins (Habighorst 17, Bericht 704: 150.000 € =
          35 % des Verkehrswerts), der Haus-Check desselben Objekts dagegen nach § 4 Abs. 2 (v5130). */
       const ein = belwEingaben(cc, { objektart: (data.ref && data.ref.property_type) || null,
-        eigennutzung: !!(data.ref && data.ref.usage_type === 'eigennutzung') });
+        eigennutzung: !!(data.ref && data.ref.usage_type === 'eigennutzung'),
+        /* v7100 · bleibt der Erbbauzins nach einer Versteigerung bestehen? Die Angabe am Objekt (body) geht vor der des Berichts,
+           aeltere Berichte kennen sie nicht. Erlaubt nur ja / nein, alles andere = unbekannt (Kern zeigt dann beide Werte). */
+        erbbauzins_bestehen_bleibt: b.erbbauzins_bestehen_bleibt || (data.ref && data.ref.erbbauzins_bestehen_bleibt) || null });
       const erg = ein ? belwCheck(ein, b.parameter || {}) : { verfuegbar: false, grund: 'ohne_wert' };
       erg.bericht = { report_id: r.id, created_at: r.created_at };
       return res.json({ bericht: erg, stand: new Date().toISOString().slice(0, 10) });
@@ -800,7 +803,7 @@ router.post('/beleihungswert', async (req, res) => {
        der einen Ertragswert ODER Sachwert traegt. */
     const rows = await q(
       'SELECT DISTINCT ON (external_ref) external_ref, report_id, created_at, address, property_type,'
-      + " data->'cross_check' AS cc, data->'ref'->>'usage_type' AS usage_type"
+      + " data->'cross_check' AS cc, data->'ref'->>'usage_type' AS usage_type, data->'ref'->>'erbbauzins_bestehen_bleibt' AS ezb"
       + ' FROM mb.object_snapshots'
       + ' WHERE user_id = $1 AND external_ref = ANY($2)'
       + " AND ((data->'cross_check'->'ertragswert'->>'value_eur') IS NOT NULL OR (data->'cross_check'->'sachwert'->>'value_eur') IS NOT NULL"
@@ -810,7 +813,8 @@ router.post('/beleihungswert', async (req, res) => {
     const je = {};
     for (const r of rows) {
       /* v6950 · Eigennutzung wie im Profi-Bericht (§ 4 Abs. 2) */
-      const ein = belwEingaben(r.cc, { objektart: r.property_type, darlehen: darl[r.external_ref], eigennutzung: r.usage_type === 'eigennutzung' });
+      const ein = belwEingaben(r.cc, { objektart: r.property_type, darlehen: darl[r.external_ref], eigennutzung: r.usage_type === 'eigennutzung',
+        erbbauzins_bestehen_bleibt: (b.erbbauzins_bestehen_bleibt && typeof b.erbbauzins_bestehen_bleibt === 'object' ? b.erbbauzins_bestehen_bleibt[r.external_ref] : null) || r.ezb || null });   /* v7100 */
       const erg = belwCheck(ein, b.parameter || {});
       erg.bericht = { report_id: r.report_id, created_at: r.created_at, address: r.address };
       je[r.external_ref] = erg;

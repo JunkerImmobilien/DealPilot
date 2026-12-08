@@ -251,6 +251,8 @@ export const ReportOrchestrator = {
       /* v3175 · eigene Angaben: angemessener Erbbauzinssatz und Entschaedigung bei Zeitablauf */
       leasehold_rate_pct: input.leasehold_rate_pct != null && Number(input.leasehold_rate_pct) > 0 ? Number(input.leasehold_rate_pct) : null,
       leasehold_compensation_pct: input.leasehold_compensation_pct != null && Number(input.leasehold_compensation_pct) > 0 ? Number(input.leasehold_compensation_pct) : null,
+      /* v7100 · nur fuer den Beleihungswert nach BelWertV (lib/beleihungswert.js), der Verkehrswert rechnet ohne */
+      erbbauzins_bestehen_bleibt: input.erbbauzins_bestehen_bleibt === 'ja' || input.erbbauzins_bestehen_bleibt === 'nein' ? input.erbbauzins_bestehen_bleibt : null,
       mea_pct: input.mea_pct != null ? Number(input.mea_pct) : null,
       /* WREF-1 · Wertermittlung Stufe 2/3. Diese Felder fehlten hier komplett:
        * das Frontend schickte sie, der Orchestrator liess sie fallen. Sichtbar

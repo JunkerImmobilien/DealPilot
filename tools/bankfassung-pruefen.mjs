@@ -144,7 +144,7 @@ ok(/if \(bankF && feld\('_nutzung'\) === 'eigen'\) return bankEigen\(\);/.test(Q
 ok(/sicherheitenTabelle\(B, dvS,/.test(QDOKE) && /dvS = darlehenVerlauf\(\)/.test(QDOKE), 'D2 Kapitalanlage: Sicherheiten über alle Darlehen');
 ok(!/_bank_rs/.test(QDOKE.slice(QDOKE.indexOf('function darlehenVerlauf'), QDOKE.indexOf('function monatText'))), 'D3 darlehenVerlauf liest keinen Stand laut Bank');
 const html = fs.readFileSync(path.join(W, 'frontend/index.html'), 'utf8');
-ok(/js\/dp-dokumente\.js\?v=v7080/.test(html), 'D4 Buster dp-dokumente.js v7080');
+ok(Number(((html.match(/js\/dp-dokumente\.js\?v=v(\d+)/) || [])[1]) || 0) >= 7080, 'D4 Buster dp-dokumente.js ab v7080 (v7100: Erbbauzins-Angabe)');
 
 console.log(rot ? '\n' + rot + ' ROT' : '\nalles grün');
 process.exit(rot ? 1 : 0);

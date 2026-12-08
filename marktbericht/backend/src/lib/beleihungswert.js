@@ -36,7 +36,7 @@
 
 import { mitInternenVerfahren } from './zwei_verfahren.js';   /* v6120 */
 
-export const VERSION = 'v7070';   // v6950: Erbbaurecht-Deckel (erbbauAusBericht) · v7070: Erbbaurecht im Sach-/Vergleichs-/Ertragswert (§ 21), Marktabschlag § 4 Abs. 2 Satz 4
+export const VERSION = 'v7100';   // v6950: Erbbaurecht-Deckel (erbbauAusBericht) · v7070: Erbbaurecht im Sach-/Vergleichs-/Ertragswert (§ 21), Marktabschlag § 4 Abs. 2 Satz 4 · v7100: Erbbaurecht nach dem Muenchner Verfahren (Abschlaege 1 bis 3, Erbbauzins bleibt/Vorlast), Aussenanlagen x 0,9, Baunebenkosten hoechstens 20 %, RND Anlage 2, § 13 Abs. 1 abgezinst
 
 /* ── Zahlen der Verordnung ─────────────────────────────────────────── */
 export const BELWERTV = Object.freeze({
@@ -62,15 +62,43 @@ export const BELWERTV = Object.freeze({
   baunebenkosten_max: 0.20,        // § 16 Abs. 3 Satz 2 (auf den verminderten Herstellungswert)
   abschlag_video_min: 0.05,        // § 24 Abs. 3 Nr. 5 c)
   abschlag_ohne_innen_min: 0.10,   // § 24 Abs. 3a Nr. 2
+  /* v7100 · Auslegung der Aufsicht zu § 21 BelWertV (Rundschreiben 13/2009 der BaFin, Wortlaut gelesen 08.12.2026,
+     Dateien/Konzepte/BelWertV-Recherche-2026-12-08.md Abschnitt 6.7): Abschlag 3 „allgemeine Nachteile“ mindestens
+     10 % bis 50 % des Bodenwerts bzw. 5 % bis 15 % des Beleihungswerts des Volleigentums. Angesetzt ist die
+     unterste Kante. Der Erbbauzins wird mit hoechstens 5 % kapitalisiert. */
+  erbbau_abschlag3_bodenwert_min: 0.10,
+  erbbauzins_kapzins_max_pct: 5,
+  instandhaltung_einfach_hk: 0.008,  // Anlage 1, Instandhaltung a) 0,8 % (Hallen, einfaches Gewerbe)
 });
+
+/* v7100 · Anlage 2 BelWertV: Maximalsaetze der Nutzungsdauer je Nutzungsart (§ 12 Abs. 2). Bis v7099 galt fuer jeden
+   gewerblichen Teil pauschal 60 Jahre (Geschaefts- und Buerohaeuser). Wohnhaeuser 80. */
+export function ndMaxBelWertV(objektart, nutzung) {
+  if (nutzung !== 'gewerbe') return BELWERTV.nd_max_wohnen;
+  const a = String(objektart || '').toLowerCase();
+  if (/fachmarkt|verbrauchermarkt|discount|tankstell|freizeit|sporthalle|kino/.test(a)) return 30;
+  if (/warenhaus|kaufhaus|hotel|pflege|logistik|lager|produktion|halle|parkhaus/.test(a)) return 40;
+  return BELWERTV.nd_max_gewerbe;   // Geschaefts- und Buerohaeuser, Wohn- und Geschaeftshaeuser
+}
 
 /* Baunebenkosten, die in den NHK-2010-Kennwerten ENTHALTEN sind (Anlage 4 ImmoWertV, Fussnoten; siehe
    lib/nhk2010.js): Anlage 1 BelWertV rechnet die Instandhaltung auf die Herstellungskosten OHNE sie. */
+/* v7100 · dazu Banken und Geschaeftshaeuser 22 %, Buerogebaeude 18 % (Anlage 4 ImmoWertV, lib/nhk2010.js). Bis v7099 fiel
+   jedes Gewerbe auf 17 %. Reihenfolge: das Wohn- und Geschaeftshaus zuerst, sein Name enthaelt „Geschaeftshaus“. */
 export function baunebenkostenNhk(objektart) {
   const a = String(objektart || '').toLowerCase();
   if (/wgh|wohn-? ?und gesch|misch/.test(a)) return 0.18;
   if (/mfh|mehrfam/.test(a)) return 0.19;
+  if (/bank|gesch(ä|ae)ftsh|warenhaus|kaufhaus/.test(a)) return 0.22;
+  if (/b(ü|ue)ro|verwaltungsgeb/.test(a)) return 0.18;
   return 0.17;
+}
+/* v7100 · § 16 Abs. 3 BelWertV: Baunebenkosten hoechstens 20 % des nach Abs. 2 verminderten Herstellungswerts. Die
+   NHK-Kennwerte enthalten sie schon. Bis 20 % ist 10 % auf den Kennwert dasselbe wie 10 % auf die Kosten ohne sie plus
+   Baunebenkosten auf den gekuerzten Wert, nur darueber (22 %) wird gekappt: x 1,20 / 1,22. */
+export function baunebenkostenFaktor(objektart) {
+  const b = baunebenkostenNhk(objektart);
+  return b > BELWERTV.baunebenkosten_max ? (1 + BELWERTV.baunebenkosten_max) / (1 + b) : 1;
 }
 
 /* Kundentext nach Marcels Regel (keine Gedankenstriche, kein Semikolon): dieselbe Umschreibung wie
@@ -222,6 +250,8 @@ export function eingabenAusBericht(cc, extra) {
     darlehen: n(X.darlehen),
     eigennutzung: X.eigennutzung === true,   /* v5130 KK6 · § 4 Abs. 2, siehe eigennutzungWeg() */
     erbbaurecht: erbbauAusBericht(cc),       /* v6950 · Marktwert des Beleihungsobjekts ist der Wert des Erbbaurechts */
+    /* v7100 · bleibt der Erbbauzins nach einer Versteigerung bestehen? 'ja' | 'nein' | sonst unbekannt (Feld am Objekt) */
+    erbbauzins_bestehen_bleibt: ['ja', 'nein'].includes(String(X.erbbauzins_bestehen_bleibt || '').toLowerCase()) ? String(X.erbbauzins_bestehen_bleibt).toLowerCase() : 'unbekannt',
   };
 }
 
@@ -253,8 +283,58 @@ function erbbauAusBericht(cc) {
     gebaeude_bei_ablauf: n(t.gebaeuderestwertBeiAblauf) || 0 } : null;
   return { wert: w, volleigentum: n(e.volleigentum_eur), teile };
 }
-/* Korrektur fuer das Erbbaurecht wie im Rechenweg § 50: minus Bodenwert, plus Bodenwertanteil, minus Gebaeude bei Ablauf */
-function erbbauKorrektur(et) { return et ? -et.bodenwert + et.zinsvorteil - (et.heimfall || 0) : 0; }
+/* v7100 · ERBBAURECHT NACH DER AUSLEGUNG DER AUFSICHT ZU § 21 BelWertV (Rundschreiben 13/2009 der BaFin, „Münchner
+   Verfahren“, Wortlaut gelesen 08.12.2026, Recherche Abschnitt 6.7). Bis v7099 stand im Sach- und Vergleichswert statt
+   des Bodens der Bodenwertanteil des § 50 ImmoWertV (angemessener Erbbauzins 3 % gegen Abzinsung 1,8 %): 71.327 € und
+   damit MEHR als der ganze Zeitwert der Bodennutzung (68.130 €), dazu fehlte der Abschlag fuer die allgemeinen Nachteile.
+   Jetzt fuer alle drei Wege gleich:
+     Ausgang ist der Beleihungswert des VOLLEIGENTUMS (mit Bodenwert, mit Marktabschlag § 4 Abs. 2 Satz 4),
+     − Abschlag 1: Bodenwert, abgezinst ueber die Restlaufzeit (Sach-/Vergleichsweg Liegenschaftszins, Ertragsweg
+       Kapitalisierungszins), vom Boden bleibt nur der Zeitwert der Nutzung,
+     − Abschlag 2: Gebaeude bei Ablauf, wenn es den Vertrag ueberlebt, abgezinst, ohne Entschaedigung,
+     − Abschlag 3: allgemeine Nachteile, Mindestansatz 10 % des Bodenwerts (untere Kante der Auslegung),
+     = Erbbaurecht OHNE Erbbauzins. Der Erbbauzins (hoechstens 5 % kapitalisiert) geht danach in schluss() ab, wenn er
+       nach einer Versteigerung bestehen bleibt, sonst ist er Vorlast gegen die 60-%-Grenze.
+   Der Bodenwertanteil des § 50 bleibt richtig fuer den VERKEHRSWERT des Erbbaurechts im Bericht und bleibt dessen Deckel. */
+const vAb = (iPct, jahre) => Math.pow(1 + iPct / 100, -jahre);
+function erbbauAbschlaege(voll, et, bw, zins, gebAblauf) {
+  const rlz = n(et.restlaufzeit), iPct = zins.pct;
+  const v = vAb(iPct, rlz);
+  const a1 = (bw || 0) * v, a2 = Math.max(0, gebAblauf || 0), a3 = BELWERTV.erbbau_abschlag3_bodenwert_min * (bw || 0);
+  const wert = r0(Math.max(0, voll - a1 - a2 - a3));
+  const zeilen = [], fund = [];
+  zeilen.push({ pos: '− Abschlag 1: Boden fällt bei Ablauf zurück', wert: r0(a1), detail: 'Bodenwert ' + de(r0(bw || 0)) + ' € abgezinst über die Restlaufzeit von '
+    + de(rlz) + ' Jahren mit ' + zins.name + ' ' + pct(iPct, 2) + ' (Faktor ' + de(v, 4) + '). Vom Boden bleibt nur der Wert der Nutzung bis zum Ablauf, ' + de(r0((bw || 0) - a1)) + ' €' });
+  fund.push('§ 21 Satz 1 BelWertV');
+  zeilen.push({ pos: '− Abschlag 2: Gebäude bei Ablauf', wert: r0(a2), detail: a2 > 0
+    ? 'das Gebäude überlebt das Erbbaurecht. Sein Restwert bei Ablauf ist abgezinst abgezogen, eine Entschädigung ist nicht angerechnet'
+    : 'die Restnutzungsdauer endet vor dem Erbbaurecht, kein Abschlag' });
+  fund.push('§ 21 Satz 3 BelWertV');
+  zeilen.push({ pos: '− Abschlag 3: allgemeine Nachteile des Erbbaurechts', wert: r0(a3), detail: 'Mindestansatz ' + de(BELWERTV.erbbau_abschlag3_bodenwert_min * 100)
+    + ' % des Bodenwerts. Die Bank setzt oft mehr an, üblich bis 50 % des Bodenwerts oder 5 bis 15 % des Werts bei Volleigentum' });
+  fund.push('§ 21 Satz 2 BelWertV');
+  return { abschlag1: r0(a1), abschlag2: r0(a2), abschlag3: r0(a3), abzinsfaktor: Math.round(v * 10000) / 10000, zins_pct: iPct, bodenwert: r0(bw || 0),
+    wert_volleigentum: r0(voll), wert, zeilen, fund };
+}
+/* Zins fuer die Abzinsung im Sach- und Vergleichsweg: „grundsaetzlich der Liegenschaftszinssatz“. Zuerst der Satz, mit dem
+   der Bericht das Erbbaurecht rechnet, dann der des Ertragswerts, sonst der Mindestzins (dann so benannt). */
+function erbbauZinsSach(E, et, parameter) {
+  const l = n(et && et.kapitalzins_pct) ?? n(E.lzs_pct);
+  if (l != null && l > 0) return { pct: l, name: 'dem Liegenschaftszins' };
+  return { pct: mindestzins(parameter, 'wohnen').pct, name: 'dem Kapitalisierungszins' };
+}
+/* Erbbauzins nach der Auslegung zu § 21: kapitalisiert mit hoechstens 5 % ueber die Restlaufzeit. Ob er nach einer
+   Versteigerung bestehen bleibt (§ 9 Abs. 3 ErbbauRG), steht im Vertrag: Feld erbbauzins_bestehen_bleibt am Objekt. */
+function erbbauzinsAus(E) {
+  const et = E && E.erbbaurecht && E.erbbaurecht.teile;
+  if (!et) return null;
+  const z = n(et.zins_vertrag_jahr), rlz = n(et.restlaufzeit);
+  if (!(z > 0) || !(rlz > 0)) return null;
+  const i = BELWERTV.erbbauzins_kapzins_max_pct, a = vervielfaeltiger(i, rlz);
+  const m = String(E.erbbauzins_bestehen_bleibt || '').toLowerCase();
+  return { jahr: z, restlaufzeit: rlz, zins_pct: i, barwertfaktor: Math.round(a * 10000) / 10000, kapitalisiert: r0(z * a),
+    modus: (m === 'ja' || m === 'nein') ? m : 'unbekannt' };
+}
 
 const ERKLAERUNGEN = Object.freeze({
   beleihungswert: 'Der Wert, den eine Bank einer Immobilie auf lange Sicht sicher zutraut - vorsichtiger als der Verkehrswert, weil er auch in schwächeren Marktphasen halten soll (§ 3 BelWertV).',
@@ -267,27 +347,34 @@ const ERKLAERUNGEN = Object.freeze({
   restnutzungsdauer: 'Die Jahre, in denen das Gebäude noch wirtschaftlich genutzt werden kann. Höchstens 80 Jahre bei Wohnhäusern, 60 Jahre bei Geschäfts- und Bürohäusern (§ 12 Abs. 2, Anlage 2).',
 });
 
-/** § 16 Abs. 2: Sachwert mit Sicherheitsabschlag auf die Herstellungskosten. */
+/** § 16 Abs. 2: Sachwert mit Sicherheitsabschlag auf die Herstellungskosten.
+ *  opt: { erbbau, marktabschlag, objektart, rnd, erbbau_zins: { pct, name } } */
 export function sachwertBel(sw, bwFallback, opt) {
   if (!sw || !(n(sw.hk_gebaeude) > 0)) return null;
   const O = opt || {};
   const et = O.erbbau || null;   /* v7070 · Teile des Erbbaurechts (erbbauAusBericht().teile) */
   const hkv = n(sw.hk_gebaeude), awm = n(sw.alterswertminderung) || 0;
   const altersfaktor = (hkv + awm) / hkv;
-  const hkBel = hkv * (1 - BELWERTV.sicherheitsabschlag_hk);
+  const hkAbschlag = hkv * (1 - BELWERTV.sicherheitsabschlag_hk);
+  /* v7100 · § 16 Abs. 3: Baunebenkosten hoechstens 20 % des verminderten Herstellungswerts (nur Geschaeftshaus, 22 %) */
+  const bnkF = baunebenkostenFaktor(O.objektart);
+  const hkBel = hkAbschlag * bnkF;
   const gebBel = hkBel * altersfaktor;
   const rest = Math.max(0, (n(sw.gebaeude_sachwert) || 0) - (hkv + awm) - (n(sw.aussenanlagen) || 0)); // z. B. Garage
   /* v6850 · § 16 Abs. 1 Satz 4: Aussenanlagen hoechstens 5 % „des Herstellungswerts“ - das ist der Wert nach
      Abs. 1, VOR dem Sicherheitsabschlag des Abs. 2. Der Bericht fuehrt die Aussenanlagen gealtert (Prozent vom
      Gebaeudesachwert), also wird gegen den gealterten Herstellungswert verglichen. Bis v6849 stand hier der
      schon um 10 % gekuerzte Wert, die Grenze lag 10 % zu niedrig. */
+  /* v7100 · Recherche 6.2: danach trifft der Sicherheitsabschlag auch die Aussenanlagen (§ 14 Satz 3 zaehlt sie zur
+     baulichen Anlage, der Zweck des Abs. 2 trifft sie genauso). Reihenfolge: Deckel am ungekuerzten Wert, dann der
+     Abschlag. Bis v7099 gingen sie ungekuerzt ein, die Garage dagegen gekuerzt. */
   const aussenBericht = n(sw.aussenanlagen) || 0;
   const aussenGrenze = BELWERTV.aussenanlagen_max * hkv * altersfaktor;
-  const aussen = Math.min(aussenBericht, aussenGrenze);
-  const bwS = n(sw.bodenwert) ?? n(bwFallback) ?? 0;
+  const aussenGedeckelt = Math.min(aussenBericht, aussenGrenze);
+  const aussen = aussenGedeckelt * (1 - BELWERTV.sicherheitsabschlag_hk);
+  const bwS = n(sw.bodenwert) ?? n(bwFallback) ?? (et ? n(et.bodenwert) : null) ?? 0;
   const restBel = rest * (1 - BELWERTV.sicherheitsabschlag_hk);
-  const bodenTeil = et ? et.zinsvorteil - (et.heimfall || 0) : bwS;
-  const wertVor = r0(gebBel + restBel + aussen + bodenTeil);
+  const wertVor = r0(gebBel + restBel + aussen + bwS);
   /* v7070 · § 4 Abs. 2 Satz 4 BelWertV: „Bei der Ableitung des Beleihungswerts aus dem Sachwert ist regelmäßig zu prüfen,
      ob aufgrund der Merkmale des Objekts und der regionalen Marktgegebenheiten unter besonderer Berücksichtigung der
      Nachhaltigkeit ein Abschlag vom Sachwert erforderlich ist.“ Die BelWertV kennt keinen Sachwertfaktor, ihr Sicherheits-
@@ -297,61 +384,79 @@ export function sachwertBel(sw, bwFallback, opt) {
      Bericht 705: ohne ihn 424.090 € Sachwert nach BelWertV gegen 415.011 € Verkehrswert. */
   const swf = n(sw.sachwertfaktor);
   const markt = O.marktabschlag === true && swf != null && swf > 0 && swf < 1;
-  const wert = markt ? r0(wertVor * swf) : wertVor;
+  const wertVoll = markt ? r0(wertVor * swf) : wertVor;
+  /* v7100 · Erbbaurecht: Abschlaege 1 bis 3 vom Volleigentum. Gebaeude bei Ablauf: Wert der baulichen Anlage nach
+     BelWertV, linear auf die Jahre nach Ablauf, abgezinst. */
+  let eb = null;
+  if (et && n(et.restlaufzeit) > 0) {
+    const rlz = n(et.restlaufzeit), rnd = n(O.rnd);
+    const zins = O.erbbau_zins || { pct: n(et.kapitalzins_pct) || BELWERTV.korridor_wohnen[1], name: 'dem Liegenschaftszins' };
+    const gebAbl = (rnd != null && rnd > rlz) ? (gebBel + restBel + aussen) * (rnd - rlz) / rnd * vAb(zins.pct, rlz) : 0;
+    eb = erbbauAbschlaege(wertVoll, et, bwS, zins, gebAbl);
+  }
+  const wert = eb ? eb.wert : wertVoll;
   /* Rechenweg mit Fundstelle (Zeilenformat wie die Staffeln des Berichts: pos, detail, wert | faktor, summe) */
   const zeilen = [], fund = [];
   const z = (pos, wertZ, detail, f, extra) => { zeilen.push(Object.assign({ pos, wert: wertZ, detail: detail || '' }, extra || {})); fund.push(f || ''); };
   z('Herstellungswert des Gebäudes, neu', r0(hkv), 'Herstellungskosten aus dem Sachwert des Berichts (NHK 2010 je m² Bruttogrundfläche × Fläche × Baupreisindex), vor Alterswertminderung. Ausgangswert der Bank, nicht der Wert des Hauses', '§ 16 Abs. 1 BelWertV');
-  z('− Sicherheitsabschlag ' + de(BELWERTV.sicherheitsabschlag_hk * 100) + ' %', r0(hkv - hkBel), 'Mindestabschlag wegen möglicher Baupreissenkungen', '§ 16 Abs. 2 BelWertV');
-  z('= verminderter Herstellungswert', r0(hkBel), '', '§ 16 Abs. 2 BelWertV', { summe: true });
+  z('− Sicherheitsabschlag ' + de(BELWERTV.sicherheitsabschlag_hk * 100) + ' %', r0(hkv - hkAbschlag), 'Mindestabschlag wegen möglicher Baupreissenkungen', '§ 16 Abs. 2 BelWertV');
+  if (bnkF < 1) z('− Baunebenkosten über 20 %', r0(hkAbschlag - hkBel), 'die Kennwerte enthalten ' + pct(baunebenkostenNhk(O.objektart) * 100, 0) + ' Baunebenkosten, die Verordnung lässt höchstens 20 % des verminderten Herstellungswerts zu', '§ 16 Abs. 3 BelWertV');
+  z('= verminderter Herstellungswert', r0(hkBel), '', bnkF < 1 ? '§ 16 Abs. 2 und 3 BelWertV' : '§ 16 Abs. 2 BelWertV', { summe: true });
   z('× Alterswertminderungsfaktor', null, 'Restnutzungsdauer zu Gesamtnutzungsdauer, wie im Bericht', '§ 17 Abs. 1 BelWertV', { faktor: Math.round(altersfaktor * 1000) / 1000 });
   z('= Wert der baulichen Anlage', r0(gebBel), '', '§ 14 Satz 2 BelWertV', { summe: true });
   if (rest > 0) z('+ Garage und sonstige Anlagen', r0(restBel), 'aus dem Bericht, ebenfalls um ' + de(BELWERTV.sicherheitsabschlag_hk * 100) + ' % gekürzt', '§ 16 Abs. 2 BelWertV');
-  if (aussenBericht > 0) z('+ Außenanlagen', r0(aussen), aussen < aussenBericht
-    ? 'auf höchstens ' + de(BELWERTV.aussenanlagen_max * 100) + ' % des Herstellungswerts begrenzt (Bericht ' + de(r0(aussenBericht)) + ' €)'
-    : 'wie im Bericht, unter der Grenze von ' + de(BELWERTV.aussenanlagen_max * 100) + ' % des Herstellungswerts', '§ 16 Abs. 1 Satz 4 BelWertV');
-  if (et) {
-    z('+ Bodenwertanteil des Erbbaurechts', r0(et.zinsvorteil), 'Bodenwert ' + de(r0(et.bodenwert)) + ' € gehört dem Grundstückseigentümer und ist nicht angesetzt. Angesetzt ist nur der Vorteil aus dem Erbbauzins wie im Rechenweg Erbbaurecht'
-      + (et.zins_angemessen_jahr != null && et.zins_vertrag_jahr != null && et.barwertfaktor != null
-        ? ': (' + de(r0(et.zins_angemessen_jahr)) + ' € angemessen minus ' + de(r0(et.zins_vertrag_jahr)) + ' € vertraglich) × Barwertfaktor ' + de(et.barwertfaktor, 2) : ''),
-      '§ 21 BelWertV, § 50 ImmoWertV');
-    if (et.heimfall > 0) z('− Gebäude bei Ablauf ohne Entschädigung', r0(et.heimfall), 'das Gebäude überlebt den Vertrag, abgezinst wie im Rechenweg Erbbaurecht', '§ 21 BelWertV');
-  } else z('+ Bodenwert', r0(bwS), 'wie im Bericht', '§ 14 Satz 1, § 15 BelWertV');
+  if (aussenBericht > 0) z('+ Außenanlagen', r0(aussen), (aussenGedeckelt < aussenBericht
+    ? 'auf höchstens ' + de(BELWERTV.aussenanlagen_max * 100) + ' % des Herstellungswerts begrenzt (Bericht ' + de(r0(aussenBericht)) + ' €, Grenze ' + de(r0(aussenGrenze)) + ' €)'
+    : 'wie im Bericht (' + de(r0(aussenBericht)) + ' €), unter der Grenze von ' + de(BELWERTV.aussenanlagen_max * 100) + ' % des Herstellungswerts')
+    + ', danach wie das Gebäude um ' + de(BELWERTV.sicherheitsabschlag_hk * 100) + ' % gekürzt', '§ 16 Abs. 1 Satz 4, Abs. 2, § 14 Satz 3 BelWertV');
+  z('+ Bodenwert', r0(bwS), et ? 'wie bei Volleigentum. Was das Erbbaurecht davon nimmt, steht unten' : 'wie im Bericht', '§ 14 Satz 1, § 15 BelWertV');
   if (markt) {
     z('= Sachwert vor Marktabschlag', wertVor, '', '§ 14 BelWertV', { summe: true });
-    z('− Abschlag für die regionale Marktlage', wertVor - wert, 'der Gutachterausschuss belegt mit dem Sachwertfaktor ' + de(swf, 3) + ', dass der Markt hier weniger als den Sachwert zahlt. Abschlag ' + pct((1 - swf) * 100) + ' in derselben Höhe', '§ 4 Abs. 2 Satz 4 BelWertV');
+    z('− Abschlag für die regionale Marktlage', wertVor - wertVoll, 'der Gutachterausschuss belegt mit dem Sachwertfaktor ' + de(swf, 3) + ', dass der Markt hier weniger als den Sachwert zahlt. Abschlag ' + pct((1 - swf) * 100) + ' in derselben Höhe', '§ 4 Abs. 2 Satz 4 BelWertV');
   }
-  z(et ? '= Sachwert des Erbbaurechts nach BelWertV' : '= Sachwert nach BelWertV', wert, '', markt ? '§ 4 Abs. 2, § 14 BelWertV' : '§ 14 BelWertV', { summe: true });
-  return { wert_vor_marktabschlag: wertVor, marktabschlag: markt ? wertVor - wert : 0, marktabschlag_faktor: markt ? swf : null,
-    sachwertfaktor_bericht: swf, erbbau: et ? { bodenwertanteil: r0(et.zinsvorteil), heimfall: r0(et.heimfall || 0), bodenwert_nicht_angesetzt: r0(et.bodenwert) } : null, herstellungskosten: r0(hkv), sicherheitsabschlag: r0(hkv - hkBel), sicherheitsabschlag_pct: BELWERTV.sicherheitsabschlag_hk * 100, herstellungswert_vermindert: r0(hkBel),
+  if (eb) {
+    z('= Sachwert bei Volleigentum nach BelWertV', wertVoll, '', markt ? '§ 4 Abs. 2, § 14 BelWertV' : '§ 14 BelWertV', { summe: true });
+    eb.zeilen.forEach((zl, i) => { zeilen.push(zl); fund.push(eb.fund[i]); });
+    z('= Sachwert des Erbbaurechts nach BelWertV', wert, 'ohne den Erbbauzins, er folgt im Ergebnis', '§ 21 BelWertV', { summe: true });
+  } else z('= Sachwert nach BelWertV', wert, '', markt ? '§ 4 Abs. 2, § 14 BelWertV' : '§ 14 BelWertV', { summe: true });
+  return { wert_vor_marktabschlag: wertVor, marktabschlag: markt ? wertVor - wertVoll : 0, marktabschlag_faktor: markt ? swf : null, wert_volleigentum: wertVoll,
+    sachwertfaktor_bericht: swf, erbbau: eb ? { abschlag1: eb.abschlag1, abschlag2: eb.abschlag2, abschlag3: eb.abschlag3, abzinsfaktor: eb.abzinsfaktor, zins_pct: eb.zins_pct, bodenwert: eb.bodenwert, wert_volleigentum: eb.wert_volleigentum } : null,
+    herstellungskosten: r0(hkv), sicherheitsabschlag: r0(hkv - hkAbschlag), sicherheitsabschlag_pct: BELWERTV.sicherheitsabschlag_hk * 100, baunebenkosten_kappung: r0(hkAbschlag - hkBel), herstellungswert_vermindert: r0(hkBel),
     altersfaktor: Math.round(altersfaktor * 1000) / 1000, gebaeude: r0(gebBel), sonstige_anlagen: r0(restBel),
-    aussenanlagen: r0(aussen), aussenanlagen_bericht: r0(aussenBericht), aussenanlagen_grenze: r0(aussenGrenze), bodenwert: r0(bwS), wert, sachwert_bericht: n(sw.wert_bericht),
+    aussenanlagen: r0(aussen), aussenanlagen_gedeckelt: r0(aussenGedeckelt), aussenanlagen_bericht: r0(aussenBericht), aussenanlagen_grenze: r0(aussenGrenze), bodenwert: r0(bwS), wert, sachwert_bericht: n(sw.wert_bericht),
     rechenweg: { zeilen, fundstellen: fund } };
 }
 
-/* § 19 Abs. 1 Satz 2: Vergleichswert mit Sicherheitsabschlag, als Rechenweg */
-function vergleichBel(vgl, et) {
+/* § 19 Abs. 1 Satz 2: Vergleichswert mit Sicherheitsabschlag, als Rechenweg.
+   v7100 · Erbbaurecht: die Vergleichspreise sind Volleigentum. Erst der Sicherheitsabschlag, dann die Abschlaege 1 bis 3
+   (Auslegung zu § 21). Gebaeude bei Ablauf: Vergleichswert ohne Boden, linear auf die Jahre nach Ablauf, abgezinst. */
+function vergleichBel(vgl, et, opt) {
   const a0 = vgl && n(vgl.wert);
   if (a0 == null) return null;
-  /* v7070 · die Vergleichspreise sind Volleigentum: im Erbbaurecht erst die Korrektur des Rechenwegs § 50 (§ 21 BelWertV) */
-  const korr = et ? r0(erbbauKorrektur(et)) : 0;
-  const a = a0 + korr;
-  const wert = r0(a * (1 - BELWERTV.sicherheitsabschlag_vergleich));
+  const O = opt || {};
+  const voll = r0(a0 * (1 - BELWERTV.sicherheitsabschlag_vergleich));
   const zeilen = [{ pos: 'Vergleichswert des Berichts (amtliche Grundlage)', wert: r0(a0), detail: (vgl.art === 'immobilienrichtwert' ? 'aus dem Immobilienrichtwert des Gutachterausschusses' : 'aus dem Vergleichsfaktor des Gutachterausschusses') + (et ? ', bei Volleigentum' : '') }];
   const fund = ['§ 19 Abs. 1 Satz 1 BelWertV'];
-  if (et) {
-    zeilen.push({ pos: '− Abschlag für das Erbbaurecht', wert: -korr, detail: 'Bodenwert ' + de(r0(et.bodenwert)) + ' € minus Bodenwertanteil ' + de(r0(et.zinsvorteil)) + ' €' + (et.heimfall > 0 ? ' plus Gebäude bei Ablauf ' + de(r0(et.heimfall)) + ' €' : '') + ', wie im Rechenweg Erbbaurecht' });
-    fund.push('§ 21 BelWertV, § 50 ImmoWertV');
-    zeilen.push({ pos: '= Vergleichswert im Erbbaurecht', wert: r0(a), detail: '', summe: true }); fund.push('');
-  }
-  zeilen.push({ pos: '− Sicherheitsabschlag ' + de(BELWERTV.sicherheitsabschlag_vergleich * 100) + ' %', wert: r0(a - wert), detail: 'Mindestabschlag' }); fund.push('§ 19 Abs. 1 Satz 2 BelWertV');
-  zeilen.push({ pos: '= Vergleichswert nach BelWertV', wert, detail: '', summe: true }); fund.push('§ 19 Abs. 1 BelWertV');
-  return { wert, ausgang: a0, erbbau_abschlag: et ? -korr : null, sicherheitsabschlag_pct: BELWERTV.sicherheitsabschlag_vergleich * 100,
+  zeilen.push({ pos: '− Sicherheitsabschlag ' + de(BELWERTV.sicherheitsabschlag_vergleich * 100) + ' %', wert: r0(a0 - voll), detail: 'Mindestabschlag' }); fund.push('§ 19 Abs. 1 Satz 2 BelWertV');
+  let eb = null;
+  if (et && n(et.restlaufzeit) > 0) {
+    const rlz = n(et.restlaufzeit), rnd = n(O.rnd), bw = n(et.bodenwert) || 0;
+    const zins = O.erbbau_zins || { pct: n(et.kapitalzins_pct) || BELWERTV.korridor_wohnen[1], name: 'dem Liegenschaftszins' };
+    const gebAbl = (rnd != null && rnd > rlz) ? Math.max(0, voll - bw) * (rnd - rlz) / rnd * vAb(zins.pct, rlz) : 0;
+    eb = erbbauAbschlaege(voll, et, bw, zins, gebAbl);
+    zeilen.push({ pos: '= Vergleichswert bei Volleigentum nach BelWertV', wert: voll, detail: '', summe: true }); fund.push('§ 19 Abs. 1 BelWertV');
+    eb.zeilen.forEach((zl, i) => { zeilen.push(zl); fund.push(eb.fund[i]); });
+    zeilen.push({ pos: '= Vergleichswert des Erbbaurechts nach BelWertV', wert: eb.wert, detail: 'ohne den Erbbauzins, er folgt im Ergebnis', summe: true }); fund.push('§ 21 BelWertV');
+  } else { zeilen.push({ pos: '= Vergleichswert nach BelWertV', wert: voll, detail: '', summe: true }); fund.push('§ 19 Abs. 1 BelWertV'); }
+  const wert = eb ? eb.wert : voll;
+  return { wert, ausgang: a0, wert_volleigentum: voll, erbbau_abschlag: eb ? voll - eb.wert : null,
+    erbbau: eb ? { abschlag1: eb.abschlag1, abschlag2: eb.abschlag2, abschlag3: eb.abschlag3, abzinsfaktor: eb.abzinsfaktor, zins_pct: eb.zins_pct, bodenwert: eb.bodenwert } : null,
+    sicherheitsabschlag_pct: BELWERTV.sicherheitsabschlag_vergleich * 100,
     rechenweg: { zeilen, fundstellen: fund } };
 }
 
-/* Ergebnis als Rechenweg: maßgeblicher Wert, Kontrolle, Deckel, Rundung */
-function ergebnisWeg(start, startPos, startFund, kontroll, vw, wertG) {
+/* Ergebnis als Rechenweg: maßgeblicher Wert, Kontrolle, Erbbauzins, Deckel, Rundung */
+function ergebnisWeg(start, startPos, startFund, kontroll, vw, wertG, ez) {
   const zeilen = [], fund = [];
   /* der Kontrollwert steht als Erlaeuterung am maßgeblichen Wert, nicht als Rechenzeile (er wird nicht addiert) */
   const kText = kontroll ? 'Kontrolle ' + (kontroll.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' nach BelWertV ' + de(r0(kontroll.wert)) + ' €'
@@ -359,8 +464,18 @@ function ergebnisWeg(start, startPos, startFund, kontroll, vw, wertG) {
     + (kontroll.besondere_pruefung ? '. Mehr als 20 % darunter: die Bank prüft Miete und Zins besonders (§ 4 Abs. 1 Satz 3)' : '') : '';
   zeilen.push({ pos: startPos, wert: r0(start), detail: kText }); fund.push(startFund);
   let lauf = start;
-  if (vw != null && start > vw) {
-    zeilen.push({ pos: '− Begrenzung auf den Verkehrswert des Berichts', wert: r0(start - vw), detail: 'der Beleihungswert darf den Marktwert nicht übersteigen' });
+  /* v7100 · Erbbauzins, der nach einer Versteigerung bestehen bleibt: kapitalisiert vom Wert (Auslegung zu § 21) */
+  if (ez) {
+    zeilen.push({ pos: '− Erbbauzins, kapitalisiert', wert: ez.kapitalisiert, detail: de(r0(ez.jahr)) + ' € im Jahr × Barwertfaktor ' + de(ez.barwertfaktor, 2)
+      + ' (' + pct(ez.zins_pct, 0) + ', ' + de(ez.restlaufzeit) + ' Jahre Restlaufzeit). '
+      + (ez.modus === 'ja' ? 'Er bleibt nach einer Versteigerung bestehen und mindert deshalb den Wert'
+        : 'Angesetzt ist der vorsichtigere Fall, dass er nach einer Versteigerung bestehen bleibt. Ob das so ist, steht im Erbbaurechtsvertrag') });
+    fund.push('§ 21 BelWertV, § 9 Abs. 3 ErbbauRG');
+    lauf = start - ez.kapitalisiert;
+    zeilen.push({ pos: '= Wert des Erbbaurechts mit Erbbauzins', wert: r0(lauf), detail: '', summe: true }); fund.push('§ 21 BelWertV');
+  }
+  if (vw != null && lauf > vw) {
+    zeilen.push({ pos: '− Begrenzung auf den Verkehrswert des Berichts', wert: r0(lauf - vw), detail: 'der Beleihungswert darf den Marktwert nicht übersteigen' });
     fund.push('§ 16 Abs. 2 Satz 3 PfandBG'); lauf = vw;
   }
   if (lauf - wertG >= 1) { zeilen.push({ pos: '− Abrundung auf volle 1.000 €', wert: r0(lauf - wertG), detail: '' }); fund.push(''); }
@@ -369,29 +484,64 @@ function ergebnisWeg(start, startPos, startFund, kontroll, vw, wertG) {
   return { zeilen, fundstellen: fund };
 }
 
+/* v7100 · EINE Stelle fuer den Schluss aller drei Wege: Erbbauzins (bleibt bestehen / Vorlast / unbekannt), Deckel,
+   Abrundung. Liefert den Beleihungswert und die Vorlast fuer die 60-%-Grenze. Bei „unbekannt“ beide Werte, angesetzt
+   der vorsichtigere (Recherche 6.7 Nr. 5). */
+function schluss(out, E, start, startPos, startFund, kon, vw) {
+  const ez = erbbauzinsAus(E);
+  const fl = (w) => Math.floor(Math.max(0, w) / 1000) * 1000;
+  const deckel = (w) => (vw != null && w > vw ? vw : w);
+  const abzug = !!ez && ez.modus !== 'nein';
+  const bwG = fl(deckel(abzug ? start - ez.kapitalisiert : start));
+  out.rechenweg = out.rechenweg || {};
+  out.rechenweg.ergebnis = ergebnisWeg(start, startPos, startFund, kon, vw, bwG, abzug ? ez : null);
+  if (!ez) return { bwG, vorlast: 0 };
+  const mit = fl(deckel(start - ez.kapitalisiert)), ohne = fl(deckel(start));
+  const grenze = r0(ohne * BELWERTV.beleihungsgrenze), deck = r0(grenze - ez.kapitalisiert);
+  out.erbbauzins = Object.assign({}, ez, { wert_bleibt_bestehen: mit, wert_vorlast: ohne, grenze_60_vorlast: grenze, deckungsfaehig_vorlast: deck,
+    spanne: ez.modus === 'unbekannt' ? [mit, ohne] : null });
+  const kap = 'mit ' + pct(ez.zins_pct, 0) + ' über die Restlaufzeit kapitalisiert ' + de(ez.kapitalisiert) + ' €';
+  if (ez.modus === 'ja') out.hinweise.push('Der Erbbauzins (' + de(r0(ez.jahr)) + ' € im Jahr) bleibt laut Angabe auch nach einer Versteigerung bestehen. Er ist deshalb '
+    + kap + ' vom Wert abgezogen (Auslegung der Aufsicht zu § 21 BelWertV).');
+  else if (ez.modus === 'nein') out.hinweise.push('Der Erbbauzins (' + de(r0(ez.jahr)) + ' € im Jahr) bleibt laut Angabe nach einer Versteigerung nicht bestehen. Geht er der Grundschuld im Rang vor, zählt er bei der Bank als Vorlast: '
+    + 'Von 60 % des Beleihungswerts (' + de(grenze) + ' €) geht der Erbbauzins, ' + kap + ', ab. Für das Darlehen bleiben ' + de(deck) + ' € im pfandbrieffähigen Teil (Auslegung der Aufsicht zu § 21 BelWertV, § 14 PfandBG).');
+  else out.hinweise.push('Ob der Erbbauzins (' + de(r0(ez.jahr)) + ' € im Jahr) nach einer Versteigerung bestehen bleibt, steht im Erbbaurechtsvertrag (Vereinbarung nach § 9 Abs. 3 ErbbauRG). '
+    + 'Bleibt er bestehen, zieht die Bank ihn ' + kap + ' vom Wert ab: Beleihungswert ' + de(mit) + ' €. '
+    + 'Sonst zählt er als Vorlast: Beleihungswert ' + de(ohne) + ' €, davon 60 % sind ' + de(grenze) + ' €, abzüglich des Erbbauzinses bleiben ' + de(deck) + ' € im pfandbrieffähigen Teil. '
+    + 'Angesetzt ist der vorsichtigere Wert. Trag die Angabe im Reiter Objekt beim Erbbaurecht ein, dann rechnet DealPilot nur den passenden Fall.');
+  return { bwG, vorlast: ez.modus === 'nein' ? ez.kapitalisiert : 0 };
+}
+
 /* § 4 Abs. 2: bei EZFH und Wohnungseigentum darf sich der Beleihungswert am
    Sach- oder Vergleichswert orientieren - nur bei zweifelsfreier Eignung zur
-   Eigennutzung. Ohne Ertragswert zeigen wir genau das, gekennzeichnet. */
-function ohneErtragswert(E, out, grund) {
+   Eigennutzung. Ohne Ertragswert zeigen wir genau das, gekennzeichnet.
+   v7100 · Recherche 6.4: beim Haus der Sachwert zuerst (wie eigennutzungWeg, ob ein Immobilienrichtwert die „fünf
+   Vergleichspreise“ des § 4 Abs. 2 Satz 3 ersetzt, ist offen). Ohne Angabe der Eigennutzung kann das Objekt vermietet
+   sein: dann muss die Bank die Wertminderung aus der Vermietung abziehen (Satz 2). Eine Hoehe nennt die Verordnung
+   nicht, belegt ist keine. Deshalb kein Abzug, aber ausdruecklich „vorlaeufig, ohne Abzug fuer die Vermietung“. */
+function ohneErtragswert(E, out, grund, parameter) {
   const art = String(E.objektart || '').toLowerCase();
   const ezfhEtw = /efh|zfh|einfamil|zweifamil|dhh|doppel|reihen|\brh\b|etw|wohnung/.test(art);
   const et = (E.erbbaurecht && E.erbbaurecht.teile) || null;   /* v7070 · § 21 */
-  const sw = sachwertBel(E.sachwert, E.bodenwert, { erbbau: et, marktabschlag: true });
-  const vgO = vergleichBel(E.vergleichswert, et);
+  const ezS = et ? erbbauZinsSach(E, et, parameter) : null;
+  const sw = sachwertBel(E.sachwert, E.bodenwert, { erbbau: et, marktabschlag: true, objektart: E.objektart, rnd: E.rnd_jahre, erbbau_zins: ezS });
+  const vgO = vergleichBel(E.vergleichswert, et, { rnd: E.rnd_jahre, erbbau_zins: ezS });
   const vg = vgO ? vgO.wert : null;
-  const k = vg != null ? { art: 'vergleichswert', wert: vg } : (sw ? { art: 'sachwert', wert: sw.wert } : null);
+  const kSw = sw ? { art: 'sachwert', wert: sw.wert } : null, kVg = vg != null ? { art: 'vergleichswert', wert: vg } : null;
+  const k = eigennutzungsBasis(E.objektart) === 'haus' ? (kSw || kVg) : (kVg || kSw);
   if (!ezfhEtw || !k) { out.grund = grund + ' - ohne Ertragswert des Marktberichts (Stufe 3) ist kein Check möglich.'; return out; }
-  let wert = k.wert; const vw = n(E.verkehrswert);
-  if (vw != null && wert > vw) wert = vw;
+  const vw = n(E.verkehrswert);
+  const vermietet = E.eigennutzung !== true;
   out.hinweise.push('Kein Ertragswert: bei Ein-/Zweifamilienhäusern und Eigentumswohnungen darf sich die Bank am '
-    + (k.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' orientieren - aber nur, wenn das Objekt zweifelsfrei zur Eigennutzung taugt und dauerhaft nachgefragt wird (§ 4 Abs. 2 BelWertV). Ist es vermietet, zieht die Bank dafür noch etwas ab.');
+    + (k.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' orientieren - aber nur, wenn das Objekt zweifelsfrei zur Eigennutzung taugt und dauerhaft nachgefragt wird (§ 4 Abs. 2 BelWertV).');
+  if (vermietet) out.hinweise.push('Vorläufig, ohne Abzug für die Vermietung: Ist das Objekt vermietet, muss die Bank die Wertminderung durch die Vermietung nachvollziehbar ermitteln und vom Beleihungswert abziehen (§ 4 Abs. 2 Satz 2 BelWertV). '
+    + 'Eine übliche Höhe nennt die Verordnung nicht, deshalb ist hier nichts abgezogen. Der Wert liegt insoweit eher zu hoch.');
   if (k.art === 'sachwert') sachwertErklaerung(sw, out.hinweise);
-  if (et) erbbauHinweise(et, out.hinweise);
-  const bwG = Math.floor(wert / 1000) * 1000;
-  Object.assign(out, { verfuegbar: true, beleihungswert: bwG, basis: k.art + '_4_2',
-    verkehrswert: vw, verkehrswert_verfahren: E.verkehrswert_verfahren || null, verhaeltnis_zum_verkehrswert_pct: vw ? r2(bwG / vw * 100) : null, sachwert: sw, vergleichswert: vgO, ertragswert: null,
-    rechenweg: { ertrag: null, sach: sw ? sw.rechenweg : null, vergleich: vgO ? vgO.rechenweg : null,
-      ergebnis: ergebnisWeg(k.wert, (k.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' nach BelWertV (maßgeblich ohne Ertragswert)', '§ 4 Abs. 2 BelWertV', null, vw, bwG) } });
+  if (et) erbbauHinweise(et, out.hinweise, E.rnd_jahre);
+  const s = schluss(out, E, k.wert, (k.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' nach BelWertV (maßgeblich ohne Ertragswert' + (vermietet ? ', vorläufig ohne Abzug für die Vermietung' : '') + ')', vermietet ? '§ 4 Abs. 2 Satz 1 und 2 BelWertV' : '§ 4 Abs. 2 BelWertV', null, vw);
+  Object.assign(out, { verfuegbar: true, beleihungswert: s.bwG, basis: k.art + '_4_2', vorlaeufig_vermietung: vermietet,
+    verkehrswert: vw, verkehrswert_verfahren: E.verkehrswert_verfahren || null, verhaeltnis_zum_verkehrswert_pct: vw ? r2(s.bwG / vw * 100) : null, sachwert: sw, vergleichswert: vgO, ertragswert: null });
+  Object.assign(out.rechenweg, { ertrag: null, sach: sw ? sw.rechenweg : null, vergleich: vgO ? vgO.rechenweg : null });
   return out;
 }
 
@@ -405,40 +555,47 @@ function sachwertErklaerung(sw, hinweise) {
   const sb = r0(n(sw.sachwert_bericht)), vor = sw.wert_vor_marktabschlag;
   hinweise.push('Warum der Sachwert nach BelWertV ohne Marktabschlag über dem Sachwert des Berichts liegen kann: Der Bericht passt den ganzen vorläufigen Sachwert mit dem Sachwertfaktor '
     + de(f, 3) + ' an den Markt an, das sind ' + pct((1 - f) * 100) + ' weniger auf Gebäude, Außenanlagen und Boden. Die Verordnung kennt keinen Sachwertfaktor. '
-    + 'Ihr Sicherheitsabschlag von mindestens 10 % trifft nur den Herstellungswert des Gebäudes (§ 16 Abs. 2), dazu begrenzt sie die Außenanlagen auf 5 % (§ 16 Abs. 1 Satz 4). '
+    + 'Ihr Sicherheitsabschlag von mindestens 10 % trifft nur die baulichen Anlagen (§ 16 Abs. 2), dazu begrenzt sie die Außenanlagen auf 5 % (§ 16 Abs. 1 Satz 4). '
     + 'Ohne einen Abschlag für die Marktlage läge der Sachwert nach BelWertV hier bei ' + de(vor) + ' €, '
     + (vor > sb ? 'also über dem Sachwert des Berichts (' + de(sb) + ' €). ' : 'nur ' + pct((sb - vor) / sb * 100) + ' unter dem Sachwert des Berichts (' + de(sb) + ' €). ')
     + 'Deshalb verlangt die Verordnung zu prüfen, ob die regionale Marktlage einen Abschlag vom Sachwert erfordert (§ 4 Abs. 2 Satz 4). Der Sachwertfaktor unter 1 belegt das, '
     + 'angesetzt ist der Abschlag in derselben Höhe. Über dem Marktwert darf der Beleihungswert ohnehin nie liegen (§ 16 Abs. 2 Satz 3 PfandBG).');
 }
-/* v7070 · § 21 BelWertV und § 13 Abs. 2 PfandBG: was die Bank am Erbbaurecht selbst prueft */
-function erbbauHinweise(et, hinweise) {
-  const rlz = n(et.restlaufzeit);
-  hinweise.push('Erbbaurecht: Im Sachwert und im Vergleichswert ist der Bodenwert (' + de(r0(et.bodenwert)) + ' €) nicht angesetzt, weil der Boden dem Grundstückseigentümer gehört. '
-    + (et.zinsvorteil >= 0
-      ? 'Angesetzt ist nur der Bodenwertanteil des Erbbaurechts (' + de(r0(et.zinsvorteil)) + ' €), also der Vorteil aus einem Erbbauzins unter dem angemessenen'
-      : 'Abgezogen ist der Nachteil aus einem Erbbauzins über dem angemessenen (' + de(r0(-et.zinsvorteil)) + ' €)')
-    + (et.heimfall > 0 ? ', und das Gebäude bei Ablauf ohne Entschädigung ist abgezogen' : '') + ' (§ 21 BelWertV).');
-  if (rlz > 0) hinweise.push('Restlaufzeit ' + de(rlz) + ' Jahre: Pfandbrieffähig ist das Darlehen nur, wenn die planmäßige Tilgung spätestens zehn Jahre vor Ablauf endet, hier also nach höchstens '
-    + de(Math.max(0, rlz - 10)) + ' Jahren (§ 13 Abs. 2 PfandBG). Die Bank prüft außerdem im Erbbaurechtsvertrag, ob der Grundstückseigentümer der Belastung zustimmen muss (§ 5 ErbbauRG), '
-    + 'die Entschädigung bei Ablauf und den Heimfall, und kann dafür weitere Abschläge ansetzen (§ 21 BelWertV).');
+/* v7070 · § 21 BelWertV und § 13 Abs. 2 PfandBG: was die Bank am Erbbaurecht selbst prueft.
+   v7100 · Kundentext nach der Recherche 6.7, § 13 Abs. 2 PfandBG mit BEIDEN Grenzen: Tilgung spaetestens zehn Jahre vor
+   Ablauf UND nicht laenger als die wirtschaftliche Abschreibung des Bauwerks (hier die Restnutzungsdauer). */
+function erbbauHinweise(et, hinweise, rnd) {
+  const rlz = n(et.restlaufzeit), r = n(rnd);
+  hinweise.push('Erbbaurecht: Die Bank geht vom Wert bei Volleigentum aus und zieht ab, was der Vertrag nimmt: den Boden, der bei Ablauf an den Eigentümer zurückfällt, '
+    + 'einen Abschlag für die allgemeinen Nachteile des Erbbaurechts und den Erbbauzins, wenn er auch nach einer Versteigerung weiter zu zahlen ist. '
+    + 'Angesetzt ist hier der kleinste übliche Abschlag (10 % des Bodenwerts ' + de(r0(et.bodenwert || 0)) + ' €). Die Bank kann mehr abziehen (Auslegung der Aufsicht zu § 21 BelWertV).');
+  if (rlz > 0) {
+    const g1 = Math.max(0, rlz - 10), g = r != null && r > 0 ? Math.min(g1, r) : g1;
+    hinweise.push('Restlaufzeit ' + de(rlz) + ' Jahre: Pfandbrieffähig ist das Darlehen nur, wenn die planmäßige Tilgung spätestens zehn Jahre vor Ablauf des Erbbaurechts endet und nicht länger dauert als die wirtschaftliche Abschreibung des Hauses, '
+      + 'hier also nach höchstens ' + de(g) + ' Jahren (Restlaufzeit minus zehn Jahre: ' + de(g1) + (r != null && r > 0 ? ', Restnutzungsdauer: ' + de(r) : '') + ', § 13 Abs. 2 PfandBG). '
+      + 'Die Bank prüft außerdem im Erbbaurechtsvertrag, ob der Grundstückseigentümer der Belastung zustimmen muss (§ 5 ErbbauRG), die Entschädigung bei Ablauf und den Heimfall.');
+  }
 }
 
-/** Beleihungsauslauf und Kleindarlehen (§ 14 PfandBG, § 24 BelWertV), fuer Ertrags- und Eigennutzungsweg gleich. */
-function auslaufUndKlein(darlehen, wertG, anteilGew) {
-  const darl = n(darlehen);
+/** Beleihungsauslauf und Kleindarlehen (§ 14 PfandBG, § 24 BelWertV), fuer Ertrags- und Eigennutzungsweg gleich.
+ *  v7100 · vorlast: kapitalisierter Erbbauzins, der nur Vorlast ist, zaehlt gegen die 60-%-Grenze und gegen die 600.000 €. */
+function auslaufUndKlein(darlehen, wertG, anteilGew, vorlast) {
+  const darl = n(darlehen), vl = n(vorlast) || 0;
+  const g60 = wertG * BELWERTV.beleihungsgrenze - vl;
   const auslauf = (darl != null && darl > 0 && wertG > 0) ? {
     darlehen: r0(darl), auslauf_pct: r2(darl / wertG * 100),
-    grenze_60_eur: r0(wertG * BELWERTV.beleihungsgrenze),
-    ueber_60: darl > wertG * BELWERTV.beleihungsgrenze,
+    grenze_60_eur: r0(g60), vorlast: vl ? r0(vl) : null,
+    ueber_60: darl > g60,
     text: 'Beleihungsauslauf ' + pct(darl / wertG * 100) + ' (Darlehen ' + de(darl) + ' € / Beleihungswert ' + de(wertG) + ' €). '
-      + (darl > wertG * BELWERTV.beleihungsgrenze ? 'Über der 60-%-Grenze des § 14 PfandBG (' + de(r0(wertG * 0.6)) + ' €) - der Teil darüber ist nicht pfandbrieffähig, gilt bei der Bank also nicht als erstrangiger Realkredit.' : 'Innerhalb der 60-%-Grenze des § 14 PfandBG.'),
+      + (darl > g60 ? 'Über der 60-%-Grenze des § 14 PfandBG (' + de(r0(g60)) + ' €' + (vl ? ' nach Abzug der Vorlast ' + de(r0(vl)) + ' €' : '') + ') - der Teil darüber ist nicht pfandbrieffähig, gilt bei der Bank also nicht als erstrangiger Realkredit.'
+        : 'Innerhalb der 60-%-Grenze des § 14 PfandBG' + (vl ? ' (' + de(r0(g60)) + ' € nach Abzug der Vorlast)' : '') + '.'),
   } : null;
+  const kleinOk = darl != null && darl + vl <= BELWERTV.kleindarlehen_eur && anteilGew <= BELWERTV.kleindarlehen_gewerbe_max;
   const klein = darl != null && darl > 0 ? {
-    moeglich: darl <= BELWERTV.kleindarlehen_eur && anteilGew <= BELWERTV.kleindarlehen_gewerbe_max,
-    text: (darl <= BELWERTV.kleindarlehen_eur && anteilGew <= BELWERTV.kleindarlehen_gewerbe_max)
+    moeglich: kleinOk,
+    text: kleinOk
       ? 'Darlehen bis 600.000 €: die Bank darf eine vereinfachte Wertermittlung statt eines Gutachtens verwenden (§ 24 BelWertV), sofern keine weiteren Vorlasten bestehen.'
-      : (darl > BELWERTV.kleindarlehen_eur ? 'Darlehen über 600.000 €: die Bank braucht ein Beleihungswertgutachten (§ 5 BelWertV).' : 'Gewerbeanteil über einem Drittel des Rohertrags: keine vereinfachte Wertermittlung nach § 24.'),
+      : (darl + vl > BELWERTV.kleindarlehen_eur ? 'Darlehen' + (vl ? ' mit Vorlasten' : '') + ' über 600.000 €: die Bank braucht ein Beleihungswertgutachten (§ 5 BelWertV).' : 'Gewerbeanteil über einem Drittel des Rohertrags: keine vereinfachte Wertermittlung nach § 24.'),
   } : null;
   return { auslauf, klein };
 }
@@ -460,39 +617,38 @@ export function eigennutzungsBasis(objektart) {
   if (EIGEN_HAUS.test(a)) return 'haus';
   return null;
 }
-function eigennutzungWeg(E, out) {
+function eigennutzungWeg(E, out, parameter) {
   const typ = eigennutzungsBasis(E.objektart);
   if (!typ) return null;
   const et = (E.erbbaurecht && E.erbbaurecht.teile) || null;   /* v7070 · § 21 */
-  const sw = sachwertBel(E.sachwert, E.bodenwert, { erbbau: et, marktabschlag: true });
-  const vgO = vergleichBel(E.vergleichswert, et);
+  const ezS = et ? erbbauZinsSach(E, et, parameter) : null;
+  const sw = sachwertBel(E.sachwert, E.bodenwert, { erbbau: et, marktabschlag: true, objektart: E.objektart, rnd: E.rnd_jahre, erbbau_zins: ezS });
+  const vgO = vergleichBel(E.vergleichswert, et, { rnd: E.rnd_jahre, erbbau_zins: ezS });
   const vg = vgO ? vgO.wert : null;
   const kSw = sw ? { art: 'sachwert', wert: sw.wert } : null;
   const kVg = vg != null ? { art: 'vergleichswert', wert: vg } : null;
   const fuehrt = typ === 'haus' ? (kSw || kVg) : (kVg || kSw);
   if (!fuehrt) return null;
   const kontroll = fuehrt === kSw ? kVg : kSw;
-  let wert = fuehrt.wert;
   const vw = n(E.verkehrswert);
   const name = fuehrt.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert';
   out.hinweise.push('Selbst genutzt: bei ' + (typ === 'haus' ? 'Ein- und Zweifamilienhäusern' : 'Eigentumswohnungen') + ' darf sich die Bank am '
     + name + ' orientieren, wenn das Objekt zweifelsfrei zur Eigennutzung taugt und dauerhaft nachgefragt wird (§ 4 Abs. 2 BelWertV). '
-    + (fuehrt.art === 'sachwert' ? 'Angesetzt mit 10 % Sicherheitsabschlag auf die Herstellungskosten (§ 16 Abs. 2)'
+    + (fuehrt.art === 'sachwert' ? 'Angesetzt mit 10 % Sicherheitsabschlag auf die Herstellungskosten und die Außenanlagen (§ 16 Abs. 2)'
       + (sw && sw.marktabschlag > 0 ? ' und dem Abschlag für die regionale Marktlage in Höhe des Sachwertfaktors (§ 4 Abs. 2 Satz 4).' : '.')
       : 'Angesetzt mit Sicherheitsabschlag auf den amtlichen Vergleichswert (§ 19).'));
   if (fuehrt.art === 'sachwert') sachwertErklaerung(sw, out.hinweise);
-  if (et) erbbauHinweise(et, out.hinweise);
-  if (vw != null && wert > vw) { wert = vw; out.hinweise.push('Gedeckelt auf den Verkehrswert des Berichts (' + de(vw) + ' €), der Beleihungswert darf den Marktwert nicht übersteigen (§ 16 Abs. 2 PfandBG).'); }
-  const bwG = Math.floor(wert / 1000) * 1000;
-  const { auslauf, klein } = auslaufUndKlein(E.darlehen, bwG, 0);
+  if (et) erbbauHinweise(et, out.hinweise, E.rnd_jahre);
   const kon = kontroll ? { art: kontroll.art, wert: kontroll.wert, abweichung_pct: r2((kontroll.wert - fuehrt.wert) / fuehrt.wert * 100), besondere_pruefung: false } : null;
-  Object.assign(out, { verfuegbar: true, eigennutzung: true, beleihungswert: bwG, basis: fuehrt.art + '_4_2',
-    verkehrswert: vw, verkehrswert_verfahren: E.verkehrswert_verfahren || null, verhaeltnis_zum_verkehrswert_pct: vw ? r2(bwG / vw * 100) : null,
+  const s = schluss(out, E, fuehrt.wert, name + ' nach BelWertV (maßgeblich bei Eigennutzung)', '§ 4 Abs. 2 BelWertV', kon, vw);
+  if (out.rechenweg.ergebnis.zeilen.some((z) => /^− Begrenzung auf den Verkehrswert/.test(z.pos))) out.hinweise.push('Gedeckelt auf den Verkehrswert des Berichts (' + de(vw) + ' €), der Beleihungswert darf den Marktwert nicht übersteigen (§ 16 Abs. 2 PfandBG).');
+  const { auslauf, klein } = auslaufUndKlein(E.darlehen, s.bwG, 0, s.vorlast);
+  Object.assign(out, { verfuegbar: true, eigennutzung: true, beleihungswert: s.bwG, basis: fuehrt.art + '_4_2',
+    verkehrswert: vw, verkehrswert_verfahren: E.verkehrswert_verfahren || null, verhaeltnis_zum_verkehrswert_pct: vw ? r2(s.bwG / vw * 100) : null,
     sachwert: sw, vergleichswert: vgO, ertragswert: null,
     kontrolle: kon,
-    auslauf, kleindarlehen: klein,
-    rechenweg: { ertrag: null, sach: sw ? sw.rechenweg : null, vergleich: vgO ? vgO.rechenweg : null,
-      ergebnis: ergebnisWeg(fuehrt.wert, name + ' nach BelWertV (maßgeblich bei Eigennutzung)', '§ 4 Abs. 2 BelWertV', kon, vw, bwG) } });
+    auslauf, kleindarlehen: klein });
+  Object.assign(out.rechenweg, { ertrag: null, sach: sw ? sw.rechenweg : null, vergleich: vgO ? vgO.rechenweg : null });
   return out;
 }
 
@@ -524,10 +680,11 @@ function _beleihungswert(eingaben, parameter) {
   const out = { version: VERSION, verfuegbar: false, indikativ: true,
     kennzeichnung: 'Indikativer Beleihungswert-Check nach BelWertV - kein Beleihungswertgutachten nach § 5 BelWertV und keine Festsetzung durch die Bank.',
     erklaerungen: ERKLAERUNGEN, hinweise };
-  if (E.eigennutzung === true) { const eig = eigennutzungWeg(E, out); if (eig) return eig; }   /* v5130 KK6 · § 4 Abs. 2 */
+  if (E.eigennutzung === true) { const eig = eigennutzungWeg(E, out, parameter); if (eig) return eig; }   /* v5130 KK6 · § 4 Abs. 2 */
   const rnd = n(E.rnd_jahre), bw = n(E.bodenwert);
-  /* v7070 · § 21 BelWertV: im Erbbaurecht gehoert der Boden dem Grundstueckseigentuemer. Im Ertragswert steht dann statt
-     der Bodenwertverzinsung der vertragliche Erbbauzins, kapitalisiert hoechstens ueber die Restlaufzeit, und kein Bodenwert. */
+  /* v7100 · § 21 BelWertV: auch im Ertragsweg erst das Volleigentum (mit Bodenwertverzinsung und Bodenwert), dann die
+     Abschlaege 1 bis 3 mit dem Kapitalisierungszins, der Erbbauzins in schluss(). Bis v7099 stand der vertragliche
+     Erbbauzins statt der Bodenwertverzinsung (Kapitalisierung mit 5,5 % statt hoechstens 5 %, ohne Abschlag 3). */
   const et = (E.erbbaurecht && E.erbbaurecht.teile) || null;
   const W = E.wohnen || { einheiten: [] };
 
@@ -556,8 +713,8 @@ function _beleihungswert(eingaben, parameter) {
     reGew = v != null ? Math.min(a, v) : a;
     if (v == null) hinweise.push('Gewerbe: Vertragsmiete nicht getrennt erfasst - angesetzt ist die Gewerbemiete des Berichts (' + de(a) + ' €/Jahr). Liegt die Vertragsmiete darunter, zählt sie.');
   }
-  if (!einh.length && !reGew) return ohneErtragswert(E, out, 'Kein Rohertrag im Bericht');
-  if (!(rnd > 0)) return ohneErtragswert(E, out, 'Keine Restnutzungsdauer im Bericht');
+  if (!einh.length && !reGew) return ohneErtragswert(E, out, 'Kein Rohertrag im Bericht', parameter);
+  if (!(rnd > 0)) return ohneErtragswert(E, out, 'Keine Restnutzungsdauer im Bericht', parameter);
   if (leerN) hinweise.push(leerN + ' leere Einheit(en) mit der nachhaltigen Miete angesetzt. Banken prüfen Leerstand besonders (§ 10 Abs. 4) - eine Vermietung vor dem Termin stärkt die Unterlage.');
   if (vertragFehlt) hinweise.push(vertragFehlt + ' Einheit(en) ohne erfasste Vertragsmiete - dort steht der Ansatz des Berichts.');
   if (stp) hinweise.push('Stellplätze wie im Bericht angesetzt (' + de(stp) + ' €/Jahr).');
@@ -579,7 +736,10 @@ function _beleihungswert(eingaben, parameter) {
      lag die Mindest-Instandhaltung deshalb um diesen Anteil zu hoch. */
   const bnk = baunebenkostenNhk(E.objektart);
   const hkOhneBnk = sw && n(sw.hk_gebaeude) ? n(sw.hk_gebaeude) / (1 + bnk) : null;
-  const instMin = hkOhneBnk ? BELWERTV.instandhaltung_wohnen_hk * hkOhneBnk : 0;
+  /* v7100 · Anlage 1: 0,8 % bei Hallen und einfachem Gewerbe, sonst 0,5 % (Wohngebaeude und Gewerbe mittleren Standards).
+     Die 0,4 % fuer hochwertige Buero- und Handelsflaechen setzt DealPilot nicht an, der Standard ist im Bericht nicht belegt. */
+  const instSatz = /halle|lager|produktion|werkstatt/i.test(String(E.objektart || '')) ? BELWERTV.instandhaltung_einfach_hk : BELWERTV.instandhaltung_wohnen_hk;
+  const instMin = hkOhneBnk ? instSatz * hkOhneBnk : 0;
   const inst = Math.max(instM || 0, instMin);
   const sonst = (teileBekannt && sumM != null) ? Math.max(0, sumM - verwM - instM - mawM) : 0;
   /* Nur Summe bekannt (Quote des Ausschusses, z. B. 27 %): die Quote auf den
@@ -597,7 +757,7 @@ function _beleihungswert(eingaben, parameter) {
   const bwk = r0(teileBekannt ? Math.max(bwkDrei, bwkMin15) + sonst : Math.max(bwkEinzeln, bwkMin15));
   const bwkWeg = bwkMin15 > (teileBekannt ? bwkDrei : bwkEinzeln) ? 'mindestquote_15' : 'einzelansaetze';
   if (bwkWeg === 'mindestquote_15') hinweise.push('Verwaltung, Instandhaltung und Mietausfallwagnis auf die Mindesthöhe von 15 % des Rohertrags angehoben (§ 11 Abs. 2 Satz 3): ' + de(r0(bwkMin15)) + ' € statt ' + de(r0(teileBekannt ? bwkDrei : bwkEinzeln)) + ' €' + (sonst > 0 ? ', dazu sonstige Kosten ' + de(r0(sonst)) + ' €' : '') + '.');
-  if (teileBekannt && instMin > (instM || 0)) hinweise.push('Instandhaltung auf den Mindestsatz 0,5 % der Herstellungskosten ohne Baunebenkosten angehoben (Anlage 1 BelWertV): ' + de(r0(instMin)) + ' € statt ' + de(r0(instM || 0)) + ' €.');
+  if (teileBekannt && instMin > (instM || 0)) hinweise.push('Instandhaltung auf den Mindestsatz ' + pct(instSatz * 100) + ' der Herstellungskosten ohne Baunebenkosten angehoben (Anlage 1 BelWertV): ' + de(r0(instMin)) + ' € statt ' + de(r0(instM || 0)) + ' €.');
   /* § 11 Abs. 1 und 7, Anlage 1: Modernisierungsrisiko objektartenspezifisch. Die Beispiele der Anlage 1 nennen
      reine Wohnhaeuser nicht, Wohn- und Geschaeftshaeuser nur „mit besonderen Ausstattungsmerkmalen“ (0,2 %). */
   if (G && anteilGew > 0) hinweise.push('Ein Modernisierungsrisiko ist nicht angesetzt. Für gewerbliche Teile kann die Bank 0,2 bis 0,75 % der Herstellungskosten abziehen (§ 11 Abs. 7, Anlage 1 BelWertV).');
@@ -615,14 +775,14 @@ function _beleihungswert(eingaben, parameter) {
   const teile = [];
   const teil = (name, anteil, zins) => {
     const reinT = rein * anteil, bwT = (bw || 0) * anteil;
-    const verz = et ? (n(et.zins_vertrag_jahr) || 0) * anteil : bwT * zins / 100;
-    const ndMax = name === 'gewerbe' ? BELWERTV.nd_max_gewerbe : BELWERTV.nd_max_wohnen;
-    const nT = Math.min(rnd, ndMax, et && n(et.restlaufzeit) > 0 ? n(et.restlaufzeit) : Infinity);
+    const verz = bwT * zins / 100;
+    const ndMax = ndMaxBelWertV(E.objektart, name);   /* v7100 · Anlage 2 je Nutzungsart */
+    const nT = Math.min(rnd, ndMax);
     const V = vervielfaeltiger(zins, nT);
     /* v5621 · § 13 Abs. 1: traegt das Gebaeude keinen eigenen Ertrag, gilt nur der Bodenwert - nie ein negativer Gebaeudewert */
     const geb = Math.max(0, (reinT - verz) * V);
     teile.push({ nutzung: name, anteil: r2(anteil * 100), zins_pct: zins, rnd_jahre: nT, reinertrag: r0(reinT),
-      bodenwertverzinsung: r0(verz), gebaeudereinertrag: r0(reinT - verz), vervielfaeltiger: r2(V), gebaeudeertragswert: r0(geb) });
+      bodenwertverzinsung: r0(verz), gebaeudereinertrag: r0(reinT - verz), vervielfaeltiger: r2(V), gebaeudeertragswert: r0(geb), nd_max: ndMax, _v: V });
     return geb;
   };
   let gebEW = teil('wohnen', 1 - anteilGew, zW);
@@ -633,9 +793,14 @@ function _beleihungswert(eingaben, parameter) {
      abgezinsten Abbruchkosten abzuziehen. Abbruchkosten kennt der Bericht nicht - also der erste Weg:
      die Bodenwertverzinsung ueber die Restnutzungsdauer statt des Bodenwerts auf Dauer. Bis v5620
      fehlte die Regel ganz, der Wert lag zu hoch. Der Wert ohne die Regel steht daneben. */
-  const ewOhne13 = r0(gebEW + (et ? 0 : (bw || 0)));
+  /* v7100 · § 13 Abs. 1 Satz 4 (Recherche 6.6): traegt das Gebaeude keinen eigenen Ertrag, ist nur der Bodenwert anzusetzen,
+     abgezinst vom Zeitpunkt, an dem das Grundstueck unbebaut zur Verfuegung stuende (frueheste Freilegung: Ende der RND),
+     mit dem Kapitalisierungszins. Bis v7099 stand der volle, nicht abgezinste Bodenwert. Die Abbruchkosten kennen wir nicht. */
+  const keinErtrag = teile.length > 0 && teile.every((t) => t.gebaeudereinertrag <= 0);
+  const p131 = (keinErtrag && bw && rnd > 0) ? { rnd_jahre: rnd, zins_pct: zW, faktor: vAb(zW, rnd), bodenwert: bw, bodenwert_abgezinst: r0(bw * vAb(zW, rnd)) } : null;
+  const ewOhne13 = r0(gebEW + (p131 ? p131.bodenwert_abgezinst : (bw || 0)));
   let ewBel = ewOhne13, p13 = null;
-  if (!et && bw && rnd != null && rnd < 30) {
+  if (!p131 && bw && rnd != null && rnd < 30) {
     const bodenRnd = teile.reduce((a, t) => a + t.bodenwertverzinsung * t.vervielfaeltiger, 0);
     ewBel = r0(gebEW + bodenRnd);
     p13 = { angewandt: true, rnd_jahre: rnd, bodenwert: bw, bodenanteil_ueber_rnd: r0(bodenRnd), ertragswert_ohne_regel: ewOhne13,
@@ -643,18 +808,33 @@ function _beleihungswert(eingaben, parameter) {
               + de(r0(bodenRnd)) + ' € statt Bodenwert ' + de(bw) + ' €). Die Verordnung erlaubt stattdessen, die abgezinsten Abbruchkosten abzuziehen. Die kennen wir nicht, die Bank wählt den Weg selbst.' };
     hinweise.push(p13.text);
   }
-  if (teile.some((t) => t.gebaeudereinertrag <= 0)) hinweise.push('Das Gebäude trägt beim Mindestzins keinen eigenen Ertrag: angesetzt ist nur der Bodenwert (§ 13 Abs. 1). Abbruchkosten sind nicht abgezogen.');
-  if (et) { erbbauHinweise(et, hinweise); if (rnd > n(et.restlaufzeit)) hinweise.push('Das Gebäude überlebt den Erbbaurechtsvertrag: kapitalisiert ist nur über die Restlaufzeit von ' + de(n(et.restlaufzeit)) + ' Jahren. Eine Entschädigung bei Ablauf ist nicht angesetzt.'); }
-  if (!et && bw && ewBel > 0 && bw > ewBel / 2) hinweise.push('Der Bodenwert macht mehr als die Hälfte des Ertragswerts aus. Die Verordnung verlangt dafür eine besondere Begründung (§ 13 Abs. 3).');
+  if (p131) hinweise.push('Das Gebäude trägt beim Mindestzins keinen eigenen Ertrag: angesetzt ist nur der Bodenwert, abgezinst über die Restnutzungsdauer von ' + de(rnd)
+    + ' Jahren mit ' + pct(zW) + ' (' + de(p131.bodenwert_abgezinst) + ' € statt ' + de(r0(bw)) + ' €), weil das Grundstück erst nach dem Abbruch frei wird (§ 13 Abs. 1 BelWertV). '
+    + 'Die Abbruchkosten gehen davon noch ab. Die kennen wir nicht, die Bank setzt sie nach der Besichtigung an.');
+  else if (teile.some((t) => t.gebaeudereinertrag <= 0)) hinweise.push('Ein Teil des Gebäudes trägt beim Mindestzins keinen eigenen Ertrag, dort zählt nur der Boden (§ 13 Abs. 1 BelWertV).');
+  /* v7100 · Erbbaurecht im Ertragsweg: Abschlaege 1 bis 3 vom Ertragswert bei Volleigentum, Zins = Kapitalisierungszins.
+     Gebaeude bei Ablauf: Barwert des Gebaeudereinertrags der Jahre nach Ablauf, V(n) - V(Restlaufzeit). */
+  const ewVoll = ewBel;
+  let ebE = null;
+  if (et && n(et.restlaufzeit) > 0) {
+    const rlz = n(et.restlaufzeit);
+    const gebAbl = teile.reduce((a, t) => a + (t.rnd_jahre > rlz && t.gebaeudereinertrag > 0 ? t.gebaeudereinertrag * (t._v - vervielfaeltiger(t.zins_pct, rlz)) : 0), 0);
+    ebE = erbbauAbschlaege(ewVoll, et, bw || n(et.bodenwert) || 0, { pct: zW, name: 'dem Kapitalisierungszins' }, gebAbl);
+    ewBel = ebE.wert;
+    erbbauHinweise(et, hinweise, rnd);
+  }
+  teile.forEach((t) => { delete t._v; });
+  if (!et && !p131 && bw && ewBel > 0 && bw > ewBel / 2) hinweise.push('Der Bodenwert macht mehr als die Hälfte des Ertragswerts aus. Die Verordnung verlangt dafür eine besondere Begründung (§ 13 Abs. 3).');
   hinweise.push('Instandhaltungsrückstände, Baumängel und Bauschäden sind nicht abgezogen. Die Bank zieht sie nach der Besichtigung ab (§ 4 Abs. 3 BelWertV).');
 
   /* ── § 16 Sachwert mit Sicherheitsabschlag ── */
-  const swWeg = sachwertBel(sw, bw, { erbbau: et });   /* Kontrolle nach § 4 Abs. 1: ohne Marktabschlag des Abs. 2 Satz 4 */
+  const ezS = et ? erbbauZinsSach(E, et, parameter) : null;
+  const swWeg = sachwertBel(sw, bw, { erbbau: et, objektart: E.objektart, rnd, erbbau_zins: ezS });   /* Kontrolle nach § 4 Abs. 1: ohne Marktabschlag des Abs. 2 Satz 4 */
   const swBel = swWeg ? swWeg.wert : null;
   /* ── § 19 Vergleichswert (nur amtlich) ── */
   /* v5621 · § 4 Abs. 1: Vergleichswert als Kontrolle nur bei Ein-/Zweifamilienhaus und Wohnungseigentum */
   const vglZulaessig = !/mfh|mehrfam|wgh|gewerb|geschaeft|geschäft|buero|büro/i.test(String(E.objektart || ''));
-  const vgO = vglZulaessig ? vergleichBel(E.vergleichswert, et) : null;
+  const vgO = vglZulaessig ? vergleichBel(E.vergleichswert, et, { rnd, erbbau_zins: ezS }) : null;
   const vgBel = vgO ? vgO.wert : null;
   if (swWeg && rnd != null && rnd < 30) hinweise.push('Restnutzungsdauer unter 30 Jahren: im Sachwert zieht die Bank die Abbruchkosten ab (§ 14 Satz 4 BelWertV). Die kennen wir nicht, der Sachwert ist insoweit zu hoch.');
 
@@ -666,13 +846,15 @@ function _beleihungswert(eingaben, parameter) {
     pruefung = kontroll.wert < ewBel * (1 - BELWERTV.abweichung_pruefung);
     if (pruefung) hinweise.push('Der ' + (kontroll.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' liegt ' + de(Math.abs(abw), 1) + ' % unter dem Ertragswert. Ab 20 % prüft die Bank, ob Miete und Zins wirklich nachhaltig sind (§ 4 Abs. 1 Satz 3) - und mindert den Ertragswert, wenn sich das nicht begründen lässt.');
   }
-  let wert = ewBel, basis = 'ertragswert';
+  let basis = 'ertragswert';
   const vw = n(E.verkehrswert);
-  if (vw != null && wert > vw) { wert = vw; basis = 'marktwert_deckel'; hinweise.push('Gedeckelt auf den Verkehrswert des Berichts (' + de(vw) + ' €): der Beleihungswert darf den Marktwert nicht übersteigen (§ 16 Abs. 2 PfandBG).'); }
-  const wertGerundet = Math.floor(wert / 1000) * 1000;
+  const sch = schluss(out, E, ewBel, et ? 'Ertragswert des Erbbaurechts nach BelWertV (maßgeblich)' : 'Ertragswert nach BelWertV (maßgeblich)', '§ 4 Abs. 1 Satz 2 BelWertV',
+    kontroll ? { art: kontroll.art, wert: kontroll.wert, abweichung_pct: abw, besondere_pruefung: pruefung } : null, vw);
+  const wertGerundet = sch.bwG;
+  if (out.rechenweg.ergebnis.zeilen.some((z) => /^− Begrenzung auf den Verkehrswert/.test(z.pos))) { basis = 'marktwert_deckel'; hinweise.push('Gedeckelt auf den Verkehrswert des Berichts (' + de(vw) + ' €): der Beleihungswert darf den Marktwert nicht übersteigen (§ 16 Abs. 2 PfandBG).'); }
 
   /* ── Beleihungsauslauf ── */
-  const { auslauf, klein } = auslaufUndKlein(E.darlehen, wertGerundet, anteilGew);
+  const { auslauf, klein } = auslaufUndKlein(E.darlehen, wertGerundet, anteilGew, sch.vorlast);
 
   Object.assign(out, {
     verfuegbar: true,
@@ -685,7 +867,9 @@ function _beleihungswert(eingaben, parameter) {
              modell_summe: sumM, mindestquote_eur: r0(bwkMin15) },
       reinertrag: r0(rein), bodenwert: bw, lzs_bericht_pct: lzs, lzs_stufe: E.lzs_stufe || null,
       zins_wohnen_pct: zW, zins_gewerbe_pct: zG, zins_angehoben: lzs == null || zW > lzs,
-      mindestzins_wohnen: mzW, mindestzins_gewerbe: mzG, rnd_jahre: rnd, teile, ertragswert_bericht: n(E.ertragswert_bericht), paragraf_13_2: p13, ertragswert_ohne_13_2: ewOhne13 },
+      mindestzins_wohnen: mzW, mindestzins_gewerbe: mzG, rnd_jahre: rnd, teile, ertragswert_bericht: n(E.ertragswert_bericht), paragraf_13_2: p13, ertragswert_ohne_13_2: ewOhne13,
+      paragraf_13_1: p131 ? Object.assign({}, p131, { faktor: Math.round(p131.faktor * 10000) / 10000 }) : null, wert_volleigentum: ewVoll,
+      erbbau: ebE ? { abschlag1: ebE.abschlag1, abschlag2: ebE.abschlag2, abschlag3: ebE.abschlag3, abzinsfaktor: ebE.abzinsfaktor, zins_pct: ebE.zins_pct, bodenwert: ebE.bodenwert } : null },
     sachwert: swWeg, vergleichswert: vgO,
     kontrolle: kontroll ? { art: kontroll.art, wert: kontroll.wert, abweichung_pct: abw, besondere_pruefung: pruefung } : null,
     auslauf, kleindarlehen: klein,
@@ -712,22 +896,25 @@ function _beleihungswert(eingaben, parameter) {
   teile.forEach((t) => {
     const vor = mehr ? (t.nutzung === 'gewerbe' ? 'Gewerbe ' : 'Wohnen ') + de(t.anteil, 1) + ' %: ' : '';
     if (mehr) zz(vor + 'Anteil am Reinertrag', t.reinertrag, '', '§ 10 Abs. 1 Satz 4, § 12 Abs. 3 Satz 3 BelWertV');
-    if (et) zz('− ' + vor + 'Erbbauzins, vertraglich', t.bodenwertverzinsung, 'statt der Verzinsung des Bodenwerts, der Boden gehört dem Grundstückseigentümer', '§ 21 BelWertV, § 9 Abs. 2 BelWertV');
-    else zz('− ' + vor + 'Verzinsung des Bodenwerts', t.bodenwertverzinsung, de(r0((bw || 0) * t.anteil / 100)) + ' € × ' + pct(t.zins_pct) + ' (Bodenwert ' + (mehr ? 'anteilig ' : '') + 'mal Kapitalisierungszins)', '§ 9 Abs. 2 BelWertV');
+    zz('− ' + vor + 'Verzinsung des Bodenwerts', t.bodenwertverzinsung, de(r0((bw || 0) * t.anteil / 100)) + ' € × ' + pct(t.zins_pct) + ' (Bodenwert ' + (mehr ? 'anteilig ' : '') + 'mal Kapitalisierungszins)', '§ 9 Abs. 2 BelWertV');
     zz('= ' + vor + 'Reinertrag der baulichen Anlage', t.gebaeudereinertrag, '', '§ 9 Abs. 2 BelWertV', { summe: true });
-    zz('× Vervielfältiger', null, 'Kapitalisierungszins ' + pct(t.zins_pct) + ', Restnutzungsdauer ' + de(t.rnd_jahre, Number.isInteger(t.rnd_jahre) ? 0 : 1) + ' Jahre', '§ 12 Abs. 1 BelWertV', { faktor: t.vervielfaeltiger });
+    zz('× Vervielfältiger', null, 'Kapitalisierungszins ' + pct(t.zins_pct) + ', Restnutzungsdauer ' + de(t.rnd_jahre, Number.isInteger(t.rnd_jahre) ? 0 : 1) + ' Jahre'
+      + (t.nd_max < rnd ? ' (höchstens ' + de(t.nd_max) + ' Jahre nach Anlage 2)' : ''), t.nd_max < rnd ? '§ 12 Abs. 1 und 2, Anlage 2 BelWertV' : '§ 12 Abs. 1 BelWertV', { faktor: t.vervielfaeltiger });
     zz('= ' + vor + 'Ertragswert der baulichen Anlage', t.gebaeudeertragswert, t.gebaeudereinertrag <= 0 ? 'kein eigener Ertrag des Gebäudes, nur der Bodenwert zählt' : '', t.gebaeudereinertrag <= 0 ? '§ 13 Abs. 1 BelWertV' : '§ 12 Abs. 1 BelWertV', { summe: true });
   });
   if (p13) zz('+ Bodenwertanteil über die Restnutzungsdauer', p13.bodenanteil_ueber_rnd, 'Restnutzungsdauer unter 30 Jahren: Bodenwertverzinsung nur über die Restnutzungsdauer kapitalisiert statt Bodenwert ' + de(bw) + ' €', '§ 13 Abs. 2 BelWertV');
-  else if (et) zz('+ Bodenwert', 0, 'nicht angesetzt, der Boden gehört dem Grundstückseigentümer (Bodenwert ' + de(r0(et.bodenwert)) + ' €)', '§ 21 BelWertV');
-  else zz('+ Bodenwert', r0(bw || 0), 'wie im Bericht', '§ 8 Abs. 3, § 15 BelWertV');
-  zz('= Ertragswert nach BelWertV', ewBel, '', '§ 8 BelWertV', { summe: true });
-  out.rechenweg = {
+  else if (p131) zz('+ Bodenwert, abgezinst', p131.bodenwert_abgezinst, 'das Gebäude trägt keinen Ertrag: Bodenwert ' + de(r0(bw)) + ' € abgezinst über die Restnutzungsdauer von ' + de(rnd) + ' Jahren mit ' + pct(zW) + ' (Faktor ' + de(p131.faktor, 4) + '). Abbruchkosten nicht abgezogen, sie sind nicht bekannt', '§ 13 Abs. 1 BelWertV');
+  else zz('+ Bodenwert', r0(bw || 0), et ? 'wie bei Volleigentum. Was das Erbbaurecht davon nimmt, steht unten' : 'wie im Bericht', '§ 8 Abs. 3, § 15 BelWertV');
+  if (ebE) {
+    zz('= Ertragswert bei Volleigentum nach BelWertV', ewVoll, '', '§ 8 BelWertV', { summe: true });
+    ebE.zeilen.forEach((zl, i) => { ez.push(zl); ef.push(ebE.fund[i]); });
+    zz('= Ertragswert des Erbbaurechts nach BelWertV', ewBel, 'ohne den Erbbauzins, er folgt im Ergebnis', '§ 21 BelWertV', { summe: true });
+  } else zz('= Ertragswert nach BelWertV', ewBel, '', '§ 8 BelWertV', { summe: true });
+  Object.assign(out.rechenweg, {
     ertrag: { zeilen: ez, fundstellen: ef },
     sach: swWeg ? swWeg.rechenweg : null,
     vergleich: vgO ? vgO.rechenweg : null,
-    ergebnis: ergebnisWeg(ewBel, 'Ertragswert nach BelWertV (maßgeblich)', '§ 4 Abs. 1 Satz 2 BelWertV', out.kontrolle, vw, wertGerundet),
-  };
+  });
   /* Kapitalisierungszins in einem Satz, wie ihn der Bericht zeigt (Marcel 08.12.2026) */
   out.zins_text = 'Kapitalisierungszins ' + pct(zW) + (zG != null ? ' Wohnen, ' + pct(zG) + ' Gewerbe' : '') + '. '
     + mzW.text + (mzG ? '. ' + mzG.text : '') + '. '

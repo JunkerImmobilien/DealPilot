@@ -2332,8 +2332,10 @@ try {
      Bericht: Sachwert nach BelWertV ohne vollen Bodenwert, mit Bodenwertanteil des Erbbaurechts, dann der Abschlag
      fuer die Marktlage in Hoehe des Sachwertfaktors. EFH, selbst genutzt, Volleigentum 415.011, Bodenwert 89.643,
      Restlaufzeit 80, Vertrag 1.000 €/J., angemessen 3 %, Liegenschaftszins 1,8 %, RND 61/80. Sollwerte von Hand:
-     Bodenwertanteil (2.689,29 − 1.000) × 42,2233 = 71.327, Erbbaurecht 396.695, Sachwert BelWertV 306.671 + 10.738
-     + 17.037 + 71.327 = 405.774 × 0,882 = 357.893 → 357.000. */
+     Bodenwertanteil (2.689,29 − 1.000) × 42,2233 = 71.327, Erbbaurecht 396.695 (Verkehrswert, § 50 ImmoWertV).
+     v7100 · Beleihungswert nach der Auslegung der Aufsicht zu § 21 BelWertV: 306.671 + 10.738 + 15.334 (Außenanlagen × 0,9)
+     + 89.643 = 422.386 × 0,882 = 372.544 − 21.513 (Boden fällt zurück) − 8.964 (10 % Boden) = 342.067 − Erbbauzins
+     1.000 × V(5 %, 80) 19.596 (bleibt bestehen oder unbekannt) = 322.471 → 322.000. */
   {
     const BWK = await import(pathToFileURL(path.join(SRC, 'lib/beleihungswert.js')).href);
     const ebH = EB.compute({ volleigentum: 415011, bodenwert: 89643, restlaufzeit: 80, erbbauzins: 1000, zinssatzAngemessen: 3, kapitalzins: 1.8, restnutzungsdauer: 61, objektart: 'efh' });
@@ -2344,12 +2346,12 @@ try {
       verfahrenswahl: { verfahren: 'sachwert' }, erbbaurecht: Object.assign({}, ebH, { volleigentum_eur: 415011 }) };
     const P7 = { mindestzins: { wohnen_pct: 5.5, gewerbe_pct: 6.5 } };
     const bH = BWK.beleihungswert(BWK.eingabenAusBericht(ccH, { objektart: 'haus', eigennutzung: true }), P7);
-    wert('B', 'B-BELW-ERB2', 'Sachwert des Erbbaurechts nach BelWertV vor Marktabschlag', bH.sachwert && bH.sachwert.wert_vor_marktabschlag, 405774, 0);
-    wert('B', 'B-BELW-ERB3', 'Beleihungswert indikativ (Erbbaurecht, Marktabschlag 0,882)', bH.beleihungswert, 357000, 0);
-    /* Gegenprobe: Volleigentum (ohne Erbbaurecht) rechnet mit vollem Bodenwert 424.090 × 0,882 = 374.047 → 374.000 */
+    wert('B', 'B-BELW-ERB2', 'Sachwert des Erbbaurechts nach BelWertV ohne Erbbauzins (Abschläge 1 bis 3)', bH.sachwert && bH.sachwert.wert, 342067, 0);
+    wert('B', 'B-BELW-ERB3', 'Beleihungswert indikativ (Erbbaurecht, Marktabschlag 0,882, Erbbauzins vorsichtig abgezogen)', bH.beleihungswert, 322000, 0);
+    /* Gegenprobe: Volleigentum (ohne Erbbaurecht) rechnet mit vollem Bodenwert 422.386 × 0,882 = 372.544 → 372.000 */
     const ccV = Object.assign({}, ccH); delete ccV.erbbaurecht;
     const bV = BWK.beleihungswert(BWK.eingabenAusBericht(ccV, { objektart: 'haus', eigennutzung: true }), P7);
-    pruefe('B', 'B-BELW-ERB4', 'Gegenprobe Volleigentum: 374.000, also hängt der Unterschied am Erbbaurecht', bV.beleihungswert === 374000 && bV.beleihungswert !== bH.beleihungswert, String(bV.beleihungswert));
+    pruefe('B', 'B-BELW-ERB4', 'Gegenprobe Volleigentum: 372.000, also hängt der Unterschied am Erbbaurecht', bV.beleihungswert === 372000 && bV.beleihungswert !== bH.beleihungswert, String(bV.beleihungswert));
     E.B.faelle++;
   }
   /* v5320e3 · ImmoWertA Anhang G.I.2 */

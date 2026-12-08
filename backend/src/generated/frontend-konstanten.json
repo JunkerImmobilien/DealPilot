@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T11:20:47.146Z",
+ "erzeugt_am": "2026-12-08T12:24:40.688Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "be7d51a34ae8a8f0",
-  "index-html": "75d6030aa47cba5c",
+  "storage": "19b0aec335cbaa76",
+  "index-html": "e0f4ec173fb11742",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -755,6 +755,7 @@
    "erb_restlz",
    "erb_zs_ang",
    "erb_entsch",
+   "erbbauzins_bestehen_bleibt",
    "baustatus",
    "bgf",
    "standardstufe",
@@ -2803,6 +2804,21 @@
     "id": "erb_entsch",
     "kind": "text",
     "label": "Entschädigung bei Zeitablauf (%)"
+   },
+   {
+    "id": "erbbauzins_bestehen_bleibt",
+    "kind": "select",
+    "optionen": [
+     {
+      "wert": "ja",
+      "text": "ja · vereinbart nach § 9 Abs. 3 ErbbauRG"
+     },
+     {
+      "wert": "nein",
+      "text": "nein · fällt in der Versteigerung weg"
+     }
+    ],
+    "label": "Erbbauzins bleibt nach einer Versteigerung bestehen"
    },
    {
     "id": "baustatus",
@@ -6000,6 +6016,7 @@
     "erbpacht",
     "erbbauzins",
     "erb_restlz",
+    "erbbauzins_bestehen_bleibt",
     "nutzungsart",
     "garagen",
     "stellpl_aussen",
@@ -15845,7 +15862,7 @@
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",
   "hilfe": "1c63ea9130cf5790",
-  "bewertung": "38f4a7bd90fe153c",
+  "bewertung": "4f86143f3f771f5d",
   "landing_fragen": "c95130eb227eb91e"
  }
 }

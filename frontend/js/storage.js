@@ -235,7 +235,8 @@ var FIELDS = [
   'dp_stufe',
   /* v1312 · Erbbaurecht: die Vertragsangaben. Die Checkbox selbst laeuft
      ueber _erbpacht (Checkboxen gehen nicht ueber FIELDS). */
-  'erbbauzins','erb_restlz','erb_zs_ang','erb_entsch'
+  'erbbauzins','erb_restlz','erb_zs_ang','erb_entsch',
+  'erbbauzins_bestehen_bleibt' /* v7100 · BelWertV § 21, ja / nein / leer */
 ].concat(WM_FIELDS);  /* v1136-WMTAB-1 · siehe oben */
 var _currentObjKey = null;  // Local mode key OR API object id
 

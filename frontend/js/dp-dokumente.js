@@ -1230,7 +1230,7 @@
   function belwLaden(rid) {
     if (!rid) return Promise.resolve(null);
     var cfg = (window.DealPilotConfig && DealPilotConfig.beleihungswert) || {};
-    return window.Auth.apiCall('/marktbericht/beleihungswert', { method: 'POST', body: { report_id: rid, parameter: { mindestzins: cfg.mindestzins || null, rendite_30j: cfg.rendite_30j || null } } })
+    return window.Auth.apiCall('/marktbericht/beleihungswert', { method: 'POST', body: { report_id: rid, erbbauzins_bestehen_bleibt: feld('erbbauzins_bestehen_bleibt') || null /* v7100 */, parameter: { mindestzins: cfg.mindestzins || null, rendite_30j: cfg.rendite_30j || null } } })
       .then(function (j) { return (j && j.bericht && j.bericht.verfuegbar) ? j.bericht : null; }).catch(function () { return null; });
   }
   function eigenWert(B, P3) {
