@@ -3080,7 +3080,7 @@ window.DP_HANDBUCH = {
    "label": "Angemessener Erbbauzinssatz (%)",
    "typ": "zahl",
    "einheit": "%",
-   "platzhalter": "3,5",
+   "platzhalter": "örtlicher Satz",
    "optionen": null,
    "hinweis": "",
    "titel": "",

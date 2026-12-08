@@ -1429,7 +1429,7 @@ label.dp-required.qc-required::after {
           <div class="g2">
             <div class="f"><label>Erbbauzins (€ pro Jahr)</label><div class="iw"><span class="pfx">€</span><input id="erbbauzins" type="text" inputmode="decimal" placeholder="1.800" class="trl" oninput="calc()"></div></div>
             <div class="f"><label>Restlaufzeit (Jahre)</label><div class="iw"><input id="erb_restlz" type="text" inputmode="numeric" placeholder="55" class="tr" oninput="calc()"><span class="sfx">J</span></div></div>
-            <div class="f"><label>Angemessener Erbbauzinssatz (%)</label><div class="iw"><input id="erb_zs_ang" type="text" inputmode="decimal" placeholder="3,5" class="tr" oninput="calc()"><span class="sfx">%</span></div></div>
+            <div class="f"><label>Angemessener Erbbauzinssatz (%)</label><div class="iw"><input id="erb_zs_ang" type="text" inputmode="decimal" placeholder="örtlicher Satz" class="tr" oninput="calc()"><span class="sfx">%</span></div></div>
             <div class="f"><label>Entschädigung bei Zeitablauf (%)</label><div class="iw"><input id="erb_entsch" type="text" inputmode="decimal" placeholder="66,7" class="tr" oninput="calc()"><span class="sfx">%</span></div></div>
             <div class="f s2"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;font-size:12px;color:var(--muted)"><input type="checkbox" id="erb_wert_ist_erb" onchange="calc()"><span>Marktwert/Verkehrswert ist bereits der Erbbaurechtswert (dann nicht noch einmal kürzen)</span></label></div>
           </div>
@@ -4157,8 +4157,8 @@ label.dp-required.qc-required::after {
 <script src="js/afa-engine.js?v=v4810"></script>
 <script src="js/irr-engine.js?v=v1260"></script>
 <!-- v1312: Erbbaurecht - Rechenkern (rein) + DOM-Schicht -->
-<script src="js/erbbau-engine.js?v=v5320e3"></script>
-<script src="js/erbbau-ui.js?v=v5340e4"></script>
+<script src="js/erbbau-engine.js?v=v6790"></script>
+<script src="js/erbbau-ui.js?v=v6790"></script>
   <script src="js/afa-ui.js?v=v5600j"></script>
   <script src="js/steuer-kontext.js?v=v3942"></script><!-- v3700 · P2 Rechenkontext: im Kundenstand rechnet die Steuer mit dem Steuerprofil des Kunden -->
   <script src="js/zve-manager.js?v=v3700"></script>
@@ -4316,7 +4316,7 @@ label.dp-required.qc-required::after {
 <script src="js/data/gebaeudestandard-anlage4.js?v=v6720"></script><script src="js/gewerke-tipps.js?v=v6720"></script><!-- v6590 gewerke-tipps-1 · v6720 gewerke-praxis-1 -->
 <script src="js/paket-import.js?v=v4810m"></script><!-- v3202 · Portfolio/Paket aus mehreren Objekten -->
 <script src="js/objekt-bloecke.js?v=v3034"></script><!-- v3034 -->
-<script src="js/data/feld-erklaerungen.js?v=v6730"></script><script src="js/feld-hilfe.js?v=v6730"></script><!-- v6730 feld-erklaerungen-1: Erklärung je Feld aus EINER Datendatei -->
+<script src="js/data/feld-erklaerungen.js?v=v6790"></script><script src="js/feld-hilfe.js?v=v6730"></script><!-- v6730 feld-erklaerungen-1: Erklärung je Feld aus EINER Datendatei -->
 <script src="js/bgf-herleitung.js?v=v4810"></script>
 <script src="js/mfh-einheiten.js?v=v6510"></script>
 <script src="js/mfh-felder.js?v=v4810"></script><!-- v3003 · Objekt mit Einheiten: Erklaerkasten, Felder aus den Einheiten, Zustand des Gebaeudes -->

@@ -2271,7 +2271,8 @@ try {
     const vm = await import('node:vm');
     const ctx = { window: {} }; vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/erbbau-engine.js'), 'utf8'), ctx);
-    const fe = ctx.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60 });
+    /* v6790 · Satz 3,5 ausdruecklich: keine Vorgabe mehr im Kern (Marcel 08.12.2026), der Prueffall bleibt derselbe */
+    const fe = ctx.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60, zinssatzAngemessen: 3.5 });
     pruefe('B', 'B-ERB2', 'Zwilling Frontend erbbau-engine.js = Backend (41.277)', fe.ok && Math.round(fe.abschlag) === 41277, String(fe.ok && Math.round(fe.abschlag)));
   } catch (e) { pruefe('B', 'B-ERB2', 'Zwilling Frontend laden', false, e.message); }
   const v = EB.vorlaeufigOhneBodenwert({ volleigentum: 417656, bodenwert: 91598 });
@@ -2287,11 +2288,45 @@ try {
   pruefe('B', 'B-AUS3', 'Satz ohne Angabe im Modell: keine Auskunft', CCS.aussenanlagenModell({ modellansaetze: { aussenanlagen_prozent: 'Zeitwerte' } }, {}) === null, '');
   /* Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026, gilt allgemein): die Angebote sind Volleigentum,
      die Umrechnung ist § 50 am Volleigentumswert der Indikation, ohne Restlaufzeit vorlaeufig ohne Bodenwert. */
-  const mpi = EB.compute({ volleigentum: 431000, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, objektart: 'efh', restnutzungsdauer: 63 });
+  /* v6790 · B-ERB7/B-ERB8 pruefen die Mechanik der Umrechnung, nicht den Satz: 3,5 jetzt ausdruecklich als Eingabe
+     (bis v6790 war es die Vorgabe des Kerns). Sollwerte 415.990 und 2.206 € bleiben deshalb unveraendert. */
+  const mpi = EB.compute({ volleigentum: 431000, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, objektart: 'efh', restnutzungsdauer: 63, zinssatzAngemessen: 3.5 });
   const mpiSoll = 431000 - 91598 + mpi.teile.zinsvorteil - mpi.teile.heimfallabschlag;
   pruefe('B', 'B-ERB7', 'Marktpreisindikation 431.000 im Erbbaurecht (Habighorst 17): Volleigentum − Bodenwert + Zinsvorteil − Heimfall', mpi.ok && Math.abs(mpi.erbbaurechtswert - mpiSoll) < 0.01 && Math.round(mpi.erbbaurechtswert) === 415990, String(Math.round(mpi.erbbaurechtswert)));
-  const mpiV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000 });
+  const mpiV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000, zinssatzAngemessen: 3.5 });
   pruefe('B', 'B-ERB8', 'Marktpreisindikation ohne Restlaufzeit: 431.000 − 91.598 = 339.402, Zinsvorteil nur genannt', mpiV && mpiV.erbbaurechtswert === 339402 && /2\.206 €/.test(mpiV.hinweise.join(' ')), mpiV ? String(mpiV.erbbaurechtswert) : 'null');
+  /* ══ v6790 · KEINE VORGABE 3,5 % (Marcel 08.12.2026) ══════════════════════════════════════════════════
+     Ohne eigene Angabe, ohne oertlichen Satz und ohne Liegenschaftszins, aber mit Vertragszins: KEIN Wert,
+     die Angabe fehlt (kein halbes Rechnen). Ohne Vertragszins braucht die Rechnung den Satz nicht (Differenz
+     null), sie rechnet weiter. Die Entschaedigung ohne Angabe ist als Annahme gekennzeichnet. */
+  {
+    const oS = EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60 });
+    pruefe('B', 'B-ERB13', 'ohne Satz, ohne Liegenschaftszins, mit Vertragszins: kein Wert, fehlt zinssatz_angemessen', oS && oS.ok === false && oS.fehlt.includes('zinssatz_angemessen') && oS.erbbaurechtswert == null, JSON.stringify(oS && oS.fehlt));
+    pruefe('B', 'B-ERB14', 'Gegenprobe: dieselbe Eingabe mit Satz 3,5 rechnet 41.277, die Konstante ist leer', EB.pruefwert() === 41277 && EB.ZINSSATZ_ANGEMESSEN == null, String(EB.ZINSSATZ_ANGEMESSEN));
+    const oZ = EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, objektart: 'etw', restnutzungsdauer: 60 });
+    const oZsoll = 300000 - 60000 - oZ.teile.heimfallabschlag;
+    pruefe('B', 'B-ERB15', 'ohne Vertragszins und ohne Satz: rechnet, Differenz null, Herkunft nicht_benoetigt', oZ.ok && oZ.teile.zinsvorteil === 0 && oZ.annahmen.zinssatzAngemessen == null && oZ.annahmen.zinssatzAngemessenHerkunft === 'nicht_benoetigt' && Math.abs(oZ.erbbaurechtswert - oZsoll) < 0.01, Math.round(oZ.erbbaurechtswert));
+    const oV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000 });
+    pruefe('B', 'B-ERB16', 'vorlaeufig ohne Satz: 339.402, keine Zahl zum angemessenen Zins, Satz fehlt mit Weg', oV && oV.erbbaurechtswert === 339402 && oV.teile.zinsAngemessenEur == null && oV.fehlt.includes('zinssatz_angemessen') && oV.hinweise.includes(EB.SATZ_FEHLT) && !/3,5/.test(oV.hinweise.join(' ')) && !/[–—;]/.test(oV.hinweise.join(' ')), oV && JSON.stringify(oV.fehlt));
+    const oR = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000, restlaufzeit: 82 });
+    const oRw = EB.rechenweg(Object.assign({}, oR, { volleigentum_eur: 431000 }), { ausschuss: 'Der Gutachterausschuss im Kreis Herford' });
+    pruefe('B', 'B-ERB17', 'vorlaeufig mit Restlaufzeit, ohne Satz: Zeile 4 nennt den fehlenden Satz und den Ausschuss', oR && /ohne angemessenen Erbbauzinssatz/i.test(oR.hinweise[1]) && oRw && /ohne angemessenen Erbbauzinssatz.*Gutachterausschuss im Kreis Herford/.test(oRw.zeilen[3].text), oRw && oRw.zeilen[3].text);
+    pruefe('B', 'B-ERB18', 'Entschaedigung ohne Angabe ist Annahme, mit Angabe nicht', oS && EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, zinssatzAngemessen: 3.5, restnutzungsdauer: 60 }).annahmen.entschaedigungHerkunft === 'annahme' && EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, zinssatzAngemessen: 3.5, restnutzungsdauer: 60, entschaedigungPct: 75 }).annahmen.entschaedigungHerkunft === 'angegeben', '');
+    /* alter Bericht (bis v6790, Herkunft fehlt, 3,5 aus der Vorgabe): nicht umrechnen, aber sagen, dass die Vorgabe nicht mehr gilt */
+    const alt = EB.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, zinssatzAngemessen: 3.5, kapitalzins: 2.5, restnutzungsdauer: 63 });
+    const altA = Object.assign({}, alt.annahmen); delete altA.zinssatzAngemessenHerkunft; delete altA.entschaedigungHerkunft;
+    const altRw = EB.rechenweg(Object.assign({}, alt, { annahmen: altA, volleigentum_eur: 438551 }));
+    pruefe('B', 'B-ERB19', 'gespeicherter Bericht mit Vorgabe 3,5: Rechenweg sagt „gilt nicht mehr“, Betrag unveraendert, Heimfall als Annahme', altRw && /gilt nicht mehr/.test(altRw.zeilen[3].text) && Math.abs(altRw.zeilen[altRw.zeilen.length - 1].betrag - alt.erbbaurechtswert) < 0.01 && altRw.zeilen.every((x) => !/[–—;]/.test(x.text)), altRw && altRw.zeilen[3].text);
+    try {
+      const vm3 = await import('node:vm');
+      const ctx3 = { window: {} }; vm3.createContext(ctx3);
+      vm3.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/erbbau-engine.js'), 'utf8'), ctx3);
+      const f13 = ctx3.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60 });
+      const f15 = ctx3.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, objektart: 'etw', restnutzungsdauer: 60 });
+      pruefe('B', 'B-ERB20', 'Zwilling Frontend: ohne Satz kein Wert, ohne Vertragszins gleicher Wert wie Backend, keine Vorgabe', f13.ok === false && f13.fehlt.includes('zinssatz_angemessen') && f15.ok && Math.abs(f15.erbbaurechtswert - oZ.erbbaurechtswert) < 0.01 && ctx3.window.Erbbau.ZINSSATZ_ANGEMESSEN == null, JSON.stringify(f13.fehlt));
+    } catch (e) { pruefe('B', 'B-ERB20', 'Zwilling Frontend laden', false, e.message); }
+    E.B.faelle++;
+  }
   /* v5320e3 · ImmoWertA Anhang G.I.2 */
   const g1 = EB.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 55, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, faktor: 0.70 });
   pruefe('A', 'A-ERB2', 'ImmoWertA Anhang G Fall (1): finanzmathematisch 254.402, x 0,70 = 178.081 (± 15 €)', g1.ok && Math.abs(g1.finanzmathematischer_wert - 254402) <= 15 && Math.abs(g1.erbbaurechtswert - 178081) <= 15 && g1.teile.heimfallabschlag === 0, Math.round(g1.finanzmathematischer_wert) + ' / ' + Math.round(g1.erbbaurechtswert));
