@@ -626,7 +626,9 @@
     setTimeout(function () {
       var h = $('dab-mb-host');
       try { if (global._dabMbRefresh) global._dabMbRefresh(); } catch (x) {}
-      if (h) { h.classList.add('mb-open'); try { h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { h.scrollIntoView(); } }
+      /* Kopfleiste und Reiter stehen fest oben (gemessen 1280 px: rund 110 px), sonst läge die Leiste der Liste darunter */
+      var ziel = h ? (h.closest('.card') || h) : null;
+      if (ziel) { h.classList.add('mb-open'); ziel.style.scrollMarginTop = '130px'; try { ziel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { ziel.scrollIntoView(); } }
     }, 350);
   }
 
