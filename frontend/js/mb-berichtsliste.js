@@ -122,7 +122,9 @@
       var herkText = { gutachten: 'aus einem Gutachten', bank: 'Bankbewertung', marktbericht: 'aus einem Marktbericht', indikation: 'Marktpreisindikation', eigen: 'eigene Schätzung' }[herk] || '';
       zeile('svwert', 'Verkehrswert (' + hw.haupt.art + (hw.fuehrend ? ', führendes Verfahren' : '') + ')', 'svwert',
         svAlt, Math.round(hw.haupt.wert), svAlt == null ? '' : eur(svAlt) + (herkText ? ' · ' + herkText : ''), eur(hw.haupt.wert),
-        { gleich: function (a, b) { return Math.abs(a - b) < 1; }, hinweis: herk === 'gutachten' || herk === 'bank' ? 'Dein Wert stammt aus ' + (herk === 'bank' ? 'einer Bankbewertung' : 'einem Gutachten') + ', er bleibt, wenn du den Haken nicht setzt.' : '' });
+        { gleich: function (a, b) { return Math.abs(a - b) < 1; }, hinweis: [herk === 'gutachten' || herk === 'bank' ? 'Dein Wert stammt aus ' + (herk === 'bank' ? 'einer Bankbewertung' : 'einem Gutachten') + ', er bleibt, wenn du den Haken nicht setzt.' : '',
+          /* Erbbaurecht: das Feld trägt den Wert wie Volleigentum, den Abschlag nach § 50 rechnet die App im Abschnitt Erbbaurecht (objekt-reiter) */
+          cc.erbbaurecht && cc.erbbaurecht.ok && zahl(cc.erbbaurecht.erbbaurechtswert) ? 'Wert wie Volleigentum. Den Erbbaurechtswert (laut Bericht ' + eur(zahl(cc.erbbaurecht.erbbaurechtswert)) + ') rechnet die App im Abschnitt Erbbaurecht daraus.' : ''].filter(Boolean).join(' ') });
     }
     /* 2 · Bodenrichtwert und Stichtag (BORIS des Berichts) */
     var lv = payload.land_value || {};

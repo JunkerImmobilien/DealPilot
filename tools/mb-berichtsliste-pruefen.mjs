@@ -94,6 +94,8 @@ ok('Ertragswert nicht ausgewiesen: keine Zinszeile', !z(W3, 'lzs_pct'));
 const W4 = M.werteAus(Object.assign({}, PAYLOAD, { cross_check: Object.assign({}, PAYLOAD.cross_check, { sachwert: Object.assign({}, PAYLOAD.cross_check.sachwert, { vorlaeufig: true, marktangepasst: false }) }) }),
   Object.assign({}, ZEILE, { sachwert_vorlaeufig: true, fuehrend: 'sachwert' }), LEER);
 ok('Sachwert vorläufig: kein Sachwertfaktor, Verkehrswert fällt auf das ausgewiesene Ertragswertverfahren', !z(W4, 'sachwertfaktor') && z(W4, 'svwert') && z(W4, 'svwert').neu === 300000 && !/führendes/.test(z(W4, 'svwert').label), z(W4, 'svwert'));
+const W6 = M.werteAus(Object.assign({}, PAYLOAD, { cross_check: Object.assign({}, PAYLOAD.cross_check, { erbbaurecht: { ok: true, erbbaurechtswert: 373678.2 } }) }), ZEILE, LEER);
+ok('Erbbaurecht: Verkehrswert bleibt wie Volleigentum, Hinweis auf den Erbbaurechtswert des Berichts', z(W6, 'svwert').neu === 392124 && /Erbbaurechtswert \(laut Bericht 373\.678 €\)/.test(z(W6, 'svwert').hinweis), z(W6, 'svwert').hinweis);
 const W5 = M.werteAus({ land_value: { available: false } }, { wert_stufe: '3', market_value: 434000 }, LEER);
 ok('nur Marktpreisindikation, kein Verfahren: keine Verkehrswertzeile, kein Bodenrichtwert', W5.zeilen.length === 0 && W5.waehlbar === 0, W5);
 const H1 = M.hauptwert({ wert_stufe: '1', market_value: 300000 });
@@ -111,8 +113,8 @@ const reset = ST.slice(ST.indexOf('var resetFields'), ST.indexOf('var resetField
 ok('_mb_uebernahme gespeichert (FIELDS) und beim Laden zurückgesetzt (resetFields)', /'_mb_uebernahme'/.test(felder) && /'_mb_uebernahme'/.test(reset));
 ok('verstecktes Feld _mb_uebernahme in index.html', /<input type="hidden" id="_mb_uebernahme" value="">/.test(IX));
 const buster = (f) => (IX.match(new RegExp('js/' + f.replace('.', '\\.') + '\\?v=([^"]+)"')) || [])[1];
-ok('Skript mb-berichtsliste.js v6640 nach mb-auftrag.js geladen', buster('mb-berichtsliste.js') === 'v6640' && IX.indexOf('<script src="js/mb-berichtsliste.js') > IX.indexOf('<script src="js/mb-auftrag.js'));
-ok('Buster der geänderten Dateien auf v6640', ['storage.js', 'objekt-reiter.js', 'ui.js', 'modal-boarding-skin.js'].every((f) => buster(f) === 'v6640'), ['storage.js', 'objekt-reiter.js', 'ui.js', 'modal-boarding-skin.js'].map((f) => f + '=' + buster(f)));
+ok('Skript mb-berichtsliste.js v6640 nach mb-auftrag.js geladen', /^v6640/.test(buster('mb-berichtsliste.js') || '') && IX.indexOf('<script src="js/mb-berichtsliste.js') > IX.indexOf('<script src="js/mb-auftrag.js'));
+ok('Buster der geänderten Dateien ab v6640', ['storage.js', 'objekt-reiter.js', 'ui.js', 'modal-boarding-skin.js'].every((f) => /^v66[4-9]\d|^v6[7-9]\d\d|^v[7-9]\d{3}/.test(buster(f) || '')), ['storage.js', 'objekt-reiter.js', 'ui.js', 'modal-boarding-skin.js'].map((f) => f + '=' + buster(f)));
 function fensterBefund(q) {
   const f = [];
   if (/addEventListener\('click', function \(e\) \{\s*if \(e\.target === ov\)/.test(q) || /ov\.onclick\s*=/.test(q) || /e\.target === ov/.test(q)) f.push('Klick daneben schließt');
@@ -149,12 +151,12 @@ if (process.argv.includes('--live')) {
   const sh = (c) => { try { return execSync(`ssh ${SERVER} "${c}"`, { encoding: 'utf8' }); } catch (e) { return String(e.stdout || '') + String(e.message || ''); } };
   const uidRoh = sh(`docker exec dealpilot-postgres psql -U dealpilot -d dealpilot_db -At -c \\"select user_id from objects where id='208ddb89-522e-41f5-bff4-50224050e670'\\"`).trim();
   const uid = /^[0-9a-f-]{36}$/.test(uidRoh) ? uidRoh : UID;
-  const adr = sh(`docker exec dealpilot-postgres psql -U dealpilot -d dealpilot_db -At -F'|' -c \\"select data::jsonb->>'str', data::jsonb->>'hnr', data::jsonb->>'plz' from objects where id='208ddb89-522e-41f5-bff4-50224050e670'\\"`).trim().split('|');
+  const adr = sh(`docker exec dealpilot-postgres psql -U dealpilot -d dealpilot_db -At -F'|' -c \\"select jsonb_extract_path_text(data::jsonb,'str'), jsonb_extract_path_text(data::jsonb,'hnr'), jsonb_extract_path_text(data::jsonb,'plz') from objects where id='208ddb89-522e-41f5-bff4-50224050e670'\\"`).trim().split('|');
   const q = new URLSearchParams({ user_id: uid, str: adr[0] || '', hnr: adr[1] || '', plz: adr[2] || '' }).toString();
-  const v = sh(`docker exec dealpilot-mb-backend wget -qO- 'http://localhost:4000/api/objects/ohne-bezug?${q}'`);
+  const v = sh(`docker exec dealpilot-mb-backend wget -qO- 'http://localhost:4000/api/v1/marktbericht/objects/ohne-bezug?${q}'`);
   let j = null; try { j = JSON.parse(v); } catch (e) {}
   ok('Vorschläge an der Testanschrift: nur Berichte ohne Objektbezug, alle mit genau passender Anschrift', j && Array.isArray(j.vorschlaege) && j.vorschlaege.length > 0 && j.vorschlaege.every((x) => libJetzt.adressePasst(x.address, { str: adr[0], hnr: adr[1], plz: adr[2] })), j && j.vorschlaege && j.vorschlaege.map((x) => x.report_id));
-  const post = (body) => sh(`docker exec dealpilot-mb-backend wget -qO- --content-on-error --header='Content-Type: application/json' --post-data='${JSON.stringify(body)}' http://localhost:4000/api/objects/zuordnen`);
+  const post = (body) => { try { return execSync(`ssh ${SERVER} "docker exec -i dealpilot-mb-backend node -"`, { encoding: 'utf8', input: "fetch('http://localhost:4000/api/v1/marktbericht/objects/zuordnen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: " + JSON.stringify(JSON.stringify(body)) + " }).then(function (r) { return r.text().then(function (t) { console.log(r.status + ' ' + t); }); });" }); } catch (e) { return String(e.stdout || '') + String(e.message || ''); } };
   const r409 = post({ user_id: uid, report_id: 703, ref: '208ddb89-522e-41f5-bff4-50224050e670', str: adr[0], hnr: adr[1], plz: adr[2] });
   ok('schon zugeordneter Bericht (703): abgewiesen, nichts geschrieben', /schon_zugeordnet/.test(r409), r409.slice(0, 200));
   if (j && j.vorschlaege && j.vorschlaege[0]) {
