@@ -23,7 +23,7 @@ const objekte = require('./mcp/objekte');
 const rueckmeldung = require('./mcp/rueckmeldung');   /* v6400 · Rückmeldung der Ansichten (Brücke in ansichtStil.js), nur für Ansichten sichtbar */   /* v6390 · objekte_liste, objekte_rangliste, portfolio_lesen mit Ansicht (Karten, Rangliste, Portfolio) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6570';   /* v6570 (bleibt, höher) · v6560 · Partner-Portal (Einladungen, Plätze und Team, Marke, Aufgaben, Meldungen lesen, Kunden einladen, Einladung zurückziehen, Platz geben, Aufgabe anlegen, erinnern, abschließen, Übergabe widerrufen, Meldungen gelesen), nur für Partner · v6570 · Makler-Hub 0.49.0 durchgereicht: hub_vorschlaege, hub_nachrichten, hub_einrichtung_* mit Ansicht, Schreiben nur mit einer Rückfrage · v6550 · Einrichtung über den Connector: Detailgrad (Einsteiger, Fortgeschritten, Experte) am Konto, Stammdaten für PDFs, Ersteinrichtung abschließen · v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
+const SERVER_VERSION = '6580';   /* v6580 · Hinweis „ViVi verknüpfen“ einmal je Gespräch in den instructions und bei vivi_* ohne Token (mcp/viviHinweis.js) · v6570 · Makler-Hub 0.49.0 durchgereicht: hub_vorschlaege, hub_nachrichten, hub_einrichtung_* mit Ansicht, Schreiben nur mit einer Rückfrage · v6560 · Partner-Portal (Einladungen, Plätze und Team, Marke, Aufgaben, Meldungen lesen, Kunden einladen, Einladung zurückziehen, Platz geben, Aufgabe anlegen, erinnern, abschließen, Übergabe widerrufen, Meldungen gelesen), nur für Partner · v6570 · Makler-Hub 0.49.0 durchgereicht: hub_vorschlaege, hub_nachrichten, hub_einrichtung_* mit Ansicht, Schreiben nur mit einer Rückfrage · v6550 · Einrichtung über den Connector: Detailgrad (Einsteiger, Fortgeschritten, Experte) am Konto, Stammdaten für PDFs, Ersteinrichtung abschließen · v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -120,7 +120,7 @@ async function konto(z, opt) {
   return { plan: plan, dp: dp, hub: h };
 }
 
-function _anleitung(k, z) {
+function _anleitung(k, z, b) {
   const s = [];
   const dpTeile = [];
   if (k.dp.lesen) dpTeile.push('Objekte, Kennzahlen, Portfolio, Steuer, Ablage, Rechnen');
@@ -148,6 +148,7 @@ function _anleitung(k, z) {
   else if (k.hub.stand === 'fehler') t += ' Der Hub antwortet gerade nicht, seine Werkzeuge fehlen deshalb vorübergehend.';
   if (k.dp.lesen) t += z && z.dokumente_lesen === true ? ' Inhalte von Belegen und Unterlagen sind für diese Verbindung freigegeben.'
     : ' Inhalte von Belegen und Unterlagen sind für diese Verbindung ausgeschaltet (Weg siehe Regel 9).';
+  if (k.vivi) t += require('./mcp/viviHinweis').anleitungSatz(k.vivi, { userId: z.user_id, basis: b });   /* v6580 · einmal je Gespräch */
   return ANLEITUNG + t;
 }
 
@@ -190,9 +191,10 @@ async function bearbeiten(msg, z, b) {
       const v = VERSIONEN.indexOf(p.protocolVersion) >= 0 ? p.protocolVersion : VERSIONEN[0];
       let k;
       try { k = await konto(z); } catch (e) { k = { dp: rechte.bereiche(z.role, {}), hub: { stand: 'fehler', tools: [] } }; }
+      if (k.dp && k.dp.lesen) { try { k.vivi = await require('./mcp/viviHinweis').stand(z.user_id, z.role, k.plan && k.plan.plan_features); } catch (e) { k.vivi = null; } }   /* v6580 */
       return { jsonrpc: '2.0', id: id, result: { protocolVersion: v, capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, extensions: { 'io.modelcontextprotocol/ui': {} }, prompts: { listChanged: false } },
         serverInfo: { name: 'DealPilot', title: 'DealPilot', version: SERVER_VERSION, websiteUrl: WEBSEITE, icons: _icons(b) },
-        instructions: _anleitung(k, z) } };
+        instructions: _anleitung(k, z, b) } };
     }
     case 'ping': return istHinweis ? null : { jsonrpc: '2.0', id: id, result: {} };
     case 'tools/list': {

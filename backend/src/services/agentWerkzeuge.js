@@ -4853,6 +4853,8 @@ async function _viviWerkzeug(art, ctx, args) {
   if (!frei) return { ok: false, gesperrt: true, hinweis: 'Die ViVi-Anbindung ist für dieses Konto noch nicht freigegeben. Sag das so, ohne Details.' };
   if (typeof ctx.merkeObjekt === 'function') ctx.merkeObjekt(id);
   const r = await require('./vivi/viviAuskunft')[art](ctx.userId, id, a);
+  /* v6580 · im Connector (ctx.basis) ohne Token: Weg zum Verbinden mit Link und was dazukommt (mcp/viviHinweis.js) */
+  if (r && r.nicht_verbunden && ctx.basis) Object.assign(r, require('./mcp/viviHinweis').werkzeugZusatz(ctx));
   return Object.assign({ objekt_id: id }, r);
 }
 function vivi_einheiten(ctx, args) { return _viviWerkzeug('einheiten', ctx, args); }
