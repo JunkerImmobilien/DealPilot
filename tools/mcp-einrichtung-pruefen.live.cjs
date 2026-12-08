@@ -1,5 +1,5 @@
 'use strict';
-/* mcp-einrichtung-pruefen.live.cjs · v6370
+/* mcp-einrichtung-pruefen.live.cjs · v6370 · v6550 Detailgrad und Stammdaten am Konto
    Läuft IM Container dealpilot-backend auf STAGING (tools/mcp-einrichtung-pruefen.mjs --live, per stdin, davor steht
    `const REF = …` mit der eingefrorenen App-Messung des Quick-Checks). Echte Datenbank, echte Anmeldung (OAuth + PKCE über die
    öffentliche Adresse, derselbe Weg wie /mcp), echte Marktdaten (Mietspiegel-Route, Marktzins). Zwei Testkonten
@@ -68,7 +68,7 @@ async function blob(u) { const r = await query("SELECT wert FROM user_settings W
     const A = await konto('a', true), Bk = await konto('b', false);
     ok(!!A.tok && !!Bk.tok, 'zwei Testkonten, Anmeldung über OAuth mit PKCE (derselbe Weg wie Claude und ChatGPT)');
     const ini = await rpc(A.tok, 'initialize', { protocolVersion: '2025-11-25', capabilities: { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } }, clientInfo: { name: 'pruefer', version: '1' } });
-    ok(ini.j.result && ini.j.result.serverInfo.version === '6370', 'initialize: Server 6370');
+    ok(ini.j.result && Number(ini.j.result.serverInfo.version) >= 6550, 'initialize: Server ' + (ini.j.result && ini.j.result.serverInfo.version) + ' (ab 6550 mit Detailgrad)');
     const tl = ((await rpc(A.tok, 'tools/list')).j.result || {}).tools || [];
     const neu = ['dealpilot_start', 'einrichtung_gefuehrt', 'einrichtung_speichern', 'objekt_neu', 'quickcheck_gefuehrt', 'haus_check'];
     ok(neu.every((n) => tl.some((t) => t.name === n && t._meta && t._meta.ui && t._meta.ui.resourceUri === ER.UI_URI)), 'tools/list: sechs neue Werkzeuge mit Ansicht ' + ER.UI_URI + ' (' + tl.length + ' insgesamt)');
@@ -81,7 +81,7 @@ async function blob(u) { const r = await query("SELECT wert FROM user_settings W
     ok(s.art === 'start' && s.wege.length === 3 && s.konto && s.konto.eingerichtet === false, 'Start: drei Wege, neues Konto noch nicht eingerichtet');
 
     /* Einrichtung */
-    const ANT = { plz_wohnort: '33602', anlegerprofil: 'vor', veranlagung: 'splitting', kirchensteuer: 9, grenzsteuersatz: 42, bewertungsprofil: 'lage' };
+    const ANT = { plz_wohnort: '33602', anlegerprofil: 'vor', veranlagung: 'splitting', kirchensteuer: 9, grenzsteuersatz: 42, bewertungsprofil: 'lage', detailgrad: 'einsteiger', name: 'Erika Muster', anschrift_ort: 'Musterstadt' };
     const e = await ruf(A.tok, 'einrichtung_gefuehrt', { antworten: ANT, verbindungen_gesehen: true });
     ok(e.bestaetigung_noetig === true && e.naechster_aufruf && (await blob(A.u)) === null, 'Einrichtung: Rückfrage mit Token, nichts gespeichert (' + (e.zusammenfassung || []).length + ' Änderungen)');
     const fremd = await ruf(Bk.tok, e.naechster_aufruf.name, e.naechster_aufruf.arguments);
@@ -91,6 +91,15 @@ async function blob(u) { const r = await query("SELECT wert FROM user_settings W
     const b = await blob(A.u), ip = b && b.keys ? JSON.parse(b.keys.dp_investment_profile || '{}') : {};
     ok(g.ok === true && b && b.keys.dp_std_set === 'vor' && b.keys.dp_dealscore2_preset === 'lage' && ip.ek_quote_default === 20 && ip.splitting === true && ip.grenzsteuersatz === 42 && ip.bundesland === 'NW',
       'mit dem Token: am Konto gespeichert (Anlegerprofil Vorsichtig, Bewertung Lage-Fokus, Eigenkapital 20 %, Splitting, 42 %, NW)');
+    const sdA = (await query("SELECT wert FROM user_settings WHERE user_id = $1 AND schluessel = 'stammdaten'", [A.u])).rows[0];
+    ok(b.keys.dp_detailgrad_zuletzt === '1' && b.mcp_gesetzt && b.mcp_gesetzt.dp_detailgrad_zuletzt && sdA && sdA.wert.settings.user_name === 'Erika Muster' && sdA.wert.onboarding_fertig && sdA.wert.mcp_angelegt,
+      'v6550 · Detailgrad Einsteiger am Konto (browser_vorgaben), Stammdaten und Ersteinrichtung erledigt (stammdaten, Marke mcp_angelegt)');
+    /* v6550 · Detailgrad ändern: Rückfrage alt → neu, nach dem Ja Experte */
+    const d1 = await ruf(A.tok, 'einrichtung_gefuehrt', { antworten: { detailgrad: 3 }, jetzt_speichern: true });
+    ok(d1.zusammenfassung && d1.zusammenfassung.some((z) => z.wort === 'Detailgrad' && z.alt === 'Einsteiger' && z.neu === 'Experte') && (await blob(A.u)).keys.dp_detailgrad_zuletzt === '1',
+      'v6550 · Detailgrad Einsteiger auf Experte: Rückfrage mit alt und neu, noch nichts geändert');
+    await ruf(A.tok, d1.naechster_aufruf.name, d1.naechster_aufruf.arguments);
+    ok((await blob(A.u)).keys.dp_detailgrad_zuletzt === '3', 'v6550 · nach dem Ja: Detailgrad Experte am Konto');
     const p = await require('/app/src/services/flowProfil').lesen(A.u);
     ok(p.preset === 'lage' && Number(p.investment.min_dscr) === 1.3 && p.name === 'Lage-Fokus', 'die App-Seite liest es so (flowProfil: Bewertung Lage-Fokus, Mindest-DSCR 1,3)');
     const g2 = await ruf(A.tok, e2.naechster_aufruf.name, e2.naechster_aufruf.arguments);

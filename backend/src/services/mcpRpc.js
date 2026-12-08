@@ -22,7 +22,7 @@ const objekte = require('./mcp/objekte');
 const rueckmeldung = require('./mcp/rueckmeldung');   /* v6400 · Rückmeldung der Ansichten (Brücke in ansichtStil.js), nur für Ansichten sichtbar */   /* v6390 · objekte_liste, objekte_rangliste, portfolio_lesen mit Ansicht (Karten, Rangliste, Portfolio) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6520';   /* v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
+const SERVER_VERSION = '6550';   /* v6550 · Einrichtung über den Connector: Detailgrad (Einsteiger, Fortgeschritten, Experte) am Konto, Stammdaten für PDFs, Ersteinrichtung abschließen · v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 

@@ -148,7 +148,8 @@
         return;
       }
       /* v3689 · &stufe=1|2|3 setzt den Detailgrad dieses Browsers vor dem Sprung (Fahrplan Kanzlei:
-         Experte, sonst blendet die App Karten aus). Der Detailgrad liegt nur im Browser (dp_detailgrad_zuletzt). */
+         Experte, sonst blendet die App Karten aus). Seit v6550 liegt der Detailgrad (dp_detailgrad_zuletzt) auch am Konto
+         (vorgaben-sync.js), ein Sprung mit &stufe= aendert ihn also fuer das Konto, nicht nur fuer diesen Browser. */
       if (/^[123]$/.test(String(s.stufe || '')) && window.DpDetailgrad && typeof DpDetailgrad.setzen === 'function') {
         try { DpDetailgrad.setzen(+s.stufe); } catch (eS) {}
       }
