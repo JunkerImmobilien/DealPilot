@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T07:05:28.003Z",
+ "erzeugt_am": "2026-12-08T07:13:13.613Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "abba1265b11087ad",
-  "index-html": "511c066ee0f1cfa1",
+  "storage": "8c93bf627b4e471a",
+  "index-html": "a348f78c24809d92",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -636,6 +636,7 @@
    "_haus_score",
    "nk_vorauszahlung",
    "_vivi",
+   "_mb_uebernahme",
    "ds2_zustand",
    "ds2_energie",
    "ds2_mietausfall",
@@ -769,6 +770,8 @@
    "vgf_wohnlage",
    "vgf_ausstattung",
    "gemarkung_eigen",
+   "flurstueck_herkunft",
+   "flurstuecke_kataster",
    "vollgeschosse",
    "nhk_haus",
    "nhk_geschosse",
