@@ -136,7 +136,8 @@ const verboten = (t) => NAMEN_VERBOTEN.filter((x) => String(t).toLowerCase().ind
 /* ── A · Werkzeuge und Einbau ── */
 console.log('A  Werkzeuge und Einbau');
 const liste = W.liste();
-const pw = liste.filter((t) => PA.istPartnerWerkzeug(t.name));
+const pw = liste.filter((t) => PA.NAMEN.indexOf(t.name) >= 0);   /* v6560 · die Portal-Werkzeuge prüft tools/mcp-partner-portal-pruefen.mjs */
+ok(liste.filter((t) => PA.istPartnerWerkzeug(t.name)).length === PA.NAMEN.length + PA.PP.NAMEN.length, 'v6560: istPartnerWerkzeug umfasst Cockpit und Portal (' + (PA.NAMEN.length + PA.PP.NAMEN.length) + ')');
 ok(pw.length === 5 && PA.NAMEN.every((x) => pw.some((t) => t.name === x)), 'fünf Partner-Werkzeuge in mcpWerkzeuge.liste(): ' + pw.map((t) => t.name).join(', '));
 ok(pw.every((t) => /Wann nehmen/.test(t.description) && /Wann nicht/.test(t.description) && t.description.length >= 120), 'jede Beschreibung mit Wann nehmen und Wann nicht');
 ok(pw.every((t) => Object.values(t.inputSchema.properties || {}).every((p) => p.description)), 'jeder Parameter mit Beschreibung');
@@ -145,7 +146,7 @@ ok(stufe('partner_cockpit') === 'lesen' && stufe('partner_kunde') === 'lesen' &&
 ok(pw.every((t) => ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint'].every((k) => typeof t.annotations[k] === 'boolean'))
   && pw.find((t) => t.name === 'partner_objekt_uebergeben').annotations.openWorldHint === true && pw.find((t) => t.name === 'partner_cockpit').annotations.readOnlyHint === true, 'annotations: alle vier, Übergabe nach außen (E-Mail)');
 ok(['partner_anmerkung_schreiben', 'partner_rueckmeldung_senden', 'partner_objekt_uebergeben'].every((x) => BE.VORSCHAU[x] === 'fn'), 'Vorschau fn für die drei schreibenden (Rückfrage aus dem Werkzeug, schreibt nie)');
-const mitAnsicht = V.listeErgaenzen(liste).filter((t) => PA.istPartnerWerkzeug(t.name) && t._meta && t._meta.ui && t._meta.ui.resourceUri === PA.UI_URI).map((t) => t.name);
+const mitAnsicht = V.listeErgaenzen(liste).filter((t) => PA.NAMEN.indexOf(t.name) >= 0 && t._meta && t._meta.ui && t._meta.ui.resourceUri === PA.UI_URI).map((t) => t.name);
 ok(mitAnsicht.join() === 'partner_cockpit,partner_kunde', 'Ansicht ' + PA.UI_URI + ' für ' + mitAnsicht.join(', '));
 const res = V.ressourceLesen(PA.UI_URI, BASIS);
 ok(res && /DealPilot · Partner-Cockpit/.test(res.contents[0].text) && /id="dp-stil"/.test(res.contents[0].text) && V.RESSOURCEN.some((r) => r.uri === PA.UI_URI), 'Ressource lesbar, mit gemeinsamem Stil (ansichtStil), in resources/list');

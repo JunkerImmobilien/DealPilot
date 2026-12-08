@@ -8,7 +8,10 @@
      Cockpit: Kennzahlen (Plätze, Kunden, neue Stände, Anmerkungen, Aufgaben, Meldungen, Übergaben), „Was ansteht“, Kunden als Karten mit
      Score-Ringen je gesendetem Objekt, Übergaben. Kunde: Zugang, Freigabe, Stände mit Kennzahlen und Anmerkungen, Anmerkung als Entwurf
      anlegen und Rückmeldung senden (beides über das Werkzeug mit Rückfrage, erst nach „Ja“ den naechster_aufruf), Aufgaben, Übergaben.
-     Kunden heißen nur „Kunde n“, Namen zeigt DealPilot. Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). -->
+     Kunden heißen nur „Kunde n“, Namen zeigt DealPilot. Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc).
+     v6560 · dazu das Partner-Portal (services/mcp/partnerPortal.js): Einladungen (einladen, zurückziehen), Plätze und Team (Platz geben),
+     Marke (nur Stand: Whitelabel, Logo, Farbfelder, Kontakt), Aufgaben (anlegen an alle eigenen Kunden, erinnern, abschließen), Meldungen
+     (alle gelesen), Übergabe widerrufen. Schreiben immer über die Rückfrage des Werkzeugs, erst nach „Ja“ den naechster_aufruf. -->
 <style>
 :root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
   --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
@@ -86,6 +89,27 @@ select,input,textarea{font:13px Inter,sans-serif;border:1px solid var(--rand);bo
 .dlg p{margin:8px 0}
 .dlg .knoepfe{justify-content:flex-end}
 .meldung{font-size:12px;margin-top:8px;color:var(--tx2)}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.nav button{border-radius:999px;padding:5px 12px}
+.nav button b{color:var(--gold-lo);margin-left:4px}
+.form{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+@media (min-width:640px){.form{grid-template-columns:1fr 1fr}}
+.form .ganz{grid-column:1/-1}
+.form label.cb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--tx2)}
+.form label.cb input{width:16px;height:16px;accent-color:var(--gold)}
+.farben{display:flex;flex-wrap:wrap;gap:10px}
+.farbe{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2)}
+.farbe i{display:block;width:28px;height:28px;border-radius:8px;border:1px solid var(--rand)}
+.zeile-k{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--rand);padding:7px 0;font-size:12.5px}
+.zeile-k:first-child{border-top:0}
+.zeile-k>span:first-child{min-width:0;overflow-wrap:anywhere}
+.zeile-k .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.au{border-top:1px solid var(--rand);padding:8px 0}
+.au:first-child{border-top:0}
+.au .t{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.ml{border-top:1px solid var(--rand);padding:7px 0;font-size:12.5px;overflow-wrap:anywhere}
+.ml:first-child{border-top:0}
+.ml.neu{border-left:3px solid var(--gold);padding-left:8px}
 </style>
 </head>
 <body>
@@ -129,7 +153,7 @@ select,input,textarea{font:13px Inter,sans-serif;border:1px solid var(--rand);bo
       + kachel(z.meldungen_ungelesen || 0, 'Meldungen ungelesen', '')
       + kachel(z.uebergaben_laufend || 0, 'Übergaben laufend', '')
       + kachel((e.kunden || []).reduce(function (s, k) { return s + (k.objekte_anzahl || 0); }, 0), 'Objekte der Kunden', 'gesendete Stände')
-      + '</div>';
+      + '</div>' + portalNav(z);
     var an = e.ansteht || [];
     h += '<div class="karte ansteht"><h3>Was ansteht</h3>' + (an.length ? an.map(function (x) {
       var i = KN.push(x.werkzeug ? { name: x.werkzeug, arguments: x.argumente || {}, ansicht: true } : { link: x.link }) - 1;
@@ -139,7 +163,9 @@ select,input,textarea{font:13px Inter,sans-serif;border:1px solid var(--rand);bo
     h += '<h3>Kunden</h3>' + (ks.length ? '<div class="kunden">' + ks.map(kundeKarte).join('') + '</div>' : '<div class="leer">Noch keine Kunden.</div>');
     var ub = e.uebergaben || [];
     if (ub.length) h += '<div class="karte"><h3>Übergaben</h3><ul class="liste">' + ub.map(function (u) {
-      return '<li><span>' + esc(u.titel) + ' an ' + esc(u.ziel) + (u.platz_reserviert ? ' · Platz reserviert' : '') + '</span><span>' + esc(u.status_text) + ' · ' + esc(datum(u.am)) + '</span></li>';
+      var lauf = u.status === 'gesendet' || u.status === 'geoeffnet';
+      return '<li><span>' + esc(u.titel) + ' an ' + esc(u.ziel) + (u.platz_reserviert ? ' · Platz reserviert' : '') + '</span><span>' + esc(u.status_text) + ' · ' + esc(datum(u.am))
+        + (lauf && u.uebergabe_id ? ' ' + knopf({ wort: 'Widerrufen', name: 'partner_uebergabe_widerrufen', arguments: { uebergabe_id: u.uebergabe_id } }) : '') + '</span></li>';
     }).join('') + '</ul></div>';
     h += '<div class="knoepfe">' + (e.link ? knopf({ wort: 'Partner-Cockpit in DealPilot öffnen', link: e.link }, 'p') : '') + '</div>';
     return h;
@@ -208,9 +234,110 @@ select,input,textarea{font:13px Inter,sans-serif;border:1px solid var(--rand);bo
       + (liste ? '<ul class="anm">' + liste + '</ul>' : '') + form + '</div>';
   }
 
+  /* ── v6560 · Partner-Portal ── */
+  var PORTAL = { partner_einladungen: 'Einladungen', partner_plaetze: 'Plätze und Team', partner_marke: 'Marke', partner_aufgaben: 'Aufgaben', partner_meldungen: 'Meldungen' };
+  function portalNav(z) {
+    z = z || {};
+    var zahl = { partner_einladungen: z.anfragen_offen, partner_aufgaben: z.aufgaben_offen, partner_meldungen: z.meldungen_ungelesen };
+    return '<div class="nav" role="navigation" aria-label="Partner-Portal">' + Object.keys(PORTAL).map(function (n) {
+      var i = KN.push({ name: n, arguments: {}, ansicht: true }) - 1;
+      return '<button type="button" data-k="' + i + '">' + esc(PORTAL[n]) + (zahl[n] ? '<b>' + esc(zahl[n]) + '</b>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  function portalKopf(e) {
+    var ctx = 'Partner-Portal' + (e.partner && e.partner.marke_name ? ' · ' + e.partner.marke_name : '');
+    return kopf(ctx) + (stand.cockpit ? '<div class="zurueck">' + knopf({ wort: '‹ Zurück zum Cockpit', zurueck: true }) + '</div>' : '') + '<h1>' + esc(PORTAL[e.art]) + '</h1>';
+  }
+  function portalFuss(e) { return '<div class="knoepfe" style="margin-top:12px">' + (e.link ? knopf({ wort: 'In DealPilot öffnen', link: e.link }, 'p') : '') + '</div>'; }
+  function einladungen(e) {
+    var z = e.kennzahlen || {}, l = e.einladungen || [];
+    var h = portalKopf(e) + '<p class="unter">Adressen stehen hier nur gekürzt, die Namen siehst du in DealPilot.</p>'
+      + '<div class="kacheln">' + kachel(z.offen || 0, 'Offen', '') + kachel(z.neue_adressen || 0, 'Neue Adressen', 'Einladung per E-Mail')
+      + kachel(z.bestehende_konten || 0, 'Bestehende Konten', 'Anfrage in der App') + kachel(z.plaetze_frei || 0, 'Plätze frei', '') + '</div>';
+    h += '<div class="karte"><h3>Offene Einladungen</h3>' + (l.length ? l.map(function (x) {
+      return '<div class="zeile-k"><span><b>' + esc(x.bezeichnung) + '</b> · ' + esc(x.adresse) + '<br><small class="unter">' + esc(x.art_text) + ' · seit ' + esc(datum(x.eingeladen_am))
+        + (x.gueltig_bis ? ' · gilt bis ' + esc(datum(x.gueltig_bis)) : '') + '</small></span><span class="r">'
+        + (x.zurueckziehbar ? knopf({ wort: 'Zurückziehen', name: 'partner_einladung_widerrufen', arguments: { einladung_id: x.einladung_id } }) : '') + '</span></div>';
+    }).join('') : '<div class="leer">Keine offenen Einladungen.</div>') + '</div>';
+    h += '<div class="karte"><h3>Kunden einladen</h3><div class="form" data-form="einladen"><input name="name" maxlength="120" placeholder="Name für die Anrede" aria-label="Name">'
+      + '<input name="email" type="email" maxlength="254" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse">'
+      + '<label class="cb ganz"><input type="checkbox" name="platz" checked> Kundenplatz mitgeben</label>'
+      + '<div class="knoepfe ganz"><button type="button" class="p" data-einladen="1">Einladung senden</button></div></div>'
+      + '<div class="hinweis">DealPilot fragt vor dem Senden nach. Die E-Mail geht in deiner Marke raus.</div></div>';
+    return h + portalFuss(e);
+  }
+  function plaetze(e) {
+    var p = e.kundenplaetze || {}, t = e.teamplaetze || {}, g = p.gekauft || 0;
+    var balken = g ? '<div class="balken" aria-hidden="true"><i class="b" style="width:' + (100 * (p.zugewiesen || 0) / g).toFixed(1) + '%"></i><i class="r" style="width:' + (100 * (p.reserviert || 0) / g).toFixed(1) + '%"></i></div>' : '';
+    var h = portalKopf(e) + '<p class="unter">' + esc(e.ich_rolle || 'Inhaber') + ' · Kaufen, ändern und kündigen geht nur in DealPilot.</p>'
+      + '<div class="kacheln"><div class="kachel gold"><div class="lab">Kundenplätze</div><b>' + esc((p.zugewiesen || 0) + (p.reserviert || 0)) + ' / ' + esc(g) + '</b><small>'
+      + esc((p.frei || 0) + ' frei' + (p.reserviert ? ', ' + p.reserviert + ' reserviert' : '')) + '</small>' + balken + '</div>'
+      + kachel(p.abrechnung || 'offen', 'Abrechnung', p.laeuft_bis ? 'läuft bis ' + datum(p.laeuft_bis) : '')
+      + kachel((t.belegt || 0) + ' / ' + (t.plaetze || 0), 'Teamplätze', (t.frei || 0) + ' frei' + (t.einladungen_offen ? ', ' + t.einladungen_offen + ' Einladung offen' : ''))
+      + kachel(e.kunden_eigener_plan || 0, 'Eigener Plan', 'Kunden ohne Platz') + '</div>';
+    var w = e.kunden_warten || [];
+    h += '<div class="karte"><h3>Warten auf einen Platz</h3>' + (w.length ? w.map(function (k) {
+      return '<div class="zeile-k"><span><b>' + esc(k.bezeichnung) + '</b>' + (k.betreut_von_mir ? '' : ' · anderer Berater') + '</span><span class="r">'
+        + (p.frei && k.betreut_von_mir ? knopf({ wort: 'Platz geben', name: 'partner_platz_zuweisen', arguments: { kunden_id: k.kunden_id } }, 'p') : '<span class="chip r">kein Platz frei</span>') + '</span></div>';
+    }).join('') : '<div class="leer">Niemand wartet.</div>') + '</div>';
+    var m = e.kunden_mit_platz || [];
+    h += '<div class="karte"><h3>Mit Platz</h3>' + (m.length ? '<div class="chips">' + m.map(function (k) { return '<span class="chip g">' + esc(k.bezeichnung) + (k.entzug_frist_bis ? ' · endet ' + esc(datum(k.entzug_frist_bis)) : '') + '</span>'; }).join('') + '</div>' : '<div class="leer">Noch kein Kunde mit Platz.</div>') + '</div>';
+    var tm = e.team || [];
+    if (tm.length) h += '<div class="karte"><h3>Team</h3><ul class="liste">' + tm.map(function (x) { return '<li><span>' + esc(x.bezeichnung) + (x.ich ? ' (du)' : '') + '</span><span>' + esc(anz(x.kunden, 'Kunde', 'Kunden')) + '</span></li>'; }).join('') + '</ul></div>';
+    return h + portalFuss(e);
+  }
+  function farbfeld(hex, name) { return /^#[0-9A-Fa-f]{6}$/.test(String(hex || '')) ? '<span class="farbe"><i style="background:' + hex + '"></i>' + esc(name) + ' ' + esc(hex) + '</span>' : ''; }
+  function marke(e) {
+    var m = e.marke || {}, l = e.logo || {}, f = e.farben || {}, k = e.kontakt || {};
+    var h = portalKopf(e) + '<div class="chips" style="margin-bottom:12px"><span class="chip ' + (m.whitelabel ? 'g' : '') + '">Whitelabel ' + (m.whitelabel ? 'an' : 'aus') + '</span>'
+      + '<span class="chip ' + (l.hell ? 'g' : 'r') + '">' + (l.hell ? 'Logo hinterlegt' : 'kein Logo') + '</span>' + (l.dunkel ? '<span class="chip">Fassung für dunklen Grund</span>' : '')
+      + (l.darstellung ? '<span class="chip">' + esc(l.darstellung) + '</span>' : '') + '<span class="chip">Dokumente ' + (e.dokumente && e.dokumente.pdf_hell ? 'hell' : 'dunkel') + '</span></div>'
+      + '<div class="karte"><h3>' + esc(m.name || 'Ohne eigenen Namen') + '</h3><div class="zeile">' + esc(m.wirkung || '') + '</div></div>';
+    var ff = farbfeld(f.akzent, 'Akzent') + farbfeld(f.akzent_hell, 'hell') + farbfeld(f.akzent_dunkel, 'dunkel') + farbfeld(f.grund, 'Grund') + farbfeld(f.mail, 'E-Mail');
+    h += '<div class="karte"><h3>Farben</h3>' + (ff ? '<div class="farben">' + ff + '</div>' : '<div class="leer">Keine eigenen Farben, es gilt das DealPilot-Gold.</div>') + '</div>';
+    var zeilen = [['Firma', k.firma], ['Untertitel', k.untertitel], ['Anschrift', [k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ')], ['Telefon', k.telefon], ['E-Mail', k.email], ['Website', k.website]]
+      .filter(function (x) { return x[1]; });
+    h += '<div class="karte"><h3>Kontakt in E-Mails und Dokumenten</h3>' + (zeilen.length ? '<ul class="liste">' + zeilen.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' : '<div class="leer">Noch keine Kontaktdaten.</div>') + '</div>';
+    return h + '<div class="hinweis">Logo, Farben und Kontakt änderst du in DealPilot, dort siehst du auch die Vorschau.</div>' + portalFuss(e);
+  }
+  function aufgaben(e) {
+    var z = e.kennzahlen || {}, l = e.aufgaben || [];
+    var h = portalKopf(e) + '<div class="kacheln">' + kachel(z.laufend || 0, 'Laufend', '') + kachel(z.offen_bei_kunden || 0, 'Offen bei Kunden', '') + kachel(z.abgeschlossen || 0, 'Abgeschlossen', '') + '</div>';
+    h += '<div class="karte"><h3>Aufgaben</h3>' + (l.length ? l.map(function (a) {
+      var ks = (a.kunden || []).map(function (k) { return '<span class="chip ' + (k.status === 'erledigt' ? 'g' : k.offen ? 'au' : 'r') + '">' + esc(k.bezeichnung + ' ' + k.status_text) + '</span>'; }).join('');
+      var kn = a.abgeschlossen ? '' : (a.offen_bei ? knopf({ wort: 'Erinnern', name: 'partner_aufgabe_erinnern', arguments: { aufgabe_id: a.aufgabe_id } }) : '')
+        + knopf({ wort: 'Abschließen', name: 'partner_aufgabe_abschliessen', arguments: { aufgabe_id: a.aufgabe_id } });
+      return '<div class="au"><div class="lab">' + esc(a.art_text + (a.steuerjahr && String(a.titel).indexOf(String(a.steuerjahr)) < 0 ? ' ' + a.steuerjahr : '') + ' · ' + a.status_text + (a.faellig_am ? ' · fällig ' + datum(a.faellig_am) : '')) + '</div>'
+        + '<div class="t">' + esc(a.titel) + '</div>' + (a.text ? '<div class="zeile">' + esc(a.text) + '</div>' : '') + (ks ? '<div class="chips" style="margin:6px 0">' + ks + '</div>' : '')
+        + (kn ? '<div class="knoepfe">' + kn + '</div>' : '') + '</div>';
+    }).join('') : '<div class="leer">Noch keine Aufgaben.</div>') + '</div>';
+    var j = new Date().getFullYear() - 1;
+    h += '<div class="karte"><h3>Neue Aufgabe an alle deine Kunden</h3><div class="form" data-form="aufgabe"><input name="titel" maxlength="200" placeholder="Titel, z. B. Steuerjahr ' + j + '" aria-label="Titel">'
+      + '<select name="art" aria-label="Art"><option value="frei">Aufgabe</option><option value="steuerjahr">Steuerjahr anfordern</option><option value="bestand_senden">Bestand senden</option></select>'
+      + '<textarea class="ganz" name="text" maxlength="4000" placeholder="Erläuterung (optional)" aria-label="Erläuterung"></textarea>'
+      + '<div class="knoepfe ganz"><button type="button" class="p" data-aufgabe="1">Aufgabe stellen</button></div></div>'
+      + '<div class="hinweis">Für einzelne Kunden sag es Claude, zum Beispiel: Bitte Kunde 2, seinen Bestand zu senden.</div></div>';
+    return h + portalFuss(e);
+  }
+  function meldungen(e) {
+    var z = e.kennzahlen || {}, l = e.meldungen || [];
+    var h = portalKopf(e) + '<div class="kacheln">' + kachel(z.ungelesen || 0, 'Ungelesen', '') + kachel(z.gesamt || 0, 'Insgesamt', z.gezeigt && z.gezeigt < z.gesamt ? z.gezeigt + ' gezeigt' : '') + '</div>';
+    h += '<div class="karte"><h3>Meldungen</h3>' + (l.length ? l.map(function (m) {
+      return '<div class="ml' + (m.gelesen ? '' : ' neu') + '"><div class="lab">' + esc(datum(m.am) + ' · ' + m.art_text + (m.kunde_bezeichnung ? ' · ' + m.kunde_bezeichnung : '') + (m.gelesen ? '' : ' · neu')) + '</div>' + (m.text ? esc(m.text) : '') + '</div>';
+    }).join('') : '<div class="leer">Keine Meldungen.</div>') + '</div>';
+    return h + '<div class="knoepfe" style="margin-top:12px">' + (z.ungelesen ? knopf({ wort: 'Alle als gelesen markieren', name: 'partner_meldungen_gelesen', arguments: { anzahl: z.ungelesen } }) : '')
+      + (e.link ? knopf({ wort: 'In DealPilot öffnen', link: e.link }, 'p') : '') + '</div>';
+  }
+  var ZEICHNE = { partner_einladungen: einladungen, partner_plaetze: plaetze, partner_marke: marke, partner_aufgaben: aufgaben, partner_meldungen: meldungen };
+
   function zeigen(e) {
+    if (e && ZEICHNE[e.art] && e.ok !== false) {
+      stand.e = e; KN = [];
+      document.getElementById('app').innerHTML = ZEICHNE[e.art](e);
+      return melden();
+    }
     if (!e || (e.art !== 'partner_cockpit' && e.art !== 'partner_kunde')) {
-      if (e && e.ok === false && (e.art === 'partner_cockpit' || e.art === 'partner_kunde' || e.gesperrt)) {
+      if (e && e.ok === false && (e.art === 'partner_cockpit' || e.art === 'partner_kunde' || ZEICHNE[e.art] || e.gesperrt)) {
         document.getElementById('app').innerHTML = kopf('Partner-Cockpit') + '<div class="leer">' + esc(e.hinweis || 'Nicht gefunden.') + '</div>';
         melden();
       }
@@ -241,7 +368,7 @@ select,input,textarea{font:13px Inter,sans-serif;border:1px solid var(--rand);bo
   }
   function neuLaden() {
     var e = stand.e; if (!e) return;
-    var a = e.art === 'partner_kunde' ? ['partner_kunde', { kunden_id: e.kunde.kunden_id }] : ['partner_cockpit', {}];
+    var a = e.art === 'partner_kunde' ? ['partner_kunde', { kunden_id: e.kunde.kunden_id }] : ZEICHNE[e.art] ? [e.art, {}] : ['partner_cockpit', {}];   /* v6560 */
     Promise.resolve(werkzeug(a[0], a[1])).then(function (r) { var j = ergebnis(r); if (j) zeigen(j); }, function () {});
   }
   function schreibend(name, args, b) {
@@ -281,6 +408,23 @@ select,input,textarea{font:13px Inter,sans-serif;border:1px solid var(--rand);bo
     schreibend('partner_anmerkung_schreiben', args, b);
   });
 
+  /* v6560 · Einladen und Aufgabe aus den Formularen, beides über die Rückfrage des Werkzeugs */
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button[data-einladen],button[data-aufgabe]'); if (!b) return;
+    var f = b.closest('.form'); if (!f) return;
+    function feld(n) { var x = f.querySelector('[name="' + n + '"]'); return x ? String(x.value || '').trim() : ''; }
+    if (b.hasAttribute('data-einladen')) {
+      var name = feld('name'), mail = feld('email');
+      if (!name) return f.querySelector('[name="name"]').focus();
+      if (!/@/.test(mail)) return f.querySelector('[name="email"]').focus();
+      var args = { name: name, email: mail }; if (!f.querySelector('[name="platz"]').checked) args.platz_mitgeben = false;
+      return schreibend('partner_kunde_einladen', args, b);
+    }
+    var titel = feld('titel'); if (!titel) return f.querySelector('[name="titel"]').focus();
+    var a2 = { titel: titel, art: feld('art') || 'frei', alle: true }; var t2 = feld('text'); if (t2) a2.text = t2;
+    schreibend('partner_aufgabe_anlegen', a2, b);
+  });
+
   /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie pipeline.html ── */
   function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
   function anfrage(method, params) {
@@ -317,7 +461,7 @@ select,input,textarea{font:13px Inter,sans-serif;border:1px solid var(--rand);bo
   var letzteH = 0;
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Partner-Cockpit', version: '6520' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Partner-Cockpit', version: '6560' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });
