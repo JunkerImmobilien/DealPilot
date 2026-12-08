@@ -1,5 +1,5 @@
 /* ============================================================================
-   admin-gutachtenauftraege.js — v3590, v7040
+   admin-gutachtenauftraege.js — v3590, v7040, v7090 (Zahlungsstand)
    Admin › Gutachtenaufträge: RND-Gutachten, die Kunden in DealPilot über Junker
    Immobilien bei gutachten.org beauftragt haben (Marcel 16.11.2026).
 
@@ -21,7 +21,18 @@
   var BES = { keine: '–', aussen: 'Außen', innen_aussen: 'Innen + außen' };
   var MAIL = { gesendet: 'Mail gesendet', staging_unterdrueckt: 'Staging – keine Mail', testadresse_nicht_gesendet: 'Testadresse', fehler: 'Mail-Fehler' };
   var KSTAT = { draft: 'Entwurf', ordered: 'beauftragt', appraisalInProgress: 'in Bearbeitung', appraisalSent: 'Gutachten versandt', underRevision: 'in Überarbeitung',
-    paused: 'pausiert', cancelled: 'storniert', closed: 'abgeschlossen', notSuitable: 'nicht geeignet', unavailable: 'unbekannt' };
+    paused: 'pausiert', cancelled: 'storniert', closed: 'abgeschlossen', notSuitable: 'nicht geeignet', unavailable: 'unbekannt',
+    paymentOutstanding: 'Zahlung offen', awaitingPayment: 'Zahlung offen' };
+  /* v7090 · Zahlungsstand (services/gutachtenAuftrag.js zahlungMerken): offen, bezahlt mit Datum des ersten Abrufs nach dem Wechsel, auf Rechnung */
+  function tag(d) { try { return new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }); } catch (e) { return ''; } }
+  function zahlungHtml(a) {
+    var z = a.zahlung || null, w = a.auswahl || {};
+    var stand = z && z.stand ? z.stand : ((a.status === 'beauftragt' || a.status === 'bestellt') && w.zahlart !== 'vorkasse' ? 'auf_rechnung' : null);
+    if (stand === 'offen') return '<span data-ga="zahlung" style="color:#B8625C;font-weight:600">Zahlung offen</span>' + (z.offen_seit ? '<span style="color:#888"> seit ' + esc(tag(z.offen_seit)) + '</span>' : '') + '<br>';
+    if (stand === 'bezahlt') return '<span data-ga="zahlung" style="color:#3FA56C;font-weight:600">bezahlt</span>' + (z.bezahlt_am ? '<span style="color:#888"> am ' + esc(tag(z.bezahlt_am)) + ' (erster Abruf nach der Zahlung)</span>' : '') + '<br>';
+    if (stand === 'auf_rechnung') return '<span data-ga="zahlung" style="color:#888">auf Rechnung</span><br>';
+    return '';
+  }
   function kopf() { return { 'X-Admin-Token': localStorage.getItem('dp_admin_token') || '', 'Content-Type': 'application/json' }; }
   async function api(pfad, opt) {
     var r = await fetch(BASE + pfad, Object.assign({ headers: kopf() }, opt || {}));
@@ -49,7 +60,7 @@
 
   function gutachtenZelle(a) {
     var g = a.gutachten, st = a.partner_stand;
-    var stand = st ? '<span style="color:#888">gutachten.org: ' + esc(KSTAT[st.customer_status] || st.customer_status || st.status || '–') + '</span><br>' : '';
+    var stand = (st ? '<span style="color:#888">gutachten.org: ' + esc(KSTAT[st.customer_status] || st.customer_status || st.status || '–') + '</span><br>' : '') + zahlungHtml(a);
     var knopfStand = a.request_number ? '<button type="button" data-ga="stand" data-id="' + a.id + '" style="font-size:11px">Stand abrufen</button> ' : '';
     if (g && g.rnd_jahre != null) {
       return stand + '<b>' + j(g.rnd_jahre) + ' J</b>' + (g.gnd_jahre != null ? ' · GND ' + j(g.gnd_jahre) : '') + (g.mod_punkte != null ? ' · ' + j(g.mod_punkte) + ' P.' : '')

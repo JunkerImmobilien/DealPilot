@@ -129,6 +129,7 @@ pruefe('Umgebung aus dem Host: partner-api = produktion', ev.konfig() && ev.konf
 const r503 = await ev.aufruf('GET', '/api/v1/partner/forms/remaining-useful-life-lite');
 pruefe('Aufruf ohne Konfiguration: 503 nicht_konfiguriert, kein Netz', r503.status === 503 && r503.body.code === 'nicht_konfiguriert' && r503.ms === 0);
 const route = fs.readFileSync(path.join(WURZEL, 'backend/src/routes/gutachterpartner.js'), 'utf8');
+const adminRoute = fs.readFileSync(path.join(WURZEL, 'backend/src/routes/adminGutachtenAuftraege.js'), 'utf8');
 const iStatus = route.indexOf("router.get('/status'"), iTor = route.indexOf("code: 'nicht_konfiguriert'"), iForm = route.indexOf("router.get('/formular/");
 pruefe('Route: /status vor dem Tor, Tor (Freigabe + Konfiguration) vor allen Partner-Aufrufen', iStatus > 0 && iTor > iStatus && iForm > iTor && /nicht_freigeschaltet/.test(route));
 pruefe('Route: vollständige Anfrage nur mit kostenpflichtig_bestaetigt === true', /kostenpflichtig_bestaetigt !== true/.test(route));
@@ -418,7 +419,7 @@ console.log('H  Zahlungsart Vorkasse/Nach Erhalt, Kunde als Anfragender nur bei 
     && GA.requesterKunde(Object.assign({}, KUNDE, { telefon: '' })) === null && GA.requesterKunde(Object.assign({}, KUNDE, { hnr: ' ' })) === null);
   const fV = kundePruefen(Object.assign({}, KUNDE, { hnr: '', telefon: '' }), true).map((x) => x.path), fN = kundePruefen(Object.assign({}, KUNDE, { hnr: '', telefon: '' }), false);
   pruefe('Pflicht bei Vorkasse: Hausnummer und Telefon (der Partner verlangt sie vom Anfragenden), bei Nach Erhalt nicht', fV.join(',') === 'kunde.hnr,kunde.telefon' && fN.length === 0, JSON.stringify(fV));
-  pruefe('Zahlungsstand nur aus der Meldung des Partners (26DP04230: awaitingPayment / paymentOutstanding → offen, sonst nichts)',
+  pruefe('Zahlungsstand ohne Zahlart nur aus der Meldung des Partners (26DP04230: awaitingPayment / paymentOutstanding → offen, sonst nichts)',
     GA.zahlungsStand({ status: 'awaitingPayment', customerStatus: 'paymentOutstanding' }) === 'offen' && GA.zahlungsStand({ customerStatus: 'paymentOutstanding' }) === 'offen'
     && GA.zahlungsStand({ status: 'ordered', customerStatus: 'ordered' }) === null && GA.zahlungsStand({}) === null && GA.zahlungsStand(null) === null);
   /* Gegenproben an der echten Funktion */
@@ -429,11 +430,65 @@ console.log('H  Zahlungsart Vorkasse/Nach Erhalt, Kunde als Anfragender nur bei 
   const festPre = gaLaden(gaQuelle.replace('paymentType: ZAHLARTEN[zahlartPruefen(auswahl)]', "paymentType: 'prePay'"));
   pruefe('Gegenprobe: eine fest eingetragene Vorkasse bräche die Vorgabe Nach Erhalt (erkannt), die echte Datei hält sie', festPre.vereinbarungFuerPartner({}).paymentType === 'prePay'
     && gaLaden(gaQuelle).vereinbarungFuerPartner({}).paymentType === 'postPay');
+  /* v7090 · gemessene Statusfolge 08.12.2026 (26DP04231, prePay): awaitingPayment/paymentOutstanding → ordered/ordered nach der Stripe-Zahlung */
+  const VOR = { status: 'awaitingPayment', customerStatus: 'paymentOutstanding' }, NACH = { status: 'ordered', customerStatus: 'ordered' };
+  pruefe('v7090 Vorkasse: awaitingPayment → offen, ordered (auch appraisalInProgress/appraisalSent) → bezahlt, canceled/draft → nichts',
+    GA.zahlungsStand(VOR, 'vorkasse') === 'offen' && GA.zahlungsStand(NACH, 'vorkasse') === 'bezahlt'
+    && GA.zahlungsStand({ status: 'ordered', customerStatus: 'appraisalInProgress' }, 'vorkasse') === 'bezahlt' && GA.zahlungsStand({ status: 'ordered', customerStatus: 'appraisalSent' }, 'vorkasse') === 'bezahlt'
+    && GA.zahlungsStand({ status: 'canceled', customerStatus: 'cancelled' }, 'vorkasse') === null && GA.zahlungsStand({ status: 'draft' }, 'vorkasse') === null);
+  pruefe('v7090 Postpay bleibt „auf Rechnung“ (auch bei ordered), ohne Zahlart (Ersteinschätzung) kein „bezahlt“',
+    GA.zahlungsStand(NACH, 'nach_erhalt') === 'auf_rechnung' && GA.zahlungsStand({ status: 'appraisalSent' }, 'nach_erhalt') === 'auf_rechnung'
+    && GA.zahlungsStand(NACH) === null && GA.zahlungsStand(NACH, undefined) === null);
+  const T1 = '2026-12-08T09:30:00.000Z', T2 = '2026-12-08T14:05:00.000Z', T3 = '2026-12-10T08:00:00.000Z';
+  const z1 = GA.zahlungFortschreiben(null, VOR, 'vorkasse', T1), z2 = GA.zahlungFortschreiben(z1, NACH, 'vorkasse', T2);
+  const z3 = GA.zahlungFortschreiben(z2, { status: 'ordered', customerStatus: 'appraisalSent' }, 'vorkasse', T3), z4 = GA.zahlungFortschreiben(z3, {}, 'vorkasse', T3);
+  pruefe('v7090 Folge am Speicher: offen seit T1 → bezahlt am T2 (erster Abruf mit dem Wechsel), späterer Abruf überschreibt das Datum nicht, Stand ohne Aussage lässt ihn stehen',
+    z1.stand === 'offen' && z1.offen_seit === T1 && z1.bezahlt_am === null && z2.stand === 'bezahlt' && z2.bezahlt_am === T2 && z2.offen_seit === T1
+    && z2.partner_status === 'ordered' && z3.bezahlt_am === T2 && z3.gelesen_am === T3 && z4 === z3, JSON.stringify([z1, z2, z3]));
+  const p1 = GA.zahlungFortschreiben(null, VOR, 'nach_erhalt', T1), p2 = GA.zahlungFortschreiben(p1, NACH, 'nach_erhalt', T2);
+  pruefe('v7090 Postpay am Speicher: auf Rechnung, nie bezahlt_am', p2.stand === 'auf_rechnung' && p2.bezahlt_am === null && p2.offen_seit === null);
+  /* zahlungMerken an der echten Funktion mit nachgebauter DB */
+  const fakeQ = (zeile) => { const log = []; const q = async (sql, par) => { log.push({ sql, par }); return /^\s*SELECT/i.test(sql) ? (zeile ? { rowCount: 1, rows: [zeile] } : { rowCount: 0, rows: [] }) : { rowCount: 1 }; }; q.log = log; return q; };
+  const qV = fakeQ({ alt: z1, zahlart: 'vorkasse' }), mV = await GA.zahlungMerken(qV, 'rid-5', NACH);
+  const qP = fakeQ({ alt: null, zahlart: null }), mP = await GA.zahlungMerken(qP, 'rid-x', NACH);
+  const qL = fakeQ(null), mL = await GA.zahlungMerken(qL, 'rid-lite', NACH);
+  const upd = qV.log.find((x) => /^\s*UPDATE gutachter_anfragen/.test(x.sql));
+  pruefe('v7090 zahlungMerken: Auftrag 5 (Vorkasse, vorher offen) speichert bezahlt in ergebnis.zahlung, Auftrag ohne Zahlart = auf Rechnung, Anfrage ohne Auftrag schreibt nichts',
+    mV && mV.stand === 'bezahlt' && mV.offen_seit === T1 && upd && upd.par[0] === 'rid-5' && JSON.parse(upd.par[1]).stand === 'bezahlt' && /jsonb_build_object\('zahlung'/.test(upd.sql)
+    && /JOIN gutachten_auftraege/.test(qV.log[0].sql) && mP && mP.stand === 'auf_rechnung' && mL === null && qL.log.length === 1);
+  pruefe('v7090 Wege: „Stand abrufen“ der App (GET /anfragen/:rid → zeileFortschreiben) und des Admins (POST /:id/partnerstand) schreiben den Zahlungsstand fort, Listen und Sicht geben ihn aus',
+    /async function zeileFortschreiben[\s\S]{0,700}await ga\.zahlungMerken\(query, rid, d\)/.test(route) && /router\.get\('\/anfragen\/:rid'[\s\S]{0,500}zeileFortschreiben\(zeile\.request_id, r\)/.test(route)
+    && adminRoute.includes("zahlungMerken(query, z.request_id, d)") && adminRoute.includes("g.ergebnis->'zahlung' AS zahlung")
+    && route.includes('zahlung_info: (zeile && zeile.ergebnis && zeile.ergebnis.zahlung) || null') && route.includes('zahlung: (z.ergebnis && z.ergebnis.zahlung && z.ergebnis.zahlung.stand) || null')
+    && route.includes('if (anPartner) { await ga.zahlungMerken(query, zeile.request_id, pd)'));
+  {
+    const fen = { addEventListener() {} };
+    const ctx = { window: fen, document: { readyState: 'loading', addEventListener() {} }, console, setTimeout, clearTimeout };
+    vm.createContext(ctx); vm.runInContext(ui, ctx);
+    const G = fen.DpGutachterpartner;
+    const tB = G._statText({ status: 'ordered', zahlung: 'bezahlt', zahlung_info: { bezahlt_am: T2 }, umgebung: 'test' }), tO = G._statText({ status: 'awaitingPayment', zahlung: 'offen' }),
+      tR = G._statText({ status: 'ordered', zahlung: 'auf_rechnung' }), tL = G._statText({ status: 'initialAssessment' });
+    const texte = [tB, tO, tR, tL];
+    pruefe('v7090 App-Text: „beauftragt · bezahlt (festgestellt am 8.12.2026)“, „Zahlung offen“ (nicht doppelt), „auf Rechnung“, Ersteinschätzung ohne Zahlungszusatz, ohne „–“ und „;“',
+      tB === 'beauftragt · bezahlt (festgestellt am 8.12.2026) · Testumgebung' && tO === 'Zahlung offen' && tR === 'beauftragt · auf Rechnung' && tL === 'Ersteinschätzung liegt vor'
+      && texte.every((t) => !/[–;]/.test(t)), JSON.stringify(texte));
+  }
+  const adminUi = fs.readFileSync(path.join(WURZEL, 'frontend/admin/js/admin-gutachtenauftraege.js'), 'utf8');
+  pruefe('v7090 Admin › Gutachtenaufträge: Zahlung offen / bezahlt am … / auf Rechnung in der Spalte Gutachten-RND (Stand)', adminUi.includes('function zahlungHtml(a)') && adminUi.includes("+ zahlungHtml(a);")
+    && adminUi.includes("paymentOutstanding: 'Zahlung offen'") && adminUi.includes(' (erster Abruf nach der Zahlung)'));
+  /* Gegenproben an der echten Datei */
+  const ohneDatumsSperre = gaLaden(gaQuelle.replace("if (stand === 'bezahlt' && !z.bezahlt_am) z.bezahlt_am = jetzt;", "if (stand === 'bezahlt') z.bezahlt_am = jetzt;"));
+  pruefe('Gegenprobe: ohne Sperre würde ein späterer Abruf das Bezahlt-Datum verschieben (erkannt)',
+    ohneDatumsSperre.zahlungFortschreiben(ohneDatumsSperre.zahlungFortschreiben(z1, NACH, 'vorkasse', T2), NACH, 'vorkasse', T3).bezahlt_am === T3);
+  const ohneZahlartWache = gaLaden(gaQuelle.replace("if (zahlart === 'vorkasse' && (NACH_ZAHLUNG", "if ((NACH_ZAHLUNG"));
+  pruefe('Gegenprobe: ohne die Wache zahlart === vorkasse hieße jede beauftragte Ersteinschätzung „bezahlt“ (erkannt)', ohneZahlartWache.zahlungsStand(NACH) === 'bezahlt');
+  const ohneRechnung = gaLaden(gaQuelle.replace("  if (zahlart === 'nach_erhalt') return 'auf_rechnung';\n", ''));
+  pruefe('Gegenprobe: ohne die Postpay-Zeile wäre ein Postpay-Auftrag im Status awaitingPayment „offen“ (erkannt)', ohneRechnung.zahlungsStand(VOR, 'nach_erhalt') === 'offen');
   if (vkAlt === undefined) delete process.env.GUTACHTEN_VORKASSE_AKTIV; else process.env.GUTACHTEN_VORKASSE_AKTIV = vkAlt;
   Object.keys(AGH).forEach((k) => { if (envH[k] === undefined) delete process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; else process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = envH[k]; });
 
   pruefe('Route: Zahlungsart geprüft gespeichert (auswahl.zahlart), Antwort mit zahlart/zahlung/zahlung_an, GET /preise meldet vorkasse_aktiv, Liste mit customer_status/zahlung',
-    route.includes('auswahl.zahlart = ga.zahlartPruefen(b.auswahl)') && route.includes("zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd)") && route.includes('vorkasse_aktiv: ga.vorkasseAktiv()')
+    route.includes('auswahl.zahlart = ga.zahlartPruefen(b.auswahl)') && route.includes("zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd, auswahl.zahlart)") && route.includes('vorkasse_aktiv: ga.vorkasseAktiv()')
     && route.includes('customer_status: d.customerStatus || null') && route.includes("mitAuftraggeber('voll', daten, auswahl, kunde)"));
   pruefe('Mail an Marcel nennt die Zahlungsart', fs.readFileSync(path.join(WURZEL, 'backend/src/services/gutachtenAuftrag.js'), 'utf8').includes("'Zahlung: ' + (zahlartPruefen(auftrag.auswahl) === 'vorkasse'"));
   pruefe('UI: Zahlungsart nur mit Schalter (st.vorkasse), Vorgabe „Nach Erhalt“ angehakt, Hinweis auf den Zahlungslink, Status „Zahlung offen“',
