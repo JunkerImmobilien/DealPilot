@@ -344,6 +344,8 @@ export const ReportOrchestrator = {
       mod_punkte_herkunft: input.mod_punkte_herkunft ? String(input.mod_punkte_herkunft) : null,
       mod_zustand_quelle: input.mod_zustand_quelle ? String(input.mod_zustand_quelle) : null,
       mod_ableitung: input.mod_ableitung && typeof input.mod_ableitung === 'object' ? input.mod_ableitung : null,
+      /* gewerke-praxis-1 (v6720) · Modernisierungsklasse je Gewerk fuer die Jahresregeln der Ableitung */
+      mod_bauteile: (input.mod_bauteile && typeof input.mod_bauteile === 'object') ? input.mod_bauteile : null,
       mod_angaben: input.mod_angaben != null && input.mod_angaben !== ''
         && Number.isFinite(Number(input.mod_angaben)) ? Number(input.mod_angaben) : null,
       bgf: input.bgf ? Number(input.bgf) : null,
@@ -411,7 +413,11 @@ export const ReportOrchestrator = {
        sachverstaendige Einschaetzung. Aus 72 Anteilen hochzurechnen waere
        eine Behauptung. */
     try {
-      const _av = ausstAbleiten(ref);
+      /* gewerke-praxis-1 (v6720) · Baujahr und Bauteiljahr (Modernisierungsklasse je Gewerk):
+         die Jahreszahlen der Anlage 4 meinen die Waermeschutzanforderungen ihrer Zeit
+         (ImmoWertA IV.(III).5 a). */
+      const _av = ausstAbleiten(ref, { baujahr: ref.build_year, stichjahr: new Date().getFullYear(),
+        mod: ref.mod_bauteile || {} });
       if (_av.anzahl > 0) {
         const _zus = ausstMerge(ref.ausstattung || {}, _av.gewerke);
         ref.ausstattung = _zus.gewerke;

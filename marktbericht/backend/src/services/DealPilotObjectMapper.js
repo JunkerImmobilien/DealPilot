@@ -287,6 +287,14 @@ function anteileAus(d) {
   if (!roh || typeof roh !== 'object') return null;
   const o = {};
   Object.keys(GEWERKE).forEach((k) => {
+    /* gewerke-praxis-1 (v6720): auch einstellbare Anteile { "3": 60, "4": 40 } (ImmoWertA-Beispiel Heizung 0,6/0,4) */
+    if (roh[k] && typeof roh[k] === 'object' && !Array.isArray(roh[k])) {
+      const p = {};
+      Object.keys(roh[k]).forEach((s) => { const st = Number(s), w = Number(roh[k][s]);
+        if (Number.isInteger(st) && st >= 1 && st <= 5 && Number.isFinite(w) && w > 0) p[st] = w; });
+      if (Object.keys(p).length >= 2) o[k] = p;
+      return;
+    }
     const a = Array.isArray(roh[k]) ? [...new Set(roh[k].map(Number).filter((v) => Number.isInteger(v) && v >= 1 && v <= 5))] : [];
     if (a.length >= 2) o[k] = a.sort();
   });
@@ -611,6 +619,12 @@ export const DealPilotObjectMapper = {
       mod_zustand_quelle: pick(d, ['ds2_zustand_quelle', 'zustand_quelle']) || null,
       mod_ableitung: (function () { const a = pick(d, ['mod_ableitung']); if (!a) return null;
         if (typeof a === 'object') return a; try { return JSON.parse(String(a)); } catch (e) { return null; } })(),
+      /* gewerke-praxis-1 (v6720) · Modernisierungsklasse je Gewerk (ausstattung_stufen.js Jahresregeln) */
+      mod_bauteile: (function () {
+        const o = {}; [['aussenwand', 'mod_aussenwand'], ['dach', 'mod_dach'], ['fenster', 'mod_fenster'], ['heizung', 'mod_heizung']]
+          .forEach(([k, f]) => { const v = d[f]; if (v != null && String(v).trim() !== '') o[k] = String(v).trim(); });
+        return Object.keys(o).length ? o : null;
+      })(),
       mod_angaben: (function () {
         const felder = ['mod_dach', 'mod_fenster', 'mod_leitungen', 'mod_heizung',
                         'mod_aussenwand', 'mod_baeder', 'mod_innenausbau', 'mod_grundriss'];

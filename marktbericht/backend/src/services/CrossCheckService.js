@@ -1118,6 +1118,7 @@ export const CrossCheckService = {
           hinweise: (_sw.hinweise && _sw.hinweise.length) ? _sw.hinweise : null,
           ausstattung_gewogen: _sw.ausstattung_gewogen || null,
           ausstattung_nicht_gewogen: _sw.ausstattung_nicht_gewogen || null,   /* v6590 */
+          standardstufe_widerspruch: _sw.standardstufe_widerspruch || null,   /* gewerke-praxis-1 (v6720) */
           bauteile_hk_eur: _sw.bauteile_hk_eur != null ? _sw.bauteile_hk_eur : null,
           bauteile_detail: _sw.bauteile_detail || null,
           garage: _sw.garage || null,

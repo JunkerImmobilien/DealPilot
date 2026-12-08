@@ -2059,7 +2059,9 @@ router.post('/ausstattung/vorschlag', async (req, res) => {
     const { standardstufeAusGewerken, WAEGUNGSANTEILE_EFH } = await import('../lib/anlage2.js');
     const eq = (req.body && req.body.eq) || {};
     const eigene = (req.body && req.body.gewerke) || {};
-    const av = ableiten(eq);
+    /* gewerke-praxis-1 (v6720) · Baujahr und Modernisierung je Gewerk: dieselben Jahresregeln wie im Bericht */
+    const kx = (req.body && req.body.kontext && typeof req.body.kontext === 'object') ? req.body.kontext : null;
+    const av = ableiten(eq, kx ? { baujahr: kx.baujahr, stichjahr: new Date().getFullYear(), mod: kx.mod || {} } : null);
     /* Die eigene Angabe gewinnt, der Vorschlag fuellt nur Leeres - dieselbe
        Regel wie im Orchestrator. Die Standardstufe des Gebaeudes kommt aus
        anlage2.js (volle 100 Anteile), sonst nur ein gewogener ROHWERT mit
@@ -2070,7 +2072,7 @@ router.post('/ausstattung/vorschlag', async (req, res) => {
     { let s = 0, g = 0;
       for (const [k, w] of Object.entries(WAEGUNGSANTEILE_EFH)) { const v = Number(zus.gewerke && zus.gewerke[k]); if (v >= 1 && v <= 5) { s += v * w; g += w; } }
       if (g > 0) { roh = Math.round((s / g) * 100) / 100; deckung = g; } }
-    res.json({ gewerke: av.gewerke || {}, herkunft: av.herkunft || {}, hinweise: av.hinweise || [],
+    res.json({ gewerke: av.gewerke || {}, herkunft: av.herkunft || {}, hinweise: av.hinweise || [], anteile: av.anteile || {},
                anzahl: av.anzahl || Object.keys(av.gewerke || {}).length, stufe: 'D',
                zusammen: zus.gewerke || {}, woher: zus.woher || {},
                standardstufe: ges.stufe, standardstufe_roh: roh, abdeckung_pct: deckung, grund: ges.grund || null });
