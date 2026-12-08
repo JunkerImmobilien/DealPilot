@@ -1,0 +1,466 @@
+{
+ "hinweis": "Erklärvideo „DealPilot in Claude und ChatGPT“ (07.12.2026). Rohmaterial D-roh/info-*.mp4 (1920×1080, claude.ai). Segmente: start/raw = Rohsekunden, tempo = Beschleunigung, halten = letztes Bild festhalten (s). verdecken = Mauszeiger der Erweiterung wegrechnen (Rohkoordinaten, gemessen mit orange.py). Nicht verwendet: info-h2-vivi-buchen.mp4 (Buchen über die Anbindung geht nicht), info-g-partner.mp4 ab 64 s (Detailansicht Kunde 2 mit Testtexten), info-e 74 bis 87 s (Darstellungsfehler beim Scrollen), info-h bis 64 s und 76 bis 89 s (englische Statuszeile, Darstellungsfehler).",
+ "eingabe_ausschnitt": {
+  "x": 625,
+  "y": 512,
+  "w": 670,
+  "h": 150
+ },
+ "ansicht_ausschnitt": {
+  "x": 590,
+  "y": 205,
+  "w": 755,
+  "h": 708
+ },
+ "pause": 0.8,
+ "grenzen": {
+  "intro": [
+   [
+    "intro",
+    null
+   ]
+  ],
+  "zinsen": [
+   [
+    "zinsen",
+    null
+   ]
+  ],
+  "quickcheck": [
+   [
+    "quickcheck",
+    null
+   ]
+  ],
+  "steckbrief": [
+   [
+    "steckbrief",
+    null
+   ]
+  ],
+  "markt": [
+   [
+    "markt",
+    null
+   ]
+  ],
+  "istsoll": [
+   [
+    "istsoll",
+    null
+   ]
+  ],
+  "zielbild": [
+   [
+    "zielbild",
+    null
+   ]
+  ],
+  "miete": [
+   [
+    "miete",
+    null
+   ]
+  ],
+  "vivi": [
+   [
+    "vivi",
+    null
+   ]
+  ],
+  "partner": [
+   [
+    "partner",
+    null
+   ]
+  ],
+  "schluss": [
+   [
+    "schluss",
+    null
+   ]
+  ]
+ },
+ "szenen": [
+  {
+   "teil": "intro",
+   "ton": "intro",
+   "ab": 0.6,
+   "segmente": [
+    {
+     "art": "tafel",
+     "teil": "Eintro",
+     "dauer": 6.2
+    },
+    {
+     "art": "tafel",
+     "teil": "Eweg",
+     "dauer": 8
+    }
+   ]
+  },
+  {
+   "teil": "E1",
+   "ton": "zinsen",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-i-zinsen-hilfe.mp4",
+     "start": 3.4,
+     "raw": 8.3,
+     "tempo": 1.25,
+     "halten": 0.6
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-i-zinsen-hilfe.mp4",
+     "start": 21.5,
+     "raw": 6,
+     "verdecken": [
+      {
+       "x": 1208,
+       "y": 596,
+       "w": 20,
+       "h": 22
+      }
+     ]
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-i-zinsen-hilfe.mp4",
+     "start": 53.0,
+     "raw": 7.2,
+     "tempo": 1.5,
+     "verdecken": [
+      {
+       "x": 1208,
+       "y": 596,
+       "w": 20,
+       "h": 22
+      }
+     ]
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-i-zinsen-hilfe.mp4",
+     "start": 63.5,
+     "raw": 6,
+     "verdecken": [
+      {
+       "x": 1208,
+       "y": 596,
+       "w": 20,
+       "h": 22
+      }
+     ],
+     "max": 73.0
+    }
+   ]
+  },
+  {
+   "teil": "E2",
+   "ton": "quickcheck",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-b-quickcheck.mp4",
+     "start": 2.1,
+     "raw": 7.3,
+     "tempo": 1.6,
+     "halten": 0.7
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-b-quickcheck.mp4",
+     "start": 41.6,
+     "raw": 4.4,
+     "verdecken": [
+      {
+       "x": 956,
+       "y": 860,
+       "w": 20,
+       "h": 22
+      }
+     ]
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-b-quickcheck.mp4",
+     "start": 63.0,
+     "raw": 5.2,
+     "tempo": 1.3,
+     "verdecken": [
+      {
+       "x": 650,
+       "y": 738,
+       "w": 22,
+       "h": 22
+      }
+     ]
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-b-quickcheck.mp4",
+     "start": 81.0,
+     "raw": 5.7,
+     "tempo": 1.3,
+     "verdecken": [
+      {
+       "x": 650,
+       "y": 740,
+       "w": 22,
+       "h": 20
+      }
+     ]
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-b-quickcheck.mp4",
+     "start": 90.0,
+     "raw": 8,
+     "verdecken": [
+      {
+       "x": 648,
+       "y": 776,
+       "w": 22,
+       "h": 24
+      }
+     ],
+     "max": 100.5
+    }
+   ]
+  },
+  {
+   "teil": "E3",
+   "ton": "steckbrief",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-a-steckbrief.mp4",
+     "start": 2.1,
+     "raw": 3.9,
+     "tempo": 1.2,
+     "halten": 0.7
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-a-steckbrief.mp4",
+     "start": 17.0,
+     "raw": 3
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-a-steckbrief.mp4",
+     "start": 54.5,
+     "raw": 8
+    }
+   ]
+  },
+  {
+   "teil": "E4",
+   "ton": "markt",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-c-marktbericht.mp4",
+     "start": 2.2,
+     "raw": 3.2,
+     "halten": 0.7
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-c-marktbericht.mp4",
+     "start": 16.5,
+     "raw": 3.5
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-c-marktbericht.mp4",
+     "start": 72.2,
+     "raw": 2.7,
+     "halten": 2.3
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-c-marktbericht.mp4",
+     "start": 60.0,
+     "raw": 5,
+     "max": 71.0
+    }
+   ]
+  },
+  {
+   "teil": "E5",
+   "ton": "istsoll",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-d-istsoll.mp4",
+     "start": 2.1,
+     "raw": 4.8,
+     "tempo": 1.3,
+     "halten": 0.7
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-d-istsoll.mp4",
+     "start": 57.5,
+     "raw": 10
+    }
+   ]
+  },
+  {
+   "teil": "E6",
+   "ton": "zielbild",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-e-zielbild-steuer.mp4",
+     "start": 2.1,
+     "raw": 3.3,
+     "halten": 0.7
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-e-zielbild-steuer.mp4",
+     "start": 55.0,
+     "raw": 4.6
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-e-zielbild-steuer.mp4",
+     "start": 62.5,
+     "raw": 4.6
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-e-zielbild-steuer.mp4",
+     "start": 88.2,
+     "raw": 1.7,
+     "halten": 3.5
+    }
+   ]
+  },
+  {
+   "teil": "E7",
+   "ton": "miete",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-f-mieterhoehung.mp4",
+     "start": 2.1,
+     "raw": 5.0,
+     "tempo": 1.3,
+     "halten": 0.7
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-f-mieterhoehung.mp4",
+     "start": 54.5,
+     "raw": 4
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-f-mieterhoehung.mp4",
+     "start": 69.0,
+     "raw": 4.5
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-f-mieterhoehung.mp4",
+     "start": 82.0,
+     "raw": 4
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-f2-schreiben.mp4",
+     "start": 0.0,
+     "raw": 1.9,
+     "halten": 2.3
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-f2-schreiben.mp4",
+     "start": 34.0,
+     "raw": 5
+    }
+   ]
+  },
+  {
+   "teil": "E8",
+   "ton": "vivi",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-h-vivi.mp4",
+     "start": 3.0,
+     "raw": 6.4,
+     "tempo": 1.5,
+     "halten": 0.7
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-h-vivi.mp4",
+     "start": 67.0,
+     "raw": 6
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-h-vivi.mp4",
+     "start": 90.0,
+     "raw": 5,
+     "max": 102.0
+    }
+   ]
+  },
+  {
+   "teil": "E9",
+   "ton": "partner",
+   "ab": 0.5,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "info-g-partner.mp4",
+     "start": 2.7,
+     "raw": 2.4,
+     "halten": 0.7
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-g-partner.mp4",
+     "start": 13.0,
+     "raw": 3.5
+    },
+    {
+     "art": "ansicht",
+     "datei": "info-g-partner.mp4",
+     "start": 51.5,
+     "raw": 4.5,
+     "max": 63.5
+    }
+   ]
+  },
+  {
+   "teil": "schluss",
+   "ton": "schluss",
+   "ab": 0.6,
+   "nachlauf": 1.8,
+   "segmente": [
+    {
+     "art": "tafel",
+     "teil": "Eschluss",
+     "dauer": 8
+    }
+   ]
+  }
+ ],
+ "hinweis_v3c": "v3c (08.12.2026): jede Szene hat ihren eigenen Take (ton-ev-v3c/<szene>.mp3), Stille am Anfang und Ende per silenceremove, keine Absatzschnitte nach Wortzeiten mehr (v3b: Übergang intro → zinsen „Tippen musst du“ abgeschnitten, Whisper hörte „Tipps und Tricks“). Rohclips mit Milchglas aus D-roh-v3c, wo vorhanden."
+}
