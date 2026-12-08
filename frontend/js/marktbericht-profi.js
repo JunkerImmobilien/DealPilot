@@ -27,7 +27,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = 'v5400d1';
+  var VERSION = 'v6850';
   /* v6200 · Datenaufbereitung (js/marktbericht-profi-daten.js, vor dieser Datei geladen) */
   var PD = window.DpProfiDaten;
 
@@ -461,6 +461,16 @@
       return x ? x.report_id : null;
     }).catch(function () { return null; });
   }
+  /* v6850 · Marcel 08.12.2026: „Geben wir den BelWertV jetzt auch an … Sicherheitsabschlag … Kapitalisierungszins?
+     Also wie es richtig gerechnet wird?“ Gerechnet wird im Marktbericht-Dienst (lib/beleihungswert.js, EINE Stelle)
+     aus dem gespeicherten Bericht. Die Marktparameter (Mindestzins der BaFin) stehen in config.js und gehen mit,
+     der Kern liest keine Einstellungen. Hier wird nur dargestellt. Fehler = kein Abschnitt. */
+  function beleihungLaden(id) {
+    var cfg = (window.DealPilotConfig && DealPilotConfig.beleihungswert) || {};
+    return api('/marktbericht/beleihungswert', { method: 'POST', body: { report_id: id, parameter: { mindestzins: cfg.mindestzins || null, rendite_30j: cfg.rendite_30j || null } } })
+      .then(function (j) { return (j && j.bericht && j.bericht.verfuegbar) ? j.bericht : null; })
+      .catch(function () { return null; });
+  }
   function sammeln(objKey, reportId) {
     var rid = reportId ? Promise.resolve(reportId) : berichtFuer(objKey);
     return rid.then(function (id) {
@@ -484,10 +494,11 @@
           karte(lat, lon, 12, 1200, 620).then(function (k) { return mitOsmVermerk(k, 1200, 620); }),
           ((obj && obj.photos) || []).length ? Promise.resolve(null) : karte(lat, lon, 15, 1000, 800),
           zonenListe(lat, lon, 16, 1200, 620).catch(function () { return null; }),
-          window.DealPilotPdfLogo ? DealPilotPdfLogo.fuerMarke(b).catch(function () { return null; }) : Promise.resolve(null)
+          window.DealPilotPdfLogo ? DealPilotPdfLogo.fuerMarke(b).catch(function () { return null; }) : Promise.resolve(null),
+          _wer ? beleihungLaden(id) : Promise.resolve(null)   /* v6850 · Beleihungswert nach BelWertV zu genau diesem Bericht */
         ]).then(function (z) {
           return { id: id, p: p, md: rep.report_md || p.report_md || '', erstellt: rep.created_at || null,
-            obj: obj, fotos: (obj && obj.photos) || [], karteNah: z[0], karteFern: z[1], karteTitel: z[2], brwZonen: z[3], logo: z[4], marke: b };
+            obj: obj, fotos: (obj && obj.photos) || [], karteNah: z[0], karteFern: z[1], karteTitel: z[2], brwZonen: z[3], logo: z[4], marke: b, belw: z[5] };
         });
       });
     });
@@ -675,9 +686,16 @@
     teile.push(seite(d, 'Ergebnis', ab('Ergebnis') + '<h2>' + e.name + ' ' + eur(e.wert) + '</h2>'
       + (B.erbbauSub ? '<p class="sub">' + B.erbbauSub + '</p>' : '')
       + '<p class="sub">' + esc(B.ergebnisSub) + '</p>'
-      + fuehrendBox(B.fuehrend) + ergZusatz() + '<h3>Wertspanne</h3>' + spanneBand(B.spanne) + '<h3>Die Verfahren</h3>' + verfahrenBalken(B.balken)
+      + fuehrendBox(B.fuehrend) + ergZusatz() + belwKurz(d.belw) + '<h3>Wertspanne</h3>' + spanneBand(B.spanne) + '<h3>Die Verfahren</h3>' + verfahrenBalken(B.balken)
       + (d.md ? '<h3>Einschätzung</h3>' + zusammenfassung(B.einschaetzung) : '')));
 
+    /* v6850 · Beleihungswert in einem Satz auf der Ergebnisseite, der Rechenweg steht unter Rechenwege */
+    function belwKurz(bw) {
+      if (!bw || !istZahl(bw.beleihungswert)) return '';
+      return '<div class="hinweis"><b>Beleihungswert nach BelWertV, indikativ: ' + eur(bw.beleihungswert) + '</b>'
+        + (istZahl(bw.verhaeltnis_zum_verkehrswert_pct) ? ', das sind ' + zahl(bw.verhaeltnis_zum_verkehrswert_pct, 0) + ' % des Verkehrswerts' : '')
+        + '. So ungefähr rechnet eine Bank, die nach der Beleihungswertermittlungsverordnung bewertet. Keine Beleihungswertermittlung durch die Bank. Rechenweg unter Rechenwege.</div>';
+    }
     /* v5400d1 · Aussagekraft der Indikation, Marktpreisindikation im Erbbaurecht, Deal-Score, Angaben, die geprüft gehören */
     function ergZusatz() {
       var out = [], z = B.zusatz;
@@ -768,6 +786,22 @@
     } else if (EBR) {
       rwTeil('<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ + ebKv(EBR.kv) + ebHinw
         + '<p class="det">' + esc(EBR.quelle) + '</p>');
+    }
+
+    /* v6850 · Beleihungswert nach BelWertV: Ertragswert maßgeblich, Sachwert als Kontrolle, Deckel Verkehrswert */
+    var BW = d.belw, BR = BW && BW.rechenweg;
+    if (BR && BR.ergebnis) {
+      var bwHinw = (BW.hinweise || []).map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('');
+      rwTeil('<div class="eyebrow">Abschnitt 8</div><h2>Beleihungswert nach BelWertV, indikativ</h2>'
+        + '<p class="sub">So ungefähr rechnet eine Bank, die nach der Beleihungswertermittlungsverordnung bewertet: nur die dauerhaft erzielbare Miete, '
+        + 'Bewirtschaftungskosten mindestens 15 %, ein gesetzlicher Mindestzins und ein Sicherheitsabschlag auf die Baukosten. '
+        + 'Indikativ, keine Beleihungswertermittlung durch die Bank und kein Gutachten nach § 5 BelWertV.</p>'
+        + (BR.ertrag ? '<h3>Ertragswert nach BelWertV</h3>' + staffelTabelle(BR.ertrag.zeilen, BR.ertrag.fundstellen)
+          + (BW.zins_text ? '<p class="det"><b>Kapitalisierungszins. </b>' + esc(BW.zins_text) + '</p>' : '') : '')
+        + (BR.sach ? '<h3>Sachwert nach BelWertV' + (BR.ertrag ? ', Kontrolle' : '') + '</h3>' + staffelTabelle(BR.sach.zeilen, BR.sach.fundstellen) : '')
+        + (BR.vergleich ? '<h3>Vergleichswert nach BelWertV' + (BR.ertrag || BR.sach ? ', Kontrolle' : '') + '</h3>' + staffelTabelle(BR.vergleich.zeilen, BR.vergleich.fundstellen) : '')
+        + '<h3>Beleihungswert</h3>' + staffelTabelle(BR.ergebnis.zeilen, BR.ergebnis.fundstellen)
+        + (bwHinw ? '<div class="block">' + bwHinw + '</div>' : ''));
     }
 
     if (rw.length) teile.push(seite(d, 'Rechenwege', ab('Rechenwege') + '<h2>Rechenwege</h2><p class="sub">Jedes Verfahren Zeile für Zeile, mit der Fundstelle jeder Zahl.</p>' + rw.join('')));
