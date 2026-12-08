@@ -650,6 +650,7 @@ router.get('/geomap/timeseries', authenticate, readGet('/geomap/timeseries'));
 router.get('/boris', authenticate, readGet('/boris'));
 router.get('/boris/coverage', authenticate, readGet('/boris/coverage'));
 router.get('/geocode', authenticate, readGet('/geocode'));
+router.get('/flurstueck', authenticate, readGet('/flurstueck'));   /* flurstueck-1 · Gemarkung/Flur/Flurstück, amtliches Liegenschaftskataster */
 /* v1344c: Die Auskunft "wo bekomme ich diese Werte her" (v1343).
    Dieser Proxy fuehrt eine AUSDRUECKLICHE Pfadliste - wer hier fehlt,
    bekommt 404, auch wenn der Endpunkt im mb-backend laeuft. Gemessen:

@@ -236,7 +236,7 @@ console.log('G  Skill und Pilot');
   ok(z.status === 0, 'Skill-ZIP aktuell (frontend/downloads/dealpilot-vivi-skill.zip)');
   const zip = fs.readFileSync(path.join(WURZEL, 'frontend', 'downloads', 'dealpilot-vivi-skill.zip')).toString('utf8');
   ok(/Buchhaltung mit ViVi/.test(zip) && /Hilfe und Fachfragen/.test(zip), 'ZIP trägt beide neuen Abschnitte');
-  ok(/dealpilot-vivi-skill\.zip\?v=v64[5-9]\d[a-z]?'/.test(lies('frontend/js/mcp-apps.js')) && /js\/mcp-apps\.js\?v=v64[5-9]\d[a-z]?\"/.test(lies('frontend/index.html')), 'Download-Buster ab v6450 (mcp-apps.js und index.html)');
+  ok(/dealpilot-vivi-skill\.zip\?v=v6(?:4[5-9]|[5-9]\d)\d[a-z]?'/.test(lies('frontend/js/mcp-apps.js')) && /js\/mcp-apps\.js\?v=v6(?:4[5-9]|[5-9]\d)\d[a-z]?\"/.test(lies('frontend/index.html')), 'Download-Buster ab v6450 (mcp-apps.js und index.html)');
   const T = await import(pathToFileURL(path.join(WURZEL, 'tools', 'claude-pilot-tabelle.mjs')).href + '?' + Date.now());
   const E = T.EINTRAEGE || T.FAEHIGKEITEN || T.default || null;
   const tq = lies('tools/claude-pilot-tabelle.mjs');

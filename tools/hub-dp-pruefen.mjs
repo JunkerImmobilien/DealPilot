@@ -152,8 +152,10 @@ console.log('C · Rechte je Plan, keine hub_-Werkzeuge');
   PLAN = Object.assign({}, ALLES, { reseller: true });
   PARTNER._setzeDeps({ plan: async () => ({ plan_id: 'partner', plan_features: PLAN }), beraterInhaber: async () => null });
   const mitP = (await KANAL.fuehreAus(K(), 'tools/list', {})).tools;
-  ok(PARTNER.NAMEN.every((x) => mitP.some((w) => w.name === x)) && mitP.length === soll.length + PARTNER.NAMEN.length,
-    'mit Partner-Paket: zusätzlich die ' + PARTNER.NAMEN.length + ' Partner-Werkzeuge (' + mitP.length + ')');
+  /* v6560 · dazu die Portal-Werkzeuge (services/mcp/partnerPortal.js), gezählt wie mcp/partner.istPartnerWerkzeug */
+  const pNamen = W.liste().map((w) => w.name).filter((x) => PARTNER.istPartnerWerkzeug(x));
+  ok(pNamen.length === PARTNER.NAMEN.length + PARTNER.PP.NAMEN.length && pNamen.every((x) => mitP.some((w) => w.name === x)) && mitP.length === soll.length + pNamen.length,
+    'mit Partner-Paket: zusätzlich die ' + pNamen.length + ' Partner-Werkzeuge, Cockpit und Portal (' + mitP.length + ')');
   PARTNER._setzeDeps({});
   PLAN = ALLES;
   ok(!alle.some((w) => w.name.startsWith('hub_')), 'keine hub_-Werkzeuge in tools/list');
@@ -168,6 +170,19 @@ console.log('C · Rechte je Plan, keine hub_-Werkzeuge');
     '_meta.unterlagen_inhalt genau bei den Inhaltswerkzeugen');
   const hc = await KANAL.fuehreAus(K(), 'tools/call', { name: 'hub_termine', arguments: {} });
   ok(hc.isError && hc.structuredContent.nicht_ausgefuehrt, 'hub_-Aufruf über diesen Weg abgelehnt');
+  {
+    /* v6570 · Hub 0.49.0: die neuen Hub-Werkzeuge kommen über DIESEN Weg (Hub ruft DealPilot) nie zurück zum Hub, und kein DealPilot-Werkzeug
+       trägt einen ihrer Namen ohne Vorsilbe (DealPilots eigene Einrichtung heißt einrichtung_gefuehrt/_speichern) */
+    const HA = require(B('services/mcp/hubAssistent.js'));
+    ok(!alle.some((w) => HA.NAMEN.indexOf(w.name) >= 0 || HA.NAMEN.indexOf(String(w.name).replace(/^hub_/, '')) >= 0) && !W.liste().some((w) => HA.NAMEN.indexOf(w.name) >= 0),
+      'keine Namenskollision mit den 16 Werkzeugen des Hubs 0.49.0, keines davon in tools/list dieses Wegs');
+    let abgelehnt = 0;
+    for (const x of ['hub_vorschlag_annehmen', 'hub_einrichtung_auswahl', 'hub_einrichtung_zugang', 'hub_entwurf_senden', 'einrichtung_start']) {
+      const r = await KANAL.fuehreAus(K(), 'tools/call', { name: x, arguments: { nr: 1, bestaetigt: true } });
+      if (r.isError && r.structuredContent && r.structuredContent.nicht_ausgefuehrt) abgelehnt++;
+    }
+    ok(abgelehnt === 5, 'Hub-Werkzeuge (Vorschlag annehmen, Einrichtung, Senden) über diesen Weg abgelehnt (' + abgelehnt + ' von 5)');
+  }
   PLAN = {};
   AUFRUFE.length = 0;
   const g = await KANAL.fuehreAus(K(), 'tools/call', { name: 'objekte_liste', arguments: {} });

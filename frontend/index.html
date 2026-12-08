@@ -1377,7 +1377,7 @@ label.dp-required.qc-required::after {
     <tr><td class="oe-g">Decken / Treppen</td><td><span class="oe-leer">—</span></td><td><span class="oe-leer">—</span></td><td><div class="f oe-cell"><label class="oe-sr"><span class="oe-sr-g">Decken / Treppen · </span>Standardstufe</label><select id="ausst_decken"><option value="">–</option><option value="1">1</option><option value="1.5">1,5</option><option value="2">2</option><option value="2.5">2,5</option><option value="3">3</option><option value="3.5">3,5</option><option value="4">4</option><option value="4.5">4,5</option><option value="5">5</option></select></div></td><td class="oe-wg">11</td></tr>
     <tr><td class="oe-g">Technik / Leitungen <button type="button" class="dp-tip" data-tip-id="rnd.mod_leitungen" tabindex="-1" aria-label="Hilfe zu Leitungssysteme"></button></td><td><span class="oe-leer">—</span></td><td><div class="f oe-cell"><label class="oe-sr"><span class="oe-sr-g">Technik / Leitungen · </span>modernisiert</label><select id="mod_leitungen"><option value="">&ndash; keine Angabe &ndash;</option><option>Keine/Nie</option><option>&gt; 20 Jahre</option><option>10 - 20 Jahre</option><option>5 - 10 Jahre</option><option>&lt; 5 Jahre</option><option>Kernsanierung</option></select></div></td><td><div class="f oe-cell"><label class="oe-sr"><span class="oe-sr-g">Technik / Leitungen · </span>Standardstufe</label><select id="ausst_technik"><option value="">–</option><option value="1">1</option><option value="1.5">1,5</option><option value="2">2</option><option value="2.5">2,5</option><option value="3">3</option><option value="3.5">3,5</option><option value="4">4</option><option value="4.5">4,5</option><option value="5">5</option></select></div></td><td class="oe-wg">6</td></tr>
     <tr><td class="oe-g">Grundriss (Anlage 2) <button type="button" class="dp-tip" data-tip-id="rnd.mod_grundriss" tabindex="-1" aria-label="Hilfe zu Grundrissgestaltung"></button></td><td><span class="oe-leer">—</span></td><td><div class="f oe-cell"><label class="oe-sr"><span class="oe-sr-g">Grundriss (Anlage 2) · </span>modernisiert</label><select id="mod_grundriss"><option value="">&ndash; keine Angabe &ndash;</option><option>Keine/Nie</option><option>&gt; 20 Jahre</option><option>10 - 20 Jahre</option><option>5 - 10 Jahre</option><option>&lt; 5 Jahre</option><option>Kernsanierung</option></select></div></td><td><span class="oe-leer">—</span></td><td class="oe-wg">—</td></tr>
-        </tbody></table>
+        </tbody></table><input type="hidden" id="ausst_anteile"><!-- v6590: Mehrfachauswahl je Gewerk (JSON), js/gewerke-tipps.js -->
         <p class="hint oe-gew-hint" id="oe-gewerke-hint">Die Stufe je Gewerk wird aus Art und Modernisierung <b>vorgeschlagen</b> (gestrichelt) und lässt sich überschreiben. Aus den Stufen entstehen die Standardstufe oben, die Modernisierungspunkte (Anlage 2) und der Modernisierungsgrad der Restnutzungsdauer — früher die Sterne.</p>
 </div>
 <div class="card oe-karte" id="oe-karte-bauteile"><div class="ct ct-pro"><span class="ct-ico"><svg width="14" height="14"><use href="#i-land"/></svg></span>Bauteile &amp; Grundstück <span class="oe-ct-hint">verfeinert den Marktbericht</span></div>
@@ -1401,6 +1401,10 @@ label.dp-required.qc-required::after {
           <div class="f"><label>Gemarkung</label><input id="gemarkung" type="text" placeholder="z.B. Hüllhorst"></div>
       <div class="f"><label>Flur</label><input id="flur" type="text" placeholder="z.B. 3"></div>
       <div class="f"><label>Flurstück</label><input id="flurstueck" type="text" placeholder="z.B. 45"></div>
+      <!-- flurstueck-1 · 08.12.2026 · Vorschlag aus dem amtlichen Liegenschaftskataster (flurstueck-vorschlag.js): nur leere Felder, Herkunft versteckt -->
+      <div class="f s2"><button type="button" class="btn-brw" id="flurstueck-btn" onclick="DpFlurstueck.holen()" title="Gemarkung, Flur und Flurstück aus dem amtlichen Liegenschaftskataster vorschlagen (nur leere Felder)"><span class="btn-brw-icon"><svg class="h-icon" width="16" height="16"><use href="#i-pin"/></svg></span> Aus dem Liegenschaftskataster holen</button>
+        <input type="hidden" id="flurstueck_herkunft"><input type="hidden" id="flurstuecke_kataster">
+        <div class="hint" id="flurstueck-hinweis" style="display:none;margin-top:6px"></div></div>
           
           <div class="f"><label>Zusätzliche Fläche / Hinterland (m²)</label><div class="iw"><input id="hinterland_qm" type="text" inputmode="decimal" placeholder="außerhalb des Baulands" class="tr"><span class="sfx">m²</span></div></div>
       <div class="f"><label>Wertansatz Hinterland (€/m²)</label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div></div>
@@ -4165,7 +4169,7 @@ label.dp-required.qc-required::after {
   <script src="js/finanzierungskosten.js?v=v3994"></script><!-- v3992 · F6 Disagio, Bereitstellungszinsen (Rechenkern) -->
   <script src="js/ek-rendite.js?v=v4620a"></script><!-- v4610 · EK-Rendite in vier Stufen, VOR calc.js -->
   <script src="js/ek-rendite-ui.js?v=v4620c"></script><!-- v4620 · EK-Rendite-Karte: ein Tooltip, Klick schaltet die Stufen -->
-  <script src="js/calc.js?v=marktvergleich-1"></script>
+  <script src="js/calc.js?v=v6610flst"></script>
   <script src="js/zahlenfelder.js?v=v3800e"></script>
 <script src="js/d1-type-handler.js?v=v4810"></script>
 <script src="js/icons.js?v=166"></script>
@@ -4204,7 +4208,7 @@ label.dp-required.qc-required::after {
   <script src="js/mandanten.js?v=v4810"></script>
   <script src="js/ueberfuehrung-wizard.js?v=v4810"></script>
   <script src="js/apikeys.js?v=v4810"></script>
-  <script src="js/mcp-apps.js?v=v6460a"></script><!-- v6460a Skill-ZIP Mietpotenzial · v6450 Skill-ZIP Zinsen, Zielbild, Steuer · v6430 Skill-ZIP Buchhaltung und Fachfragen · v6400 DealPilot-Logo im Fenster, Datenschutz kurz je Anbieter (Claude/Anthropic, ChatGPT/OpenAI, beide) · start-ki-1 Wahl Claude oder ChatGPT · v6270 Skill DealPilot und ViVi zum Herunterladen · v6250 ChatGPT-Fenster aus dem Start · chatgpt-1 Abschnitt Mit ChatGPT verbinden · start-verbinden-1 Anleitung-Fenster · v6010 Hub-Assistent-Schalter · v5860 · DealPilot für Claude: Einstellungen › Konto › Mit Claude verbunden (Vorschau 'mcp') -->
+  <script src="js/mcp-apps.js?v=v6580"></script><!-- v6580 Skill-ZIP Einstieg, Funktionen, Verbindungen, Makler-Hub · v6460a Skill-ZIP Mietpotenzial · v6450 Skill-ZIP Zinsen, Zielbild, Steuer · v6430 Skill-ZIP Buchhaltung und Fachfragen · v6400 DealPilot-Logo im Fenster, Datenschutz kurz je Anbieter (Claude/Anthropic, ChatGPT/OpenAI, beide) · start-ki-1 Wahl Claude oder ChatGPT · v6270 Skill DealPilot und ViVi zum Herunterladen · v6250 ChatGPT-Fenster aus dem Start · chatgpt-1 Abschnitt Mit ChatGPT verbinden · start-verbinden-1 Anleitung-Fenster · v6010 Hub-Assistent-Schalter · v5860 · DealPilot für Claude: Einstellungen › Konto › Mit Claude verbunden (Vorschau 'mcp') -->
   <!-- pilot-eins-1 · das Fenster „Mit Claude verbinden“ nutzt den EINEN Piloten (pilot-eins.js), claude-pilot.js ist seit pilotprod-2 entfernt -->
   <script src="js/telegram-panel.js?v=v4810"></script>
   <script src="js/unterlagen-modal.js?v=v4810"></script>
@@ -4288,6 +4292,7 @@ label.dp-required.qc-required::after {
 <script src="js/quick-check.js?v=v6100"></script>
 <script src="js/qc-bridge.js?v=v6540"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
+<script src="js/flurstueck-vorschlag.js?v=v6610flst"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
 <script src="js/objektart-felder.js?v=v5470d4"></script>
@@ -4297,6 +4302,7 @@ label.dp-required.qc-required::after {
 <script src="js/data/detailgrad-zuordnung.js?v=v3950"></script>
 <script src="js/detailgrad.js?v=v4810m"></script>
 <script src="js/objekt-reiter.js?v=v6640"></script>
+<script src="js/data/gebaeudestandard-anlage4.js?v=v6590"></script><script src="js/gewerke-tipps.js?v=v6590"></script><!-- v6590 gewerke-tipps-1 -->
 <script src="js/paket-import.js?v=v4810m"></script><!-- v3202 · Portfolio/Paket aus mehreren Objekten -->
 <script src="js/objekt-bloecke.js?v=v3034"></script><!-- v3034 -->
 <script src="js/feld-hilfe.js?v=pilot-eins-1a"></script>
@@ -4376,7 +4382,7 @@ label.dp-required.qc-required::after {
 <script src="js/jahresbuch-grafik.js?v=v4090b"></script><!-- v3364 · Verlaufsgrafik Plan gegen Ist · v3430 Engine für Jahresabgleich und Haus -->
 <script src="js/jahresabgleich.js?v=v6310a"></script><script src="js/jahresabschluss.js?v=v5920a"></script><!-- v4100 · Assistent Jahresabschluss (ein Fenster, fünf Schritte) --><!-- v3420 · Jahresabgleich im Bestand: erster Unterreiter der Pilot-Analyse (Miete, Steuer, Wert, Haus) · v3430 Demo Fassung 2 -->
 <script src="js/wert-zielbild.js?v=v6540"></script><!-- v2840 · Tab Bewertung: Segment „Wert &amp; Zielbild"; Pilot-Analyse: Einfach | Genau -->
-<script src="js/dealpilot-mb.js?v=v6540"></script>
+<script src="js/dealpilot-mb.js?v=v6590"></script>
 <script src="js/mb-abgleich.js?v=v5270f4"></script><!-- v3002 · Abgleich mit dem Marktbericht in den Reitern Objekt und Miete -->
 <script src="js/mb-auftrag.js?v=v5850"></script>
 <script src="js/mb-berichtsliste.js?v=v6640"></script><!-- v6640 · Berichte am Objekt (Reiter Objekt) und Übernahme nach Rückfrage -->
@@ -4847,7 +4853,7 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 
-<script src="js/pilot-wissen.js?v=v6520"></script><script src="js/pilot-hilfe-daten.js?v=vid-1207f"></script><script src="js/hilfe-suche-kern.js?v=v6450"></script><script src="js/pilot-eins.js?v=v6440"></script><!-- v6440 · EIN Suchkern für Pilot und Connector (hilfe-suche-kern.js), Daten wie hilfe_suchen (pilot-hilfe-daten.js) --><!-- v6260 Chip Einstiegsvideos · pilot-eins-1 · der EINE Pilot: Hilfe, Felder, Claude, Support und Feedback (Wissen aus tools/pilot-wissen.mjs) -->
+<script src="js/pilot-wissen.js?v=v6560"></script><script src="js/pilot-hilfe-daten.js?v=v6560"></script><script src="js/hilfe-suche-kern.js?v=v6450"></script><script src="js/pilot-eins.js?v=v6440"></script><!-- v6440 · EIN Suchkern für Pilot und Connector (hilfe-suche-kern.js), Daten wie hilfe_suchen (pilot-hilfe-daten.js) --><!-- v6260 Chip Einstiegsvideos · pilot-eins-1 · der EINE Pilot: Hilfe, Felder, Claude, Support und Feedback (Wissen aus tools/pilot-wissen.mjs) -->
 <script src="js/pilot-blase.js?v=pilot-aus-1a"></script><!-- pilot-aus-1 Ausblenden im Kopf · v3218 · W-4 · EINE Pilot-Blase unten rechts: Co-Pilot-Chat in jeder Ansicht, F1 bleibt Feld-Hilfe -->
 <script src="js/erinnerung-mieterhoehung.js?v=v4810"></script><!-- v3218 · W-12b · Einstellung Erinnerung vor Mieterhoehung -->
 <script src="js/copilot.js?v=v5270f4"></script>

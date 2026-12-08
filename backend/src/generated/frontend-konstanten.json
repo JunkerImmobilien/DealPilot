@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T06:28:29.452Z",
+ "erzeugt_am": "2026-12-08T07:05:28.003Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "90de83ca829359d9",
-  "index-html": "1e53780994534786",
+  "storage": "abba1265b11087ad",
+  "index-html": "511c066ee0f1cfa1",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -790,6 +790,7 @@
    "ausst_sanitaer",
    "ausst_heizung",
    "ausst_technik",
+   "ausst_anteile",
    "bes_bauteile",
    "btl_gauben",
    "btl_balkone",
@@ -6028,6 +6029,7 @@
     "ausst_sanitaer",
     "ausst_heizung",
     "ausst_technik",
+    "ausst_anteile",
     "bes_bauteile",
     "btl_gauben",
     "btl_balkone",
@@ -6205,10 +6207,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 93,
+     "claude": 96,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 404,
+     "eintraege": 407,
      "rubriken": 20
     },
     "rubriken": [
@@ -6701,6 +6703,7 @@
          "c-tagesplan",
          "c-postfach",
          "c-partner_cockpit",
+         "c-partner_portal",
          "c-objekt_termine",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
@@ -6737,6 +6740,7 @@
          "c-track_record",
          "c-ablage",
          "c-partner_cockpit",
+         "c-partner_portal",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
          "c-objekt_energie",
@@ -6775,6 +6779,7 @@
          "c-vorgaben",
          "c-partner_anmerkung",
          "c-partner_uebergeben",
+         "c-partner_einladen",
          "c-mieterhoehung_schreiben",
          "c-bestaetigung",
          "c-loeschen"
@@ -6854,6 +6859,7 @@
          "c-hub_protokoll",
          "c-hub_aufnahme",
          "c-partner_aufgaben",
+         "c-partner_aufgabe_stellen",
          "c-todos",
          "c-objekt_termine",
          "c-hub"
@@ -8989,6 +8995,47 @@
       "worte": "uebergeben uebergabe objekt schicken senden an kunden mandant weitergeben",
       "sagen": "Übergib Objekt 2026-004 an Kunde 2.",
       "m": [
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-partner_portal",
+      "r": "claude",
+      "frage": "Kann Claude mein Partner-Portal zeigen?",
+      "a": "Ja, mit dem Paket Partner. Claude zeigt deine offenen Einladungen, Kundenplätze und Teamplätze mit Laufzeit, wer auf einen Platz wartet, den Stand deiner Marke mit Logo, Farben und Kontakt und die Meldungen des Portals. Plätze kaufen oder kündigen und die Marke ändern geht nur in DealPilot, dafür kommt der Link.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "partnerportal portal einladungen eingeladen plaetze teamplaetze team berater whitelabel marke logo farben meldungen frei",
+      "sagen": "Wie viele Kundenplätze habe ich noch frei?",
+      "m": [
+       "ansicht",
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-partner_einladen",
+      "r": "claude",
+      "frage": "Kann Claude Kunden für mich einladen?",
+      "a": "Ja. Claude fragt vorher, dann schickt DealPilot der Person eine Einladung in deiner Marke, auf Wunsch mit Kundenplatz. Claude zieht offene Einladungen zurück, gibt einem wartenden Kunden einen freien Platz und widerruft eine laufende Übergabe. Gekauft wird dabei nie etwas.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "einladen einladung zurueckziehen widerrufen platz geben zuweisen neuer kunde mandant",
+      "sagen": "Lade meinen Mandanten ein.",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-partner_aufgabe_stellen",
+      "r": "claude",
+      "frage": "Kann Claude meinen Kunden Aufgaben stellen?",
+      "a": "Ja, mit dem Paket Partner. Claude zeigt alle Aufgaben an deine Kunden mit dem Stand je Kunde, stellt auf dein Ja eine neue Aufgabe wie Steuerjahr anfordern oder Bestand senden, erinnert Kunden und schließt erledigte Aufgaben ab.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "aufgabe stellen anfordern steuerjahr bestand senden erinnern abschliessen kunden",
+      "sagen": "Fordere bei allen Kunden das Steuerjahr 2025 an.",
+      "m": [
+       "ansicht",
        "fragt"
       ]
      },
@@ -15781,12 +15828,12 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "9633ba83efbd1ddd",
+  "hilfe_gesamt": "400b29c2b5fd98fd",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",
   "hilfe": "68614590de08cfe6",
-  "bewertung": "650f74fd1aaa2537",
+  "bewertung": "7fe4c89d01384737",
   "landing_fragen": "c95130eb227eb91e"
  }
 }

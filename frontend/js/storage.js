@@ -55,12 +55,13 @@ var WM_FIELDS = [
   'sachwertfaktor','uk_flaeche','wgfz_objekt','stellplatz_miete_monat','sonstige_jahr',   /* v2282: uk_flaeche, v2361: wgfz_objekt */
   'vgf_wohnlage','vgf_ausstattung',   /* v3008: Klassen des Gutachterausschusses (Vergleichsfaktor) */
   'gemarkung_eigen',   /* gemarkung-1: Gemarkung laut Grundbuch, Rueckfall fuer den Vergleichsfaktor je Gemarkung */
+  'flurstueck_herkunft','flurstuecke_kataster',   /* flurstueck-1: Herkunft des Vorschlags und die Flurstuecke des Katasterabrufs */
   'vollgeschosse',     /* vollgeschosse-feld: Haus, Zeile unter „Anzahl Etagen“ (Geschosszahl laut Modell des Ausschusses) */
   'nhk_haus','nhk_geschosse','nhk_dach',
   'hinterland_qm','hinterland_eur_qm','hinterland_rentierlich',
   'garagen_bgf_qm','garagen_stufe','garagen_baujahr' /* v3043 */,'aussenanlagen_pct','aussenanlagen',
   'ausst_aussenwaende','ausst_dach','ausst_fenster','ausst_innenwaende',
-  'ausst_decken','ausst_fussboeden','ausst_sanitaer','ausst_heizung','ausst_technik',
+  'ausst_decken','ausst_fussboeden','ausst_sanitaer','ausst_heizung','ausst_technik','ausst_anteile' /* v6590 */,
   'bes_bauteile','btl_gauben','btl_balkone','btl_vordach','btl_terrassen','btl_sonstige',
   'lzs_pct','brw_manuell','brw_anpassung_pct','brw_anpassung_grund','brw_stichtag',
   'wertermittlungsstichtag'   /* v3010 · leer = heute */
