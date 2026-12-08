@@ -1,15 +1,26 @@
 {
   "videos": {
     "spot-das-haus-hab-ich": {
-      "youtube_id": "yMlVlYh2IVU",
+      "youtube_id": "7ePRgUN_31E",
       "titel": "DealPilot · Das Haus hab ich. (Werbespot, 90 Sekunden)",
       "kategorie": "ueberblick",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-02T04:57:22.826Z",
+      "am": "2026-12-08T06:14:11.065Z",
+      "datei": "dealpilot-spot-das-haus-hab-ich-v1206b.mp4",
+      "ersetzt": [
+        {
+          "youtube_id": "yMlVlYh2IVU",
+          "datei": "dealpilot-spot-das-haus-hab-ich-v3730.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-02T04:57:22.826Z",
+          "ersetzt_am": "2026-12-08T06:14:11.065Z",
+          "status_jetzt": "unlisted"
+        }
+      ],
       "playlist": "PLEjvf_tx1sT4",
-      "vorschaubild": true,
-      "datei": "dealpilot-spot-das-haus-hab-ich-v3730.mp4"
+      "vorschaubild": true
     },
     "spot-das-haus-hab-ich-bestand": {
       "youtube_id": "q5fklZ-nqUg",
@@ -34,14 +45,23 @@
       "vorschaubild": true
     },
     "ueberblick-1-quick-boarding": {
-      "youtube_id": "zfWl3afpN9o",
+      "youtube_id": "dwiU1H-gbZ8",
       "titel": "DealPilot Überblick 1 · Quick-Check: vom Exposé zum ersten Urteil",
       "kategorie": "ueberblick",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-06T18:32:11.240Z",
-      "datei": "dealpilot-ueberblick-1-quick-check-v1206-sprecher.mp4",
+      "am": "2026-12-08T06:14:25.838Z",
+      "datei": "dealpilot-ueberblick-1-quick-check-v1207-sprecher.mp4",
       "ersetzt": [
+        {
+          "youtube_id": "zfWl3afpN9o",
+          "datei": "dealpilot-ueberblick-1-quick-check-v1206-sprecher.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-06T18:32:11.240Z",
+          "ersetzt_am": "2026-12-08T06:14:25.838Z",
+          "status_jetzt": "unlisted"
+        },
         {
           "youtube_id": "bhYXfua-7x0",
           "datei": "dealpilot-ueberblick-1-quick-boarding-v1130-sprecher.mp4",
@@ -56,14 +76,23 @@
       "vorschaubild": true
     },
     "ueberblick-2-objekt-bis-investment-pdf": {
-      "youtube_id": "bcqcBWwic10",
+      "youtube_id": "7PxNzU0Hjmw",
       "titel": "DealPilot Überblick 2 · Vom neuen Objekt zum DealScore und Investment-PDF",
       "kategorie": "ueberblick",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-06T18:32:26.516Z",
-      "datei": "dealpilot-ueberblick-2-objekt-bis-investment-pdf-v1206-sprecher.mp4",
+      "am": "2026-12-08T06:14:46.365Z",
+      "datei": "dealpilot-ueberblick-2-objekt-bis-investment-pdf-v1207-sprecher.mp4",
       "ersetzt": [
+        {
+          "youtube_id": "bcqcBWwic10",
+          "datei": "dealpilot-ueberblick-2-objekt-bis-investment-pdf-v1206-sprecher.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-06T18:32:26.516Z",
+          "ersetzt_am": "2026-12-08T06:14:46.365Z",
+          "status_jetzt": "unlisted"
+        },
         {
           "youtube_id": "SrFY0WBaNEo",
           "datei": "dealpilot-ueberblick-2-objekt-bis-investment-pdf-v1130-sprecher.mp4",
@@ -327,6 +356,83 @@
       "publishAt": "2026-12-21T16:00:00.000Z",
       "am": "2026-12-06T18:34:00.118Z",
       "datei": "dealpilot-modul-32-jahresabgleich-v1206b-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "ueberblick-0-einrichten": {
+      "youtube_id": "qyoKGXEEIWE",
+      "titel": "DealPilot Überblick 0 · Einrichten: die ersten Schritte",
+      "kategorie": "ueberblick",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-08T06:15:00.883Z",
+      "datei": "dealpilot-ueberblick-0-einrichten-v1207-sprecher.mp4",
+      "playlist": "PLEjvf_tx1sT4",
+      "vorschaubild": true
+    },
+    "modul-15-steuer-im-bestand": {
+      "youtube_id": "2XbN7cK8n_E",
+      "titel": "DealPilot Modul 15 · Steuer im Bestand",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-23T16:00:00.000Z",
+      "am": "2026-12-08T06:15:11.973Z",
+      "datei": "dealpilot-modul-15-steuer-im-bestand-v1130d-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-17-objekt-uebertragen": {
+      "youtube_id": "tvYpZvugxbE",
+      "titel": "DealPilot Modul 17 · Objekt übertragen: die DealPilot-Sicherung",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-25T16:00:00.000Z",
+      "am": "2026-12-08T06:15:22.309Z",
+      "datei": "dealpilot-modul-17-objekt-uebertragen-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-20-bankexport-portfolio": {
+      "youtube_id": "uI4N0qDRF-o",
+      "titel": "DealPilot Modul 20 · Bankexport Portfolio: alle Darlehen für die Bank",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-28T16:00:00.000Z",
+      "am": "2026-12-08T06:15:31.150Z",
+      "datei": "dealpilot-modul-20-bankexport-portfolio-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-21-portfolio-cockpit-und-pilot": {
+      "youtube_id": "T4hh3jZ_utE",
+      "titel": "DealPilot Modul 21 · Portfolio-Cockpit und Portfolio-Pilot",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-30T16:00:00.000Z",
+      "am": "2026-12-08T06:15:42.077Z",
+      "datei": "dealpilot-modul-21-portfolio-cockpit-und-pilot-v1130d-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-22-telegram-bot": {
+      "youtube_id": "j9Z-jNQf59o",
+      "titel": "DealPilot Modul 22 · Der Telegram-Bot: Portfolio im Chat",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2027-01-01T16:00:00.000Z",
+      "am": "2026-12-08T06:15:51.270Z",
+      "datei": "dealpilot-modul-22-telegram-bot-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-23-die-15-prozent-grenze": {
+      "youtube_id": "8XtYh7bFsuY",
+      "titel": "DealPilot Modul 23 · Die 15-%-Grenze: anschaffungsnahe Herstellungskosten",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2027-01-04T16:00:00.000Z",
+      "am": "2026-12-08T06:16:03.040Z",
+      "datei": "dealpilot-modul-23-die-15-prozent-grenze-v3730-sprecher.mp4",
       "playlist": "PLfNYJbBqHAJQ",
       "vorschaubild": true
     }
