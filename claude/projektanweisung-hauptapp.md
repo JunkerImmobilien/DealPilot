@@ -47157,3 +47157,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `a04e5f637` (v6970), `d47e28aac` (v6970a), Zusammenführungen mit `origin/staging`. Staging per pull (nur Frontend).
 - **Nachweis:** Kartenzeile 1280: 206/234 → 77 px, 390: 406/444 → 174 px (Habighorst, Herford ETW; Konstanz 77/174, Würzburg 100/197). Hinweis im Fenster (844 bis 1264 von 1280). Bilder `Dateien/Demos/stufenkarten-kompakt-2026-12-08/`.
 - **Rest:** Marcels Abnahme K gegen A/B, dann Prod.
+
+## Rollout-Journal · 08.12.2026 · v6900 bis v6900b gutachten.org: Partner-API 0.2.0, Formular-Revision 2026-12-01.2, Strecke Sachsenstraße/Westerfeldstr. (nur Staging)
+
+- **Was:** Marcel 08.12.: Kunden-Mail der Ersteinschätzung abschalten, Ersteinschätzung und Beauftragung für Sachsenstraße 18 und Westerfeldstr. 140 über Staging. Kein belegter Feldname für den Mail-Schalter (Vertrag 0.2.0: nur Antwortfeld `customerEmailWillBeSentByEvalion`, gemessen true), deshalb nur festgehalten (`ergebnis.kunden_mail`). Behoben: Ergebnis ohne Mittelwert (Untergrenze der Spanne, `ergebnisNormal`), bedingte Pflicht im obersten `schema.allOf` (`gutachterpartner-abbildung.js`), Reiter `property`/`documents`/`requester`, versteckte Geokodierungsfelder, Liste ohne Jahreszahl.
+- **Commit:** `3c0eae17b` (v6900), `b09117519` (v6900a), `8e4aefacd` (v6900b), Konstanten `1892141f3`, `180373a7a`. Staging: Backend neu gebaut, Buster v6900a.
+- **Nachweis:** Headless-Chrome, Konto info@, Objekte md5 unverändert. Ersteinschätzung 26DP04224 (33 bis 37 J., 4,8 s) und 26DP04225 (18 bis 22 J., 4,7 s); Aufträge 26DP04227 (1.383 €) und 26DP04229 (1.150 €) `ordered` beim Partner (Testumgebung). evalion-pruefen 117/117, Gegenproben rot wie erwartet, buster-ebenen SAUBER. `GUTACHTEN_BEAUFTRAGUNG_AKTIV` für die Aufträge true, danach false (`.env` = Sicherung `/root/backups/env-staging-20261208-0921-vor-gutachten`).
+- **Rest:** Feldname des Mail-Schalters beim Partner erfragen (Frage in wissen 08.12.), Entscheidung Untergrenze/Mitte der Spanne, Entwürfe 26DP04226/26DP04228 bleiben beim Partner (Testumgebung).
