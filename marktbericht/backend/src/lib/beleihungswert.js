@@ -573,8 +573,13 @@ function _beleihungswert(eingaben, parameter) {
     leerN ? leerN + ' leere Einheit(en) mit der nachhaltigen Miete' : '', stp ? 'Stellplätze ' + de(r0(stp)) + ' €' : '', reGew ? 'Gewerbe ' + de(r0(reGew)) + ' €' : '']
     .filter(Boolean).join(', ');
   zz('Rohertrag, nachhaltig', reBel, (reDetail ? reDetail + '. ' : '') + 'Vertragsmiete, höchstens die nachhaltig erzielbare Miete' + (reBericht != null && reBericht !== reBel ? ' (Bericht ' + de(r0(reBericht)) + ' €)' : ''), '§ 10 Abs. 1 BelWertV');
-  zz('− Bewirtschaftungskosten', bwk, 'Verwaltung ' + de(r0(verw)) + ' €, Instandhaltung ' + de(r0(inst)) + ' €, Mietausfallwagnis ' + de(r0(maw)) + ' €'
-    + (sonst > 0 ? ', sonstige nicht umlegbare Kosten ' + de(r0(sonst)) + ' €' : '') + '. Zusammen ' + pct(reBel > 0 ? bwk / reBel * 100 : 0)
+  /* v6850 · ohne Einzelansaetze (Modell des Ausschusses fuehrt eine Quote) nur die Quote nennen, sonst stuenden
+     dort „Verwaltung 0 €“ und Teile, die nicht die Summe ergeben (gemessen an Bericht 598, Staging) */
+  zz('− Bewirtschaftungskosten', bwk, (teileBekannt
+    ? 'Verwaltung ' + de(r0(verw)) + ' €, Instandhaltung ' + de(r0(inst)) + ' €, Mietausfallwagnis ' + de(r0(maw)) + ' €'
+      + (sonst > 0 ? ', sonstige nicht umlegbare Kosten ' + de(r0(sonst)) + ' €' : '')
+    : 'Quote des Berichts' + (quoteM != null ? ' ' + pct(quoteM * 100) : '') + ' auf den Rohertrag, Einzelansätze weist das Modell nicht aus. Geprüft: Mietausfallwagnis mindestens ' + de(r0(mawMin)) + ' €')
+    + '. Zusammen ' + pct(reBel > 0 ? bwk / reBel * 100 : 0)
     + ' des Rohertrags' + (bwkWeg === 'mindestquote_15' ? ', angehoben auf die Mindestquote von 15 %' : ', mindestens 15 % ohne sonstige Kosten'),
     '§ 11 Abs. 2 BelWertV, Anlage 1');
   zz('= Reinertrag', r0(rein), '', '§ 9 Abs. 1 BelWertV', { summe: true });
