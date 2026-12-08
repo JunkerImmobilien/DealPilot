@@ -1618,7 +1618,11 @@ function _calcImmediate(){
     if (ohneVerfahren && typeof window.dpMbAbrufZeigen === 'function') { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-outline'; b.style.cssText = 'margin-left:6px;padding:2px 8px;font-size:11.5px'; b.textContent = 'Stufe 3 abrufen'; b.onclick = function () { try { localStorage.setItem('dp_mb_stufe', '3'); } catch (e) {} window.dpMbAbrufZeigen(); }; h.appendChild(b); }
   })(); } catch (_eWh) {}
   var gs_a=v('gsfl')*(v('mea')/100);
-  st('gs_ant',gs_a.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' m²');  /* v3023: stand „58.60 m²" */st('bodenwert',fE(gs_a*v('brw')));
+  st('gs_ant',gs_a.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' m²');  /* v3023: stand „58.60 m²" */
+  /* v6610 flurstueck-1 · Das Hinterland (Block Bauteile & Grundstück) stand im Marktbericht im Bodenwert, hier
+     nicht: 950 m² × 90 € zeigte 42.750 € statt (85.500 + 828 × 5) × 50 % = 44.820 €. Nur mit beiden Angaben. */
+  var _hlQm=v('hinterland_qm'),_hlEur=v('hinterland_eur_qm'),_hlBw=(_hlQm>0&&_hlEur>0)?_hlQm*_hlEur*(v('mea')/100):0;
+  st('bodenwert',fE(gs_a*v('brw')+_hlBw)+(_hlBw>0?' (inkl. Hinterland '+fE(_hlBw)+')':''));
   var nkm=v('nkm'),ze=v('ze'),uf=v('umlagef');
   var wm_m=nkm+ze+uf,wm_j=wm_m*12,nkm_j=(nkm+ze)*12;
   /* ══ v2484 · EINE WARMMIETE ══════════════════════════════════════════
