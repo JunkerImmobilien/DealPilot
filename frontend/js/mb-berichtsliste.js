@@ -34,10 +34,21 @@
        sie je Abruf amtlich, eine Übernahme schreibt sie als eigenen
        Ansatz fest. Fenster schließt nur über Schließen, × oder Esc.
    Rechnet nichts neu: alle Zahlen stehen so im Bericht.
+
+   v6690 · Marcel 08.12.2026: „Du zeigst jetzt die ganze Liste an. Vielleicht zeigen wir immer nur den ersten
+   aktiven Marktbericht … oben in die Zeile kompakt, da, wo wir die Stufen haben … und dann geht bei beiden,
+   egal welcher Modus, ein Modal auf im DealPilot-Stil, wo man die Liste der Marktberichte hat, die man sich
+   ansehen kann, die man auch löschen kann.“
+     · Kopfzeile der Box „Marktbericht abrufen“ (#oe-mb-letzter): NUR der jüngste eingeblendete Bericht,
+       gleich welche Stufe: Datum, Stufe, Wert, Ansehen/PDF, „Alle Berichte (n)“, bei Kapitalanlage
+       „in Deal-Aktion →“. Die große Liste in der Box (v6640) ist weg.
+     · Fenster „Marktberichte dieses Objekts“ (#dp-mbl-ov, Boarding-Rahmen): Liste mit Ansehen, PDF,
+       Werte übernehmen, Ausblenden; Vorschläge für Altberichte; Ausgeblendete mit „wieder einblenden“.
+     · Löschen = Ausblenden (#_mb_ausgeblendet am Objekt), nie endgültig, kein Backend-Aufruf.
    ═══════════════════════════════════════════════════════════════════════ */
 (function (global) {
   if (global.DpMbBerichte) return;
-  var VERSION = 'v6640';
+  var VERSION = 'v6690';
   /* Automatisch gefragt wird nur bei Berichten ab Einführung dieser Rückfrage. Ältere Stufe-3-Berichte stehen in
      der Liste mit „Werte übernehmen“, sonst ginge das Fenster beim ersten Öffnen an jedem Bestandsobjekt auf. */
   var AB = Date.parse('2026-12-08T00:00:00Z');
@@ -180,28 +191,43 @@
     var G = 'var(--wl-c9a84c, #C9A84C)', GD = 'var(--wl-b8932f, #b8932f)', T = 'var(--ch, #2A2727)', M = 'var(--muted, #7A7370)', L = 'var(--border-g, #e9dcb3)';
     var s = doc.createElement('style'); s.id = 'dp-mbl-stil';
     s.textContent = [
-      '.oe-mbl{margin-top:12px;border:1px solid ' + L + ';background:var(--karte, #FBF6E9);border-radius:10px;overflow:hidden;font-size:12.5px;color:' + T + '}',
-      '.oe-mbl-kopf{display:flex;align-items:baseline;gap:10px;padding:9px 12px;border-bottom:1px solid ' + L + '}',
-      '.oe-mbl-kopf b{font:600 12px Inter,system-ui,sans-serif;letter-spacing:.3px;text-transform:uppercase}',
-      '.oe-mbl-kopf span{color:' + M + ';font-size:11.5px}',
-      '.oe-mbl-z{display:grid;grid-template-columns:92px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid ' + L + '}',
-      '.oe-mbl-z:first-of-type{border-top:0}',
+      /* v6690 · der jüngste aktive Bericht kompakt in der Kopfzeile der Box „Marktbericht abrufen“ (über den Stufen) */
+      '#oe-abruf-box > .card-title{flex-wrap:wrap;row-gap:6px}',
+      '#oe-abruf-box > .card-title.mbk-an .oe-ct-hint{display:none}',
+      '.oe-mbk{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;text-transform:none;letter-spacing:0;font:400 12px Inter,system-ui,sans-serif;color:' + T + '}',
+      '.oe-mbk:empty{display:none}',
+      '.oe-mbk-lbl{font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase;color:' + M + '}',
+      '.oe-mbk-dat{font:600 12px "JetBrains Mono",monospace}',
+      '.oe-mbk-wert{font:700 12.5px "JetBrains Mono",monospace;white-space:nowrap}.oe-mbk-wert small{font:500 10.5px Inter,system-ui,sans-serif;color:' + M + ';margin-left:2px}',
+      '.oe-mbk-leer{color:' + M + '}',
+      '.oe-mbk .oe-btn{padding:3px 9px !important;font-size:11.5px !important;min-height:0 !important;line-height:1.4}',
+      '.oe-mbk-alle,.oe-mbk-deal{border:0;background:none;padding:3px 2px;font:600 11.5px Inter,system-ui,sans-serif;color:' + GD + ';cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:' + L + ';white-space:nowrap}',
+      '.oe-mbk-alle:hover,.oe-mbk-deal:hover{text-decoration-color:' + G + '}',
+      '.oe-mbl-pille{display:inline-block;font:600 9.5px "JetBrains Mono",monospace;padding:1px 6px;border-radius:4px;border:1px solid ' + G + ';color:' + GD + ';margin-left:6px;vertical-align:1px;letter-spacing:0;text-transform:none}',
+      '.oe-mbk .oe-mbl-pille{margin-left:0}',
+      '.oe-mbl-pille.neu{background:' + G + ';color:#050505}',
+      '@media (max-width:620px){.oe-mbk{margin-left:0;flex-basis:100%}.oe-mbk .oe-btn,.oe-mbk-alle,.oe-mbk-deal{min-height:36px !important}}',
+      /* Fenster „Marktberichte dieses Objekts“: Bausteine von object-actions.js / modal-boarding-skin.js (.oabi-*) */
+      '.oabi-ov.dp-mbl-mode .oabi-modal{width:min(880px,100%);max-height:92vh;display:flex;flex-direction:column}',
+      '.dp-mbl-mode .oabi-body{padding:6px 22px 16px;font:400 13px/1.5 Inter,system-ui,sans-serif;color:' + T + ';overflow:auto}',
+      '.oe-mbl-z{display:grid;grid-template-columns:92px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid ' + L + ';font-size:12.5px}',
+      '.oe-mbl-z:first-child{border-top:0}',
       '.oe-mbl-dat{font-family:"JetBrains Mono",monospace;font-size:11.5px}.oe-mbl-dat small{display:block;color:' + M + ';font-size:10.5px}',
       '.oe-mbl-art{min-width:0}.oe-mbl-art b{font-weight:600}.oe-mbl-art small{display:block;color:' + M + ';font-size:11px;line-height:1.35}',
       '.oe-mbl-wert{font-family:"JetBrains Mono",monospace;font-weight:700;text-align:right;white-space:nowrap}.oe-mbl-wert small{display:block;font:600 9.5px Inter,system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:' + GD + '}',
       '.oe-mbl-akt{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}',
-      '.oe-mbl .oe-btn.solid{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),' + G + ' 55%,' + GD + ');color:#050505;border-color:transparent;font-weight:600}',
-      '.oe-mbl-pille{display:inline-block;font:600 9.5px "JetBrains Mono",monospace;padding:1px 6px;border-radius:4px;border:1px solid ' + G + ';color:' + GD + ';margin-left:6px;vertical-align:1px}',
-      '.oe-mbl-pille.neu{background:' + G + ';color:#050505}',
-      '.oe-mbl-mehr{display:none}.oe-mbl.offen .oe-mbl-mehr{display:block}',
-      '.oe-mbl-tog{display:block;width:100%;border:0;border-top:1px dashed ' + L + ';background:none;padding:7px;font:600 11px Inter,system-ui,sans-serif;color:' + GD + ';cursor:pointer}',
-      '.oe-mbl-tog .w{display:none}.oe-mbl.offen .oe-mbl-tog .m{display:none}.oe-mbl.offen .oe-mbl-tog .w{display:inline}',
-      '.oe-mbl-leer{padding:10px 12px;color:' + M + '}',
-      '.oe-mbl-vor{border-top:1px solid ' + L + ';background:color-mix(in srgb, ' + G + ' 5%, #fff);padding:8px 12px 4px}',
-      '.oe-mbl-vor p{margin:0 0 6px;color:' + M + ';font-size:11.5px;line-height:1.45}',
-      '.oe-mbl-vor .oe-mbl-z{padding:6px 0;border-top:1px dashed ' + L + '}',
-      '@media (max-width:620px){.oe-mbl-z{grid-template-columns:78px minmax(0,1fr);row-gap:4px}.oe-mbl-wert{text-align:left;grid-column:2}.oe-mbl-akt{grid-column:1/-1;justify-content:flex-start}}',
-      /* Fenster: Bausteine von object-actions.js / modal-boarding-skin.js (.oabi-*) */
+      '.dp-mbl-mode .oe-btn.solid{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),' + G + ' 55%,' + GD + ');color:#050505;border-color:transparent;font-weight:600}',
+      '.oe-mbl-aus{color:' + M + ' !important}',
+      '.oe-mbl-teil{margin:14px 0 2px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase;color:' + M + '}',
+      '.oe-mbl-teil+p{margin:0 0 4px;color:' + M + ';font-size:11.5px;line-height:1.45}',
+      '.oe-mbl-leer{padding:14px 0;color:' + M + '}',
+      '.oe-mbl-hinweis{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;padding:8px 12px;border:1px solid ' + L + ';border-radius:8px;background:color-mix(in srgb, ' + G + ' 7%, #fff);font-size:12.5px}',
+      '.oe-mbl-hinweis span{flex:1;min-width:180px}',
+      '.oe-mbl-ausgeblendet .oe-mbl-z{opacity:.72}',
+      '.dp-mbl-mode .oabi-foot{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap}.dp-mbl-mode .oabi-foot>span{flex:1;color:' + M + ';font-size:12px}',
+      '@media (max-width:640px){.oabi-ov.dp-mbl-mode{padding:0;align-items:stretch}.oabi-ov.dp-mbl-mode .oabi-modal{max-height:none;height:100%;width:100%;border-radius:0;border:0}.dp-mbl-mode .oabi-body{padding:4px 14px 12px}'
+        + '.oe-mbl-z{grid-template-columns:78px minmax(0,1fr);row-gap:6px}.oe-mbl-wert{text-align:left;grid-column:2}.oe-mbl-akt{grid-column:1/-1;justify-content:flex-start}.oe-mbl-akt .oe-btn{min-height:40px}.dp-mbl-mode .oabi-foot>span{display:none}}',
+      /* Fenster „Werte übernehmen“ (v6640) */
       '.oabi-ov.dp-mbu-mode .oabi-modal{width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column}',
       '.dp-mbu-mode .oabi-body{padding:14px 22px 16px;font:400 13px/1.5 Inter,system-ui,sans-serif;color:' + T + ';overflow:auto}',
       '.dp-mbu-t{width:100%;border-collapse:collapse;font-size:12.5px}',
@@ -221,19 +247,97 @@
     doc.head.appendChild(s);
   }
 
-  /* ── Liste ───────────────────────────────────────────────────────── */
-  var Z = { key: null, lauf: 0, liste: [], vor: [], laedt: false, offen: false, zuordnenFrage: null };
-  function host() {
-    var h = $('oe-mb-berichte');
-    if (h) return h;
-    var foot = doc.querySelector('#oe-abruf-box .oe-abruf-foot');
-    if (!foot) return null;
-    h = doc.createElement('div'); h.id = 'oe-mb-berichte'; h.className = 'oe-mbl';
-    foot.parentNode.insertBefore(h, foot.nextSibling);
-    /* „Berichte ansehen →“ zeigt jetzt hierher (v6640), nicht mehr in die Deal-Aktion */
-    var b = $('oe-mb-liste'); if (b) b.title = 'Gespeicherte Berichte dieses Objekts, gleich hier darunter';
+  /* ── Zustand ─────────────────────────────────────────────────────── */
+  var Z = { key: null, lauf: 0, liste: [], vor: [], laedt: false, zuordnenFrage: null, ausFrage: null, zuletztAus: null };
+
+  /* ── Ausblenden statt Löschen (v6690) ──────────────────────────────
+     Marcel 08.12.2026: „… die man sich ansehen kann, die man auch löschen kann“. Gelöscht wird nichts
+     (Memory verloren-statt-loeschen): der Bericht bleibt in der Datenbank, das Objekt merkt sich nur, dass er
+     ausgeblendet ist (#_mb_ausgeblendet, {report_id: Zeitpunkt}, gespeichert wie jedes Feld, beim Laden
+     zurückgesetzt). Kein Aufruf ans Backend, also auch keine Wirkung auf das Kontingent (ein Abruf bleibt
+     verbraucht). Übernommene Werte (#_mb_uebernahme) und die Karte (#_mb_state) bleiben, wie sie sind: was im
+     Objekt steht, ist eine Angabe des Objekts, kein Teil der Liste. Wieder einblenden im Fenster. */
+  function aus() { try { var o = JSON.parse(fv('_mb_ausgeblendet') || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function istAus(rid) { return Object.prototype.hasOwnProperty.call(aus(), String(rid | 0)); }
+  function ausSetzen(o) {
+    var e = $('_mb_ausgeblendet'); if (!e) return false;
+    e.value = Object.keys(o).length ? JSON.stringify(o) : '';
+    try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {}
+    return true;
+  }
+  function aktive() { return Z.liste.filter(function (x) { return !istAus(x.report_id); }); }
+  function ausgeblendete() { return Z.liste.filter(function (x) { return istAus(x.report_id); }); }
+  function geaendert() {
+    zeichnen();
+    try { global.dispatchEvent(new CustomEvent('dp:mb-berichte-geaendert')); } catch (e) {}
+  }
+  function ausblenden(rid) {
+    rid = rid | 0; if (!rid) return false;
+    var o = aus(); o[String(rid)] = new Date().toISOString();
+    if (!ausSetzen(o)) return false;
+    Z.zuletztAus = rid; Z.ausFrage = null;
+    speichern(); geaendert();
+    return true;
+  }
+  function einblenden(rid) {
+    rid = rid | 0;
+    var o = aus(); if (!Object.prototype.hasOwnProperty.call(o, String(rid))) return false;
+    delete o[String(rid)];
+    if (!ausSetzen(o)) return false;
+    if (Z.zuletztAus === rid) Z.zuletztAus = null;
+    speichern(); geaendert();
+    return true;
+  }
+  function zeileVon(rid) { return Z.liste.filter(function (x) { return (x.report_id | 0) === (rid | 0); })[0] || null; }
+  /* Rückfrage vor dem Ausblenden: Karte am Knopf (dp-bestaetigen.js), ohne sie zweiter Klick */
+  function ausblendenFragen(rid, anker) {
+    rid = rid | 0; var h = zeileVon(rid);
+    var was = h ? 'Bericht vom ' + datum(h.created_at) + ', ' + uhr(h.created_at) + ' Uhr (Stufe ' + (h.wert_stufe || '?') + ').\n\n' : '';
+    var text = was + 'Gelöscht wird nichts: der Bericht bleibt gespeichert und lässt sich im Fenster „Alle Berichte“ unter „Ausgeblendet“ wieder einblenden. Übernommene Werte bleiben im Objekt, das Kontingent ändert sich nicht.';
+    if (global.DpBestaetigen && typeof DpBestaetigen.frage === 'function') {
+      return DpBestaetigen.frage({ titel: 'Diesen Bericht ausblenden?', text: text, ja: 'Ausblenden', nein: 'Abbrechen', anker: anker || null })
+        .then(function (ok) { if (ok) { ausblenden(rid); if (typeof global.toast === 'function') toast('Bericht ausgeblendet, er bleibt gespeichert'); } return !!ok; });
+    }
+    if (Z.ausFrage !== rid) { Z.ausFrage = rid; zeichnen(); return Promise.resolve(false); }
+    ausblenden(rid); return Promise.resolve(true);
+  }
+
+  /* ── Kopfzeile: nur der jüngste aktive Bericht (v6690) ─────────────
+     Marcel 08.12.2026: „Wir zeigen immer nur den ersten an … oben in die Zeile kompakt, da, wo wir die Stufen
+     haben.“ Die Zeile steht im Kopf der Box „Marktbericht abrufen“, gleich welche Stufe der Bericht hat.
+     Gemessen auf Staging 1280 px: Kopf 959 px breit, Titel rund 160 px, frei rund 790 px; der Hinweis
+     „Stufe frei wählbar …“ (209 px) weicht, solange die Zeile steht. Darunter bricht sie in eine eigene Zeile um. */
+  function kapitalanlage() { return !(doc.body && doc.body.classList && doc.body.classList.contains('eig-obj')); }
+  function streifenHost() {
+    var h = $('oe-mb-letzter'); if (h) return h;
+    var t = doc.querySelector('#oe-abruf-box > .card-title'); if (!t) return null;
+    h = doc.createElement('span'); h.id = 'oe-mb-letzter'; h.className = 'oe-mbk'; t.appendChild(h);
     return h;
   }
+  function refVon(h) { return /^[0-9a-f-]{36}$/i.test(String(h.external_ref || '')) ? String(h.external_ref) : ''; }
+  function knoepfe(h) {
+    var rid = h.report_id | 0, drei = String(h.wert_stufe) === '3';
+    return (drei ? '<button type="button" class="oe-btn btn-clean" data-mbl-ansehen="' + rid + '" data-mbl-ref="' + esc(refVon(h)) + '" title="Profi-Bericht ansehen, dort auch drucken oder als PDF speichern">Ansehen</button>' : '')
+      + '<button type="button" class="oe-btn btn-clean" data-mbl-pdf="' + rid + '" title="Marktbericht als PDF (Profi-Bericht)">PDF</button>';
+  }
+  function streifenHtml() {
+    if (!key()) return '';
+    var A = aktive(), n = A.length;
+    var alle = '<button type="button" class="oe-mbk-alle btn-clean" id="oe-mb-liste" title="Alle Marktberichte dieses Objekts: ansehen, PDF, Werte übernehmen, ausblenden">Alle Berichte (' + n + ')</button>';
+    var deal = kapitalanlage() ? '<button type="button" class="oe-mbk-deal btn-clean" data-mbl-deal="1" title="Zur Liste der Marktberichte im Reiter Deal-Aktion">in Deal-Aktion →</button>' : '';
+    if (Z.laedt && !Z.liste.length) return '<span class="oe-mbk-leer">Berichte werden gelesen …</span>';
+    if (!n) return '<span class="oe-mbk-leer">' + (Z.liste.length ? 'Kein eingeblendeter Bericht' : 'Noch kein Bericht') + '</span>' + (Z.liste.length || Z.vor.length ? alle : '') + deal;
+    var h = A[0], w = hauptwert(h), st = String(h.wert_stufe || '');
+    var wert = w.haupt ? eur(w.haupt.wert) : (w.mpi ? eur(w.mpi.wert) : '–');
+    var wArt = w.haupt ? 'Verkehrswert' : (w.mpi ? 'Marktpreisindikation' : 'kein Wert');
+    return '<span class="oe-mbk-lbl">Letzter Bericht</span>'
+      + '<span class="oe-mbk-dat" title="' + esc(uhr(h.created_at)) + ' Uhr">' + datum(h.created_at) + '</span>'
+      + '<span class="oe-mbl-pille">Stufe ' + esc(st || '?') + '</span>'
+      + '<span class="oe-mbk-wert" data-mbk-rid="' + (h.report_id | 0) + '" title="' + esc(wArt + (w.haupt ? ' (' + w.haupt.art + ')' : '')) + '">' + wert + '<small>' + wArt + '</small></span>'
+      + knoepfe(h) + alle + deal;
+  }
+
+  /* ── Zeile im Fenster ────────────────────────────────────────────── */
   function zeileHtml(h, o) {
     var w = hauptwert(h), rid = h.report_id | 0, st = w.stufe;
     var drei = st === '3';
@@ -244,11 +348,12 @@
     var wert = w.haupt
       ? '<div class="oe-mbl-wert">' + eur(w.haupt.wert) + '<small>Verkehrswert · ' + esc(w.haupt.art) + '</small></div>'
       : (w.mpi ? '<div class="oe-mbl-wert">' + eur(w.mpi.wert) + '<small>Marktpreisindikation</small></div>' : '<div class="oe-mbl-wert"><small>kein Wert</small></div>');
-    var ref = /^[0-9a-f-]{36}$/i.test(String(h.external_ref || '')) ? String(h.external_ref) : '';
-    var akt = o.vorschlag
-      ? '<button type="button" class="oe-btn btn-clean" data-mbl-zuordnen="' + rid + '">' + (Z.zuordnenFrage === rid ? 'wirklich zuordnen?' : 'diesem Objekt zuordnen') + '</button>'
-      : '<button type="button" class="oe-btn btn-clean" data-mbl-pdf="' + rid + '" data-mbl-ref="' + esc(ref) + '" data-mbl-drei="' + (drei ? 1 : 0) + '">PDF</button>'
-        + (drei ? '<button type="button" class="oe-btn btn-clean' + (o.neuster ? ' solid' : '') + '" data-mbl-uebernehmen="' + rid + '">Werte übernehmen</button>' : '');
+    var akt;
+    if (o.vorschlag) akt = '<button type="button" class="oe-btn btn-clean" data-mbl-zuordnen="' + rid + '">' + (Z.zuordnenFrage === rid ? 'wirklich zuordnen?' : 'diesem Objekt zuordnen') + '</button>';
+    else if (o.ausgeblendet) akt = '<button type="button" class="oe-btn btn-clean" data-mbl-ein="' + rid + '">wieder einblenden</button>';
+    else akt = knoepfe(h)
+      + (drei ? '<button type="button" class="oe-btn btn-clean' + (o.neuster ? ' solid' : '') + '" data-mbl-uebernehmen="' + rid + '">Werte übernehmen</button>' : '')
+      + '<button type="button" class="oe-btn btn-clean oe-mbl-aus" data-mbl-aus="' + rid + '" title="Aus der Liste nehmen. Der Bericht bleibt gespeichert und lässt sich wieder einblenden.">' + (Z.ausFrage === rid ? 'wirklich ausblenden?' : 'Ausblenden') + '</button>';
     var pillen = '<span class="oe-mbl-pille">Stufe ' + esc(st || '?') + '</span>'
       + (o.uebernommen ? '<span class="oe-mbl-pille neu">übernommen</span>' : '');
     return '<div class="oe-mbl-z" data-mbl-rid="' + rid + '">'
@@ -256,32 +361,83 @@
       + '<div class="oe-mbl-art"><b>' + art + '</b>' + pillen + (neben.length ? '<small>' + esc(neben.join(' · ')) + '</small>' : '') + (o.vorschlag && h.address ? '<small>' + esc(h.address) + '</small>' : '') + '</div>'
       + wert + '<div class="oe-mbl-akt">' + akt + '</div></div>';
   }
-  function zeichnen() {
-    var h = host(); if (!h) return;
-    stil();
-    if (!key()) { h.innerHTML = ''; h.style.display = 'none'; return; }
-    h.style.display = '';
-    var L = Z.liste, S = stand();
-    var neusterDrei = L.filter(function (x) { return String(x.wert_stufe) === '3'; })[0];
-    var kopf = '<div class="oe-mbl-kopf"><b>Berichte dieses Objekts</b><span>' + (Z.laedt && !L.length ? 'werden gelesen …' : L.length + (L.length === 1 ? ' Bericht' : ' Berichte') + (L.length ? ', neueste zuerst' : '')) + '</span></div>';
-    var rumpf = '';
-    if (!L.length && !Z.laedt) rumpf = '<div class="oe-mbl-leer">Noch kein Marktbericht für dieses Objekt. Abrufen oben in dieser Box.</div>';
-    var zeilen = L.map(function (x) { return zeileHtml(x, { neuster: x === neusterDrei, uebernommen: S.rid && Number(S.rid) === (x.report_id | 0) }); });
-    rumpf += zeilen.slice(0, OFFEN).join('');
-    if (zeilen.length > OFFEN) rumpf += '<div class="oe-mbl-mehr">' + zeilen.slice(OFFEN).join('') + '</div>'
-      + '<button type="button" class="oe-mbl-tog btn-clean" data-mbl-tog="1"><span class="m">' + (zeilen.length - OFFEN) + ' weitere anzeigen</span><span class="w">weniger anzeigen</span></button>';
-    if (Z.vor.length) {
-      rumpf += '<div class="oe-mbl-vor"><p><b>' + Z.vor.length + (Z.vor.length === 1 ? ' älterer Bericht' : ' ältere Berichte') + ' ohne Objektbezug</b> an genau dieser Anschrift, erstellt in der früheren Marktbericht-Ansicht. '
-        + 'Sie gehören keinem Objekt und fehlen deshalb oben. Zugeordnet wird nur auf deinen Klick.</p>'
-        + Z.vor.map(function (x) { return zeileHtml(x, { vorschlag: true }); }).join('') + '</div>';
+
+  /* ── Fenster „Marktberichte dieses Objekts“ (v6690) ────────────────
+     EINE Liste für alle Stellen: Kopfzeile im Reiter Objekt bzw. Haus (beide Modi), Absprung aus der Deal-Aktion,
+     dpMbBerichteZeigen. Boarding-Rahmen (modal-boarding-skin.js), schließt nur über Schließen, × oder Esc. */
+  function fensterListe() {
+    var ov = $('dp-mbl-ov'); if (!ov) return;
+    var A = aktive(), B = ausgeblendete(), S = stand();
+    var neusterDrei = A.filter(function (x) { return String(x.wert_stufe) === '3'; })[0];
+    var sub = ov.querySelector('.oabi-sub');
+    if (sub) sub.textContent = Z.laedt && !Z.liste.length ? 'Berichte werden gelesen …'
+      : (A.length ? A.length + (A.length === 1 ? ' Bericht' : ' Berichte') + ', neueste zuerst' : 'Kein eingeblendeter Bericht')
+        + (B.length ? ', ' + B.length + ' ausgeblendet' : '') + '. Ansehen, als PDF laden, Werte übernehmen. Ausblenden löscht nichts.';
+    var r = '';
+    if (Z.zuletztAus && istAus(Z.zuletztAus)) {
+      var hz = zeileVon(Z.zuletztAus);
+      r += '<div class="oe-mbl-hinweis"><span>Bericht' + (hz ? ' vom ' + datum(hz.created_at) + ', ' + uhr(hz.created_at) + ' Uhr,' : '') + ' ausgeblendet. Er bleibt gespeichert.</span>'
+        + '<button type="button" class="oe-btn btn-clean" data-mbl-ein="' + (Z.zuletztAus | 0) + '">Rückgängig</button></div>';
     }
-    h.className = 'oe-mbl' + (Z.offen ? ' offen' : '');
-    h.innerHTML = kopf + rumpf;
+    if (!A.length && !Z.laedt) r += '<div class="oe-mbl-leer">' + (B.length ? 'Alle Berichte sind ausgeblendet, siehe unten.' : 'Noch kein Marktbericht für dieses Objekt. Abgerufen wird in der Box „Marktbericht abrufen“.') + '</div>';
+    r += '<div class="oe-mbl-teil-liste">' + A.map(function (x) { return zeileHtml(x, { neuster: x === neusterDrei, uebernommen: S.rid && Number(S.rid) === (x.report_id | 0) }); }).join('') + '</div>';
+    if (Z.vor.length) {
+      r += '<div class="oe-mbl-teil">Vorschläge · ' + Z.vor.length + (Z.vor.length === 1 ? ' älterer Bericht' : ' ältere Berichte') + ' ohne Objektbezug</div>'
+        + '<p>An genau dieser Anschrift, erstellt in der früheren Marktbericht-Ansicht. Sie gehören keinem Objekt. Zugeordnet wird nur auf deinen Klick.</p>'
+        + '<div>' + Z.vor.map(function (x) { return zeileHtml(x, { vorschlag: true }); }).join('') + '</div>';
+    }
+    if (B.length) {
+      r += '<div class="oe-mbl-teil">Ausgeblendet · ' + B.length + '</div><p>Gespeichert, nur aus den Listen genommen.</p>'
+        + '<div class="oe-mbl-ausgeblendet">' + B.map(function (x) { return zeileHtml(x, { ausgeblendet: true }); }).join('') + '</div>';
+    }
+    var body = ov.querySelector('.oabi-body'); if (body) body.innerHTML = r;
+  }
+  function fensterOeffnen() {
+    stil();
+    var alt = $('dp-mbl-ov'); if (alt) alt.parentNode.removeChild(alt);
+    var ov = doc.createElement('div'); ov.className = 'oabi-ov dp-mbl-mode'; ov.id = 'dp-mbl-ov';
+    ov.innerHTML = '<div class="oabi-modal" role="dialog" aria-modal="true" aria-label="Marktberichte dieses Objekts">'
+      + '<div class="oabi-head"><span></span><h3>Marktberichte dieses Objekts</h3></div>'
+      + '<div class="oabi-sub"></div><div class="oabi-body"></div>'
+      /* der erste Knopf ohne .primary ist „Schließen“: das × des Boarding-Rahmens klickt genau ihn */
+      + '<div class="oabi-foot"><button type="button" class="oabi-btn" data-mbl-zu="1">Schließen</button><span>Gespeichert bleibt jeder Bericht, auch ein ausgeblendeter.</span>'
+      + (kapitalanlage() ? '<button type="button" class="oabi-btn" data-mbl-deal="1">Liste in der Deal-Aktion</button>' : '') + '</div></div>';
+    doc.body.appendChild(ov);
+    function escL(e) {
+      if (e.key !== 'Escape' || $('dp-mbl-ov') !== ov) return;
+      /* ein Fenster darüber (Übernahme, Profi-Vorschau, Rückfrage) schließt zuerst */
+      if ($('dp-mbu-ov') || $('dp-profi-vorschau') || doc.querySelector('.dp-bst')) return;
+      fensterZu();
+    }
+    ov._escL = escL;
+    doc.addEventListener('keydown', escL);
+    /* kein Klick daneben: am Hintergrund hängt kein Schließen, Klicks laufen über den Handler unten (data-mbl-*) */
+    fensterListe();
+    try { var f = ov.querySelector('[data-mbl-zu]'); if (f) f.focus({ preventScroll: true }); } catch (e) {}
+    return ov;
+  }
+  function fensterZu() {
+    var ov = $('dp-mbl-ov'); if (!ov) return;
+    if (ov._escL) doc.removeEventListener('keydown', ov._escL);
+    ov.parentNode.removeChild(ov);
+    Z.zuletztAus = null; Z.ausFrage = null; Z.zuordnenFrage = null;
+  }
+
+  function zeichnen() {
+    var h = streifenHost();
+    stil();
+    if (h) {
+      h.innerHTML = streifenHtml();
+      var t = h.parentNode; if (t && t.classList) t.classList.toggle('mbk-an', !!h.innerHTML);
+    }
+    /* v6640-Liste in der Box gibt es nicht mehr (v6690): ein alter Stand aus dem Cache verschwindet */
+    var alt = $('oe-mb-berichte'); if (alt && alt.parentNode) alt.parentNode.removeChild(alt);
+    fensterListe();
   }
   function laden() {
     var k = key();
     Z.lauf++; var lauf = Z.lauf;
-    if (k !== Z.key) { Z.key = k; Z.liste = []; Z.vor = []; Z.offen = false; Z.zuordnenFrage = null; }
+    if (k !== Z.key) { Z.key = k; Z.liste = []; Z.vor = []; Z.zuordnenFrage = null; Z.ausFrage = null; Z.zuletztAus = null; }
     if (!k) { zeichnen(); return Promise.resolve(null); }
     Z.laedt = true; zeichnen();
     return Promise.all([
@@ -304,7 +460,8 @@
   function fragen(o) {
     o = o || {};
     var k = key(); if (!k) return;
-    var h3 = Z.liste.filter(function (x) { return String(x.wert_stufe) === '3'; })[0];
+    /* v6690: ein ausgeblendeter Bericht fragt nicht mehr */
+    var h3 = aktive().filter(function (x) { return String(x.wert_stufe) === '3'; })[0];
     if (!h3) return;
     var rid = h3.report_id | 0, S = stand();
     if (!o.erzwingen) {
@@ -404,17 +561,32 @@
   /* ── Klicks ──────────────────────────────────────────────────────── */
   doc.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
-    var tog = t.closest('[data-mbl-tog]');
-    if (tog) { Z.offen = !Z.offen; zeichnen(); return; }
+    if (t.closest('[data-mbl-zu]')) { fensterZu(); return; }
+    if (t.closest('[data-mbl-deal]')) { zurDealAktion(); return; }
+    var an = t.closest('[data-mbl-ansehen]');
+    if (an) {
+      var ridA = parseInt(an.getAttribute('data-mbl-ansehen'), 10);
+      if (global.DpProfi && typeof DpProfi.oeffnen === 'function') DpProfi.oeffnen(an.getAttribute('data-mbl-ref') || null, ridA);
+      return;
+    }
     var p = t.closest('[data-mbl-pdf]');
     if (p) {
-      var rid = parseInt(p.getAttribute('data-mbl-pdf'), 10), ref = p.getAttribute('data-mbl-ref') || null;
-      if (p.getAttribute('data-mbl-drei') === '1' && global.DpProfi && typeof DpProfi.oeffnen === 'function') DpProfi.oeffnen(ref, rid);
-      else if (global.DealActionBoarding && typeof DealActionBoarding.downloadReport === 'function') DealActionBoarding.downloadReport(rid);
+      var rid = parseInt(p.getAttribute('data-mbl-pdf'), 10);
+      /* Profi-Bericht über den PDF-Dienst, ohne Dienst die Vorschau (deal-action-boarding.js _mbProfiPdf, v5400d1) */
+      if (global.DealActionBoarding && typeof DealActionBoarding.downloadReport === 'function') DealActionBoarding.downloadReport(rid);
+      else if (global.DpProfi && typeof DpProfi.oeffnen === 'function') DpProfi.oeffnen(null, rid);
       return;
     }
     var u = t.closest('[data-mbl-uebernehmen]');
-    if (u) { var r2 = parseInt(u.getAttribute('data-mbl-uebernehmen'), 10); var h = Z.liste.filter(function (x) { return (x.report_id | 0) === r2; })[0]; if (h) oeffnen(h, true); return; }
+    if (u) { var h = zeileVon(parseInt(u.getAttribute('data-mbl-uebernehmen'), 10)); if (h) oeffnen(h, true); return; }
+    var ab = t.closest('[data-mbl-aus]');
+    if (ab) { ausblendenFragen(parseInt(ab.getAttribute('data-mbl-aus'), 10), ab); return; }
+    var ein = t.closest('[data-mbl-ein]');
+    if (ein) {
+      var r4 = parseInt(ein.getAttribute('data-mbl-ein'), 10), h4 = zeileVon(r4);
+      if (einblenden(r4) && typeof global.toast === 'function') toast('✓ Bericht' + (h4 ? ' vom ' + datum(h4.created_at) : '') + ' wieder eingeblendet');
+      return;
+    }
     var zo = t.closest('[data-mbl-zuordnen]');
     if (zo) {
       var r3 = parseInt(zo.getAttribute('data-mbl-zuordnen'), 10);
@@ -423,7 +595,7 @@
       api('/marktbericht/objects/zuordnen', { method: 'POST', body: { ref: key(), report_id: r3 } }).then(function (r) {
         if (!r || r._fehler || !r.ok) { if (typeof global.toast === 'function') toast('Nicht zugeordnet: ' + ((r && (r.error || r._fehler)) || 'Fehler')); zeichnen(); return; }
         if (typeof global.toast === 'function') toast('✓ Bericht vom ' + datum((Z.vor.filter(function (x) { return (x.report_id | 0) === r3; })[0] || {}).created_at) + ' diesem Objekt zugeordnet');
-        laden();
+        laden().then(function () { try { global.dispatchEvent(new CustomEvent('dp:mb-berichte-geaendert')); } catch (x) {} });
       });
     }
   });
@@ -431,20 +603,35 @@
   /* ── Auslöser ────────────────────────────────────────────────────── */
   var _t = null;
   function spaeter(ms) { clearTimeout(_t); _t = setTimeout(laden, ms || 400); }
-  global.addEventListener('dp:object-ready', function () { spaeter(600); });
+  global.addEventListener('dp:object-ready', function () { fensterZu(); spaeter(600); });
   /* ein neuer Bericht ist fertig (dealpilot-mb.js): Liste neu, und nach dem Fortschrittsfenster die Rückfrage */
   global.addEventListener('dp:mb-ready', function () { spaeter(2200); });
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { spaeter(1500); }); else spaeter(1500);
 
+  /* „Alle Berichte“: das Fenster, in beiden Modi (Kapitalanlage und Selbst nutzen) */
   function zeigen() {
-    if (typeof global.dpMbAbrufZeigen === 'function') global.dpMbAbrufZeigen();
+    if (!key()) { if (typeof global.toast === 'function') toast('Bitte zuerst ein Objekt öffnen.'); return; }
+    fensterOeffnen();
+    laden();
+  }
+  /* Kapitalanlage: Absprung zur Liste im Reiter Deal-Aktion (den es im Modus „Selbst nutzen“ nicht gibt) */
+  function zurDealAktion() {
+    fensterZu();
+    if (!kapitalanlage()) { zeigen(); return; }
+    try { if (doc.body.classList.contains('mb-standalone-active') && typeof global._mbLeiseSchliessen === 'function') global._mbLeiseSchliessen(); } catch (e) {}
+    if (typeof global.setMainView === 'function') { try { global.setMainView('single'); } catch (e) {} }
+    var host = $('dab-mb-host'), sec = host && host.closest ? host.closest('.sec') : $('s8');
+    var tabs = doc.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) if (sec && tabs[i].getAttribute('data-target-sec') === sec.id && typeof global.switchTab === 'function') { try { global.switchTab(i); } catch (x) {} break; }
     setTimeout(function () {
-      var h = host(); if (!h) return;
-      Z.offen = true; zeichnen(); laden();
-      try { h.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { h.scrollIntoView(); }
-    }, 450);
+      var h = $('dab-mb-host');
+      try { if (global._dabMbRefresh) global._dabMbRefresh(); } catch (x) {}
+      if (h) { h.classList.add('mb-open'); try { h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { h.scrollIntoView(); } }
+    }, 350);
   }
 
-  global.DpMbBerichte = { VERSION: VERSION, AB: AB, laden: laden, zeigen: zeigen, werteAus: werteAus, hauptwert: hauptwert,
-    fragen: function () { fragen({ erzwingen: true }); }, stand: stand, _zustand: function () { return Z; } };
+  global.DpMbBerichte = { VERSION: VERSION, AB: AB, laden: laden, zeigen: zeigen, zurDealAktion: zurDealAktion, schliessen: fensterZu,
+    werteAus: werteAus, hauptwert: hauptwert,
+    ausgeblendet: aus, istAusgeblendet: istAus, ausblenden: ausblenden, einblenden: einblenden, ausblendenFragen: ausblendenFragen,
+    fragen: function () { fragen({ erzwingen: true }); }, stand: stand, _zustand: function () { return Z; }, _streifenHtml: streifenHtml, _zeileHtml: zeileHtml };
 })(window);
