@@ -16,6 +16,7 @@ import * as Jahreswerte from '../services/JahreswerteService.js';   /* v3021 */
 import { oeffentlich as abschlagOeffentlich, RECHERCHE as ABSCHLAG_RECHERCHE, aktive as abschlagAktive } from '../lib/angebot_abschlag.js';   /* v3021 */
 import { jahreswerteRegister, jahreswerteStatus } from '../lib/jahreswerte.js';   /* v3021 */
 import { angebotswertAusVerlauf } from '../lib/angebotswert_ausgabe.js';
+import { adressePasst, UUID as BERICHT_UUID } from '../lib/bericht_zuordnung.js';   /* v6640 */
 import { ohneKaufpreisAlsMiete } from '../lib/ki_text_pruefung.js';   /* v5950 */   /* v5450a2 */
 import { indexreihen } from '../lib/indexreihen.js';                             /* v3026 */
 import { mietspiegelFuer } from '../lib/mietspiegel/verzeichnis.js';              /* v3250 */
@@ -1155,6 +1156,48 @@ router.get('/objects/history', async (req, res) => {
  * trugen auch Berichte Stufe 2 einen - die waeren eine Freigabe ohne Bezahlung.
  * Nur LESEND, nur intern (der Haupt-Backend-Proxy ruft es, kein Weg von aussen).
  * Die Adresse geht mit: der Proxy prueft, ob der Bericht zum Objekt passt. */
+/* v6640 . Berichte OHNE Objektbezug an derselben Anschrift (Altbestand der alten Marktbericht-App,
+   object_key geo:...) als VORSCHLAG fuer die Liste am Objekt, und die Zuordnung auf Klick.
+   Die Anschrift des Objekts kommt vom Haupt-Backend aus der Objekt-Tabelle (nie aus dem Browser),
+   die Pruefung steht an EINER Stelle (lib/bericht_zuordnung.js: Strasse und Hausnummer genau, PLZ).
+   Keine Backticks hier. */
+router.get('/objects/ohne-bezug', async (req, res) => {
+  const uid = _uidAus(req);
+  if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
+  const o = { str: req.query.str, hnr: req.query.hnr, plz: req.query.plz };
+  if (!/^\d{5}$/.test(String(o.plz || '')) || !o.str || !o.hnr) return res.json({ vorschlaege: [], grund: 'anschrift_unvollstaendig' });
+  try {
+    const r = await q(
+      'SELECT id, report_id, created_at, address, property_type, living_area, build_year, market_value,'
+      + " (data->'ref'->>'wert_stufe') AS wert_stufe,"
+      + " (data->'cross_check'->'sachwert'->>'value_eur')::numeric AS sachwert_eur,"
+      + " (data->'cross_check'->'ertragswert'->>'value_eur')::numeric AS ertragswert_eur"
+      + ' FROM mb.object_snapshots'
+      + ' WHERE user_id = $1 AND external_ref IS NULL AND report_id IS NOT NULL AND address LIKE $2'
+      + ' ORDER BY created_at DESC, id DESC LIMIT 200',
+      [uid, '%' + String(o.plz) + '%']);
+    const vorschlaege = (r.rows || r || []).filter(function (x) { return adressePasst(x.address, o); });
+    res.json({ vorschlaege });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+router.post('/objects/zuordnen', async (req, res) => {
+  const uid = _uidAus(req);
+  if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
+  const b = req.body || {};
+  const rid = parseInt(b.report_id, 10), ref = String(b.ref || '');
+  if (!(rid > 0) || !BERICHT_UUID.test(ref)) return res.status(400).json({ error: 'report_id und ref (Objekt-ID) erforderlich' });
+  try {
+    const s = await q1('SELECT id, property_id, external_ref, address FROM mb.object_snapshots WHERE report_id = $1 AND user_id = $2', [rid, uid]);
+    if (!s) return res.status(404).json({ error: 'kein Bericht (id=' + rid + ')' });
+    if (s.external_ref) return res.status(409).json({ error: 'schon_zugeordnet', external_ref: s.external_ref });
+    if (!adressePasst(s.address, { str: b.str, hnr: b.hnr, plz: b.plz })) return res.status(422).json({ error: 'adresse_passt_nicht', address: s.address });
+    await q("UPDATE mb.object_snapshots SET external_ref = $1, object_key = 'dp:' || $1 WHERE id = $2 AND user_id = $3 AND external_ref IS NULL", [ref, s.id, uid]);
+    if (s.property_id != null) await q('UPDATE mb.properties SET external_ref = $1 WHERE id = $2 AND external_ref IS NULL', [ref, s.property_id]);
+    console.log('[mb] report ' + rid + ' dem Objekt ' + ref + ' zugeordnet (user ' + uid + ', vorher object_key geo)');
+    res.json({ ok: true, report_id: rid, external_ref: ref });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 router.get('/objects/stufe3', async (req, res) => {
   const uid = _uidAus(req);
   if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
