@@ -11,6 +11,7 @@
 //      Mapper liest es; Skripte mit Buster geladen (Daten vor UI); UI nur var(--gold), keine Gold-Literale;
 //      Tipps-Schalter DpTip.getMode() !== 'off' fuer das Oeffnen beim Ueberfahren.
 //   C  Logik der UI-Datei echt im vm (Mittel auf halbe Stufen, veraltete Mehrfachauswahl ungueltig).
+//   E  v7060: Mischzahl neben jeder Mischung (Marke und Tafel), gegen den Rechenkern, Gegenproben.
 //   G  Gegenproben: verstellter Waegungsanteil, fehlende Stufe, Gold-Literal -> jeweils rot.
 //
 //   node tools/gewerke-tipps-pruefen.mjs
@@ -151,8 +152,8 @@ function lauf(d, modus) {
 const feuern = (e, t) => (e.__h[t] || []).forEach((f) => f({ target: e, preventDefault() {}, stopPropagation() {} }));
 const tafelOffen = (d) => d.body.children.some((k) => k.className && /dp-gt-tafel/.test(k.className) && !k.__weg);
 {
-  ok('kein ⓘ-Knopf mehr: kein .dp-gt-knopf, kein Knopf neben dem Select, Version v6720',
-    !/dp-gt-knopf/.test(UI) && !/createElement\('button'\)/.test(UI) && /VERSION: 'v6720'/.test(UI));
+  ok('kein ⓘ-Knopf mehr: kein .dp-gt-knopf, kein Knopf neben dem Select, Version v7060',
+    !/dp-gt-knopf/.test(UI) && !/createElement\('button'\)/.test(UI) && /VERSION: 'v7060'/.test(UI));
   const an = dom(); lauf(an, 'on');
   feuern(an.sel, 'mouseenter'); an.timer.splice(0).forEach((f) => f());
   ok('Tipps an: Überfahren des Selects öffnet die Tafel', tafelOffen(an));
@@ -192,6 +193,35 @@ const tafelOffen = (d) => d.body.children.some((k) => k.className && /dp-gt-tafe
   const e = dom('EFH'); lauf(e, 'on'); feuern(e.name, 'click');
   const tafelE = e.body.children.find((k) => /dp-gt-tafel/.test(k.className || ''));
   ok('Gegenprobe EFH: Tafel zeigt Stufe 1 bis 5', tafelE && /data-gt-stufe="1"/.test(tafelE.innerHTML) && /data-gt-stufe="5"/.test(tafelE.innerHTML));
+}
+
+console.log('── E · v7060: neben jeder Mischung die entstehende Zahl (Gewerkmarke und Tafel)');
+function mischLauf(ui, anteile, wert) {
+  const d = dom(); d.win.DpTip = { getMode: () => 'on' };
+  d.el.ausst_anteile.value = anteile; d.sel.value = wert;
+  vm.runInNewContext(DATEN_SRC, { window: d.win, module: undefined });
+  vm.runInNewContext(ui, { window: d.win, document: d.doc, DpTip: d.win.DpTip, Event: function (t) { this.type = t; }, setTimeout: (f) => { d.timer.push(f); return d.timer.length; }, clearTimeout() {}, JSON, Math, Number, String, Array, Object, parseFloat, parseInt, isFinite });
+  d.win.DpGewerkeTipps.beschriften();
+  const marke = d.name.children.find((k) => /dp-gt-misch/.test(k.className || '') && !k.__weg);
+  feuern(d.name, 'click');
+  const tafel = d.body.children.find((k) => /dp-gt-tafel/.test(k.className || '') && !k.__weg);
+  return { T: d.win.DpGewerkeTipps, marke: marke ? marke.textContent : null, tafel: tafel ? tafel.innerHTML : '' };
+}
+{
+  const r1 = mischLauf(UI, '{"fussboeden":{"3":70,"4":30}}', '3.5');
+  ok('Marke 70/30: „gemischt 3 (70 %) + 4 (30 %) = 3,3“', r1.marke === 'gemischt 3 (70 %) + 4 (30 %) = 3,3', r1.marke);
+  ok('Tafel 70/30 nennt „= Stufe 3,3“', /70 % Stufe 3 · 30 % Stufe 4 = Stufe 3,3/.test(r1.tafel), r1.tafel.slice(0, 300));
+  const r2 = mischLauf(UI, '{"fussboeden":[3,4]}', '3.5');
+  ok('Marke gleichmäßig: „gemischt 3+4 = 3,5“', r2.marke === 'gemischt 3+4 = 3,5', r2.marke);
+  const r3 = mischLauf(UI, '{"fussboeden":[2,3,5]}', '3.5');
+  ok('Marke 2+3+5: Mittel 3,33 (ungerundet, nicht die halbe Stufe im Feld)', r3.marke === 'gemischt 2+3+5 = 3,33', r3.marke);
+  ok('Gewogenes Mittel = Rechenkern (nhk2010.anteileGewichte 70/30 -> 3,3)',
+    Math.abs(NHK.anteileGewichte({ fussboeden: { 3: 70, 4: 30 } }, 'fussboeden', 3.5).reduce((a, x) => a + x[0] * x[1], 0) - r1.T.mittelGenau([[3, 70], [4, 30]])) < 1e-9);
+  const r4 = mischLauf(UI, '{"fussboeden":{"3":70,"4":30}}', '3');
+  ok('Gegenprobe: Select 3 -> keine Marke (Mischung ungültig)', r4.marke === null, r4.marke);
+  const ohne = UI.replace(" + ' = ' + zahl(mittelGenau(p));", ';');
+  const r5 = mischLauf(ohne, '{"fussboeden":{"3":70,"4":30}}', '3.5');
+  ok('Gegenprobe: UI ohne Zahl an der Marke würde rot', r5.marke !== 'gemischt 3 (70 %) + 4 (30 %) = 3,3' && ohne !== UI);
 }
 
 console.log('── G · Gegenproben');

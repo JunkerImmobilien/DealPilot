@@ -92,9 +92,11 @@
     sel.__dpGtIntern = true;
     try { sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); } finally { sel.__dpGtIntern = false; }
   }
+  /* v7060 · Marcel 08.12.2026: neben jeder Mischung die entstehende Zahl (gewogenes Mittel, ungerundet auf halbe Stufen) */
+  function mittelGenau(p) { return p.reduce(function (a, x) { return a + x[0] * x[1] / 100; }, 0); }
   function mischText(p) {
-    return gleich(p) ? 'gemischt ' + p.map(function (x) { return x[0]; }).join('+')
-      : 'gemischt ' + p.map(function (x) { return x[0] + ' (' + zahl(x[1]) + ' %)'; }).join(' + ');
+    return (gleich(p) ? 'gemischt ' + p.map(function (x) { return x[0]; }).join('+')
+      : 'gemischt ' + p.map(function (x) { return x[0] + ' (' + zahl(x[1]) + ' %)'; }).join(' + ')) + ' = ' + zahl(mittelGenau(p));
   }
 
   /* ── Anbinden: Select, Gewerk-Name, Handy-Beschriftung ───────────── */
@@ -203,7 +205,7 @@
     h += '</ol>';
     if (mehrModus) {
       h += '<p class="dp-gt-fuss">' + (p
-        ? p.map(function (x) { return zahl(x[1]) + ' % Stufe ' + x[0]; }).join(' · ') + (mfh ? '' : ' (= ' + p.map(function (x) { return zahl(g.anteil * x[1] / 100); }).join(' + ') + ' von ' + g.anteil + ' Wägungsanteilen)')
+        ? p.map(function (x) { return zahl(x[1]) + ' % Stufe ' + x[0]; }).join(' · ') + ' = Stufe ' + zahl(mittelGenau(p)) + (mfh ? '' : ' (= ' + p.map(function (x) { return zahl(g.anteil * x[1] / 100); }).join(' + ') + ' von ' + g.anteil + ' Wägungsanteilen)')
           + '. Im Feld steht das Mittel ' + zahl(mittelHalb(p)) + '. Anteil je Stufe nach dem Bestand, z. B. Fläche je Belag (amtliches Beispiel: Heizung 60/40).'
         : 'Mindestens zwei Stufen ankreuzen. Vorgabe ist gleichmäßig, die Anteile lassen sich danach ändern.') + '</p>';
     } else if (Number.isFinite(v) && v % 1) {
@@ -317,8 +319,8 @@
     document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('[data-tab],.tab,.tabs button')) setTimeout(binden, 120); }, true);
   }
 
-  window.DpGewerkeTipps = { VERSION: 'v6720', auf: function (feld) { var s = $(feld); if (s) auf(feld, s, true); }, zu: zu, beschriften: beschriften,
-    anteile: anteileLesen, mittelHalb: mittelHalb, paareAus: paareAus, eintragAus: eintragAus,
+  window.DpGewerkeTipps = { VERSION: 'v7060', auf: function (feld) { var s = $(feld); if (s) auf(feld, s, true); }, zu: zu, beschriften: beschriften,
+    anteile: anteileLesen, mittelHalb: mittelHalb, paareAus: paareAus, eintragAus: eintragAus, mischText: mischText, mittelGenau: mittelGenau,
     stufenVon: function (feld) { var d = D(); var g = d && d.gewerk(feld); return g ? stufenVon(g) : null; },
     paareVon: function (feld) { var d = D(); var g = d && d.gewerk(feld); return g ? paareVon(g) : null; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
