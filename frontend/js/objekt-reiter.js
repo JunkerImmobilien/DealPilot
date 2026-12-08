@@ -1545,7 +1545,9 @@
       /* v3201 · Marcel 07.11.2026: die gespeicherten Berichte stehen in der Deal-Aktion - Absprung dorthin, Liste aufgeklappt */
       if (e.target.closest('#oe-mb-liste')) {
         /* v6640 · Marcel 08.12.2026: die Liste steht jetzt hier im Reiter Objekt (mb-berichtsliste.js), auch im Modus
-           „Selbst nutzen“, der keinen Reiter Deal-Aktion hat. Ohne das Modul bleibt der alte Weg. */
+           „Selbst nutzen“, der keinen Reiter Deal-Aktion hat. Ohne das Modul bleibt der alte Weg.
+           v6690 · der Knopf heißt „Alle Berichte (n)“, steht in der Kopfzeile der Box und öffnet in beiden Modi das
+           Fenster „Marktberichte dieses Objekts“. */
         if (window.DpMbBerichte && typeof window.DpMbBerichte.zeigen === 'function') { window.DpMbBerichte.zeigen(); return; }
         var host = document.getElementById('dab-mb-host');
         var sec = host ? host.closest('.sec') : document.getElementById('s8');
