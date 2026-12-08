@@ -175,6 +175,19 @@ Buchen, Anlegen und Ändern in ViVi, Mietzahlungen je Monat und das Mieterkonto 
 | `partner_anmerkung_schreiben` | schreiben | Anmerkung am Kundenstand |
 | `partner_rueckmeldung_senden` | schreiben | Rückmeldung an den Kunden |
 | `partner_objekt_uebergeben` | schreiben | eigenes Objekt an einen Kunden übergeben |
+| `partner_einladungen` | lesen | Einladungen an Kunden |
+| `partner_plaetze` | lesen | Plätze und Team |
+| `partner_marke` | lesen | Marke und Whitelabel |
+| `partner_aufgaben` | lesen | Aufgaben an Kunden |
+| `partner_meldungen` | lesen | Meldungen |
+| `partner_kunde_einladen` | schreiben | Kunden einladen |
+| `partner_einladung_widerrufen` | schreiben | Einladung zurückziehen |
+| `partner_platz_zuweisen` | schreiben | Kundenplatz geben |
+| `partner_aufgabe_anlegen` | schreiben | Aufgabe an einen Kunden |
+| `partner_aufgabe_erinnern` | schreiben | an eine Aufgabe erinnern |
+| `partner_aufgabe_abschliessen` | schreiben | Aufgabe abschließen |
+| `partner_uebergabe_widerrufen` | schreiben | Übergabe widerrufen |
+| `partner_meldungen_gelesen` | schreiben | Meldungen als gelesen markieren |
 
 ## Makler-Hub (nur wenn verknüpft)
 

@@ -148,7 +148,7 @@ Die vollständige Liste aller Werkzeuge von DealPilot, nach Bereichen, steht in 
 | ViVi | `vivi_einheiten`, `vivi_belege`, `vivi_darlehen`, `vivi_vorgaenge`, `vivi_handwerker`, Buchen über den Connector ViVi |
 | Makler-Hub | `hub_linien`, `hub_vorgaenge`, `tagesplan`, `postfach`, Einrichtung des Hubs |
 | Hilfe | `hilfe_suchen`, `dealpilot_copilot` |
-| Partner | `partner_cockpit`, `partner_kunde` |
+| Partner | `partner_cockpit`, `partner_kunde`, `partner_einladungen`, `partner_aufgaben` |
 
 ## Regeln, die immer gelten
 
