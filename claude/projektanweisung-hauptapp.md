@@ -47164,3 +47164,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `3c0eae17b` (v6900), `b09117519` (v6900a), `8e4aefacd` (v6900b), Konstanten `1892141f3`, `180373a7a`. Staging: Backend neu gebaut, Buster v6900a.
 - **Nachweis:** Headless-Chrome, Konto info@, Objekte md5 unverändert. Ersteinschätzung 26DP04224 (33 bis 37 J., 4,8 s) und 26DP04225 (18 bis 22 J., 4,7 s); Aufträge 26DP04227 (1.383 €) und 26DP04229 (1.150 €) `ordered` beim Partner (Testumgebung). evalion-pruefen 117/117, Gegenproben rot wie erwartet, buster-ebenen SAUBER. `GUTACHTEN_BEAUFTRAGUNG_AKTIV` für die Aufträge true, danach false (`.env` = Sicherung `/root/backups/env-staging-20261208-0921-vor-gutachten`).
 - **Rest:** Feldname des Mail-Schalters beim Partner erfragen (Frage in wissen 08.12.), Entscheidung Untergrenze/Mitte der Spanne, Entwürfe 26DP04226/26DP04228 bleiben beim Partner (Testumgebung).
+
+## Rollout-Journal · 08.12.2026 · v6910 gutachten.org: RND der Ersteinschätzung = Mitte der Spanne (nur Staging)
+
+- **Was:** Marcels Entscheidung 08.12.: RND = Mitte der Partner-Spanne statt Untergrenze. `evalionClient.ergebnisNormal` (eine Stelle): (Unter + Ober) / 2, kaufmännisch auf ganze Jahre gerundet, alter Mittelwert bleibt, nur Untergrenze bekannt → Untergrenze. `gutachterpartner.js`: „Mitte der Spanne 33 bis 37 Jahre“, AfA 100 ÷ RND, Partner-AfA getrennt („rechnet mit der Untergrenze“), Grundlage im Reiter Steuer mit Spanne. `rnd-partner-abgleich.mjs` liest dieselbe Stelle. Buster `index.html` v6910, `frontend-konstanten.json` neu.
+- **Commit:** `8f45d2864`. Staging: pull, Backend neu gebaut (`up -d --build backend`).
+- **Nachweis:** Headless-Chrome, Konto info@, nur lesend (29 Schreibaufrufe abgewiesen, Objekte md5 gleich): Liste 26DP04224 „35 Jahre (Mitte 33 bis 37) · AfA 2,86 %“, 26DP04225 „20 Jahre (Mitte 18 bis 22) · AfA 5,00 %“, Partner-AfA 3,03 / 5,56 % als „rechnet mit der Untergrenze“. evalion-pruefen 126/126, Gegenprobe Kern auf Untergrenze → 8 rot. buster-ebenen SAUBER.
+- **Rest:** Marcels Abnahme, dann Prod zusammen mit v6900 bis v6900b.
