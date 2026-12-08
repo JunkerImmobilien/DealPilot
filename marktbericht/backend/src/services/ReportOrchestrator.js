@@ -87,7 +87,7 @@ export const ReportOrchestrator = {
     const t0 = Date.now();
     const step = (msg) => {
       const line = `[bericht +${Date.now() - t0}ms] ${msg}`;
-      if (!(opts && opts.ohneAblage)) console.log(line);   /* v3940 · ohne Ablage: auch keine Koordinaten im Protokoll */
+      if (!(opts && (opts.ohneAblage || opts.leise))) console.log(line);   /* stufe3-vorschau-1: leise */   /* v3940 · ohne Ablage: auch keine Koordinaten im Protokoll */
       trace.push(msg);
       if (opts && typeof opts.onStep === 'function') { try { opts.onStep(msg); } catch {} }
     };
@@ -101,6 +101,9 @@ export const ReportOrchestrator = {
        Marktkontext, kein GeoMap-Kontostand, kein KI-Text, kein Bericht. Die
        Rueckgabe endet direkt nach CrossCheckService.compute (siehe unten). */
     const NUR_WERT = !!(opts && opts.nurWertBasis);
+    /* stufe3-vorschau-1 · 08.12.2026 · Vorschau der Qualitaetsstufe waehrend der Eingabe: derselbe Nur-Wert-Lauf,
+       aber Kauf- und Mietangebote NUR aus dem Zwischenspeicher (kein neuer, kostenpflichtiger Marktdatenabruf). */
+    const OHNE_MARKT = NUR_WERT && !!(opts && opts.ohneMarktdaten);
     /* v3940 · OHNE ABLAGE fuer den Einzel-Check der Landing (Besucher ohne Konto): derselbe Rechenweg,
        aber keine Zeile in mb.addresses, mb.properties, mb.valuation_results, mb.deal_scores,
        mb.market_reports, mb.object_snapshots, mb.laufzeiten und keine Protokollzeilen mit Koordinaten.
@@ -464,12 +467,12 @@ export const ReportOrchestrator = {
       (e) => { _lz.push({ name, ms: Date.now() - _lzStart, ok: false }); throw e; });
     const balanceBeforeP = NUR_WERT ? Promise.resolve(null) : GeoMapConnector.getBalance().catch(() => null);   /* v2430 */
 
-    const saleP = MarketAnalysisService.saleLevel(ref)
+    const saleP = MarketAnalysisService.saleLevel(ref, OHNE_MARKT ? { nurCache: true } : {})
       .then((r) => { step(`Vergleichspreise: ${r.sample_size} Objekte`); return r; });
     /* v5330g3 · bis zu 10 Mietangebote mit Details mitholen (1 Cent je Angebot), nur fuer die Messung.
        Nicht in NUR_WERT (Zielbild/Potenzial): dort wird kein Kontostand gelesen, die Kosten stuenden in keinem
        Protokoll, und der Lauf wiederholt sich je Objekt. */
-    const rentP = MarketAnalysisService.rentLevel(ref, { listings: NUR_WERT ? 0 : cfg.geomap.reportMietListings })
+    const rentP = MarketAnalysisService.rentLevel(ref, { listings: NUR_WERT ? 0 : cfg.geomap.reportMietListings, nurCache: OHNE_MARKT })
       .then((r) => { step(`Vergleichsmieten: ${r.sample_size} Objekte`); return r; });
 
     /* v2430: die Mikrolage traegt nur die Verfahrenswahl, nicht den Ertragswert */
@@ -1545,6 +1548,15 @@ export const ReportOrchestrator = {
             : ' Der Bodenwert ist an die Größe angepasst.';
         }
         _flaeche.kern = _k;
+      }
+      /* stufe3-vorschau-1 · 08.12.2026 · Herkunft der Groessenanpassung als EIN Feld (bisher nur im
+         Hinweistext). Liest lib/stufe3_vorschau.js - fuer die Vorschau UND fuer den gespeicherten Bericht. */
+      if (_flaeche) {
+        try {
+          _flaeche.uk_herkunft = (_uk && _uk.verfuegbar && (_uk.koeffizient_angewandt || _uk.naeherung || _uk.gruen_qm > 0))
+            ? (_uk.naeherung ? 'N' : (/eigene/i.test(String(_uk.quelle_art || '')) ? 'E' : 'A'))
+            : (_flaeche.bodenwert_nicht_angepasst ? ((_ukReg && _ukReg.grund === 'sperre') ? 'S' : 'F') : null);
+        } catch (e) { /* nur Auskunft */ }
       }
 
       /* WNHK-1 · Sachwertfaktor aus derselben Kaskade wie der Zinssatz.

@@ -76,6 +76,9 @@ import { nebenkostenFuer } from '../lib/nebenkosten/nebenkosten.js';   /* nn6 ·
 import { rechenwegAnhaengen } from '../lib/erbbaurecht.js';   /* v5340e4 */
 import { umfangDerStufe } from '../lib/stufe_umfang.js';   /* v6110 · Stufe 1 und 2 ohne Sachwert, auch beim Lesen */
 import { zweiVerfahren, waehle as verfahrenWaehlen } from '../lib/zwei_verfahren.js';   /* v6120 · nur fuehrend und stuetzend */
+import crypto from 'node:crypto';   /* stufe3-vorschau-1 */
+import { cacheGet, cacheSet } from '../lib/cache.js';   /* stufe3-vorschau-1 */
+import { stufenAusBericht, herkunftAusWertParams } from '../lib/stufe3_vorschau.js';   /* stufe3-vorschau-1 */
 
 export const router = express.Router();
 
@@ -2486,6 +2489,56 @@ router.get('/potenzial/markt/verlauf', async (req, res) => {
     res.json({ abrufe: zeilen.map((z) => ({ id: z.id, abgerufen_am: z.abgerufen_am, adresse: z.adresse, daten: z.daten })),
       einordnung: _verlaufEinordnung(zeilen) });
   } catch (e) { res.status(500).json({ abrufe: [], grund: e.message }); }
+});
+
+/* ══ stufe3-vorschau-1 · POST /reports/stufe3-vorschau ══════════════════════════════════════
+   Marcel 08.12.2026: „prüfen während der Eingabe, welches Level A–D wir mit Stufe-3-Marktbericht
+   erreichen können. So sieht der Kunde gleich, ob es sich für ihn lohnt."
+   Body: { object } wie /potenzial. NUR LESEN: ReportOrchestrator mit nurWertBasis (derselbe Weg wie der
+   Bericht bis zum Quercheck, kein Eintrag in mb.properties/mb.market_reports, keine KI, kein Kontingent),
+   Kauf- und Mietangebote nur aus dem Zwischenspeicher (ohneMarktdaten). Die Stufen liest
+   lib/stufe3_vorschau.js aus dem Ergebnis, dieselbe Funktion liest sie aus dem gespeicherten Bericht.
+   Antwort OHNE Werte (kein Zins, kein Faktor, kein Bodenrichtwert): nur Stufen und Erklaerung.
+   Zwischenspeicher 30 Minuten je Objektsignatur, gleichzeitige Anfragen derselben Signatur teilen
+   sich einen Lauf. */
+const S3V_TTL_MS = 30 * 60 * 1000;
+const _s3vLauf = new Map();
+router.post('/reports/stufe3-vorschau', async (req, res) => {
+  const t0 = Date.now();
+  try {
+    const body = req.body || {};
+    const obj = body.object || body.dealpilot || null;
+    if (!obj || typeof obj !== 'object') return res.status(400).json({ verfuegbar: false, grund: 'Kein Objekt im Aufruf.' });
+    const m = DealPilotObjectMapper.reportInput(obj);
+    const d = (obj && obj.data) || obj;
+    if (!String(d.plz || '').trim() || !(m.address || d.str)) {
+      return res.json({ verfuegbar: false, unvollstaendig: true, grund: 'Für die Vorschau fehlen noch Anschrift und Postleitzahl.' });
+    }
+    if (!m.property_type) return res.json({ verfuegbar: false, unvollstaendig: true, grund: 'Für die Vorschau fehlt noch die Objektart.' });
+    const sig = 's3v|' + crypto.createHash('sha1').update(JSON.stringify(m)).digest('hex');
+    const hit = cacheGet(sig);
+    if (hit) return res.json(Object.assign({}, hit, { zwischenspeicher: true, took_ms: Date.now() - t0 }));
+    let lauf = _s3vLauf.get(sig);
+    if (!lauf) {
+      lauf = (async () => {
+        const wb = await runLimited(() => ReportOrchestrator.generate(
+          { dealpilot: obj, wert_stufe: 3, user_id: _uidAus(req) || null }, { nurWertBasis: true, ohneMarktdaten: true, leise: true }));
+        const s = stufenAusBericht({ cross_check: wb.cross_check, land_value: wb.land_value_roh || wb.land_value,
+          herkunft: herkunftAusWertParams(wb.wert_params) }, { vorschau: true });
+        s.stand = new Date().toISOString().slice(0, 10);
+        s.hinweis = 'Vorschau aus deinen bisherigen Angaben. Der Bericht kann abweichen, wenn sich Angaben ändern oder Marktdaten fehlen.';
+        cacheSet(sig, s, S3V_TTL_MS);
+        return s;
+      })().finally(() => _s3vLauf.delete(sig));
+      _s3vLauf.set(sig, lauf);
+    }
+    const out = await lauf;
+    console.log('[req] POST /reports/stufe3-vorschau ' + (out.gesamt || '-') + ' in ' + (Date.now() - t0) + 'ms');
+    res.json(Object.assign({}, out, { took_ms: Date.now() - t0 }));
+  } catch (e) {
+    console.error('[req] /reports/stufe3-vorschau FEHLER:', e.message);
+    res.status(500).json({ verfuegbar: false, grund: 'Die Vorschau ist gerade nicht verfügbar.' });
+  }
 });
 
 router.post('/potenzial', async (req, res) => {
