@@ -58,7 +58,7 @@ var WM_FIELDS = [
   'flurstueck_herkunft','flurstuecke_kataster',   /* flurstueck-1: Herkunft des Vorschlags und die Flurstuecke des Katasterabrufs */
   'vollgeschosse',     /* vollgeschosse-feld: Haus, Zeile unter „Anzahl Etagen“ (Geschosszahl laut Modell des Ausschusses) */
   'nhk_haus','nhk_geschosse','nhk_dach',
-  'hinterland_qm','hinterland_eur_qm','hinterland_rentierlich',
+  'hinterland_qm','hinterland_eur_qm','hinterland_rentierlich','hinterland_art','hinterland_herkunft',
   'garagen_bgf_qm','garagen_stufe','garagen_baujahr' /* v3043 */,'aussenanlagen_pct','aussenanlagen',
   'ausst_aussenwaende','ausst_dach','ausst_fenster','ausst_innenwaende',
   'ausst_decken','ausst_fussboeden','ausst_sanitaer','ausst_heizung','ausst_technik','ausst_anteile' /* v6590 */,

@@ -20,7 +20,8 @@ import { zweiVerfahren } from '../lib/zwei_verfahren.js';   /* v6120 */
 /* v1816 · dieselbe Restnutzungsdauer wie Sachwert und Erbbaurecht */
 import { restnutzungsdauerEinheitlich as rndEinheitlich } from '../lib/rnd-einheitlich.js';
 /* v1070-WUK-4 · Umrechnungskoeffizienten und Hinterland-Abgrenzung. */
-import { flaechenaufteilung, manuelleAufteilung } from '../lib/umrechnung_nrw.js';
+import { flaechenaufteilung, manuelleAufteilung, hinterlandArt } from '../lib/umrechnung_nrw.js';
+import { vorschlag as hinterlandVorschlag } from '../lib/hinterland.js';   /* hinterland-1 */
 import { groessenanpassung as ukAusRegister, naeherung as ukNaeherung,
          sperreSchliesstNaeherungAus } from '../lib/umrechnung_flaeche.js';   /* v2280, v2288 */
 import { wgfzAnpassung, wgfzNaeherung, wgfzAbleitung } from '../lib/umrechnung_wgfz.js';   /* v2361, v2377, v3293 */
@@ -372,6 +373,9 @@ export const ReportOrchestrator = {
       hinterland_eur_qm: input.hinterland_eur_qm ? Number(input.hinterland_eur_qm) : null,
       hinterland_rentierlich: input.hinterland_rentierlich === true
         || input.hinterland_rentierlich === 'ja',   /* v1072-WREN-5 */
+      /* hinterland-1 · Art der Zusatzflaeche und Herkunft des Wertansatzes (Knopf „berechnen“) */
+      hinterland_art: input.hinterland_art || null,
+      hinterland_herkunft: input.hinterland_herkunft || null,
       /* v1072-WGAR-4 · Garage als eigene bauliche Anlage. */
       garagen_bgf_qm: input.garagen_bgf_qm ? Number(input.garagen_bgf_qm) : null,
       garagen_stufe: input.garagen_stufe ? Number(input.garagen_stufe) : null,
@@ -1342,12 +1346,23 @@ export const ReportOrchestrator = {
          *
          * VORSCHLAG, nicht Rechnung: er fuellt nur, was leer ist. */
         let _garten = null;
+        /* hinterland-1 · der Vorschlag kommt aus EINER Stelle (lib/hinterland.js). Still eingesetzt wird hier wie bisher
+           nur ein amtlicher PUNKTWERT des Ausschusses (Stufe A) - nie die Mitte einer Spanne, nie die DealPilot-Naeherung
+           und nie der Bodenrichtwert einer Teilflaeche: die werden nur im Reiter Objekt per Klick uebernommen. */
+        const _hlArt = hinterlandArt(ref.hinterland_art, ref.hinterland_rentierlich);
         if (Number(ref.hinterland_qm) > 0) {
           try {
-            _garten = gartenlandVorschlag({
-              ags: ref.ags || null,
-              brw_eur_qm: (landValue && landValue.available) ? landValue.value_sqm : null,
-            });
+            const _hv = hinterlandVorschlag({ ags: ref.ags || null, art: _hlArt,
+              brw_eur_qm: (landValue && landValue.available) ? landValue.value_sqm : null });
+            _garten = (_hv && _hv.verfuegbar && _hv.stufe === 'A')
+              ? { verfuegbar: true, vorschlag_eur_qm: _hv.eur_qm, pct: _hv.pct || null,
+                  quelle_text: [_hv.quelle && _hv.quelle.ausschuss, _hv.quelle && (_hv.quelle.dokument || _hv.quelle.url),
+                    _hv.quelle && _hv.quelle.fundstelle].filter(Boolean).join(', '),
+                  hinweis: _hv.hinweis || (_hv.kennzeichnung + ': ' + _hv.rechnung), stufe: 'A' }
+              : null;
+            if (_hv && _hv.verfuegbar && _hv.stufe !== 'A' && !ref.hinterland_eur_qm) {
+              step('hinterland: Vorschlag ' + _hv.eur_qm + ' EUR/m2 (' + _hv.kennzeichnung + ') nicht eingesetzt - nur per Klick');
+            }
             if (_garten && _garten.verfuegbar) {
               step('gartenland: Vorschlag ' + _garten.vorschlag_eur_qm + ' EUR/m2 ('
                 + (_garten.pct ? _garten.pct + ' % des BRW' : 'pauschal') + ')');
@@ -1363,6 +1378,7 @@ export const ReportOrchestrator = {
             hinterland_eur_qm: ref.hinterland_eur_qm
               || (_garten && _garten.verfuegbar ? _garten.vorschlag_eur_qm : null),
             rentierlich: ref.hinterland_rentierlich === true,   /* v1072-WREN-4 */
+            art: _hlArt, herkunft: ref.hinterland_eur_qm ? ref.hinterland_herkunft : null,   /* hinterland-1 */
             brw_eur_qm: (landValue && landValue.available) ? landValue.value_sqm : null,
             ags: ref.ags || null,
           });

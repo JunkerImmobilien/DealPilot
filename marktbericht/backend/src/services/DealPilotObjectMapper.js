@@ -658,6 +658,9 @@ export const DealPilotObjectMapper = {
       hinterland_qm: num(pick(d, ['hinterland_qm'])),
       hinterland_eur_qm: dez(pick(d, ['hinterland_eur_qm'])),
       hinterland_rentierlich: /^(ja|true|1)$/i.test(String(pick(d, ['hinterland_rentierlich']) || '')),
+      /* hinterland-1 · Art der Zusatzflaeche (garten|teilflaeche|verpachtet) und Herkunft des Wertansatzes */
+      hinterland_art: /^(garten|teilflaeche|verpachtet)$/.test(String(pick(d, ['hinterland_art']) || '')) ? String(pick(d, ['hinterland_art'])) : null,
+      hinterland_herkunft: String(pick(d, ['hinterland_herkunft']) || '').slice(0, 80) || null,
       garagen_bgf_qm: num(pick(d, ['garagen_bgf_qm'])),
       garagen_stufe: num(pick(d, ['garagen_stufe'])),
       garagen_baujahr: num(pick(d, ['garagen_baujahr'])),   /* v3043 */

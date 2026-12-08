@@ -112,6 +112,21 @@ const BODEN_FAKTOREN = {
 };
 
 // AfA-Satz nach Baujahr (§ 7 Abs. 4 EStG, vereinfacht)
+/* hinterland-1 (v6670) · Hinterland an die Arbeitshilfe (KPA G20/K20). BMF-Anleitung „KPA 2 - 2026“ (Stand März 2026)
+   S. 2: Ziffer 11 „in der Regel … die gesamte Größe des Grundstücks“; Ziffern 13/14 zweite Teilfläche mit eigenem Wert,
+   übergroße Teilflächen „regelmäßig mit 25 Prozent des Bodenrichtwerts“, bebaubare „mit dem vollen Bodenwert“.
+   Wert 2 = eigener Wertansatz, sonst Teilfläche → BRW, sonst 25 % BRW. Gleiche Regel: frontend hinterland-vorschlag.js. */
+function hinterlandFlaeche2(objekt, brw) {
+  const z = (x) => { if (typeof x === 'number') return Number.isFinite(x) ? x : 0;   /* Zahl bleibt Zahl: 5.5 ist kein Tausender */
+    const n = Number(String(x == null ? '' : x).replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+  const qm = z(objekt && objekt.hinterland_qm);
+  if (!(qm > 0)) return {};
+  const eigen = z(objekt.hinterland_eur_qm);
+  const art = objekt.hinterland_art || (/^ja$/i.test(String(objekt.hinterland_rentierlich || '')) ? 'verpachtet' : 'garten');
+  const w = eigen > 0 ? eigen : (art === 'teilflaeche' ? brw : Math.round(brw * 25) / 100);
+  return w > 0 ? { grundstuecksgroesse2: qm, bodenrichtwert2: w } : {};
+}
+
 function _afaSatzFromBaujahr(baujahr) {
   if (!baujahr) return 2.0;
   // Neubau ab 2023: 3,0% (§7 IV Nr. 2a)
@@ -218,6 +233,9 @@ async function _phase4_bmf(inputs, phase3) {
     wohnflaeche: Number(objekt.wfl) || 0,
     grundstuecksgroesse: Number(objekt.gsfl) || 0,
     bodenrichtwert: Number(gaa.brw_user || objekt.brw) || 0,
+    /* hinterland-1 (v6670) · Hinterland als zweite Teilflaeche (KPA G20/K20), Regel wie
+       frontend/js/hinterland-vorschlag.js bmfFlaeche2 (Anleitung KPA 2026, Ziffern 11, 13/14) */
+    ...hinterlandFlaeche2(objekt, Number(gaa.brw_user || objekt.brw) || 0),
     /* V292.6.7-pipeline-mea: MEA-Anteil aus objekt.mea (war hardcoded 0 → negativer Gebäudeanteil!)
      * objekt.mea ist Prozent (z.B. 7.06) → Zähler 706 bei Nenner 10000.
      * Bei leer/0 → 1000/1000 (=100%, kein WE-Anteil). */
@@ -662,5 +680,6 @@ module.exports = {
   runPipeline,
   selfTest,
   BODEN_FAKTOREN,
-  ENGINE_VERSION
+  ENGINE_VERSION,
+  hinterlandFlaeche2   /* hinterland-1 · fuer den Pruefer */
 };

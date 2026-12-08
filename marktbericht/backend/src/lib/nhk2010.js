@@ -1064,9 +1064,34 @@ export function sachwert(ein, bodenwertErgebnis, param) {
       + (_etwOhneMea ? 'Miteigentumsanteil ergänzen, dann rechnet er.' : 'Grundstücksfläche bzw. Bodenrichtwert ergänzen, dann rechnet er.');
     return out;
   }
-  out.staffel.push({ pos: '+ Bodenwert', wert: bw });
-  out.bodenwert_eur = bw || null;   /* v1056-WSW-2 */
-  const vorlaeufig = geb + bw;
+  /* === hinterland-1 (v6670) · ZUSATZFLAECHE AUSSERHALB DER MARKTANPASSUNG ==========================================
+     Marcel 08.12.2026 „mach das alles so fertig“ (Befund flurstueck-1, Punkt 1). Bis v6610 stand das Hinterland im
+     vorlaeufigen Sachwert und wurde mit dem Sachwertfaktor multipliziert; es ging auch ins Nachschlagen des Faktors ein
+     (Sachwertverhaeltnis, Bodenwertanteil). Die Sachwertfaktoren werden aus Kaufpreisen abgeleitet, die um
+     selbstaendig nutzbare bzw. ueberschiessende Flaechen BEREINIGT sind (Modelle im Register, z. B. Luedenscheid GMB 2026
+     S. 36 f. „Kaufpreis um selbstständig nutzbare Flächen (Gartenland 20 %) bereinigt“, Ennepe-Ruhr „separat veräußerbare
+     Teile abgespalten“, IRW NRW „Nur der Baulandanteil … Garten-/Hinterland … besondere objektspezifische
+     Grundstücksmerkmale“). Modellkonform (§ 10 Abs. 1 ImmoWertV) gehoert die Zusatzflaeche deshalb NACH dem Faktor als
+     besonderes objektspezifisches Grundstuecksmerkmal (§ 8 Abs. 3) dazu. Regelfall, wenn das Modell nichts sagt;
+     nennt ein Modell die Flaechen ausdruecklich im Faktor (`ein.zusatzflaeche_im_modell`), bleibt es beim alten Weg.
+     Ohne Sachwertfaktor aendert sich am Ergebnis nichts: vorlaeufiger Sachwert + Zusatzflaeche. */
+  const _zus = (!ein.zusatzflaeche_im_modell && bodenwertErgebnis && Number(bodenwertErgebnis.wert_zusatzflaeche) > 0
+    && Number(bodenwertErgebnis.wert_zusatzflaeche) < bw) ? Math.round(Number(bodenwertErgebnis.wert_zusatzflaeche)) : 0;
+  const _zusInfo = (bodenwertErgebnis && bodenwertErgebnis.zusatzflaeche) || {};
+  const _zusPos = '+ ' + (_zusInfo.art === 'teilflaeche' ? 'selbständig nutzbare Teilfläche'
+    : _zusInfo.art === 'verpachtet' ? 'Zusatzfläche (verpachtet/vermietet)' : 'Hinterland/Gartenland');
+  if (_zus > 0) {
+    out.staffel.push({ pos: '+ Bodenwert', wert: bw - _zus,
+      detail: 'ohne die zusätzliche Fläche (' + _zus.toLocaleString('de-DE') + ' €), sie folgt nach der Marktanpassung' });
+    out.zusatzflaeche_eur = _zus;
+    out.zusatzflaeche = { wert_eur: _zus, art: _zusInfo.art || 'garten', qm: _zusInfo.qm || null, eur_qm: _zusInfo.eur_qm || null,
+      ausserhalb_marktanpassung: true };
+  } else {
+    out.staffel.push({ pos: '+ Bodenwert', wert: bw });
+  }
+  out.bodenwert_eur = (bw - _zus) || null;   /* v1056-WSW-2 · hinterland-1: ohne Zusatzflaeche (Nachschlagen des Faktors) */
+  if (_zus > 0) out.bodenwert_gesamt_eur = bw;
+  const vorlaeufig = geb + bw - _zus;
   out.vorlaeufiger_sachwert_eur = vorlaeufig;
   out.staffel.push({ pos: '= vorläufiger Sachwert', wert: vorlaeufig, summe: true });
 
@@ -1090,7 +1115,11 @@ export function sachwert(ein, bodenwertErgebnis, param) {
    * ihn doch setzt. */
   const swf = param && Number(param.wert != null ? param.wert : param.sachwertfaktor);
   if (!swf) {
-    out.wert = vorlaeufig;
+    out.wert = vorlaeufig + _zus;
+    if (_zus > 0) {   /* hinterland-1 · ohne Faktor: dieselbe Summe wie bisher, nur sichtbar getrennt */
+      out.staffel.push({ pos: _zusPos, wert: _zus, detail: 'besonderes objektspezifisches Grundstücksmerkmal (§ 8 Abs. 3 ImmoWertV)' });
+      out.staffel.push({ pos: '= Sachwert (ohne Marktanpassung)', wert: out.wert, summe: true });
+    }
     out.marktangepasst = false;
     out.warnungen.push('Kein Sachwertfaktor verfügbar. Ausgewiesen ist der vorläufige Sachwert '
       + 'ohne Marktanpassung — das ist eine Herstellungskostenrechnung, kein Marktwert. '
@@ -1115,6 +1144,16 @@ export function sachwert(ein, bodenwertErgebnis, param) {
   out.staffel.push({ pos: '= marktangepasster Sachwert', wert: marktwert, summe: true });
   out.marktangepasst = true;
   out.sachwertfaktor = { wert: swf, stufe: param.stufe || null, quelle: param.quelle || null };
+  /* hinterland-1 · die Zusatzflaeche nach dem Faktor (siehe oben). `_basis` ersetzt `marktwert` in allen Folgezeilen. */
+  const _basis = marktwert + _zus;
+  if (_zus > 0) {
+    out.staffel.push({ pos: _zusPos, wert: _zus,
+      detail: 'nach der Marktanpassung, besonderes objektspezifisches Grundstücksmerkmal (§ 8 Abs. 3 ImmoWertV); der Sachwertfaktor ist ohne solche Flächen abgeleitet' });
+    out.hinweise = out.hinweise || [];
+    out.hinweise.push('Die zusätzliche Grundstücksfläche (' + _zus.toLocaleString('de-DE') + ' €) ist nicht mit dem Sachwertfaktor '
+      + 'angepasst, sondern danach angesetzt: Sachwertfaktoren werden aus Kaufpreisen abgeleitet, die um selbständig nutzbare '
+      + 'und überschießende Flächen bereinigt sind (Modellkonformität, § 10 Abs. 1 ImmoWertV).');
+  }
 
   /* === v1338 - DIE STREUUNG DES SACHWERTFAKTORS GEHOERT AN DIE ZAHL ===
      Sie wird im Register gefuehrt (`satz.streuung`) und war bisher nur
@@ -1173,7 +1212,7 @@ export function sachwert(ein, bodenwertErgebnis, param) {
         + '\u00a7 8 Abs. 3 ImmoWertV, nach der Marktanpassung angesetzt',
       wert: _bomWert,
     });
-    out.wert = marktwert + _bomWert;
+    out.wert = _basis + _bomWert;
     out.staffel.push({ pos: '= Sachwert', wert: out.wert, summe: true });
 
     if (!ein.bom_grund) {
@@ -1198,7 +1237,7 @@ export function sachwert(ein, bodenwertErgebnis, param) {
     const _worst = Number(ein.bom_worst_eur);
     if (Number.isFinite(_worst) && _worst !== 0 && Math.round(_worst) !== _bomWert) {
       out.bom_worst_eur = Math.round(_worst);
-      out.wert_worst_eur = marktwert + Math.round(_worst);
+      out.wert_worst_eur = _basis + Math.round(_worst);
       out.hinweise.push('Ung\u00fcnstigstes Szenario: mit '
         + Math.abs(Math.round(_worst)).toLocaleString('de-DE')
         + ' \u20ac statt ' + Math.abs(_bomWert).toLocaleString('de-DE') + ' \u20ac ergibt sich '
@@ -1207,7 +1246,8 @@ export function sachwert(ein, bodenwertErgebnis, param) {
         + 'am oberen Rand herauskommt.');
     }
   } else {
-    out.wert = marktwert;
+    out.wert = _basis;
+    if (_zus > 0) out.staffel.push({ pos: '= Sachwert', wert: out.wert, summe: true });
   }
 
   /* === v1338 - DIE STREUUNG DES SACHWERTFAKTORS GEHOERT AN DIE ZAHL ===
@@ -1225,8 +1265,8 @@ export function sachwert(ein, bodenwertErgebnis, param) {
   if (Number.isFinite(_streu) && _streu > 0) {
     out.sachwertfaktor.streuung = _streu;
     out.sachwertfaktor.spanne_eur = [
-      Math.round(vorlaeufig * (swf - _streu)) + _bomWert,
-      Math.round(vorlaeufig * (swf + _streu)) + _bomWert,
+      Math.round(vorlaeufig * (swf - _streu)) + _bomWert + _zus,
+      Math.round(vorlaeufig * (swf + _streu)) + _bomWert + _zus,
     ];
     out.hinweise.push('Der Sachwertfaktor hat eine Standardabweichung von \u00b1'
       + String(_streu).replace('.', ',') + '. Daraus ergibt sich eine Spanne von '

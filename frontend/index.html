@@ -1407,11 +1407,15 @@ label.dp-required.qc-required::after {
         <div class="hint" id="flurstueck-hinweis" style="display:none;margin-top:6px"></div></div>
           
           <div class="f"><label>Zusätzliche Fläche / Hinterland (m²)</label><div class="iw"><input id="hinterland_qm" type="text" inputmode="decimal" placeholder="außerhalb des Baulands" class="tr"><span class="sfx">m²</span></div></div>
-      <div class="f"><label>Wertansatz Hinterland (€/m²)</label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div></div>
-      <div class="f"><label>Zusatzfläche ist rentierlich</label><div class="iw"><select id="hinterland_rentierlich">
-        <option value="">nein · wirft keinen Ertrag ab (Standard)</option>
-        <option value="ja">ja · wird vermietet oder verpachtet</option>
-      </select></div></div>
+      <!-- hinterland-1 · 08.12.2026 · Knopf „berechnen“: Vorschlag (amtlich, sonst DealPilot-Näherung), Übernahme nur per Klick (hinterland-vorschlag.js) -->
+      <div class="f"><label>Wertansatz Hinterland (€/m²) <button type="button" class="btn-brw" id="hinterland-btn" onclick="DpHinterland.berechnen()" title="Wertansatz vorschlagen: amtlicher Ansatz des Gutachterausschusses, sonst DealPilot-Näherung. Übernommen wird nur per Klick." style="padding:0 7px;font-size:11px;margin-left:4px">berechnen</button></label><div class="iw"><span class="pfx">€</span><input id="hinterland_eur_qm" type="text" inputmode="decimal" placeholder="z. B. 5 €/m²" class="trl"></div><input type="hidden" id="hinterland_herkunft"></div>
+      <!-- hinterland-1 · Art statt Haken „rentierlich“ (Altbestand: rentierlich ja = verpachtet); hinterland_rentierlich folgt versteckt -->
+      <div class="f"><label>Art der Zusatzfläche</label><div class="iw"><select id="hinterland_art">
+        <option value="">Garten / Hinterland · ohne eigenen Ertrag (Standard)</option>
+        <option value="teilflaeche">selbständig nutzbare Teilfläche · z. B. bebaubar (§ 41)</option>
+        <option value="verpachtet">verpachtet oder vermietet · eigener Ertrag</option>
+      </select></div><input type="hidden" id="hinterland_rentierlich"></div>
+      <div class="f s2"><div class="hint" id="hinterland-hinweis" style="display:none;margin-top:2px"></div></div>
           <div class="f s2" style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
             <input type="checkbox" id="erbpacht" onchange="if(window.DealPilotErbbau)DealPilotErbbau.toggle(this.checked);calc()">
@@ -4130,8 +4134,8 @@ label.dp-required.qc-required::after {
 <script src="js/lagekarte.js?v=v4690"></script><!-- v3336 · Lagekarte (OSM) statt leerem Bildplatz im PDF -->
 <script src="js/pdf-investment-bank.js?v=v5690"></script>
 <script src="js/kpa-kosten.js?v=v3691"></script><!-- v3511 · Kosten der Kaufpreisaufteilung: Betrag und Einordnung -->
-<script src="js/bmf-modal.js?v=v5850"></script>
-<script src="js/bmf-modal-v292.js?v=v5740"></script>
+<script src="js/bmf-modal.js?v=v6670"></script>
+<script src="js/bmf-modal-v292.js?v=v6670"></script>
 <script src="js/bmf-bodenabschlag.js?v=v4810"></script>
 <script src="js/bmf-ausgabe.js?v=v3184b"></script><!-- v3184 · alle Ausgaben des BMF-Rechners an einer Stelle -->
 <script src="js/pdf-kaufpreisaufteilung.js?v=v4810"></script><!-- v987-v292-restore -->
@@ -4242,7 +4246,7 @@ label.dp-required.qc-required::after {
 <script src="js/ui.js?v=v6640"></script>
 <script src="js/ki-text.js?v=v4230"></script><!-- v4230 · KI-Text ohne Markdown (Co-Pilot, Portfolio-Pilot) -->
 <script src="js/sidebar-collapse.js?v=20260611174630"></script>
-<script src="js/storage.js?v=v6640a"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
+<script src="js/storage.js?v=v6670"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
 <script src="js/nachrechnen.js?v=v3031"></script><!-- v3031: Kennzahlen/Scores gespeicherter Objekte neu rechnen (nur auf Aufruf) -->
 <!-- v845-newsearch-removed: sb-search.js entfernt (Kollision mit sidebar-search.js) -->
 <script src="js/inventar-sync.js?v=v3006c"></script><!-- V291-inv-sync-applied -->
@@ -4293,6 +4297,7 @@ label.dp-required.qc-required::after {
 <script src="js/qc-bridge.js?v=v6540"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
 <script src="js/flurstueck-vorschlag.js?v=v6610a"></script>
+<script src="js/hinterland-vorschlag.js?v=v6670"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
 <script src="js/objektart-felder.js?v=v5470d4"></script>
@@ -4382,7 +4387,7 @@ label.dp-required.qc-required::after {
 <script src="js/jahresbuch-grafik.js?v=v4090b"></script><!-- v3364 · Verlaufsgrafik Plan gegen Ist · v3430 Engine für Jahresabgleich und Haus -->
 <script src="js/jahresabgleich.js?v=v6310a"></script><script src="js/jahresabschluss.js?v=v5920a"></script><!-- v4100 · Assistent Jahresabschluss (ein Fenster, fünf Schritte) --><!-- v3420 · Jahresabgleich im Bestand: erster Unterreiter der Pilot-Analyse (Miete, Steuer, Wert, Haus) · v3430 Demo Fassung 2 -->
 <script src="js/wert-zielbild.js?v=v6540"></script><!-- v2840 · Tab Bewertung: Segment „Wert &amp; Zielbild"; Pilot-Analyse: Einfach | Genau -->
-<script src="js/dealpilot-mb.js?v=v6590"></script>
+<script src="js/dealpilot-mb.js?v=v6670"></script>
 <script src="js/mb-abgleich.js?v=v5270f4"></script><!-- v3002 · Abgleich mit dem Marktbericht in den Reitern Objekt und Miete -->
 <script src="js/mb-auftrag.js?v=v5850"></script>
 <script src="js/mb-berichtsliste.js?v=v6640a"></script><!-- v6640 · Berichte am Objekt (Reiter Objekt) und Übernahme nach Rückfrage -->

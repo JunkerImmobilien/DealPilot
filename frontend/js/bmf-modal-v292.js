@@ -156,6 +156,11 @@
       wfl:        _parseDe(_v('bmf_wfl')) || _parseDe(_v('wfl')),
       baujahr:    parseInt(_v('bmf_bj'), 10) || parseInt(_v('baujahr'), 10) || 0,
       gsfl:       _parseDe(_v('bmf_gsfl')) || _parseDe(_v('gsfl')),
+      /* hinterland-1 (v6670) · Hinterland als zweite Teilflaeche der Arbeitshilfe (bmfPipelineService hinterlandFlaeche2) */
+      hinterland_qm: _parseDe(_v('hinterland_qm')) || 0,
+      hinterland_eur_qm: _parseDe(_v('hinterland_eur_qm')) || 0,
+      hinterland_art: _v('hinterland_art') || '',
+      hinterland_rentierlich: _v('hinterland_rentierlich') || '',
       brw:        _parseDe(_v('bmf_brw')) || _parseDe(_v('brw')),
       mea:        _parseDe(_v('bmf_mea')) || _parseDe(_v('mea')),
       /* v2260 · DIE MODERNISIERUNG FEHLTE IN DER PIPELINE. Der amtliche Lauf
