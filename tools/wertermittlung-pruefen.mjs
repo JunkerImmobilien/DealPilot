@@ -2327,6 +2327,31 @@ try {
     } catch (e) { pruefe('B', 'B-ERB20', 'Zwilling Frontend laden', false, e.message); }
     E.B.faelle++;
   }
+  /* ══ v7070 · B-BELW-ERB · Kette Erbbaurecht → Beleihungswert nach BelWertV (§ 21, § 4 Abs. 2 Satz 4) ══════════
+     Echter lib/erbbaurecht.js liefert die Teile des § 50-Rechenwegs, echter lib/beleihungswert.js liest sie aus dem
+     Bericht: Sachwert nach BelWertV ohne vollen Bodenwert, mit Bodenwertanteil des Erbbaurechts, dann der Abschlag
+     fuer die Marktlage in Hoehe des Sachwertfaktors. EFH, selbst genutzt, Volleigentum 415.011, Bodenwert 89.643,
+     Restlaufzeit 80, Vertrag 1.000 €/J., angemessen 3 %, Liegenschaftszins 1,8 %, RND 61/80. Sollwerte von Hand:
+     Bodenwertanteil (2.689,29 − 1.000) × 42,2233 = 71.327, Erbbaurecht 396.695, Sachwert BelWertV 306.671 + 10.738
+     + 17.037 + 71.327 = 405.774 × 0,882 = 357.893 → 357.000. */
+  {
+    const BWK = await import(pathToFileURL(path.join(SRC, 'lib/beleihungswert.js')).href);
+    const ebH = EB.compute({ volleigentum: 415011, bodenwert: 89643, restlaufzeit: 80, erbbauzins: 1000, zinssatzAngemessen: 3, kapitalzins: 1.8, restnutzungsdauer: 61, objektart: 'efh' });
+    pruefe('B', 'B-BELW-ERB1', 'Erbbaurecht 396.695 (Bodenwertanteil 71.327)', ebH.ok && Math.round(ebH.erbbaurechtswert) === 396695 && Math.round(ebH.teile.zinsvorteil) === 71327, ebH.ok ? String(Math.round(ebH.erbbaurechtswert)) : 'kein Wert');
+    const ccH = { sachwert: { available: true, value_eur: 415011, marktangepasst: true, sachwertfaktor: { wert: 0.882, stufe: 'A' }, staffel: [
+      { pos: '= Herstellungskosten Gebäude', wert: 446880 }, { pos: '− Alterswertminderung (19 von 80 Jahren)', wert: -106134 }, { pos: '+ Außenanlagen', wert: 28214 }],
+      gebaeude_sachwert_eur: 380891, bodenwert_eur: 89643, restnutzungsdauer_jahre: 61, gesamtnutzungsdauer_jahre: 80 },
+      verfahrenswahl: { verfahren: 'sachwert' }, erbbaurecht: Object.assign({}, ebH, { volleigentum_eur: 415011 }) };
+    const P7 = { mindestzins: { wohnen_pct: 5.5, gewerbe_pct: 6.5 } };
+    const bH = BWK.beleihungswert(BWK.eingabenAusBericht(ccH, { objektart: 'haus', eigennutzung: true }), P7);
+    wert('B', 'B-BELW-ERB2', 'Sachwert des Erbbaurechts nach BelWertV vor Marktabschlag', bH.sachwert && bH.sachwert.wert_vor_marktabschlag, 405774, 0);
+    wert('B', 'B-BELW-ERB3', 'Beleihungswert indikativ (Erbbaurecht, Marktabschlag 0,882)', bH.beleihungswert, 357000, 0);
+    /* Gegenprobe: Volleigentum (ohne Erbbaurecht) rechnet mit vollem Bodenwert 424.090 × 0,882 = 374.047 → 374.000 */
+    const ccV = Object.assign({}, ccH); delete ccV.erbbaurecht;
+    const bV = BWK.beleihungswert(BWK.eingabenAusBericht(ccV, { objektart: 'haus', eigennutzung: true }), P7);
+    pruefe('B', 'B-BELW-ERB4', 'Gegenprobe Volleigentum: 374.000, also hängt der Unterschied am Erbbaurecht', bV.beleihungswert === 374000 && bV.beleihungswert !== bH.beleihungswert, String(bV.beleihungswert));
+    E.B.faelle++;
+  }
   /* v5320e3 · ImmoWertA Anhang G.I.2 */
   const g1 = EB.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 55, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, faktor: 0.70 });
   pruefe('A', 'A-ERB2', 'ImmoWertA Anhang G Fall (1): finanzmathematisch 254.402, x 0,70 = 178.081 (± 15 €)', g1.ok && Math.abs(g1.finanzmathematischer_wert - 254402) <= 15 && Math.abs(g1.erbbaurechtswert - 178081) <= 15 && g1.teile.heimfallabschlag === 0, Math.round(g1.finanzmathematischer_wert) + ' / ' + Math.round(g1.erbbaurechtswert));

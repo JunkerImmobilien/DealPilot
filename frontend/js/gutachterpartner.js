@@ -203,7 +203,21 @@
   function schliessen() { var o = el('gp-overlay'); if (o) o.remove(); document.removeEventListener('keydown', escZu); if (st && st.takt) clearTimeout(st.takt); }
 
   /* v6980 · awaitingPayment steht nicht im Vertrag 0.2.0, gemessen 08.12.2026 an 26DP04230 (Vorkasse) */
-  var STATUS_TEXT = { draft: 'Entwurf', received: 'eingegangen', initialAssessment: 'Ersteinschätzung liegt vor', ordered: 'beauftragt', awaitingPayment: 'Zahlung offen' };
+  var STATUS_TEXT = { draft: 'Entwurf', received: 'eingegangen', initialAssessment: 'Ersteinschätzung liegt vor', ordered: 'beauftragt', awaitingPayment: 'Zahlung offen',
+    appraisalInProgress: 'in Bearbeitung', appraisalSent: 'Gutachten versandt', underRevision: 'in Überarbeitung', closed: 'abgeschlossen' };
+  /* v7090 · Zahlungsstand, den DealPilot beim Abruf gemerkt hat (Backend gutachtenAuftrag.zahlungMerken):
+     offen, bezahlt mit dem Tag des ersten Abrufs nach der Zahlung, auf Rechnung. Kundentext ohne Gedankenstrich und Semikolon. */
+  function zahlungText(a) {
+    var z = a.zahlung_info || {};
+    if (a.zahlung === 'offen') return a.status === 'awaitingPayment' ? '' : 'Zahlung offen';
+    if (a.zahlung === 'bezahlt') return 'bezahlt' + (z.bezahlt_am ? ' (festgestellt am ' + datum(z.bezahlt_am) + ')' : '');
+    if (a.zahlung === 'auf_rechnung') return 'auf Rechnung';
+    return '';
+  }
+  function statText(a) {
+    var z = zahlungText(a);
+    return (STATUS_TEXT[a.status] || a.status || '') + (z ? ' · ' + z : '') + (a.umgebung === 'test' ? ' · Testumgebung' : '');
+  }
   var HERK_TEXT = { objekt: 'aus dem Objekt', abgeleitet: 'aus dem Objekt abgeleitet, bitte prüfen', konto: 'aus deinen Einstellungen' };
   function datum(d) { try { return new Date(d).toLocaleDateString('de-DE'); } catch (e) { return ''; } }
   function zahl(n, d) { return Number(n).toLocaleString('de-DE', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
@@ -265,7 +279,7 @@
         var r = a.result || {};
         return '<div class="gp-zeile" data-rid="' + esc(a.request_id) + '">'
           + '<span>' + esc(datum(a.created_at)) + ' · ' + (a.art === 'lite' ? 'Ersteinschätzung' : 'Gutachten') + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</span>'
-          + '<span class="gp-herk" data-gp="stat">' + esc(STATUS_TEXT[a.status] || a.status || '') + (a.umgebung === 'test' ? ' · Testumgebung' : '') + '</span>'
+          + '<span class="gp-herk" data-gp="stat">' + esc(statText(a)) + '</span>'
           + (rndJahre(r) ? '<b>' + zahl(rndJahre(r)) + ' Jahre' + (r.rnd_basis === 'mitte' ? ' (Mitte ' + esc(spanneText(r)) + ')' : '') + ' · AfA ' + zahl(unsereAfa(rndJahre(r)), 2) + ' %</b>' : '')
           + '<span style="flex:1"></span>'
           + '<button type="button" class="gp-knopf" data-gp="stand">Stand abrufen</button>'
@@ -752,7 +766,7 @@
       var a = r.anfrage || {}, res = a.result || {};
       var zeile = knopf && knopf.closest('.gp-zeile');
       if (zeile) {
-        var sp = zeile.querySelector('[data-gp="stat"]'); if (sp) sp.textContent = (STATUS_TEXT[a.status] || a.status || '') + (a.umgebung === 'test' ? ' · Testumgebung' : '');
+        var sp = zeile.querySelector('[data-gp="stat"]'); if (sp) sp.textContent = statText(a);
         if (rndJahre(res) && !zeile.querySelector('[data-gp="uebernehmen"]')) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'gp-knopf'; b.textContent = 'Als RND übernehmen';
           b.onclick = function () { uebernehmen(rndJahre(res), datum(a.updated_at), rndZusatz(res)); }; zeile.appendChild(b);
@@ -771,5 +785,5 @@
     if (ok) { schliessen(); if (typeof window.toast === 'function') window.toast('Restnutzungsdauer ' + n + ' Jahre übernommen. Für das Finanzamt braucht es ein Gutachten.'); }
   }
 
-  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, _mitNull: mitNull, _unsereAfa: unsereAfa, _rndJahre: rndJahre, _rndHerkunft: rndHerkunft, _partnerAfaText: partnerAfaText, _rndZusatz: rndZusatz, _REITER: REITER };
+  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, _mitNull: mitNull, _unsereAfa: unsereAfa, _rndJahre: rndJahre, _rndHerkunft: rndHerkunft, _partnerAfaText: partnerAfaText, _rndZusatz: rndZusatz, _zahlungText: zahlungText, _statText: statText, _REITER: REITER };
 })();

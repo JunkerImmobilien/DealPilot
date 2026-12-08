@@ -7,6 +7,7 @@
    v7040 (rnd-gutachten-1, Marcel 08.12.2026: fertige Gutachten sind der Massstab fuer den RND-Kern):
    GET  /abgleich              Kachel „Kern gegen Gutachten“: n, Mittel, Median (nur Zahlen, services/rndAbgleich.js)
    POST /:id/partnerstand      Stand beim Partner lesen (GET, customerStatus z. B. appraisalSent) und merken
+                               v7090 · dazu den Zahlungsstand (offen / bezahlt mit Datum des ersten Abrufs / auf Rechnung)
    POST /:id/gutachten         Eckdaten des fertigen Gutachtens eintragen { rnd_jahre, gnd_jahre, mod_punkte, stichtag,
                                baujahr, verfahren } — nur Zahlen. DealPilot misst dabei den Kern (Objektstand) und den Kern
                                mit den Eckdaten des Gutachtens. Der Kern selbst wird NIE geaendert.
@@ -32,7 +33,7 @@ router.get('/', async (req, res, next) => {
   try {
     const r = await query('SELECT a.id, a.created_at, a.beauftragt_at, a.status, a.umgebung, a.objekt_text, a.request_number, a.kunde, a.auswahl, '
       + 'a.preis, a.endpreis, a.benachrichtigung, u.email AS konto, '
-      + "g.ergebnis->'gutachten' AS gutachten, g.ergebnis->'partner_stand' AS partner_stand, (g.kern->>'final_rnd')::numeric AS kern_rnd, "
+      + "g.ergebnis->'gutachten' AS gutachten, g.ergebnis->'partner_stand' AS partner_stand, g.ergebnis->'zahlung' AS zahlung, (g.kern->>'final_rnd')::numeric AS kern_rnd, "
       + "(g.kern->'mit_gutachten_eckdaten'->>'final_rnd')::numeric AS kern_rnd_eckdaten "
       + 'FROM gutachten_auftraege a LEFT JOIN users u ON u.id = a.user_id LEFT JOIN gutachter_anfragen g ON g.request_id = a.request_id '
       + 'ORDER BY a.created_at DESC LIMIT 300');
@@ -66,7 +67,9 @@ router.post('/:id/partnerstand', async (req, res, next) => {
     const stand = { status: d.status || null, customer_status: d.customerStatus || null, gelesen_am: new Date().toISOString() };
     await query("UPDATE gutachter_anfragen SET ergebnis = COALESCE(ergebnis, '{}'::jsonb) || jsonb_build_object('partner_stand', $2::jsonb), "
       + 'status = COALESCE($3, status), updated_at = NOW() WHERE id = $1', [z.anfrage_id, JSON.stringify(stand), d.status || null]);
-    res.json({ partner_stand: stand });
+    /* v7090 · derselbe Zahlungsstand wie beim Abruf des Kunden (services/gutachtenAuftrag.js zahlungMerken) */
+    const zahlung = await require('../services/gutachtenAuftrag').zahlungMerken(query, z.request_id, d);
+    res.json({ partner_stand: stand, zahlung });
   } catch (e) { next(e); }
 });
 

@@ -101,7 +101,9 @@ function sicht(d, zeile) {
     form_version: (d.form && d.form.version) || null,
     status: d.status || (zeile && zeile.status) || null,
     customer_status: d.customerStatus || null,
-    zahlung: ga.zahlungsStand(d.status ? d : { status: zeile && zeile.status }),   /* v6980 · nur was der Partner meldet */
+    /* v6980 · nur was der Partner meldet; v7090 · gemerkter Stand je Anfrage (offen, bezahlt mit Datum, auf Rechnung) */
+    zahlung: (zeile && zeile.ergebnis && zeile.ergebnis.zahlung && zeile.ergebnis.zahlung.stand) || ga.zahlungsStand(d.status ? d : { status: zeile && zeile.status }),
+    zahlung_info: (zeile && zeile.ergebnis && zeile.ergebnis.zahlung) || null,
     allowed_actions: d.allowedActions || [],
     data: d.data || null,
     attachments: (d.attachments || []).map((a) => ({ fileId: a.fileId, filename: a.filename, fieldId: a.fieldId, uploadStatus: a.uploadStatus, sizeBytes: a.sizeBytes })),
@@ -123,6 +125,7 @@ async function zeileFortschreiben(rid, r) {
     /* v6900 · zusammenfuehren statt ersetzen: weg, ms und kunden_mail aus dem Direktweg bleiben stehen */
     + 'ergebnis=CASE WHEN $5::jsonb IS NULL THEN ergebnis ELSE COALESCE(ergebnis,jsonb_build_object()) || $5::jsonb END, updated_at=NOW() WHERE request_id=$1',
     [rid, d.status || null, r.etag || null, d.requestNumber || null, d.result ? JSON.stringify(d.result) : null]);
+  await ga.zahlungMerken(query, rid, d);   /* v7090 · Wechsel offen → bezahlt beim ersten Abruf festhalten */
 }
 
 /* Bei veraltetem ETag (409) einmal frisch lesen und wiederholen — der Nutzer hat nichts falsch gemacht. */
@@ -180,6 +183,7 @@ router.get('/anfragen', async (req, res, next) => {
       o ? [req.user.id, o] : [req.user.id]);
     res.json({ anfragen: r.rows.map((z) => ({ request_id: z.request_id, request_number: z.request_number,
       art: z.formular === ev.FORMULARE.lite ? 'lite' : 'voll', umgebung: z.umgebung, status: z.status, result: ev.ergebnisNormal(z.ergebnis),   /* v6900b */
+      zahlung: (z.ergebnis && z.ergebnis.zahlung && z.ergebnis.zahlung.stand) || null, zahlung_info: (z.ergebnis && z.ergebnis.zahlung) || null,   /* v7090 */
       objekt_id: z.objekt_id, created_at: z.created_at, updated_at: z.updated_at })) });
   } catch (e) { next(e); }
 });
@@ -364,8 +368,9 @@ router.post('/auftraege', async (req, res, next) => {
       await query('UPDATE gutachten_auftraege SET benachrichtigung=$2::jsonb WHERE id=$1', [auftragId, JSON.stringify(Object.assign({ zeit: jetzt }, benachrichtigung))]);
     }
     const pd = (r.body && r.body.data) || {};
+    if (anPartner) { await ga.zahlungMerken(query, zeile.request_id, pd); zeile = await zeileHolen(req.user.id, zeile.request_id); }   /* v7090 · offen_seit ab dem Absenden */
     res.status(201).json({ auftrag: { id: auftragId, status, preis, request_id: zeile.request_id, request_number: zeile.request_number, benachrichtigung: benachrichtigung && benachrichtigung.status,
-      zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd), zahlung_an: auswahl.zahlart === 'vorkasse' ? kunde.email : null },
+      zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd, auswahl.zahlart), zahlung_an: auswahl.zahlart === 'vorkasse' ? kunde.email : null },
       anfrage: sicht(r.body && r.body.data, zeile) });
   } catch (e) { next(e); }
 });

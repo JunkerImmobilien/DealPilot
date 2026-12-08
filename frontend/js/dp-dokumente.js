@@ -87,6 +87,53 @@
     l.forEach(function (x) { if (x.zins != null && x.tilg != null) x.rate = x.betrag * (x.zins + x.tilg) / 100 / 12; });
     return l;
   }
+  /* v7080 · bank-pdf-1 (Marcel 08.12.2026): Restschuld JE DARLEHEN aus den Finanzierungsparametern, heute und zum Ende der
+     Zinsbindung. Gerechnet im Kern DpDarlehenWeitere.verlauf (derselbe wie im Haus-Bericht, eigennutzer-app.js
+     darlehenAufstellung), hier nur die Abbildung der Felder. Bewusst OHNE den „Stand laut Bank“ (dN_bank_rs): Marcel 08.12.:
+     die Bankfassung rechnet die Restschuld immer aus Betrag, Zins, Tilgung, Bindung und Startdatum. Sondertilgungen
+     rechnet DealPilot nicht ein. */
+  function monatAus(s) {
+    var t = String(s || '').trim(), m = t.match(/^(\d{1,2})[.\/](\d{4})$/); if (m) return { y: +m[2], m: +m[1] };
+    m = t.match(/^\d{1,2}\.(\d{1,2})\.(\d{4})$/); if (m) return { y: +m[2], m: +m[1] };
+    m = t.match(/^(\d{4})-(\d{1,2})/); return m ? { y: +m[1], m: +m[2] } : null;
+  }
+  function darlehenVerlauf() {
+    var K = window.DpDarlehenWeitere; if (!K || typeof K.verlauf !== 'function') return [];
+    var jetzt = new Date(), heute = { y: jetzt.getFullYear(), m: jetzt.getMonth() + 1 };
+    var start1 = monatAus(feld('d1_auszahl')), startHer = start1 ? 'Auszahlung' : '';
+    if (!start1) { try { start1 = monatAus(window.DealPilotAnteilig && DealPilotAnteilig.getFinanzierungStartDate ? DealPilotAnteilig.getFinanzierungStartDate() : ''); if (start1) startHer = 'Finanzierungsbeginn'; } catch (e) {} }
+    if (!start1) { start1 = monatAus(feld('kaufdat')); if (start1) startHer = 'Kaufdatum'; }
+    var aus = function (p) { return feld(p + '_type') === 'tilgungsaussetzung'; };
+    var roh = [], d1 = zahlAus('d1'), d2 = zahlAus('d2');
+    if (d1 > 0) roh.push({ bez: 'Darlehen I', betrag: d1, zins: zahlAus('d1z'), tilg: aus('d1') ? 0 : zahlAus('d1t'), art: aus('d1') ? 'tilgungsaussetzung' : 'annuitaet',
+      bindj: zahlAus('d1_bindj') || 10, start: start1, startHer: startHer });
+    if (d2 > 0 && feld('d2_enable') !== false) { var s2 = monatAus(feld('d2_auszahl'));
+      roh.push({ bez: 'Darlehen II', betrag: d2, zins: zahlAus('d2z'), tilg: aus('d2') ? 0 : zahlAus('d2t'), art: aus('d2') ? 'tilgungsaussetzung' : 'annuitaet',
+        bindj: zahlAus('d2_bindj') || 10, start: s2 || start1, startHer: s2 ? 'Auszahlung' : startHer }); }
+    try { K.lesen(feld('darlehen_weitere')).forEach(function (x, i) { roh.push({ bez: K.name(x, i), betrag: x.betrag, zins: x.zins, tilg: x.tilg, art: x.art, bindj: x.bindj || 10, start: x.start_jahr ? { y: x.start_jahr, m: 1 } : start1, startHer: x.start_jahr ? 'Beginn' : startHer }); }); } catch (e) {}
+    return roh.map(function (x) {
+      var v = x.start ? K.verlauf(x, { heute: heute }) : null;
+      return { bez: x.bez, betrag: x.betrag, zins: x.zins, tilg: x.tilg, bindj: x.bindj, start: x.start, startHer: x.startHer,
+        rate: v ? v.rate : (x.zins != null && x.tilg != null ? x.betrag * (x.zins + x.tilg) / 1200 : null),
+        rs_heute: v ? v.rs_heute : null, rs_bindung: v ? v.rs_bindung : null, bindung_bis: v ? v.bindung_bis : null, schuldenfrei: v ? v.schuldenfrei : null };
+    });
+  }
+  function monatText(m) { return m && m.y ? String(m.m).padStart(2, '0') + '/' + m.y : '–'; }
+  /* Sicherheiten: jedes Darlehen mit Restschuld heute und zum Ende der Zinsbindung, Auslauf je Darlehen und gesamt.
+     bezug = { wert, name } (Objektwert, im Erbbaurecht der Wert des Rechts). Grundschuld erfasst DealPilot nicht. */
+  function sicherheitenTabelle(B, dv, bezug) {
+    if (!dv.length) return '';
+    var w = bezug && bezug.wert > 0 ? bezug.wert : null, sH = 0, sB = 0, sU = 0, alleH = true;
+    var zeilen = dv.map(function (d) {
+      sU += d.betrag || 0; if (da(d.rs_heute) === null) alleH = false; else sH += d.rs_heute; if (da(d.rs_bindung) !== null) sB += d.rs_bindung;
+      return { w: [d.bez, B.eur(d.betrag), da(d.rs_heute) === null ? '–' : B.eur(d.rs_heute), monatText(d.bindung_bis), da(d.rs_bindung) === null ? '–' : B.eur(d.rs_bindung), 'nicht erfasst',
+        w && da(d.rs_heute) !== null ? B.pct(d.rs_heute / w * 100, 1) : '–'] };
+    });
+    if (dv.length > 1) zeilen.push({ art: 'summe', w: ['Summe', B.eur(sU), alleH ? B.eur(sH) : '–', '', B.eur(sB), '', w && alleH ? B.pct(sH / w * 100, 1) : '–'] });
+    var st = dv[0] && dv[0].start ? 'Gerechnet aus Betrag, Sollzins, Tilgung und Zinsbindung ab ' + monatText(dv[0].start) + (dv[0].startHer ? ' (' + dv[0].startHer + ')' : '') + ', Monat für Monat ohne Sondertilgungen.' : 'Ohne Startdatum der Finanzierung keine Restschuld.';
+    return tab(B, ['Darlehen', 'Ursprung', 'Restschuld heute', 'Zinsbindung bis', 'Restschuld dann', 'Grundschuld', 'Auslauf heute'], zeilen, 'dicht')
+      + '<p class="det">' + B.esc(st + (w ? ' Auslauf heute = Restschuld heute geteilt durch ' + (bezug.name || 'Objektwert') + ' ' + B.eur(w) + '.' : '') + ' Grundschuld (Betrag und Rang) laut Grundbuch nachreichen, DealPilot erfasst sie nicht.') + '</p>';
+  }
 
   /* ── gemeinsame Seitenstuecke der Investment-Familie ─────────────── */
   function dreiPhasen(K, B) {
@@ -1009,6 +1056,7 @@
       return api('/marktbericht/reports/one?id=' + encodeURIComponent(x.report_id)).then(function (r) {
         var p = r && (r.data || r.payload); if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
         if (p && x.created_at && !p.created_at) p._erstellt = x.created_at;
+        if (p) p._report_id = x.report_id;   /* v7080 · für den Beleihungswert zu genau diesem Bericht (Bankfassung selbst genutzt) */
         return p && p.cross_check && p.cross_check.available ? p : null;
       }).catch(function () { return null; });
     });
@@ -1171,6 +1219,131 @@
     if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = kiBegriffe(v[k]); }); return o; }
     return v;
   }
+  /* v7080 · bank-pdf-1 · Bankfassung für ein SELBST GENUTZTES Objekt (Feld _nutzung = 'eigen', Marcel 08.12.2026: „ja kannst
+     du machen“). Bis hier rechnete die Bankfassung ein selbst genutztes Haus wie eine Kapitalanlage (Kaltmiete 15.120 € im
+     Jahr, Cashflow, DSCR 1,19, „Kaufpreis x % unter Sachwert“). Jetzt nur, was die Bank für eine Eigennutzer-Finanzierung
+     braucht: Objekt, Verkehrswert mit Herkunft, Beleihungswert indikativ nach § 4 Abs. 2 BelWertV (gerechnet im
+     Marktbericht-Dienst, lib/beleihungswert.js, zu genau dem Bericht), Erbbaurecht, Darlehen mit Restschuld heute und zum
+     Ende der Zinsbindung (Tilgungsplan), Beleihungsauslauf, freie Beleihungsreserve bis 60/80 % als Rechnung, Unterlagen.
+     Keine Miete, keine Rendite, kein Cashflow, keine Steuer, kein DSCR. */
+  var VERF_NAME = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', vergleichswert_irw: 'Vergleichswert (Immobilienrichtwert)' };
+  function belwLaden(rid) {
+    if (!rid) return Promise.resolve(null);
+    var cfg = (window.DealPilotConfig && DealPilotConfig.beleihungswert) || {};
+    return window.Auth.apiCall('/marktbericht/beleihungswert', { method: 'POST', body: { report_id: rid, parameter: { mindestzins: cfg.mindestzins || null, rendite_30j: cfg.rendite_30j || null } } })
+      .then(function (j) { return (j && j.bericht && j.bericht.verfuegbar) ? j.bericht : null; }).catch(function () { return null; });
+  }
+  function eigenWert(B, P3) {
+    var cc = P3 && P3.cross_check, vf = cc && cc.verfahrenswahl && cc.verfahrenswahl.verfahren, x = vf && cc[vf];
+    if (x && da(x.value_eur) !== null && x.value_eur > 0) {
+      var tx = ['DealPilot-Marktbericht Stufe 3' + (P3._erstellt ? ' vom ' + B.datum(P3._erstellt) : ''), (VERF_NAME[vf] || vf) + 'verfahren führend'];
+      var sf = vf === 'sachwert' && x.sachwertfaktor && typeof x.sachwertfaktor === 'object' ? x.sachwertfaktor : null;
+      if (sf && sf.stufe) tx.push('Sachwertfaktor ' + B.zahl(sf.wert, 3) + ' Stufe ' + sf.stufe + (sf.quelle ? ' (' + sf.quelle + ')' : ''));
+      var stz = cc.verfahrenswahl.stuetzend;
+      if (stz) tx.push((VERF_NAME[stz] || stz) + ' stützend' + (da(cc.verfahrenswahl.stuetzend_abweichung_pct) !== null ? ' (' + B.zahl(cc.verfahrenswahl.stuetzend_abweichung_pct, 1) + ' %)' : ''));
+      var ws = P3.wertermittlungsstichtag && (P3.wertermittlungsstichtag.datum || P3.wertermittlungsstichtag);
+      if (ws && typeof ws === 'string') tx.push('Wertermittlungsstichtag ' + B.datum(ws));
+      return { wert: x.value_eur, name: 'Verkehrswert', verfahren: VERF_NAME[vf] || vf, herkunft: tx.join(', '), vorlaeufig: !!x.vorlaeufig };
+    }
+    var mw = massgebend(B);
+    return mw ? { wert: mw.wert, name: mw.name, verfahren: mw.name, herkunft: mw.det, vorlaeufig: false } : null;
+  }
+  async function bankEigen() {
+    var B = D(), o = objektKopf(), key = window._currentObjKey;
+    var name = 'Finanzierungsunterlage · selbst genutzt';
+    var z = await Promise.all([basis('Bankfassung · selbst genutzt'), objektInfo(key, o.adresse), stufe3Bericht(), pinKarte(o.adresse)]);
+    var c = z[0], info = z[1], fotos = info.fotos, P3 = z[2]; if (z[3]) info.karte = z[3]; c.zeile = o.adresse; o.seq = info.seq || o.seq;
+    var BW = await belwLaden(P3 && P3._report_id);
+    var VW = eigenWert(B, P3);
+    var EB = P3 && ((P3.cross_check && P3.cross_check.erbbaurecht) || P3.erbbaurecht);
+    if (!(EB && EB.ok && da(EB.erbbaurechtswert) !== null && EB.erbbaurechtswert > 0)) EB = null;
+    var bezug = EB ? { wert: EB.erbbaurechtswert, name: 'Wert des Erbbaurechts' } : (VW ? { wert: VW.wert, name: VW.name } : null);
+    var bel = BW && BW.eigennutzung && da(BW.beleihungswert) !== null ? BW.beleihungswert : null;
+    var dv = darlehenVerlauf();
+    var sumH = dv.length && dv.every(function (d) { return da(d.rs_heute) !== null; }) ? dv.reduce(function (s, d) { return s + d.rs_heute; }, 0) : null;
+    var sumB = dv.length && dv.every(function (d) { return da(d.rs_bindung) !== null; }) ? dv.reduce(function (s, d) { return s + d.rs_bindung; }, 0) : null;
+    var pz = function (a, b) { return da(a) !== null && b > 0 ? B.pct(a / b * 100, 1) : '–'; };
+    var Sx = [B.deckblatt(c, { bild: fotos[0] || info.karte || null, eyebrow: name, titel: o.adresse,
+      unter: [o.art, 'selbst genutzt', o.wfl ? B.zahl(o.wfl, 0) + ' m² Wohnfläche' : '', o.bj ? 'Baujahr ' + B.jahr(o.bj) : '', EB ? 'Erbbaurecht' : ''].filter(Boolean).join(' · '),
+      kz: [VW ? { l: EB ? 'Wert des Erbbaurechts' : VW.name, v: B.eur(EB ? EB.erbbaurechtswert : VW.wert), s: EB ? 'Volleigentum ' + B.eur(VW.wert) : VW.verfahren } : { l: 'Verkehrswert', v: '–', s: 'kein Marktbericht Stufe 3' },
+        { l: 'Beleihungswert, indikativ', v: bel !== null ? B.eur(bel) : '–', s: '§ 4 Abs. 2 BelWertV' },
+        { l: 'Restschuld heute', v: sumH !== null ? B.eur(sumH) : '–', s: dv.length + (dv.length === 1 ? ' Darlehen' : ' Darlehen') + ', Tilgungsplan' },
+        { l: 'Beleihungsauslauf', v: bel !== null && sumH !== null ? pz(sumH, bel) : (bezug && sumH !== null ? pz(sumH, bezug.wert) : '–'), s: bel !== null ? 'auf den Beleihungswert' : (bezug ? 'auf den ' + bezug.name : '') }],
+      meta: [['Objekt-Nr.', o.seq || '–'], ['Stand', c.stand], ['Nutzung', 'selbst genutzt']], hinweisRechts: 'Finanzierungsunterlage' })];
+    var T = [], P = [];
+    var add = function (titel, unter, html) { if (!html) return; T.push([titel, unter]); P.push([titel, html]); };
+
+    /* 1 · Objekt */
+    var steck = '<div class="kv">' + [['Objektart', o.art], ['Nutzung', 'selbst genutzt'], ['Baujahr', B.jahr(o.bj)], ['Wohnfläche', o.wfl ? B.zahl(o.wfl, 0) + ' m²' : '–'], ['Grundstück', o.gs ? B.zahl(o.gs, 0) + ' m²' : '–'],
+      ['Eigentum', EB ? 'Erbbaurecht' : 'Volleigentum'], ['Energieklasse', feld('ds2_energie') || '–']].map(function (k) { return '<div><span>' + k[0] + '</span><span>' + B.esc(k[1]) + '</span></div>'; }).join('') + '</div>';
+    var gal = fotos.length > 1 ? '<h3>Ansichten</h3><div class="galerie">' + fotos.slice(1, 5).map(function (f) { return '<img src="' + f + '" alt="">'; }).join('') + '</div>' : '';
+    add('Objekt und Lage', 'Steckbrief, Lagekarte, Energieeffizienz', steck
+      + (info.karte ? '<img class="karte" src="' + info.karte + '" alt="" style="height:80mm;width:100%;object-fit:cover;margin-top:3mm">' : '')
+      + (feld('ds2_energie') ? '<h3>Energieeffizienz</h3>' + B.energieSkala(feld('ds2_energie')) : '') + gal);
+
+    /* 2 · Wert und Beleihungswert */
+    var wl = [];
+    if (VW) wl.push([VW.name + (EB ? ' bei Volleigentum' : ''), B.eur(VW.wert), { det: VW.herkunft + (VW.vorlaeufig ? ', vorläufig' : '') }]);
+    else wl.push(['Verkehrswert', '–', { det: 'Für dieses Objekt liegt kein Marktbericht Stufe 3 vor.' }]);
+    if (EB) {
+      var ebz = da(EB.teile && EB.teile.zinsVertragEur) !== null ? EB.teile.zinsVertragEur : zahlAus('erbbauzins');
+      wl.push(['Wert des Erbbaurechts', B.eur(EB.erbbaurechtswert), { det: '§ 50 ImmoWertV' + (ebz ? ', Erbbauzins laut Vertrag ' + B.eur(ebz) + ' im Jahr' : '') + '. Beleihungsobjekt ist das Erbbaurecht, Restlaufzeit, Erbbauzins und Heimfall prüft die Bank im Vertrag.' }]);
+    }
+    if (bel !== null) wl.push(['Beleihungswert, indikativ', B.eur(bel), { art: 'ende', det: 'nach § 4 Abs. 2 BelWertV für selbst genutztes Wohneigentum' + (da(BW.verhaeltnis_zum_verkehrswert_pct) !== null ? ', ' + B.zahl(BW.verhaeltnis_zum_verkehrswert_pct, 1) + ' % des Verkehrswerts' : '') + '. Indikativ, keine Beleihungswertermittlung der Bank.' }]);
+    else wl.push(['Beleihungswert, indikativ', '–', { det: BW && !BW.eigennutzung ? 'Der Marktbericht kennt die Eigennutzung nicht. Nach einem neuen Bericht Stufe 3 steht hier der Wert nach § 4 Abs. 2 BelWertV.' : 'Ohne Marktbericht Stufe 3 kein Beleihungswert.' }]);
+    var bwRw = BW && BW.rechenweg && BW.rechenweg.ergebnis && Array.isArray(BW.rechenweg.ergebnis.zeilen) ? B.staffel(BW.rechenweg.ergebnis.zeilen, BW.rechenweg.ergebnis.fundstellen) : '';
+    var bwSw = BW && BW.rechenweg && BW.rechenweg.sach && Array.isArray(BW.rechenweg.sach.zeilen) ? B.staffel(BW.rechenweg.sach.zeilen, BW.rechenweg.sach.fundstellen) : '';
+    var bwH = BW && BW.hinweise && BW.hinweise.length ? '<ul>' + BW.hinweise.map(function (h) { return '<li>' + B.esc(klar(h)) + '</li>'; }).join('') + '</ul>' : '';
+    add('Wert und Beleihungswert', 'Verkehrswert mit Herkunft, Erbbaurecht, Beleihungswert indikativ nach BelWertV', B.liste(wl)
+      + (bel !== null ? '<div class="hinweis">Indikativ, keine Beleihungswertermittlung der Bank. So ungefähr rechnet eine Bank, die nach der Beleihungswertermittlungsverordnung bewertet. Den Beleihungswert setzt die Bank selbst fest.</div>' : '')
+      + (bwSw ? '<h3>Sachwert nach BelWertV</h3>' + bwSw : '') + (bwRw ? '<h3>Beleihungswert</h3>' + bwRw : '') + bwH);
+    _knapp = true;
+    try { var rw = rechenweg(B, P3, true); if (rw) add('Rechenweg des Verkehrswerts', 'Bodenwert und Verfahren Zeile für Zeile aus dem Marktbericht', rw); } finally { _knapp = false; }
+
+    /* 3 · Darlehen und Beleihungsauslauf */
+    if (dv.length) {
+      var dz = dv.map(function (d) { return [d.bez, B.eur(d.betrag), B.pct(d.zins, 2), da(d.rate) !== null ? B.eur(d.rate, 2) : '–', da(d.rs_heute) !== null ? B.eur(d.rs_heute) : '–', monatText(d.bindung_bis), da(d.rs_bindung) !== null ? B.eur(d.rs_bindung) : '–']; });
+      if (dv.length > 1) dz.push({ art: 'summe', w: ['Summe', B.eur(dv.reduce(function (s, d) { return s + (d.betrag || 0); }, 0)), '', B.eur(dv.reduce(function (s, d) { return s + (d.rate || 0); }, 0), 2), sumH !== null ? B.eur(sumH) : '–', '', sumB !== null ? B.eur(sumB) : '–'] });
+      var al = [];
+      if (sumH !== null) {
+        if (bel !== null) al.push(['Beleihungsauslauf heute auf den Beleihungswert', pz(sumH, bel), { det: B.eur(sumH) + ' Restschuld geteilt durch ' + B.eur(bel) }]);
+        if (bezug) al.push(['Beleihungsauslauf heute auf den ' + bezug.name, pz(sumH, bezug.wert), { det: B.eur(sumH) + ' geteilt durch ' + B.eur(bezug.wert) }]);
+      }
+      if (sumB !== null && bel !== null) al.push(['Beleihungsauslauf am Ende der Zinsbindung', pz(sumB, bel), { det: 'Restschuld zum Ende der Zinsbindung je Darlehen, zusammen ' + B.eur(sumB) + ', auf den heutigen Beleihungswert' }]);
+      if (sumH !== null && bel !== null) [60, 80].forEach(function (g) {
+        var r = bel * g / 100 - sumH;
+        al.push(['Freie Beleihungsreserve bis ' + g + ' %', r > 0 ? B.eur(Math.floor(r / 100) * 100) : 'keine', { det: B.zahl(g, 0) + ' % von ' + B.eur(bel) + ' = ' + B.eur(bel * g / 100) + ', minus Restschuld heute ' + B.eur(sumH) + '. Nur Rechnung, keine Zusage.' }]);
+      });
+      add('Darlehen und Beleihungsauslauf', 'Darlehen mit Restschuld heute und zum Ende der Zinsbindung, Beleihungsauslauf, freie Beleihungsreserve',
+        tab(B, ['Darlehen', 'Ursprung', 'Sollzins', 'Rate / Monat', 'Restschuld heute', 'Zinsbindung bis', 'Restschuld dann'], dz, 'dicht')
+        + '<p class="det">' + B.esc(dv[0].start ? 'Restschuld aus dem Tilgungsplan: Betrag, Sollzins, Tilgung und Zinsbindung ab ' + monatText(dv[0].start) + (dv[0].startHer ? ' (' + dv[0].startHer + ')' : '') + ', Monat für Monat, ohne Sondertilgungen. Weicht der Kontoauszug ab, gilt der Stand der Bank.' : 'Ohne Startdatum der Finanzierung keine Restschuld.') + '</p>'
+        + '<h3>Sicherheiten</h3>' + sicherheitenTabelle(B, dv, bel !== null ? { wert: bel, name: 'Beleihungswert' } : bezug)
+        + (al.length ? '<h3>Beleihungsauslauf und Reserve</h3>' + B.liste(al) : '')
+        + '<div class="hinweis">Die freie Beleihungsreserve ist eine Rechnung auf den indikativen Beleihungswert, keine Finanzierungszusage. 60 % ist die Grenze des Realkredits (§ 14 Abs. 1 PfandBG), 80 % eine übliche Obergrenze der Banken für Wohneigentum. Ob und zu welchem Zins die Bank nachfinanziert, entscheidet sie nach eigener Bewertung und Bonität.</div>');
+    }
+
+    /* 4 · Unterlagen */
+    var ul = ['Aktueller Grundbuchauszug (nicht älter als drei Monate)', 'Flurkarte bzw. Lageplan', EB ? 'Erbbaurechtsvertrag mit allen Nachträgen, Erbbaugrundbuchauszug, Zustimmung des Grundstückseigentümers zur Belastung' : null,
+      'Wohnflächenberechnung und Berechnung des umbauten Raums bzw. der Bruttogrundfläche', 'Bauzeichnungen (Grundrisse, Schnitte, Ansichten) und Baubeschreibung', 'Energieausweis',
+      'Aktuelle Fotos innen und außen', 'Nachweise zu Modernisierungen seit dem Baujahr', 'Darlehensverträge und aktuelle Jahreskontoauszüge aller Darlehen',
+      'Nachweis der Gebäudeversicherung', 'Einkommensnachweise und Selbstauskunft'].filter(Boolean);
+    add('Unterlagen für die Bank', 'Was die Bank für die Bewertung und die Finanzierung in der Regel anfordert', '<ul>' + ul.map(function (x) { return '<li>' + B.esc(x) + '</li>'; }).join('') + '</ul>'
+      + '<p class="det">Übliche Liste, die einzelne Bank kann mehr oder weniger verlangen.</p>');
+
+    var mark = function (html, k) { return html.replace('<section class="seite', '<section data-dp-abschnitt="' + k + '" class="seite'); };
+    var TT = T.map(function (t, i) { return [t[0], t[1], String(i + 1), 'a' + (i + 1)]; });
+    Sx.push(inhaltSeite(c, B, TT.concat([['Quellen und Hinweise', 'Quellen, Methodik, Hinweise', 'Q', 'anh']])));
+    P.forEach(function (p, i) { Sx.push(mark(B.seite(c, p[0], B.abschnitt('Abschnitt ' + (i + 1), p[0]) + p[1]), 'a' + (i + 1))); });
+    var quellen = ['Der Verkehrswert folgt der ImmoWertV mit den Daten des zuständigen Gutachterausschusses, wo sie vorliegen (DealPilot-Marktbericht Stufe 3).',
+      'Der Beleihungswert ist ein indikativer Check nach der Beleihungswertermittlungsverordnung (§ 4 Abs. 2 bei Eigennutzung), keine Beleihungswertermittlung der Bank und kein Gutachten nach § 5 BelWertV.',
+      'Die Restschuld rechnet der Tilgungsplan der App aus den Angaben je Darlehen, Monat für Monat, ohne Sondertilgungen.'];
+    ((P3 && P3.cross_check && P3.cross_check.quellen_nachweis) || []).forEach(function (x) { if (x && x.vermerk) quellen.push((x.kennzahlen ? x.kennzahlen.join(', ') + ': ' : '') + x.vermerk); });
+    if (info.karte) quellen.push('Kartengrundlage: © OpenStreetMap-Mitwirkende.');
+    Sx.push(mark(B.seite(c, 'Quellen', B.abschnitt('Anhang', 'Quellen und Hinweise') + '<div class="block"><h3>Quellen und Methodik</h3><ul>'
+      + quellen.filter(function (x, i) { return quellen.indexOf(x) === i; }).map(function (x) { return '<li>' + B.esc(x) + '</li>'; }).join('') + '</ul></div>'
+      + '<div class="hinweis">Für ein selbst genutztes Objekt stehen hier bewusst keine Miete, keine Rendite, kein Cashflow, keine Steuer und kein DSCR. Alle Werte sind indikativ, keine Rechts-, Steuer- oder Finanzierungsberatung.</div>'), 'anh'));
+    return B.dokument('Bankfassung · ' + o.adresse, Sx.map(ohneStriche));
+  }
   async function investmentNeu(fassung) {
     var alt = window._aiAnalysis;
     try { if (alt) window._aiAnalysis = kiBegriffe(alt); return await investmentNeuInnen(fassung); }
@@ -1181,6 +1354,7 @@
        Kernaussagen am Schluss vor Quellen und Methodik. Der Deal Score steht mit seinen Teilscores auf „Auf einen Blick“,
        keine eigene Seite. */
     var bankF = fassung === 'c', kombi = fassung === 'b';
+    if (bankF && feld('_nutzung') === 'eigen') return bankEigen();   /* v7080 · selbst genutzt: eigene Bankfassung ohne Miete und Rendite */
     var PZ0 = window.DpPotenzial;
     try { if (PZ0 && PZ0.modell && PZ0.modell().aktiv) { await Promise.race([PZ0.rechnen(), new Promise(function (f) { setTimeout(f, 40000); })]); if (typeof window.calcNow === 'function') window.calcNow(); } } catch (e0) {}
     var B = D(), K = (window.State && State.kpis) || {}, o = objektKopf(), key = window._currentObjKey, S0 = St();
@@ -1267,9 +1441,16 @@
     var cpA = cockpitApp();   /* v4790n · Bank-Cockpit auf derselben Seite wie die Phasen, es passt darunter */
     add('Finanzierung und Anschluss', 'Darlehen, Rate und Cashflow je Phase, DSCR und LTV im Verlauf', dlT + dreiPhasen(K, B) + (cpA ? '<h3 style="margin-top:6mm">DSCR und LTV im Verlauf</h3>' + cpA : bankCockpit(B, true)), 1);
     if (bankF) {
-      var bc = bankCockpit(B, false), sm = stressMatrix(B), d1 = zahlAus('d1') || K.d_total || 0;
-      add('Sicherheiten und Belastungsprobe', 'Objektwert und Beleihung, DSCR je Zins- und Mietszenario', '<h3>Sicherheiten</h3>' + B.liste([['Objektwert, maßgebend', mw ? B.eur(mw.wert) : '–', { det: mw ? mw.det : 'kein Marktbericht, Kaufpreis als Bezug' }], ['Kaufpreis', B.eur(K.kp)], ['Darlehen', B.eur(d1)],
-        ['Beleihung auf den Objektwert', mw && mw.wert > 0 && d1 ? B.pct(d1 / mw.wert * 100, 1) : '–'], ['Beleihung laut Kalkulation', B.pct(K.ltv, 1), { det: S0.ltv_basis_label ? 'auf ' + S0.ltv_basis_label : '', art: 'ende' }]]) + (sm || ''), 1);
+      /* v7080 · bank-pdf-1: bis hier stand unter „Sicherheiten“ nur Darlehen I mit dem Ursprungsbetrag (gemessen an einem
+         Objekt mit zwei Darlehen: 98.600 €, Darlehen II fehlte). Jetzt jedes Darlehen mit Restschuld heute und zum Ende der
+         Zinsbindung aus dem Tilgungsplan, Auslauf je Darlehen und gesamt. */
+      var bc = bankCockpit(B, false), sm = stressMatrix(B), dvS = darlehenVerlauf();
+      var sumU = dvS.reduce(function (s, d) { return s + (d.betrag || 0); }, 0) || zahlAus('d1') || K.d_total || 0;
+      var sumH = dvS.length && dvS.every(function (d) { return da(d.rs_heute) !== null; }) ? dvS.reduce(function (s, d) { return s + d.rs_heute; }, 0) : null;
+      add('Sicherheiten und Belastungsprobe', 'Objektwert und Beleihung je Darlehen, DSCR je Zins- und Mietszenario', '<h3>Sicherheiten</h3>' + B.liste([['Objektwert, maßgebend', mw ? B.eur(mw.wert) : '–', { det: mw ? mw.det : 'kein Marktbericht, Kaufpreis als Bezug' }], ['Kaufpreis', B.eur(K.kp)],
+        ['Darlehen gesamt (' + (dvS.length || 1) + ')', B.eur(sumU), { det: 'Ursprungsbeträge' }], sumH !== null ? ['Restschuld heute, alle Darlehen', B.eur(sumH), { det: 'aus dem Tilgungsplan' }] : null,
+        ['Beleihungsauslauf heute auf den Objektwert', mw && mw.wert > 0 && (sumH !== null || sumU) ? B.pct((sumH !== null ? sumH : sumU) / mw.wert * 100, 1) : '–'], ['Beleihung laut Kalkulation', B.pct(K.ltv, 1), { det: S0.ltv_basis_label ? 'auf ' + S0.ltv_basis_label : '', art: 'ende' }]])
+        + '<h3 style="margin-top:5mm">Darlehen im Einzelnen</h3>' + sicherheitenTabelle(B, dvS, mw ? { wert: mw.wert, name: mw.name } : null) + (sm || ''), 1);
     }
 
     /* 5 · Wert und Rechenweg */
@@ -2188,6 +2369,7 @@
   }
   window.DpDokumente = {
     VERSION: 'v4380', TYPEN: Object.keys(TYPEN), dokument: dokument,
-    oeffnen: function (typ, opt) { return dokument(typ, opt).then(function (h) { D().vorschau(h, typ); }); }
+    oeffnen: function (typ, opt) { return dokument(typ, opt).then(function (h) { D().vorschau(h, typ); }); },
+    _bank: { darlehenVerlauf: darlehenVerlauf, sicherheitenTabelle: sicherheitenTabelle }   /* v7080 · für tools/bankfassung-pruefen.mjs */
   };
 })();
