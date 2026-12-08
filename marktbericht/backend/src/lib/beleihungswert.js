@@ -22,9 +22,21 @@
 // Nachgeprueft 06.12.2026 fuer 2027: BaFin-Seite unveraendert, Rendite 30 J.
 // am 30.11.2026 3,76 % (Bundesbank) -> weiter Obergrenze 5,5 / 6,5 %.
 
+// v6850 · Marcel 08.12.2026: „Geben wir den BelWertV jetzt auch an … passenden Sicherheitsabschlag und
+// Kapitalisierungszins? Also wie es richtig gerechnet wird?“ Wortlaut erneut gelesen am 08.12.2026
+// (gesetze-im-internet.de/belwertv §§ 3, 4, 9-17, 19, 24, Anlagen 1-3, /pfandbg §§ 14, 16; BaFin-Bekanntgabe
+// unveraendert „seit 1.1.2024“ 5,5 / 6,5 %). Bericht: Dateien/Konzepte/BelWertV-Recherche-2026-12-08.md.
+// Nachgezogen: Instandhaltung nach Anlage 1 auf die Herstellungskosten OHNE Baunebenkosten, Aussenanlagen
+// hoechstens 5 % des (ungekuerzten) Herstellungswerts (§ 16 Abs. 1 Satz 4), Rechenweg je Verfahren mit
+// Fundstelle (rechenweg.ertrag / .sach / .ergebnis, EINE Stelle fuer Bank-Export, Profi-Bericht, Connector),
+// Hinweise zu § 12 Abs. 5, § 14 Satz 4, § 11 Abs. 7 und § 24 Abs. 3/3a, Kundentext ohne Gedankenstrich und Semikolon.
+// Anlage 3 BelWertV ist KEINE Tabelle mit Mindestzinsen je Nutzungsart mehr (das war die Fassung 2006),
+// sondern fuehrt nur Aufschlaege fuer Sondernutzungen (0,5 bzw. 1,0 Prozentpunkte) - fuer Wohnen,
+// Buero und Handel ist der Aufschlag 0.
+
 import { mitInternenVerfahren } from './zwei_verfahren.js';   /* v6120 */
 
-export const VERSION = 'v6120';
+export const VERSION = 'v6850';
 
 /* ── Zahlen der Verordnung ─────────────────────────────────────────── */
 export const BELWERTV = Object.freeze({
@@ -46,7 +58,38 @@ export const BELWERTV = Object.freeze({
   beleihungsgrenze: 0.60,          // § 14 PfandBG
   kleindarlehen_eur: 600000,       // § 24 Abs. 1 Satz 1
   kleindarlehen_gewerbe_max: 1 / 3, // § 24 Abs. 1 Satz 2
+  unterschreitung_erstklassig_pp: 0.5, // § 12 Abs. 5 (nur mit Begruendung im Gutachten, hier nie angewandt)
+  baunebenkosten_max: 0.20,        // § 16 Abs. 3 Satz 2 (auf den verminderten Herstellungswert)
+  abschlag_video_min: 0.05,        // § 24 Abs. 3 Nr. 5 c)
+  abschlag_ohne_innen_min: 0.10,   // § 24 Abs. 3a Nr. 2
 });
+
+/* Baunebenkosten, die in den NHK-2010-Kennwerten ENTHALTEN sind (Anlage 4 ImmoWertV, Fussnoten; siehe
+   lib/nhk2010.js): Anlage 1 BelWertV rechnet die Instandhaltung auf die Herstellungskosten OHNE sie. */
+export function baunebenkostenNhk(objektart) {
+  const a = String(objektart || '').toLowerCase();
+  if (/wgh|wohn-? ?und gesch|misch/.test(a)) return 0.18;
+  if (/mfh|mehrfam/.test(a)) return 0.19;
+  return 0.17;
+}
+
+/* Kundentext nach Marcels Regel (keine Gedankenstriche, kein Semikolon): dieselbe Umschreibung wie
+   DpProfiDaten.satz(). Angewandt auf jeden Text der Rueckgabe, Codes und Zahlen bleiben. */
+function kundentext(t) {
+  return String(t)
+    .replace(/(\d)\s*[–—]\s*(\d)/g, '$1 bis $2')
+    .replace(/(\d\s?(?:€|%))\s*[–—]\s*(\d)/g, '$1 bis $2')
+    .replace(/\s+[–—]\s+/g, ', ')
+    .replace(/\s+-\s+/g, ', ')
+    .replace(/;\s*/g, ', ')
+    .replace(/,\s*,/g, ',').replace(/,\s*\./g, '.');
+}
+function sauber(x) {
+  if (typeof x === 'string') return kundentext(x);
+  if (Array.isArray(x)) return x.map(sauber);
+  if (x && typeof x === 'object') { const o = {}; for (const k of Object.keys(x)) o[k] = sauber(x[k]); return o; }
+  return x;
+}
 
 const n = (x) => (x === null || x === undefined || x === '' ? null : (Number.isFinite(Number(x)) ? Number(x) : null));
 const r0 = (x) => Math.round(x);
@@ -183,9 +226,10 @@ const ERKLAERUNGEN = Object.freeze({
   nachhaltige_miete: 'Die Miete, die dauerhaft jeder Eigentümer erzielen kann. Liegt die vereinbarte Miete darunter, zählt die vereinbarte (§ 10 Abs. 1). Liegt sie darüber, zählt nur die nachhaltige.',
   bewirtschaftungskosten: 'Verwaltung, Instandhaltung und Mietausfallwagnis - zusammen mindestens 15 % des Rohertrags (§ 11 Abs. 2).',
   kapitalisierungszins: 'Der Zins, mit dem die Bank die Erträge in einen Wert umrechnet. Er darf eine Untergrenze nicht unterschreiten, die die BaFin aus der Rendite 30-jähriger Bundesanleihen festlegt (§ 12 Abs. 4).',
-  sicherheitsabschlag: 'Abschlag von mindestens 10 % auf die Herstellungskosten, damit der Wert auch sinkende Baupreise übersteht (§ 16 Abs. 2).',
-  beleihungsauslauf: 'Darlehen geteilt durch Beleihungswert. Bis 60 % des Beleihungswerts ist ein Darlehen pfandbrieffähig (§ 14 PfandBG) - darüber verlangen Banken meist einen Zinsaufschlag.',
-  kleindarlehen: 'Bis 600.000 € Darlehen (alle Vorlasten eingerechnet) darf die Bank bei Wohnobjekten statt eines Gutachtens eine vereinfachte Wertermittlung verwenden (§ 24 BelWertV).',
+  sicherheitsabschlag: 'Abschlag von mindestens 10 % auf den Herstellungswert, damit der Wert auch sinkende Baupreise übersteht (§ 16 Abs. 2). Beim Vergleichswert ebenfalls mindestens 10 % (§ 19 Abs. 1).',
+  beleihungsauslauf: 'Darlehen geteilt durch Beleihungswert. Bis 60 % des Beleihungswerts ist ein Darlehen pfandbrieffähig (§ 14 PfandBG). Darüber verlangen Banken meist einen Zinsaufschlag.',
+  kleindarlehen: 'Bis 600.000 € Darlehen (alle Vorlasten eingerechnet) darf die Bank bei Wohnobjekten statt eines Gutachtens eine vereinfachte Wertermittlung verwenden (§ 24 BelWertV). Rechnen muss sie trotzdem nach der Verordnung. Besichtigt sie nur per Video, zieht sie mindestens 5 % ab (§ 24 Abs. 3 Nr. 5), verzichtet sie auf die Innenbesichtigung eines Objekts, das älter als zehn Jahre ist, mindestens 10 % (§ 24 Abs. 3a).',
+  restnutzungsdauer: 'Die Jahre, in denen das Gebäude noch wirtschaftlich genutzt werden kann. Höchstens 80 Jahre bei Wohnhäusern, 60 Jahre bei Geschäfts- und Bürohäusern (§ 12 Abs. 2, Anlage 2).',
 });
 
 /** § 16 Abs. 2: Sachwert mit Sicherheitsabschlag auf die Herstellungskosten. */
@@ -196,12 +240,66 @@ export function sachwertBel(sw, bwFallback) {
   const hkBel = hkv * (1 - BELWERTV.sicherheitsabschlag_hk);
   const gebBel = hkBel * altersfaktor;
   const rest = Math.max(0, (n(sw.gebaeude_sachwert) || 0) - (hkv + awm) - (n(sw.aussenanlagen) || 0)); // z. B. Garage
-  const aussen = Math.min(n(sw.aussenanlagen) || 0, BELWERTV.aussenanlagen_max * hkBel * altersfaktor);
+  /* v6850 · § 16 Abs. 1 Satz 4: Aussenanlagen hoechstens 5 % „des Herstellungswerts“ - das ist der Wert nach
+     Abs. 1, VOR dem Sicherheitsabschlag des Abs. 2. Der Bericht fuehrt die Aussenanlagen gealtert (Prozent vom
+     Gebaeudesachwert), also wird gegen den gealterten Herstellungswert verglichen. Bis v6849 stand hier der
+     schon um 10 % gekuerzte Wert, die Grenze lag 10 % zu niedrig. */
+  const aussenBericht = n(sw.aussenanlagen) || 0;
+  const aussenGrenze = BELWERTV.aussenanlagen_max * hkv * altersfaktor;
+  const aussen = Math.min(aussenBericht, aussenGrenze);
   const bwS = n(sw.bodenwert) ?? n(bwFallback) ?? 0;
-  const wert = r0(gebBel + rest * (1 - BELWERTV.sicherheitsabschlag_hk) + aussen + bwS);
-  return { herstellungskosten: r0(hkv), sicherheitsabschlag: r0(hkv - hkBel), herstellungswert_vermindert: r0(hkBel),
-    altersfaktor: Math.round(altersfaktor * 1000) / 1000, gebaeude: r0(gebBel), sonstige_anlagen: r0(rest * (1 - BELWERTV.sicherheitsabschlag_hk)),
-    aussenanlagen: r0(aussen), bodenwert: r0(bwS), wert, sachwert_bericht: n(sw.wert_bericht) };
+  const restBel = rest * (1 - BELWERTV.sicherheitsabschlag_hk);
+  const wert = r0(gebBel + restBel + aussen + bwS);
+  /* Rechenweg mit Fundstelle (Zeilenformat wie die Staffeln des Berichts: pos, detail, wert | faktor, summe) */
+  const zeilen = [], fund = [];
+  const z = (pos, wertZ, detail, f, extra) => { zeilen.push(Object.assign({ pos, wert: wertZ, detail: detail || '' }, extra || {})); fund.push(f || ''); };
+  z('Herstellungswert der baulichen Anlage', r0(hkv), 'Herstellungskosten des Gebäudes aus dem Sachwert des Berichts (NHK 2010, Baupreisindex zum Stichtag)', '§ 16 Abs. 1 BelWertV');
+  z('− Sicherheitsabschlag ' + de(BELWERTV.sicherheitsabschlag_hk * 100) + ' %', r0(hkv - hkBel), 'Mindestabschlag wegen möglicher Baupreissenkungen', '§ 16 Abs. 2 BelWertV');
+  z('= verminderter Herstellungswert', r0(hkBel), '', '§ 16 Abs. 2 BelWertV', { summe: true });
+  z('× Alterswertminderungsfaktor', null, 'Restnutzungsdauer zu Gesamtnutzungsdauer, wie im Bericht', '§ 17 Abs. 1 BelWertV', { faktor: Math.round(altersfaktor * 1000) / 1000 });
+  z('= Wert der baulichen Anlage', r0(gebBel), '', '§ 14 Satz 2 BelWertV', { summe: true });
+  if (rest > 0) z('+ Garage und sonstige Anlagen', r0(restBel), 'aus dem Bericht, ebenfalls um ' + de(BELWERTV.sicherheitsabschlag_hk * 100) + ' % gekürzt', '§ 16 Abs. 2 BelWertV');
+  if (aussenBericht > 0) z('+ Außenanlagen', r0(aussen), aussen < aussenBericht
+    ? 'auf höchstens ' + de(BELWERTV.aussenanlagen_max * 100) + ' % des Herstellungswerts begrenzt (Bericht ' + de(r0(aussenBericht)) + ' €)'
+    : 'wie im Bericht, unter der Grenze von ' + de(BELWERTV.aussenanlagen_max * 100) + ' % des Herstellungswerts', '§ 16 Abs. 1 Satz 4 BelWertV');
+  z('+ Bodenwert', r0(bwS), 'wie im Bericht', '§ 14 Satz 1, § 15 BelWertV');
+  z('= Sachwert nach BelWertV', wert, '', '§ 14 BelWertV', { summe: true });
+  return { herstellungskosten: r0(hkv), sicherheitsabschlag: r0(hkv - hkBel), sicherheitsabschlag_pct: BELWERTV.sicherheitsabschlag_hk * 100, herstellungswert_vermindert: r0(hkBel),
+    altersfaktor: Math.round(altersfaktor * 1000) / 1000, gebaeude: r0(gebBel), sonstige_anlagen: r0(restBel),
+    aussenanlagen: r0(aussen), aussenanlagen_bericht: r0(aussenBericht), aussenanlagen_grenze: r0(aussenGrenze), bodenwert: r0(bwS), wert, sachwert_bericht: n(sw.wert_bericht),
+    rechenweg: { zeilen, fundstellen: fund } };
+}
+
+/* § 19 Abs. 1 Satz 2: Vergleichswert mit Sicherheitsabschlag, als Rechenweg */
+function vergleichBel(vgl) {
+  const a = vgl && n(vgl.wert);
+  if (a == null) return null;
+  const wert = r0(a * (1 - BELWERTV.sicherheitsabschlag_vergleich));
+  return { wert, ausgang: a, sicherheitsabschlag_pct: BELWERTV.sicherheitsabschlag_vergleich * 100,
+    rechenweg: { zeilen: [
+      { pos: 'Vergleichswert des Berichts (amtliche Grundlage)', wert: r0(a), detail: vgl.art === 'immobilienrichtwert' ? 'aus dem Immobilienrichtwert des Gutachterausschusses' : 'aus dem Vergleichsfaktor des Gutachterausschusses' },
+      { pos: '− Sicherheitsabschlag ' + de(BELWERTV.sicherheitsabschlag_vergleich * 100) + ' %', wert: r0(a - wert), detail: 'Mindestabschlag' },
+      { pos: '= Vergleichswert nach BelWertV', wert, detail: '', summe: true }],
+    fundstellen: ['§ 19 Abs. 1 Satz 1 BelWertV', '§ 19 Abs. 1 Satz 2 BelWertV', '§ 19 Abs. 1 BelWertV'] } };
+}
+
+/* Ergebnis als Rechenweg: maßgeblicher Wert, Kontrolle, Deckel, Rundung */
+function ergebnisWeg(start, startPos, startFund, kontroll, vw, wertG) {
+  const zeilen = [], fund = [];
+  /* der Kontrollwert steht als Erlaeuterung am maßgeblichen Wert, nicht als Rechenzeile (er wird nicht addiert) */
+  const kText = kontroll ? 'Kontrolle ' + (kontroll.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' nach BelWertV ' + de(r0(kontroll.wert)) + ' €'
+    + (kontroll.abweichung_pct != null ? (kontroll.abweichung_pct >= 0 ? ', ' + de(kontroll.abweichung_pct, 1) + ' % darüber' : ', ' + de(-kontroll.abweichung_pct, 1) + ' % darunter') : '')
+    + (kontroll.besondere_pruefung ? '. Mehr als 20 % darunter: die Bank prüft Miete und Zins besonders (§ 4 Abs. 1 Satz 3)' : '') : '';
+  zeilen.push({ pos: startPos, wert: r0(start), detail: kText }); fund.push(startFund);
+  let lauf = start;
+  if (vw != null && start > vw) {
+    zeilen.push({ pos: '− Begrenzung auf den Verkehrswert des Berichts', wert: r0(start - vw), detail: 'der Beleihungswert darf den Marktwert nicht übersteigen' });
+    fund.push('§ 16 Abs. 2 Satz 3 PfandBG'); lauf = vw;
+  }
+  if (lauf - wertG >= 1) { zeilen.push({ pos: '− Abrundung auf volle 1.000 €', wert: r0(lauf - wertG), detail: '' }); fund.push(''); }
+  zeilen.push({ pos: '= Beleihungswert, indikativ', wert: wertG, detail: 'keine Beleihungswertermittlung durch die Bank', summe: true });
+  fund.push('§ 3, § 4 BelWertV');
+  return { zeilen, fundstellen: fund };
 }
 
 /* § 4 Abs. 2: bei EZFH und Wohnungseigentum darf sich der Beleihungswert am
@@ -211,7 +309,8 @@ function ohneErtragswert(E, out, grund) {
   const art = String(E.objektart || '').toLowerCase();
   const ezfhEtw = /efh|zfh|einfamil|zweifamil|dhh|doppel|reihen|\brh\b|etw|wohnung/.test(art);
   const sw = sachwertBel(E.sachwert, E.bodenwert);
-  const vg = E.vergleichswert && n(E.vergleichswert.wert) ? r0(n(E.vergleichswert.wert) * (1 - BELWERTV.sicherheitsabschlag_vergleich)) : null;
+  const vgO = vergleichBel(E.vergleichswert);
+  const vg = vgO ? vgO.wert : null;
   const k = vg != null ? { art: 'vergleichswert', wert: vg } : (sw ? { art: 'sachwert', wert: sw.wert } : null);
   if (!ezfhEtw || !k) { out.grund = grund + ' - ohne Ertragswert des Marktberichts (Stufe 3) ist kein Check möglich.'; return out; }
   let wert = k.wert; const vw = n(E.verkehrswert);
@@ -220,7 +319,9 @@ function ohneErtragswert(E, out, grund) {
     + (k.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' orientieren - aber nur, wenn das Objekt zweifelsfrei zur Eigennutzung taugt und dauerhaft nachgefragt wird (§ 4 Abs. 2 BelWertV). Ist es vermietet, zieht die Bank dafür noch etwas ab.');
   const bwG = Math.floor(wert / 1000) * 1000;
   Object.assign(out, { verfuegbar: true, beleihungswert: bwG, basis: k.art + '_4_2',
-    verkehrswert: vw, verkehrswert_verfahren: E.verkehrswert_verfahren || null, verhaeltnis_zum_verkehrswert_pct: vw ? r2(bwG / vw * 100) : null, sachwert: sw, vergleichswert: vg != null ? { wert: vg, ausgang: n(E.vergleichswert.wert) } : null, ertragswert: null });
+    verkehrswert: vw, verkehrswert_verfahren: E.verkehrswert_verfahren || null, verhaeltnis_zum_verkehrswert_pct: vw ? r2(bwG / vw * 100) : null, sachwert: sw, vergleichswert: vgO, ertragswert: null,
+    rechenweg: { ertrag: null, sach: sw ? sw.rechenweg : null, vergleich: vgO ? vgO.rechenweg : null,
+      ergebnis: ergebnisWeg(k.wert, (k.art === 'sachwert' ? 'Sachwert' : 'Vergleichswert') + ' nach BelWertV (maßgeblich ohne Ertragswert)', '§ 4 Abs. 2 BelWertV', null, vw, bwG) } });
   return out;
 }
 
@@ -264,7 +365,8 @@ function eigennutzungWeg(E, out) {
   const typ = eigennutzungsBasis(E.objektart);
   if (!typ) return null;
   const sw = sachwertBel(E.sachwert, E.bodenwert);
-  const vg = E.vergleichswert && n(E.vergleichswert.wert) ? r0(n(E.vergleichswert.wert) * (1 - BELWERTV.sicherheitsabschlag_vergleich)) : null;
+  const vgO = vergleichBel(E.vergleichswert);
+  const vg = vgO ? vgO.wert : null;
   const kSw = sw ? { art: 'sachwert', wert: sw.wert } : null;
   const kVg = vg != null ? { art: 'vergleichswert', wert: vg } : null;
   const fuehrt = typ === 'haus' ? (kSw || kVg) : (kVg || kSw);
@@ -279,16 +381,23 @@ function eigennutzungWeg(E, out) {
   if (vw != null && wert > vw) { wert = vw; out.hinweise.push('Gedeckelt auf den Verkehrswert des Berichts (' + de(vw) + ' €), der Beleihungswert darf den Marktwert nicht übersteigen (§ 16 Abs. 2 PfandBG).'); }
   const bwG = Math.floor(wert / 1000) * 1000;
   const { auslauf, klein } = auslaufUndKlein(E.darlehen, bwG, 0);
+  const kon = kontroll ? { art: kontroll.art, wert: kontroll.wert, abweichung_pct: r2((kontroll.wert - fuehrt.wert) / fuehrt.wert * 100), besondere_pruefung: false } : null;
   Object.assign(out, { verfuegbar: true, eigennutzung: true, beleihungswert: bwG, basis: fuehrt.art + '_4_2',
     verkehrswert: vw, verkehrswert_verfahren: E.verkehrswert_verfahren || null, verhaeltnis_zum_verkehrswert_pct: vw ? r2(bwG / vw * 100) : null,
-    sachwert: sw, vergleichswert: vg != null ? { wert: vg, ausgang: n(E.vergleichswert.wert) } : null, ertragswert: null,
-    kontrolle: kontroll ? { art: kontroll.art, wert: kontroll.wert, abweichung_pct: r2((kontroll.wert - fuehrt.wert) / fuehrt.wert * 100), besondere_pruefung: false } : null,
-    auslauf, kleindarlehen: klein });
+    sachwert: sw, vergleichswert: vgO, ertragswert: null,
+    kontrolle: kon,
+    auslauf, kleindarlehen: klein,
+    rechenweg: { ertrag: null, sach: sw ? sw.rechenweg : null, vergleich: vgO ? vgO.rechenweg : null,
+      ergebnis: ergebnisWeg(fuehrt.wert, name + ' nach BelWertV (maßgeblich bei Eigennutzung)', '§ 4 Abs. 2 BelWertV', kon, vw, bwG) } });
   return out;
 }
 
 /** Der Check. eingaben aus eingabenAusBericht(), parameter aus der Konfiguration. */
 export function beleihungswert(eingaben, parameter) {
+  /* v6850 · jeder Text der Rueckgabe als Kundentext (ohne Gedankenstrich und Semikolon) */
+  return sauber(_beleihungswert(eingaben, parameter));
+}
+function _beleihungswert(eingaben, parameter) {
   const E = eingaben || {};
   const hinweise = [];
   const out = { version: VERSION, verfuegbar: false, indikativ: true,
@@ -341,7 +450,12 @@ export function beleihungswert(eingaben, parameter) {
   const mawMin = BELWERTV.mietausfall_wohnen * (reBel - reGew) + BELWERTV.mietausfall_gewerbe * reGew;
   const maw = Math.max(mawQuoteM != null ? mawQuoteM * reBel : 0, mawMin);
   const verw = Math.max(verwM || 0, BELWERTV.verwaltung_gewerbe * reGew);   // Wohnen: Anlage 1 a) = Anlage 3 ImmoWertV, also der Modellansatz
-  const instMin = sw && n(sw.hk_gebaeude) ? BELWERTV.instandhaltung_wohnen_hk * n(sw.hk_gebaeude) : 0;
+  /* v6850 · Anlage 1 BelWertV, Instandhaltungskosten: „Kalkulationsbasis: Herstellungskosten … (ohne Baunebenkosten
+     und Außenanlagen)“. Die NHK-2010-Kennwerte des Berichts ENTHALTEN die Baunebenkosten (17 / 18 / 19 %), bis v6849
+     lag die Mindest-Instandhaltung deshalb um diesen Anteil zu hoch. */
+  const bnk = baunebenkostenNhk(E.objektart);
+  const hkOhneBnk = sw && n(sw.hk_gebaeude) ? n(sw.hk_gebaeude) / (1 + bnk) : null;
+  const instMin = hkOhneBnk ? BELWERTV.instandhaltung_wohnen_hk * hkOhneBnk : 0;
   const inst = Math.max(instM || 0, instMin);
   const sonst = (teileBekannt && sumM != null) ? Math.max(0, sumM - verwM - instM - mawM) : 0;
   /* Nur Summe bekannt (Quote des Ausschusses, z. B. 27 %): die Quote auf den
@@ -359,7 +473,10 @@ export function beleihungswert(eingaben, parameter) {
   const bwk = r0(teileBekannt ? Math.max(bwkDrei, bwkMin15) + sonst : Math.max(bwkEinzeln, bwkMin15));
   const bwkWeg = bwkMin15 > (teileBekannt ? bwkDrei : bwkEinzeln) ? 'mindestquote_15' : 'einzelansaetze';
   if (bwkWeg === 'mindestquote_15') hinweise.push('Verwaltung, Instandhaltung und Mietausfallwagnis auf die Mindesthöhe von 15 % des Rohertrags angehoben (§ 11 Abs. 2 Satz 3): ' + de(r0(bwkMin15)) + ' € statt ' + de(r0(teileBekannt ? bwkDrei : bwkEinzeln)) + ' €' + (sonst > 0 ? ', dazu sonstige Kosten ' + de(r0(sonst)) + ' €' : '') + '.');
-  if (teileBekannt && instMin > (instM || 0)) hinweise.push('Instandhaltung auf den Mindestsatz 0,5 % der Herstellungskosten angehoben (Anlage 1 BelWertV).');
+  if (teileBekannt && instMin > (instM || 0)) hinweise.push('Instandhaltung auf den Mindestsatz 0,5 % der Herstellungskosten ohne Baunebenkosten angehoben (Anlage 1 BelWertV): ' + de(r0(instMin)) + ' € statt ' + de(r0(instM || 0)) + ' €.');
+  /* § 11 Abs. 1 und 7, Anlage 1: Modernisierungsrisiko objektartenspezifisch. Die Beispiele der Anlage 1 nennen
+     reine Wohnhaeuser nicht, Wohn- und Geschaeftshaeuser nur „mit besonderen Ausstattungsmerkmalen“ (0,2 %). */
+  if (G && anteilGew > 0) hinweise.push('Ein Modernisierungsrisiko ist nicht angesetzt. Für gewerbliche Teile kann die Bank 0,2 bis 0,75 % der Herstellungskosten abziehen (§ 11 Abs. 7, Anlage 1 BelWertV).');
   if (!teileBekannt) hinweise.push('Der Bericht führt die Bewirtschaftungskosten als Quote (' + (quoteM != null ? pct(quoteM * 100) : 'Summe') + '), nicht einzeln - geprüft wurden die Mindestquote von 15 % und das Mietausfallwagnis.');
   if (n(E.sonstige_ertraege)) hinweise.push('Sonstige Erträge des Berichts sind nicht angesetzt - die Bank rechnet nur mit der nachhaltigen Miete.');
 
@@ -412,7 +529,9 @@ export function beleihungswert(eingaben, parameter) {
   /* ── § 19 Vergleichswert (nur amtlich) ── */
   /* v5621 · § 4 Abs. 1: Vergleichswert als Kontrolle nur bei Ein-/Zweifamilienhaus und Wohnungseigentum */
   const vglZulaessig = !/mfh|mehrfam|wgh|gewerb|geschaeft|geschäft|buero|büro/i.test(String(E.objektart || ''));
-  const vgBel = vglZulaessig && E.vergleichswert && n(E.vergleichswert.wert) ? r0(n(E.vergleichswert.wert) * (1 - BELWERTV.sicherheitsabschlag_vergleich)) : null;
+  const vgO = vglZulaessig ? vergleichBel(E.vergleichswert) : null;
+  const vgBel = vgO ? vgO.wert : null;
+  if (swWeg && rnd != null && rnd < 30) hinweise.push('Restnutzungsdauer unter 30 Jahren: im Sachwert zieht die Bank die Abbruchkosten ab (§ 14 Satz 4 BelWertV). Die kennen wir nicht, der Sachwert ist insoweit zu hoch.');
 
   /* ── § 4 Abs. 1: Ertragswert maßgeblich, Kontrollwert ── */
   const kontroll = swBel != null ? { art: 'sachwert', wert: swBel } : (vgBel != null ? { art: 'vergleichswert', wert: vgBel } : null);
@@ -442,10 +561,54 @@ export function beleihungswert(eingaben, parameter) {
       reinertrag: r0(rein), bodenwert: bw, lzs_bericht_pct: lzs, lzs_stufe: E.lzs_stufe || null,
       zins_wohnen_pct: zW, zins_gewerbe_pct: zG, zins_angehoben: lzs == null || zW > lzs,
       mindestzins_wohnen: mzW, mindestzins_gewerbe: mzG, rnd_jahre: rnd, teile, ertragswert_bericht: n(E.ertragswert_bericht), paragraf_13_2: p13, ertragswert_ohne_13_2: ewOhne13 },
-    sachwert: swWeg, vergleichswert: vgBel != null ? { wert: vgBel, ausgang: n(E.vergleichswert.wert) } : null,
+    sachwert: swWeg, vergleichswert: vgO,
     kontrolle: kontroll ? { art: kontroll.art, wert: kontroll.wert, abweichung_pct: abw, besondere_pruefung: pruefung } : null,
     auslauf, kleindarlehen: klein,
   });
+
+  /* ── v6850 · Rechenweg Ertragswert nach BelWertV, Zeile fuer Zeile mit Fundstelle ── */
+  const ez = [], ef = [];
+  const zz = (pos, w, detail, f, extra) => { ez.push(Object.assign({ pos, wert: w, detail: detail || '' }, extra || {})); ef.push(f || ''); };
+  const reDetail = [overN ? overN + ' Einheit(en) auf die nachhaltige Miete gedeckelt' : '', underN ? underN + ' Einheit(en) mit der niedrigeren Vertragsmiete' : '',
+    leerN ? leerN + ' leere Einheit(en) mit der nachhaltigen Miete' : '', stp ? 'Stellplätze ' + de(r0(stp)) + ' €' : '', reGew ? 'Gewerbe ' + de(r0(reGew)) + ' €' : '']
+    .filter(Boolean).join(', ');
+  zz('Rohertrag, nachhaltig', reBel, (reDetail ? reDetail + '. ' : '') + 'Vertragsmiete, höchstens die nachhaltig erzielbare Miete' + (reBericht != null && reBericht !== reBel ? ' (Bericht ' + de(r0(reBericht)) + ' €)' : ''), '§ 10 Abs. 1 BelWertV');
+  /* v6850 · ohne Einzelansaetze (Modell des Ausschusses fuehrt eine Quote) nur die Quote nennen, sonst stuenden
+     dort „Verwaltung 0 €“ und Teile, die nicht die Summe ergeben (gemessen an Bericht 598, Staging) */
+  zz('− Bewirtschaftungskosten', bwk, (teileBekannt
+    ? 'Verwaltung ' + de(r0(verw)) + ' €, Instandhaltung ' + de(r0(inst)) + ' €, Mietausfallwagnis ' + de(r0(maw)) + ' €'
+      + (sonst > 0 ? ', sonstige nicht umlegbare Kosten ' + de(r0(sonst)) + ' €' : '')
+    : 'Quote des Berichts' + (quoteM != null ? ' ' + pct(quoteM * 100) : '') + ' auf den Rohertrag, Einzelansätze weist das Modell nicht aus. Geprüft: Mietausfallwagnis mindestens ' + de(r0(mawMin)) + ' €')
+    + '. Zusammen ' + pct(reBel > 0 ? bwk / reBel * 100 : 0)
+    + ' des Rohertrags' + (bwkWeg === 'mindestquote_15' ? ', angehoben auf die Mindestquote von 15 %' : ', mindestens 15 % ohne sonstige Kosten'),
+    '§ 11 Abs. 2 BelWertV, Anlage 1');
+  zz('= Reinertrag', r0(rein), '', '§ 9 Abs. 1 BelWertV', { summe: true });
+  const mehr = teile.length > 1;
+  teile.forEach((t) => {
+    const vor = mehr ? (t.nutzung === 'gewerbe' ? 'Gewerbe ' : 'Wohnen ') + de(t.anteil, 1) + ' %: ' : '';
+    if (mehr) zz(vor + 'Anteil am Reinertrag', t.reinertrag, '', '§ 10 Abs. 1 Satz 4, § 12 Abs. 3 Satz 3 BelWertV');
+    zz('− ' + vor + 'Verzinsung des Bodenwerts', t.bodenwertverzinsung, de(r0((bw || 0) * t.anteil / 100)) + ' € × ' + pct(t.zins_pct) + ' (Bodenwert ' + (mehr ? 'anteilig ' : '') + 'mal Kapitalisierungszins)', '§ 9 Abs. 2 BelWertV');
+    zz('= ' + vor + 'Reinertrag der baulichen Anlage', t.gebaeudereinertrag, '', '§ 9 Abs. 2 BelWertV', { summe: true });
+    zz('× Vervielfältiger', null, 'Kapitalisierungszins ' + pct(t.zins_pct) + ', Restnutzungsdauer ' + de(t.rnd_jahre, Number.isInteger(t.rnd_jahre) ? 0 : 1) + ' Jahre', '§ 12 Abs. 1 BelWertV', { faktor: t.vervielfaeltiger });
+    zz('= ' + vor + 'Ertragswert der baulichen Anlage', t.gebaeudeertragswert, t.gebaeudereinertrag <= 0 ? 'kein eigener Ertrag des Gebäudes, nur der Bodenwert zählt' : '', t.gebaeudereinertrag <= 0 ? '§ 13 Abs. 1 BelWertV' : '§ 12 Abs. 1 BelWertV', { summe: true });
+  });
+  if (p13) zz('+ Bodenwertanteil über die Restnutzungsdauer', p13.bodenanteil_ueber_rnd, 'Restnutzungsdauer unter 30 Jahren: Bodenwertverzinsung nur über die Restnutzungsdauer kapitalisiert statt Bodenwert ' + de(bw) + ' €', '§ 13 Abs. 2 BelWertV');
+  else zz('+ Bodenwert', r0(bw || 0), 'wie im Bericht', '§ 8 Abs. 3, § 15 BelWertV');
+  zz('= Ertragswert nach BelWertV', ewBel, '', '§ 8 BelWertV', { summe: true });
+  out.rechenweg = {
+    ertrag: { zeilen: ez, fundstellen: ef },
+    sach: swWeg ? swWeg.rechenweg : null,
+    vergleich: vgO ? vgO.rechenweg : null,
+    ergebnis: ergebnisWeg(ewBel, 'Ertragswert nach BelWertV (maßgeblich)', '§ 4 Abs. 1 Satz 2 BelWertV', out.kontrolle, vw, wertGerundet),
+  };
+  /* Kapitalisierungszins in einem Satz, wie ihn der Bericht zeigt (Marcel 08.12.2026) */
+  out.zins_text = 'Kapitalisierungszins ' + pct(zW) + (zG != null ? ' Wohnen, ' + pct(zG) + ' Gewerbe' : '') + '. '
+    + mzW.text + (mzG ? '. ' + mzG.text : '') + '. '
+    + (lzs != null ? (zW > lzs ? 'Der Liegenschaftszins des Berichts (' + pct(lzs) + ') liegt darunter und wird auf den Mindestsatz angehoben.' : 'Der Liegenschaftszins des Berichts (' + pct(lzs) + ') liegt über dem Mindestsatz und bleibt.') : '')
+    + ' Für Wohnen, Büro und Handel sieht Anlage 3 keinen Aufschlag vor. Nur bei erstklassigen Objekten darf die Bank den Mindestsatz um höchstens 0,5 Prozentpunkte unterschreiten, mit Begründung im Gutachten (§ 12 Abs. 5). Hier nicht angewandt.';
+  out.sicherheitsabschlag_text = swWeg
+    ? 'Sicherheitsabschlag ' + de(BELWERTV.sicherheitsabschlag_hk * 100) + ' % auf den Herstellungswert: ' + de(swWeg.sicherheitsabschlag) + ' € (§ 16 Abs. 2 BelWertV).'
+    : (vgO ? 'Sicherheitsabschlag ' + de(BELWERTV.sicherheitsabschlag_vergleich * 100) + ' % auf den Vergleichswert (§ 19 Abs. 1 BelWertV).' : null);
   if (lzs != null && zW > lzs) hinweise.unshift('Kapitalisierungszins ' + pct(zW) + ' statt des Liegenschaftszinses ' + pct(lzs) + ' aus dem Bericht: Banken dürfen den Mindestzins des § 12 Abs. 4 nicht unterschreiten. Das ist der größte Unterschied zum Verkehrswert.');
   if (overN) hinweise.unshift(overN + ' Einheit(en) über der nachhaltigen Miete: auf die nachhaltige Miete gedeckelt (§ 10 Abs. 1).');
   return out;

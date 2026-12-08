@@ -1761,6 +1761,24 @@ export const ReportOrchestrator = {
     let erbbau = null;
     let erbbauMpi = null;   /* v5300h2 · Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026) */
     let _erbEin = null, _erbZinsSatz = null;   /* v5300h2 · fuer die zweite Rechnung am fuehrenden Verfahren */
+    let _erbZinsWeg = null;   /* v6790 · ohne oertlichen Satz und ohne eigene Angabe: der Weg zum zustaendigen Ausschuss */
+    /* v6790 · Weg-Satz und Kennzeichnung an ein Erbbau-Ergebnis haengen, wenn der angemessene Satz NICHT aus dem
+       Register oder der eigenen Angabe kommt (hilfsweise Liegenschaftszins oder fehlend). Ueberschreibt nichts. */
+    const _erbWegAnhaengen = (r) => {
+      if (!r || !_erbZinsWeg) return r;
+      const a = r.annahmen || (r.annahmen = {});
+      const _h = a.zinssatzAngemessenHerkunft;
+      const _fehlt = Array.isArray(r.fehlt) && r.fehlt.includes('zinssatz_angemessen');
+      if ((_h !== 'liegenschaftszins' && !_fehlt) || a.zinsWeg) return r;   /* a.zinsWeg: schon angehaengt (flache Kopie teilt annahmen) */
+      a.zinsWeg = _erbZinsWeg;
+      if (!a.zinsAusschuss && _erbZinsWeg.stelle) a.zinsAusschuss = _erbZinsWeg.stelle;
+      if (Array.isArray(r.hinweise)) {
+        r.hinweise.push('Der angemessene Erbbauzinssatz für diesen Ort fehlt im Register. Wo veröffentlicht, steht er im '
+          + 'Grundstücksmarktbericht: ' + (_erbZinsWeg.stelle || 'zuständiger Gutachterausschuss')
+          + (_erbZinsWeg.url ? ', ' + _erbZinsWeg.url : '') + '. Als eigene Angabe im Reiter Objekt eingetragen, rechnet der Bericht damit.');
+      }
+      return r;
+    };
     if (ref && ref.leasehold) {
       try {
         /* Bodenwert: Bodenrichtwert mal Flaeche, bei einer ETW auf den
@@ -1809,6 +1827,14 @@ export const ReportOrchestrator = {
         let _zinsEigen = false;
         if (ref.leasehold_rate_pct != null && ref.leasehold_rate_pct > 0) {
           _zinsAmtlich = ref.leasehold_rate_pct; _zinsQuelle = 'eigene Angabe'; _zinsHinweis = null; _zinsEigen = true;
+        }
+        /* v6790 · keine Vorgabe 3,5 % mehr (Marcel 08.12.2026). Ohne Satz: Weg zum zustaendigen Ausschuss. */
+        if (_zinsAmtlich == null) {
+          try {
+            const _wAgs = (macroBundle && macroBundle.agsInfo && macroBundle.agsInfo.gemeinde_ags) || (p && p.ags) || ref.ags || null;
+            const _q = _wAgs ? quelleFuer(_wAgs) : null;
+            _erbZinsWeg = { stelle: (_q && _q.stelle) || null, url: (_q && _q.url) || null };
+          } catch (e) { _erbZinsWeg = { stelle: null, url: null }; }
         }
 
         const _mv = (valuation && valuation.market_value && valuation.market_value.estimated != null)
@@ -1863,7 +1889,7 @@ export const ReportOrchestrator = {
            Ausgewiesen als „Marktpreisindikation für Volleigentum X, im Erbbaurecht Y". */
         try {
           const _m = (erbbau && erbbau.ok) ? { ...erbbau } : Erbbaurecht.vorlaeufigOhneBodenwert(_erbEin);
-          if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _m; }
+          if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _erbWegAnhaengen(_m); }
         } catch (e) { /* ohne Umrechnung bleibt die Indikation Volleigentum, mit Hinweis im Text */ }
         if (_zinsAmtlich != null) _erbZinsSatz = { wert: _zinsAmtlich, quelle: _zinsQuelle, hinweis: _zinsHinweis, eigen: _zinsEigen, ausschuss: _zinsEigen ? null : _zinsAusschuss };
 
@@ -1917,7 +1943,7 @@ export const ReportOrchestrator = {
             const _einM = { ..._erbEin, bodenwert: _bwCc, kapitalzins: (crossCheck && crossCheck.ertragswert && Number(crossCheck.ertragswert.lzs_pct) > 0) ? Number(crossCheck.ertragswert.lzs_pct) : _erbEin.kapitalzins };   /* v5320e3 */
             const _c = Erbbaurecht.compute(_einM);
             const _m = (_c && _c.ok) ? _c : Erbbaurecht.vorlaeufigOhneBodenwert(_einM);
-            if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _m; }
+            if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _erbWegAnhaengen(_m); }
           } catch (e) { /* bleibt die erste Rechnung */ }
         }
         if (_vf) _ein2.volleigentum = _vf.wert;
@@ -1954,6 +1980,7 @@ export const ReportOrchestrator = {
         }
         if (!(_e2 && _e2.ok)) _e2 = Erbbaurecht.vorlaeufigOhneBodenwert(_ein2) || _e2;
         if (_e2) {
+          _erbWegAnhaengen(_e2);   /* v6790 */
           _e2.basis = _vf ? _vf.basis : 'marktpreisindikation';
           _e2.volleigentum_eur = _ein2.volleigentum != null ? Math.round(Number(_ein2.volleigentum)) : null;
           erbbau = _e2;

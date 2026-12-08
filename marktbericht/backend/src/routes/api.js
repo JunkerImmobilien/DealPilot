@@ -770,6 +770,24 @@ router.post('/beleihungswert', async (req, res) => {
   const uid = _uidAus(req);
   if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
   const b = req.body || {};
+  /* v6850 · Marcel 08.12.2026 („Geben wir den BelWertV jetzt auch an?“): der Profi-Bericht zeigt den
+     Beleihungswert zu GENAU dem Bericht, den er druckt. POST { user_id, report_id, parameter } liest diesen
+     einen gespeicherten Bericht (nur der Besitzer, wie /reports/one) und rechnet daraus. Kein Abruf, keine Kosten. */
+  const rid = parseInt(b.report_id, 10);
+  if (rid > 0) {
+    try {
+      const r = await q1('SELECT id, created_at, payload FROM mb.market_reports WHERE id = $1 AND user_id = $2', [rid, uid]);
+      if (!r) return res.status(404).json({ error: 'kein Bericht (id=' + rid + ')' });
+      let data = r.payload;
+      if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
+      const cc = data && data.cross_check;
+      if (!cc || cc.nicht_im_umfang) return res.json({ bericht: { verfuegbar: false, grund: 'keine Wertermittlung (Stufe 3) in diesem Bericht' } });
+      const ein = belwEingaben(cc, { objektart: (data.ref && data.ref.property_type) || null });
+      const erg = ein ? belwCheck(ein, b.parameter || {}) : { verfuegbar: false, grund: 'ohne_wert' };
+      erg.bericht = { report_id: r.id, created_at: r.created_at };
+      return res.json({ bericht: erg, stand: new Date().toISOString().slice(0, 10) });
+    } catch (e) { return res.status(500).json({ error: e.message }); }
+  }
   const refs = (Array.isArray(b.refs) ? b.refs : [b.ref]).filter((r) => r && /^[A-Za-z0-9_.:-]{1,80}$/.test(String(r))).slice(0, 60);
   if (!refs.length) return res.status(400).json({ error: 'refs erforderlich' });
   const darl = (b.darlehen && typeof b.darlehen === 'object') ? b.darlehen : {};

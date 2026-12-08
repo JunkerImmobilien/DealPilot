@@ -4206,6 +4206,7 @@ function _bxBelwHtml(objects, je, cfg) {
         + (e.lzs_bericht_pct != null ? ' <span style="color:var(--muted)">(Bericht ' + _bxPct(e.lzs_bericht_pct) + ')</span>' : ''), x.kapitalisierungszins);
       h += zeile('Restnutzungsdauer', String(e.rnd_jahre).replace('.', ',') + ' Jahre');
       h += zeile('Ertragswert (Bank)', _bxEur(e.wert));
+      if (r.zins_text) h += '<div style="font-size:11px;color:var(--muted);line-height:1.45;margin:4px 0 2px">' + _bxEsc(r.zins_text) + '</div>';   /* v6850 */
     }
     if (sw) h += zeile('Sachwert (Bank, −10 %)', _bxEur(sw.wert) + (k && k.art === 'sachwert' ? ' · ' + (k.abweichung_pct > 0 ? '+' : '') + _bxPct(k.abweichung_pct) : ''), x.sicherheitsabschlag);
     if (a) h += zeile('Beleihungsauslauf', '<b style="color:' + (a.ueber_60 ? '#B8625C' : '#3FA56C') + '">' + _bxPct(a.auslauf_pct) + '</b> <span style="color:var(--muted)">(60 % = ' + _bxEur(a.grenze_60_eur) + ')</span>', x.beleihungsauslauf);
@@ -4219,9 +4220,9 @@ function _bxBelwHtml(objects, je, cfg) {
     + '<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--muted);max-width:900px">Was eine Bank nach der Beleihungswertermittlungsverordnung (BelWertV) ungefähr ansetzen würde, gerechnet aus deinem letzten Marktbericht. '
     + '<b>Kein Beleihungswertgutachten nach § 5 BelWertV</b>, keine Festsetzung durch die Bank und kein Verkehrswert. Die Bank rechnet vorsichtiger: nur die dauerhaft erzielbare Miete, mindestens 15 % Bewirtschaftungskosten, ein gesetzlicher Mindestzins und 10 % Sicherheitsabschlag auf die Baukosten.</p>';
   if (karten) out += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px">' + karten + '</div>';
-  if (ohne.length) out += '<p style="margin:10px 0 0;font-size:12px;color:var(--muted)">Ohne Check (' + ohne.length + '): ' + ohne.map(_bxEsc).join(', ') + ' – dafür braucht es einen Marktbericht mit Ertrags- oder Sachwert (Stufe 3) im Reiter Objekt.</p>';
+  if (ohne.length) out += '<p style="margin:10px 0 0;font-size:12px;color:var(--muted)">Ohne Check (' + ohne.length + '): ' + ohne.map(_bxEsc).join(', ') + '. Dafür braucht es einen Marktbericht mit Ertrags- oder Sachwert (Stufe 3) im Reiter Objekt.</p>';
   out += '<p style="margin:10px 0 0;font-size:11px;color:var(--muted)">Mindestkapitalisierungszins '
-    + (mz.wohnen_pct != null ? _bxPct(mz.wohnen_pct) + ' Wohnen / ' + _bxPct(mz.gewerbe_pct) + ' Gewerbe, von der BaFin bekanntgegeben' + (mz.gueltig_ab ? ', gültig seit ' + _bxEsc(mz.gueltig_ab) : '') : 'nicht hinterlegt – gerechnet mit der Untergrenze 3,5 %')
+    + (mz.wohnen_pct != null ? _bxPct(mz.wohnen_pct) + ' Wohnen / ' + _bxPct(mz.gewerbe_pct) + ' Gewerbe, von der BaFin bekanntgegeben' + (mz.gueltig_ab ? ', gültig seit ' + _bxEsc(mz.gueltig_ab) : '') : 'nicht hinterlegt, gerechnet mit der Untergrenze 3,5 %')
     + (rd.pct != null ? ' · Rendite 30-jähriger Bundesanleihen ' + _bxPct(rd.pct, 2) + ' (' + _bxEsc(rd.datum || '') + ', Deutsche Bundesbank)' : '') + '.</p>';
   if (erkl) out += '<details style="margin-top:8px;font-size:12px"><summary style="cursor:pointer;font-weight:600">Begriffe erklärt</summary><dl style="margin:8px 0 0;line-height:1.5">'
     + [['Beleihungswert', erkl.beleihungswert], ['Nachhaltige Miete', erkl.nachhaltige_miete], ['Bewirtschaftungskosten', erkl.bewirtschaftungskosten], ['Kapitalisierungszins', erkl.kapitalisierungszins], ['Sicherheitsabschlag', erkl.sicherheitsabschlag], ['Beleihungsauslauf', erkl.beleihungsauslauf], ['Kleindarlehen', erkl.kleindarlehen]]

@@ -205,7 +205,10 @@
   var FEHLT_TEXT = {
     volleigentum: 'ein Wert zum Rechnen, Verkehrswert, Bankbewertung oder wenigstens der Kaufpreis',
     bodenwert: 'der Bodenwert, Grundstücksfläche und Bodenrichtwert (BORIS abrufen geht direkt darüber)',
-    restlaufzeit: 'die Restlaufzeit des Erbbaurechts in Jahren (steht im Erbbaurechtsvertrag)'
+    restlaufzeit: 'die Restlaufzeit des Erbbaurechts in Jahren (steht im Erbbaurechtsvertrag)',
+    /* v6790 · keine Vorgabe 3,5 % mehr (Marcel 08.12.2026) */
+    zinssatz_angemessen: 'der angemessene Erbbauzinssatz. Ihn veröffentlicht, wo vorhanden, der zuständige Gutachterausschuss im Grundstücksmarktbericht. ' +
+      'Trag ihn oben ein oder ruf den Marktbericht ab, der nimmt den örtlichen Satz aus dem Register und nennt sonst den Ausschuss mit Link.'
   };
 
   function _malen(r, ve, bw) {
@@ -217,6 +220,10 @@
       return '<div style="font-size:12px;line-height:1.5">' +
         '<b>Erbbaurechts-Abschlag lässt sich noch nicht rechnen.</b>' + ' <button type="button" class="dp-tip" data-tip-id="tab1.erbbaurecht" tabindex="-1" aria-label="Was ist das Erbbaurecht?"></button>' +   /* v5320e3 */
         '<ul style="margin:6px 0 0 16px;padding:0">' + liste + '</ul>' +
+        ((r && (r.fehlt || []).indexOf('zinssatz_angemessen') >= 0)
+          ? '<div style="margin-top:6px;color:var(--muted)">Bis zum 08.12.2026 rechnete DealPilot hier ohne Angabe mit einer bundesweiten Vorgabe von 3,5 %. ' +
+            'Die gilt nicht mehr, weil sie kein Gutachterausschuss für diesen Ort veröffentlicht hat.</div>'
+          : '') +   /* v6790 · Hinweis statt stiller Umrechnung */
         '<div style="margin-top:6px;color:var(--muted)">Der Erbbauzins läuft trotzdem schon im Cashflow mit.</div>' +
         '</div>';
     }
@@ -248,10 +255,20 @@
         (r.markt.imRahmen ? ', die Rechnung liegt darin.' : ', die Rechnung liegt daneben.') + '</div>';
     }
 
-    h += '<div style="margin-top:4px;color:var(--muted)">Gerechnet mit ' + pct(a.zinssatzAngemessen, 2).replace(' %', '') +
-      ' % angemessenem Erbbauzins, ' + pct(a.kapitalzins, 2).replace(' %', '') + ' % Kapitalisierung' +
+    /* v6790 · Herkunft des Satzes und der Entschaedigung sichtbar: keine Vorgabe 3,5 % mehr, zwei Drittel sind eine Annahme */
+    var _zsHerk = a.zinssatzAngemessenHerkunft;
+    var _zsAlt = (_zsHerk === 'marktmitte' || (_zsHerk == null && Number(a.zinssatzAngemessen) === 3.5));
+    var _zsText = (a.zinssatzAngemessen == null || _zsHerk === 'nicht_benoetigt')
+      ? 'ohne vertraglichen Erbbauzins (Vertrag marktgerecht angenommen, kein angemessener Satz nötig), '
+      : pct(a.zinssatzAngemessen, 2).replace(' %', '') + ' % angemessenem Erbbauzins' +
+        (_zsHerk === 'liegenschaftszins' ? ' (hilfsweise der Liegenschaftszins, ImmoWertA 50.1)' : '') +
+        (_zsAlt ? ' (bundesweite Vorgabe bis 08.12.2026, gilt nicht mehr, Marktbericht neu abrufen)' : '') + ', ';
+    var _entAnn = a.entschaedigungHerkunft === 'annahme' || (a.entschaedigungHerkunft == null && W.Erbbau && Math.abs(Number(a.entschaedigungPct) - W.Erbbau.ENTSCHAEDIGUNG_PCT) < 0.005);
+    h += '<div style="margin-top:4px;color:var(--muted)">Gerechnet mit ' + _zsText +
+      pct(a.kapitalzins, 2).replace(' %', '') + ' % Kapitalisierung' +
       (a.restnutzungsdauer != null ? ', ' + Math.round(a.restnutzungsdauer) + ' Jahren Restnutzungsdauer' : '') +
-      ' und ' + pct(a.entschaedigungPct, 1).replace(' %', '') + ' % Entschädigung bei Zeitablauf.</div>';
+      ' und ' + pct(a.entschaedigungPct, 1).replace(' %', '') + ' % Entschädigung bei Zeitablauf' +
+      (_entAnn ? ' (Annahme, maßgeblich ist der Erbbaurechtsvertrag)' : '') + '.</div>';
 
     if (r.hinweise && r.hinweise.length) {
       h += '<ul style="margin:6px 0 0 16px;padding:0;color:var(--muted)">';

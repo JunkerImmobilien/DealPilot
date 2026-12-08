@@ -77,7 +77,8 @@ const SCHREIBEN_ERLAUBT = [
   /\/api\/v1\/marktbericht\/potenzial(\?|$)/,           /* Rechnung, kein Abruf (nicht /potenzial/markt) */
   /\/api\/v1\/marktbericht\/wertparameter\/zinssatz(\?|$)/,
   /\/api\/v1\/marktbericht\/ausstattung\/vorschlag(\?|$)/,
-  /\/api\/v1\/bmf\/(pipeline|aufteilung)(\?|$)/          /* LibreOffice-Rechnung, schreibt nichts */
+  /\/api\/v1\/bmf\/(pipeline|aufteilung)(\?|$)/,         /* LibreOffice-Rechnung, schreibt nichts */
+  /\/api\/v1\/marktbericht\/beleihungswert(\?|$)/      /* v6850 · BelWertV aus dem gespeicherten Bericht, rechnet nur (gemessen: ohne fehlte der Abschnitt im PDF) */
 ];
 
 function log(m) { try { console.log('[pdf-dienst] ' + m); } catch (e) {} }

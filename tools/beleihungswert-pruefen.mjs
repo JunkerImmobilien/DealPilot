@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 /* ══════════════════════════════════════════════════════════════════════
-   DealPilot · tools/beleihungswert-pruefen.mjs · v2630
+   DealPilot · tools/beleihungswert-pruefen.mjs · v2630, v6850
+
+   v6850 · Teil 1b: vollstaendiges Rechenbeispiel nach dem Wortlaut der BelWertV (MFH, 6 WE), Sollwerte
+   von Hand mit Paragraf, Rechenweg je Verfahren, Kundentext ohne – und ;, Gegenproben G1 bis G7
+   (Zins nur nach oben, BWK auf 15 %, Marktwertdeckel, Instandhaltung ohne Baunebenkosten, Aussenanlagen 5 %).
 
    Prueft den indikativen Beleihungswert-Check (marktbericht/backend/src/lib/
    beleihungswert.js) an der ECHTEN Datei:
@@ -214,6 +218,83 @@ ok('V', 'Vervielfaeltiger 5 % / 20 J (Tabellenwert 12,4622)', Math.round(K.vervi
   ok('13', '15 % nur auf V+I+M (1.170), sonstige 1.000 obendrauf', r.ertragswert.bwk.summe, 2170);
   ok('13', 'kein Vergleichswert als Kontrolle beim MFH (§ 4 Abs. 1)', r.vergleichswert == null ? 1 : 0, 1);
   ok('13', 'RND 40: § 13 Abs. 2 greift nicht', r.ertragswert.paragraf_13_2 == null ? 1 : 0, 1);
+}
+
+/* ── Teil 1b · v6850 · Rechenbeispiel nach der Verordnung (Marcel 08.12.2026) ──────────────────────
+   Selbst nach dem Wortlaut aufgebaut, jede Sollzahl von Hand mit Paragraf. MFH, 6 Wohnungen je 70 m²:
+   § 10 Abs. 1  WE 1-5 Vertrag 7,50 €/m² = 6.300 €/J (unter der nachhaltigen 8,00, Vertrag zaehlt),
+                WE 6 Vertrag 9,50 €/m² = 7.980 €/J, nachhaltig 8,00 × 70 × 12 = 6.720 (gedeckelt)
+                Rohertrag 5 × 6.300 + 6.720 = 38.220 €
+   § 11, Anl. 1 Verwaltung 2.154 (Modellansatz, Anlage 3 ImmoWertV), Instandhaltung 5.880 (14 €/m²),
+                Mindest-Instandhaltung 0,5 % × 840.000 / 1,19 (ohne Baunebenkosten MFH) = 3.529 < 5.880,
+                Mietausfall 2 % × 38.220 = 764,40 -> zusammen 8.798,40 = 23,02 % > 15 % -> BWK 8.798
+   § 9 Abs. 1   Reinertrag 38.220 - 8.798 = 29.422
+   § 12 Abs. 4  LZS 3,0 % < Mindestsatz 5,5 % (BaFin seit 01.01.2024) -> 5,5 %
+   § 9 Abs. 2   Bodenwertverzinsung 120.000 × 5,5 % = 6.600 -> 22.822
+   § 12 Abs. 1  V(5,5 %, 45 J.) = 16,5477 (Tabellenwert 16,55) -> 377.652 + Bodenwert 120.000 = 497.652
+   § 16, § 17   Sachwert: 840.000 × 0,9 = 756.000 × (45/80 = 0,5625) = 425.250, Aussenanlagen 30.000
+                > 5 % × 840.000 × 0,5625 = 23.625 (§ 16 Abs. 1 Satz 4) -> 23.625, + 120.000 = 568.875
+   § 4 Abs. 1   Ertragswert maßgeblich 497.652, Sachwert 14,31 % darueber (keine besondere Pruefung)
+   PfandBG § 16 Abs. 2 Satz 3  Verkehrswert 600.000 > 497.652 -> kein Deckel, abgerundet 497.000 */
+{
+  const BSP = () => ({ objektart: 'mfh', rnd_jahre: 45, gnd_jahre: 80, bodenwert: 120000, lzs_pct: 3.0, lzs_stufe: 'A', verkehrswert: 600000,
+    wohnen: { markt_qm: 8, einheiten: [1, 2, 3, 4, 5].map((i) => ({ nr: 'WE ' + i, wfl: 70, leer: false, vertrag_jahr: 6300 }))
+      .concat([{ nr: 'WE 6', wfl: 70, leer: false, vertrag_jahr: 7980 }]) },
+    bwk: { verwaltung: 2154, instandhaltung: 5880, mietausfall: 806, summe: 8840, rohertrag: 40320 },
+    sachwert: { hk_gebaeude: 840000, alterswertminderung: -367500, aussenanlagen: 30000, gebaeude_sachwert: 502500, bodenwert: 120000 } });
+  const r = K.beleihungswert(BSP(), P);
+  const e = r.ertragswert;
+  ok('B', '§ 10 Rohertrag 5 × 6.300 + 6.720', e.rohertrag, 38220);
+  ok('B', '§ 10 eine Wohnung gedeckelt', e.overrent_n, 1);
+  ok('B', '§ 10 fuenf Wohnungen mit Vertragsmiete unter der nachhaltigen', e.underrent_n, 5);
+  ok('B', 'Anlage 1 Mietausfallwagnis 2 %', e.bwk.mietausfall, 764);
+  ok('B', '§ 11 BWK 2.154 + 5.880 + 764,40', e.bwk.summe, 8798);
+  ok('B', '§ 11 Quote 23,02 %', e.bwk.quote_pct, 23.02, 0.01);
+  ok('B', '§ 9 Abs. 1 Reinertrag', e.reinertrag, 29422);
+  ok('B', '§ 12 Abs. 4 Zins auf 5,5 % angehoben', e.zins_wohnen_pct, 5.5);
+  ok('B', '§ 9 Abs. 2 Bodenwertverzinsung 6.600', e.teile[0].bodenwertverzinsung, 6600);
+  ok('B', '§ 12 Abs. 1 Vervielfaeltiger 16,55', e.teile[0].vervielfaeltiger, 16.55);
+  ok('B', '§ 8 Ertragswert 22.822 × 16,5477 + 120.000', e.wert, 497652, 1);
+  ok('B', '§ 16 Abs. 2 Sicherheitsabschlag 84.000', r.sachwert.sicherheitsabschlag, 84000);
+  ok('B', '§ 16 Abs. 1 Satz 4 Aussenanlagen auf 23.625 begrenzt', r.sachwert.aussenanlagen, 23625);
+  ok('B', '§ 14 Sachwert 425.250 + 23.625 + 120.000', r.sachwert.wert, 568875);
+  ok('B', '§ 4 Abs. 1 Kontrolle +14,31 %', r.kontrolle.abweichung_pct, 14.31, 0.01);
+  ok('B', '§ 4 Abs. 1 keine besondere Pruefung', r.kontrolle.besondere_pruefung, false);
+  ok('B', 'Beleihungswert 497.000 (Ertragswert, abgerundet)', r.beleihungswert, 497000);
+  ok('B', 'basis ertragswert', r.basis, 'ertragswert');
+  /* Rechenweg: jede Staffel endet auf ihrer Zahl */
+  const letzte = (w) => w && w.zeilen[w.zeilen.length - 1].wert;
+  ok('B', 'Rechenweg Ertrag endet auf dem Ertragswert', letzte(r.rechenweg.ertrag), e.wert);
+  ok('B', 'Rechenweg Sachwert endet auf dem Sachwert', letzte(r.rechenweg.sach), r.sachwert.wert);
+  ok('B', 'Rechenweg Ergebnis endet auf dem Beleihungswert', letzte(r.rechenweg.ergebnis), r.beleihungswert);
+  ok('B', 'jede Zeile hat eine Fundstelle (ausser Rundung)', r.rechenweg.ertrag.fundstellen.every(Boolean) && r.rechenweg.sach.fundstellen.every(Boolean), true);
+  ok('B', 'Zinstext nennt den Mindestsatz und § 12 Abs. 5', /5,5 %/.test(r.zins_text) && /§ 12 Abs\. 5/.test(r.zins_text), true);
+  ok('B', 'Kennzeichnung indikativ, keine Festsetzung durch die Bank', /Festsetzung durch die Bank/.test(r.kennzeichnung) && r.indikativ === true, true);
+  /* Kundentext: kein Gedankenstrich, kein Semikolon, kein „ - “ in irgendeinem Text */
+  const texte = []; (function lauf(x) { if (typeof x === 'string') texte.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(lauf); })(r);
+  const boese = texte.filter((t) => /[–—;]| - /.test(t));
+  ok('B', 'Kundentext ohne – und ; (' + (boese[0] || '').slice(0, 50) + ')', boese.length, 0);
+  /* Gegenproben */
+  const g1 = K.beleihungswert(Object.assign(BSP(), { lzs_pct: 6.0 }), P);
+  ok('G1', 'eigener Zins 6,0 % ueber dem Mindestsatz bleibt (nur nach oben)', g1.ertragswert.zins_wohnen_pct, 6.0);
+  ok('G1', 'Ertragswert sinkt mit dem hoeheren Zins', g1.ertragswert.wert < e.wert, true);
+  const g1b = K.beleihungswert(Object.assign(BSP(), { lzs_pct: 1.0 }), P);
+  ok('G1', 'Zins 1,0 % unter dem Mindestsatz wird angehoben', g1b.ertragswert.zins_wohnen_pct, 5.5);
+  ok('G1', 'gleicher Wert wie mit 3,0 %', g1b.ertragswert.wert, e.wert);
+  const g2 = K.beleihungswert(Object.assign(BSP(), { bwk: { verwaltung: 1000, instandhaltung: 3600, mietausfall: 806, summe: 5406, rohertrag: 40320 } }), P);
+  ok('G2', 'BWK 1.000 + 3.600 + 764 = 13,4 % -> auf 15 % = 5.733 angehoben', g2.ertragswert.bwk.summe, 5733);
+  ok('G2', 'Weg mindestquote_15', g2.ertragswert.bwk.weg, 'mindestquote_15');
+  const g3 = K.beleihungswert(Object.assign(BSP(), { verkehrswert: 450000 }), P);
+  ok('G3', 'Ertragswert 497.652 > Verkehrswert 450.000 -> gedeckelt', g3.beleihungswert, 450000);
+  ok('G3', 'basis marktwert_deckel', g3.basis, 'marktwert_deckel');
+  ok('G3', 'Rechenweg zeigt die Begrenzung (PfandBG)', g3.rechenweg.ergebnis.fundstellen.includes('§ 16 Abs. 2 Satz 3 PfandBG'), true);
+  const g4 = K.beleihungswert(Object.assign(BSP(), { bwk: { verwaltung: 2154, instandhaltung: 500, mietausfall: 806, summe: 3460, rohertrag: 40320 } }), P);
+  ok('G4', 'Instandhaltung 500 -> 0,5 % × 840.000 / 1,19 = 3.529 (Anlage 1, ohne Baunebenkosten)', g4.ertragswert.bwk.instandhaltung, 3529);
+  const g5 = K.beleihungswert(Object.assign(BSP(), { sachwert: Object.assign(BSP().sachwert, { aussenanlagen: 20000, gebaeude_sachwert: 492500 }) }), P);
+  ok('G5', 'Aussenanlagen 20.000 unter der Grenze 23.625 bleiben', g5.sachwert.aussenanlagen, 20000);
+  ok('G6', 'Mindestzins ohne BaFin-Satz aus der Rendite 3,76 -> 3,8 + 3 = 6,8 -> Obergrenze 5,5 (§ 12 Abs. 4 Satz 3)', K.mindestzins({ rendite_30j: { pct: 3.76 } }, 'wohnen').pct, 5.5);
+  ok('G6', 'Gewerbe: 3,8 + 4 = 7,8 -> Obergrenze 6,5', K.mindestzins({ rendite_30j: { pct: 3.76 } }, 'gewerbe').pct, 6.5);
+  ok('G7', 'Baunebenkosten NHK: EFH 17 %, MFH 19 %, WGH 18 %', [K.baunebenkostenNhk('efh'), K.baunebenkostenNhk('mfh'), K.baunebenkostenNhk('wgh')].join('/'), '0.17/0.19/0.18');
 }
 
 /* ── Teil 2 · Kette ueber den echten CrossCheckService ─────────────── */
