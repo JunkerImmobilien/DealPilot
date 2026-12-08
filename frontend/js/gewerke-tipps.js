@@ -209,7 +209,8 @@
       /* .f ist im Formular eine Spalte (Label über Feld): Select und Knopf hier ausdrücklich nebeneinander (gemessen: Knopf brach unter das Select) */
       'table.oe-gewerke .f.oe-cell.dp-gt-zelle{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:center;gap:6px}',
       'table.oe-gewerke .f.oe-cell.dp-gt-zelle > select{flex:1 1 auto;min-width:0;width:auto !important}',
-      'table.oe-gewerke .f.oe-cell.dp-gt-zelle > label.oe-sr{position:absolute}',
+      /* Handy (<= 520 px, style.css macht je Gewerk einen Block mit Beschriftung über dem Feld): Beschriftung volle Breite, darunter Select und Knopf (gemessen: Select rutschte rechts aus der Karte) */
+      '@media (max-width:520px){html body #oe-karte-gewerke #oe-gewerke .f.oe-cell.dp-gt-zelle{flex-wrap:wrap !important}html body #oe-karte-gewerke #oe-gewerke .f.oe-cell.dp-gt-zelle > .oe-sr{flex:0 0 100%}html body #oe-karte-gewerke #oe-gewerke .f.oe-cell.dp-gt-zelle > select{flex:1 1 0 !important;width:auto !important;min-width:0 !important}}',
       '.dp-gt-knopf{flex:0 0 auto;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 8%,#fff);color:var(--ch,#2A2727);font:600 10.5px "JetBrains Mono",monospace;border-radius:11px;padding:2px 6px;min-width:22px;min-height:22px;text-align:center;cursor:pointer;white-space:nowrap;line-height:1.2}',
       '.dp-gt-knopf:hover,.dp-gt-knopf:focus-visible{background:color-mix(in srgb,var(--gold) 20%,#fff);outline:none}',
       '.dp-gt-knopf.gemischt{background:var(--gold);color:#fff;border-color:var(--gold)}',
