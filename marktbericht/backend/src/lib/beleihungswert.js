@@ -36,7 +36,7 @@
 
 import { mitInternenVerfahren } from './zwei_verfahren.js';   /* v6120 */
 
-export const VERSION = 'v6850';
+export const VERSION = 'v6950';   // v6950: Erbbaurecht-Deckel (erbbauAusBericht)
 
 /* ── Zahlen der Verordnung ─────────────────────────────────────────── */
 export const BELWERTV = Object.freeze({
@@ -218,7 +218,20 @@ export function eingabenAusBericht(cc, extra) {
     verkehrswert_verfahren: (verf && wertVon[verf]) ? verf : (wertVon.ertragswert ? 'ertragswert' : (wertVon.sachwert ? 'sachwert' : null)),
     darlehen: n(X.darlehen),
     eigennutzung: X.eigennutzung === true,   /* v5130 KK6 · § 4 Abs. 2, siehe eigennutzungWeg() */
+    erbbaurecht: erbbauAusBericht(cc),       /* v6950 · Marktwert des Beleihungsobjekts ist der Wert des Erbbaurechts */
   };
+}
+
+/* v6950 · ERBBAURECHT (gemessen 08.12.2026, Habighorst 17, Bericht 704): Beleihungsobjekt ist das Erbbaurecht, nicht
+   das Grundstück. Der Bericht rechnet Ertrags-, Sach- und Vergleichswert wie Volleigentum und daneben den Wert des
+   Erbbaurechts (§ 50 ImmoWertV, cross_check.erbbaurecht.erbbaurechtswert). Bis hier deckelte der Check auf den Wert
+   bei Volleigentum (431.614 €) statt auf den Wert des Erbbaurechts (413.168 €): der Beleihungswert lag über dem
+   Marktwert des Pfandobjekts (§ 16 Abs. 2 Satz 3 PfandBG). Nur ein gerechneter Erbbaurechtswert zaehlt, kein Wert = null. */
+function erbbauAusBericht(cc) {
+  const e = cc && cc.erbbaurecht;
+  if (!e || e.ok !== true) return null;
+  const w = n(e.erbbaurechtswert);
+  return w != null && w > 0 ? { wert: w, volleigentum: n(e.volleigentum_eur) } : null;
 }
 
 const ERKLAERUNGEN = Object.freeze({
@@ -395,7 +408,24 @@ function eigennutzungWeg(E, out) {
 /** Der Check. eingaben aus eingabenAusBericht(), parameter aus der Konfiguration. */
 export function beleihungswert(eingaben, parameter) {
   /* v6850 · jeder Text der Rueckgabe als Kundentext (ohne Gedankenstrich und Semikolon) */
-  return sauber(_beleihungswert(eingaben, parameter));
+  /* v6950 · Erbbaurecht: der Deckel ist der Wert des Erbbaurechts, wenn er unter dem Verkehrswert liegt (alle Wege
+     deckeln ueber E.verkehrswert, deshalb wird nur dieser eine Eingang getauscht und die Texte danach benannt). */
+  const E = eingaben || {};
+  const erb = E.erbbaurecht && n(E.erbbaurecht.wert) > 0 ? E.erbbaurecht : null;
+  const vwVoll = n(E.verkehrswert);
+  if (!erb || (vwVoll != null && erb.wert >= vwVoll)) return sauber(_beleihungswert(E, parameter));
+  const out = _beleihungswert(Object.assign({}, E, { verkehrswert: erb.wert }), parameter);
+  const BEG_ALT = '− Begrenzung auf den Verkehrswert des Berichts';
+  const zeilen = out.rechenweg && out.rechenweg.ergebnis && out.rechenweg.ergebnis.zeilen;
+  if (Array.isArray(zeilen)) zeilen.forEach((z) => { if (z && z.pos === BEG_ALT) { z.pos = '− Begrenzung auf den Wert des Erbbaurechts laut Bericht'; z.detail = 'Beleihungsobjekt ist das Erbbaurecht, der Beleihungswert darf seinen Marktwert nicht übersteigen'; } });
+  out.hinweise = (out.hinweise || []).map((h) => String(h).replace(/^Gedeckelt auf den Verkehrswert des Berichts \(/, 'Gedeckelt auf den Wert des Erbbaurechts laut Bericht ('));
+  out.hinweise.push('Erbbaurecht: Beleihungsobjekt ist das Erbbaurecht, nicht das Grundstück. Begrenzt wird deshalb auf den Wert des Erbbaurechts laut Bericht ('
+    + de(r0(erb.wert)) + ' €' + (vwVoll != null ? ', bei Volleigentum ' + de(r0(vwVoll)) + ' €' : '') + ', § 16 Abs. 2 Satz 3 PfandBG). '
+    + 'Restlaufzeit, Erbbauzins und Heimfall prüft die Bank im Vertrag.');
+  out.erbbaurecht = { wert: r0(erb.wert), volleigentum: vwVoll != null ? r0(vwVoll) : null, deckel: true };
+  /* die Anzeigen sagen „… % des Verkehrswerts (Verfahren, Betrag)“: dort bleibt der Verkehrswert des Berichts stehen */
+  if (out.verfuegbar && vwVoll != null) { out.verkehrswert = vwVoll; out.verhaeltnis_zum_verkehrswert_pct = vwVoll > 0 && n(out.beleihungswert) != null ? r2(out.beleihungswert / vwVoll * 100) : null; }
+  return sauber(out);
 }
 function _beleihungswert(eingaben, parameter) {
   const E = eingaben || {};

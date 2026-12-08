@@ -177,6 +177,59 @@ ok('V', 'Vervielfaeltiger 5 % / 20 J (Tabellenwert 12,4622)', Math.round(K.vervi
   ok('13', 'eingabenAusBericht reicht eigennutzung durch', ein.eigennutzung, true);
 }
 
+{ // 16 v6950 · Erbbaurecht und Eigennutzung aus dem Bericht (gemessen 08.12.2026 an Habighorst 17, Bericht 704:
+  //    selbst genutztes EFH im Erbbaurecht, Profi-Bericht zeigte 150.000 € über den Ertragsweg; Sollwerte von Hand)
+  //    Sachwert BelWertV (Kern, Bericht 704): 461.700 − 10 % = 415.530 × 61/80 = 316.841, Garage 11.931 − 10 % = 10.738,
+  //    Außenanlagen 17.602 (Grenze § 16 Abs. 1 Satz 4, Bericht 29.118), Bodenwert 89.155 = 434.337
+  //    → Deckel Volleigentum 431.614 bzw. Erbbaurecht 413.168 → abgerundet 431.000 bzw. 413.000.
+  const sw = { hk_gebaeude: 461700, alterswertminderung: -109654, aussenanlagen: 29118, gebaeude_sachwert: 393095, bodenwert: 89155, wert_bericht: 431614 };
+  const E0 = basis({ objektart: 'haus', eigennutzung: true, sachwert: sw, bodenwert: 89155, rnd_jahre: 61, gnd_jahre: 80, verkehrswert: 431614,
+    verkehrswert_verfahren: 'sachwert', vergleichswert: { wert: 382381, amtlich: true, art: 'immobilienrichtwert' } });
+  const ohne = K.beleihungswert(E0, P);
+  ok('16', 'Volleigentum, selbst genutzt: Sachwert BelWertV 434.337 auf den Verkehrswert gedeckelt = 431.000', ohne.beleihungswert, 431000);
+  const mit = K.beleihungswert(Object.assign({}, E0, { erbbaurecht: { wert: 413168.17, volleigentum: 431614 } }), P);
+  ok('16', 'Erbbaurecht: auf den Wert des Erbbaurechts 413.168 gedeckelt = 413.000', mit.beleihungswert, 413000);
+  ok('16', 'Erbbaurecht: basis bleibt sachwert_4_2', mit.basis, 'sachwert_4_2');
+  ok('16', 'Erbbaurecht: Anzeige-Verkehrswert bleibt der des Berichts', mit.verkehrswert, 431614);
+  ok('16', 'Erbbaurecht: 413.000 / 431.614 = 95,69 %', mit.verhaeltnis_zum_verkehrswert_pct, 95.69);
+  ok('16', 'Erbbaurecht: Rechenweg nennt die Begrenzung auf das Erbbaurecht', (mit.rechenweg.ergebnis.zeilen || []).some((z) => /Wert des Erbbaurechts/.test(z.pos)), true);
+  ok('16', 'Erbbaurecht: Hinweis nennt Beleihungsobjekt und PfandBG', (mit.hinweise || []).some((h) => /Beleihungsobjekt ist das Erbbaurecht/.test(h) && /PfandBG/.test(h)), true);
+  ok('16', 'Erbbaurecht: Kundentext ohne – und ;', JSON.stringify(mit.hinweise).includes('–') || JSON.stringify(mit.hinweise).includes(';'), false);
+  const hoeher = K.beleihungswert(Object.assign({}, E0, { erbbaurecht: { wert: 450000 } }), P);
+  ok('16', 'Erbbaurechtswert über dem Verkehrswert: kein zweiter Deckel (431.000)', hoeher.beleihungswert, 431000);
+  const ertrag = K.beleihungswert(Object.assign({}, E0, { eigennutzung: false, erbbaurecht: { wert: 413168 } }), P);
+  ok('16', 'Ertragsweg unter dem Erbbaurechtswert bleibt unberührt', ertrag.basis, 'ertragswert');
+  const ccE = { sachwert: { available: true, value_eur: 431614 }, erbbaurecht: { ok: true, erbbaurechtswert: 413168.17, volleigentum_eur: 431614 } };
+  ok('16', 'eingabenAusBericht liest den Erbbaurechtswert', (K.eingabenAusBericht(ccE, { objektart: 'haus' }).erbbaurecht || {}).wert, 413168.17, 0.01);
+  ok('16', 'eingabenAusBericht: nicht gerechnetes Erbbaurecht (ok false) = kein Deckel',
+    K.eingabenAusBericht({ sachwert: { available: true, value_eur: 1 }, erbbaurecht: { ok: false, erbbaurechtswert: 5 } }, { objektart: 'haus' }).erbbaurecht, null);
+  /* Route: Profi-Bericht (report_id) und Bank-Export (refs) geben die Eigennutzung des Berichts mit */
+  const api = fs.readFileSync(path.join(SRC, 'routes/api.js'), 'utf8');
+  const blk = api.slice(api.indexOf("router.post('/beleihungswert'"), api.indexOf("router.post('/hauscheck-objekt'"));
+  ok('16', 'Route report_id: eigennutzung aus ref.usage_type', /eigennutzung:\s*!!\(data\.ref && data\.ref\.usage_type === 'eigennutzung'\)/.test(blk), true);
+  ok('16', 'Route refs: usage_type gelesen und durchgereicht', /AS usage_type/.test(blk) && /eigennutzung:\s*r\.usage_type === 'eigennutzung'/.test(blk), true);
+  /* Gegenprobe: derselbe Kern ohne den Erbbaurecht-Eingang (erbbauAusBericht -> null) liefert wieder den Volleigentums-Deckel */
+  const src = fs.readFileSync(path.join(SRC, 'lib/beleihungswert.js'), 'utf8');
+  const kaputt = src.replace('erbbaurecht: erbbauAusBericht(cc),', 'erbbaurecht: null,');
+  const tmp = path.join(SRC, 'lib', '._gegenprobe-belw-' + process.pid + '.mjs');
+  if (kaputt === src) ok('16G', 'Gegenprobe: Anker gefunden', false, true);
+  else {
+    fs.writeFileSync(tmp, kaputt);
+    try {
+      const KG = await import(pathToFileURL(tmp).href);
+      const eG = KG.eingabenAusBericht(Object.assign({}, ccE, { sachwert: { available: true, value_eur: 431614, staffel: [
+        { pos: '= Herstellungskosten Gebäude', wert: 461700 }, { pos: '− Alterswertminderung', wert: -109654 }, { pos: '+ Außenanlagen', wert: 29118 }],
+        gebaeude_sachwert_eur: 393095, bodenwert_eur: 89155, restnutzungsdauer_jahre: 61, gesamtnutzungsdauer_jahre: 80 } }), { objektart: 'haus', eigennutzung: true });
+      const eR = K.eingabenAusBericht(Object.assign({}, ccE, { sachwert: { available: true, value_eur: 431614, staffel: [
+        { pos: '= Herstellungskosten Gebäude', wert: 461700 }, { pos: '− Alterswertminderung', wert: -109654 }, { pos: '+ Außenanlagen', wert: 29118 }],
+        gebaeude_sachwert_eur: 393095, bodenwert_eur: 89155, restnutzungsdauer_jahre: 61, gesamtnutzungsdauer_jahre: 80 } }), { objektart: 'haus', eigennutzung: true });
+      const gR = K.beleihungswert(eR, P).beleihungswert, gG = KG.beleihungswert(eG, P).beleihungswert;
+      ok('16G', 'Kette aus dem Bericht: echter Kern deckelt auf das Erbbaurecht (413.000)', gR, 413000);
+      ok('16G', 'Gegenprobe ohne Erbbaurecht-Eingang: wieder 431.000 (Prüfer würde rot)', gG, 431000);
+    } finally { try { fs.unlinkSync(tmp); } catch (e) {} }
+  }
+}
+
 { // 12 aelterer Bericht: BWK nur als Quote, keine Miete je m2 (gemessen an Bericht 74, Loehner Str.)
   const cc = { ertragswert: { value_eur: 300000, rohertrag_pa_eur: 20000, bwk_pa_eur: 4800, bodenwert_eur: 100000, restnutzungsdauer_jahre: 18, liegenschaftszins_pct: 1.7,
     staffel: [{ pos: 'Rohertrag Wohnen (marktüblich erzielbar)', wert: 20000 }, { pos: '= Rohertrag', wert: 20000 }, { pos: 'Bewirtschaftungskosten (24 % · Angabe des Gutachterausschusses)', wert: 4800 }] } };

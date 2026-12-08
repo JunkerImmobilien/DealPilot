@@ -782,7 +782,11 @@ router.post('/beleihungswert', async (req, res) => {
       if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
       const cc = data && data.cross_check;
       if (!cc || cc.nicht_im_umfang) return res.json({ bericht: { verfuegbar: false, grund: 'keine Wertermittlung (Stufe 3) in diesem Bericht' } });
-      const ein = belwEingaben(cc, { objektart: (data.ref && data.ref.property_type) || null });
+      /* v6950 · Eigennutzung aus dem Bericht (ref.usage_type, Mapper aus `nutzungsart`): bis hier rechnete der Profi-Bericht
+         ein selbst genutztes Haus über die fiktive Miete und den Mindestzins (Habighorst 17, Bericht 704: 150.000 € =
+         35 % des Verkehrswerts), der Haus-Check desselben Objekts dagegen nach § 4 Abs. 2 (v5130). */
+      const ein = belwEingaben(cc, { objektart: (data.ref && data.ref.property_type) || null,
+        eigennutzung: !!(data.ref && data.ref.usage_type === 'eigennutzung') });
       const erg = ein ? belwCheck(ein, b.parameter || {}) : { verfuegbar: false, grund: 'ohne_wert' };
       erg.bericht = { report_id: r.id, created_at: r.created_at };
       return res.json({ bericht: erg, stand: new Date().toISOString().slice(0, 10) });
@@ -796,7 +800,7 @@ router.post('/beleihungswert', async (req, res) => {
        der einen Ertragswert ODER Sachwert traegt. */
     const rows = await q(
       'SELECT DISTINCT ON (external_ref) external_ref, report_id, created_at, address, property_type,'
-      + " data->'cross_check' AS cc"
+      + " data->'cross_check' AS cc, data->'ref'->>'usage_type' AS usage_type"
       + ' FROM mb.object_snapshots'
       + ' WHERE user_id = $1 AND external_ref = ANY($2)'
       + " AND ((data->'cross_check'->'ertragswert'->>'value_eur') IS NOT NULL OR (data->'cross_check'->'sachwert'->>'value_eur') IS NOT NULL"
@@ -805,7 +809,8 @@ router.post('/beleihungswert', async (req, res) => {
       + ' ORDER BY external_ref, created_at DESC', [uid, refs]);
     const je = {};
     for (const r of rows) {
-      const ein = belwEingaben(r.cc, { objektart: r.property_type, darlehen: darl[r.external_ref] });
+      /* v6950 · Eigennutzung wie im Profi-Bericht (§ 4 Abs. 2) */
+      const ein = belwEingaben(r.cc, { objektart: r.property_type, darlehen: darl[r.external_ref], eigennutzung: r.usage_type === 'eigennutzung' });
       const erg = belwCheck(ein, b.parameter || {});
       erg.bericht = { report_id: r.report_id, created_at: r.created_at, address: r.address };
       je[r.external_ref] = erg;
