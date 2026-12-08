@@ -120,6 +120,7 @@ const ro = lies('marktbericht/backend/src/services/ReportOrchestrator.js');
 const mas = lies('marktbericht/backend/src/services/MarketAnalysisService.js');
 const prox = lies('backend/src/routes/marktbericht.js');
 const fe = lies('frontend/js/stufe3-vorschau.js');
+const ors0 = lies('frontend/js/objekt-reiter.js');
 const idx = lies('frontend/index.html');
 ok(/router\.post\('\/reports\/stufe3-vorschau'/.test(api) && /nurWertBasis: true, ohneMarktdaten: true/.test(api), 'C  mb-Route /reports/stufe3-vorschau mit nurWertBasis und ohneMarktdaten');
 ok(/stufenAusBericht\(\{ cross_check: wb\.cross_check/.test(api) && /herkunftAusWertParams\(wb\.wert_params\)/.test(api), 'C  Route liest die Stufen mit derselben Funktion (stufenAusBericht)');
@@ -129,12 +130,17 @@ ok(/if \(opts && opts\.nurCache\) return null;/.test(mas) && /if \(opts && opts\
 ok(/_flaeche\.uk_herkunft = /.test(ro), 'C  Bericht trägt uk_herkunft (Größenanpassung als ein Feld)');
 ok(/router\.post\('\/stufe3-vorschau', authenticate/.test(prox) && /forward\('POST', '\/reports\/stufe3-vorschau'/.test(prox), 'C  Proxy POST /marktbericht/stufe3-vorschau mit Anmeldung');
 ok(!/credits|kontingent\w*\(|abbuch\w*\(|verbrauch\w*\(|kiVerbrauch/i.test(prox.split("router.post('/stufe3-vorschau'")[1].split('router.post(')[0].replace(/\/\*[\s\S]*?\*\//g, '')), 'C  Proxy bucht kein Kontingent');
-ok(/<script src="js\/stufe3-vorschau\.js\?v=v6680d"><\/script>/.test(idx), 'C  index.html lädt js/stufe3-vorschau.js?v=v6680d');
+ok(/<script src="js\/stufe3-vorschau\.js\?v=v6970"><\/script>/.test(idx), 'C  index.html lädt js/stufe3-vorschau.js?v=v6970');
 ok(/'\/marktbericht\/stufe3-vorschau'/.test(fe) && /DealPilotMB\.inputs\(\)/.test(fe), 'C  Frontend fragt den Proxy mit DealPilotMB.inputs() (dieselben Daten wie der Abruf)');
 ok(/querySelector\('#oe-stufen \[data-oe-zeile="3"\]'\)/.test(fe) && /row\.insertBefore\(h, letzter\)/.test(fe), 'C  Platz: in der Karte Stufe 3, vor dem Knopf (Knopf bleibt letztes Kind)');
 ok(/new MutationObserver/.test(fe) && /observe\(box, \{ childList: true \}\)/.test(fe), 'C  nach jedem Neuzeichnen der Karten (objekt-reiter.js stufen) wieder angebracht');
 ok(/e\.stopPropagation\(\)/.test(fe) && /\}, true\);/.test(fe), 'C  Klick in der Vorschau wählt nicht die Stufe (Capture, stopPropagation)');
 ok(/content:attr\(data-oe-zeile\)/.test(fe) && /oe-sk-kick/.test(fe) && /@media \(max-width:760px\)/.test(fe), 'C  Stufenkarten: Nummer, Stufe und Art, Handy als Leiste');
+/* v6970 · stufenkarten-kompakt-1: Segment-Leiste K als Standard, A und B schaltbar, nichts geht verloren */
+ok(/var _variante = 'k';/.test(fe) && /VARIANTEN = \{ a: 1, b: 1, k: 1 \}/.test(fe) && /localStorage\.getItem\('dp_sk_variante'\)/.test(fe), 'C  Kompakt (K) ist Standard, A und B per dp_sk_variante schaltbar');
+ok(/grid-template-areas:"n k a" "n w a" "z z z"/.test(fe) && /grid-auto-flow:column/.test(fe), 'C  K: je Stufe Name, Kontingent/Status und Knopf in einer Zelle, Pillen darunter in Stufe 3');
+ok(/oe-sk-ab/.test(fe) && fe.includes('(ab \\S+)'), 'C  K: „ab Investor/Pro“ bei leerem Kontingent bleibt sichtbar (stand nur im ausgeblendeten Satz)');
+ok(/title="' \+ esc\(k\.sub\)/.test(ors0), 'C  K: der Beschreibungssatz bleibt im title der Zeile');
 const ors = lies('frontend/js/objekt-reiter.js');
 ok(/data-oe-zeile="' \+ s \+ '"/.test(ors) && /class="oe-k"/.test(ors) && /class="oe-w"/.test(ors), 'C  objekt-reiter.js zeichnet die Karten mit den Klassen, die das Modul gestaltet');
 ok(/planen\(1500\)/.test(fe) && /signatur\(o\)/.test(fe), 'C  Eingaben entprellt, nur bei geänderter Signatur ein Aufruf');

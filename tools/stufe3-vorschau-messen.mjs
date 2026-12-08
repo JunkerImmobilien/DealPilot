@@ -19,6 +19,11 @@ const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const NAME = arg('name', 'nachher');
 const BILDER = path.resolve(WURZEL, arg('bilder', 'Dateien/Demos/stufe3-vorschau-2026-12-08'));
+/* stufenkarten-kompakt (v6700): --css=<datei> spritzt eine Demo-Gestalt ein (nur im Headless-Bild), --variante=a|b|k
+   setzt dp_sk_variante; gemessen werden immer die Höhen der Kartenzeile und ihrer Teile */
+const CSS = arg('css') ? fs.readFileSync(path.resolve(WURZEL, arg('css')), 'utf8') : null;
+const VARIANTE = arg('variante');
+const SKINS = (arg('skins', '1280-hell,390-hell,1280-dunkel')).split(',').map((x) => { const [w, h] = x.split('-'); return [Number(w), h]; });
 const SERVER = 'root@116.203.214.11';
 const APP = 'https://app.staging.dealpilot.immo';
 const OBJEKTE = [
@@ -78,7 +83,7 @@ for (const [kurz, obj] of OBJEKTE) {
     await js(`localStorage.clear(); sessionStorage.clear();
       localStorage.setItem('ji_token', ${JSON.stringify(K.t)});
       localStorage.setItem('ji_session', JSON.stringify({ mode: 'api', userId: ${JSON.stringify(K.id)}, email: ${JSON.stringify(K.email)}, name: ${JSON.stringify(K.name)}, role: ${JSON.stringify(K.role || 'user')}, token: ${JSON.stringify(K.t)}, createdAt: new Date().toISOString(), expires: Date.now() + 1200000 }));
-      localStorage.setItem('dp_detailgrad', '3'); return 1;`);
+      localStorage.setItem('dp_detailgrad', '3');${VARIANTE ? " localStorage.setItem('dp_sk_variante', " + JSON.stringify(VARIANTE) + ');' : ''} return 1;`);
     await cdp('Page.navigate', { url: APP + '/?_=' + Date.now() });
     for (let i = 0; i < 160; i++) { await schlaf(250); if (await js(`return !!(window.Auth && Auth.isLoggedIn && Auth.isLoggedIn() && typeof loadSaved === 'function' && window.DealPilotObjektReiter && document.getElementById('oe-ziel-hint'))`)) break; }
     /* die Objektliste kommt nach dem Anmelden; loadSaved erst, wenn die Karte des Objekts in der Liste steht */
@@ -104,31 +109,42 @@ for (const [kurz, obj] of OBJEKTE) {
           kopf: (function(){ var k=document.getElementById('oe-kopf'); if(!k) return null; var r=k.getBoundingClientRect(); var s=k.closest('.sec'); return { w: Math.round(r.width), h: Math.round(r.height), sec: s && s.id, an: !!(s && getComputedStyle(s).display !== 'none') }; })(),
           plz: (document.getElementById('plz')||{}).value || null, key: window._currentObjKey || null,
           abrufHtml: ${NAME === 'probe' ? "b ? b.outerHTML : null" : 'null'} };`);
-      if (NAME === 'vorher' || (st.text && !/wird geprüft/.test(st.text) && (st.pillen.length || /fehlen|nicht verfügbar/.test(st.text)))) break;
+      if (NAME === 'schnell' || (st.text && !/wird geprüft/.test(st.text) && (st.pillen.length || /fehlen|nicht verfügbar/.test(st.text)))) break;
     }
     ergebnis[kurz] = st;
     console.log('  ··  ' + kurz + ' ' + JSON.stringify({ plz: st.plz, kopf: st.kopf, mb: st.mb, eig: st.eig, geladen: st.key === obj }) + ': ' +(st.text || 'keine Vorschauzeile') + ' · Karten ' + st.karten.length);
     if (NAME === 'nachher') ok(st.sichtbar && st.pillen.length > 0, kurz + ': Vorschau sichtbar mit ' + st.pillen.length + ' Verfahren');
-    for (const [w, hd] of [[1280, 'hell'], [390, 'hell'], [1280, 'dunkel']]) {
+    if (CSS) await js(`var s=document.getElementById('sk-demo-css')||document.createElement('style'); s.id='sk-demo-css'; s.textContent=${JSON.stringify(CSS)}; document.head.appendChild(s); return 1;`);
+    st.hoehen = {};
+    for (const [w, hd] of SKINS) {
       await breite(w);
       await js(`try { if (window._dpDispSkin) _dpDispSkin(${JSON.stringify(hd === 'dunkel' ? 'obsidian' : 'hell')}); } catch (e) {} return 1;`);
       await schlaf(700);
       /* mit offenem Hinweis der führenden Pille, wenn vorhanden */
       /* Einrichtungsfenster und Kopplungs-Hinweis verdecken die Karte: nur für das Bild ausblenden */
-      await js(`[].slice.call(document.querySelectorAll('body *')).filter(function(e){ var c=getComputedStyle(e); return (c.position==='fixed'||c.position==='absolute') && /Wie soll DealPilot aussehen|möchte sich mit dir verbinden/.test(e.innerText||''); })
+      await js(`[].slice.call(document.querySelectorAll('body *')).filter(function(e){ var c=getComputedStyle(e); return (c.position==='fixed'||c.position==='absolute') && /Wie soll DealPilot aussehen|möchte sich mit dir verbinden|Fehler beim Speichern|Werte aus dem Marktbericht übernehmen/.test(e.innerText||''); })
         .filter(function(e,i,a){ return !a.some(function(o){ return o!==e && o.contains(e); }); }).forEach(function(e){ e.style.setProperty('display','none','important'); }); return 1;`);
-      const tip = await js(`var p=document.querySelector('#oe-s3v [data-s3v]'); if (p && window.DpStufe3Vorschau) { DpStufe3Vorschau.tipZeigen(p.getAttribute('data-s3v')); return true; } return false;`);
+      const hoe = await js(`var z=document.querySelector('#oe-stufen .oe-abruf-zeilen'); if(!z) return null; var H=function(e){ return e ? Math.round(e.getBoundingClientRect().height) : null; };
+        return { zeile: H(z), klasse: z.className, karten: [].slice.call(z.querySelectorAll('[data-oe-zeile]')).map(function(r){ return { n: r.getAttribute('data-oe-zeile'), h: H(r), kopf: H(r.querySelector('.oe-k')), text: H(r.querySelector('.oe-q')), status: H(r.querySelector('.oe-w')), knopf: H(r.lastElementChild), vorschau: H(r.querySelector('#oe-s3v')) }; }),
+          abrufBox: H(document.getElementById('oe-abruf-box')), ueber: document.documentElement.scrollWidth > innerWidth + 1 };`);
+      st.hoehen[w + '-' + hd] = hoe;
+      console.log('  ··  ' + kurz + ' ' + w + '-' + hd + ' Kartenzeile ' + (hoe && hoe.zeile) + ' px · ' + (hoe ? hoe.karten.map((k) => 'S' + k.n + ' ' + k.h + ' (Kopf ' + k.kopf + ', Text ' + k.text + ', Status ' + k.status + ', Knopf ' + k.knopf + (k.vorschau ? ', Vorschau ' + k.vorschau : '') + ')').join(' · ') : '') + (hoe && hoe.ueber ? ' · ÜBER BREITE' : ''));
+      const tip = await js(`var p=document.querySelector('#oe-s3v [data-s3v]'); if (p && window.DpStufe3Vorschau && !${!!arg('ohne-tip')}) { DpStufe3Vorschau.tipZeigen(p.getAttribute('data-s3v')); return true; } return false;`);
       await schlaf(300);
       const bb = await js(`var k=document.getElementById('oe-abruf-box')||document.getElementById('oe-kopf'); if(!k) return null;
         /* unter den festen Kopf der App rollen (Kopf und Reiterleiste stehen fest oben) */
         var kopfH=0; ['header.hdr','nav.tabs','.dp-tabs','#dp-kopf'].forEach(function(s){ var e=document.querySelector(s); if(e){ var rr=e.getBoundingClientRect(); if(rr.bottom>kopfH && rr.top<5+kopfH) kopfH=Math.max(kopfH, rr.bottom); } });
+        kopfH = Math.max(kopfH, 150);   /* Haus-Ansicht: eigene feste Leiste unter dem Kopf (Überblick, Haus, …) */
         window.scrollTo(0, Math.max(0, k.getBoundingClientRect().top + scrollY - kopfH - 12)); await new Promise(function(r){ setTimeout(r, 250); });
+        /* steht die Karte in einem eigenen Rollbereich (Haus-Ansicht), rollt nur scrollIntoView sie unter den Kopf */
+        if (k.getBoundingClientRect().top < kopfH || k.getBoundingClientRect().bottom > innerHeight) { k.style.scrollMarginTop = (kopfH + 12) + 'px'; k.scrollIntoView({ block: 'start' }); await new Promise(function(r){ setTimeout(r, 250); }); }
         var r=k.getBoundingClientRect(); var t=document.querySelector('#oe-s3v .oe-s3v-tip'); var tr=t?t.getBoundingClientRect():null;
-        var unten=Math.max(r.bottom, tr?tr.bottom:0); return {x:Math.max(0,r.x-8), y:Math.max(0,r.y+scrollY-8), w:Math.min(innerWidth, r.width+16), h:unten-r.y+16, ueber: document.documentElement.scrollWidth > innerWidth + 1};`);
+        var zs=document.querySelector('#oe-stufen .oe-abruf-zeilen'), zr=zs?zs.getBoundingClientRect():null; var unten=Math.max(r.bottom, tr?tr.bottom:0, zr?zr.bottom+(document.getElementById('oe-fehlt')?0:0):0); return {x:Math.max(0,r.x-8), y:Math.max(0,r.y+scrollY-8), w:Math.min(innerWidth, r.width+16), h:unten-r.y+16, ueber: document.documentElement.scrollWidth > innerWidth + 1};`);
       if (!bb) continue;
+      if (arg('rahmen')) console.log('  ··  Rahmen ' + JSON.stringify(bb));
       /* am Handy steht der Hinweis fest am unteren Rand: dort das ganze Fenster */
-      const shot = w < 600 ? await cdp('Page.captureScreenshot', { format: 'png' })
-        : await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: bb.x, y: bb.y, width: bb.w, height: Math.min(bb.h, 2000), scale: 1 } });
+      const shot = (w < 600 && tip) ? await cdp('Page.captureScreenshot', { format: 'png' })
+        : await cdp('Page.captureScreenshot', { format: 'png', clip: { x: bb.x, y: bb.y, width: bb.w, height: Math.min(bb.h, (w < 600 ? 844 : 900)), scale: 1 } });   /* ohne captureBeyondViewport: das vergrößert das Fenster und setzt eigene Rollbereiche zurück (Bild leer) */
       const datei = path.join(BILDER, NAME + '-' + kurz + '-' + w + '-' + hd + '.png');
       fs.writeFileSync(datei, Buffer.from(shot.result.data, 'base64'));
       if (NAME === 'nachher' && w === 390) ok(!bb.ueber, kurz + ' 390 px: keine Seitenbreite über 390' + (tip ? ' (Hinweis offen)' : ''));

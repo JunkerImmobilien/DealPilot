@@ -1,4 +1,4 @@
-/* js/stufe3-vorschau.js · stufe3-vorschau-1 (v6680) · stufenkarten-1 (v6680c)
+/* js/stufe3-vorschau.js · stufe3-vorschau-1 (v6680) · stufenkarten-1 (v6680c) · stufenkarten-kompakt-1 (v6970)
  *
  * Marcel 08.12.2026: „was auch noch gut wäre, wenn wir prüfen während der Eingabe, welches Level A–D
  * oder was wir mit Stufe-3-Marktbericht erreichen können. So sieht der Kunde gleich, ob es sich für ihn
@@ -18,10 +18,18 @@
  * Weg wie der Bericht bis zum Quercheck (ohne KI, ohne Kontingent, ohne Marktdatenabruf) und liest die
  * Stufen mit derselben Funktion wie aus dem gespeicherten Bericht (lib/stufe3_vorschau.js).
  * Statusfarben (Grün, Rot, Orange) bewusst nicht tokenisiert, Gold über die Whitelabel-Tokens.
+ *
+ * v6970 · stufenkarten-kompakt-1, Marcel 08.12.2026: „bekommen wir die neuen Karten der Stufen kompakter
+ *   dargestellt?“ Neue Standardgestalt K (Segment-Leiste): am Desktop EINE Leiste mit drei Zellen nebeneinander
+ *   (Nummer, Name, Kontingent und Status, Knopf rechts), die Qualitäts-Pillen klein in der Zelle Stufe 3. Am Handy
+ *   eine Zeile je Stufe. Der Beschreibungssatz steht im title der Zeile (wie vor v6680c). Gemessen auf Staging:
+ *   Kartenzeile 206/234 px → 77 px (1280), 406/444 px → 173/196 px (390). A (Karten mit Abriss) und B (Leiste mit
+ *   Text) bleiben per localStorage dp_sk_variante=a|b zum Vergleich schaltbar, Marcel hatte zwischen ihnen noch
+ *   nicht entschieden. Bilder: Dateien/Demos/stufenkarten-kompakt-2026-12-08.
  */
 (function () {
   'use strict';
-  var VERSION = 'v6680d';   /* stufe3-vorschau-1, stufenkarten-1 */
+  var VERSION = 'v6970';   /* stufe3-vorschau-1, stufenkarten-1, stufenkarten-kompakt-1 */
   var KLASSE = { A: 's3a', B: 's3b', C: 's3b', E: 's3b', N: 's3n', M: 's3n', D: 's3x', S: 's3x', F: 's3x' };
   var ZUORDNUNG = {   /* welche Kennzahlen je Verfahren in die Erklärung gehören */
     ertragswert: ['lzs', 'brw', 'miete', 'uk', 'wgfz'],
@@ -30,8 +38,9 @@
   };
   var ART = { 1: 'Marktpreisindikation', 2: 'Erweiterte Indikation', 3: 'Wertermittlung' };
   var _sig = null, _antwort = null, _timer = null, _laeuft = 0, _offen = null;
-  var _variante = 'a';
-  try { var _v = localStorage.getItem('dp_sk_variante'); if (_v === 'a' || _v === 'b') _variante = _v; } catch (e) { /* ohne Speicher */ }
+  var _variante = 'k';   /* v6970: kompakt; a, b zum Vergleich */
+  var VARIANTEN = { a: 1, b: 1, k: 1 };
+  try { var _v = localStorage.getItem('dp_sk_variante'); if (VARIANTEN[_v]) _variante = _v; } catch (e) { /* ohne Speicher */ }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -85,7 +94,45 @@
       S + '.oe-sk-b>.oe-row.on{background:color-mix(in srgb,' + GOLD + ' 7%,#fff)!important;box-shadow:inset 3px 0 0 ' + GOLD + '!important}',
       S + '.oe-sk-b>.oe-row:not(:last-child)::after{content:"";position:absolute;left:27px;top:40px;bottom:-12px;width:2px;background:color-mix(in srgb,' + GOLD + ' 35%,transparent);z-index:0}',
       S + '.oe-sk-b>.oe-row::before{position:relative;z-index:1}',
-      /* ── Handy: beide Varianten als kompakte Leiste untereinander ─────────────── */
+      /* ── Variante K (v6970) · Segment-Leiste: eine Leiste, je Stufe eine Zelle, Pillen klein in Stufe 3 ── */
+      (function () {
+        var K = S + '.oe-sk-k', KR = K + '>.oe-row', RAND = 'var(--border-g,#e9dcb3)';
+        return [
+          K + '{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0!important;border:1px solid ' + RAND + '!important;border-radius:12px!important;background:#fff!important}',
+          KR + '{display:grid!important;grid-template-columns:24px minmax(0,1fr) auto!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"n k a" "n w a" "z z z"!important;gap:1px 10px!important;padding:8px 12px!important;align-content:start;border:0!important;border-left:1px solid ' + RAND + '!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}',
+          KR + ':first-child{border-left:0!important;border-radius:12px 0 0 12px!important}',
+          KR + ':last-child{border-radius:0 12px 12px 0!important}',
+          KR + ':only-child{border-radius:12px!important}',
+          KR + '.on{background:color-mix(in srgb,' + GOLD + ' 7%,#fff)!important;box-shadow:inset 0 -3px 0 ' + GOLD + '!important}',
+          KR + '::before{width:24px;height:24px;font-size:12px;align-self:center}',
+          KR + '>.oe-q,' + KR + ' .oe-sk-kick{display:none!important}',   /* Satz und Art stehen im title der Zeile */
+          KR + ' .oe-sk-name{font-size:13.5px}',
+          KR + '>.oe-w{font-size:10.5px!important;gap:5px!important}',
+          KR + '>.oe-w,' + KR + '>span:last-child{align-self:center!important}',
+          KR + ' .oe-btn{padding:3px 13px!important;font-size:11.5px!important;line-height:16px!important}',
+          KR + ' .oe-sk-ab{display:inline;font:500 10px "JetBrains Mono",monospace;color:#7A7370}',
+          KR + '>.oe-s3v{margin-top:6px;padding:0;border:0;background:none;gap:4px}',
+          K + ' .oe-s3v-lbl{flex:0 0 auto;font-size:9px}',
+          K + ' .oe-s3v-lang{display:none}',
+          K + ' .oe-s3v-kurz{display:inline}',
+          K + ' .oe-s3v-p{font-size:10.5px;padding:0 6px;line-height:17px;gap:4px}',
+          K + ' .oe-s3v-p b{height:14px;line-height:12px;font-size:9.5px;min-width:14px}',
+          K + ' .oe-s3v-p i{font-size:8.5px}',
+          K + ' .oe-s3v-q{font-size:10.5px}',
+          K + ' .oe-s3v-tip{left:auto;right:0}',   /* Stufe 3 ist die rechte Zelle: der Hinweis öffnet nach links */
+          '@media (max-width:760px){'
+            + K + '{display:flex!important;flex-direction:column}'
+            + KR + '{padding:7px 12px!important;border-left:0!important;border-top:1px solid ' + RAND + '!important}'
+            + KR + ':first-child{border-top:0!important;border-radius:12px 12px 0 0!important}'
+            + KR + ':last-child{border-radius:0 0 12px 12px!important}'
+            + KR + ':only-child{border-radius:12px!important}'
+            + KR + '.on{box-shadow:inset 3px 0 0 ' + GOLD + '!important}'
+            + KR + ' .oe-btn{min-height:30px!important}'
+            + K + ' .oe-s3v-tip{left:0;right:auto}'
+          + '}'
+        ].join('\n');
+      })(),
+      /* ── Handy: A und B als kompakte Leiste untereinander ─────────────── */
       (function () {
         /* gleiche Spezifität wie die Variantenregeln (#id + 3 Klassen), danach notiert: gewinnt */
         var M = [S + '.oe-sk-a', S + '.oe-sk-b'], MR = M.map(function (x) { return x + '>.oe-row'; });
@@ -103,6 +150,7 @@
       /* ── Qualitätsvorschau in der Karte Stufe 3 ──────────────────────────────── */
       '.oe-s3v{display:flex;align-items:center;gap:5px;flex-wrap:wrap;position:relative;font:12px Inter,system-ui,sans-serif;color:var(--text,#2A2727);padding:7px 8px;border-radius:8px;background:color-mix(in srgb,' + GOLD + ' 6%,#fff);border:1px solid color-mix(in srgb,' + GOLD + ' 28%,transparent)}',
       '.oe-s3v[hidden]{display:none}',
+      '.oe-s3v-kurz,.oe-sk-ab{display:none}',
       '.oe-s3v-lbl{flex:1 1 100%;font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#7A7370}',
       '.oe-s3v-p{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 7px;border-radius:999px;border:1px solid var(--border-g,#e9dcb3);background:#fff;cursor:help;line-height:18px;white-space:nowrap;font-size:11.5px}',
       '.oe-s3v-p:focus-visible{outline:2px solid ' + GOLD + ';outline-offset:1px}',
@@ -134,7 +182,7 @@
   function kartenGestalten() {
     var z = document.querySelector('#oe-stufen .oe-abruf-zeilen'); if (!z) return;
     stil();
-    z.classList.add('oe-sk'); z.classList.toggle('oe-sk-a', _variante === 'a'); z.classList.toggle('oe-sk-b', _variante === 'b');
+    z.classList.add('oe-sk'); Object.keys(VARIANTEN).forEach(function (v) { z.classList.toggle('oe-sk-' + v, _variante === v); });
     [].slice.call(z.querySelectorAll('[data-oe-zeile]')).forEach(function (row) {
       var n = row.getAttribute('data-oe-zeile'), k = row.querySelector('.oe-k');
       if (k && !k.querySelector('.oe-sk-name')) {
@@ -142,6 +190,9 @@
         var name = String(k.textContent || '').split('·')[0].trim();
         k.innerHTML = '<span class="oe-sk-kick">Stufe ' + esc(n) + ' · ' + esc(ART[n] || '') + '</span><span class="oe-sk-name">' + esc(name) + '</span>';
       }
+      /* v6970 · „ab Investor“/„ab Pro“ bei aufgebrauchtem Kontingent stand nur im Satz (.oe-q), den K ausblendet */
+      var q = row.querySelector('.oe-q'), w = row.querySelector('.oe-w'), m = q && /·\s*(ab \S+)\s*$/.exec(q.textContent || '');
+      if (m && w && !w.querySelector('.oe-sk-ab')) w.insertAdjacentHTML('beforeend', ' <span class="oe-sk-ab">' + esc(m[1]) + '</span>');
     });
   }
 
@@ -178,7 +229,7 @@
       + esc(v.name) + ' <b class="' + cls + '">' + esc(zeichen) + '</b>' + (o ? '<u class="s3dot" title="Ein Baustein ist offen, Details beim Überfahren"></u>' : '') + (v.fuehrend ? '<i>führt</i>' : '') + '</span>';
   }
 
-  var LBL = '<span class="oe-s3v-lbl" title="Welche Qualität ein Marktbericht Stufe 3 mit deinen bisherigen Angaben erreicht">Erwartete Qualität</span>';
+  var LBL = '<span class="oe-s3v-lbl" title="Welche Qualität ein Marktbericht Stufe 3 mit deinen bisherigen Angaben erreicht"><span class="oe-s3v-lang">Erwartete Qualität</span><span class="oe-s3v-kurz">Qualität</span></span>';
   function zeichnen(h, a) {
     h = h || host(); if (!h) return;
     stil();
@@ -318,6 +369,6 @@
 
   window.DpStufe3Vorschau = { VERSION: VERSION, zeichnen: zeichnen, tipZeigen: tipZeigen, tipZu: tipZu, karten: kartenGestalten,
     aktualisieren: function () { _sig = null; beobachten(); anzeigen(); },
-    variante: function (v) { if (v === 'a' || v === 'b') { _variante = v; kartenGestalten(); } return _variante; },
+    variante: function (v) { if (VARIANTEN[v]) { _variante = v; kartenGestalten(); } return _variante; },
     _setzen: function (a) { _antwort = a; _sig = '__test__'; kartenGestalten(); var h = host(); if (h) zeichnen(h, a); } };
 })();

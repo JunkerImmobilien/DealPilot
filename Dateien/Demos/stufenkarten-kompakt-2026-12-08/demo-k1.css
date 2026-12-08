@@ -1,0 +1,32 @@
+/* stufenkarten-kompakt · Demo K1 · Segment-Leiste (Headless-Einspritzung über Variante A, höhere Spezifität)
+   Desktop: drei Stufen nebeneinander in EINER Leiste, je Zelle Nummer, Name, Kontingent/Status, Knopf rechts;
+   die Qualitäts-Pillen klein in der Stufe-3-Zelle. Handy: eine Zeile je Stufe. */
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row>.oe-q{display:none!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row::before{width:24px;height:24px;font-size:12px;align-self:center}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row .oe-sk-name{font-size:13.5px}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row .oe-sk-kick{display:none}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row>.oe-w{font-size:10.5px!important;gap:5px!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row>.oe-w,html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row>span:last-child{border-top:0!important;padding-top:0!important;min-height:0!important;margin-right:0!important;align-self:center!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row .oe-btn{padding:3px 13px!important;font-size:11.5px!important;line-height:16px!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row>.oe-s3v{gap:4px;padding:0;border:0;background:none;margin-top:6px}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a .oe-s3v-lbl{flex:0 0 auto;font-size:0}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a .oe-s3v-lbl::after{content:"Qualität";font:500 9px "JetBrains Mono",monospace;letter-spacing:.08em}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a .oe-s3v-p{font-size:10.5px;padding:0 6px;line-height:17px;gap:4px}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a .oe-s3v-p b{height:14px;line-height:12px;font-size:9.5px;min-width:14px}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a .oe-s3v-p i{font-size:8.5px}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a .oe-s3v-q{font-size:10.5px}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a{gap:0!important;border:1px solid var(--border-g,#e9dcb3)!important;border-radius:12px!important;background:#fff!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row{grid-template-columns:24px minmax(0,1fr) auto!important;grid-template-rows:auto auto 1fr!important;grid-template-areas:"n k a" "n w a" "z z z"!important;gap:1px 10px!important;padding:8px 12px!important;border:0!important;border-left:1px solid var(--border-g,#e9dcb3)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;align-content:start}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row:first-child{border-left:0!important;border-radius:12px 0 0 12px!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row:last-child{border-radius:0 12px 12px 0!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row.on{background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 7%,#fff)!important;box-shadow:inset 0 -3px 0 var(--wl-c9a84c,#C9A84C)!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row::after{display:none!important}
+@media (max-width:760px){
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a{display:flex!important;flex-direction:column!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row{display:grid!important;grid-template-rows:none!important;padding:7px 12px!important;border-left:0!important;border-top:1px solid var(--border-g,#e9dcb3)!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row:first-child{border-top:0!important;border-radius:12px 12px 0 0!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row:last-child{border-radius:0 0 12px 12px!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row.on{box-shadow:inset 3px 0 0 var(--wl-c9a84c,#C9A84C)!important}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row>.oe-s3v{margin-top:5px}
+html body #oe-stufen .oe-abruf-zeilen.oe-sk.oe-sk-a>.oe-row .oe-btn{min-height:30px!important}
+}
