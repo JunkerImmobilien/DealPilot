@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T08:27:07.114Z",
+ "erzeugt_am": "2026-12-08T08:27:35.255Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "e234eec815f5d3c6",
-  "index-html": "03f7c27ddc5a717b",
+  "index-html": "8d0ed903277b2292",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -899,7 +899,7 @@
    {
     "id": "wert_soll",
     "kind": "text",
-    "label": "Wert nach Sanierung (optional · stabilisiert)"
+    "label": "Wert nach Sanierung (für den LTV nach Sanierung)"
    },
    {
     "id": "kaufdat",
@@ -944,7 +944,7 @@
    {
     "id": "svwert",
     "kind": "text",
-    "label": "Marktwert / Verkehrswert (Herkunft daneben wählen)"
+    "label": "Marktwert / Verkehrswert (Herkunft unten)"
    },
    {
     "id": "svw_herkunft",
@@ -971,7 +971,7 @@
       "text": "eigene Schätzung"
      }
     ],
-    "label": "Herkunft"
+    "label": "Herkunft des Werts"
    },
    {
     "id": "makrolage",
