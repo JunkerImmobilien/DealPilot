@@ -288,7 +288,21 @@ async function bwGemarkungsname(nr, fristMs) {
  * { verfuegbar, land, flurstuecke:[{…, rolle:'treffer'|'gleiche_lage'}], quelle:{…}, hinweis }
  * oder { verfuegbar:false, grund, hinweis }.
  */
-export async function flurstueckZurKoordinate(lat, lon, { land = null, strasse = null, hnr = null, fristMs = 6000, holen = fetch } = {}) {
+export async function flurstueckZurKoordinate(lat, lon, opts = {}) {
+  /* Misch-PLZ („NW,NI"): der Reihe nach fragen, angenommen wird nur ein echter Treffer. Ein Flurstueck liegt
+     in genau einem Land - der Dienst des falschen Landes liefert an diesem Punkt nichts. */
+  const liste = String(opts.land || '').toUpperCase().split(/[,;\s]+/).filter(Boolean).slice(0, 3);
+  if (liste.length <= 1) return einLand(lat, lon, opts);
+  let erstes = null;
+  for (const L of liste) {
+    const e = await einLand(lat, lon, { ...opts, land: L });
+    if (e.verfuegbar) return e;
+    if (!erstes || erstes.grund === 'kein_offener_dienst') erstes = e;
+  }
+  return erstes;
+}
+
+async function einLand(lat, lon, { land = null, strasse = null, hnr = null, fristMs = 6000, holen = fetch } = {}) {
   const la = Number(lat), lo = Number(lon);
   if (!Number.isFinite(la) || !Number.isFinite(lo)) return { verfuegbar: false, grund: 'koordinate_fehlt' };
   const L0 = String(land || '').toUpperCase().replace(/^NRW$/, 'NW');

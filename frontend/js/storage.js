@@ -746,6 +746,9 @@ function loadData(d) {
     'mv_befristet_bis', 'mv_kuendigungsverzicht_bis', 'mv_abw_jahre',
     'mv_naechste_anpassung', 'mv_erhoehung_wert', 'mv_erhoehung_art', 'mv_rhythmus_jahre', 'mv_stufen_offen', 'mv_index_basis', 'mv_index_aktuell', 'mv_index_aktuell_monat',   /* v6310 */
     '_besichtigung',   /* v5020: sonst erbt Objekt B die Haken und Notizen der Besichtigung von A */
+    /* v6610 flurstueck-1: gemessen headless 08.12.2026 - Objekt B (Leipzig, ohne Flurangaben) zeigte das Flurstueck
+       von Objekt A und haette es beim Speichern mitgeschrieben. Dieselbe Falle wie v1237/v2430. */
+    'gemarkung', 'flur', 'flurstueck',
     '_nutzung',        /* v5120ii6: sonst erbt Objekt B die Nutzung von A */
     '_haus_score',     /* v5270f4: sonst erbt Objekt B den Haus-Score von A */
     'nk_vorauszahlung', '_vivi',   /* v3950: sonst erbt Objekt B die Vorauszahlung und die ViVi-Verknuepfung von A */

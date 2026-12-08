@@ -29,11 +29,20 @@
   function zahl(s) { var n = parseFloat(String(s || '').replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; }
   function qm(n) { return n == null ? '–' : Number(n).toLocaleString('de-DE', { maximumFractionDigits: n < 10 ? 1 : 0 }) + ' m²'; }
 
-  function landCode() {
+  /* Land: zuerst aus der Geokodierung (Bundesland des Punkts), sonst aus der PLZ. Gemessen headless 08.12.2026:
+     32278 Kirchlengern ist eine Misch-PLZ („NRW-NI"), ohne Land blieb der Abruf leer. Bei Mischcode gehen beide
+     Kandidaten mit, das Backend fragt der Reihe nach und nimmt nur einen echten Treffer. */
+  var LAENDER = { 'nordrhein-westfalen': 'NW', 'niedersachsen': 'NI', 'brandenburg': 'BB', 'berlin': 'BE', 'hamburg': 'HH',
+    'sachsen': 'SN', 'thüringen': 'TH', 'thueringen': 'TH', 'hessen': 'HE', 'mecklenburg-vorpommern': 'MV', 'rheinland-pfalz': 'RP',
+    'baden-württemberg': 'BW', 'baden-wuerttemberg': 'BW', 'bayern': 'BY', 'saarland': 'SL', 'bremen': 'HB',
+    'schleswig-holstein': 'SH', 'sachsen-anhalt': 'ST' };
+  function landCode(gd) {
+    var st = gd && gd.components && String(gd.components.state || '').trim().toLowerCase();
+    if (st && LAENDER[st]) return LAENDER[st];
     var f = window.DealPilotBrw && DealPilotBrw._debug && DealPilotBrw._debug.plzToBundesland;
     var l = f ? f(val('plz')) : null;
-    if (!l || String(l).indexOf('-') >= 0) return '';
-    return l === 'NRW' ? 'NW' : String(l);
+    if (!l) return '';
+    return String(l).split('-').map(function (x) { return x === 'NRW' ? 'NW' : x; }).join(',');
   }
 
   function liste() { try { var j = JSON.parse(val('flurstuecke_kataster') || 'null'); return j && Array.isArray(j.flurstuecke) ? j : null; } catch (e) { return null; } }
@@ -96,7 +105,6 @@
     var plz = val('plz'), ort = val('ort'), str = val('str'), hnr = val('hnr');
     if (!/^\d{5}$/.test(plz) || !str) { if (!opts.still) zeigen('Für den Abruf aus dem Liegenschaftskataster fehlen Straße und Postleitzahl.'); return { ok: false, grund: 'adresse' }; }
     var tk = token(); if (!tk) return { ok: false, grund: 'kein_token' };
-    var land = landCode();
     laeuft = true;
     var knopf = $('flurstueck-btn'); if (knopf) knopf.disabled = true;
     try {
@@ -106,7 +114,8 @@
       if (!g.ok || !gd || gd.lat == null) { if (!opts.still) zeigen('Die Anschrift ließ sich nicht verorten. ' + 'Flur und Flurstück stehen im Grundbuchauszug.'); return { ok: false, grund: 'geocode' }; }
       var gp = gd.components && gd.components.postcode ? String(gd.components.postcode).trim() : '';
       if (gp && gp !== plz) { if (!opts.still) zeigen('Die Anschrift wurde nicht eindeutig gefunden (PLZ ' + gp + ' statt ' + plz + ').'); return { ok: false, grund: 'geocode' }; }
-      var u = apiBase() + '/marktbericht/flurstueck?lat=' + gd.lat + '&lon=' + gd.lon + (land ? '&land=' + land : '') +
+      var land = landCode(gd);
+      var u = apiBase() + '/marktbericht/flurstueck?lat=' + gd.lat + '&lon=' + gd.lon + (land ? '&land=' + encodeURIComponent(land) : '') +
         '&strasse=' + encodeURIComponent(str) + (hnr ? '&hnr=' + encodeURIComponent(hnr) : '');
       var r = await fetch(u, { headers: { Authorization: 'Bearer ' + tk } });
       var d = await r.json().catch(function () { return null; });

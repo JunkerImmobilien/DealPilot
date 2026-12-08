@@ -108,6 +108,11 @@ async function suite(F, log) {
   ok('A19 Dienstausfall → kein Wert, Weg', !aus.verfuegbar && aus.grund === 'dienst_aus' && /Grundbuch/.test(aus.hinweis), aus.grund);
   const z500 = await F.flurstueckZurKoordinate(LAT + 0.03, LON, { land: 'NW', holen: async () => ({ ok: false, status: 503 }) });
   ok('A19 HTTP 503 → kein Wert', !z500.verfuegbar && z500.grund === 'dienst_aus', z500.grund);
+  /* Misch-PLZ „NI,NW": NI liefert am Punkt nichts, NW den Treffer */
+  const misch = await F.flurstueckZurKoordinate(LAT + 0.04, LON, { land: 'NI,NW', strasse: 'Musterstraße', hnr: '7', holen: async (u) => ({ ok: true, text: async () => (/nrw\.de/.test(u) ? nw.replace(/Musterstraße 7/g, 'Musterstraße 7') : fc([])) }) });
+  ok('A20 Misch-PLZ NI,NW → Treffer aus NW', misch.verfuegbar && misch.land === 'NW', misch.land + ' ' + misch.grund);
+  const misch2 = await F.flurstueckZurKoordinate(LAT + 0.05, LON, { land: 'BY,NW', holen: async () => ({ ok: true, text: async () => fc([]) }) });
+  ok('A20 Misch-PLZ ohne Treffer → kein Wert, Hinweis des befragten Landes', !misch2.verfuegbar && misch2.grund === 'kein_treffer', misch2.grund);
   const ohneLand = await F.flurstueckZurKoordinate(LAT, LON, {});
   ok('A20 ohne Land → nicht raten', !ohneLand.verfuegbar && ohneLand.grund === 'land_unbekannt', ohneLand.grund);
   ok('A21 jeder offene Dienst führt Lizenz, Vermerk und Beleg', Object.values(F.FLURSTUECK_LAENDER).every((L) => L.lizenz && L.vermerk && L.lizenz_beleg && /^https:/.test(L.url)), '');
