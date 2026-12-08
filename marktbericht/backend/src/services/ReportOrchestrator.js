@@ -1653,6 +1653,11 @@ export const ReportOrchestrator = {
           bes_bauteile: ref.bes_bauteile || null, aussenanlagen: ref.aussenanlagen || null,
           /* v1074-WAUS9-4 · Kette von A nach B. */
           ausstattung: ref.ausstattung || null,
+          /* v6590a · Herkunft je Gewerk und Mehrfachauswahl. Ohne diese zwei Zeilen kam die Herkunft
+             nie im Sachwert an (p.ausstattung ist hier immer gesetzt) - gemessen im Nur-Wert-Lauf
+             Habighorst auf Staging, der Pruefer hatte nur den Quelltext gelesen. */
+          ausstattung_woher: (ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null,
+          ausstattung_anteile: ref.ausstattung_anteile || null,
           bauteile_hk: ref.bauteile_hk || null,
           bauteile_detail: ref.bauteile_detail || null,
           ags: ref.ags || null,   /* v1075-WAGS-2 · Kette bis swfNachTabelle */
