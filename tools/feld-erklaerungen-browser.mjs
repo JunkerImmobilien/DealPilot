@@ -100,7 +100,7 @@ async function popup() { return ev(`var p = document.querySelector('.dp-feldhilf
 console.log(`── Staging ${APP}, 1280 px, Tipps an`);
 const st = await laden(1280, false);
 ok(`App geladen, Datendatei ${st && st.stand}, Tipps-Modus ${st && st.modus}, Erbbau-Block sichtbar`, st && st.sichtbar && st.modus !== 'off');
-const FELDER = ['erbbauzins', 'erb_restlz', 'erb_zs_ang', 'erb_entsch', 'erb_wert_ist_erb', 'hinterland_qm', 'hinterland_eur_qm', 'hinterland_rentierlich', 'flurstueck', 'gemarkung'];
+const FELDER = ['erbbauzins', 'erb_restlz', 'erb_zs_ang', 'erb_entsch', 'erb_wert_ist_erb', 'hinterland_qm', 'hinterland_eur_qm', 'hinterland_art', 'flurstueck', 'gemarkung'];
 const texte = await ev(`return ${JSON.stringify(FELDER)}.map(function(i){ var e = DpFeldErklaerungen.texte[i]; return e && e.text; });`);
 for (let i = 0; i < FELDER.length; i++) {
   const fid = FELDER[i];
