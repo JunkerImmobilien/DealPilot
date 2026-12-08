@@ -16,6 +16,12 @@ direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
 **Offen:** siehe „Feld-Erklärungen: Rest“ unter Offen. Marcel liest die Fachtexte gegen (Fachfragen im Rollout-Journal). Prod.
 
+## ✓ v6690 / v6690a Marktberichte am Objekt kompakt: nur der jüngste in der Kopfzeile, Fenster „Alle Berichte“, Ausblenden statt Löschen · FERTIG 08.12.2026, Staging ceaeb608e / e70b21696 (nicht Prod)
+
+**Befund:** Die v6640-Liste stand mit 11 Berichten und 6 Vorschlägen (581 px) in der Box „Marktbericht abrufen“. Jetzt steht in der Kopfzeile der Box nur der jüngste eingeblendete Bericht (Datum, Stufe, Wert, Ansehen, PDF, „Alle Berichte (n)“, bei Kapitalanlage „in Deal-Aktion →“), 1280 px in einer Zeile, 390 px darunter. „Alle Berichte“ öffnet in beiden Modi das Fenster „Marktberichte dieses Objekts“ (Boarding-Rahmen, nur Schließen/×/Esc) mit Ansehen, PDF, Werte übernehmen, Ausblenden, Vorschlägen und „Ausgeblendet“. Löschen = Ausblenden über den Merker `#_mb_ausgeblendet` am Objekt, ohne Backend, Kontingent und Übernahme unberührt, Rückgängig im Fenster. Deal-Aktion: ✕ blendet aus statt endgültig zu löschen. Prüfer `mb-berichtsliste-pruefen` 62 (5 neue Gegenproben). Headless Habighorst und DEMO-DT4 nachgemessen, DB vorher/nachher gleich.
+
+**Offen:** Marcel testet (wissen 08.12. „v6690“). Zu entscheiden: endgültiges Löschen zusätzlich? Ausgeblendete auch aus der Verkehrswert-Auswahl und dem Verlauf nehmen? Prod.
+
 ## ✓ v6590 bis v6590g gewerke-tipps-1: Stufenbeschreibung je Gewerk, Mehrfachauswahl, Habighorst rechnet mit Standardstufe 4 · FERTIG 08.12.2026, Staging a49714b35 / c913d7ab4 / 759e58c24 (nicht Prod)
 
 **Befund Habighorst 17 (2026-1132):** eingetragen Standardstufe 4, selbst eingeschätzt nur vier Gewerke (Innenwände 3, Decken 3, Technik 3, Heizung 5; der Auftrag nannte „alle leer außer Heizung“, die DB führt die drei 3er). Der Marktbericht füllte die übrigen fünf aus den Ausstattungsangaben (gedämmt → 3, Dachpfannen → 3, Dreifachverglasung → 4, Fliesen → 3, ein Bad + Gäste-WC → 3) und hatte damit neun von neun: die gewogene Stufe **3,29** überstimmte die eingetragene 4 still (NHK 1.074 statt 1.215 €/m² BGF, vorläufiger Sachwert 436.086 statt 480.210 €). Die „3“ sah Marcel im Übernahme-Fenster („Standardstufe (App: 4) · 3,29 gewogen aus den Bauteilen“) und im Sachwert-Rechenweg. Jetzt gilt die eingetragene Stufe, solange ein Gewerk nur abgeleitet ist; gewogen wird erst mit neun eigenen Angaben (Hinweis im Rechenweg). Nachgemessen im Nur-Wert-Lauf auf Staging: 1.215 €/m².

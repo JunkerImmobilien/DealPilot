@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T07:56:08.217Z",
+ "erzeugt_am": "2026-12-08T08:10:24.464Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "8cd9cc56ccab55bf",
-  "index-html": "e15c1712a37eceb0",
+  "index-html": "4c00711a2f4d70e1",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -7631,7 +7631,7 @@
       "id": "h-marktbericht-2",
       "r": "marktbericht",
       "frage": "Alte Berichte wiederfinden",
-      "a": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an zwei Stellen:\n\n• <strong>Deal-Aktion</strong> → Abschnitt <strong>Marktberichte</strong> („Gespeicherte Berichte als PDF“): neueste zuerst, mit Datum, Uhrzeit und Marktwert. <strong>PDF abrufen</strong> lädt den Bericht herunter, ✕ löscht ihn endgültig. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf <strong>Verlauf ansehen</strong>.\n• <strong>Pilot-Analyse</strong> → Unter-Reiter <strong>Marktbericht-Verlauf</strong>. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt <strong>Marktbericht erstellen</strong> in den Reiter Objekt zur Box <strong>Marktbericht abrufen</strong>.",
+      "a": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an drei Stellen:\n\n• <strong>Reiter Objekt</strong> → Box <strong>Marktbericht abrufen</strong> → <strong>Berichte dieses Objekts</strong> (auch im Modus „Selbst nutzen“, dort im Reiter Haus): neueste zuerst, mit Datum, Stufe und Verkehrswert bzw. Marktpreisindikation, <strong>PDF</strong> und bei Stufe 3 <strong>Werte übernehmen</strong>. Ein neuer Bericht der Stufe 3 fragt einmal, welche Werte in die Felder sollen (alt → neu, mit Haken je Zeile). Darunter stehen ältere Berichte an genau dieser Anschrift, die noch keinem Objekt gehören, mit <strong>diesem Objekt zuordnen</strong>.\n• <strong>Deal-Aktion</strong> → Abschnitt <strong>Marktberichte</strong> („Gespeicherte Berichte als PDF“): neueste zuerst, mit Datum, Uhrzeit und Marktwert. <strong>PDF abrufen</strong> lädt den Bericht herunter, ✕ löscht ihn endgültig. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf <strong>Verlauf ansehen</strong>.\n• <strong>Pilot-Analyse</strong> → Unter-Reiter <strong>Marktbericht-Verlauf</strong>. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt <strong>Marktbericht erstellen</strong> in den Reiter Objekt zur Box <strong>Marktbericht abrufen</strong>.",
       "q": "hilfe"
      },
      {
@@ -10186,7 +10186,7 @@
       "id": "f-tab3.marktmiete",
       "r": "felder",
       "frage": "Marktmiete (€/m²)",
-      "a": "Markt-übliche Nettokaltmiete pro m² für vergleichbare Objekte in der Region. Aus Mietspiegel, Immobilienscout-Statistik oder KI-Recherche. Wird mit der Ist-Miete verglichen für den Upside-Score: wenn Ist < Markt → Mietsteigerungs-Potenzial.",
+      "a": "Markt-übliche Nettokaltmiete pro m² für vergleichbare Objekte in der Region. Aus dem Mietspiegel oder dem aktuellen Marktdurchschnitt. Wird mit der Ist-Miete verglichen für den Upside-Score: wenn Ist < Markt → Mietsteigerungs-Potenzial.",
       "q": "feld",
       "tip": "tab3.marktmiete"
      },
@@ -15832,7 +15832,7 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "400b29c2b5fd98fd",
+  "hilfe_gesamt": "28b11708627d3699",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",

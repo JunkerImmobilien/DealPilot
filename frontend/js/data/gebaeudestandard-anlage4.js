@@ -15,7 +15,7 @@
    Die Schlüssel der Gewerke sind die des Rechenkerns (nhk2010.js gewerke_gewicht,
    anlage2.js WAEGUNGSANTEILE_EFH), die Felder die des Formulars (ausst_*).
    Für Mehrfamilienhäuser beschreibt Anlage 4 Abschnitt III Nr. 2 nur die Stufen
-   3 bis 5 und ohne Wägungsanteile — die Texte hier gelten für Häuser; der Tipp sagt das.
+   3 bis 5 und ohne Wägungsanteile — seit v6720 stehen sie unten als g.mfh (Index 0 = Stufe 3).
    Prüfer: tools/gewerke-tipps-pruefen.mjs */
 (function (wurzel) {
   var G = [
@@ -74,9 +74,56 @@
       'zahlreiche Steckdosen und Lichtauslässe, hochwertige Abdeckungen, dezentrale Lüftung mit Wärmetauscher, mehrere LAN- und Fernsehanschlüsse',
       'Video- und zentrale Alarmanlage, zentrale Lüftung mit Wärmetauscher, Klimaanlage, Bussystem'] }
   ];
+  /* gewerke-praxis-1 (v6720) · Marcel 08.12.2026 (Frage 4): eigene Texte für Mehrfamilienhäuser.
+     Wortlaut Anlage 4 ImmoWertV Abschnitt III Nr. 2 („Mehrfamilienhäuser, Wohnhäuser mit Mischnutzung“,
+     = SW-RL 2012 Anlage 2 Tabelle 2), abgeglichen am 08.12.2026 gegen gesetze-im-internet.de. Nur Stufe 3
+     bis 5 (NHK 2010 Gebäudeart 4.1 bis 4.3 führt nur diese Kennwerte), ohne Wägungsanteile. Index 0 = Stufe 3.
+     Gewerk Decken heißt dort „Deckenkonstruktion“ (ohne Treppen). */
+  var MFH = {
+    aussenwaende: [
+      'ein-/zweischaliges Mauerwerk, z. B. aus Leichtziegeln, Kalksandsteinen, Gasbetonsteinen; Edelputz; Wärmedämmverbundsystem oder Wärmedämmputz (nach ca. 1995)',
+      'Verblendmauerwerk, zweischalig, hinterlüftet, Vorhangfassade (z. B. Naturschiefer); Wärmedämmung (nach ca. 2005)',
+      'aufwendig gestaltete Fassaden mit konstruktiver Gliederung (Säulenstellungen, Erker etc.), Sichtbeton-Fertigteile, Natursteinfassade, Elemente aus Kupfer-/Eloxalblech, mehrgeschossige Glasfassaden; hochwertigste Dämmung'],
+    dach: [
+      'Faserzement-Schindeln, beschichtete Betondachsteine und Tondachziegel, Folienabdichtung; Dachdämmung (nach ca. 1995)',
+      'glasierte Tondachziegel; Flachdachausbildung tlw. als Dachterrasse; Konstruktion in Brettschichtholz, schweres Massivflachdach; besondere Dachform, z. B. Mansarden-, Walmdach; Aufsparrendämmung, überdurchschnittliche Dämmung (nach ca. 2005)',
+      'hochwertige Eindeckung z. B. aus Schiefer oder Kupfer, Dachbegrünung, befahrbares Flachdach; stark überdurchschnittliche Dämmung'],
+    fenster_tueren: [
+      'Zweifachverglasung (nach ca. 1995), Rollläden (manuell); Haustür mit zeitgemäßem Wärmeschutz (nach ca. 1995)',
+      'Dreifachverglasung, Sonnenschutzglas, aufwendigere Rahmen, Rollläden (elektr.); höherwertige Türanlagen z. B. mit Seitenteil, besonderer Einbruchschutz',
+      'große, feststehende Fensterflächen, Spezialverglasung (Schall- und Sonnenschutz); Außentüren in hochwertigen Materialien'],
+    innenwaende: [
+      'nicht tragende Innenwände in massiver Ausführung bzw. mit Dämmmaterial gefüllte Ständerkonstruktionen; schwere Türen',
+      'Sichtmauerwerk; Massivholztüren, Schiebetürelemente, Glastüren, strukturierte Türblätter',
+      'gestaltete Wandabläufe (z. B. Pfeilervorlagen, abgesetzte oder geschwungene Wandpartien); Brandschutzverkleidung; raumhohe aufwendige Türelemente'],
+    decken_treppen: [
+      'Betondecken mit Tritt- und Luftschallschutz (z. B. schwimmender Estrich); einfacher Putz',
+      'zusätzlich Deckenverkleidung',
+      'Deckenvertäfelungen (Edelholz, Metall)'],
+    fussboeden: [
+      'Linoleum-, Teppich-, Laminat- und PVC-Böden besserer Art und Ausführung, Fliesen, Kunststeinplatten',
+      'Natursteinplatten, Fertigparkett, hochwertige Fliesen, Terrazzobelag, hochwertige Massivholzböden auf gedämmter Unterkonstruktion',
+      'hochwertiges Parkett, hochwertige Natursteinplatten, hochwertige Edelholzböden auf gedämmter Unterkonstruktion'],
+    sanitaer: [
+      '1 Bad mit WC je Wohneinheit; Dusche und Badewanne; Wand- und Bodenfliesen, raumhoch gefliest',
+      '1 bis 2 Bäder je Wohneinheit mit tlw. zwei Waschbecken, tlw. Bidet/Urinal, Gäste-WC, bodengleiche Dusche; Wand- und Bodenfliesen jeweils in gehobener Qualität',
+      '2 und mehr Bäder je Wohneinheit; hochwertige Wand- und Bodenplatten (oberflächenstrukturiert, Einzel- und Flächendekors)'],
+    heizung: [
+      'elektronisch gesteuerte Fern- oder Zentralheizung, Niedertemperatur- oder Brennwertkessel',
+      'Fußbodenheizung, Solarkollektoren für Warmwassererzeugung',
+      'Solarkollektoren für Warmwassererzeugung und Heizung, Blockheizkraftwerk, Wärmepumpe, Hybrid-Systeme'],
+    sonstige_technik: [
+      'zeitgemäße Anzahl an Steckdosen und Lichtauslässen; Zählerschrank (ab ca. 1985) mit Unterverteilung und Kippsicherungen',
+      'zahlreiche Steckdosen und Lichtauslässe, hochwertige Abdeckungen, dezentrale Lüftung mit Wärmetauscher, mehrere LAN- und Fernsehanschlüsse, Personenaufzugsanlagen',
+      'Video- und zentrale Alarmanlage, zentrale Lüftung mit Wärmetauscher, Klimaanlage; Bussystem; aufwendige Personenaufzugsanlagen']
+  };
+  G.forEach(function (g) { g.mfh = MFH[g.key] || null; });
   var D = {
-    VERSION: 'v6590',
+    VERSION: 'v6720',
     quelle: 'Anlage 4 ImmoWertV, Abschnitt III Nr. 1 (= SW-RL 2012 Anlage 2): Beschreibung der Gebäudestandards für freistehende Ein- und Zweifamilienhäuser, Doppelhäuser und Reihenhäuser',
+    quelleMfh: 'Anlage 4 ImmoWertV, Abschnitt III Nr. 2 (= SW-RL 2012 Anlage 2 Tabelle 2): Beschreibung der Gebäudestandards für Mehrfamilienhäuser, Wohnhäuser mit Mischnutzung',
+    /* Warum nur 3 bis 5: ImmoWertA zu Anlage 4, IV.(III).3 = SW-RL 2012 Nr. 4.1.1.2 Abs. 2 */
+    hinweisMfh: 'Für Mehrfamilienhäuser kennen die NHK 2010 nur die Stufen 3 bis 5 und keine Wägungsanteile. Nicht mehr zeitgemäße Merkmale werden nicht über Stufe 1 oder 2, sondern über einen sachverständigen Abschlag berücksichtigt (ImmoWertA zu Anlage 4, IV.(III).3).',
     stufenNamen: ['Stufe 1', 'Stufe 2', 'Stufe 3', 'Stufe 4', 'Stufe 5'],
     gewerke: G,
     /* Gewerk zu einem Formularfeld (ausst_*) oder Schlüssel */

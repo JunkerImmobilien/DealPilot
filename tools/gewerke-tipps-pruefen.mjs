@@ -1,4 +1,4 @@
-// tools/gewerke-tipps-pruefen.mjs · v6590 gewerke-tipps-1 (08.12.2026)
+// tools/gewerke-tipps-pruefen.mjs · v6590 gewerke-tipps-1 (08.12.2026) · v6720 gewerke-praxis-1 (D)
 //
 // Marcel 08.12.2026: Beschreibung je Standardstufe beim Ueberfahren der Gewerke (Tipps an), Mehrfachauswahl
 // (Fussboeden), Habighorst 17 (Standardstufe 4 wurde von abgeleiteten Gewerken auf 3,29 ueberstimmt).
@@ -89,7 +89,7 @@ const goldLit = (s) => /#(c9a84c|e8cc7a|b8932f|d8b85e|9a7f33)\b|rgba\(\s*201\s*,
 ok('UI-Datei: Farben nur über var(--gold), kein Gold-Literal (Whitelabel)', /var\(--gold\)/.test(UI) && !goldLit(UI));
 ok('Öffnen beim Überfahren nur mit Tipps an (DpTip.getMode() !== off) und nur auf Hover-Geräten', /function tippsAn\(\)[\s\S]{0,120}DpTip\.getMode\(\) === 'off'/.test(UI)
   && (UI.match(/hoverGeraet\(\) && tippsAn\(\)/g) || []).length === 2);
-ok('Handy: Tafel als Blatt (schmal <= 640 px), Knopf per Tippen, Schließen per ✕/Esc', /\.dp-gt-tafel\.blatt\{position:fixed;left:16px;right:16px/.test(UI) && /e\.key === 'Escape'/.test(UI) && /data-gt="zu"/.test(UI));
+ok('Handy: Tafel als Blatt (schmal <= 640 px), per Tippen auf die Beschriftung, Schließen per ✕/Esc', /\.dp-gt-tafel\.blatt\{position:fixed;left:16px;right:16px/.test(UI) && /e\.key === 'Escape'/.test(UI) && /data-gt="zu"/.test(UI));
 ok('Texte nur aus DpGebaeudestandard, nicht im UI', /window\.DpGebaeudestandard/.test(UI) && !/Fugenglattstrich|Harfentreppe|Kunststeinplatten/.test(UI));
 
 console.log('── C · Logik der UI am echten Code (vm, gestelltes DOM)');
@@ -113,6 +113,85 @@ console.log('── C · Logik der UI am echten Code (vm, gestelltes DOM)');
   /* Rechenkern rundet gleich: anteileFuer akzeptiert dieselbe Kombination */
   ok('Rechenkern nhk2010.anteileFuer rundet das Mittel gleich (2+3+5 bei Stufe 3,5)', JSON.stringify(NHK.anteileFuer({ fussboeden: [2, 3, 5] }, 'fussboeden', 3.5)) === '[2,3,5]'
     && NHK.anteileFuer({ fussboeden: [2, 4] }, 'fussboeden', 4) === null);
+}
+
+console.log('── D · v6720 gewerke-praxis-1: kein ⓘ-Knopf, Überfahren nur mit Tipps an, Anteile, MFH-Texte');
+/* Ein gestelltes DOM mit echten Ereignissen: Select und Gewerk-Name in einer Tabellenzeile */
+function dom(objart) {
+  const mkEl = (tag, extra) => {
+    const h = {};
+    const e = Object.assign({ tagName: tag, style: {}, value: '', children: [], __h: h,
+      classList: { _c: new Set(), add(c) { this._c.add(c); }, remove(c) { this._c.delete(c); }, toggle(c, an) { if (an === undefined ? !this._c.has(c) : an) this._c.add(c); else this._c.delete(c); }, contains(c) { return this._c.has(c); } },
+      setAttribute() {}, getAttribute() { return null; }, addEventListener(t, f) { (h[t] = h[t] || []).push(f); }, dispatchEvent() {},
+      appendChild(k) { this.children.push(k); k.parentNode = this; return k; }, remove() { this.__weg = true; },
+      querySelector(sel) { return (this.children || []).find((k) => sel === 'td.oe-g' ? (k.tagName === 'TD' && k.classList.contains('oe-g')) : sel === '.dp-gt-misch' ? k.classList.contains('dp-gt-misch') : sel === 'label.oe-sr' ? (k.tagName === 'LABEL') : false) || null; },
+      contains() { return false; }, getBoundingClientRect: () => ({ left: 900, top: 300, right: 1000, bottom: 330, height: 30 }), offsetWidth: 440, offsetHeight: 300 }, extra || {});
+    return e;
+  };
+  const el = {};
+  const tr = mkEl('TR');
+  const name = mkEl('TD'); name.classList.add('oe-g'); tr.appendChild(name);
+  const td = mkEl('TD'); tr.appendChild(td);
+  const zelle = mkEl('DIV'); td.appendChild(zelle);
+  const lab = mkEl('LABEL'); zelle.appendChild(lab);
+  const sel = mkEl('SELECT', { id: 'ausst_fussboeden', value: '3' }); zelle.appendChild(sel);
+  el.ausst_fussboeden = sel; el.ausst_anteile = mkEl('INPUT', { value: '' }); el['oe-gewerke'] = mkEl('TABLE'); el.objart = mkEl('SELECT', { value: objart || 'EFH' });
+  const body = mkEl('BODY'); const timer = [];
+  const doc = { readyState: 'complete', getElementById: (i) => el[i] || null, addEventListener() {}, removeEventListener() {}, head: { appendChild() {} }, body, createElement: (t) => mkEl(String(t).toUpperCase()) };
+  const win = { document: doc, addEventListener() {}, matchMedia: () => ({ matches: true }), innerWidth: 1280, innerHeight: 900, scrollX: 0, scrollY: 0 };
+  win.window = win;
+  return { el, sel, name, lab, body, timer, doc, win };
+}
+function lauf(d, modus) {
+  d.win.DpTip = { getMode: () => modus };
+  vm.runInNewContext(DATEN_SRC, { window: d.win, module: undefined });
+  vm.runInNewContext(UI, { window: d.win, document: d.doc, DpTip: d.win.DpTip, Event: function (t) { this.type = t; }, setTimeout: (f) => { d.timer.push(f); return d.timer.length; }, clearTimeout() {}, JSON, Math, Number, String, Array, Object, parseFloat, parseInt, isFinite });
+  return d.win.DpGewerkeTipps;
+}
+const feuern = (e, t) => (e.__h[t] || []).forEach((f) => f({ target: e, preventDefault() {}, stopPropagation() {} }));
+const tafelOffen = (d) => d.body.children.some((k) => k.className && /dp-gt-tafel/.test(k.className) && !k.__weg);
+{
+  ok('kein ⓘ-Knopf mehr: kein .dp-gt-knopf, kein Knopf neben dem Select, Version v6720',
+    !/dp-gt-knopf/.test(UI) && !/createElement\('button'\)/.test(UI) && /VERSION: 'v6720'/.test(UI));
+  const an = dom(); lauf(an, 'on');
+  feuern(an.sel, 'mouseenter'); an.timer.splice(0).forEach((f) => f());
+  ok('Tipps an: Überfahren des Selects öffnet die Tafel', tafelOffen(an));
+  const an2 = dom(); lauf(an2, 'on');
+  feuern(an2.name, 'mouseenter'); an2.timer.splice(0).forEach((f) => f());
+  ok('Tipps an: Überfahren des Gewerk-Namens öffnet die Tafel', tafelOffen(an2));
+  const aus = dom(); lauf(aus, 'off');
+  feuern(aus.sel, 'mouseenter'); feuern(aus.name, 'mouseenter'); aus.timer.splice(0).forEach((f) => f());
+  ok('Gegenprobe Tipps aus: Überfahren öffnet NICHT', !tafelOffen(aus));
+  feuern(aus.name, 'click');
+  ok('Tipps aus: Klick auf den Gewerk-Namen öffnet fest (Gemischt bleibt erreichbar)', tafelOffen(aus));
+  const handy = dom(); lauf(handy, 'on');
+  feuern(handy.lab, 'click');
+  ok('Handy: Tippen auf die Beschriftung „Standardstufe“ öffnet die Tafel', tafelOffen(handy));
+  const sel2 = dom(); lauf(sel2, 'on');
+  ok('Select öffnet nie per Tippen/Klick (kein click-Handler am Select, nur mousedown schließt)', !(sel2.sel.__h.click || []).length && (sel2.sel.__h.mousedown || []).length === 1);
+  /* Anteile */
+  const T = an.win.DpGewerkeTipps;
+  ok('Anteile { "3": 60, "4": 40 } -> [[3,60],[4,40]], Mittel 3,4 auf halbe Stufen 3,5', JSON.stringify(T.paareAus({ 3: 60, 4: 40 })) === '[[3,60],[4,40]]' && T.mittelHalb([[3, 60], [4, 40]]) === 3.5);
+  ok('gleichmäßig wird als Liste gespeichert, ungleich als Objekt', JSON.stringify(T.eintragAus([[3, 50], [4, 50]])) === '[3,4]' && JSON.stringify(T.eintragAus([[3, 60], [4, 40]])) === '{"3":60,"4":40}');
+  an.el.ausst_anteile.value = '{"fussboeden":{"3":60,"4":40}}'; an.sel.value = '3.5';
+  ok('Mischung 60/40 gilt bei Select 3,5', JSON.stringify(T.paareVon('ausst_fussboeden')) === '[[3,60],[4,40]]');
+  an.sel.value = '3';
+  ok('Gegenprobe: Select 3 -> Mischung 60/40 ungültig', T.paareVon('ausst_fussboeden') === null);
+  ok('Rechenkern nimmt dieselbe Form (anteileGewichte 60/40 bei Stufe 3,5)', JSON.stringify(NHK.anteileGewichte({ fussboeden: { 3: 60, 4: 40 } }, 'fussboeden', 3.5)) === '[[3,0.6],[4,0.4]]');
+  /* MFH */
+  const mf = D.gewerk('heizung').mfh;
+  ok('MFH-Texte (Anlage 4 III Nr. 2): je Gewerk 3 Stufen, Heizung Stufe 3 wörtlich, Stufe 5 ohne Kaminanlage',
+    D.gewerke.every((g) => Array.isArray(g.mfh) && g.mfh.length === 3 && g.mfh.every((t) => t.length > 8))
+      && mf[0] === 'elektronisch gesteuerte Fern- oder Zentralheizung, Niedertemperatur- oder Brennwertkessel'
+      && mf[2] === 'Solarkollektoren für Warmwassererzeugung und Heizung, Blockheizkraftwerk, Wärmepumpe, Hybrid-Systeme'
+      && D.gewerk('sanitaer').mfh[2] === '2 und mehr Bäder je Wohneinheit; hochwertige Wand- und Bodenplatten (oberflächenstrukturiert, Einzel- und Flächendekors)'
+      && /Abschnitt III Nr\. 2/.test(D.quelleMfh) && /IV\.\(III\)\.3/.test(D.hinweisMfh));
+  const m = dom('MFH'); lauf(m, 'on'); feuern(m.name, 'click');
+  const tafelM = m.body.children.find((k) => /dp-gt-tafel/.test(k.className || ''));
+  ok('MFH: Tafel zeigt nur Stufe 3 bis 5 und den Hinweis zum Abschlag', tafelM && !/data-gt-stufe="1"/.test(tafelM.innerHTML) && !/data-gt-stufe="2"/.test(tafelM.innerHTML) && /data-gt-stufe="5"/.test(tafelM.innerHTML) && /Abschlag/.test(tafelM.innerHTML));
+  const e = dom('EFH'); lauf(e, 'on'); feuern(e.name, 'click');
+  const tafelE = e.body.children.find((k) => /dp-gt-tafel/.test(k.className || ''));
+  ok('Gegenprobe EFH: Tafel zeigt Stufe 1 bis 5', tafelE && /data-gt-stufe="1"/.test(tafelE.innerHTML) && /data-gt-stufe="5"/.test(tafelE.innerHTML));
 }
 
 console.log('── G · Gegenproben');
