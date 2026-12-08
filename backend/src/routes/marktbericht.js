@@ -694,6 +694,17 @@ router.post('/irw/geschosse', authenticate, async function (req, res) {
   try { const out = await forward('POST', '/irw/geschosse', { body: req.body || {} }); res.status(out.status).json(out.data); }
   catch (e) { res.status(502).json({ noetig: false, error: 'mb_unreachable', message: e.message }); }
 });
+/* stufe3-vorschau-1 · 08.12.2026 · Welche Qualitaetsstufe erreicht ein Bericht Stufe 3 fuer dieses Objekt?
+   LESEND, kein Kontingent, keine KI, keine Werte in der Antwort (nur Stufen A, B, N, M, D …). Der Nutzer
+   reist fuer die Protokollzeile mit, nie aus dem Browser. js/stufe3-vorschau.js im Reiter Objekt. */
+router.post('/stufe3-vorschau', authenticate, async function (req, res) {
+  try {
+    const b0 = req.body || {};
+    const body = { object: b0.object || null, user_id: req.user && req.user.id };
+    const out = await forward('POST', '/reports/stufe3-vorschau', { body: body });
+    res.status(out.status).json(out.data);
+  } catch (e) { res.status(502).json({ verfuegbar: false, error: 'mb_unreachable', grund: 'Die Vorschau ist gerade nicht verfügbar.' }); }
+});
 /* v2430 · Zielbild/Potenzial: Ertragswert je Stufe (Bestand, Mieterhoehung, Zielbild).
    LESEND wie /wertparameter/zinssatz: kein Bericht, kein Kontingent, keine KI. Der
    Nutzer reist mit (fuer die Protokollzeile im MB-Dienst), nie aus dem Browser. */
