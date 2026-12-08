@@ -133,7 +133,8 @@
         "frontend/js/ankauf.js": "ruft nur DpBestaetigen.frage, das ohne Freigabe selbst confirm() nimmt (dp-bestaetigen.js)",
         "frontend/js/deal-action.js": "ruft nur DpBestaetigen.frage/hinweis, das ohne Freigabe selbst confirm()/alert() nimmt",
         "frontend/js/deal-action-pilot.js": "ruft nur DpBestaetigen.frage/hinweis, das ohne Freigabe selbst confirm()/alert() nimmt",
-        "frontend/js/deal-action-boarding.js": "ruft nur DpBestaetigen.frage/hinweis, das ohne Freigabe selbst confirm()/alert() nimmt"
+        "frontend/js/deal-action-boarding.js": "ruft nur DpBestaetigen.frage/hinweis, das ohne Freigabe selbst confirm()/alert() nimmt",
+        "frontend/js/mb-berichtsliste.js": "ruft nur DpBestaetigen.frage (Bericht ausblenden, v6690), das ohne Freigabe selbst confirm() nimmt; ohne DpBestaetigen zweiter Klick"
       },
       "routen": [],
       "backend_stellen": [],
