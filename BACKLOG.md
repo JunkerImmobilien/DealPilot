@@ -8,6 +8,14 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6760 bis v6760b objekt-profi-1: Lage als Kacheln, Wertanker mit Übernehmen neben dem Feld und Stufe, Unterschiede zum Bericht als Karten · FERTIG 08.12.2026, Staging a0882ed68 / bb35e48af / 88788a9df (nicht Prod)
+
+**Befund:** Lage stand als zwei Textkästen (Vermarktungsdauer roh „49.5 Tage“), der Knopf „als Verkehrswert übernehmen“ unter der Auswahl, die Stufe nur an der Auswahl, „Unterschied zum Bericht“ als Liste mit doppeltem Sachwertfaktor (Zahl im Namen), „Wert nach Sanierung“ ohne Erklärung, obwohl es nur in der Sanierungsfinanzierung rechnet (calc.js v1445).
+
+**Gebaut:** Kacheln Makro, Mikro, Vermarktungsdauer, Bevölkerung (+ Preisentwicklung) mit Messbalken und „passt / ≠ Messung“; Wertfeld schmal, Knopf direkt daneben, Stufe unter dem Feld; Karussell vorher/nachher (Pfeile, Punkte, Tasten, Wischen); „Wert nach Sanierung“ nur mit Sanierungskosten, mit Satz. Demo und Bilder `Dateien/Demos/objekt-profi-2026-12-08/`, wissen 08.12. „objekt-profi-1“.
+
+**Offen:** Marcel sieht an Habighorst 17 und Westerfeldstr. 146 an. Zu entscheiden: Preisentwicklung als fünfte Kachel, Karussell offen oder eingeklappt. Prod.
+
 ## ✓ v6720 gewerke-praxis-1: Standardstufe nach Gutachtenpraxis (ImmoWertA), Ableitung nach Baujahr, einstellbare Anteile, MFH-Texte, ohne ⓘ · FERTIG 08.12.2026, Staging 9823a6bf7 / bfdb28ca7 (nicht Prod)
 
 **Befund (Recherche, Bericht `Dateien/Konzepte/Standardstufe-Gewerke-Recherche-2026-12-08.md`):** Der Kennwert entsteht je Gewerk, die Gesamtstufe ist Ergebnis (ImmoWertA zu Anlage 4, IV.(III).5; GA Bielefeld Gebäudestandardkennzahl). Die Jahreszahlen der Anlage 4 sind Wärmeschutz ihrer Zeit (IV.(III).5 a), die Ableitung kannte das Baujahr nicht. Das amtliche Beispiel teilt die Heizung 0,6/0,4, gleichmäßig allein trägt es nicht. MFH nur Stufe 3 bis 5, weil nicht zeitgemäße Merkmale dort über einen Abschlag gehen (IV.(III).3). Fernwärme stand mit 4 ohne Anhalt im Text.
