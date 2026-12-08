@@ -8,6 +8,10 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6790 Erbbaurecht: keine Vorgabe 3,5 % für den angemessenen Erbbauzinssatz, Entschädigung zwei Drittel als Annahme · FERTIG 08.12.2026, Staging 9963efae5 (nicht Prod)
+**Befund:** Kasten im Reiter Objekt und Zwilling im Marktbericht rechneten ohne eigene Angabe still mit 3,5 % „Marktmitte“; der Kommentar nannte zwei Drittel Entschädigung „gesetzliches Minimum für Wohnraum“ (§ 27 Abs. 2 ErbbauRG gilt nur bei Wohnversorgung minderbemittelter Kreise). Marcel 08.12.: 3,5 „nein“, 66,67 % „ja“. Jetzt: Satz aus Register oder eigener Angabe, hilfsweise Liegenschaftszins (ImmoWertA 50.1), sonst kein Wert und Weg zum Grundstücksmarktbericht; alte Berichte mit 3,5 nicht umgerechnet, Rechenweg sagt „gilt nicht mehr“. Betroffen auf Staging nur Habighorst 17 (Kasten mit Bericht unverändert, 3 % Herford). Prüfer wertermittlung B-ERB13 bis 20. Details wissen 08.12. „v6790“.
+**Offen:** Marcel entscheidet, ob auch „hilfsweise Liegenschaftszins“ entfällt. Prod.
+
 ## ✓ v6720 gewerke-praxis-1: Standardstufe nach Gutachtenpraxis (ImmoWertA), Ableitung nach Baujahr, einstellbare Anteile, MFH-Texte, ohne ⓘ · FERTIG 08.12.2026, Staging 9823a6bf7 / bfdb28ca7 (nicht Prod)
 
 **Befund (Recherche, Bericht `Dateien/Konzepte/Standardstufe-Gewerke-Recherche-2026-12-08.md`):** Der Kennwert entsteht je Gewerk, die Gesamtstufe ist Ergebnis (ImmoWertA zu Anlage 4, IV.(III).5; GA Bielefeld Gebäudestandardkennzahl). Die Jahreszahlen der Anlage 4 sind Wärmeschutz ihrer Zeit (IV.(III).5 a), die Ableitung kannte das Baujahr nicht. Das amtliche Beispiel teilt die Heizung 0,6/0,4, gleichmäßig allein trägt es nicht. MFH nur Stufe 3 bis 5, weil nicht zeitgemäße Merkmale dort über einen Abschlag gehen (IV.(III).3). Fernwärme stand mit 4 ohne Anhalt im Text.
