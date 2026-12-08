@@ -91,10 +91,18 @@ function lzsZeile(cc, herkunft) {
     D: 'Nur der gesetzliche Auffangwert nach § 256 BewG.',
     E: 'Liegenschaftszins aus deiner eigenen Angabe.',
   }[st] || 'Liegenschaftszins indikativ.';
-  const z = zeile('lzs', 'Liegenschaftszins', st, t, (st !== 'A' && st !== 'E')
-    ? (weg || 'Genauer geht es mit dem Satz des Gutachterausschusses: im Feld Liegenschaftszins eintragen.') : null);
-  /* ein kostenpflichtiger oder gesperrter Satz des Ausschusses: der Weg sagt es */
+  /* Der Weg zum genaueren Wert in EIGENEN, kurzen Worten: der Wegtext des Berichts (WPS.zinsHerkunft) nennt
+     Bestell-Links, Portale und Gebühren mit Betrag - das gehört in den Bericht, nicht in die Vorschau. */
   const zug = herkunft && herkunft.weg && typeof herkunft.weg === 'object' ? herkunft.weg.zugang : null;
+  const aus = herkunft && herkunft.weg && typeof herkunft.weg === 'object' && herkunft.weg.ausschuss ? String(herkunft.weg.ausschuss).slice(0, 140) : null;
+  const wegKurz = (st !== 'A' && st !== 'E')
+    ? ('Genauer geht es mit dem Satz des zuständigen Gutachterausschusses' + (aus ? ' (' + aus + ')' : '') + '. '
+      + (zug ? 'Er gibt ihn ' + (/kosten|gebuehr|gebühr/i.test(String(zug)) ? 'gegen Gebühr' : 'auf Anfrage') + ' ab. ' : '')
+      + 'Im Feld Liegenschaftszins eingetragen, rechnet der Ertragswert damit.')
+    : null;
+  void weg;
+  const z = zeile('lzs', 'Liegenschaftszins', st, t, wegKurz);
+  /* ein kostenpflichtiger oder gesperrter Satz des Ausschusses */
   if (zug && st !== 'A') z.gesperrt_grund = String(zug);
   return z;
 }
@@ -243,7 +251,11 @@ export function stufenAusBericht(d, opts = {}) {
     miete: mieteZeile(cc),
   };
   const v = verfahrenListe(cc, k, opts);
-  const gezeigt = v.liste.filter((x) => x.massgeblich || x.fuehrend);
+  /* gezeigt werden das führende und das stützende Verfahren (wie im Bericht), dazu eines mit Stufe, das
+     maßgeblich ist. Ohne führendes Verfahren alle maßgeblichen, damit sichtbar wird, was fehlt. */
+  const hatF = v.liste.some((x) => x.fuehrend);
+  v.liste.forEach((x) => { x.gezeigt = !!(x.fuehrend || x.stuetzend || (x.massgeblich && (hatF ? (x.stufe && x.stufe !== 'F') : true))); });
+  const gezeigt = v.liste.filter((x) => x.gezeigt);
   const gesamt = gezeigt.map((x) => x.name + ' ' + (x.stufe ? (x.stufe === 'F' ? 'fehlt' : x.stufe) : 'nicht maßgeblich')).join(' · ');
   const vf = v.liste.find((x) => x.fuehrend) || null;
   return { verfuegbar: true, kennzahlen: Object.values(k), verfahren: v.liste, fuehrend: v.fuehrend,

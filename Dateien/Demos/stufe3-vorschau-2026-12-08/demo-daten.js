@@ -55,7 +55,7 @@ window.DEMO = {
     "name": "Vergleichsmiete",
     "stufe": null,
     "stufe_name": null,
-    "text": "Ohne Ertragswert kein Mietansatz.",
+    "text": "Für dieses Objekt ist der Ertragswert nicht maßgeblich.",
     "weg": null
    }
   ],
@@ -67,7 +67,8 @@ window.DEMO = {
     "text": "Amtlicher Sachwertfaktor des zuständigen Gutachterausschusses.",
     "name": "Sachwert",
     "fuehrend": true,
-    "stuetzend": false
+    "stuetzend": false,
+    "gezeigt": true
    },
    {
     "id": "vergleichswert",
@@ -77,7 +78,8 @@ window.DEMO = {
     "text": "Amtlicher Immobilienrichtwert mit Umrechnung auf dieses Objekt.",
     "name": "Vergleichswert",
     "fuehrend": false,
-    "stuetzend": true
+    "stuetzend": true,
+    "gezeigt": true
    },
    {
     "id": "ertragswert",
@@ -86,7 +88,8 @@ window.DEMO = {
     "text": "Amtlicher Liegenschaftszins des zuständigen Gutachterausschusses.",
     "name": "Ertragswert",
     "fuehrend": false,
-    "stuetzend": false
+    "stuetzend": false,
+    "gezeigt": false
    }
   ],
   "fuehrend": "sachwert",
@@ -165,7 +168,7 @@ window.DEMO = {
     "name": "Sachwertfaktor",
     "stufe": null,
     "stufe_name": null,
-    "text": "Für dieses Objekt nicht maßgeblich, hier führt der Ertragswert.",
+    "text": "Für dieses Objekt ist der Sachwert nicht maßgeblich.",
     "weg": null
    },
    {
@@ -210,7 +213,8 @@ window.DEMO = {
     "text": "Amtlicher Liegenschaftszins des zuständigen Gutachterausschusses.",
     "name": "Ertragswert",
     "fuehrend": true,
-    "stuetzend": false
+    "stuetzend": false,
+    "gezeigt": true
    },
    {
     "id": "vergleichswert",
@@ -220,7 +224,8 @@ window.DEMO = {
     "text": "Kein amtlicher Vergleichsfaktor. Der Bericht leitet einen Vergleichswert voraussichtlich aus Angebotspreisen der Umgebung ab, sofern genug Angebote vorliegen.",
     "name": "Vergleichswert",
     "fuehrend": false,
-    "stuetzend": false
+    "stuetzend": false,
+    "gezeigt": true
    },
    {
     "id": "sachwert",
@@ -229,7 +234,8 @@ window.DEMO = {
     "text": "Für dieses Objekt nicht maßgeblich.",
     "name": "Sachwert",
     "fuehrend": false,
-    "stuetzend": false
+    "stuetzend": false,
+    "gezeigt": false
    }
   ],
   "fuehrend": "ertragswert",

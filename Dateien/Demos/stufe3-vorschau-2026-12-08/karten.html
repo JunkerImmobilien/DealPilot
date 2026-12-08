@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stufenkarten Demo</title>
+<link rel="stylesheet" href="../../../frontend/css/style.css">
+<style>
+  html, body { min-width: 0 !important; max-width: 100vw; overflow-x: hidden; }
+  body { background: #FDFCFA; margin: 0; padding: 0 0 300px; font-family: Inter, system-ui, sans-serif; }
+  .demo-kopf { display: flex; align-items: center; gap: 12px; padding: 12px 16px; font: 600 15px "Space Grotesk", Inter, sans-serif; }
+  .demo-kopf small { font: 500 11px "JetBrains Mono", monospace; padding: 3px 8px; border-radius: 6px; border: 1px solid currentColor; opacity: .8; }
+  .dunkel .demo-kopf { background: #050505; color: #FDFCFA; }
+  .hell .demo-kopf { background: #FBF6E9; color: #2A2727; border-bottom: 1px solid #e9dcb3; }
+  .demo-flaeche { padding: 12px 16px; }
+  .demo-v { font: 500 10px "JetBrains Mono", monospace; color: #7A7370; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<!-- Demo stufenkarten-1 · 08.12.2026 · Nachbau des Kopfes im Reiter Objekt (index.html #oe-kopf, DOM gemessen auf
+     Staging am Objekt 2026-1210), Karten gestaltet vom echten Modul frontend/js/stufe3-vorschau.js,
+     Qualitätsstufen aus einem gespeicherten Bericht Stufe 3 (lib/stufe3_vorschau.js) -->
+<div id="rahmen">
+  <div class="demo-kopf"><small>2026-1210</small> Musterring 8, Herford</div>
+  <div class="demo-flaeche">
+    <p class="demo-v" id="demo-v"></p>
+    <div id="oe-kopf" class="oe-kopf"><div id="oe-ziel" class="oe-ziel"><span class="oe-ziel-lbl">Detailgrad</span><span id="oe-ziel-status" class="oe-ziel-status"><b>Experte</b> · Marktbericht Stufe 3 <span class="oe-st a">bereit</span></span></div><p class="hint oe-ziel-hint" id="oe-ziel-hint">Experte: alle Felder, dazu Zielbild, Bauteile und Sach- und Ertragswert. Dazu Marktbericht Stufe 3 (Wertermittlung nach ImmoWertV).</p><div id="oe-abruf-box" class="oe-abruf-box"><div class="card-title mbk-an">Marktbericht abrufen <span class="oe-ct-hint">Stufe frei wählbar bis zum Detailgrad</span><span id="oe-mb-letzter" class="oe-mbk"><span class="oe-mbk-lbl">Letzter Bericht</span><span class="oe-mbk-dat">30.11.2026</span><span class="oe-mbl-pille">Stufe 3</span><span class="oe-mbk-wert">150.000 €<small>Verkehrswert</small></span><button type="button" class="oe-btn btn-clean">Ansehen</button><button type="button" class="oe-btn btn-clean">PDF</button><button type="button" class="oe-mbk-alle btn-clean">Alle Berichte (2)</button><button type="button" class="oe-mbk-deal btn-clean">in Deal-Aktion →</button></span></div><div id="oe-stufen" class="oe-abruf"><div class="oe-auto oe-abruf-zeilen"><div class="oe-row" data-oe-zeile="1" role="button" tabindex="0"><span class="oe-k">Einsteiger · Stufe 1</span><span class="oe-w">11 frei <span class="oe-st a dp-kt-gruen">bereit</span></span><span class="oe-q oe-q-kompakt">Marktwert, Spanne und Lage aus Adresse, Fläche und Baujahr</span><span><button type="button" class="oe-btn" data-oe-stufe="1">abrufen</button></span></div><div class="oe-row" data-oe-zeile="2" role="button" tabindex="0"><span class="oe-k">Fortgeschritten · Stufe 2</span><span class="oe-w">6 frei <span class="oe-st a dp-kt-gruen">bereit</span></span><span class="oe-q oe-q-kompakt"><span class="eig-aus">Dazu Rendite und Abschlag zum Markt aus Kaufpreis, Miete und Zustand</span></span><span><button type="button" class="oe-btn" data-oe-stufe="2">abrufen</button></span></div><div class="oe-row on" data-oe-zeile="3" role="button" tabindex="0"><span class="oe-k">Experte · Stufe 3</span><span class="oe-w">17 frei <span class="oe-st a dp-kt-gruen">bereit</span></span><span class="oe-q oe-q-kompakt">Boden-, Ertrags- und Sachwert nach ImmoWertV mit amtlichen Werten</span><span><button type="button" class="oe-btn solid" data-oe-stufe="3">abrufen</button></span></div></div></div></div></div>
+  </div>
+</div>
+<script src="demo-daten.js"></script>
+<script src="../../../frontend/js/stufe3-vorschau.js"></script>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.body.className = q.get('skin') === 'hell' ? 'hell' : 'dunkel';
+  setTimeout(function () {
+    var v = q.get('v') || 'a';
+    DpStufe3Vorschau.variante(v);
+    document.getElementById('demo-v').textContent = v === 'a' ? 'Variante A · Karten nebeneinander' : 'Variante B · Stufenleiste';
+    DpStufe3Vorschau._setzen(window.DEMO[q.get('fall') || 'efh_nrw']);
+    if (q.get('tip')) DpStufe3Vorschau.tipZeigen(q.get('tip'));
+  }, 700);
+</script>
+</body>
+</html>
