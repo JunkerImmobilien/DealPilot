@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-07T18:23:42.068Z",
+ "erzeugt_am": "2026-12-08T06:28:29.452Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "90de83ca829359d9",
-  "index-html": "6365f13bef5fd302",
+  "index-html": "1e53780994534786",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -6180,6 +6180,26 @@
     "risk": "Konservativ (sicherheitsorientiert)"
    }
   },
+  "detailgrad": [
+   {
+    "n": 1,
+    "name": "Einsteiger",
+    "unter": "Marktbericht Stufe 1 · Marktpreisindikation",
+    "fuer": "Nur die wichtigsten Felder je Reiter (rund 50). Der Rest rechnet mit deinen Standardwerten."
+   },
+   {
+    "n": 2,
+    "name": "Fortgeschritten",
+    "unter": "Marktbericht Stufe 2 · erweiterte Indikation",
+    "fuer": "Dazu Gewerke, Sanierung, Mietvertrag, zweites Darlehen und Erbbaurecht (rund 155 Felder)."
+   },
+   {
+    "n": 3,
+    "name": "Experte",
+    "unter": "Marktbericht Stufe 3 · Wertermittlung nach ImmoWertV",
+    "fuer": "Alle Felder, mit Mieterhöhung und Zielbild, Bauteilen und Sach- und Ertragswert, wie ein Gutachten."
+   }
+  ],
   "hilfe_gesamt": {
    "pilot": {
     "stand": {
@@ -15764,6 +15784,7 @@
   "hilfe_gesamt": "9633ba83efbd1ddd",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
+  "detailgrad": "d507c1c4e1aab346",
   "hilfe": "68614590de08cfe6",
   "bewertung": "650f74fd1aaa2537",
   "landing_fragen": "c95130eb227eb91e"

@@ -1,0 +1,22 @@
+{
+ "hinweis": "Erklärvideo „DealPilot in Claude und ChatGPT“ (07.12.2026). Sprechtext je Szene, erzeugt als ganze Absätze (A bis D), Szenen im Absatz durch Leerzeile getrennt. Aussprache: Deal-Pilot, Klod, Wiwi, Quick Check getrennt. Untertitel: siehe 'untertitel' (Schreibweise im Bild).",
+ "absaetze": {
+  "A": ["intro", "zinsen", "quickcheck"],
+  "B": ["steckbrief", "markt", "istsoll"],
+  "C": ["zielbild", "miete", "vivi"],
+  "D": ["partner", "schluss"]
+ },
+ "sprech": {
+  "intro": "Deal-Pilot gibt es jetzt auch in Klod und ChatGPT. Du stellst deine Frage im Chat, und Deal-Pilot rechnet mit deinen echten Daten. Ich zeige dir, wie das aussieht, vom Ankauf über den Bestand bis zur Strategie.",
+  "zinsen": "Tippen musst du dafür nicht einmal. Klick auf das Mikrofon und sprich deine Frage einfach ein. Hier frage ich nach den aktuellen Bauzinsen und danach, wie weit ich die Miete erhöhen darf. Deal-Pilot zeigt die Bauzinsen von heute mit ihrem Verlauf. Darunter steht, wann bei meinen Objekten die Zinsbindung endet. Und die Kappungsgrenze wird gleich für jedes Objekt erklärt.",
+  "quickcheck": "Im Ankauf beginnt alles mit dem Quick Check. Eine Eigentumswohnung in Bielefeld, achtundsechzig Quadratmeter. Was noch fehlt, fragt Deal-Pilot Schritt für Schritt ab. Die Miete, die Postleitzahl, das Hausgeld und den Anteil, der nicht umlagefähig ist. Dann kommt das Urteil. Score zweiundzwanzig, kritisch. Der Preis passt nicht zur Miete. Und du siehst auch, bis zu welchem Kaufpreis sich die Rechnung tragen würde.",
+  "steckbrief": "Ist ein Objekt schon angelegt, holst du seinen Steckbrief direkt in den Chat. Das Mehrfamilienhaus in der Westerfeldstraße in Bielefeld, mit Foto, Kaufpreis und drei Scores. Darunter die Gesamtbewertung, mit Stärken und offenen Punkten.",
+  "markt": "Was ist das Haus wert? Klod holt den Marktbericht aus Deal-Pilot. Der vorläufige Ertragswert liegt bei siebenhundertzehntausend Euro. Dazu kommt eine Spanne, in der vergleichbare Häuser am Markt liegen.",
+  "istsoll": "Im Bestand zählt, ob das Objekt so läuft wie geplant. Der Ist-Soll-Abgleich stellt den Plan beim Ankauf neben den Stand von heute. Die Miete ist gestiegen, der Cashflow auch. Die Finanzierung ist dagegen enger geworden. Genau das siehst du auf einen Blick.",
+  "zielbild": "Und wohin soll das Objekt? Das Zielbild zeigt die Miete heute, das Soll und das Ziel. Dazu den Wert auf jeder Stufe und die Hebel, mit denen du dorthin kommst. Auch die Steuer und der Exit stehen dabei. Allgemeine Information, keine Steuerberatung.",
+  "miete": "Wo geht bei der Miete noch etwas? Deal-Pilot zeigt das Mietpotenzial für jede Wohnung, mit Vergleichsmiete, Kappungsgrenze und Sperrfrist. Bei Wohnung fünf lohnt sich eine Erhöhung. Klod fragt nach, ob das Schreiben erstellt werden soll. Du bestätigst, und das Erhöhungsverlangen liegt als PDF in der Ablage des Objekts. Ein Muster, keine Rechtsberatung.",
+  "vivi": "Für die Buchhaltung arbeitet Deal-Pilot mit Wiwi zusammen. Klod gleicht ab, was in Wiwi gebucht ist und was laut Deal-Pilot zu erwarten wäre. So siehst du, welche Zahlung fehlt und welcher Beleg noch nicht eingetragen ist.",
+  "partner": "Und wenn du Kunden betreust, hast du sie im Partner-Cockpit alle im Blick. Belegte Plätze, offene Aufgaben und den Stand jedes Kunden.",
+  "schluss": "Deal-Pilot. Die Immobiliensoftware für Ankauf und Bestand. Vom ersten Quick Check bis zur Strategie für dein Portfolio. Und Klod oder ChatGPT sind dabei starke Helfer, direkt im Chat. Mehr auf Deal-Pilot Punkt immo."
+ }
+}

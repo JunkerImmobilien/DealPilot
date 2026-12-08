@@ -14,6 +14,10 @@
    G  Ansicht im Sandbox-Rahmen (Chrome headless, eigenes Profil, CSP wie _meta.ui.csp) mit gestellten Daten: 390 und 1280 px,
       hell und dunkel, ohne Konsolenfehler, ohne CSP-Sperre, ohne waagrechten Überlauf. Klickproben: Speichern sendet den
       naechster_aufruf erst nach dem Klick. --bilder=<ordner> legt PNGs ab, --ohne-browser überspringt G.
+   S  v6550 · Detailgrad und Stammdaten am Konto: Detailgrad setzen (Klartext, Zahl, Partner-Deckel), Stammdaten (Grenzen, Logo
+      bleibt, Marke mcp_angelegt), Abschluss der Ersteinrichtung, jeder Schritt von onboarding.js SCHRITTE hat eine Entsprechung,
+      vorgaben-sync.js (Nachzug des Browserwerts, Server gewinnt, Connector gewinnt beim Zusammenführen, Änderung geht hoch) und
+      konto-stammdaten.js (mcp_angelegt) echt im vm, je mit Gegenprobe.
    L  --live  NUR Staging, im Container dealpilot-backend (tools/mcp-einrichtung-pruefen.live.cjs per stdin), eigenes Testkonto
       @mcp-einrichtung-pruefer.dealpilot.test, räumt ab.
    Aufruf: node tools/mcp-einrichtung-pruefen.mjs [--bilder=<ordner>] [--ohne-browser] [--live]     RC=0 sauber
@@ -32,9 +36,11 @@ function ok(b, t) { n++; if (!b) fehler++; console.log((b ? '  ok  ' : '  ROT ')
 const arg = (k) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : null; };
 
 /* ── Datenbank im Speicher: user_settings browser_vorgaben je Konto, Zählung jedes Schreibens ── */
-const DB = { bv: {}, schreiben: [], objekte: {} };
+const DB = { bv: {}, sd: {}, schreiben: [], sdSchreiben: [], objekte: {} };
 const POOL = { query: async (sql, p) => {
   if (/FROM user_settings/.test(sql) && /browser_vorgaben/.test(sql)) { const w = DB.bv[p[0]]; return w ? { rowCount: 1, rows: [{ wert: JSON.parse(JSON.stringify(w)) }] } : { rowCount: 0, rows: [] }; }
+  if (/FROM user_settings/.test(sql) && /'stammdaten'/.test(sql)) { const w = DB.sd[p[0]]; return w ? { rowCount: 1, rows: [{ wert: JSON.parse(JSON.stringify(w)) }] } : { rowCount: 0, rows: [] }; }
+  if (/INSERT INTO user_settings/.test(sql) && /'stammdaten'/.test(sql)) { DB.sdSchreiben.push({ user: p[0], wert: JSON.parse(p[1]) }); DB.sd[p[0]] = JSON.parse(p[1]); return { rowCount: 1 }; }
   if (/INSERT INTO user_settings/.test(sql)) { DB.schreiben.push({ user: p[0], wert: JSON.parse(p[1]) }); DB.bv[p[0]] = JSON.parse(p[1]); return { rowCount: 1 }; }
   if (/COUNT\(\*\)/.test(sql)) return { rowCount: 1, rows: [{ n: 2, cnt: 2 }] };
   return { rowCount: 0, rows: [] };
@@ -81,7 +87,8 @@ ER._setzeDeps({ marke: async (uid) => (uid === 'u-marke' ? { name: 'Muster Immob
   eigFrei: async (uid) => FREI.eigennutzer.has(String(uid)),
   integrationen: async () => ({ integrationen: [{ art: 'vivi', name: 'ViVi (Objektverwaltung)', stand: 'nicht_verbunden', link: 'https://app.staging.dealpilot.immo/?zu=einstellungen' },
     { art: 'immometrica', name: 'ImmoMetrica', stand: 'verbunden', link: null }, { art: 'abo', name: 'Abo', stand: 'verbunden' }] }),
-  schnell: async (q) => { SCHNELL_ANFRAGEN.push(q); return JSON.parse(JSON.stringify(SCHNELL)); }, bauzins: async () => null });
+  schnell: async (q) => { SCHNELL_ANFRAGEN.push(q); return JSON.parse(JSON.stringify(SCHNELL)); }, bauzins: async () => null,
+  partnerStufe: async (uid) => (uid === 'u-kunde' ? 2 : null) });
 RPC._setzePlanLeser(async () => ({ plan_id: 'pro', plan_features: { mcp_lesen: true, mcp_schreiben: true, mcp_pdf: true } }));
 const BASIS = 'https://app.staging.dealpilot.immo';
 const zugang = (uid, zid) => ({ user_id: uid, zugang_id: zid || 71, role: 'user', zustand: {}, dokumente_lesen: false });
@@ -139,8 +146,9 @@ const FIX = {};   /* gestellte Daten für G, aus den echten Werkzeugen */
   /* ══ B · Einrichtung: Schritte, Antworten, Werte der App ══ */
   console.log('B · Einrichtung');
   const e1 = SC(await ruf(UA, 'einrichtung_gefuehrt', {}));
-  ok(e1.art === 'einrichtung' && e1.schritte.map((x) => x.id).join() === 'aussehen,daten,anlegerprofil,steuer,bewertung,detailgrad,verbindungen', 'Schritte in der Reihenfolge des Einrichtungsfensters (onboarding.js), Hilfe und Rundgang bleiben in der App');
-  ok(e1.schritte.filter((x) => x.stand === 'app').map((x) => x.id).join() === 'aussehen,detailgrad' && e1.schritte.filter((x) => x.stand === 'app').every((x) => /zu=einstellungen/.test(x.link || '')), 'Aussehen und Detailgrad nur in der App (liegen im Browser), mit Link');
+  ok(e1.art === 'einrichtung' && e1.schritte.map((x) => x.id).join() === 'aussehen,daten,anlegerprofil,steuer,bewertung,detailgrad,hilfe,verbindungen', 'Schritte in der Reihenfolge des Einrichtungsfensters (onboarding.js), dazu Verbindungen');
+  ok(e1.schritte.filter((x) => x.stand === 'app').map((x) => x.id).join() === 'aussehen,hilfe' && /zu=einstellungen/.test(e1.schritte[0].link || '') && /zu=hilfe/.test(e1.schritte.find((x) => x.id === 'hilfe').link || ''),
+    'v6550 · nur Aussehen (je Gerät) und Hilfe (Rundgang im Browser) bleiben in der App, mit Link. Detailgrad ist setzbar');
   ok(e1.schritt.id === 'daten' && !e1.bestaetigung_noetig, 'erster offener Schritt: Daten (nur PLZ, Name und Anschrift in der App), noch keine Rückfrage');
   const ob = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'onboarding.js'), 'utf8');
   ok(/titel: 'Wie soll DealPilot aussehen\?'/.test(ob) && /titel: 'Steuer'/.test(ob) && /titel: 'Wie soll DealPilot bewerten\?'/.test(ob) && ER.SCHRITTE.every((s) => s.id === 'verbindungen' || ob.indexOf("titel: '" + s.titel.replace(/\?/g, '?') + "'") >= 0),
@@ -172,13 +180,19 @@ const FIX = {};   /* gestellte Daten für G, aus den echten Werkzeugen */
   const e4 = SC(await ruf(UA, 'einrichtung_gefuehrt', { antworten: { plz_wohnort: '33602', anlegerprofil: 'vor', veranlagung: 'splitting', kirchensteuer: 9, grenzsteuersatz: 42 } }));
   ok(e4.schritt.id === 'bewertung' && e4.schritt.karten.length === RK.ds2Presets().length && e4.schritt.vorschlag && e4.schritt.vorschlag.wert === 'conservative', 'Schritt Bewertung: alle Profile des Deal Score (DealScore2.getPresets), Vorschlag aus dem Anlegerprofil');
   FIX.einr_bewertung = e4;
-  const e5 = SC(await ruf(UA, 'einrichtung_gefuehrt', { antworten: { plz_wohnort: '33602', anlegerprofil: 'vor', veranlagung: 'splitting', kirchensteuer: 9, grenzsteuersatz: 42, bewertungsprofil: 'lage' } }));
+  const e4d = SC(await ruf(UA, 'einrichtung_gefuehrt', { antworten: { plz_wohnort: '33602', anlegerprofil: 'vor', veranlagung: 'splitting', kirchensteuer: 9, grenzsteuersatz: 42, bewertungsprofil: 'lage' } }));
+  const DGQ = vm.runInNewContext('(' + /var DETAILGRAD = (\[[\s\S]*?\n  \]);/.exec(ob)[1] + ')', {});
+  ok(e4d.schritt.id === 'detailgrad' && e4d.schritt.karten.length === 3 && JSON.stringify(e4d.schritt.karten.map((k) => [k.wert, k.titel, k.satz, k.unter])) === JSON.stringify(DGQ.map((d) => [d.n, d.name, d.fuer, d.unter]))
+    && /noch nicht gesetzt/.test(e4d.schritt.steht_auf) && !e4d.schritt.karten.some((k) => k.gesperrt),
+    'v6550 · Schritt Detailgrad: drei Karten mit den Texten des Einrichtungsfensters (onboarding.js DETAILGRAD), Stand am Konto, ohne Partner nichts gesperrt');
+  FIX.einr_detailgrad = e4d;
+  const e5 = SC(await ruf(UA, 'einrichtung_gefuehrt', { antworten: { plz_wohnort: '33602', anlegerprofil: 'vor', veranlagung: 'splitting', kirchensteuer: 9, grenzsteuersatz: 42, bewertungsprofil: 'lage', detailgrad: 'experte' } }));
   ok(e5.schritt.id === 'verbindungen' && e5.schritt.verbindungen.length === 2 && e5.schritt.verbindungen.every((x) => !/passwort|token|schl[üu]ssel/i.test(JSON.stringify(x))), 'Schritt Verbindungen: ViVi und ImmoMetrica nur als Stand mit Link, keine Zugangsdaten');
   FIX.einr_verbindungen = e5;
 
   /* ══ C · Schreiben nur nach Bestätigung, nie ins fremde Konto ══ */
   console.log('C · Schreiben nur nach Bestätigung');
-  const ANT = { plz_wohnort: '33602', anlegerprofil: 'vor', veranlagung: 'splitting', kirchensteuer: 9, grenzsteuersatz: 42, bewertungsprofil: 'lage' };
+  const ANT = { plz_wohnort: '33602', anlegerprofil: 'vor', veranlagung: 'splitting', kirchensteuer: 9, grenzsteuersatz: 42, bewertungsprofil: 'lage', detailgrad: 3 };
   DB.bv['u-frei'] = { nutzer: 'u-frei', keys: { dp_investment_profile: JSON.stringify({ zinsbindung_default: 15, notar_pct: 1.4 }), dp_dealscore2_config: '{"x":1}', dp_dealscore_eigen: '1', dp_qc_mpi_auto: '1' }, stand: '2026-12-01T00:00:00Z' };
   const vorher = DB.schreiben.length;
   const e6 = SC(await ruf(UA, 'einrichtung_gefuehrt', { antworten: ANT, verbindungen_gesehen: true }));
@@ -213,6 +227,11 @@ const FIX = {};   /* gestellte Daten für G, aus den echten Werkzeugen */
   ok(blob.keys.dp_std_set === 'vor' && blob.keys.dp_dealscore2_preset === 'lage' && blob.keys.dp_dealscore2_config === undefined && blob.keys.dp_dealscore_eigen === undefined,
     'Anlegerprofil vor, Bewertungsprofil lage, eigene Gewichte gelöscht wie DealScore2.setActivePreset');
   ok(blob.mcp_gesetzt && blob.mcp_gesetzt.dp_dealscore2_preset && !blob.flow_angelegt, 'vorhandener Blob ohne Marke flow_angelegt (Server gewinnt beim Laden), Connector-Werte in mcp_gesetzt');
+  ok(blob.keys.dp_detailgrad_zuletzt === '3' && blob.mcp_gesetzt.dp_detailgrad_zuletzt && blob.mcp_gesetzt.dp_detailgrad_zuletzt.wert === '3'
+    && e6.zusammenfassung.some((z) => z.wort === 'Detailgrad' && /noch nicht am Konto/.test(z.alt) && z.neu === 'Experte'),
+    'v6550 · Detailgrad Experte am Konto (browser_vorgaben dp_detailgrad_zuletzt 3, in mcp_gesetzt), Rückfrage zeigt alt und neu');
+  ok(DB.sd['u-frei'] && DB.sd['u-frei'].onboarding_fertig && DB.sd['u-frei'].mcp_angelegt && e6.zusammenfassung.some((z) => z.wort === 'Einrichtungsfenster der App'),
+    'v6550 · alle Schritte durch: Ersteinrichtung der App erledigt (stammdaten onboarding_fertig), neuer Blob mit Marke mcp_angelegt');
   delete DB.bv['u-neu'];
   const ZN = zugang('u-neu', 75);
   const n1 = SC(await ruf(ZN, 'einrichtung_gefuehrt', { antworten: { anlegerprofil: 'ren' }, jetzt_speichern: true }));
@@ -226,6 +245,113 @@ const FIX = {};   /* gestellte Daten für G, aus den echten Werkzeugen */
   ok(JSON.parse(zus.dp_investment_profile).ek_quote_default === 5 && zus.dp_std_set === 'ren', 'App übernimmt die Werte beim Laden (vorgaben-sync.js zusammenfuehren: Eigenkapital 5 statt lokal 50, Set ren)');
   const un = SC(await ruf(UA, 'einrichtung_speichern', { antworten: ANT }));
   ok(un.ok === false && un.nicht_ausgefuehrt === true && !un.naechster_aufruf && /Nichts zu ändern/.test(un.hinweis || ''), 'nichts zu ändern: keine Rückfrage, kein Token');
+
+  /* ══ S · v6550 · Detailgrad und Stammdaten am Konto, jeder Einrichtungsschritt hat eine Entsprechung ══ */
+  console.log('S · Detailgrad, Stammdaten, Abschluss (v6550)');
+  {
+    /* Jeder Schritt des Einrichtungsfensters (onboarding.js SCHRITTE, Titel) hat im Connector eine Entsprechung: setzbar oder Link */
+    const schrittTitel = (quelle) => { const m = /var SCHRITTE = \[([\s\S]*?)\n  \];/.exec(quelle); return m ? (m[1].match(/titel: '([^']+)'/g) || []).map((x) => x.slice(8, -1)) : []; };
+    const deckung = (titel, schritte) => titel.filter((t) => { const s = schritte.find((x) => x.titel === t); return !s || (s.app && !(s.tab || s.zu)); });
+    const appTitel = schrittTitel(ob);
+    ok(appTitel.length === 7 && deckung(appTitel, ER.SCHRITTE).length === 0 && ER.SCHRITTE.filter((s) => s.app).every((s) => s.satz && (s.tab || s.zu)),
+      'jeder der ' + appTitel.length + ' Schritte des Einrichtungsfensters hat im Connector eine Entsprechung, was nur in der App geht, mit Link und Begründung');
+    ok(deckung(appTitel.concat(['Neuer Schritt der App']), ER.SCHRITTE).length === 1, 'Gegenprobe: ein neuer Schritt im Einrichtungsfenster ohne Entsprechung wird erkannt');
+    /* Detailgrad: Klartext, Zahl, Abkürzung, Unsinn */
+    const d1 = ER.pruefeAntworten({ detailgrad: 'Fortgeschritten' }), d2 = ER.pruefeAntworten({ detailgrad: '1' }), d3 = ER.pruefeAntworten({ detailgrad: 'Exp' }), d4 = ER.pruefeAntworten({ detailgrad: 'Profi' });
+    ok(d1.gueltig.detailgrad === 2 && d2.gueltig.detailgrad === 1 && d3.abgewiesen.length === 1 && d4.abgewiesen.length === 1 && d4.abgewiesen[0].erlaubte_werte.length === 3,
+      'Detailgrad: „Fortgeschritten“ wird 2, „1“ wird 1, „Exp“ und „Profi“ abgewiesen mit den drei erlaubten Werten');
+    /* Partner-Deckel: Kunde mit Platz, Partner hat Fortgeschritten gewählt */
+    const UK = zugang('u-kunde', 76);
+    DB.bv['u-kunde'] = { nutzer: 'u-kunde', keys: { dp_detailgrad_zuletzt: '1' }, stand: '2026-12-01T00:00:00Z' };
+    const k1 = SC(await ruf(UK, 'einrichtung_gefuehrt', { schritt: 'detailgrad', antworten: { detailgrad: 3 } }));
+    ok(k1.abgewiesen && k1.abgewiesen.some((x) => x.feld === 'detailgrad' && /Partner/.test(x.grund)) && k1.schritt.karten.find((k) => k.wert === 3).gesperrt && !k1.schritt.karten.find((k) => k.wert === 2).gesperrt
+      && k1.schritt.steht_auf === 'Einsteiger' && k1.aktuell.detailgrad_max === 'Fortgeschritten',
+      'Partner-Deckel: Experte abgewiesen und gesperrt, Fortgeschritten frei, Stand am Konto Einsteiger');
+    const vorK = DB.schreiben.length;
+    const k2 = SC(await ruf(UK, 'einrichtung_speichern', { antworten: { detailgrad: 3 } }));
+    ok(k2.ok === false && DB.schreiben.length === vorK && DB.bv['u-kunde'].keys.dp_detailgrad_zuletzt === '1', 'Partner-Deckel: einrichtung_speichern mit Experte schreibt nichts');
+    const k3 = SC(await ruf(UK, 'einrichtung_gefuehrt', { antworten: { detailgrad: 2 }, jetzt_speichern: true }));
+    await ruf(UK, k3.naechster_aufruf.name, k3.naechster_aufruf.arguments);
+    ok(DB.bv['u-kunde'].keys.dp_detailgrad_zuletzt === '2' && DB.schreiben.length === vorK + 1, 'Partner-Deckel: Fortgeschritten nach dem Ja gespeichert (EIN Schreiben)');
+    const k4 = SC(await ruf(UA, 'einrichtung_gefuehrt', { schritt: 'detailgrad', antworten: { detailgrad: 3 } }));
+    ok(!k4.abgewiesen && !k4.schritt.karten.some((k) => k.gesperrt), 'Gegenprobe: ohne Partner ist Experte frei');
+    /* Stammdaten: neue Felder, vorhandenes Logo bleibt, Grenzen */
+    DB.sd['u-sd'] = { nutzer: 'u-sd', settings: { user_name: 'Alt Muster', pdf_logo_b64: 'data:image/png;base64,AAAA', user_steuernummer: '000/000/0000' }, onboarding_fertig: '2026-11-01T00:00:00Z' };
+    const US = zugang('u-sd', 77);
+    const sA = { name: 'Erika Muster', firma: 'Muster Invest GmbH', anschrift_strasse: 'Musterweg 1', anschrift_plz: '12345', anschrift_ort: 'Musterstadt', telefon: '+49 30 1234567', email: 'erika@example.test', webseite: 'www.example.test' };
+    const s1 = SC(await ruf(US, 'einrichtung_gefuehrt', { antworten: sA, jetzt_speichern: true }));
+    ok(s1.schritte.find((x) => x.id === 'daten').stand === 'fertig' && s1.zusammenfassung.some((z) => z.wort === 'Name' && z.alt === 'Alt Muster' && z.neu === 'Erika Muster') && s1.zusammenfassung.some((z) => z.wort === 'Firma' && z.alt === 'leer')
+      && !s1.zusammenfassung.some((z) => z.wort === 'Einrichtungsfenster der App'),
+      'Stammdaten: Schritt Daten fertig, Rückfrage mit alt und neu, Abschluss nur wenn alle Schritte durch');
+    const vorS = DB.sdSchreiben.length;
+    await ruf(US, s1.naechster_aufruf.name, s1.naechster_aufruf.arguments);
+    const sd = DB.sd['u-sd'];
+    ok(DB.sdSchreiben.length === vorS + 1 && sd.settings.user_name === 'Erika Muster' && sd.settings.user_company === 'Muster Invest GmbH' && sd.settings.pdf_plz === '12345' && sd.settings.pdf_email === 'erika@example.test'
+      && sd.settings.pdf_logo_b64 === 'data:image/png;base64,AAAA' && sd.settings.user_steuernummer === '000/000/0000' && !sd.mcp_angelegt && sd.onboarding_fertig === '2026-11-01T00:00:00Z',
+      'Stammdaten nach dem Ja: Felder wie js/settings.js (user_name, user_company, pdf_plz, pdf_email), Logo und Steuernummer bleiben, keine Marke bei vorhandenem Blob');
+    const s2 = ER.pruefeAntworten({ email: 'kein-at', anschrift_plz: '123', name: '<b>x</b>', telefon: 'abc', firma: 'x'.repeat(101), webseite: 'www.ok.test' });
+    ok(s2.abgewiesen.map((x) => x.feld).sort().join() === 'anschrift_plz,email,firma,name,telefon' && s2.gueltig.webseite === 'www.ok.test',
+      'Stammdaten-Grenzen: E-Mail, PLZ, spitze Klammern, Telefon, Länge abgewiesen, Webseite angenommen');
+    const s3 = SC(await ruf(US, 'einrichtung_gefuehrt', { schritt: 'daten' }));
+    ok(s3.schritt.fragen.find((q) => q.feld === 'name').steht_auf === 'Erika Muster' && !s3.schritt.fragen.some((q) => /steuernummer|logo|uid/i.test(q.feld)) && /zu=einstellungen/.test(s3.schritt.in_der_app.link),
+      'Schritt Daten zeigt den Stand am Konto, Logo, Steuernummer und USt-ID nur in der App');
+    FIX.einr_daten = s3;
+    /* Hilfe als Schritt aufgerufen: Link, nichts zu setzen */
+    const s4 = SC(await ruf(US, 'einrichtung_gefuehrt', { schritt: 'hilfe' }));
+    ok(s4.schritt.id === 'hilfe' && /zu=hilfe/.test(s4.schritt.in_der_app.link) && s4.schritt.fragen.length === 0, 'Schritt Hilfe: Rundgang und Pilot als Link in die App');
+    const s5 = SC(await ruf(UA, 'dealpilot_start', {}));
+    ok(s5.konto.detailgrad === 'Experte', 'Start zeigt den Detailgrad des Kontos');
+    /* Markdown ohne Ansicht: Detailgrad-Karten mit Marktbericht-Stufe, kein Gedankenstrich */
+    const md = ER.markdown(FIX.einr_detailgrad);
+    ok(/Experte \[3\]/.test(md) && /Marktbericht Stufe 3/.test(md) && !/–/.test(md), 'Text ohne Ansicht: drei Stufen mit Marktbericht-Stufe, ohne Gedankenstrich');
+  }
+  /* vorgaben-sync.js und konto-stammdaten.js echt im vm: Browser, Server, Neuladen */
+  {
+    const quelleVS = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'vorgaben-sync.js'), 'utf8');
+    const quelleKS = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'konto-stammdaten.js'), 'utf8');
+    async function browser(quelle, serverWert, lokal, besitzerKey) {
+      const lsDaten = Object.assign({}, lokal), ssDaten = {}, puts = [];
+      let neu = 0; const timer = [];
+      function St(d) { this.d = d; }
+      St.prototype.getItem = function (k) { return Object.prototype.hasOwnProperty.call(this.d, k) ? this.d[k] : null; };
+      St.prototype.setItem = function (k, v) { this.d[k] = String(v); };
+      St.prototype.removeItem = function (k) { delete this.d[k]; };
+      const ls = new St(lsDaten), ss = new St(ssDaten);
+      const w = { console, Storage: St, localStorage: ls, sessionStorage: ss, location: { reload: () => { neu++; } }, addEventListener: () => {}, dispatchEvent: () => true,
+        CustomEvent: function (t, o) { this.type = t; this.detail = o && o.detail; }, setTimeout: (f) => { timer.push(f); return timer.length; }, clearTimeout: () => {},
+        Auth: { isApiMode: () => true, getSession: () => ({ userId: 'u-1' }),
+          apiCall: async (url, o) => { if (o && o.method === 'PUT') { puts.push(JSON.parse(JSON.stringify(o.body.wert))); return { ok: true }; } return { wert: serverWert ? JSON.parse(JSON.stringify(serverWert)) : null }; } } };
+      w.window = w;
+      if (besitzerKey) lsDaten[besitzerKey] = 'u-1';
+      vm.createContext(w); vm.runInContext(quelle, w);
+      for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+      return { ls: lsDaten, puts, neu: () => neu, timer, w };
+    }
+    const SRV = { nutzer: 'u-1', keys: { dp_std_set: 'vor', dp_dealscore2_preset: 'lage' }, stand: '2026-12-01T00:00:00Z' };
+    const LOK = { dp_std_set: 'vor', dp_dealscore2_preset: 'lage', dp_detailgrad_zuletzt: '3' };
+    const b1 = await browser(quelleVS, SRV, LOK, 'dp_vorgaben_nutzer');
+    ok(b1.ls.dp_detailgrad_zuletzt === '3' && b1.neu() === 0 && b1.puts.length === 1 && b1.puts[0].keys.dp_detailgrad_zuletzt === '3' && b1.puts[0].keys.dp_std_set === 'vor',
+      'vorgaben-sync: Konto ohne Detailgrad, Browser Experte: bleibt Experte, geht ans Konto hoch, kein Neuladen (Nachzug)');
+    const b0 = await browser(quelleVS.replace("var NACHZUG = ['dp_detailgrad_zuletzt'];", 'var NACHZUG = [];'), SRV, LOK, 'dp_vorgaben_nutzer');
+    ok(b0.ls.dp_detailgrad_zuletzt === undefined && b0.neu() === 1, 'Gegenprobe: ohne Nachzug löscht „Server gewinnt“ den Browserwert und lädt neu (der Fehler, den der Nachzug verhindert)');
+    const b2 = await browser(quelleVS, Object.assign({}, SRV, { keys: Object.assign({}, SRV.keys, { dp_detailgrad_zuletzt: '1' }) }), LOK, 'dp_vorgaben_nutzer');
+    ok(b2.ls.dp_detailgrad_zuletzt === '1' && b2.neu() === 1 && b2.puts.length === 0, 'vorgaben-sync: Detailgrad am Konto (z. B. aus Claude) gewinnt beim Laden, einmal neu laden, nichts hochgeschrieben');
+    b2.w.localStorage.setItem('dp_detailgrad_zuletzt', '2'); b2.timer.splice(0).forEach((f) => f());
+    ok(b2.puts.length === 1 && b2.puts[0].keys.dp_detailgrad_zuletzt === '2', 'vorgaben-sync: Umschalten in der App geht ans Konto (setItem abgefangen)');
+    const b3 = await browser(quelleVS, { nutzer: 'u-1', keys: { dp_detailgrad_zuletzt: '2', dp_std_set: 'ren' }, flow_angelegt: { am: 'x', felder: [] }, mcp_gesetzt: { dp_detailgrad_zuletzt: { wert: '2', am: 'x' } } }, LOK, 'dp_vorgaben_nutzer');
+    ok(b3.ls.dp_detailgrad_zuletzt === '2' && b3.ls.dp_std_set === 'vor' && b3.puts.length === 1 && b3.puts[0].keys.dp_detailgrad_zuletzt === '2',
+      'vorgaben-sync: neu angelegter Blob (flow_angelegt): was der Connector gesetzt hat (mcp_gesetzt) gewinnt, der Rest bleibt lokal');
+    const b4 = await browser(quelleVS, SRV, { dp_std_set: 'vor', dp_dealscore2_preset: 'lage' }, 'dp_vorgaben_nutzer');
+    ok(b4.puts.length === 0 && b4.neu() === 0 && b4.ls.dp_detailgrad_zuletzt === undefined, 'vorgaben-sync: weder Konto noch Browser kennen einen Detailgrad: nichts geschrieben, nichts neu geladen');
+    /* konto-stammdaten.js: vom Connector angelegt → lokale Felder bleiben, Connector-Felder gewinnen, danach ganz hoch */
+    const k1 = await browser(quelleKS, { nutzer: 'u-1', settings: { user_name: 'Erika Muster' }, onboarding_fertig: '2026-12-08T00:00:00Z', mcp_angelegt: { am: 'x', felder: ['user_name'] } },
+      { dp_user_settings: JSON.stringify({ user_name: 'Alt', pdf_logo_b64: 'LOGO', pdf_city: 'Musterstadt' }) }, 'dp_stammdaten_nutzer');
+    const kl = JSON.parse(k1.ls.dp_user_settings);
+    ok(kl.user_name === 'Erika Muster' && kl.pdf_logo_b64 === 'LOGO' && kl.pdf_city === 'Musterstadt' && k1.ls['dp_onboarding_done_v1:u-1'] && k1.puts.length === 1 && !k1.puts[0].mcp_angelegt && k1.puts[0].settings.pdf_logo_b64 === 'LOGO',
+      'konto-stammdaten: Blob aus Claude (mcp_angelegt): Name aus Claude, Logo und Ort bleiben, Ersteinrichtung erledigt, Stand ganz hochgeschrieben');
+    const k0 = await browser(quelleKS, { nutzer: 'u-1', settings: { user_name: 'Erika Muster' } }, { dp_user_settings: JSON.stringify({ user_name: 'Alt', pdf_logo_b64: 'LOGO' }) }, 'dp_stammdaten_nutzer');
+    ok(JSON.parse(k0.ls.dp_user_settings).pdf_logo_b64 === undefined, 'Gegenprobe: ohne Marke gilt „Server gewinnt“ ganz (darum trägt ein neuer Blob aus Claude die Marke)');
+  }
 
   /* ══ D · Quick-Check geführt == quickcheck_auswertung == App ══ */
   console.log('D · Quick-Check geführt');
@@ -371,7 +497,7 @@ if(m.method==='tools/call'){window.__calls.push(m.params);const a=ANTWORT[m.para
 if(m.method==='ui/message'||m.method==='ui/open-link'){window.__msgs.push(m.params);return f.contentWindow.postMessage({jsonrpc:'2.0',id:m.id,result:{}},'*');}
 if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{content:[],structuredContent:${JSON.stringify(fx)}}},'*');});
 </script></body></html>`;
-  const FAELLE = { start: FIX.start, start_marke: FIX.start_marke, einr_anleger: FIX.einr_anleger, einr_bewertung: FIX.einr_bewertung, einr_verbindungen: FIX.einr_verbindungen, einr_zusammenfassung: FIX.einr_zusammenfassung,
+  const FAELLE = { start: FIX.start, start_marke: FIX.start_marke, einr_anleger: FIX.einr_anleger, einr_bewertung: FIX.einr_bewertung, einr_verbindungen: FIX.einr_verbindungen, einr_zusammenfassung: FIX.einr_zusammenfassung, einr_detailgrad: FIX.einr_detailgrad, einr_daten: FIX.einr_daten,
     einr_rueckfrage: FIX.einr_rueckfrage, einr_gespeichert: FIX.einr_gespeichert, neu_wahl: FIX.neu_wahl, neu_eigen: FIX.neu_eigen, qc_schritt: FIX.qc_schritt, qc_ergebnis: FIX.qc_ergebnis,
     qc_bestand: FIX.qc_bestand, haus_schritt: FIX.haus_schritt, haus_ergebnis: FIX.haus_ergebnis };
   let aktuell = ansicht;
@@ -447,6 +573,14 @@ if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrp
     await js(`${D}.querySelector('[data-einr="weiter"]').click()`); await new Promise((r) => setTimeout(r, 400));
     const c2 = await js('window.__calls');
     ok(c2.length === 1 && c2[0].name === 'einrichtung_gefuehrt' && c2[0].arguments.antworten.anlegerprofil === 'vor' && /Steuer/.test(await js(`${D}.body.innerText`)), 'Weiter: einrichtung_gefuehrt mit anlegerprofil vor, nächster Schritt Steuer');
+    /* v6550 · Detailgrad: Karte anklicken, dann Weiter */
+    await laden('einr_detailgrad', 'light', 390);
+    await js(`${D}.querySelector('[data-wahl="detailgrad"][data-wert="2"]').click()`); await new Promise((r) => setTimeout(r, 100));
+    ok(await js(`${D}.querySelector('[data-wert="2"]').classList.contains('an')`) && (await js('window.__calls.length')) === 0 && /Marktbericht Stufe 2/.test(await js(`${D}.body.innerText`)),
+      'v6550 · Karte Fortgeschritten anklicken: gewählt (mit Marktbericht-Stufe), noch kein Aufruf');
+    await js(`${D}.querySelector('[data-einr="weiter"]').click()`); await new Promise((r) => setTimeout(r, 400));
+    const c7 = await js('window.__calls');
+    ok(c7.length === 1 && c7[0].name === 'einrichtung_gefuehrt' && String(c7[0].arguments.antworten.detailgrad) === '2', 'v6550 · Weiter: einrichtung_gefuehrt mit detailgrad 2, gespeichert wird erst nach der Rückfrage');
     await laden('qc_schritt', 'light', 390);
     await js(`(()=>{const i=${D}.querySelector('input[data-feld="kaufpreis"]');i.value='180.000';})()`);
     await js(`${D}.querySelector('[data-qc="weiter"]').click()`); await new Promise((r) => setTimeout(r, 400));
