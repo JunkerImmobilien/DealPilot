@@ -102,7 +102,8 @@ html body .wa-raster2.wa-z2 > .f.wa-aus { display: none !important; }
 .oe-ud { border: 1px solid var(--border, #E6E1D6); border-radius: 10px; background: var(--creme, #FDFCFA); padding: 10px 12px 8px; font: 400 12px/1.45 Inter, system-ui, sans-serif; }
 .oe-ud-gleich { padding: 8px 12px; }
 .oe-ud-kopf { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
-/* v6760a · gemessen: die Knopf-Regeln des Reiters gaben dem Kopf Rahmen und Fläche, deshalb hier mit !important */
+/* v6760a/b · gemessen (CSS.getMatchedStylesForNode): `.sec button:not(…)` mit acht :not() (Spezifität 0,9,1, !important) gab
+   Kopf und Pfeilen Rahmen, Weiß und Radius 8 px und schlug jede Regel hier. Die Knöpfe tragen deshalb .btn-clean (dort ausgenommen). */
 html body .oe-ud .oe-ud-auf { display: inline-flex !important; align-items: center; gap: 6px; border: 0 !important; background: transparent !important; box-shadow: none !important;
   padding: 2px 0 !important; margin: 0 !important; height: auto !important; min-height: 0 !important; cursor: pointer; color: inherit; }
 .oe-ud-chev { color: var(--wl-b8932f, #b8932f); font-size: 10px; width: 10px; }
