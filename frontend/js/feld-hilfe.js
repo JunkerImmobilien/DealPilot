@@ -26,7 +26,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var DS2 = ['ds2_zustand', 'ds2_energie', 'makrolage', 'mikrolage', 'ds2_bevoelkerung', 'ds2_nachfrage', 'ds2_wertsteigerung', 'ds2_entwicklung',
              'ausst_aussenwaende', 'ausst_dach', 'ausst_fenster', 'ausst_innenwaende', 'ausst_decken', 'ausst_fussboeden', 'ausst_sanitaer', 'ausst_heizung', 'ausst_technik'];
-  var _pop = null, _timer = null, _aktiv = null;
+  var _pop = null, _timer = null, _aktiv = null, _aktivFeld = null;
 
   function modusAn() {
     try { return !(window.DpTip && typeof DpTip.getMode === 'function' && DpTip.getMode() === 'off'); } catch (e) { return true; }
@@ -56,21 +56,45 @@
     if (el && /^(eq_|mod_)/.test(id)) teile.push(/^mod_/.test(id) ? 'Modernisierungspunkte nach Anlage 2 ImmoWertV (Restnutzungsdauer)' : 'Vorschlag der Standardstufe je Gewerk (Anlage 4 ImmoWertV)');
     return teile;
   }
-  function textFuer(f) {
-    var el = f.querySelector('input,select,textarea'); if (!el) return null;
-    var tipBtn = f.querySelector('.dp-tip[data-tip-id]');
-    var id = tipBtn && tipBtn.getAttribute('data-tip-id');
-    var t = id && window.DpTooltips && window.DpTooltips.content && window.DpTooltips.content[id];
-    var titel = beschriftung(f) || (t && t.title) || el.id;
-    if (t) return { titel: t.title || titel, body: t.body || '', zusatz: t.paragraph ? ('§ ' + String(t.paragraph).replace(/^§\s*/, '')) : '', gepflegt: true, id: el.id };
+  /* feld-erklaerungen-1 (v6730) · Marcel 08.12.2026: „es müssen auch Erklärungen her für die anderen Felder“.
+     Texte je Feld-id aus js/data/feld-erklaerungen.js (EINE Datendatei). Reihenfolge: gepflegter Tooltip
+     am ERSTEN Feld des Kastens, dann die Datendatei, dann title, Label-title, Hinweiszeile. Ein Kasten mit
+     mehreren Feldern (Bankstand, Halter, Vollgeschosse) erklärt jetzt das Feld unter der Maus. */
+  var FELD = 'input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea';
+  function tipInhalt(id) { var c = window.DpTooltips && window.DpTooltips.content; return (id && c && c[id]) || null; }
+  function erklaerung(id) { var E = window.DpFeldErklaerungen && window.DpFeldErklaerungen.texte; return (id && E && E[id]) || null; }
+  function eigenesLabel(el) {
+    var l = el.closest && el.closest('label'); if (l) return l;
+    if (el.id) { try { return document.querySelector('label[for="' + el.id.replace(/"/g, '') + '"]'); } catch (e) {} }
+    return null;
+  }
+  function zeilenName(f) {
+    var n = f && f.querySelector && f.querySelector('.ass-l, .fesh-name'); if (!n) return '';
+    var k = n.cloneNode(true); k.querySelectorAll('button').forEach(function (x) { x.remove(); });
+    return k.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function par(p) { return p ? ('§ ' + String(p).replace(/^§\s*/, '')) : ''; }
+  function textFuer(f, el) {
+    var erstes = f && f.querySelector && f.querySelector(FELD);
+    el = el || erstes; if (!el) return null;
+    var istErstes = (el === erstes);
+    var tipBtn = istErstes && f.querySelector('.dp-tip[data-tip-id]');
+    var t = tipBtn && tipInhalt(tipBtn.getAttribute('data-tip-id'));
+    var lab = eigenesLabel(el);
+    var titel = (lab && f && f.contains(lab) && !istErstes ? lab.textContent.replace(/\s+/g, ' ').replace(/\*/g, '').trim() : '') || (f && f.classList && f.classList.contains('f') ? beschriftung(f) : '') || zeilenName(f) || (lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '') || (t && t.title) || el.id;
+    if (t) return { titel: t.title || titel, body: t.body || '', zusatz: par(t.paragraph), gepflegt: true, id: el.id };
+    var e = erklaerung(el.id);
+    if (e && e.tip) { var tt = tipInhalt(e.tip); if (tt) return { titel: tt.title || titel, body: tt.body || '', zusatz: par(tt.paragraph), gepflegt: true, id: el.id }; }
     var w = wofuer(el.id);
-    var hint = f.querySelector('.hint, .cf-hint, .dz-sub');
-    var body = (el.getAttribute('title') || (el.querySelector && el.querySelector('option[selected]') ? '' : '') || (hint ? hint.textContent.trim() : '') || (el.placeholder ? 'Beispiel: ' + el.placeholder : ''));
+    if (e && e.text) return { titel: titel, body: e.text, zusatz: par(e.par), wofuer: w, gepflegt: true, id: el.id };
+    if (!lab && istErstes && f) lab = f.querySelector('label');
+    var hint = istErstes && f && f.querySelector('.hint, .cf-hint, .dz-sub');
+    var body = (el.getAttribute('title') || (lab && lab.getAttribute('title')) || (hint ? hint.textContent.trim() : '') || (el.placeholder ? 'Beispiel: ' + el.placeholder : ''));
     return { titel: titel, body: body, wofuer: w, gepflegt: false, id: el.id };
   }
-  function zeigen(f) {
+  function zeigen(f, el) {
     if (!modusAn()) return;
-    var d = textFuer(f); if (!d) return;
+    var d = textFuer(f, el); if (!d) return;
     verstecken();
     var pop = document.createElement('div');
     pop.className = 'dp-tip-popup dp-feldhilfe-popup';
@@ -94,25 +118,54 @@
     if (r.bottom + pr.height + 16 > window.innerHeight) top = r.top - pr.height - 4;
     if (top < 8) top = 8;
     pop.style.top = top + 'px'; pop.style.left = left + 'px';
-    _pop = pop; _aktiv = f;
+    _pop = pop; _aktiv = f; _aktivFeld = el || null;
   }
-  function verstecken() { if (_pop && _pop.parentNode) _pop.parentNode.removeChild(_pop); _pop = null; _aktiv = null; }
+  function verstecken() { if (_pop && _pop.parentNode) _pop.parentNode.removeChild(_pop); _pop = null; _aktiv = null; _aktivFeld = null; }
+
+  /* Wo steht die Maus (oder der Finger)? → [Kasten, Feld]. Der Kasten ist der Feldkasten .f, sonst (Kacheln,
+     Prognose-Zeilen, Haken mit eigenem Label) das Label oder die Zeile um ein Feld mit Erklärung. */
+  function ziel(t) {
+    if (!t || !t.closest) return null;
+    if (t.closest('.dp-tip, .oe-btn, button, .dp-feldhilfe-popup')) return null;
+    var el = null;
+    if (t.matches && t.matches(FELD)) el = t;
+    else { var l = t.closest('label'); if (l) el = l.control || l.querySelector(FELD); }
+    var f = t.closest('.f');
+    if (f && f.classList.contains('dp-gt-zelle')) return null;   /* v6590e · Gewerke-Stufe: js/gewerke-tipps.js */
+    if (f) { if (el && !f.contains(el)) el = null; return [f, el]; }
+    var zeile = t.closest('.ass-row, .fesh-tile, label');
+    if (!el && zeile) el = zeile.querySelector(FELD);
+    if (el && el.id && erklaerung(el.id)) return [zeile || el, el];
+    return null;
+  }
 
   function verdrahten() {
     document.addEventListener('mouseover', function (e) {
-      var f = e.target.closest && e.target.closest('.f');
-      if (!f || f === _aktiv) return;
-      if (e.target.closest('.dp-tip, .oe-btn, button')) return;
-      /* v6590e · Standardstufe je Gewerk: dort zeigt js/gewerke-tipps.js die Stufenbeschreibung (Anlage 4); zwei Fenster überlagerten sich (gemessen 1280 px) */
-      if (f.classList.contains('dp-gt-zelle')) return;
+      var z = ziel(e.target); if (!z) return;
+      var f = z[0], el = z[1];
+      /* Im selben Kasten nur neu, wenn die Maus auf ein anderes Feld mit eigener Erklärung wechselt */
+      if (f === _aktiv && (!el || el === _aktivFeld || !(el.id && erklaerung(el.id)))) return;
       clearTimeout(_timer);
-      _timer = setTimeout(function () { zeigen(f); }, 300);
+      _timer = setTimeout(function () { zeigen(f, el); }, 300);
     });
     document.addEventListener('mouseout', function (e) {
-      var f = e.target.closest && e.target.closest('.f'); if (!f) return;
-      var nach = e.relatedTarget; if (nach && f.contains(nach)) return;
+      var nach = e.relatedTarget;
+      var kasten = _aktiv || (e.target.closest && e.target.closest('.f'));
+      if (!kasten || !kasten.contains(e.target)) { clearTimeout(_timer); return; }
+      if (nach && kasten.contains(nach)) return;
       clearTimeout(_timer); verstecken();
     });
+    /* Handy (kein Hover): Antippen der BESCHRIFTUNG zeigt die Erklärung. Nie preventDefault, das Feld bleibt
+       bedienbar, das Antippen des Feldes selbst öffnet nichts. Tippen daneben schließt. */
+    document.addEventListener('click', function (e) {
+      var ohneHover = false; try { ohneHover = window.matchMedia('(hover: none)').matches; } catch (x) {}
+      if (!ohneHover || !modusAn()) return;
+      var t = e.target;
+      if (_pop && !(t.closest && t.closest('.dp-feldhilfe-popup'))) verstecken();
+      if (!t.closest || t.matches(FELD) || !t.closest('label')) return;
+      var z = ziel(t); if (!z) return;
+      zeigen(z[0], z[1]);
+    }, true);
     document.addEventListener('scroll', verstecken, true);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') verstecken(); });
     bodyKlasse();
