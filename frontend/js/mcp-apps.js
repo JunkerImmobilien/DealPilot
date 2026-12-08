@@ -278,7 +278,7 @@
   /* v6270 · Skill „DealPilot und ViVi“ (Marcel 06.12.2026: „einen Skill bauen, der unseren MCP und den von ViVi nimmt … unter
      Verbindungen bzw. MCP angeben, mit Anleitung“). Quelle Dateien/MCP/skills/dealpilot-vivi, ZIP aus tools/skill-zip-bauen.mjs,
      Anleitung Dateien/MCP/ANLEITUNG-SKILL-VIVI.md. In ChatGPT gibt es keine Skills, dort derselbe Ablauf als Prompt „Abrechnung mit ViVi“. */
-  var SKILL_ZIP = 'downloads/dealpilot-vivi-skill.zip?v=v6460a';   /* v6460a · Skill um mietpotenzial_objekt und mietpotenzial_portfolio · v6450 · Skill um marktzinsen, objekt_zielbild, objekt_steuer und Hochrechnung · v6430 · Skill um Buchhaltung mit ViVi und Hilfe und Fachfragen · v6420 · Skill um objekt_termine, objekt_verkauf, objekt_versicherungen, objekt_energie ergänzt */
+  var SKILL_ZIP = 'downloads/dealpilot-vivi-skill.zip?v=v6580';   /* v6580 · Skill mit Erklärung, Einstieg, allen Funktionen, Prüfung der Verbindungen zu Beginn und Makler-Hub · v6460a · Skill um mietpotenzial_objekt und mietpotenzial_portfolio · v6450 · Skill um marktzinsen, objekt_zielbild, objekt_steuer und Hochrechnung · v6430 · Skill um Buchhaltung mit ViVi und Hilfe und Fachfragen · v6420 · Skill um objekt_termine, objekt_verkauf, objekt_versicherungen, objekt_energie ergänzt */
   function skillSchritte() {
     return '<details id="dpcv-skill" class="dpcv-gpt" style="margin-top:6px">'
       + '<summary class="dpcv-h" style="cursor:pointer;list-style:revert">Skill für Abrechnungen mit ViVi</summary>'
