@@ -47048,3 +47048,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** ee4d2b23b (staging), Doku danach.
 - **Nachweis:** `mcp-hub-assistent-pruefen` 105 (mit Chrome, Gegenproben), `--live` 7/7 im Container; `hub-dp-pruefen` 71, `mcp-makler-pruefen` 103, `mcp-knoepfe-pruefen` 73, alle `mcp-*`, `mcp-pruefen` 166, `hub-linien-pruefen` 36, `vorschau-pruefen` RC 0. Staging-Backend neu gebaut, healthy.
 - **Rest:** Prod erst nach Marcels Hub-Abnahme (Backend-Build). Staging hat kein `HUB_MCP_SECRET`, ein Durchlauf gegen den echten Hub geht erst auf Prod.
+
+## Rollout-Journal · 08.12.2026 · v6560 Connector: Partner-Portal (nur Staging)
+
+- **Was:** `services/mcp/partnerPortal.js`, 13 Werkzeuge nur für Partner: lesen mit Ansicht `partner_einladungen`, `partner_plaetze`, `partner_marke`, `partner_aufgaben`, `partner_meldungen`, schreiben über das Bestätigungstor `partner_kunde_einladen`, `partner_einladung_widerrufen`, `partner_platz_zuweisen`, `partner_aufgabe_anlegen`, `partner_aufgabe_erinnern`, `partner_aufgabe_abschliessen`, `partner_uebergabe_widerrufen`, `partner_meldungen_gelesen`. Ansicht `partner-v6560.html` mit Portal-Leiste. Nichts mit Geld oder Stripe. Bestand: `Dateien/MCP/BERICHT-partner-portal-mcp-2026-12-08.md`.
+- **Commit:** `32d72ea15` (v6560), Zusammenführung mit v6550/v6570/v6590 `e17f71b23`, `fc3df7851`, auf `staging` gepusht, Backend auf Staging neu gebaut.
+- **Nachweis:** `mcp-partner-portal-pruefen` 106 (Browser, Bilder `Dateien/MCP/ansichten-partner-portal/`), `.live.cjs` auf Staging alles grün (Testkonto, abgeräumt), `mcp-partner-pruefen.live.cjs` grün, alle `mcp-*`, `mcp-pruefen`, `hub-dp`, `partner-kunden`, `objekt-uebergabe`, `vorschau`, `buster-ebenen`, `claude-pilot` RC 0.
+- **Rest:** In Claude mit einem Partnerkonto abnehmen. Logo als Bild in `partner_marke` offen (Entscheidung Marcel). Prod nicht.
