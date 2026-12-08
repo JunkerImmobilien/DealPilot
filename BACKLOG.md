@@ -8,6 +8,14 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6730 feld-erklaerungen-1: Erklärung beim Überfahren für jedes Eingabefeld (Objekt, Investition, Miete, Steuer, Finanzierung, Bewirtschaftung) · FERTIG 08.12.2026, Staging ace921ef9 / 28143574e (nicht Prod)
+
+**Befund (gemessen, `tools/feld-erklaerungen-pruefen.mjs`):** 349 Eingabefelder in den Reitern s0 bis s5, davon zeigte die Hover-Hilfe (`feld-hilfe.js`) nur bei **130 (37 %)** eine Erklärung. Der Rest bekam nur Beschriftung, Platzhalter („Beispiel: 1.800“) oder „Pflicht für Stufe 3“. Drei Ursachen: Texte fehlten (Erbbauzins, Restlaufzeit, Hinterland, Flurstück …), feld-hilfe nahm in einem Feldkasten immer den Text des ERSTEN Feldes (Bankstand, Halter, Vollgeschosse unter „Anzahl Etagen“), und Felder ohne Feldkasten (Sanierungskacheln, Prognose-Zeilen mit vorhandenem Tooltip, Haken) hatten gar keine Hover-Hilfe.
+
+**Gebaut:** EINE Datendatei `frontend/js/data/feld-erklaerungen.js` (195 Felder, eigener Text mit Rechtsgrundlage oder Verweis auf einen vorhandenen Tooltip, z. B. die Anlage-2-Texte `rnd.mod_*` für „modernisiert“), feld-hilfe erklärt das Feld unter der Maus, Label-title als Rückfall, am Handy Antippen der Beschriftung (kein preventDefault). Gewerke-Stufe bleibt bei gewerke-tipps.js. Nachher **325 von 349 (93 %)**, alle Pflicht-Reiter 100 %. `tooltip-content.js` tab3.marktmiete nannte einen Portalnamen, raus. Prüfer `tools/feld-erklaerungen-pruefen.mjs` (Abdeckung, Textregeln, Verdrahtung, Gegenproben), Browser `tools/feld-erklaerungen-browser.mjs` (Staging, Headless, schreibt nichts). Tabelle je Feld: `Dateien/Konzepte/Feld-Erklaerungen-Abdeckung-2026-12-08.md`, Bilder `Dateien/Demos/feld-erklaerungen-2026-12-08/`.
+
+**Offen:** siehe „Feld-Erklärungen: Rest“ unter Offen. Marcel liest die Fachtexte gegen (Fachfragen im Rollout-Journal). Prod.
+
 ## ✓ v6690 / v6690a Marktberichte am Objekt kompakt: nur der jüngste in der Kopfzeile, Fenster „Alle Berichte“, Ausblenden statt Löschen · FERTIG 08.12.2026, Staging ceaeb608e / e70b21696 (nicht Prod)
 
 **Befund:** Die v6640-Liste stand mit 11 Berichten und 6 Vorschlägen (581 px) in der Box „Marktbericht abrufen“. Jetzt steht in der Kopfzeile der Box nur der jüngste eingeblendete Bericht (Datum, Stufe, Wert, Ansehen, PDF, „Alle Berichte (n)“, bei Kapitalanlage „in Deal-Aktion →“), 1280 px in einer Zeile, 390 px darunter. „Alle Berichte“ öffnet in beiden Modi das Fenster „Marktberichte dieses Objekts“ (Boarding-Rahmen, nur Schließen/×/Esc) mit Ansehen, PDF, Werte übernehmen, Ausblenden, Vorschlägen und „Ausgeblendet“. Löschen = Ausblenden über den Merker `#_mb_ausgeblendet` am Objekt, ohne Backend, Kontingent und Übernahme unberührt, Rückgängig im Fenster. Deal-Aktion: ✕ blendet aus statt endgültig zu löschen. Prüfer `mb-berichtsliste-pruefen` 62 (5 neue Gegenproben). Headless Habighorst und DEMO-DT4 nachgemessen, DB vorher/nachher gleich.
@@ -3888,6 +3896,10 @@ freigeben.
 ---
 
 ## Offen
+
+### Feld-Erklärungen: Rest (aus v6730, 08.12.2026)
+
+Gemessen mit `node tools/feld-erklaerungen-pruefen.mjs`: **24 Felder ohne Erklärung**, alle in der Pilot-Analyse (`s5`, die Haken der PDF-Auswahl `ai-pdf-sec-*`, `ai-in-pdf`). Nicht gemessen: der Reiter **Deal-Aktion** (`s8`), den `deal-action.js` erst im Browser baut, und Felder aus Fenstern (BMF-Rechner, Mieteinheiten, RND-Assistent). Je erledigtem Reiter in `PFLICHT` des Prüfers aufnehmen. Dazu: die Texte der Datendatei in `tools/pilot-wissen.mjs` aufnehmen, damit der Pilot (F1) sie auch findet.
 
 ### N33 · ENTSCHEIDUNG MARCEL: Ist die Aktenmappe hell oder dunkel? (eingebaut 06.10.2026)
 

@@ -345,7 +345,7 @@
     });
     return m;
   }
-  /* ══ v6730 objekt-profi-1 · UNTERSCHIEDE ALS KARTEN VORHER / NACHHER ═══════════════════════════════════
+  /* ══ v6760 objekt-profi-1 · UNTERSCHIEDE ALS KARTEN VORHER / NACHHER ═══════════════════════════════════
      Marcel 08.12.2026: „‚Unterschiede zum Bericht vom 30.11.‘ könnte besser aufbereitet werden, vielleicht als
      Karte vorher/nachher, die man durchklicken kann. Da müsste deutlich mehr Professionalität rein."
      Vorher (seit v3225): eine eingeklappte Zeile, aufgeklappt eine Liste „Name: alt € → neu €", gemischt mit
@@ -1335,7 +1335,7 @@
        anderen sind Einschaetzungen. `_v()` liefert den rohen Wert (A/B/C),
        daraus wird "A-Lage". Leer bleibt leer und faellt durch den
        vorhandenen filter() heraus. */
-    /* ══ v6730 objekt-profi-1 · KACHELN STATT ZWEI TEXTKÄSTEN ══════════════════════════════════════════
+    /* ══ v6760 objekt-profi-1 · KACHELN STATT ZWEI TEXTKÄSTEN ══════════════════════════════════════════
        Marcel 08.12.2026: „unter Lage und Einschätzung die Karten für Einschätzung und Datenlage besser
        darstellen, professionellere Kartenansicht mit Makro, Mikro und Vermarktungsdauer und Bevölkerung,
        vielleicht auch kleine einzelne Karten, so ähnlich wie unter dem Objekt-Cockpit."
@@ -1526,7 +1526,7 @@
         + _datum(h.created_at) + ' · ' + deNum(h.wert) + ' €' + _ab + _f + (_tr ? ' · ' + (_tr.buchst ? _tr.buchst + ' ' : '') + _tr.kurz : '') + '</option>';
     };
     var _k0 = liste[0].art === 'Marktwert' ? 'Marktpreisindikation' : (liste[0].art || 'Marktpreisindikation');
-    /* v6730 objekt-profi-1 · Marcel 08.12.2026: „das Feld Verkehrswert ein bisschen schmaler, Übernehmen dahinter oder
+    /* v6760 objekt-profi-1 · Marcel 08.12.2026: „das Feld Verkehrswert ein bisschen schmaler, Übernehmen dahinter oder
        davor, und dass es amtlich ist". Der Knopf steht jetzt VOR der Auswahl, also direkt neben dem Feld, in das er
        übernimmt (Pfeil nach links), die Stufe und die Zahl der Berichte darunter (css/objekt-profi.css). */
     box.innerHTML = '<div class="oe-vw-zeile">'
@@ -1553,7 +1553,7 @@
     }
     _unterschiedZeigen(liste, _s ? (parseInt(_s.value, 10) || 0) : 0);
     _trauZeigen(liste[_s ? (parseInt(_s.value, 10) || 0) : 0]);   /* v2393 */
-    wertStatus();   /* v6730 */
+    wertStatus();   /* v6760 */
   }
   /* v2393 · Wie weit traut man dem Wert? Dieselben Stufen wie in Bericht und Hilfe
      („Herkunftsstufen A bis E", seit v2401 mit N). Ertragswert: Stufe des Liegenschaftszinssatzes;
@@ -1620,7 +1620,7 @@
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     if (typeof calc === 'function') { try { calc(); } catch (e) {} }
-    try { wertStatus(); } catch (e) {}   /* v6730 */
+    try { wertStatus(); } catch (e) {}   /* v6760 */
     if (typeof toast === 'function') { try { toast('✓ ' + (_amtlich ? h.art + ' als Verkehrswert' : 'Marktpreisindikation') + ' ' + deNum(_wert, 0) + ' € übernommen (Marktbericht ' + _datum(h.created_at) + ')'); } catch (e) {} }
   }
 
@@ -1674,7 +1674,7 @@
 
   var _tt = {};
   function spaeter(fn, ms) { var k = (fn && fn.name) || '_'; clearTimeout(_tt[k]); _tt[k] = setTimeout(fn, ms || 350); }
-  /* ══ v6730 objekt-profi-1 · WOHER DER WERT IM FELD STAMMT ═════════════════════════════════════════════
+  /* ══ v6760 objekt-profi-1 · WOHER DER WERT IM FELD STAMMT ═════════════════════════════════════════════
      Marcel 08.12.2026: „und dass es amtlich ist". Die Stufe hing bisher an der AUSWAHL des Berichts, nicht am
      Feld. Jetzt steht unter dem Feld, welchen Bericht es trägt: stimmt der Wert im Feld (auf den Euro) mit einem
      Eintrag des Verlaufs überein und ist die Herkunft Marktbericht oder Marktpreisindikation, dieselbe Pille
@@ -1695,7 +1695,7 @@
     z.innerHTML = '<span class="wa-stufe" style="--sf:' + t.farbe + '" title="' + esc(t.lang) + '"><i></i>' + (t.buchst ? 'Stufe ' + t.buchst + ' · ' : '') + esc(t.kurz) + '</span>'
       + '<span class="wa-stufe-q">' + esc(art) + ', Bericht vom ' + esc(_datum(h.created_at)) + (h.fuehrend ? ', führend' : '') + '</span>';
   }
-  /* ══ v6730 objekt-profi-1 · WERT NACH SANIERUNG NUR, WENN SANIERT WIRD ════════════════════════════════
+  /* ══ v6760 objekt-profi-1 · WERT NACH SANIERUNG NUR, WENN SANIERT WIRD ════════════════════════════════
      Marcel 08.12.2026: „Was macht dort das Feld ‚Wert nach Sanierung (optional)‘? Das verstehe ich nicht."
      Gemessen (calc.js, v1445): das Feld wirkt nur in der Sanierungsfinanzierung, also ab Sanierungskosten von
      15 % des Kaufpreises, als LTV nach Sanierung = Darlehen / Wert nach Sanierung (Kennzahl in Finanzierung).
@@ -1809,7 +1809,7 @@
       var el = $(id); if (el) el.addEventListener('change', function () { spaeter(automatik, 100); });
     });
     ['makrolage', 'mikrolage', 'ds2_bevoelkerung', 'ds2_nachfrage', 'ds2_wertsteigerung', 'lageklasse'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { spaeter(lageVergleich, 100); }); });
-    /* v6730 · Feldanzeige Stufe und Sanierungsfeld folgen den Eingaben */
+    /* v6760 · Feldanzeige Stufe und Sanierungsfeld folgen den Eingaben */
     ['svwert', 'svw_herkunft'].forEach(function (id) { var el = $(id); if (el) { el.addEventListener('input', function () { spaeter(wertStatus, 250); }); el.addEventListener('change', function () { spaeter(wertStatus, 100); }); } });
     ['san', 'kp', 'wert_soll'].forEach(function (id) { var el = $(id); if (el) { el.addEventListener('input', function () { spaeter(sanierungFeld, 300); }); el.addEventListener('change', function () { spaeter(sanierungFeld, 100); }); } });
     /* storage.js:206 feuert auf WINDOW, nicht auf document — ein Listener am

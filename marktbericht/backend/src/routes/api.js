@@ -45,6 +45,7 @@ import { sperrenAnfrageliste, ANFRAGE_STATUS, STATUS_NAME, GRUND_NAME as ANFRAGE
 import { DestatisConnector } from '../connectors/stubConnectors.js';
 import { AgsResolver } from '../connectors/AgsResolver.js';
 import { flurstueckZurKoordinate, WEG_MANUELL as WEG_FLURSTUECK } from '../lib/flurstueck.js';   /* flurstueck-1 */
+import { vorschlag as hinterlandVorschlag } from '../lib/hinterland.js';   /* hinterland-1 */
 import { IrwConnector, IRW_EBENEN, ebeneFuer as irwEbeneFuer } from '../connectors/IrwConnector.js';   /* vollgeschosse-feld */
 import { satzFuer as irwSatzFuer, geschosseMerkmal as irwGeschosseMerkmal } from '../lib/vergleichswert_irw.js';   /* vollgeschosse-feld */
 /* v1846 · fuer POST /wertparameter/zinssatz — der amtliche Zins und die
@@ -1952,6 +1953,26 @@ router.get('/geocode', async (req, res) => {
   const g = await GeocodingService.geocode(req.query.address);
   if (!g) return res.status(404).json({ error: 'nicht geokodierbar (Geoapify-Key fehlt?)' });
   res.json(g);
+});
+
+/* hinterland-1 · GET /hinterland/vorschlag?plz=&ort=&ags=&brw=&art=garten|teilflaeche|verpachtet
+   Vorschlag fuer den Wertansatz Hinterland (lib/hinterland.js, EINE Stelle). Die AGS kommt aus der Anfrage oder aus
+   PLZ/Ort (Gemeinde, wenn eindeutig, sonst Kreis). Schreibt nichts; uebernommen wird im Reiter Objekt per Klick. */
+router.get('/hinterland/vorschlag', async (req, res) => {
+  try {
+    const kurz = (x) => String(x == null ? '' : x).slice(0, 80);
+    let ags = kurz(req.query.ags).replace(/\D/g, '');
+    const plz = kurz(req.query.plz).replace(/\D/g, '').slice(0, 5);
+    if (!ags && /^\d{5}$/.test(plz)) {
+      const gem = await AgsResolver.gemeindeEindeutig(plz, kurz(req.query.ort)).catch(() => null);
+      ags = String((gem && (gem.ags || gem.gemeinde_ags)) || '').replace(/\D/g, '');
+      if (!ags) { const k = await AgsResolver.fromPostcode(plz).catch(() => null); ags = String((k && k.kreis_ags) || '').replace(/\D/g, ''); }   /* Kreis: die erste Gemeinde der PLZ ist bei Misch-PLZ geraten */
+    }
+    const brw = Number(String(req.query.brw || '').replace(',', '.'));
+    res.json(hinterlandVorschlag({ ags: ags || null, brw_eur_qm: Number.isFinite(brw) && brw > 0 ? brw : null, art: kurz(req.query.art) }));
+  } catch (e) {
+    res.json({ verfuegbar: false, grund: 'fehler', hinweis: 'Der Vorschlag ist gerade nicht verfügbar.' });
+  }
 });
 
 /* flurstueck-1 · GET /flurstueck?lat=&lon=&land=NW&strasse=&hnr= — Gemarkung, Flur, Flurstueck aus dem offenen

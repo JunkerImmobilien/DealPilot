@@ -2187,6 +2187,49 @@ fallB('B79', () => {
   pruefe('B', 'B79', 'Hinterland rentierlich: ganzer Bodenwert wird verzinst', r.wert_rentierlich === r.wert, r.wert_rentierlich + '/' + r.wert);
 });
 
+/* ══ v6670 hinterland-1 · B80 · HINTERLAND AUSSERHALB DER MARKTANPASSUNG, ART DER ZUSATZFLAECHE ═══════════════════
+   § 41 ImmoWertV: Wert der Teilflaeche „in der Regel als besonderes objektspezifisches Grundstuecksmerkmal“;
+   § 35 Abs. 3/4: boG nach der Marktanpassung; ImmoWertA zu § 39 (Hessen 21.02.2024, S. 37): der Sachwertfaktor
+   „darf nur auf solche Wertanteile … angewandt werden, die auch der Ermittlung des Sachwertfaktors … zugrunde lagen“.
+   Pruefobjekt 2026-001 (ETW, kein Sachwertfaktor): Bodenwert 40.338 €, rentierlich 38.475 € - unveraendert.
+   Zusatzflaeche im Bodenwert nach Anpassung und MEA: 828 × 5 × 0,9 × 0,5 = 1.863 €. */
+{
+  const UN = await lade('lib/umrechnung_nrw.js');
+  const auf = (x) => UN.manuelleAufteilung({ flaeche_qm: 950, hinterland_qm: 828, hinterland_eur_qm: 5, brw_eur_qm: 90, ags: '05770024', ...x });
+  fallB('B80', () => {
+    /* Altbestand: nie still umwerten */
+    pruefe('B', 'B80', 'Altbestand rentierlich leer → Garten, nicht verzinst (wie vorher)', auf({}).art === 'garten' && auf({}).rentierlich === false, auf({}).art);
+    pruefe('B', 'B80', 'Altbestand rentierlich true → verpachtet, verzinst (wie vorher)', auf({ rentierlich: true }).art === 'verpachtet' && auf({ rentierlich: true }).rentierlich === true, auf({ rentierlich: true }).art);
+    pruefe('B', 'B80', 'Art teilflaeche → nicht verzinst (§ 41 ImmoWertV, BMF-Anleitung Anhang II)', auf({ art: 'teilflaeche' }).rentierlich === false, '');
+    pruefe('B', 'B80', 'Art schlägt den alten Haken (verpachtet trotz rentierlich leer)', auf({ art: 'verpachtet' }).rentierlich === true, '');
+    /* Herkunft nur, solange der Betrag der übernommene ist */
+    pruefe('B', 'B80', 'Herkunft Näherung bei gleichem Betrag → gekennzeichnet', auf({ herkunft: 'naeherung|N|27.5|20|5|2026-12-08' }).wertansatz_herkunft === 'naeherung', '');
+    pruefe('B', 'B80', 'Gegenprobe: Betrag danach geändert → eigene Angabe', auf({ hinterland_eur_qm: 6, herkunft: 'naeherung|N|27.5|20|5|2026-12-08' }).wertansatz_herkunft === 'eigen', '');
+    const bwE = bodenwert({ flaeche_qm: 950, brw_sqm: 90, groessenanpassung: auf({}), anpassung_pct: -10, anpassung_grund: 'Lärm', ist_wohnung: true, mea_pct: 50 });
+    pruefe('B', 'B80', 'Prüfobjekt 2026-001 Bodenwert 40.338 € (unverändert)', bwE.wert === 40338, bwE.wert);
+    pruefe('B', 'B80', 'Prüfobjekt 2026-001 rentierlich 38.475 € (unverändert)', bwE.wert_rentierlich === 38475, bwE.wert_rentierlich);
+    pruefe('B', 'B80', 'Zusatzfläche im Bodenwert 828 × 5 × 0,9 × 0,5 = 1.863 €', bwE.wert_zusatzflaeche === 1863, bwE.wert_zusatzflaeche);
+    /* Haus mit Sachwertfaktor: Hinterland nach dem Faktor */
+    const bwH = bodenwert({ flaeche_qm: 700, brw_sqm: 150, groessenanpassung: UN.manuelleAufteilung({ flaeche_qm: 700, hinterland_qm: 928, hinterland_eur_qm: 30, brw_eur_qm: 150 }) });
+    pruefe('B', 'B80', 'Haus: Bodenwert 700 × 150 + 928 × 30 = 132.840 €, Zusatzfläche 27.840 €', bwH.wert === 132840 && bwH.wert_zusatzflaeche === 27840, bwH.wert + '/' + bwH.wert_zusatzflaeche);
+    const ein = { nhk_typ: '1.01', bgf_direkt: 200, standardstufe: 3, baupreisindex: 1.91, gnd_jahre: 80, rnd_jahre: 40 };
+    const sOhne = sachwert(ein, { vollstaendig: true, wert: 105000 }, { wert: 1.2 });
+    const sMit = sachwert(ein, bwH, { wert: 1.2 });
+    const geb = sOhne.vorlaeufiger_sachwert_eur - 105000;
+    pruefe('B', 'B80', 'vorläufiger Sachwert ohne Zusatzfläche (Gebäude + 105.000 €)', sMit.vorlaeufiger_sachwert_eur === sOhne.vorlaeufiger_sachwert_eur, sMit.vorlaeufiger_sachwert_eur + '/' + sOhne.vorlaeufiger_sachwert_eur);
+    pruefe('B', 'B80', 'Sachwert = (Gebäude + 105.000) × 1,2 + 27.840 (nicht × 1,2)', sMit.wert === Math.round((geb + 105000) * 1.2) + 27840, sMit.wert + ' soll ' + (Math.round((geb + 105000) * 1.2) + 27840));
+    pruefe('B', 'B80', 'Gegenprobe alter Weg: (Gebäude + 132.840) × 1,2 liegt um 27.840 × 0,2 = 5.568 € höher', Math.round((geb + 132840) * 1.2) - sMit.wert === 5568, Math.round((geb + 132840) * 1.2) - sMit.wert);
+    pruefe('B', 'B80', 'Staffel nennt die Zusatzfläche nach der Marktanpassung (§ 8 Abs. 3)', sMit.staffel.some((z) => /Hinterland/.test(z.pos) && /nach der Marktanpassung/.test(z.detail || '')), '');
+    pruefe('B', 'B80', 'Bodenwert für das Nachschlagen des Faktors ohne Zusatzfläche (105.000 €)', sMit.bodenwert_eur === 105000, sMit.bodenwert_eur);
+    const sMod = sachwert({ ...ein, zusatzflaeche_im_modell: true }, bwH, { wert: 1.2 });
+    pruefe('B', 'B80', 'Modell nennt Zusatzflächen im Faktor → alter Weg (× 1,2 auf alles)', sMod.wert === Math.round((geb + 132840) * 1.2), sMod.wert);
+    const sKein = sachwert(ein, bwH, null);
+    pruefe('B', 'B80', 'ohne Sachwertfaktor dieselbe Summe wie bisher (Gebäude + 132.840)', sKein.wert === geb + 132840, sKein.wert);
+    const bwM = bodenwert({ flaeche_qm: 700, brw_sqm: 150, groessenanpassung: UN.manuelleAufteilung({ flaeche_qm: 700, hinterland_qm: 928, hinterland_eur_qm: 30, brw_eur_qm: 150 }), ist_wohnung: true, mea_pct: 50 });
+    pruefe('B', 'B80', 'MEA kürzt die Zusatzfläche mit (27.840 × 0,5 = 13.920 €)', bwM.wert_zusatzflaeche === 13920, bwM.wert_zusatzflaeche);
+  });
+}
+
 /* ══ v3343 · C2 · ANKER = VERGLEICHSMIETE DER WOHNUNG — ALT → NEU (Entscheidung offen, bis Marcel neu einfriert) ══
    Die eingefrorenen Argumente der Ebene C tragen keinen vergleichsmiete_kontext (der kommt im Orchestrator aus
    Dateien und mb.zensus_werte). Hier wird er offline gebaut (Mietspiegel-Werte, Naeherung mit

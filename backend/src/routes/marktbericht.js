@@ -651,6 +651,7 @@ router.get('/boris', authenticate, readGet('/boris'));
 router.get('/boris/coverage', authenticate, readGet('/boris/coverage'));
 router.get('/geocode', authenticate, readGet('/geocode'));
 router.get('/flurstueck', authenticate, readGet('/flurstueck'));   /* flurstueck-1 · Gemarkung/Flur/Flurstück, amtliches Liegenschaftskataster */
+router.get('/hinterland/vorschlag', authenticate, readGet('/hinterland/vorschlag'));   /* hinterland-1 · Wertansatz Hinterland (Knopf „berechnen“) */
 /* v1344c: Die Auskunft "wo bekomme ich diese Werte her" (v1343).
    Dieser Proxy fuehrt eine AUSDRUECKLICHE Pfadliste - wer hier fehlt,
    bekommt 404, auch wenn der Endpunkt im mb-backend laeuft. Gemessen:
