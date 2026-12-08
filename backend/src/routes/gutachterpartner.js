@@ -177,7 +177,7 @@ router.get('/anfragen', async (req, res, next) => {
       + 'FROM gutachter_anfragen WHERE user_id=$1' + (o ? ' AND objekt_id=$2' : '') + ' ORDER BY created_at DESC LIMIT 50',
       o ? [req.user.id, o] : [req.user.id]);
     res.json({ anfragen: r.rows.map((z) => ({ request_id: z.request_id, request_number: z.request_number,
-      art: z.formular === ev.FORMULARE.lite ? 'lite' : 'voll', umgebung: z.umgebung, status: z.status, result: z.ergebnis,
+      art: z.formular === ev.FORMULARE.lite ? 'lite' : 'voll', umgebung: z.umgebung, status: z.status, result: ev.ergebnisNormal(z.ergebnis),   /* v6900b */
       objekt_id: z.objekt_id, created_at: z.created_at, updated_at: z.updated_at })) });
   } catch (e) { next(e); }
 });

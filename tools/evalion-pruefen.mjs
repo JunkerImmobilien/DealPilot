@@ -349,7 +349,7 @@ pruefe('Gegenprobe: selbst gebildeter Mittelwert (30) wird erkannt', falschNorma
 pruefe('Mail-Meldung: nur boolean des Partners, sonst null (nie geraten)', ev.kundenMail({ customerEmailWillBeSentByEvalion: false }) === false
   && ev.kundenMail({ customerEmailWillBeSentByEvalion: true }) === true && ev.kundenMail({ customerEmailWillBeSentByEvalion: 'false' }) === null && ev.kundenMail({}) === null && ev.kundenMail(null) === null);
 pruefe('Direktweg hält kunden_mail je Anfrage fest, Lesen führt zusammen statt zu ersetzen', route.includes('kunden_mail: ev.kundenMail(d)') && route.includes('COALESCE(ergebnis,jsonb_build_object()) || $5::jsonb')
-  && route.includes('result: ev.ergebnisNormal('));
+  && route.includes('result: ev.ergebnisNormal(d.result') && route.includes('result: ev.ergebnisNormal(z.ergebnis)'));   /* v6900b: auch die Liste (gemessen: Zeile ohne Jahreszahl) */
 const direktRumpf = ev.liteZuDirekt({ requester: { email: 'a@b.test', firstName: 'A', lastName: 'B', title: 'company', companyName: 'C', phoneNumber: '+49 1' }, property: { type: 'apartment', constructionYear: 1998 } }, 'dp-x');
 pruefe('Direktweg sendet nur Vertragsfelder (kein ungeprüfter Mail-Schalter, Vertrag: additionalProperties false)', Object.keys(direktRumpf).sort().join(',') === 'idempotencyKey,property,requestDetails,requester'
   && Object.keys(direktRumpf.requester).every((k2) => ['title', 'firstName', 'lastName', 'companyName', 'email', 'phoneNumber', 'address'].includes(k2)) && direktRumpf.requester.email === 'a@b.test');
