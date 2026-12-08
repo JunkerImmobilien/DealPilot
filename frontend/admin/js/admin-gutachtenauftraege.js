@@ -104,7 +104,7 @@
             esc({ beauftragt: 'an gutachten.org abgesendet', bestellt: 'bestellt – bei gutachten.org absenden' }[a.status] || 'Entwurf') + (a.umgebung === 'test' ? ' · Test' : ''),
             esc([k.firma, [k.vorname, k.nachname].filter(Boolean).join(' ')].filter(Boolean).join(', ')) + '<br><span style="color:#888">' + esc(k.email || '') + (k.telefon ? ' · ' + esc(k.telefon) : '') + '<br>' + esc([k.strasse, k.hnr].filter(Boolean).join(' ') + ', ' + [k.plz, k.ort].filter(Boolean).join(' ')) + '</span>',
             esc(a.objekt_text || '–') + (p.flaeche ? '<br><span style="color:#888">' + esc(p.flaeche) + ' m² · ' + esc(p.stufe || '') + '</span>' : ''),
-            esc(BES[w.besichtigung] || '–') + (w.express ? ' · Express' : ''),
+            esc(BES[w.besichtigung] || '–') + (w.express ? ' · Express' : '') + (w.zahlart === 'vorkasse' ? ' · Vorkasse direkt bei gutachten.org (keine eigene Rechnung)' : ''),   /* v6980 */
             p.rabatt ? esc(p.rabatt.text) + ' −' + eur(p.rabatt.betrag) : '–',
             '<b>' + eur(a.endpreis) + '</b>',
             esc(a.request_number || '–'),

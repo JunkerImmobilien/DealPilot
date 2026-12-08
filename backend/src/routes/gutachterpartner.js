@@ -100,6 +100,8 @@ function sicht(d, zeile) {
     formular: (d.form && d.form.type) || (zeile && zeile.formular) || null,
     form_version: (d.form && d.form.version) || null,
     status: d.status || (zeile && zeile.status) || null,
+    customer_status: d.customerStatus || null,
+    zahlung: ga.zahlungsStand(d.status ? d : { status: zeile && zeile.status }),   /* v6980 · nur was der Partner meldet */
     allowed_actions: d.allowedActions || [],
     data: d.data || null,
     attachments: (d.attachments || []).map((a) => ({ fileId: a.fileId, filename: a.filename, fieldId: a.fieldId, uploadStatus: a.uploadStatus, sizeBytes: a.sizeBytes })),
@@ -234,25 +236,27 @@ async function liteDirekt(req, res, objekt, data) {
    Beim Partner steht immer Junker Solution als Anfragender (aus der Umgebung), nie der Kunde.
    Beim vollstaendigen Gutachten setzt DealPilot auch die Vereinbarung (Besichtigung, Zahlung). */
 const ga = require('../services/gutachtenAuftrag');
-function mitAuftraggeber(art, data, auswahl) {
+function mitAuftraggeber(art, data, auswahl, kunde) {
   const a = ga.auftraggeber();
   const d = Object.assign({}, data || {});
   if (!a) return d;
   d.requester = ga.requesterFuerPartner(a, art);
   if (art === 'voll') d.agreement = ga.vereinbarungFuerPartner(auswahl || {});
+  /* v6980 · NUR bei Vorkasse ist der Kunde der Anfragende: der Partner schickt den Zahlungslink an den Anfragenden */
+  if (art === 'voll' && ga.zahlartPruefen(auswahl) === 'vorkasse') { const rk = ga.requesterKunde(kunde); if (rk) d.requester = rk; }
   return d;
 }
 
 router.get('/preise', (req, res) => {
   const a = ga.auftraggeber();
-  res.json({ preisliste: ga.preisliste(), beauftragt_ueber: a ? a.anzeige : null, beauftragung_aktiv: ga.beauftragungAktiv() });
+  res.json({ preisliste: ga.preisliste(), beauftragt_ueber: a ? a.anzeige : null, beauftragung_aktiv: ga.beauftragungAktiv(), vorkasse_aktiv: ga.vorkasseAktiv() });
 });
 router.post('/preis', (req, res) => {
   res.json(ga.preisBerechnen(req.body || {}));
 });
 
 const EMAIL_RX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-function kundePruefen(k) {
+function kundePruefen(k, vorkasse) {
   const f = [];
   const s = (x) => String(x == null ? '' : x).trim();
   if (!s(k.nachname) && !s(k.firma)) f.push({ path: 'kunde.nachname', message: 'Bitte Name oder Firma angeben.' });
@@ -260,6 +264,9 @@ function kundePruefen(k) {
   if (!s(k.plz)) f.push({ path: 'kunde.plz', message: 'Bitte die Postleitzahl angeben.' });
   if (!s(k.ort)) f.push({ path: 'kunde.ort', message: 'Bitte den Ort angeben.' });
   if (!EMAIL_RX.test(s(k.email))) f.push({ path: 'kunde.email', message: 'Bitte eine gültige E-Mail-Adresse angeben.' });
+  /* v6980 · bei Vorkasse ist der Kunde Anfragender beim Partner: dort sind Hausnummer und Telefon Pflicht */
+  if (vorkasse && !s(k.hnr)) f.push({ path: 'kunde.hnr', message: 'Bei Vorkasse bitte die Hausnummer angeben.' });
+  if (vorkasse && !s(k.telefon)) f.push({ path: 'kunde.telefon', message: 'Bei Vorkasse bitte eine Telefonnummer angeben.' });
   return f;
 }
 const KUNDE_FELDER = ['firma', 'vorname', 'nachname', 'strasse', 'hnr', 'plz', 'ort', 'email', 'telefon'];
@@ -279,7 +286,7 @@ router.post('/auftraege', async (req, res, next) => {
       return res.status(400).json({ error: 'Ohne deine Zustimmung zur Übermittlung können wir den Auftrag nicht annehmen.', code: 'zustimmung_fehlt',
         felder: [{ path: 'zustimmung.daten', message: 'Bitte der Übermittlung deiner Angaben zustimmen.' }] });
     }
-    const kf = kundePruefen(kunde);
+    const kf = kundePruefen(kunde, ga.zahlartPruefen(b.auswahl) === 'vorkasse');
     if (kf.length) return res.status(400).json({ error: 'Bitte deine Angaben für die Rechnung vervollständigen.', code: 'validation_failed', felder: kf });
     if (b.beauftragen === true && (z.kosten !== true || z.widerruf !== true)) {
       return res.status(400).json({ error: 'Bitte die kostenpflichtige Beauftragung und die Widerrufsbelehrung bestätigen.', code: 'bestaetigung_fehlt',
@@ -294,12 +301,13 @@ router.post('/auftraege', async (req, res, next) => {
     }
     const auswahl = { besichtigung: (b.auswahl && b.auswahl.besichtigung) || 'keine', express: !!(b.auswahl && b.auswahl.express === true),
       rabattcode: String((b.auswahl && b.auswahl.rabattcode) || '').trim().slice(0, 40) };
+    auswahl.zahlart = ga.zahlartPruefen(b.auswahl);   /* v6980 · 'vorkasse' nur mit Schalter GUTACHTEN_VORKASSE_AKTIV */
     const daten = b.data && typeof b.data === 'object' ? b.data : {};
     const od = daten.objectDetails || {};
     const preis = ga.preisBerechnen(Object.assign({ flaeche: od.propertyArea || od.propertyResidentialArea || b.flaeche }, auswahl));
     if (preis.fehler) return res.status(400).json({ error: preis.text, code: preis.fehler, felder: [{ path: 'objectDetails.propertyArea', message: preis.text }] });
     preis.quelle = ga.preisliste().quelle; preis.stand = ga.preisliste().stand; preis.vorlaeufig = !!ga.preisliste().vorlaeufig;
-    const partnerDaten = mitAuftraggeber('voll', daten, auswahl);
+    const partnerDaten = mitAuftraggeber('voll', daten, auswahl, kunde);
 
     /* Entwurf beim Partner: vorhandener (eigener) oder neuer */
     let zeile = b.request_id ? await zeileHolen(req.user.id, String(b.request_id)) : null;
@@ -355,7 +363,9 @@ router.post('/auftraege', async (req, res, next) => {
       benachrichtigung = await ga.benachrichtigen({ status, kunde, auswahl, preis, objekt_text: objektText, request_number: zeile.request_number });
       await query('UPDATE gutachten_auftraege SET benachrichtigung=$2::jsonb WHERE id=$1', [auftragId, JSON.stringify(Object.assign({ zeit: jetzt }, benachrichtigung))]);
     }
-    res.status(201).json({ auftrag: { id: auftragId, status, preis, request_id: zeile.request_id, request_number: zeile.request_number, benachrichtigung: benachrichtigung && benachrichtigung.status },
+    const pd = (r.body && r.body.data) || {};
+    res.status(201).json({ auftrag: { id: auftragId, status, preis, request_id: zeile.request_id, request_number: zeile.request_number, benachrichtigung: benachrichtigung && benachrichtigung.status,
+      zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd), zahlung_an: auswahl.zahlart === 'vorkasse' ? kunde.email : null },
       anfrage: sicht(r.body && r.body.data, zeile) });
   } catch (e) { next(e); }
 });

@@ -319,7 +319,7 @@ pruefe('Vereinbarung: noAssessment, postPay, Besichtigung → addonService, kein
   && GA.vereinbarungFuerPartner({}).addonService === 'none' && vb.taxPlausibilityCheckService === 'none' && /Express/.test(vb.generalComments));
 Object.keys(AG).forEach((k) => { if (envAlt[k] === undefined) delete process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; else process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = envAlt[k]; });
 pruefe('Backend überschreibt requester/agreement (mitAuftraggeber) bei Anlegen, Ändern, Direktweg und Auftrag', (route.match(/mitAuftraggeber\(/g) || []).length >= 4 && route.includes("if (art === 'voll') d.agreement = ga.vereinbarungFuerPartner"));
-pruefe('Kundendaten nur mit Zustimmung, Pflichtangaben geprüft, Preis im Backend gerechnet', route.includes("if (z.daten !== true)") && route.includes('kundePruefen(kunde)') && route.includes('ga.preisBerechnen(Object.assign('));
+pruefe('Kundendaten nur mit Zustimmung, Pflichtangaben geprüft, Preis im Backend gerechnet', route.includes("if (z.daten !== true)") && route.includes('kundePruefen(kunde, ') && route.includes('ga.preisBerechnen(Object.assign('));
 pruefe('UI: Beauftragen erst ohne offene Pflichtangaben (Entwurf jederzeit)', ui.includes('Bitte zuerst alle Pflichtangaben füllen') && ui.includes('var offen = offeneJeReiter(), erster'));
 pruefe('UI: Kundenfelder statt requester-Feldern, requester/agreement vom Server', ui.includes('function vomServer(p)') && ui.includes('Meine Angaben dürfen zur Beauftragung an Junker Solution und den beauftragten Gutachter übermittelt werden'));
 const altApp = process.env.APP_URL, altMail = process.env.GUTACHTEN_AUFTRAG_MAIL;
@@ -383,6 +383,86 @@ pruefe('UI: Jahreszahl nur über rndJahre (rnd_jahre, Rückfall finalAverageRUL)
   pruefe('UI: Partner-AfA nicht auf der Untergrenze → „nennt“, gleich unserer → kein Zusatz',
     G._partnerAfaText({ annualDepreciation: 4.1, rnd_spanne_unten: 33 }, 2.86) === 'gutachten.org nennt 4,10 %' && G._partnerAfaText({ annualDepreciation: 2.86 }, 100 / 35) === '');
   pruefe('Gegenprobe UI: mit Untergrenze-Ergebnis stünde „untere Grenze“ statt „Mitte“', G._rndHerkunft(untergrenzeNormal({ lowerBoundRUL: 33, upperBoundRUL: 37 })).indexOf('Mitte') === -1);
+}
+
+/* ── H v6980 · Zahlungsart (Marcel 08.12.2026) und Boarding-Rahmen ── */
+console.log('H  Zahlungsart Vorkasse/Nach Erhalt, Kunde als Anfragender nur bei Vorkasse, Fenster im Boarding-Rahmen');
+{
+  const vm = require('vm');
+  /* echte Funktionen aus der Route (ohne DB): mitAuftraggeber und kundePruefen */
+  const stueck = (anfang) => { const i = route.indexOf(anfang); return route.slice(i, route.indexOf('\n}', i) + 2); };
+  const routeFn = (quelle, name) => { const c = { ga: GA }; vm.createContext(c); vm.runInContext('const EMAIL_RX = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;\n' + quelle + '\nthis.f = ' + name + ';', c); return c.f; };
+  const mitAuftraggeber = routeFn(stueck('function mitAuftraggeber('), 'mitAuftraggeber');
+  const kundePruefen = routeFn(stueck('function kundePruefen('), 'kundePruefen');
+  const AGH = { FIRMA: 'Muster Solution (Test)', VORNAME: 'Max', NACHNAME: 'Muster', STRASSE: 'Musterweg', HNR: '1', PLZ: '12345', ORT: 'Musterstadt', EMAIL: 'auftrag@muster.test', TELEFON: '+49 000 000' };
+  const envH = {}; Object.keys(AGH).forEach((k) => { envH[k] = process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = AGH[k]; });
+  const vkAlt = process.env.GUTACHTEN_VORKASSE_AKTIV;
+  const KUNDE = { vorname: 'Erika', nachname: 'Beispiel', strasse: 'Beispielweg', hnr: '7', plz: '33602', ort: 'Bielefeld', email: 'erika@beispiel.test', telefon: '+49 521 000' };
+
+  delete process.env.GUTACHTEN_VORKASSE_AKTIV;
+  const ausV = mitAuftraggeber('voll', {}, { zahlart: 'vorkasse' }, KUNDE);
+  pruefe('Schalter GUTACHTEN_VORKASSE_AKTIV Standard AUS: Wahl „vorkasse“ wird zu postPay, Anfragender bleibt Junker Solution', GA.vorkasseAktiv() === false
+    && GA.zahlartPruefen({ zahlart: 'vorkasse' }) === 'nach_erhalt' && ausV.agreement.paymentType === 'postPay' && ausV.requester.companyName === AGH.FIRMA, JSON.stringify(ausV.agreement));
+
+  process.env.GUTACHTEN_VORKASSE_AKTIV = 'true';
+  const v = mitAuftraggeber('voll', {}, { zahlart: 'vorkasse', besichtigung: 'aussen' }, KUNDE);
+  const n = mitAuftraggeber('voll', {}, { zahlart: 'nach_erhalt' }, KUNDE), o = mitAuftraggeber('voll', {}, {}, KUNDE), q = mitAuftraggeber('voll', {}, { zahlart: 'quatsch' }, KUNDE);
+  pruefe('Schalter an: Vorkasse → prePay mit dem KUNDEN als Anfragendem (Zahlungslink geht an ihn)', v.agreement.paymentType === 'prePay' && v.requester.email === KUNDE.email
+    && v.requester.lastName === 'Beispiel' && v.requester.title === 'other' && v.requester.address.streetNumber === '7' && v.requester.phoneNumber === KUNDE.telefon && !v.requester.companyName
+    && v.agreement.addonService === 'onSiteInspection', JSON.stringify(v.requester));
+  pruefe('Vorgabe Nach Erhalt (auch ohne oder mit unbekannter Wahl): postPay, Anfragender Junker Solution', [n, o, q].every((x) => x.agreement.paymentType === 'postPay' && x.requester.email === AGH.EMAIL && x.requester.companyName === AGH.FIRMA));
+  const lite = mitAuftraggeber('lite', {}, { zahlart: 'vorkasse' }, KUNDE);
+  pruefe('Ersteinschätzung bleibt ohne Kunde: lite immer Junker Solution, keine Vereinbarung (keine Kunden-Mail)', lite.requester.email === AGH.EMAIL && lite.agreement === undefined);
+  const firma = GA.requesterKunde(Object.assign({}, KUNDE, { firma: 'Beispiel GmbH' }));
+  pruefe('Kunde mit Firma: title company, companyName gesetzt; ohne Telefon oder Hausnummer kein Anfragender (null)', firma.title === 'company' && firma.companyName === 'Beispiel GmbH'
+    && GA.requesterKunde(Object.assign({}, KUNDE, { telefon: '' })) === null && GA.requesterKunde(Object.assign({}, KUNDE, { hnr: ' ' })) === null);
+  const fV = kundePruefen(Object.assign({}, KUNDE, { hnr: '', telefon: '' }), true).map((x) => x.path), fN = kundePruefen(Object.assign({}, KUNDE, { hnr: '', telefon: '' }), false);
+  pruefe('Pflicht bei Vorkasse: Hausnummer und Telefon (der Partner verlangt sie vom Anfragenden), bei Nach Erhalt nicht', fV.join(',') === 'kunde.hnr,kunde.telefon' && fN.length === 0, JSON.stringify(fV));
+  pruefe('Zahlungsstand nur aus der Meldung des Partners (26DP04230: awaitingPayment / paymentOutstanding → offen, sonst nichts)',
+    GA.zahlungsStand({ status: 'awaitingPayment', customerStatus: 'paymentOutstanding' }) === 'offen' && GA.zahlungsStand({ customerStatus: 'paymentOutstanding' }) === 'offen'
+    && GA.zahlungsStand({ status: 'ordered', customerStatus: 'ordered' }) === null && GA.zahlungsStand({}) === null && GA.zahlungsStand(null) === null);
+  /* Gegenproben an der echten Funktion */
+  const ohneVollWache = routeFn(stueck('function mitAuftraggeber(').replace("art === 'voll' && ga.zahlartPruefen", 'ga.zahlartPruefen'), 'mitAuftraggeber');
+  pruefe('Gegenprobe: ohne die Wache art === voll bekäme die Ersteinschätzung den Kunden als Anfragenden (erkannt)', ohneVollWache('lite', {}, { zahlart: 'vorkasse' }, KUNDE).requester.email === KUNDE.email);
+  const gaQuelle = fs.readFileSync(path.join(WURZEL, 'backend/src/services/gutachtenAuftrag.js'), 'utf8');
+  const gaLaden = (q) => { const m = { exports: {} }; new Function('module', 'exports', 'require', q)(m, m.exports, (x) => require(path.join(WURZEL, 'backend/src/services', x))); return m.exports; };
+  const festPre = gaLaden(gaQuelle.replace('paymentType: ZAHLARTEN[zahlartPruefen(auswahl)]', "paymentType: 'prePay'"));
+  pruefe('Gegenprobe: eine fest eingetragene Vorkasse bräche die Vorgabe Nach Erhalt (erkannt), die echte Datei hält sie', festPre.vereinbarungFuerPartner({}).paymentType === 'prePay'
+    && gaLaden(gaQuelle).vereinbarungFuerPartner({}).paymentType === 'postPay');
+  if (vkAlt === undefined) delete process.env.GUTACHTEN_VORKASSE_AKTIV; else process.env.GUTACHTEN_VORKASSE_AKTIV = vkAlt;
+  Object.keys(AGH).forEach((k) => { if (envH[k] === undefined) delete process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; else process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = envH[k]; });
+
+  pruefe('Route: Zahlungsart geprüft gespeichert (auswahl.zahlart), Antwort mit zahlart/zahlung/zahlung_an, GET /preise meldet vorkasse_aktiv, Liste mit customer_status/zahlung',
+    route.includes('auswahl.zahlart = ga.zahlartPruefen(b.auswahl)') && route.includes("zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd)") && route.includes('vorkasse_aktiv: ga.vorkasseAktiv()')
+    && route.includes('customer_status: d.customerStatus || null') && route.includes("mitAuftraggeber('voll', daten, auswahl, kunde)"));
+  pruefe('Mail an Marcel nennt die Zahlungsart', fs.readFileSync(path.join(WURZEL, 'backend/src/services/gutachtenAuftrag.js'), 'utf8').includes("'Zahlung: ' + (zahlartPruefen(auftrag.auswahl) === 'vorkasse'"));
+  pruefe('UI: Zahlungsart nur mit Schalter (st.vorkasse), Vorgabe „Nach Erhalt“ angehakt, Hinweis auf den Zahlungslink, Status „Zahlung offen“',
+    ui.includes('if (!st.vorkasse) return') && ui.includes('value="nach_erhalt" checked') && !ui.includes('value="vorkasse" checked') && ui.includes('schickt dir den Zahlungslink per E-Mail')
+    && ui.includes("awaitingPayment: 'Zahlung offen'") && ui.includes('zahlart: zahlart() }'));
+  /* Fenster: Boarding-Rahmen, schließt nur über ×/Schließen/Esc */
+  pruefe('UI: Boarding-Rahmen (Markenleiste DealPilot, PRE-FLIGHT · BOARDING, Gold-Kopf mit Kicker)', ui.includes('class="gp-brand"') && ui.includes('PRE-FLIGHT · BOARDING') && ui.includes('class="gp-hero"')
+    && ui.includes('RESTNUTZUNGSDAUER · ERSTEINSCHÄTZUNG') && ui.includes('RESTNUTZUNGSDAUER · GUTACHTEN'));
+  const stilBlock = ui.slice(ui.indexOf('function stilEinmal()'), ui.indexOf('function fenster('));
+  const hartesGold = (stilBlock.match(/#(c9a84c|e8cc7a|b8932f)(?![0-9a-f])/gi) || []).length, tokenGold = (stilBlock.match(/var\(--wl-(c9a84c|e8cc7a|b8932f), #(c9a84c|e8cc7a|b8932f)\)/gi) || []).length;
+  pruefe('UI: Gold im Fensterstil nur über var(--wl-…) (Whitelabel)', hartesGold === tokenGold && tokenGold > 0, hartesGold + ' Gold-Literale, ' + tokenGold + ' davon als Token');
+  /* Klick daneben: am echten Modul mit nachgebautem DOM */
+  const fensterQuelle = ui.slice(ui.indexOf('function fenster('), ui.indexOf('function escZu('));
+  const klickDaneben = (quelle) => {
+    let handler = null, entfernt = false;
+    const o = { id: '', className: '', innerHTML: '', addEventListener: (t, f) => { if (t === 'click') handler = f; }, remove: () => { entfernt = true; } };
+    const c = { document: { createElement: () => o, body: { appendChild() {} }, addEventListener() {}, removeEventListener() {} }, el: (i) => (i === 'gp-overlay' ? (entfernt ? null : o) : { onclick: null }),
+      esc: (x) => x, MARKE: 'gutachten.org', LOGO: '', schliessen: () => { entfernt = true; }, stilEinmal() {}, escZu() {} };
+    vm.createContext(c); vm.runInContext(quelle + '\nthis.f = fenster;', c);
+    c.f('voll'); entfernt = false;   /* fenster() raeumt zu Beginn ein altes Fenster ab */
+    let gestoppt = false;
+    if (handler) handler({ target: o, stopPropagation: () => { gestoppt = true; } });
+    return { entfernt, gestoppt };
+  };
+  const echt = klickDaneben(fensterQuelle);
+  pruefe('Klick daneben schließt das Fenster nicht (echte fenster(), Klick auf den Hintergrund)', echt.entfernt === false && echt.gestoppt === true, JSON.stringify(echt));
+  const kaputt = klickDaneben(fensterQuelle.replace('if (e.target === o) e.stopPropagation();', 'if (e.target === o) schliessen();'));
+  pruefe('Gegenprobe: schlösse der Hintergrund-Klick, würde es erkannt', kaputt.entfernt === true);
+  pruefe('× und Esc schließen (gp-zu → schliessen, keydown Escape)', fensterQuelle.includes("el('gp-zu').onclick = schliessen;") && ui.includes("function escZu(e) { if (e.key === 'Escape' && el('gp-overlay')) schliessen(); }"));
 }
 
 /* ── D Live gegen die TEST-Umgebung ─────────────────────────────────── */
