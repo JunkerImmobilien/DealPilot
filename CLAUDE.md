@@ -280,6 +280,7 @@ seine Datei (gegen git, nicht gegen die Dateizeit). RC=0 ist sauber.
 | `score-ketten-pruefen.mjs` | 115 Punkte, alle fünf Score-Stellen gleich |
 | `rnd-kerne-pruefen.mjs` | beide RND-Kerne über 1.764 Fälle |
 | `rnd-pruefung/rnd-gutachten-test.mjs` | RND-Kern gegen vier echte Gutachten (Am Markt 18 und 9: technische Gewerke-Formel 26,00 / 22,00; Alexanderstr.; Westerfeldstr.). **Vier Gewerke-Stufen seit v2943:** `veraltet` −½ · `standard` (zeitgemäß, ursprünglich) neutral · `erneuert` (= „aktueller Standard“ im Gutachten) +½ · `gehoben` +1; Deckel 0,90 × GND |
+| `rnd-gutachten-abgleich-pruefen.mjs` | Kern gegen FERTIGE Gutachten (Maßstab) und gutachten.org-Ersteinschätzungen (nur Vergleich), v7040, Marcel 08.12.2026: eine Stelle `backend/src/services/rndAbgleich.js` (Werkzeug `rnd-partner-abgleich.mjs` und Admin-Kachel), Eingabe des Admins nur Zahlen, Zerlegung Eingaben/Verfahren, **Vorschlag erst ab 20 echten Gutachten je Gruppe**, Test zählt nie, Ersteinschätzung nie ein Vorschlag, `--als-pruefall` anonym und nie scharf, Datei-Modus, Gegenproben. Die Partner-API liefert das Gutachten-Ergebnis NICHT (nur customerStatus), der Admin trägt es ein (Admin › Gutachtenaufträge). Der Kern wird nie automatisch geändert |
 | `rnd-eingabe-pruefen.mjs` | Abbildung Objekt → RND-Eingabe (GND, Punkte, Zustand), Alter ≥ GND rechnet wie Alter = GND (v2939) |
 | `zielurteil-pruefen.mjs` | Wort und Ampel der Lageklasse, 409 Fälle |
 | `beleg-leser-pruefen.mjs` | Ämter-Belegprüfung, 79 Fälle, läuft auch im Container |
