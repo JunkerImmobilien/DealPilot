@@ -8,6 +8,12 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6640 / v6640a Berichte am Objekt im Reiter Objekt, Übernahme nach Rückfrage, Altbestand als Vorschlag · FERTIG 08.12.2026, Staging 0e17398d5 / 2fe358326 (nicht Prod)
+
+**Befund:** Bericht 703 (Habighorst, 08.12.) war richtig zugeordnet (`object_snapshots.external_ref`), die Liste stand aber nur in der Deal-Aktion, die es im Modus „Selbst nutzen“ nicht gibt; 6 Altberichte der früheren Marktbericht-App ohne Objekt-ID. Jetzt Liste im Reiter Objekt, Vorschläge nur bei genau gleicher Anschrift (Zuordnen auf Klick), Übernahme-Fenster je neuem Stufe-3-Bericht (leere Felder vorgehakt, eigene nicht, Zins/Faktor nie). Prüfer `mb-berichtsliste-pruefen` 46 / live 49. Siehe `wissen/2026-12-08.md`.
+
+**Offen:** Marcel prüft Habighorst und entscheidet Übernahme und Zuordnung selbst. Prod.
+
 ## ✓ v6610 / v6610a flurstueck-1: Gemarkung, Flur, Flurstück aus dem amtlichen Liegenschaftskataster, Hinterland im Bodenwert · FERTIG 08.12.2026, Staging 45f1aa724 / e0fc39a40 (nicht Prod)
 
 **Befund:** Die drei Felder kamen nur aus dem Dokumentimport. Offene ALKIS-Dienste gibt es für NW, NI, BB, BE, HH, SN, TH, HE, MV, RP und BW (INSPIRE), nicht für BY, SL, HB, SH, ST. SN/MV/TH antworten auf EPSG:4326 leer, nur im Landessystem. Hinterland: die WGFZ-Umrechnung rechnete das 5-€-Hinterland mit, die Bodenwert-Zeile im Reiter Objekt ließ es weg und zeigte bei Häusern 0 € (MEA × Grundstück), Flurangaben erbten zwischen Objekten. **Gebaut:** `lib/flurstueck.js` + `/flurstueck`, Knopf und Automatik im Reiter Objekt (nur leere Felder, Herkunft, Liste weiterer Flurstücke, Flächenabgleich), die drei Hinterland-/Bodenwert-Fehler behoben. **Nachweis:** `flurstueck-pruefen` 40 + 5 Gegenproben, `--live`; `wertermittlung-pruefen` B79; headless auf Staging NW und SN. Einzelheiten `wissen/2026-12-08.md`.
