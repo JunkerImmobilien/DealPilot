@@ -1132,6 +1132,8 @@
        Gold ueber --dab-gold* -> zeigt seit W5 auf --gold, dreht also beim
        Partner-Mandanten mit. Kein hartes rgba(201,168,76,..) mehr. */
     st.textContent = '#s8 .dab-mb-host{padding:6px 2px}#s8 .dab-mb-empty{color:#8a8378;font-size:13px;padding:8px 2px}'
+      /* v6690 · Leiste über der Liste: „Alle Berichte im Fenster (n)“ und die Zahl der ausgeblendeten */
+      + '.dab-mbl-leiste{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;color:#8a8378;font-size:12px}'
       + '#s8 .dab-mb-row{display:flex;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid rgba(42,39,39,.1)}'
       + '#s8 .dab-mb-row:first-child{border-top:none}'
       + '#s8 .dab-mb-icb{width:44px;height:44px;border-radius:11px;background:#F8F6F1;border:1px solid rgba(42,39,39,.12);display:flex;align-items:center;justify-content:center;color:var(--dab-gold3);flex-shrink:0}'
@@ -1175,6 +1177,8 @@
   if (!window._dabMbBound) {
     window._dabMbBound = 1;
     window.addEventListener('dp:object-ready', function () { window._dabMbRefresh(); });
+    /* v6690 · ausgeblendet, wieder eingeblendet oder zugeordnet (mb-berichtsliste.js): Liste neu */
+    window.addEventListener('dp:mb-berichte-geaendert', function () { window._dabMbRefresh(); });
   }
 
   async function mountMarktberichte() {
@@ -1191,6 +1195,13 @@
       var t = token(); var res = await fetch('/api/v1/marktbericht/objects/history?ref=' + encodeURIComponent(id), { headers: t ? { Authorization: 'Bearer ' + t } : {} });
       var j = await res.json();
       var reps = ((j && j.history) || []).filter(function (h) { return h && h.report_id != null; });
+      /* v6690 · ausgeblendete Berichte (Merker am Objekt, mb-berichtsliste.js) stehen nur noch im Fenster „Alle Berichte“
+         unter „Ausgeblendet“; gelöscht wird nichts */
+      var _alleN = reps.length, _ausN = 0;
+      try { var _MB = window.DpMbBerichte; if (_MB && typeof _MB.istAusgeblendet === 'function') { reps = reps.filter(function (h) { return !_MB.istAusgeblendet(h.report_id); }); _ausN = _alleN - reps.length; } } catch (e) {}
+      var _leiste = (window.DpMbBerichte && typeof window.DpMbBerichte.zeigen === 'function')
+        ? '<div class="dab-mbl-leiste"><span>' + (_ausN ? _ausN + ' ausgeblendet' : '') + '</span><button type="button" class="dab-mb-tog" onclick="DpMbBerichte.zeigen()">Alle Berichte im Fenster (' + reps.length + ')</button></div>'
+        : '';
       /* \u2500\u2500 v1830 \u00b7 DER WEGWEISER ZEIGTE INS LEERE \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
        *
        * Hier stand: "im Bewertung-Tab einen erstellen." GEMESSEN am
@@ -1206,7 +1217,7 @@
        * Weg zu beschreiben ist die zweitbeste Loesung, wenn man ihn auch
        * gehen kann. */
       if (!reps.length) {
-        host.innerHTML = '<div class="dab-mb-empty">Noch keine Marktberichte f\u00fcr dieses Objekt.'
+        host.innerHTML = (_ausN ? _leiste : '') + '<div class="dab-mb-empty">' + (_ausN ? 'Alle Marktberichte dieses Objekts sind ausgeblendet.' : 'Noch keine Marktberichte für dieses Objekt.')
           /* v3253 · erstellt wird im Reiter Objekt (Box „Marktbericht abrufen“), nicht in der Marktbericht-Ansicht */
           + '<button type="button" class="dab-mb-tog" style="margin-left:10px"'
           + ' onclick="if(typeof dpMbAbrufZeigen===\'function\')dpMbAbrufZeigen()">'
@@ -1281,8 +1292,13 @@
           + '<div class="dab-mbl-akt">'
           /* v3253 · Marcel 09.11.2026: „Bericht ansehen“ raus - das Marktbericht-Modul läuft nur im Hintergrund */
           + '<button type="button" class="dab-doc-btn" title="' + (drei ? 'Marktbericht als PDF (Wertermittlung mit Herleitung)' : 'Marktbericht als PDF') + '" onclick="' + pdf + '">' + ICO.dl + 'PDF abrufen</button>'
-          /* v966-delbtn: endgueltiges Loeschen — Rueckfrage in deleteReport(). */
-          + '<button type="button" class="dab-mb-del" title="Bericht endgültig löschen" data-adr="' + adr.replace(/"/g, '&quot;') + '" data-dat="' + dat + ' · ' + uhr + '" onclick="DealActionBoarding.deleteReport(' + rid + ')">✕</button>'
+          /* v966-delbtn: endgueltiges Loeschen — Rueckfrage in deleteReport().
+             v6690 · Marcel 08.12.2026: Löschen heißt Ausblenden (mb-berichtsliste.js, Merker am Objekt, Rückfrage am Knopf,
+             im Fenster „Alle Berichte“ wieder einblendbar). Endgültig gelöscht wird hier nichts mehr (Memory verloren-statt-loeschen);
+             deleteReport() bleibt nur als Rückfall ohne das Modul. */
+          + (window.DpMbBerichte && typeof window.DpMbBerichte.ausblendenFragen === 'function'
+            ? '<button type="button" class="dab-mb-del" title="Bericht ausblenden (bleibt gespeichert)" data-dab-aus="' + rid + '" onclick="DpMbBerichte.ausblendenFragen(' + rid + ', this)">✕</button>'
+            : '<button type="button" class="dab-mb-del" title="Bericht endgültig löschen" data-adr="' + adr.replace(/"/g, '&quot;') + '" data-dat="' + dat + ' · ' + uhr + '" onclick="DealActionBoarding.deleteReport(' + rid + ')">✕</button>')
           + '</div></div>';
       };
       /* v965-mbfold-join: 3 offen, Rest in einen eigenen Block. */
@@ -1335,7 +1351,7 @@
       }
       host.className = 'dab-mb-host';
       var _kopf = '<div class="dab-mbl-kopf"><span>Datum</span><span>Bericht</span><span class="r">Marktwert</span><span></span></div>';
-      host.innerHTML = '<div class="dab-mbl">' + _kopf + _head + _tail + '</div>' + _tog + _spur;
+      host.innerHTML = _leiste + '<div class="dab-mbl">' + _kopf + _head + _tail + '</div>' + _tog + _spur;
     } catch (e) { host.innerHTML = '<div class="dab-mb-empty">Konnte Marktberichte nicht laden.</div>'; }
   }
 

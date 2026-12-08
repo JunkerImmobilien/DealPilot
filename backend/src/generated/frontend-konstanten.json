@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-08T07:27:46.764Z",
+ "erzeugt_am": "2026-12-08T07:56:08.217Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "39831e9a0b00fe09",
-  "index-html": "917a692d2249a7cb",
+  "storage": "8cd9cc56ccab55bf",
+  "index-html": "e15c1712a37eceb0",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -637,6 +637,7 @@
    "nk_vorauszahlung",
    "_vivi",
    "_mb_uebernahme",
+   "_mb_ausgeblendet",
    "ds2_zustand",
    "ds2_energie",
    "ds2_mietausfall",
@@ -4415,7 +4416,7 @@
      },
      {
       "h": "Alte Berichte wiederfinden",
-      "text": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an drei Stellen:\n\n• Reiter Objekt → Box Marktbericht abrufen → Berichte dieses Objekts (auch im Modus „Selbst nutzen“, dort im Reiter Haus): neueste zuerst, mit Datum, Stufe und Verkehrswert bzw. Marktpreisindikation, PDF und bei Stufe 3 Werte übernehmen. Ein neuer Bericht der Stufe 3 fragt einmal, welche Werte in die Felder sollen (alt → neu, mit Haken je Zeile). Darunter stehen ältere Berichte an genau dieser Anschrift, die noch keinem Objekt gehören, mit diesem Objekt zuordnen.\n• Deal-Aktion → Abschnitt Marktberichte („Gespeicherte Berichte als PDF“): neueste zuerst, mit Datum, Uhrzeit und Marktwert. PDF abrufen lädt den Bericht herunter, ✕ löscht ihn endgültig. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf Verlauf ansehen.\n• Pilot-Analyse → Unter-Reiter Marktbericht-Verlauf. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt Marktbericht erstellen in den Reiter Objekt zur Box Marktbericht abrufen."
+      "text": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an drei Stellen:\n\n• Reiter Objekt → Box Marktbericht abrufen (auch im Modus „Selbst nutzen“, dort im Reiter Haus): in der Kopfzeile steht der letzte Bericht mit Datum, Stufe und Wert, dazu Ansehen und PDF. Alle Berichte (n) öffnet das Fenster mit der ganzen Liste: neueste zuerst, mit Stichtag, Ansehen, PDF, bei Stufe 3 Werte übernehmen und Ausblenden. Ausblenden löscht nichts: der Bericht bleibt gespeichert und steht im Fenster unter „Ausgeblendet“ mit wieder einblenden. Ein neuer Bericht der Stufe 3 fragt einmal, welche Werte in die Felder sollen (alt → neu, mit Haken je Zeile). Im Fenster stehen auch ältere Berichte an genau dieser Anschrift, die noch keinem Objekt gehören, mit diesem Objekt zuordnen.\n• Deal-Aktion (nur bei Kapitalanlage, aus der Kopfzeile mit in Deal-Aktion →) → Abschnitt Marktberichte: neueste zuerst, mit Datum, Uhrzeit und Marktwert. PDF abrufen lädt den Bericht herunter, ✕ blendet ihn aus (er bleibt gespeichert), Alle Berichte im Fenster öffnet dasselbe Fenster. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf Verlauf ansehen.\n• Pilot-Analyse → Unter-Reiter Marktbericht-Verlauf. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt Marktbericht erstellen in den Reiter Objekt zur Box Marktbericht abrufen."
      },
      {
       "h": "Verkehrswert ins Objekt übernehmen",
@@ -15835,7 +15836,7 @@
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",
-  "hilfe": "e52d3cd87775da17",
+  "hilfe": "1c63ea9130cf5790",
   "bewertung": "7fe4c89d01384737",
   "landing_fragen": "c95130eb227eb91e"
  }
