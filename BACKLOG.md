@@ -8,6 +8,10 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6980 / v6980a gutachten.org: Zahlungsart wählbar (Vorkasse über den Partner / Nach Erhalt), Strecke im Boarding-Rahmen · FERTIG 08.12.2026, Staging 8e9cd6ef2 / 43473a27b (nicht Prod)
+**Befund:** Die Partner-API liefert bei Vorkasse KEINEN Zahlungslink (gemessen 26DP04230/26DP04231: `awaitingPayment` / `paymentOutstanding`, nur „view“); den Link schickt der Partner per Mail an den Anfragenden. Deshalb ist bei Vorkasse der Kunde der Anfragende, nur dann. Schalter `GUTACHTEN_VORKASSE_AKTIV` Standard AUS. Strecke (beide Fenster) im Boarding-Rahmen. evalion-pruefen 143/143, Browser-Messung 1280/390 hell/dunkel grün (wissen 08.12. „gutachten-zahlung-1“).
+**Offen:** (1) Marcel: wer rechnet bei Vorkasse ab, zu welchem Preis (Partner direkt, nicht Junker Immobilien)? (2) Postfach auf Zahlungslink zu 26DP04230/26DP04231 prüfen, Testzahlung, dann Folgestatus messen. (3) Frage an den Partner (paymentUrl in der API, abweichender Zahler, Folgestatus/Webhook, Testzahlungsdaten) steht in wissen 08.12. (4) Abnahme der neuen Fensteroptik, dann Prod.
+
 ## ✓ v6910 gutachten.org: RND der Ersteinschätzung = Mitte der Spanne (Marcel 08.12.2026) · FERTIG 08.12.2026, Staging 8f45d2864 (nicht Prod)
 **Befund:** Seit Partner-API 0.2.0 kommt nur die Spanne (kein Mittelwert); v6900 nahm die Untergrenze, auf die der Partner seine AfA stützt. Marcel: es gilt die Mitte. `evalionClient.ergebnisNormal` rechnet jetzt (Unter + Ober) / 2, kaufmännisch auf ganze Jahre gerundet; alter Mittelwert bleibt, wo gespeichert. Anzeige „35 Jahre, Mitte der Spanne 33 bis 37“, AfA 2,86 %, getrennt „gutachten.org rechnet mit der Untergrenze: 3,03 %“. Gemessen auf Staging (Headless, info@, nur lesend): 26DP04224 → 35 / 2,86 %, 26DP04225 → 20 / 5,00 %. evalion-pruefen 126/126, Gegenprobe Untergrenze 8 rot.
 **Offen:** Marcels Abnahme, dann Prod.
