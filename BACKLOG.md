@@ -8,6 +8,14 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6720 gewerke-praxis-1: Standardstufe nach Gutachtenpraxis (ImmoWertA), Ableitung nach Baujahr, einstellbare Anteile, MFH-Texte, ohne ⓘ · FERTIG 08.12.2026, Staging 9823a6bf7 / bfdb28ca7 (nicht Prod)
+
+**Befund (Recherche, Bericht `Dateien/Konzepte/Standardstufe-Gewerke-Recherche-2026-12-08.md`):** Der Kennwert entsteht je Gewerk, die Gesamtstufe ist Ergebnis (ImmoWertA zu Anlage 4, IV.(III).5; GA Bielefeld Gebäudestandardkennzahl). Die Jahreszahlen der Anlage 4 sind Wärmeschutz ihrer Zeit (IV.(III).5 a), die Ableitung kannte das Baujahr nicht. Das amtliche Beispiel teilt die Heizung 0,6/0,4, gleichmäßig allein trägt es nicht. MFH nur Stufe 3 bis 5, weil nicht zeitgemäße Merkmale dort über einen Abschlag gehen (IV.(III).3). Fernwärme stand mit 4 ohne Anhalt im Text.
+
+**Gebaut:** Widerspruch über 0,5 Stufen im Rechenweg, Jahresregeln im EINEN Kern `ausstattung_stufen.js` (Bericht und Vorschlag), Fernwärme 3, Anteile `{ "3": 60, "4": 40 }` mit Prozentfeld in der Tafel, MFH-Texte III Nr. 2, ⓘ-Knopf entfernt (Überfahren mit Tipps an, Klick auf den Gewerk-Namen, am Handy Tippen auf „Standardstufe“). Prüfer B-GEW10 bis 13, gewerke-tipps-pruefen D, headless `tools/gewerke-praxis-browser.mjs`. Habighorst und 2026-001 unverändert (begründet im Bericht).
+
+**Offen:** Marcel entscheidet Schiefer 4/5, Pellets, Widerspruch auch im Reiter, MFH-Select 3 bis 5. Prod.
+
 ## ✓ v6730 feld-erklaerungen-1: Erklärung beim Überfahren für jedes Eingabefeld (Objekt, Investition, Miete, Steuer, Finanzierung, Bewirtschaftung) · FERTIG 08.12.2026, Staging ace921ef9 / 28143574e (nicht Prod)
 
 **Befund (gemessen, `tools/feld-erklaerungen-pruefen.mjs`):** 349 Eingabefelder in den Reitern s0 bis s5, davon zeigte die Hover-Hilfe (`feld-hilfe.js`) nur bei **130 (37 %)** eine Erklärung. Der Rest bekam nur Beschriftung, Platzhalter („Beispiel: 1.800“) oder „Pflicht für Stufe 3“. Drei Ursachen: Texte fehlten (Erbbauzins, Restlaufzeit, Hinterland, Flurstück …), feld-hilfe nahm in einem Feldkasten immer den Text des ERSTEN Feldes (Bankstand, Halter, Vollgeschosse unter „Anzahl Etagen“), und Felder ohne Feldkasten (Sanierungskacheln, Prognose-Zeilen mit vorhandenem Tooltip, Haken) hatten gar keine Hover-Hilfe.
