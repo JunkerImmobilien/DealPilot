@@ -3,7 +3,7 @@
 // Ergebnis: D-roh-v3c/<rohclip>.mp4 (die Rohclips in D-roh bleiben unverändert). Weil das Glas im Rohbild liegt, wandert es bei Zoom,
 // Ausschnitt und Tempo der Schnittskripte von selbst mit; beim Scrollen folgt es den Proben aus adressen-finden.mjs.
 //   node milchglas-anwenden.mjs [rohclip.mp4 …]      ohne Angabe: alle Rohclips mit mindestens einem Kasten
-import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';
+import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';import {anschriften} from './adressen-muster.mjs';
 const HIER=path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)/,'$1');
 const ROH=path.join(HIER,'..','D-roh');const ZIEL=path.join(HIER,'..','D-roh-v3c');const MG=path.join(HIER,'milchglas');
 const DECKUNG=0.75,SIGMA=9;
@@ -12,6 +12,9 @@ const nur=process.argv.slice(2);
 for(const f of fs.readdirSync(MG).filter(f=>f.endsWith('.json'))){
   const j=JSON.parse(fs.readFileSync(path.join(MG,f),'utf8'));if(nur.length&&!nur.includes(j.rohclip))continue;
   const ziel=path.join(ZIEL,j.rohclip);
+  // Kästen mit den aktuellen Regeln nachprüfen (adressen-muster.mjs), damit eine nachgeschärfte Regel keinen neuen OCR-Lauf braucht
+  const vorher=j.kaesten.length;j.kaesten=j.kaesten.filter(k=>{const w=k.text.split(' ').map(t=>({t}));return anschriften(w).length>0;});
+  if(vorher!==j.kaesten.length)console.log(j.rohclip,'verworfen:',vorher-j.kaesten.length,'Kästen nach den aktuellen Regeln');
   if(!j.kaesten.length){fs.rmSync(ziel,{force:true});console.log(j.rohclip,'keine Anschrift');continue;}
   // Maske: schwarz, je Kasten ein weißes Feld in seinem Zeitfenster, Kanten weich
   const boxen=j.kaesten.map(k=>`drawbox=x=${k.x}:y=${k.y}:w=${k.w}:h=${k.h}:color=white:t=fill:enable='between(t,${k.von},${k.bis})'`).join(',');

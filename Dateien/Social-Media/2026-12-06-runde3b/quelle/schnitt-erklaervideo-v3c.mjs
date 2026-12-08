@@ -109,7 +109,7 @@ for(const sz of cfg.szenen){
   if(noetig>platz+0.01){const g=sz.segmente[sz.segmente.length-1];const plus=+(noetig-platz).toFixed(2);
     if(g.art==='tafel')g.dauer+=plus;
     else{const lang=Math.min(g.max||1e9,dauerVon(roh(g.datei))-0.1);const frei=Math.max(0,(lang-g.start-g.raw)/(g.tempo||1)-(g.halten||0));
-      const roh=Math.min(frei,plus);g.raw+=roh*(g.tempo||1);g.halten=(g.halten||0)+(plus-roh);g.dauer+=plus;}
+      const mehrRoh=Math.min(frei,plus);g.raw+=mehrRoh*(g.tempo||1);g.halten=(g.halten||0)+(plus-mehrRoh);g.dauer+=plus;}
     verl.push(`${sz.teil}: +${plus} s`);}
 }
 const segmente=[];cfg.szenen.forEach(sz=>sz.segmente.forEach((s,i)=>segmente.push({...s,teil:s.teil&&s.art==='tafel'?s.teil:sz.teil,name:sz.teil+'-'+(i+1)+'-'+s.art,L:loch(s),erstes:i===0})));
