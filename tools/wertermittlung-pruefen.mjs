@@ -2168,6 +2168,25 @@ fallB('B78', () => {
   pruefe('B', 'B78', 'Isernhagen, Zone mit 0430099 (Tabelle nicht lesbar) → kein Wert', !lz.verfuegbar, lz.grund);
 });
 
+/* ══ v6610 flurstueck-1 · B79 · HINTERLAND IM BODENWERT ══════════════════════════════════════════════════
+   Pruefobjekt 2026-001 (CLAUDE.md): 950 × 90 + 828 × 5, −10 % Lärm, × 50 % MEA = 40.338 € (bleibt).
+   NEU: die WGFZ-Umrechnung trifft nur das Bauland - 828 m² Hinterland zu 5 €/m² sind kein Bodenrichtwert.
+   Und der nicht rentierliche Anteil wird so abgezogen, wie er nach Anpassung im Bodenwert steht. */
+fallB('B79', () => {
+  const auf = (x) => ({ verfuegbar: true, quelle_art: 'eigene Angabe', bauland_qm: 950, gruen_qm: 828, bodenwert_eur_qm: 90, gruen_eur_qm: 5,
+    faktor: 1, koeffizient_angewandt: false, rentierlich: false, wert_bauland_eur: 85500, wert_gruen_eur: 4140, wert_eur: 89640, hinweis: 'h', ...x });
+  const a = bodenwert({ flaeche_qm: 950, brw_sqm: 90, groessenanpassung: auf(), anpassung_pct: -10, anpassung_grund: 'Lärm', ist_wohnung: true, mea_pct: 50 });
+  pruefe('B', 'B79', 'Prüfobjekt 2026-001: 950 × 90 + 828 × 5, −10 %, × 50 % = 40.338 € (unverändert)', a.wert === 40338, a.wert);
+  pruefe('B', 'B79', 'rentierlich = (89.640 − 4.140) × 0,9 × 0,5 = 38.475 € (Hinterland nach Anpassung abgezogen)', a.wert_rentierlich === 38475, a.wert_rentierlich);
+  const g = bodenwert({ flaeche_qm: 950, brw_sqm: 90, groessenanpassung: auf(), gfz_koeff: 1.12, gfz_detail: 'WGFZ 1,4 statt 1,2' });
+  pruefe('B', 'B79', 'WGFZ × 1,12 nur aufs Bauland: 85.500 × 1,12 + 4.140 = 99.900 €', g.wert === 99900, g.wert);
+  pruefe('B', 'B79', 'GFZ-Schritt sagt, dass die zusätzliche Fläche nicht umgerechnet ist', g.schritte.some((s) => s.pos === 'GFZ-Umrechnung' && /nur Bauland/.test(s.detail)), '');
+  pruefe('B', 'B79', 'Gegenprobe: ohne Hinterland × 1,12 auf alles (85.500 × 1,12 = 95.760 €)', bodenwert({ flaeche_qm: 950, brw_sqm: 90, gfz_koeff: 1.12 }).wert === 95760, '');
+  pruefe('B', 'B79', 'rentierlich mit WGFZ: 99.900 − 4.140 = 95.760 €', g.wert_rentierlich === 95760, g.wert_rentierlich);
+  const r = bodenwert({ flaeche_qm: 950, brw_sqm: 90, groessenanpassung: auf({ rentierlich: true }), gfz_koeff: 1.12 });
+  pruefe('B', 'B79', 'Hinterland rentierlich: ganzer Bodenwert wird verzinst', r.wert_rentierlich === r.wert, r.wert_rentierlich + '/' + r.wert);
+});
+
 /* ══ v3343 · C2 · ANKER = VERGLEICHSMIETE DER WOHNUNG — ALT → NEU (Entscheidung offen, bis Marcel neu einfriert) ══
    Die eingefrorenen Argumente der Ebene C tragen keinen vergleichsmiete_kontext (der kommt im Orchestrator aus
    Dateien und mb.zensus_werte). Hier wird er offline gebaut (Mietspiegel-Werte, Naeherung mit
