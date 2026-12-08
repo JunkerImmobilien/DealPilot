@@ -1,0 +1,77 @@
+<!DOCTYPE html><!-- demo-hero-3d-1 (H1, 29.11.2026) · Bildschirminhalt des Laptops in demo-hero-3d.html.
+  Eigenes Dokument (iframe), damit der Riss der Hero-Karte (landing-faecher.js heroRiss) ohne 3D-Verzerrung misst:
+  getBoundingClientRect in einem 3D-gedrehten Eltern-Element liefert die projizierte Box, der Riss säße schief.
+  Hier läuft DERSELBE Riss wie auf der Startseite (Karte 87 · Investment 81 · Finanzierung 97), davor das Einlesen des Exposés.
+  Die Kacheln rechnet der echte Kern (DealKpis.compute) am Beispiel der Hero-Karte (landing-faecher.js D.unterlagen). -->
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=1240">
+<title>DealPilot · Bildschirm</title>
+<link rel="stylesheet" href="/fonts/dp-fonts.css">
+<link rel="stylesheet" href="dp2.css?v=aa6-nav-b">
+<link rel="stylesheet" href="dp2-hero.css?v=landing-kopf-e2-1">
+<link rel="stylesheet" href="landing-faecher.css?v=landing-einheit-1">
+<link rel="stylesheet" href="demo-hero-3d-screen.css?v=demo-hero-3d-1">
+</head><body class="scr">
+
+<header class="scr-bar">
+  <img class="scr-logo" src="assets/dealpilot-logo-2026.png" alt="DealPilot" width="512" height="161">
+  <span class="scr-pfad">Quick-Check <i>›</i> <b>Ruhige Lage, solide vermietet</b></span>
+  <span class="scr-status"><i class="dot"></i>Pre-Flight</span>
+</header>
+
+<main class="scr-main">
+  <section class="scr-links" aria-label="Exposé einlesen">
+    <div class="scr-drop">
+      <div class="scr-datei"><span class="scr-pdf">PDF</span><span><b>Exposé.pdf</b><small>Eigentumswohnung · Beispieldaten</small></span><span class="scr-haken">✓</span></div>
+      <div class="scr-lauf"><i></i></div>
+      <div class="scr-lauf-t">Exposé gelesen · 5 Angaben übernommen</div>
+    </div>
+    <label class="scr-adr"><span>Adresse</span><b data-tipp="Beispielstraße 12, Musterstadt"></b><i class="scr-cursor"></i></label>
+    <div class="scr-kacheln">
+      <div data-k="kp"><span>Kaufpreis</span><b>–</b></div>
+      <div data-k="nkm"><span>Kaltmiete im Monat</span><b>–</b></div>
+      <div data-k="cf"><span>Cashflow im Monat</span><b>–</b></div>
+      <div data-k="bmy"><span>Bruttorendite</span><b>–</b></div>
+    </div>
+    <p class="scr-fuss">Beispieldaten. Gerechnet mit denselben Kernen wie in der App.</p>
+  </section>
+
+  <section class="hero scr-hero">
+    <div class="idscard">
+      <div class="ids-band"><span class="l"><i class="dot"></i>Pre-Flight · Investor Deal Score</span><span class="cleared">Cleared</span></div>
+      <div class="ids-head"><span class="ids-title">Investor <b>Deal Score</b></span><span class="ids-allkpi">☰ Alle KPIs</span></div>
+      <div class="ids-body">
+        <div class="ids-left">
+          <div class="ids-dial">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="tr" cx="60" cy="60" r="53"></circle>
+              <circle class="pg" cx="60" cy="60" r="53" data-score="87"></circle>
+            </svg>
+            <div class="ids-dv"><b>87</b><small>/&thinsp;100</small></div>
+          </div>
+          <div class="ids-badge">◆ <span data-stufe="87">Sehr gut</span></div>
+          <div class="ids-stats">
+            <div><b>180.000&nbsp;€</b><span>Kaufpreis</span></div>
+            <div><b>23/24</b><span>KPIs</span></div>
+            <div><b>96&thinsp;%</b><span>Tiefe</span></div>
+          </div>
+        </div>
+        <div class="ids-right"><div class="ids-h">So setzt sich der Score zusammen</div><div id="idsBars"></div></div>
+      </div>
+      <div class="ids-tear"><span class="nl"></span><span class="nr"></span></div>
+      <div class="ids-foot">
+        <div class="lab">PASSENGER<b>DealPilot Co-Pilot</b></div>
+        <div class="lab" style="text-align:center">FLIGHT<b>DP · BOARDING</b></div>
+        <div class="ids-qr" id="idsQr"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="dp2.js?v=landing-seo-7"></script>
+<script src="landing-faecher.js?v=v6510d"></script>
+<script src="demo-hero-3d-screen.js?v=demo-hero-3d-geraet-2"></script>
+<script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- ft-1205 · data-umfang/data-reg live wie auf den übrigen Seiten (landing-zahlen-pruefen) -->
+</body></html>
