@@ -6,15 +6,17 @@
 import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';import {anschriften} from './adressen-muster.mjs';
 const HIER=path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)/,'$1');
 const ROH=path.join(HIER,'..','D-roh');const ZIEL=path.join(HIER,'..','D-roh-v3c');const MG=path.join(HIER,'milchglas');
-const DECKUNG=0.75,SIGMA=9;
+const DECKUNG=0.9,SIGMA=12;   // 08.12.2026 kraeftiger, Marcel: ausgrauen hat nicht geklappt
 fs.mkdirSync(ZIEL,{recursive:true});
 const nur=process.argv.slice(2);
-for(const f of fs.readdirSync(MG).filter(f=>f.endsWith('.json'))){
+for(const f of fs.readdirSync(MG).filter(f=>f.endsWith('.json')&&f!=='hand-kaesten.json')){
   const j=JSON.parse(fs.readFileSync(path.join(MG,f),'utf8'));if(nur.length&&!nur.includes(j.rohclip))continue;
   const ziel=path.join(ZIEL,j.rohclip);
   // Kästen mit den aktuellen Regeln nachprüfen (adressen-muster.mjs), damit eine nachgeschärfte Regel keinen neuen OCR-Lauf braucht
   const vorher=j.kaesten.length;j.kaesten=j.kaesten.filter(k=>{const w=k.text.split(' ').map(t=>({t}));return anschriften(w).length>0;});
   if(vorher!==j.kaesten.length)console.log(j.rohclip,'verworfen:',vorher-j.kaesten.length,'Kästen nach den aktuellen Regeln');
+  // von Hand gesetzte Kästen (milchglas/hand-kaesten.json) kommen immer dazu, ohne Regelprüfung
+  {const hp=path.join(MG,'hand-kaesten.json');if(fs.existsSync(hp)){const h=JSON.parse(fs.readFileSync(hp,'utf8'))[j.rohclip]||[];j.kaesten.push(...h);if(h.length)console.log(j.rohclip,h.length,'Handkasten');}}
   if(!j.kaesten.length){fs.rmSync(ziel,{force:true});console.log(j.rohclip,'keine Anschrift');continue;}
   // Maske: schwarz, je Kasten ein weißes Feld in seinem Zeitfenster, Kanten weich
   const boxen=j.kaesten.map(k=>`drawbox=x=${k.x}:y=${k.y}:w=${k.w}:h=${k.h}:color=white:t=fill:enable='between(t,${k.von},${k.bis})'`).join(',');

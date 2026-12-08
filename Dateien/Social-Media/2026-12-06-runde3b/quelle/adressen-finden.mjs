@@ -42,7 +42,14 @@ for(const [datei,liste] of Object.entries(bereiche)){
     }
     for(let i=0;i<n;i++){const f='b'+String(i+1).padStart(5,'0')+'.png';const t=a+i*DT;const kaesten=[];
       for(const z of zeilen.filter(z=>z.f===f)){const w=Array.isArray(z.words)?z.words:[z.words];
-        for(const [s0,e0] of anschriften(w)){
+        for(const [s0,e00] of anschriften(w)){
+          // 08.12.2026 nach Marcels Rückmeldung: der Ort blieb lesbar („…Bad Oey…“, „…Kirchlengern“). Jetzt deckt der Kasten die Zeile
+          // weiter bis zum Ort: PLZ und Ortswörter dahinter, höchstens 4, bis zu einem Betrag, einer Klammer oder einem Satzende.
+          let e0=e00;
+          for(let k=0;k<4&&w[e0+1];k++){const q=w[e0+1],v=w[e0];const t=q.t;
+            if(q.x-(v.x+v.w)>3*Math.max(v.h,q.h))break;
+            if(/[€%(•|]/.test(t)||(/^[-−+]?\d[\d.,]*$/.test(t)&&!/^\d{5},?$/.test(t)))break;
+            e0++;if(/[.;:)…]$/.test(t))break;}
           const ws=w.slice(s0,e0+1);const x0=Math.min(...ws.map(q=>q.x)),y0=Math.min(...ws.map(q=>q.y)),x1=Math.max(...ws.map(q=>q.x+q.w)),y1=Math.max(...ws.map(q=>q.y+q.h));
           kaesten.push({x:X0+x0/K,y:y0/K,w:(x1-x0)/K,h:(y1-y0)/K,t:ws.map(q=>q.t).join(' ')});fundzeilen.add(datei+' | '+z.text);
         }}
