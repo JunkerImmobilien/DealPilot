@@ -2352,6 +2352,96 @@ try {
   E.B.faelle++;
 } catch (e) { pruefe('B', 'B-GEW0', 'Gewerke-Abschnitt', false, e.message); }
 
+/* ══ v6720 · gewerke-praxis-1 · Gutachtenpraxis Standardstufe (Marcel 08.12.2026, vier Fachfragen) ══
+   Quellen: ImmoWertA zu Anlage 4, IV.(III).3 bis IV.(III).5 mit Beispiel Kostenkennwert (S. 72-74);
+   SW-RL 2012 Nr. 4.1.1.2 und Anlage 2; Sachwertmodell Bielefeld Anlage 2 (Gebaeudestandardkennzahl).
+   Bericht: Dateien/Konzepte/Standardstufe-Gewerke-Recherche-2026-12-08.md */
+try {
+  /* Frage 3 · das amtliche Beispiel selbst, diesmal mit seinen Mehrfachnennungen als ANTEILE statt als
+     vorgerechnete Kommastufen: Heizung 0,6 x Stufe 3 + 0,4 x Stufe 4 */
+  const bspStufen = { aussenwaende: 3, dach: 3.5, fenster_tueren: 4, innenwaende: 3.5, decken_treppen: 4, fussboeden: 3.5, sanitaer: 1, heizung: 3.5, sonstige_technik: 1.5 };
+  const bspAnteile = { dach: [3, 4], innenwaende: [3, 4], fussboeden: [3, 4], heizung: { 3: 60, 4: 40 }, sonstige_technik: [1, 2] };
+  const bsp = gewogenerKennwert('1.01', bspStufen, bspAnteile);
+  wert('B', 'B-GEW10', 'ImmoWertA-Beispiel mit Anteilen (Heizung 60/40 als { "3": 60, "4": 40 }) = 880 €/m² BGF', bsp.kennwert_eur_qm, 880);
+  const tH = (bsp.teile || []).find((x) => x.gewerk === 'heizung') || {};
+  pruefe('B', 'B-GEW10', 'Heizung: gewogene Stufe 3,4, Anteile 60/40 im Rechenweg', tH.stufe === 3.4 && JSON.stringify(tH.anteile_pct) === '[60,40]', JSON.stringify(tH));
+  wert('B', 'B-GEW10', 'Gegenprobe: Heizung gleichmäßig [3, 4] statt 60/40 -> 882 (nicht das Beispiel)',
+    gewogenerKennwert('1.01', bspStufen, { ...bspAnteile, heizung: [3, 4] }).kennwert_eur_qm, 882);
+  wert('B', 'B-GEW10', 'Anteile als Bruch (0,6/0,4) = Prozent (60/40)', gewogenerKennwert('1.01', bspStufen, { ...bspAnteile, heizung: { 3: 0.6, 4: 0.4 } }).kennwert_eur_qm, 880);
+  const a3b = { aussenwaende: 3, dach: 3, fenster_tueren: 3, innenwaende: 3, decken_treppen: 3, fussboeden: 3, sanitaer: 3, heizung: 3, sonstige_technik: 3 };
+  wert('B', 'B-GEW10', 'Gegenprobe: 2+4 mit 90/10 (Mittel 2,2) passt nicht zur Stufe 3 -> ohne Anteile (835)',
+    gewogenerKennwert('1.01', a3b, { fussboeden: { 2: 90, 4: 10 } }).kennwert_eur_qm, 835);
+
+  /* Frage 1 · alle neun Gewerke eigene Angabe, eingetragen 4, gewogen 3,29: gewogen bleibt massgeblich,
+     der Widerspruch wird gezeigt (Grenze mehr als eine halbe Stufe) */
+  const aus = { aussenwaende: 3, dach: 3, fenster_tueren: 4, innenwaende: 3, decken_treppen: 3, fussboeden: 3, sanitaer: 3, heizung: 5, sonstige_technik: 3 };
+  const alleEigen = Object.fromEntries(Object.keys(aus).map((k) => [k, 'eigene_angabe']));
+  const basis = { nhk_typ: '1.21', standardstufe: 4, bgf_direkt: 190, wohnflaeche_qm: 140, objektart: 'efh', baupreisindex: 2.0, gnd_jahre: 80, rnd_jahre: 61, aussenanlagen_pct: 8 };
+  const bw = { vollstaendig: true, wert: 100000 };
+  const kw = (r) => { const m = /\((\d[\d.]*) €\/m²/.exec((r.staffel[0] || {}).pos || ''); return m ? Number(m[1].replace(/\./g, '')) : null; };
+  const w4 = sachwert({ ...basis, ausstattung: aus, ausstattung_woher: alleEigen }, bw, null);
+  wert('B', 'B-GEW11', 'neun eigene Gewerke, eingetragen 4: Kennwert aus den Gewerken (3,29 -> 1.074)', kw(w4), 1074);
+  pruefe('B', 'B-GEW11', 'Widerspruch ausgewiesen: eingetragen 4, gewogen 3,29, Differenz −0,71, Hinweis mit ImmoWertA',
+    w4.standardstufe_widerspruch && w4.standardstufe_widerspruch.eingetragen === 4 && w4.standardstufe_widerspruch.gewogen === 3.29
+      && w4.standardstufe_widerspruch.differenz === -0.71 && (w4.hinweise || []).some((x) => /^Widerspruch in den Angaben: eingetragen ist Standardstufe 4, die neun selbst eingeschätzten Gewerke ergeben gewogen 3,29 \(-0,71 Stufen\)\. Gerechnet wird wie in der Gutachtenpraxis mit den Gewerken \(ImmoWertA zu Anlage 4, IV\.\(III\)\.5\)/.test(x)),
+    JSON.stringify(w4.standardstufe_widerspruch));
+  const w3 = sachwert({ ...basis, standardstufe: 3, ausstattung: aus, ausstattung_woher: alleEigen }, bw, null);
+  pruefe('B', 'B-GEW11', 'Gegenprobe: eingetragen 3 (Abstand 0,29) -> kein Widerspruch', !w3.standardstufe_widerspruch && kw(w3) === 1074, JSON.stringify(w3.standardstufe_widerspruch));
+  const w0 = sachwert({ ...basis, standardstufe: null, ausstattung: aus, ausstattung_woher: alleEigen }, bw, null);
+  pruefe('B', 'B-GEW11', 'Gegenprobe: ohne eingetragene Stufe -> kein Widerspruch', !w0.standardstufe_widerspruch && kw(w0) === 1074);
+  const wa = sachwert({ ...basis, ausstattung: aus, ausstattung_woher: { ...alleEigen, dach: 'abgeleitet' } }, bw, null);
+  pruefe('B', 'B-GEW11', 'Gegenprobe: ein Gewerk nur abgeleitet -> eingetragene 4 gilt (1.215), kein Widerspruch', kw(wa) === 1215 && !wa.standardstufe_widerspruch);
+
+  /* Frage 2 · Ableitung nach Baujahr und Bauteiljahr (ImmoWertA IV.(III).5 a: Jahreszahlen = Waermeschutz ihrer Zeit) */
+  const AS = await lade('lib/ausstattung_stufen.js');
+  const eqH = { eq_walls: 'AUSSENWAENDE_GEDAEMMT', eq_roof: 'DACHPFANNEN', eq_windows: 'DREIFACHVERGLASUNG', eq_bath: 'EIN_BAD', eq_guest_wc: 'GAESTE_WC', eq_floor: 'FLIESEN' };
+  const h07 = AS.ableiten(eqH, { baujahr: 2007, stichjahr: 2026 });
+  pruefe('B', 'B-GEW12', 'Habighorst Bj 2007: Außenwände gedämmt 3,5 (Stufe 3 und 4, „Wärmedämmung (nach ca. 2005)“), Dach 3,5, Fenster 4',
+    h07.gewerke.aussenwaende === 3.5 && h07.gewerke.dach === 3.5 && h07.gewerke.fenster_tueren === 4 && JSON.stringify(h07.anteile.aussenwaende) === '[3,4]'
+      && h07.hinweise.some((x) => /Außenwände gedämmt nach ca\. 2005: Merkmale der Stufen 3 und 4 \(Baujahr 2007\): Stufe 3,5 statt 3/.test(x)), JSON.stringify(h07.gewerke));
+  const hOhne = AS.ableiten(eqH);
+  pruefe('B', 'B-GEW12', 'Gegenprobe: ohne Baujahr wie bisher (Außenwände 3, Dach 3)', hOhne.gewerke.aussenwaende === 3 && hOhne.gewerke.dach === 3);
+  const h85 = AS.ableiten({ ...eqH, eq_windows: 'ISOLIERVERGLASUNG', eq_heating: 'FUSSBODENHEIZUNG' }, { baujahr: 1985, stichjahr: 2026, mod: { aussenwand: 'Keine/Nie', fenster: 'Keine/Nie' } });
+  pruefe('B', 'B-GEW12', 'Bj 1985 nie modernisiert: Außenwände 2 (vor ca. 1995), Isolierverglasung 2, Fußbodenheizung 2 („(vor ca. 1995)“ in Stufe 2), Dach unbekannt 3',
+    h85.gewerke.aussenwaende === 2 && h85.gewerke.fenster_tueren === 2 && h85.gewerke.heizung === 2 && h85.gewerke.dach === 3, JSON.stringify(h85.gewerke));
+  const h85m = AS.ableiten({ ...eqH, eq_heating: 'FUSSBODENHEIZUNG' }, { baujahr: 1985, stichjahr: 2026, mod: { aussenwand: '< 5 Jahre', dach: '10 - 20 Jahre', heizung: '5 - 10 Jahre' } });
+  pruefe('B', 'B-GEW12', 'Bj 1985, Fassade vor < 5 J., Dach vor 10-20 J. gedämmt: 3,5 / 3,5; Fußbodenheizung alt, Erzeuger neu: 3',
+    h85m.gewerke.aussenwaende === 3.5 && h85m.gewerke.dach === 3.5 && h85m.gewerke.heizung === 3, JSON.stringify(h85m.gewerke));
+  const h85x = AS.ableiten({ eq_walls: 'AUSSENWAENDE_GEDAEMMT' }, { baujahr: 1985, stichjahr: 2026, mod: { aussenwand: '> 20 Jahre' } });
+  pruefe('B', 'B-GEW12', 'Gegenprobe: Fassade „> 20 Jahre“ bei Bj 1985 (1985 bis 2006, Jahr unklar) -> bleibt 3', h85x.gewerke.aussenwaende === 3);
+  const h70 = AS.ableiten({ eq_walls: 'AUSSENWAENDE_NICHT_GEDAEMMT' }, { baujahr: 1965, stichjahr: 2026 });
+  pruefe('B', 'B-GEW12', 'Bj 1965 nicht gedämmt: 1,5 („kein Wärmeschutz (vor ca. 1980)“ = 1, Mauerwerk 2); Bj 1990: 2',
+    h70.gewerke.aussenwaende === 1.5 && AS.ableiten({ eq_walls: 'AUSSENWAENDE_NICHT_GEDAEMMT' }, { baujahr: 1990, stichjahr: 2026 }).gewerke.aussenwaende === 2);
+  const hFw = AS.ableiten({ eq_heating: 'ZENTRALHEIZUNG', eq_energie: 'FERNWAERME' }, { baujahr: 2010 });
+  const hWp = AS.ableiten({ eq_heating: 'FUSSBODENHEIZUNG', eq_energie: 'WAERMEPUMPE' }, { baujahr: 1985, stichjahr: 2026 });
+  pruefe('B', 'B-GEW12', 'Fernwärme hebt nicht mehr auf 4 (Anlage 4: Fernheizung nur Stufe 2/3); Wärmepumpe hebt FBH von 1985 auf 5',
+    hFw.gewerke.heizung === 3 && hWp.gewerke.heizung === 5, hFw.gewerke.heizung + ' / ' + hWp.gewerke.heizung);
+  const bj = AS.bauteilJahre(1970, '10 - 20 Jahre', 2026);
+  pruefe('B', 'B-GEW12', 'Bauteiljahr: Bj 1970, modernisiert vor 10-20 Jahren -> 2006 bis 2016', bj.von === 2006 && bj.bis === 2016, JSON.stringify(bj));
+  /* Kette: Mapper (echt) -> mod_bauteile; Orchestrator und Vorschlag-API reichen Baujahr und Bauteiljahre an ableiten() */
+  const mp = (await lade('services/DealPilotObjectMapper.js'));
+  const mfn = mp.DealPilotObjectMapper || mp.default || mp;
+  const r = mfn.reportInput.call(mfn, { objart: 'EFH', plz: '32278', ort: 'Muster', wfl: '140', baujahr: '2007', mod_aussenwand: '< 5 Jahre', mod_dach: 'Keine/Nie', ausst_anteile: '{"heizung":{"3":60,"4":40}}' });
+  const ref = (r && r.ref) || (r && r.input) || r || {};
+  pruefe('B', 'B-GEW13', 'Mapper: mod_aussenwand/mod_dach -> mod_bauteile; Anteile 60/40 -> ausstattung_anteile als Objekt',
+    JSON.stringify(ref.mod_bauteile) === '{"aussenwand":"< 5 Jahre","dach":"Keine/Nie"}' && JSON.stringify(ref.ausstattung_anteile) === '{"heizung":{"3":60,"4":40}}',
+    JSON.stringify(ref.mod_bauteile) + ' ' + JSON.stringify(ref.ausstattung_anteile));
+  const srcRO = fs.readFileSync(path.join(SRC, 'services/ReportOrchestrator.js'), 'utf8');
+  const srcApi = fs.readFileSync(path.join(SRC, 'routes/api.js'), 'utf8');
+  pruefe('B', 'B-GEW13', 'Orchestrator und /ausstattung/vorschlag rufen ableiten() mit Baujahr und mod_bauteile',
+    /ausstAbleiten\(ref, \{ baujahr: ref\.build_year, stichjahr: new Date\(\)\.getFullYear\(\),\s*mod: ref\.mod_bauteile \|\| \{\} \}\)/.test(srcRO)
+      && /mod_bauteile: \(input\.mod_bauteile && typeof input\.mod_bauteile === 'object'\)/.test(srcRO)
+      && /ableiten\(eq, kx \? \{ baujahr: kx\.baujahr/.test(srcApi));
+  /* Kette compute: der Widerspruch kommt im Bericht an */
+  const refW = { property_type: 'haus', property_subtype: 'efh', living_area: 140, build_year: 2007, plot_area: 730, nhk_typ: '1.21', standardstufe: 4, bgf: 190,
+    ausstattung: aus, ausstattung_herkunft: { woher: alleEigen } };
+  const parW = { brw_sqm: 200, nhk_typ: '1.21', standardstufe: 4, bgf_direkt: 190, ausstattung: aus, ausstattung_woher: alleEigen };
+  const cw = compute(refW, { available: true, value_sqm: 200 }, null, null, parW) || {};
+  const cwS = JSON.stringify(cw);
+  pruefe('B', 'B-GEW13', 'Kette compute: standardstufe_widerspruch kommt im Ergebnis an', /"standardstufe_widerspruch":\{"eingetragen":4,"gewogen":3.29/.test(cwS));
+  E.B.faelle++;
+} catch (e) { pruefe('B', 'B-GEW10', 'Gewerke-Praxis-Abschnitt', false, e.message); }
+
 /* ══ AUSGABE ═════════════════════════════════════════════════════════ */
 if (ALLE) detail.forEach((z) => console.log(z));
 const titel = { A: 'amtliche Anwendungsbeispiele', B: 'Prompt-Testfälle 1–11', C: 'Demo-Objekte (eingefroren ' + (C.stand || '–') + ')' };
