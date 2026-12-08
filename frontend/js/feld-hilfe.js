@@ -103,6 +103,8 @@
       var f = e.target.closest && e.target.closest('.f');
       if (!f || f === _aktiv) return;
       if (e.target.closest('.dp-tip, .oe-btn, button')) return;
+      /* v6590e · Standardstufe je Gewerk: dort zeigt js/gewerke-tipps.js die Stufenbeschreibung (Anlage 4); zwei Fenster überlagerten sich (gemessen 1280 px) */
+      if (f.classList.contains('dp-gt-zelle')) return;
       clearTimeout(_timer);
       _timer = setTimeout(function () { zeigen(f); }, 300);
     });
