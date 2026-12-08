@@ -296,18 +296,66 @@ for (const opt of P.OPTIONAL) {
       'abrechnung_mit_vivi „' + (ab || 'ohne Angabe') + '“: Ablauf, ' + genannt.length + ' Werkzeuge vorhanden' + (weg.length ? ' (fehlt: ' + weg.join(', ') + ')' : '') + ', ohne „–“ und „;“');
   }
   const SK = path.join(WURZEL, 'Dateien', 'MCP', 'skills', 'dealpilot-vivi');
-  const skill = fs.existsSync(path.join(SK, 'SKILL.md')) ? fs.readFileSync(path.join(SK, 'SKILL.md'), 'utf8') + '\n' + fs.readFileSync(path.join(SK, 'referenz', 'ablaeufe.md'), 'utf8') : '';
+  /* v6580 · alle Dateien unter referenz/ zählen (ablaeufe, einrichtung, funktionen) */
+  const REF = fs.existsSync(path.join(SK, 'referenz')) ? fs.readdirSync(path.join(SK, 'referenz')).filter((n) => /\.md$/.test(n)).sort() : [];
+  const refText = (n) => fs.readFileSync(path.join(SK, 'referenz', n), 'utf8');
+  const skillMd = fs.existsSync(path.join(SK, 'SKILL.md')) ? fs.readFileSync(path.join(SK, 'SKILL.md'), 'utf8') : '';
+  const skill = skillMd ? skillMd + '\n' + REF.map(refText).join('\n') : '';
   const kopf = /^---\nname: dealpilot-vivi\ndescription: ([^\n]+)\n---\n/.exec(skill.replace(/\r/g, ''));
   ok(!!kopf && kopf[1].length <= 1024 && !/: /.test(kopf[1]), 'Skill: Kopf mit name und description (' + (kopf ? kopf[1].length : 0) + ' Zeichen, höchstens 1024)');
-  const imSkill = [...new Set((skill.match(/`([a-z]+(?:_[a-z]+)+)`/g) || []).map((x) => x.slice(1, -1)))].filter((x) => !/^(anlage_v_summen|werbungskosten_anlage_v)$/.test(x));
-  const skillWeg = imSkill.filter((x) => !W.finde(x));
+  /* Feldnamen aus Ergebnissen (keine Werkzeuge): jeder muss in seiner Quelldatei wirklich vorkommen (v6580) */
+  const FELDER = { anlage_v_summen: 'services/vivi/viviAuskunft.js', werbungskosten_anlage_v: 'services/mcpWerkzeuge.js', makler_hub: 'services/mcp/integrationen.js',
+    naechster_schritt: 'services/mcp/integrationen.js', nicht_verbunden: 'services/mcp/integrationen.js', nicht_im_paket: 'services/mcp/integrationen.js',
+    naechster_aufruf: 'services/mcp/makler.js', nicht_verknuepft: 'services/vivi/viviAuskunft.js' };
+  const feldWeg = Object.entries(FELDER).filter(([f, q]) => q && skill.indexOf('`' + f + '`') >= 0 && fs.readFileSync(B(q), 'utf8').indexOf(f) < 0).map(([f]) => f);
+  ok(!feldWeg.length, 'Skill: genannte Ergebnisfelder stehen im Code' + (feldWeg.length ? ' (fehlt: ' + feldWeg.join(', ') + ')' : ''));
+  const imSkill = [...new Set((skill.match(/`([a-z]+(?:_[a-z]+)+)`/g) || []).map((x) => x.slice(1, -1)))].filter((x) => !FELDER.hasOwnProperty(x));
+  /* v6580 · Namen mit Vorsilbe hub_ gegen die Hub-Listen im Code: eigene (linien.js), Linie Makler (makler.js NAMEN, entwurf_senden aus mcpHub.TOR_IMMER),
+     Hub 0.49 (mcp/hubAssistent.js NAMEN, sobald im Zweig). tagesplan und postfach sind eigene Werkzeuge nur mit Hub (NAME in tagesplan.js, postfach.js). */
+  const LIN = require(B('services/mcp/linien.js')), MAK = require(B('services/mcp/makler.js')), HUBK = require(B('services/mcpHub.js'));
+  const hubAss = fs.existsSync(B('services/mcp/hubAssistent.js')) ? require(B('services/mcp/hubAssistent.js')) : null;
+  const HUB049 = ['einrichtung_start', 'einrichtung_weiter', 'einrichtung_auswahl', 'einrichtung_zugang', 'einrichtung_stand'];
+  const hubBekannt = new Set([].concat(LIN.NAMEN, MAK.NAMEN.map((x) => 'hub_' + x), Object.keys(HUBK.TOR_IMMER || {}).map((x) => 'hub_' + x),
+    hubAss && hubAss.NAMEN ? hubAss.NAMEN.map((x) => 'hub_' + x) : []));
+  const OHNE_HUB = [require(B('services/mcp/tagesplan.js')).NAME, require(B('services/mcp/postfach.js')).NAME];
+  const bekannt = (x) => !!W.finde(x) || hubBekannt.has(x) || OHNE_HUB.indexOf(x) >= 0;
+  const wartet = imSkill.filter((x) => !bekannt(x) && !hubAss && HUB049.some((h) => x === 'hub_' + h));
+  const skillWeg = imSkill.filter((x) => !bekannt(x) && wartet.indexOf(x) < 0);
   ok(skill && KUNDE(skill) && !skillWeg.length, 'Skill: ohne „–“ und „;“, ' + imSkill.length + ' Werkzeuge genannt, alle vorhanden' + (skillWeg.length ? ' (fehlt: ' + skillWeg.join(', ') + ')' : ''));
+  if (wartet.length) console.log('  GELB  ' + wartet.length + ' Namen des Hubs 0.49 noch nicht im Zweig (mcp/hubAssistent.js fehlt): ' + wartet.join(', '));
+  ok(OHNE_HUB.every((x) => !W.finde(x)) && LIN.NAMEN.every((x) => !!W.finde(x)), 'Gegenprobe: tagesplan/postfach stehen nicht in der festen Liste, hub_linien schon (Prüfung der Namen greift wirklich)');
+  /* v6580 · Marcel 08.12.2026: Erklärung und Einstieg am Anfang, Auflistung ALLER Funktionen, Prüfung zu Beginn mit integrationen_status,
+     Vorschlag einmal, Anleitung mit Adresse und Weg, Buchen nur über den Connector ViVi, Makler-Hub */
+  ok(/^## Was dieser Skill ist$/m.test(skillMd) && /^## Einstieg$/m.test(skillMd) && skillMd.indexOf('## Was dieser Skill ist') < skillMd.indexOf('## Die sechs Abläufe')
+    && skillMd.indexOf('## Einstieg') < skillMd.indexOf('## Die sechs Abläufe'), 'SKILL.md: Erklärung und Einstieg stehen am Anfang, vor den Abläufen');
+  ok(/^## Zu Beginn: Verbindungen prüfen \(einmal je Chat\)$/m.test(skillMd) && /`integrationen_status`/.test(skillMd) && /`integration_einrichten`/.test(skillMd)
+    && /genau einmal/.test(skillMd) && /nicht wieder an/.test(skillMd), 'SKILL.md: Prüfung zu Beginn (Chat und Konto über integrationen_status), Vorschlag genau einmal, nicht nerven');
+  ok(/^## Buchen in ViVi: nur über den Connector ViVi$/m.test(skillMd) && /Nie über den Browser/.test(skillMd), 'SKILL.md: Buchen in ViVi nur über den Connector ViVi, nie über den Browser');
+  ok(/^## Makler-Hub$/m.test(skillMd) && /details\.im_paket/.test(skillMd) && /`hub_linien`/.test(skillMd) && /`hub_einrichtung_zugang`/.test(skillMd), 'SKILL.md: Makler-Hub nur im Paket bzw. mit hub_ Werkzeugen, Linien, Einrichtung mit sicherem Link');
+  ok(REF.indexOf('einrichtung.md') >= 0 && /Einstellungen › Connectors/.test(refText('einrichtung.md')) && /Einstellungen › Integrationen › API-Zugang/.test(refText('einrichtung.md'))
+    && /Mit DealPilot anmelden/.test(refText('einrichtung.md')) && /Reiter Objekt über die ViVi-Leiste/.test(refText('einrichtung.md')), 'referenz/einrichtung.md: Wege für DealPilot, ViVi im Konto, Connector ViVi, Makler-Hub');
+  /* Vollständigkeit: jedes Werkzeug aus tools/list steht in referenz/funktionen.md, und keins steht dort, das es nicht gibt */
+  const fu = REF.indexOf('funktionen.md') >= 0 ? refText('funktionen.md') : '';
+  const alleW = W.liste().map((w) => w.name);
+  const fehltInListe = alleW.filter((x) => fu.indexOf('`' + x + '`') < 0);
+  ok(fu && !fehltInListe.length, 'referenz/funktionen.md: alle ' + alleW.length + ' Werkzeuge von DealPilot aufgeführt' + (fehltInListe.length ? ' (fehlt: ' + fehltInListe.join(', ') + ')' : ''));
+  /* Links im Skill: nur bekannte Adressen (--netz ruft sie zusätzlich ab) */
+  const LINKS_OK = ['https://app.dealpilot.immo/mcp', 'https://mcp.vivi-immo.de/mcp'];
+  const links = [...new Set(skill.match(/https?:\/\/[^\s`)|>"']+/g) || [])];
+  ok(links.length && links.every((l) => LINKS_OK.indexOf(l.replace(/[.,]$/, '')) >= 0), 'Skill: nur bekannte Adressen (' + links.join(', ') + ')');
+  if (process.argv.includes('--netz')) {
+    for (const l of LINKS_OK) {
+      let st = 0; try { st = (await fetch(l, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(15000) })).status; } catch (e) { st = 0; }
+      ok(st > 0 && st < 500, 'erreichbar: ' + l + ' (HTTP ' + st + ')');
+    }
+  }
+  ok(!/\d+[,.]\d{2} ?(€|Euro)\b.*(Paket|Monat)|(Paket|Monat).*\d+[,.]\d{2} ?(€|Euro)/.test(skill), 'Skill: keine Paketpreise');
   const zip = path.join(WURZEL, 'frontend', 'downloads', 'dealpilot-vivi-skill.zip');
   let zipOk = false;
   if (fs.existsSync(zip)) {
     const b = fs.readFileSync(zip);
     const namen = []; for (let i = 0; i + 46 < b.length; i++) if (b.readUInt32LE(i) === 0x02014b50) { const n = b.readUInt16LE(i + 28); namen.push(b.slice(i + 46, i + 46 + n).toString('utf8')); }
-    zipOk = namen.indexOf('dealpilot-vivi/SKILL.md') >= 0 && namen.indexOf('dealpilot-vivi/referenz/ablaeufe.md') >= 0;
+    zipOk = namen.indexOf('dealpilot-vivi/SKILL.md') >= 0 && REF.every((r) => namen.indexOf('dealpilot-vivi/referenz/' + r) >= 0);   /* v6580 · alle referenz-Dateien */
     ok(zipOk, 'ZIP zum Herunterladen: ' + namen.filter((n) => !/\/$/.test(n)).join(', '));
     const { bauen } = await import(new URL('./skill-zip-bauen.mjs', import.meta.url));
     ok(b.equals(bauen('dealpilot-vivi')), 'ZIP passt zur Skill-Datei (sonst node tools/skill-zip-bauen.mjs dealpilot-vivi)');
@@ -321,6 +369,46 @@ for (const opt of P.OPTIONAL) {
     const sbText = (sb.match(/<(?:b|small)>[^']*?<\/(?:b|small)>/g) || []).filter((t) => /ViVi|Skill/.test(t)).map((t) => t.replace(/<[^>]+>/g, ' ')).join(' ');
     ok(/Skill für Abrechnungen mit ViVi/.test(sbText) && KUNDE(sbText), 'Verbindungen: Kundentext der neuen Zeilen ohne „–“ und „;“');
   } else ok(false, 'ZIP zum Herunterladen fehlt: frontend/downloads/dealpilot-vivi-skill.zip');
+}
+
+/* v6580 · ViVi-Hinweis (Marcel 08.12.2026: „im mcp den vivi verweis mitnehmen … vivi verknüpfen … um weitere funktionen zu haben“).
+   Einmal je Gespräch = in den instructions von initialize. Dazu bei vivi_* ohne Token der Weg mit Link. */
+{
+  console.log('A  v6580 ViVi-Hinweis (services/mcp/viviHinweis.js)');
+  const VH = require(B('services/mcp/viviHinweis.js'));
+  const U3 = '33333333-3333-4333-8333-333333333333';
+  let feat = { mcp_lesen: true, vivi: true };
+  RPC._setzePlanLeser(async () => ({ plan_id: 'investor', plan_features: feat }));
+  const anl = async () => (await rpc(zz(U3), 'initialize', { protocolVersion: '2025-06-18' })).result.instructions;
+  const t1 = await anl();
+  const satz = t1.slice(t1.indexOf(' ViVi (Objektverwaltung)'));
+  ok(/ViVi \(Objektverwaltung\) ist in diesem Konto nicht verbunden/.test(t1) && /EINMAL im Gespräch/.test(t1) && /nicht wieder ansprechen/.test(t1)
+    && satz.indexOf('feld=pk-vivi-host') > 0 && satz.indexOf('konto=' + I.kontoKurz(U3)) > 0 && /mcp\.vivi-immo\.de\/mcp/.test(satz) && /integration_einrichten/.test(satz),
+    'initialize ohne ViVi-Token: Hinweis einmal je Gespräch mit Link an das Konto gebunden, Connector ViVi zum Buchen, Prüfen mit integration_einrichten');
+  ok(KUNDE(satz) && !/€|Euro/.test(satz), 'ViVi-Hinweis ohne „–“, „;“ und ohne Preise');
+  CREDS[U3 + ':vivi'] = { exists: true, hint: GEHEIM.slice(-4), updatedAt: '2026-12-08' };
+  const t2 = await anl();
+  ok(!/ViVi \(Objektverwaltung\)/.test(t2) && t2.indexOf(GEHEIM.slice(-4)) < 0, 'mit ViVi-Token: kein Hinweis, nichts vom Token');
+  delete CREDS[U3 + ':vivi'];
+  feat = { mcp_lesen: true };
+  const t3 = await anl();
+  ok(/nicht enthalten/.test(t3) && /größeren DealPilot-Paket/.test(t3) && !/ab dem Paket Investor/.test(t3) && /keine Preise nennen/.test(t3) && t3.indexOf('pk-vivi-host') < 0, 'Paket ohne ViVi: nur der Satz zum größeren Paket (pakete_und_preise), kein Link, keine Preise');
+  feat = {};
+  const t4 = await anl();
+  ok(!/ViVi \(Objektverwaltung\)/.test(t4), 'ohne Lesezugriff (Free): kein ViVi-Satz');
+  feat = { mcp_lesen: true, vivi: true };
+  VH._setzeDeps({ geheimnis: async () => { throw new Error('DB weg'); } });
+  const t5 = await anl();
+  ok(!/ViVi \(Objektverwaltung\)/.test(t5) && !!t5, 'Fehler beim Lesen des Tokens: lieber kein Hinweis als ein falscher, initialize läuft weiter');
+  VH._setzeDeps({ geheimnis: async () => true });
+  ok(VH.anleitungSatz(await VH.stand(U3, 'user', { vivi: true }), { userId: U3, basis: BASIS }) === '', 'Gegenprobe: Token gesetzt → leerer Satz');
+  VH._setzeDeps(null);
+  const wz = VH.werkzeugZusatz({ userId: U3, basis: BASIS });
+  ok(/pk-vivi-host/.test(wz.link) && /Mit ViVi verbunden kommen dazu/.test(wz.mehr_mit_vivi) && KUNDE(wz.mehr_mit_vivi + wz.naechster_schritt) && /nie in den Chat/.test(wz.naechster_schritt),
+    'vivi_* ohne Token: link, mehr_mit_vivi, naechster_schritt');
+  const aw = fs.readFileSync(B('services/agentWerkzeuge.js'), 'utf8');
+  ok(/if \(r && r\.nicht_verbunden && ctx\.basis\) Object\.assign\(r, require\('\.\/mcp\/viviHinweis'\)\.werkzeugZusatz\(ctx\)\);/.test(aw), 'agentWerkzeuge._viviWerkzeug: Zusatz nur im Connector (ctx.basis) und nur ohne Token');
+  RPC._setzePlanLeser(async () => ({ plan_id: 'free', plan_features: {} }));
 }
 
 /* ── B · --live ── */

@@ -43,6 +43,7 @@ import { baukosten as msBaukosten, baupreisindex as msBpi } from '../services/Ba
 import { sperrenAnfrageliste, ANFRAGE_STATUS, STATUS_NAME, GRUND_NAME as ANFRAGE_GRUND_NAME } from '../lib/sperren_anfragen.js';   /* v3020 */
 import { DestatisConnector } from '../connectors/stubConnectors.js';
 import { AgsResolver } from '../connectors/AgsResolver.js';
+import { flurstueckZurKoordinate, WEG_MANUELL as WEG_FLURSTUECK } from '../lib/flurstueck.js';   /* flurstueck-1 */
 import { IrwConnector, IRW_EBENEN, ebeneFuer as irwEbeneFuer } from '../connectors/IrwConnector.js';   /* vollgeschosse-feld */
 import { satzFuer as irwSatzFuer, geschosseMerkmal as irwGeschosseMerkmal } from '../lib/vergleichswert_irw.js';   /* vollgeschosse-feld */
 /* v1846 · fuer POST /wertparameter/zinssatz — der amtliche Zins und die
@@ -1904,6 +1905,19 @@ router.get('/geocode', async (req, res) => {
   const g = await GeocodingService.geocode(req.query.address);
   if (!g) return res.status(404).json({ error: 'nicht geokodierbar (Geoapify-Key fehlt?)' });
   res.json(g);
+});
+
+/* flurstueck-1 · GET /flurstueck?lat=&lon=&land=NW&strasse=&hnr= — Gemarkung, Flur, Flurstueck aus dem offenen
+   ALKIS-Dienst des Landes (lib/flurstueck.js). Vorschlag fuer den Reiter Objekt, nie Eigentuemerangaben. */
+router.get('/flurstueck', async (req, res) => {
+  const lat = parseFloat(req.query.lat), lon = parseFloat(req.query.lon);
+  if (isNaN(lat) || isNaN(lon)) return res.status(400).json({ error: 'lat und lon erforderlich' });
+  const kurz = (v) => (v == null ? null : String(v).slice(0, 80).trim() || null);
+  try {
+    res.json(await flurstueckZurKoordinate(lat, lon, { land: kurz(req.query.land), strasse: kurz(req.query.strasse), hnr: kurz(req.query.hnr) }));
+  } catch (e) {
+    res.json({ verfuegbar: false, grund: 'dienst_aus', hinweis: WEG_FLURSTUECK });
+  }
 });
 
 // POST /import/offers — CSV-Import (JSON-Array von Angeboten)
