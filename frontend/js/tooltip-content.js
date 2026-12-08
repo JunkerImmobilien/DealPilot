@@ -313,7 +313,7 @@
     },
     'tab3.marktmiete': {
       title: 'Marktmiete (€/m²)',
-      body: 'Markt-übliche Nettokaltmiete pro m² für vergleichbare Objekte in der Region. Aus Mietspiegel, Immobilienscout-Statistik oder KI-Recherche. Wird mit der Ist-Miete verglichen für den Upside-Score: wenn Ist < Markt → Mietsteigerungs-Potenzial.',
+      body: 'Markt-übliche Nettokaltmiete pro m² für vergleichbare Objekte in der Region. Aus dem Mietspiegel oder dem aktuellen Marktdurchschnitt. Wird mit der Ist-Miete verglichen für den Upside-Score: wenn Ist < Markt → Mietsteigerungs-Potenzial.',   /* v6730: keine Datenquelle beim Namen (vorher ein Portalname) */
       severity: 'pro'
     },
     'tab3.mietausfall_risiko': {
