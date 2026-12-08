@@ -21,7 +21,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = 'v6680c';   /* stufe3-vorschau-1, stufenkarten-1 */
+  var VERSION = 'v6680d';   /* stufe3-vorschau-1, stufenkarten-1 */
   var KLASSE = { A: 's3a', B: 's3b', C: 's3b', E: 's3b', N: 's3n', M: 's3n', D: 's3x', S: 's3x', F: 's3x' };
   var ZUORDNUNG = {   /* welche Kennzahlen je Verfahren in die Erklärung gehören */
     ertragswert: ['lzs', 'brw', 'miete', 'uk', 'wgfz'],
@@ -57,8 +57,15 @@
       R + '>.oe-w .oe-st{margin:0!important;min-width:0!important}',
       R + '>span:last-child{grid-area:a;display:flex;justify-content:flex-end;align-items:center}',
       R + '>span:last-child:empty{display:none}',
-      R + ' .oe-btn{padding:5px 14px;border-radius:999px;font-weight:600}',
-      R + '.on .oe-btn{background:' + RUNWAY + ';color:#050505;border-color:transparent}',
+      /* Knopf: im Reiter Objekt greifen allgemeine Knopfregeln (gemessen: weiße Fläche, 44 px hoch) */
+      R + ' .oe-btn{padding:5px 16px!important;border-radius:999px!important;font:600 12px Inter,system-ui,sans-serif!important;min-height:0!important;height:auto!important;line-height:18px!important;background:transparent!important;border:1px solid ' + GOLD + '!important;color:' + GOLD_D + '!important;box-shadow:none!important}',
+      R + ' .oe-btn:hover{background:color-mix(in srgb,' + GOLD + ' 10%,transparent)!important}',
+      R + '.on .oe-btn{background:' + RUNWAY + '!important;color:#050505!important;border-color:transparent!important}',
+      R + ' .oe-btn[disabled]{opacity:.5}',
+      /* Stufe 2 trägt zwei Fassungen (Vermieter, selbst genutzt); die Umschaltregel kommt sonst erst mit eigennutzer-app.js */
+      R + ' .eig-nur{display:none}',
+      'body.eig-obj ' + R + ' .eig-nur{display:inline}',
+      'body.eig-obj ' + R + ' .eig-aus{display:none}',
       R + '>.oe-s3v{grid-area:z}',
       /* ── Variante A · Karten nebeneinander, Fuß wie ein Abriss (Boarding-Karte) ── */
       S + '.oe-sk-a{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;border:0!important;background:none!important}',
@@ -118,7 +125,7 @@
       '.oe-s3v-tip li span{display:block}',
       '.oe-s3v-tip li em{display:block;font-style:normal;color:#5f5955;font-size:11.5px;margin-top:1px}',
       '.oe-s3v-tip .fuss{margin-top:8px;padding-top:6px;border-top:1px dashed var(--border-g,#e9dcb3);font-size:11px;color:#7A7370}',
-      '@media (max-width:600px){.oe-s3v-tip{position:fixed;left:16px;right:16px;top:auto;bottom:16px;width:auto;max-height:60vh;overflow:auto}}'
+      '@media (max-width:600px){.oe-s3v-tip{position:fixed;left:16px;right:16px;top:auto;bottom:16px;width:auto;max-height:60vh;overflow:auto;z-index:100001}}'
     ].join('\n');
     document.head.appendChild(s);
   }

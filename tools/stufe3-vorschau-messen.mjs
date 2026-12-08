@@ -114,12 +114,21 @@ for (const [kurz, obj] of OBJEKTE) {
       await js(`try { if (window._dpDispSkin) _dpDispSkin(${JSON.stringify(hd === 'dunkel' ? 'obsidian' : 'hell')}); } catch (e) {} return 1;`);
       await schlaf(700);
       /* mit offenem Hinweis der führenden Pille, wenn vorhanden */
+      /* Einrichtungsfenster und Kopplungs-Hinweis verdecken die Karte: nur für das Bild ausblenden */
+      await js(`[].slice.call(document.querySelectorAll('body *')).filter(function(e){ var c=getComputedStyle(e); return (c.position==='fixed'||c.position==='absolute') && /Wie soll DealPilot aussehen|möchte sich mit dir verbinden/.test(e.innerText||''); })
+        .filter(function(e,i,a){ return !a.some(function(o){ return o!==e && o.contains(e); }); }).forEach(function(e){ e.style.setProperty('display','none','important'); }); return 1;`);
       const tip = await js(`var p=document.querySelector('#oe-s3v [data-s3v]'); if (p && window.DpStufe3Vorschau) { DpStufe3Vorschau.tipZeigen(p.getAttribute('data-s3v')); return true; } return false;`);
       await schlaf(300);
-      const bb = await js(`var k=document.getElementById('oe-kopf'); if(!k) return null; k.scrollIntoView({block:'start'}); var r=k.getBoundingClientRect(); var t=document.querySelector('#oe-s3v .oe-s3v-tip'); var tr=t?t.getBoundingClientRect():null;
+      const bb = await js(`var k=document.getElementById('oe-abruf-box')||document.getElementById('oe-kopf'); if(!k) return null;
+        /* unter den festen Kopf der App rollen (Kopf und Reiterleiste stehen fest oben) */
+        var kopfH=0; ['header.hdr','nav.tabs','.dp-tabs','#dp-kopf'].forEach(function(s){ var e=document.querySelector(s); if(e){ var rr=e.getBoundingClientRect(); if(rr.bottom>kopfH && rr.top<5+kopfH) kopfH=Math.max(kopfH, rr.bottom); } });
+        window.scrollTo(0, Math.max(0, k.getBoundingClientRect().top + scrollY - kopfH - 12)); await new Promise(function(r){ setTimeout(r, 250); });
+        var r=k.getBoundingClientRect(); var t=document.querySelector('#oe-s3v .oe-s3v-tip'); var tr=t?t.getBoundingClientRect():null;
         var unten=Math.max(r.bottom, tr?tr.bottom:0); return {x:Math.max(0,r.x-8), y:Math.max(0,r.y+scrollY-8), w:Math.min(innerWidth, r.width+16), h:unten-r.y+16, ueber: document.documentElement.scrollWidth > innerWidth + 1};`);
       if (!bb) continue;
-      const shot = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: bb.x, y: bb.y, width: bb.w, height: Math.min(bb.h, 2000), scale: 1 } });
+      /* am Handy steht der Hinweis fest am unteren Rand: dort das ganze Fenster */
+      const shot = w < 600 ? await cdp('Page.captureScreenshot', { format: 'png' })
+        : await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: bb.x, y: bb.y, width: bb.w, height: Math.min(bb.h, 2000), scale: 1 } });
       const datei = path.join(BILDER, NAME + '-' + kurz + '-' + w + '-' + hd + '.png');
       fs.writeFileSync(datei, Buffer.from(shot.result.data, 'base64'));
       if (NAME === 'nachher' && w === 390) ok(!bb.ueber, kurz + ' 390 px: keine Seitenbreite über 390' + (tip ? ' (Hinweis offen)' : ''));
