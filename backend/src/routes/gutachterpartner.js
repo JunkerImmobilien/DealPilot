@@ -320,6 +320,14 @@ router.post('/auftraege', async (req, res, next) => {
     /* v3590 · verbindlich an gutachten.org nur mit Schalter GUTACHTEN_BEAUFTRAGUNG_AKTIV=true; sonst „bestellt“ (Marcel sendet ab) */
     const anPartner = b.beauftragen === true && ga.beauftragungAktiv();
     if (b.beauftragen === true) await query('UPDATE gutachter_anfragen SET kostenpflichtig_bestaetigt_at=NOW() WHERE request_id=$1', [zeile.request_id]);
+    /* v7040 · Kern gegen fertiges Gutachten (Massstab, Marcel 08.12.2026): Eingaben (ohne Person) und Kern zum Zeitpunkt
+       der Beauftragung festhalten. Das Ergebnis des Gutachtens traegt der Admin ein (services/rndAbgleich.js). */
+    if (b.beauftragen === true) {
+      try {
+        await query('UPDATE gutachter_anfragen SET eingaben=COALESCE(eingaben,$2::jsonb), kern=COALESCE(kern,$3::jsonb) WHERE request_id=$1',
+          [zeile.request_id, JSON.stringify(eingabenOhnePerson(daten)), JSON.stringify(await kernMessen(req.user.id, objekt))]);
+      } catch (e) { /* Abgleich bricht die Bestellung nicht */ }
+    }
     if (anPartner) {
       r = await mitFrischemEtag(req.user.id, zeile, 'absenden', (etag) => ev.api.absenden(zeile.request_id, etag, zeile.idem_submit));
       if (!r.ok) return fehler(res, r, zeile.request_id);
