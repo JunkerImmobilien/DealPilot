@@ -233,6 +233,14 @@ ok(MK.NAMEN.length === 14 && MK.NAMEN.every((x) => namenMk.indexOf('hub_' + x) >
     'ohne Linie: vorhaben_bestaetigen destruktiv mit Token-Feld, unterschrift_status mit Ansicht');
 }
 ok(lOhne.some((t) => t.name === 'hub_termine') && lOhne.some((t) => t.name === 'hub_entwurf_senden'), 'ohne Linie bleiben die allgemeinen Hub-Werkzeuge (termine, entwurf_senden)');
+{
+  /* v6570 · Hub 0.49.0: die neuen Werkzeuge (Vorschläge, Nachrichten, Hub-Einrichtung) gehören zu keiner Linie und berühren die Makler-Regeln nicht */
+  const HA = require(B('services/mcp/hubAssistent.js'));
+  ok(HA.NAMEN.every((x) => !MK.istMakler(x) && !MK.brauchtLinie(x)) && MK.NAMEN.every((x) => !HA.ist(x)), 'Makler-Werkzeuge und Hub-0.49-Werkzeuge getrennt, keine Linienpflicht für Vorschläge und Einrichtung');
+  ok(MK.bestaetigungErgaenzen({ sc: { entwurf: { id: 'n_1' } }, nameOhne: 'vorschlag_annehmen', kann: ['entwurf_senden'], userId: 'x', kanal: 'k', B: { ausstellen: () => ({ token: 't', gueltig_bis: 'z' }) } }) === null
+    && MK.bestaetigungErgaenzen({ sc: { entwurf: { id: 'n_1' } }, nameOhne: 'vorschlag_annehmen', entwurf: true, kann: ['entwurf_senden'], userId: 'x', kanal: 'k', B: { ausstellen: () => ({ token: 't', gueltig_bis: 'z' }) } }).sc.naechster_aufruf.name === 'hub_entwurf_senden',
+    'Entwurf-Token nur, wenn der Aufrufer es verlangt (entwurf: true, v6570), dokumente_entwerfen unverändert');
+}
 const vb = lMk.find((t) => t.name === 'hub_vorhaben_bestaetigen');
 ok(vb && vb.annotations.destructiveHint === true && vb.annotations.readOnlyHint === false && vb.inputSchema.properties.bestaetigung, 'hub_vorhaben_bestaetigen: destructiveHint, Token-Feld bestaetigung im Schema');
 ok(require(B('services/mcpHub.js')).torPflicht({ name: 'vorhaben_bestaetigen', annotations: {} }), 'vorhaben_bestaetigen geht auch ohne destructiveHint des Hubs durchs Tor (TOR_IMMER)');
