@@ -49,7 +49,7 @@
     var tip = (d.rechnung || '') + (d.n_quellen ? ' · ' + d.n_quellen + ' amtliche Quellen' : '')
       + (q.ausschuss ? ' · ' + q.ausschuss : '') + (q.fundstelle ? ', ' + q.fundstelle : '') + (q.jahrgang ? ' (' + q.jahrgang + ')' : '');
     var html = '<b>Vorschlag ' + eur(d.eur_qm) + ' €/m²</b> <span title="' + esc(tip) + '" style="cursor:help;border-bottom:1px dotted currentColor">('
-      + esc(d.kennzeichnung) + ')</span> <button type="button" id="hinterland-uebernehmen" style="margin-left:6px;padding:0 6px;font-size:10.5px;line-height:15px;height:17px;border:1px solid var(--wl-c9a84c, #C9A84C);border-radius:4px;background:transparent;color:inherit;cursor:pointer">übernehmen</button>'
+      + esc(d.kennzeichnung) + ')</span> <button type="button" class="btn-clean" id="hinterland-uebernehmen" style="margin-left:6px;padding:0 6px;font-size:10.5px;line-height:15px;height:17px;border:1px solid var(--wl-c9a84c, #C9A84C);border-radius:4px;background:transparent;color:inherit;cursor:pointer">übernehmen</button>'
       + '<div style="margin-top:3px;font-size:11.5px;opacity:.85">' + esc(d.rechnung || '') + '</div>';
     if (d.spanne_eur_qm && d.spanne_eur_qm.length === 2) html += '<div style="font-size:11.5px;opacity:.85">Spanne ' + eur(d.spanne_eur_qm[0]) + ' bis ' + eur(d.spanne_eur_qm[1]) + ' €/m²'
       + (d.stufe === 'N' ? ' (mittlere Hälfte der amtlichen Ansätze)' : '') + '</div>';
