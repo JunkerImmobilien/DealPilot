@@ -190,6 +190,7 @@ var FIELDS = [
   'nk_vorauszahlung',   /* v3950 · Nebenkosten-Vorauszahlung des Mieters je Monat (§ 556 Abs. 2 BGB), Stammdatum fuer ViVi, kein Kern liest es. Beim MFH je Wohnung in _mfh */
   '_vivi',              /* v3950 · ViVi-Verknuepfung (js/vivi-felder.js): eigene Werte und Anzeige-Spiegel, JSON im versteckten Feld */
   '_mb_uebernahme',     /* v6640 · übernommener bzw. gefragter Stufe-3-Bericht (js/mb-berichtsliste.js), JSON {rid, am, felder, gefragt} */
+  '_mb_ausgeblendet',   /* v6690 · ausgeblendete Marktberichte (js/mb-berichtsliste.js), JSON {report_id: Zeitpunkt}; gelöscht wird nichts */
   // V36: DealScore 2.0 Zusatzangaben
   'ds2_zustand','ds2_energie','ds2_mietausfall','ds2_marktmiete',
   'ds2_bevoelkerung','ds2_nachfrage','ds2_marktfaktor',
@@ -754,6 +755,7 @@ function loadData(d) {
     '_haus_score',     /* v5270f4: sonst erbt Objekt B den Haus-Score von A */
     'nk_vorauszahlung', '_vivi',   /* v3950: sonst erbt Objekt B die Vorauszahlung und die ViVi-Verknuepfung von A */
     '_mb_uebernahme',   /* v6640: sonst gilt der übernommene Bericht von A an Objekt B als übernommen, und B wird nie gefragt */
+    '_mb_ausgeblendet', /* v6690: sonst blendet Objekt B die Berichte aus, die an A ausgeblendet wurden */
     /* v3073: sonst erbt ein Bestandsobjekt ohne Detailgrad den des vorigen Objekts (leer = Experte) */
     'dp_stufe'
   ].concat(WM_FIELDS);  /* v1136-WMTAB-1: dieselbe Falle, siehe Kommentar an WM_FIELDS */
