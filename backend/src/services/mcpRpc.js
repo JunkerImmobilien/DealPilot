@@ -18,11 +18,12 @@ const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs m
 const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
 const partner = require('./mcp/partner');   /* v6520 · Partner-Cockpit nur für Partner (Plan-Merkmal reseller) und Berater im Team */
 const makler = require('./mcp/makler');   /* v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten */
+const hubAss = require('./mcp/hubAssistent');   /* v6570 · Hub 0.49.0: Vorschläge aus WhatsApp, geführte Hub-Einrichtung, eigene Ansicht */
 const objekte = require('./mcp/objekte');
 const rueckmeldung = require('./mcp/rueckmeldung');   /* v6400 · Rückmeldung der Ansichten (Brücke in ansichtStil.js), nur für Ansichten sichtbar */   /* v6390 · objekte_liste, objekte_rangliste, portfolio_lesen mit Ansicht (Karten, Rangliste, Portfolio) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6580';   /* v6580 · Hinweis „ViVi verknüpfen“ einmal je Gespräch in den instructions und bei vivi_* ohne Token (mcp/viviHinweis.js) · v6550 · Einrichtung über den Connector: Detailgrad (Einsteiger, Fortgeschritten, Experte) am Konto, Stammdaten für PDFs, Ersteinrichtung abschließen · v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
+const SERVER_VERSION = '6580';   /* v6580 · Hinweis „ViVi verknüpfen“ einmal je Gespräch in den instructions und bei vivi_* ohne Token (mcp/viviHinweis.js) · v6570 · Makler-Hub 0.49.0 durchgereicht: hub_vorschlaege, hub_nachrichten, hub_einrichtung_* mit Ansicht, Schreiben nur mit einer Rückfrage · v6550 · Einrichtung über den Connector: Detailgrad (Einsteiger, Fortgeschritten, Experte) am Konto, Stammdaten für PDFs, Ersteinrichtung abschließen · v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -79,14 +80,14 @@ const TEXT_DOKUMENTE_AUS = 'Das Lesen von Inhalten deiner Belege und Unterlagen 
    Nicht in resources/list. */
 const ANSICHT_ALT = /^ui:\/\/dealpilot\/([a-z]+)-v[0-9]+[a-z]?\.html$/;
 function ansichtAktuell() {
-  return visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE, objekte.RESSOURCE, makler.RESSOURCE]).map((r) => r.uri);   /* v6400 · auch Makler */
+  return visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE, objekte.RESSOURCE, makler.RESSOURCE, hubAss.RESSOURCE]).map((r) => r.uri);   /* v6400 · auch Makler · v6570 Hub */
 }
 function ansichtAlias(uri, b) {
   const m = ANSICHT_ALT.exec(String(uri || ''));
   if (!m) return null;
   const ziel = ansichtAktuell().find((u) => { const n = ANSICHT_ALT.exec(u); return n && n[1] === m[1]; });
   if (!ziel || ziel === uri) return null;
-  const r = visuell.ressourceLesen(ziel, b) || tagesplan.ressourceLesen(ziel) || postfach.ressourceLesen(ziel) || objekte.ressourceLesen(ziel) || makler.ressourceLesen(ziel);
+  const r = visuell.ressourceLesen(ziel, b) || tagesplan.ressourceLesen(ziel) || postfach.ressourceLesen(ziel) || objekte.ressourceLesen(ziel) || makler.ressourceLesen(ziel) || hubAss.ressourceLesen(ziel);
   if (!r || !r.contents || !r.contents[0]) return null;
   return { contents: [Object.assign({}, r.contents[0], { uri: String(uri) })] };
 }
@@ -135,6 +136,7 @@ function _anleitung(k, z, b) {
       + 'Schreibende Makler-Werkzeuge legen nur ein Vorhaben an: Vorhaben zeigen, auf das Ja warten, dann genau den naechster_aufruf (hub_vorhaben_bestaetigen) senden, ohne zweite Rückfrage');
     else if ((k.hub.tools || []).some((w) => w && w.name === 'unterschrift_anfordern')) s.push('Unterschriften für beliebige Dokumente über Dropbox Sign (hub_unterschrift_anfordern, Stand mit Ansicht über hub_unterschrift_status). '
       + 'hub_unterschrift_anfordern legt nur ein Vorhaben an: zeigen, auf das Ja warten, dann genau den naechster_aufruf (hub_vorhaben_bestaetigen) senden');
+    hubAss.anleitung(k.hub).forEach((x) => s.push(x));   /* v6570 */
   }
   let t = ' Bereiche dieses Kontos: ' + (s.length ? s.join(' sowie ') : 'nur Hilfe und Pakete') + '.';
   if (!k.dp.lesen) t += ' Die DealPilot-Objektwerkzeuge kommen ab dem Paket ' + rechte.PAKET_AB + ' dazu, auch mit Pro und Partner (pakete_und_preise zeigt sie, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html). Keine Preise nennen, die pakete_und_preise nicht liefert.';
@@ -201,11 +203,11 @@ async function bearbeiten(msg, z, b) {
       /* v6140c · hub_tagesliste nicht zusätzlich listen, wenn tagesplan da ist: Claude nahm am 04.12.2026 (Prod, mcp_protokoll 11:07:05)
          hub_tagesliste, das keine Ansicht hat, und zeigte nur Text. tagesplan ruft tagesliste selbst. Ebenso hub_mails neben postfach. */
       /* v6360 · Makler-Werkzeuge nur mit Linie Makler, mit Ansichten */
-      const hubListe = makler.filtern(hub.fuerListe(k.hub).filter((w) => !(tp && w.name === hub.VORSILBE + tagesplan.HUB_LISTE) && !(pf && w.name === hub.VORSILBE + postfach.HUB_LISTE)), k.hub.makler === true, hub.VORSILBE);
+      const hubListe = hubAss.filtern(makler.filtern(hub.fuerListe(k.hub).filter((w) => !(tp && w.name === hub.VORSILBE + tagesplan.HUB_LISTE) && !(pf && w.name === hub.VORSILBE + postfach.HUB_LISTE)), k.hub.makler === true, hub.VORSILBE), hub.VORSILBE);   /* v6570 · Hub 0.49.0 */
       return { jsonrpc: '2.0', id: id, result: { tools: objekte.listeErgaenzen(visuell.listeErgaenzen(eigene)).concat(tp ? [tp] : [], pf ? [pf] : [], hubListe, [rueckmeldung.EINTRAG]) } };
     }
     /* v5990 · Hilfe als Resources (services/mcp/ressourcen.js), geführte Abläufe als Prompts (services/mcp/prompts.js) */
-    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE, makler.RESSOURCE, objekte.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
+    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE, makler.RESSOURCE, objekte.RESSOURCE, hubAss.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
     case 'resources/read': {
       const vr = visuell.ressourceLesen(p.uri, b);   /* v5970 · Ansicht ui://dealpilot/… · v6030 mit connectDomains des eigenen Ursprungs */
       if (vr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(vr, b) };
@@ -215,6 +217,8 @@ async function bearbeiten(msg, z, b) {
       if (pr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(pr, b) };
       const mr = makler.ressourceLesen(p.uri);   /* v6360 */
       if (mr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(mr, b) };
+      const hr = hubAss.ressourceLesen(p.uri);   /* v6570 */
+      if (hr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(hr, b) };
       const or = objekte.ressourceLesen(p.uri);   /* v6390 */
       if (or) return { jsonrpc: '2.0', id: id, result: _widgetDomain(or, b) };
       const ar = ansichtAlias(p.uri, b);   /* ansicht-fix · älterer Name einer Ansicht → aktuelle Fassung */
@@ -253,11 +257,11 @@ async function bearbeiten(msg, z, b) {
   }
 }
 
-async function _pseudonymisieren(z, name, hubWerkzeug, x, art) {
+async function _pseudonymisieren(z, name, hubWerkzeug, x, art, extra) {
   if (!schwaerzen.betroffen(name, hubWerkzeug)) return x;
   const zo = schwaerzen.zuordnung(z.user_id, z.zugang_id);
   schwaerzen.eigeneAnschriftenSetzen(zo, await _eigeneAnschriften(z.user_id));
-  const opt = { mieter: schwaerzen.stufe() === 'alles', namenFelder: !!hubWerkzeug };
+  const opt = { mieter: schwaerzen.stufe() === 'alles', namenFelder: !!hubWerkzeug && !(extra && extra.ohneNamenFelder) };   /* v6570 · Hub-Einrichtung: Anbieter sind keine Menschen */
   return art === 'text' ? schwaerzen.textOderJson(zo, x, opt) : schwaerzen.struktur(zo, x, opt);
 }
 
@@ -339,7 +343,7 @@ function _hubTor(z, name, w, args) {
   const t = B.ausstellen({ userId: z.user_id, kanal: kanal, name: name, args: a });
   const grundText = e.grund && e.grund !== 'erster_aufruf' ? B.GRUND[e.grund] : null;
   return { antwort: { ok: false, nicht_ausgefuehrt: true, bestaetigung_noetig: true, grund: grundText ? e.grund : undefined,
-    frage: makler.torFrage(z.user_id, name, a) || ('Soll ' + name + ' wirklich ausgeführt werden? Das lässt sich nicht rückgängig machen.'),
+    frage: makler.torFrage(z.user_id, name, a) || hubAss.torFrage(name, a) || ('Soll ' + name + ' wirklich ausgeführt werden? Das lässt sich nicht rückgängig machen.'),
     vorschau: { werkzeug: name, argumente: a },
     naechster_aufruf: { name: name, arguments: Object.assign({}, a, { bestaetigt: true, bestaetigung: t.token }) },
     gueltig_bis: t.gueltig_bis,
@@ -351,14 +355,20 @@ async function hubAufruf(id, z, name, args, t0) {
   const ende = (ok, text, isError) => { zugang.protokoll(z.user_id, z.zugang_id, name, ok, Date.now() - t0); return _textErgebnis(id, text, isError); };
   const x = await _hubPruefen(z, nameOhne);
   if (x.abgewiesen) return ende(false, x.abgewiesen, true);
+  /* v6570 · Zugangsdaten nie durch den Chat: einrichtung_eintragen mit geheim wirkenden Feldern weist DealPilot vor Tor und Hub ab */
+  const sperre = hubAss.argsSperre(nameOhne, args);
+  if (sperre) return ende(false, _json({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'zugangsdaten', hinweis: sperre }), true);
   const tor = _hubTor(z, name, x.werkzeug, args);
   if (tor.antwort) {
     zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
     let a = tor.antwort;
-    try { a = await _pseudonymisieren(z, nameOhne, true, a, 'struktur'); } catch (e) { return _textErgebnis(id, 'Die Rückfrage ließ sich nicht sicher aufbereiten.', true); }
+    try { const g = hubAss.auswahlSichern(a); a = g.zurueck(await _pseudonymisieren(z, nameOhne, true, g.x, 'struktur', { ohneNamenFelder: hubAss.istEinrichtung(nameOhne) })); }   /* v6570 · Bereich „mail“ ist keine Mailadresse */ catch (e) { return _textErgebnis(id, 'Die Rückfrage ließ sich nicht sicher aufbereiten.', true); }
     return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: _json(a) }], structuredContent: a, isError: false } };
   }
   const mk = makler.istMakler(nameOhne);
+  const neu = hubAss.ist(nameOhne);   /* v6570 · Hub 0.49.0: Vorschläge, Nachrichten, Einrichtung */
+  const ohneNF = { ohneNamenFelder: hubAss.istEinrichtung(nameOhne) };
+  const kann = (x.stand.tools || []).map((w) => w.name);
   /* v6360 · Personen aus schreibenden Makler-Argumenten vorher in die Zuordnung, damit die Antwort des Hubs sie als Platzhalter zeigt */
   let zo = null;
   if (mk && schwaerzen.betroffen(nameOhne, true)) {
@@ -370,16 +380,22 @@ async function hubAufruf(id, z, name, args, t0) {
   /* v6140 · structuredContent des Hubs, pseudonymisiert wie der Text (die Ansicht liest ihn, Platzhalter tauschen beim nächsten Aufruf zurück).
      v6360 · zuerst die Struktur, dann der Text: so kennt die Zuordnung die Namen aus den Feldern, bevor der Fließtext kommt. */
   let sc;
-  const roh = r.structuredContent || (mk ? makler.hubDaten(r) : null);
-  if (roh) { try { sc = await _pseudonymisieren(z, nameOhne, true, roh, 'struktur'); } catch (e) { sc = undefined; } }
+  const roh = r.structuredContent || (mk || neu ? makler.hubDaten(r) : null);
+  /* v6570 · Kunden aus WhatsApp (von, nummer, kontakt, entwurf.an) VOR der Schwärzung in die Zuordnung: dann tragen Feld und Fließtext denselben Platzhalter */
+  if (neu && roh && schwaerzen.betroffen(nameOhne, true)) {
+    try { zo = zo || schwaerzen.zuordnung(z.user_id, z.zugang_id); hubAss.personenAusDaten(nameOhne, roh).forEach((p) => zo.platzhalter(p.typ, p.wert)); } catch (e) { /* weiter, die Regeln greifen trotzdem */ }
+  }
+  if (roh) { try { const g = hubAss.auswahlSichern(roh); sc = g.zurueck(await _pseudonymisieren(z, nameOhne, true, g.x, 'struktur', ohneNF)); } catch (e) { sc = undefined; } }
   /* v6360 · Makler: Namen aus Titeln („Bewertungsanfrage von …“) eintragen, dann jeden bekannten Klartext auch in Freitextfeldern ersetzen */
-  if (mk && sc && schwaerzen.betroffen(nameOhne, true)) {
+  const personen = mk || (neu && !hubAss.istEinrichtung(nameOhne));   /* v6570 · Einrichtung trägt keine Kunden, Anbieter-Kennungen bleiben */
+  if (personen && sc && schwaerzen.betroffen(nameOhne, true)) {
     try {
       zo = zo || schwaerzen.zuordnung(z.user_id, z.zugang_id);
-      makler.personenAusDaten(nameOhne, roh).forEach((p) => zo.platzhalter(p.typ, p.wert));
+      if (mk) makler.personenAusDaten(nameOhne, roh).forEach((p) => zo.platzhalter(p.typ, p.wert));
       sc = JSON.parse(schwaerzen.bekannteErsetzen(zo, JSON.stringify(sc)));
     } catch (e) { sc = undefined; }
   }
+  if (neu && sc) sc = hubAss.vorsilbeSetzen(sc, kann);   /* v6570 · „einrichtung_auswahl“ im Text des Hubs → hub_einrichtung_auswahl */
   if (mk && makler.mitAnsicht(nameOhne) && !r.isError) {
     if (!sc) return ende(false, 'Der Hub hat keine lesbaren Daten geliefert, deshalb wird nichts gezeigt.', true);
     return maklerAnsicht(id, z, nameOhne, tor.args, sc, x.stand, t0);
@@ -389,19 +405,29 @@ async function hubAufruf(id, z, name, args, t0) {
     if (c && c.type === 'text' && typeof c.text === 'string') {
       let t;
       try {
-        t = await _pseudonymisieren(z, nameOhne, true, c.text, 'text');
-        if (mk && schwaerzen.betroffen(nameOhne, true)) t = schwaerzen.bekannteErsetzen(zo || schwaerzen.zuordnung(z.user_id, z.zugang_id), t);
+        t = await _pseudonymisieren(z, nameOhne, true, c.text, 'text', ohneNF);
+        if (personen && schwaerzen.betroffen(nameOhne, true)) t = schwaerzen.bekannteErsetzen(zo || schwaerzen.zuordnung(z.user_id, z.zugang_id), t);
+        if (neu) t = hubAss.vorsilbeSetzen(t, kann);
       } catch (e) { t = 'Die Antwort des Hubs ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.'; }
       content.push({ type: 'text', text: t.length > 90000 ? t.slice(0, 90000) + '\n… (gekürzt)' : t });
     }
     /* andere Inhaltsarten (Bilder, Dateien) gehen nicht an Claude: sie lassen sich nicht schwärzen */
   }
   if (!content.length) content.push({ type: 'text', text: '(keine Textantwort)' });
-  /* v6360 · Vorhaben bzw. Entwurf der Makler-Linie: EIN Einmal-Token, die Rückfrage ist das Vorhaben selbst */
-  if (mk && sc && !r.isError) {
+  /* v6570 · Vorschläge, Nachrichten, Einrichtung (Auswahlliste), sicherer Link: eigene Ansicht aus structuredContent, unbekannte Felder laufen durch */
+  if (neu && hubAss.mitAnsicht(nameOhne) && !r.isError && sc) {
+    const e = hubAss.aufbereiten(nameOhne, sc, { produkt: x.stand.produkt && x.stand.produkt.name, kann: kann });
+    if (e) {
+      zugang.protokoll(z.user_id, z.zugang_id, name, true, Date.now() - t0);
+      return { jsonrpc: '2.0', id: id, result: hubAss.antwort(e, content.map((c) => c.text).join(' ')) };
+    }
+  }
+  /* v6360 · Vorhaben bzw. Entwurf der Makler-Linie: EIN Einmal-Token, die Rückfrage ist das Vorhaben selbst
+     v6570 · ebenso einrichtung_umstellen (Vorhaben) und die WhatsApp-Entwürfe aus vorschlag_annehmen und nachricht_antworten */
+  if ((mk || neu) && sc && !r.isError) {
     const B = require('./mcp/bestaetigung');
     const erg = makler.bestaetigungErgaenzen({ sc: sc, userId: z.user_id, kanal: B.kanalSchluessel(z), nameOhne: nameOhne, args: tor.args, B: B,
-      kann: (x.stand.tools || []).map((w) => w.name) });
+      kann: kann, entwurf: hubAss.ENTWURF.indexOf(nameOhne) >= 0 });
     if (erg) { sc = erg.sc; content.push({ type: 'text', text: erg.zusatzText }); }
   }
   zugang.protokoll(z.user_id, z.zugang_id, name, !r.isError, Date.now() - t0);
