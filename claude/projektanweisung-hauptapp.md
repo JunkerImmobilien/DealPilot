@@ -47149,3 +47149,11 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `11e76c7e0` (v6950). Staging: mb-backend neu gebaut.
 - **Nachweis:** `beleihungswert-pruefen` 163 Werte grün (Block 16 mit Gegenprobe), wertermittlung-, hauscheck-, eigennutzer-pruefen RC 0. Route auf Staging: Bericht 703 → 373.000 €, 704 → 413.000 € (vorher je 150.000 €). Vermietete Berichte 598/692 unverändert.
 - **Rest:** Gewerke-Vorschlag (gewogen 3,48), Sachwertfaktor-Feld (0,895 übernommen, Register 0,877), Fläche 734 m² laut Kataster, Lüftungsanlage und BelWertV-Bodenwert im Erbbaurecht liegen bei Marcel (wissen 08.12. „habighorst-durchgang“).
+
+
+## Rollout-Journal · 08.12.2026 · v6970 / v6970a stufenkarten-kompakt-1: Stufenkarten als Segment-Leiste (nur Staging)
+
+- **Was:** Marcel 08.12.: Stufenkarten kompakter. `frontend/js/stufe3-vorschau.js` neue Standardgestalt K (eine Leiste, drei Zellen, Pillen klein in Stufe 3, Handy eine Zeile je Stufe), A/B per `dp_sk_variante` schaltbar, „ab Investor/Pro“ am Status. Buster `index.html` v6970a. Prüfer `stufe3-vorschau-pruefen` +4 Punkte, `stufe3-vorschau-messen` mit `--css`, `--variante`, `--skins`, `--ohne-tip`, Höhen je Teil, Punkt „Kartenzeile höchstens 120 px“.
+- **Commit:** `a04e5f637` (v6970), `d47e28aac` (v6970a), Zusammenführungen mit `origin/staging`. Staging per pull (nur Frontend).
+- **Nachweis:** Kartenzeile 1280: 206/234 → 77 px, 390: 406/444 → 174 px (Habighorst, Herford ETW; Konstanz 77/174, Würzburg 100/197). Hinweis im Fenster (844 bis 1264 von 1280). Bilder `Dateien/Demos/stufenkarten-kompakt-2026-12-08/`.
+- **Rest:** Marcels Abnahme K gegen A/B, dann Prod.

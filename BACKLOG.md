@@ -8,6 +8,10 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6970 / v6970a stufenkarten-kompakt-1: Stufenkarten unter „Marktbericht abrufen“ als Segment-Leiste · FERTIG 08.12.2026, Staging a04e5f637 / d47e28aac (nicht Prod)
+**Befund:** Die Karten mit Abriss (v6680c) waren 206 bis 234 px hoch (1280) bzw. 406 bis 444 px (390): Beschreibungssatz 34 px, Abriss-Fuß 38 px, Pillenblock mit eigener Überschrift 56 bis 85 px, alle drei Karten auf die Höhe von Stufe 3 gestreckt. Zwei Demos (Segment-Leiste 77 px, halbe Karten 125 bis 133 px), gebaut die Leiste: 77 px am Desktop, 174 px am Handy (eine Zeile je Stufe), Satz und Art im title. A/B per `dp_sk_variante` schaltbar. Bilder `Dateien/Demos/stufenkarten-kompakt-2026-12-08/`.
+**Offen:** Marcels Abnahme, dann Prod.
+
 ## ✓ v6950 Habighorst-Durchgang: Gewerke nach Anlage 4, Grundstück/Hinterland/Erbbau, Bericht 704, BelWertV bei Eigennutzung und Erbbaurecht · FERTIG 08.12.2026, Staging 11e76c7e0 (nicht Prod)
 **Befund:** „Alles Stufe 4“ ist nicht belegbar, Vorschlag gewogen 3,48 (Fenster 4, Heizung 5, Wand/Dach 3+4, Rest 3). Kein Hinterland: ein Flurstück 734 m² Wohnbaufläche (Kataster), Zone 700 m², UK gleicht aus. Bericht 704: 431.614 € (Stufe 4 statt 3,29, SWF 0,895 jetzt eigene Angabe Stufe E), Erbbaurecht 413.168 €. Fehler behoben: Profi-Bericht und Bank-Export rechneten selbst genutzte Häuser über den Ertragsweg (150.000 €) und deckelten im Erbbaurecht auf Volleigentum; jetzt § 4 Abs. 2 und Deckel auf den Erbbaurechtswert (703 → 373.000, 704 → 413.000 €). Prüfer beleihungswert-pruefen Block 16. Offen bei Marcel: Gewerke eintragen, SWF-Feld leeren, 734 m², Lüftungsanlage, Bodenwert im Erbbaurecht (wissen 08.12.).
 
