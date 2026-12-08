@@ -146,7 +146,7 @@
       '#gp-overlay .gp-kick{font:700 11px "JetBrains Mono",monospace;letter-spacing:3px;color:#4a3d10;margin-bottom:5px}',
       'html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-title h2{color:#1a1407 !important;font:700 21px/1.2 "Space Grotesk","Inter",system-ui,sans-serif !important;letter-spacing:0 !important;margin:0 !important}',
       'html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-sub{color:#3a2e08 !important;opacity:1 !important;font-size:13px !important;line-height:1.5;margin:3px 0 0 !important}',
-      '@media (max-width:640px){#gp-overlay .gp-brand{padding:10px 14px;gap:10px}#gp-overlay .gp-tag{display:none}#gp-overlay .gp-logo{margin-left:auto}#gp-overlay .gp-hero{padding:12px 14px}html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-title h2{font-size:18px !important}html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-sub{font-size:12px !important}}',
+      '@media (max-width:640px){#gp-overlay .gp-brand{padding:10px 14px;gap:10px}#gp-overlay .gp-tag{display:none}#gp-overlay .gp-logo{margin-left:auto}#gp-overlay .gp-hero{padding:12px 14px}#gp-overlay .gp-kick{font-size:10px;letter-spacing:1.5px}html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-title h2{font-size:18px !important}html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-sub{font-size:12px !important}}',
       /* v6980 · Zahlungsart */
       '#gp-overlay .gp-zahl-hinweis{margin:8px 0 0;padding:10px 12px;border-radius:9px;border:1px solid var(--hub-line,#E0DBD3);background:var(--hub-gold-bg,#FBF6E9);font-size:12.5px;line-height:1.5;color:var(--hub-ink,#1A1814)}',
       '#gp-overlay .gp-offen{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:9px;background:#B8625C;color:#fff;font:600 10px/16px Inter,sans-serif;text-align:center}',
