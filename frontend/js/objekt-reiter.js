@@ -1280,7 +1280,12 @@
     var lauf = ++_gewLauf;
     var eq = {}; var n = 0; EQ.forEach(function (id) { var v = _v(id); if (v) { eq[id] = v; n++; } });
     var eigene = eigeneGewerke();
-    var r = n ? await api('/marktbericht/ausstattung/vorschlag', { eq: eq, gewerke: eigene }) : null;
+    /* gewerke-praxis-1 (v6720) · Baujahr und Modernisierung je Gewerk: die Jahreszahlen der Anlage 4
+       (Wärmeschutz nach ca. 1995 / 2005) entscheiden mit - dieselben Regeln wie im Bericht */
+    var kontext = { baujahr: parseInt(_v('baujahr'), 10) || null, mod: {} };
+    [['aussenwand', 'mod_aussenwand'], ['dach', 'mod_dach'], ['fenster', 'mod_fenster'], ['heizung', 'mod_heizung']]
+      .forEach(function (p) { var w = _v(p[1]); if (w) kontext.mod[p[0]] = w; });
+    var r = n ? await api('/marktbericht/ausstattung/vorschlag', { eq: eq, gewerke: eigene, kontext: kontext }) : null;
     if (lauf !== _gewLauf) return;
     var vor = (r && r.gewerke) || {};
     Object.keys(GEWERKE).forEach(function (k) { vorschlagZeigen($(GEWERKE[k]), vor[k] || null); });
@@ -1787,7 +1792,8 @@
       el.addEventListener('change', function () { spaeter(automatik); });
       el.addEventListener('input', function () { spaeter(automatik, 700); });
     });
-    EQ.forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { spaeter(gewerke, 150); }); });
+    /* gewerke-praxis-1 (v6720): Baujahr und Modernisierung je Gewerk ändern den Vorschlag mit */
+    EQ.concat(['baujahr', 'mod_aussenwand', 'mod_dach', 'mod_fenster', 'mod_heizung']).forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { spaeter(gewerke, 150); }); });
     Object.keys(GEWERKE).forEach(function (k) {
       var el = $(GEWERKE[k]); if (!el) return;
       el.addEventListener('change', function () {
