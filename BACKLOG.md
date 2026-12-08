@@ -8,6 +8,14 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6730 feld-erklaerungen-1: Erklärung beim Überfahren für jedes Eingabefeld (Objekt, Investition, Miete, Steuer, Finanzierung, Bewirtschaftung) · FERTIG 08.12.2026, Staging ace921ef9 / 28143574e (nicht Prod)
+
+**Befund (gemessen, `tools/feld-erklaerungen-pruefen.mjs`):** 349 Eingabefelder in den Reitern s0 bis s5, davon zeigte die Hover-Hilfe (`feld-hilfe.js`) nur bei **130 (37 %)** eine Erklärung. Der Rest bekam nur Beschriftung, Platzhalter („Beispiel: 1.800“) oder „Pflicht für Stufe 3“. Drei Ursachen: Texte fehlten (Erbbauzins, Restlaufzeit, Hinterland, Flurstück …), feld-hilfe nahm in einem Feldkasten immer den Text des ERSTEN Feldes (Bankstand, Halter, Vollgeschosse unter „Anzahl Etagen“), und Felder ohne Feldkasten (Sanierungskacheln, Prognose-Zeilen mit vorhandenem Tooltip, Haken) hatten gar keine Hover-Hilfe.
+
+**Gebaut:** EINE Datendatei `frontend/js/data/feld-erklaerungen.js` (195 Felder, eigener Text mit Rechtsgrundlage oder Verweis auf einen vorhandenen Tooltip, z. B. die Anlage-2-Texte `rnd.mod_*` für „modernisiert“), feld-hilfe erklärt das Feld unter der Maus, Label-title als Rückfall, am Handy Antippen der Beschriftung (kein preventDefault). Gewerke-Stufe bleibt bei gewerke-tipps.js. Nachher **325 von 349 (93 %)**, alle Pflicht-Reiter 100 %. `tooltip-content.js` tab3.marktmiete nannte einen Portalnamen, raus. Prüfer `tools/feld-erklaerungen-pruefen.mjs` (Abdeckung, Textregeln, Verdrahtung, Gegenproben), Browser `tools/feld-erklaerungen-browser.mjs` (Staging, Headless, schreibt nichts). Tabelle je Feld: `Dateien/Konzepte/Feld-Erklaerungen-Abdeckung-2026-12-08.md`, Bilder `Dateien/Demos/feld-erklaerungen-2026-12-08/`.
+
+**Offen:** siehe „Feld-Erklärungen: Rest“ unter Offen. Marcel liest die Fachtexte gegen (Fachfragen im Rollout-Journal). Prod.
+
 ## ✓ v6590 bis v6590g gewerke-tipps-1: Stufenbeschreibung je Gewerk, Mehrfachauswahl, Habighorst rechnet mit Standardstufe 4 · FERTIG 08.12.2026, Staging a49714b35 / c913d7ab4 / 759e58c24 (nicht Prod)
 
 **Befund Habighorst 17 (2026-1132):** eingetragen Standardstufe 4, selbst eingeschätzt nur vier Gewerke (Innenwände 3, Decken 3, Technik 3, Heizung 5; der Auftrag nannte „alle leer außer Heizung“, die DB führt die drei 3er). Der Marktbericht füllte die übrigen fünf aus den Ausstattungsangaben (gedämmt → 3, Dachpfannen → 3, Dreifachverglasung → 4, Fliesen → 3, ein Bad + Gäste-WC → 3) und hatte damit neun von neun: die gewogene Stufe **3,29** überstimmte die eingetragene 4 still (NHK 1.074 statt 1.215 €/m² BGF, vorläufiger Sachwert 436.086 statt 480.210 €). Die „3“ sah Marcel im Übernahme-Fenster („Standardstufe (App: 4) · 3,29 gewogen aus den Bauteilen“) und im Sachwert-Rechenweg. Jetzt gilt die eingetragene Stufe, solange ein Gewerk nur abgeleitet ist; gewogen wird erst mit neun eigenen Angaben (Hinweis im Rechenweg). Nachgemessen im Nur-Wert-Lauf auf Staging: 1.215 €/m².
@@ -3882,6 +3890,10 @@ freigeben.
 ---
 
 ## Offen
+
+### Feld-Erklärungen: Rest (aus v6730, 08.12.2026)
+
+Gemessen mit `node tools/feld-erklaerungen-pruefen.mjs`: **24 Felder ohne Erklärung**, alle in der Pilot-Analyse (`s5`, die Haken der PDF-Auswahl `ai-pdf-sec-*`, `ai-in-pdf`). Nicht gemessen: der Reiter **Deal-Aktion** (`s8`), den `deal-action.js` erst im Browser baut, und Felder aus Fenstern (BMF-Rechner, Mieteinheiten, RND-Assistent). Je erledigtem Reiter in `PFLICHT` des Prüfers aufnehmen. Dazu: die Texte der Datendatei in `tools/pilot-wissen.mjs` aufnehmen, damit der Pilot (F1) sie auch findet.
 
 ### N33 · ENTSCHEIDUNG MARCEL: Ist die Aktenmappe hell oder dunkel? (eingebaut 06.10.2026)
 
