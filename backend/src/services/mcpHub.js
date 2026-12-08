@@ -31,6 +31,9 @@ const PLAN_RANG = ['free', 'starter', 'investor', 'pro', 'partner'];
 /* v6160 · Hub-Werkzeuge, die unabhängig von destructiveHint durch das Einmal-Token-Tor gehen (eine gesendete Mail lässt sich nicht zurückholen) */
 /* v6360 · vorhaben_bestaetigen (Makler-Hub 0.46.0) führt ein Vorhaben mit Außenwirkung aus: immer durchs Tor, auch wenn der Hub das sendet-Kennzeichen verliert */
 const TOR_IMMER = { entwurf_senden: true, vorhaben_bestaetigen: true };
+/* v6570 · Hub 0.49.0: diese schreiben, ohne dass der Hub sie lesend oder sendend markiert (vorschlag_annehmen trägt einen Termin ein, einrichtung_auswahl
+   wählt Anbieter). Jedes Schreiben über den Connector nur mit EINER Rückfrage und Einmal-Token (services/mcp/hubAssistent.js) */
+['vorschlag_annehmen', 'vorschlag_ablehnen', 'einrichtung_auswahl', 'einrichtung_eintragen', 'einrichtung_abhaken'].forEach((n) => { TOR_IMMER[n] = true; });
 /* v6160 · längere Zeit je Werkzeug: expose_an_dealpilot ruft im Hub unser akquise_expose (Auslesen des Exposés) und wartet darauf */
 const ZEIT_JE_WERKZEUG = { expose_an_dealpilot: 120000 };
 function torPflicht(w) { return !!(w && ((w.annotations && w.annotations.destructiveHint === true) || TOR_IMMER[w.name] === true)); }

@@ -2296,6 +2296,52 @@ try {
   E.B.faelle++;
 } catch (e) { pruefe('B', 'B-ERB0', 'Erbbaurecht-Abschnitt', false, e.message); }
 
+/* ══ v6590 · gewerke-tipps-1 · Standardstufe gegen abgeleitete Gewerke, Mehrfachauswahl ══
+   Habighorst 17 (08.12.2026): Standardstufe 4 eingetragen, vier Gewerke selbst eingeschaetzt
+   (Innenwaende 3, Decken 3, Technik 3, Heizung 5), fuenf aus den Ausstattungsangaben abgeleitet
+   (Aussenwaende 3, Dach 3, Fenster 4, Boeden 3, Sanitaer 3). Bis v6550 gewann die gewogene 3,29. */
+try {
+  const aus = { aussenwaende: 3, dach: 3, fenster_tueren: 4, innenwaende: 3, decken_treppen: 3, fussboeden: 3, sanitaer: 3, heizung: 5, sonstige_technik: 3 };
+  const woher = { aussenwaende: 'abgeleitet', dach: 'abgeleitet', fenster_tueren: 'abgeleitet', fussboeden: 'abgeleitet', sanitaer: 'abgeleitet',
+    innenwaende: 'eigene_angabe', decken_treppen: 'eigene_angabe', heizung: 'eigene_angabe', sonstige_technik: 'eigene_angabe' };
+  const basis = { nhk_typ: '1.21', standardstufe: 4, bgf_direkt: 190, wohnflaeche_qm: 140, objektart: 'efh', baupreisindex: 2.0, gnd_jahre: 80, rnd_jahre: 61, aussenanlagen_pct: 8 };
+  const bw = { vollstaendig: true, wert: 100000 };
+  const kw = (r) => { const m = /\((\d[\d.]*) €\/m²/.exec((r.staffel[0] || {}).pos || ''); return m ? Number(m[1].replace(/\./g, '')) : null; };
+  const h = sachwert({ ...basis, ausstattung: aus, ausstattung_woher: woher }, bw, null);
+  wert('B', 'B-GEW1', 'Habighorst: eingetragene Standardstufe 4 gilt (Kennwert 1.21 Stufe 4)', kw(h), 1215);
+  pruefe('B', 'B-GEW1', 'Hinweis „4 von 9 Gewerken selbst eingeschätzt, 5 nur abgeleitet … Standardstufe 4“',
+    (h.hinweise || []).some((x) => /4 von 9 Gewerken selbst eingeschätzt, 5 nur aus den Ausstattungsangaben abgeleitet\. Gerechnet wurde mit der eingetragenen Standardstufe 4/.test(x))
+    && h.ausstattung_nicht_gewogen && h.ausstattung_nicht_gewogen.abgeleitete_gewerke.length === 5);
+  const g = sachwert({ ...basis, ausstattung: aus }, bw, null);
+  wert('B', 'B-GEW2', 'Gegenprobe: ohne Herkunft (alter Weg) gewinnt die gewogene 3,29', kw(g), 1074);
+  const e9 = sachwert({ ...basis, ausstattung: aus, ausstattung_woher: Object.fromEntries(Object.keys(aus).map((k) => [k, 'eigene_angabe'])) }, bw, null);
+  wert('B', 'B-GEW3', 'alle neun Gewerke selbst eingeschätzt: gewogen (3,29 -> 1.074) trotz Standardstufe 4', kw(e9), 1074);
+  const o = sachwert({ ...basis, standardstufe: null, ausstattung: aus, ausstattung_woher: woher }, bw, null);
+  wert('B', 'B-GEW4', 'ohne eingetragene Standardstufe: wie bisher gewogen (abgeleitete füllen auf)', kw(o), 1074);
+  /* Mehrfachauswahl: Mittel der Einzelkennwerte je Gewerk (SW-RL Anlage 2), 1.01 = 655/725/835/1005/1260 */
+  const a3 = { aussenwaende: 3, dach: 3, fenster_tueren: 3, innenwaende: 3, decken_treppen: 3, fussboeden: 3, sanitaer: 3, heizung: 3, sonstige_technik: 3 };
+  wert('B', 'B-GEW5', 'Fußböden 2+4 (je 2,5 %): 835 + 5 % × ((725 + 1005)/2 − 835) = 836,5 -> 837', gewogenerKennwert('1.01', a3, { fussboeden: [2, 4] }).kennwert_eur_qm, 837);
+  wert('B', 'B-GEW5', 'Fußböden 3+4 = halbe Stufe 3,5 (benachbarte Stufen, linear) -> 839', gewogenerKennwert('1.01', { ...a3, fussboeden: 3.5 }, { fussboeden: [3, 4] }).kennwert_eur_qm,
+    gewogenerKennwert('1.01', { ...a3, fussboeden: 3.5 }).kennwert_eur_qm);
+  wert('B', 'B-GEW6', 'Gegenprobe: Anteile 4+5 passen nicht zur eingetragenen Stufe 3 -> ohne Anteile (835)', gewogenerKennwert('1.01', a3, { fussboeden: [4, 5] }).kennwert_eur_qm, 835);
+  const mp = (await lade('services/DealPilotObjectMapper.js'));
+  const mfn = mp.DealPilotObjectMapper || mp.default || mp;
+  const toRef = mfn.reportInput || null;
+  if (toRef) {
+    const r = toRef.call(mfn, { objart: 'EFH', plz: '32278', ort: 'Kirchlengern', str: 'Habighorst', hnr: '17', wfl: '140', baujahr: '2007', ausst_fussboeden: '3', ausst_anteile: '{"fussboeden":[2,4],"dach":[3]}' });
+    const ref = (r && r.ref) || (r && r.input) || r || {};
+    pruefe('B', 'B-GEW7', 'Mapper: ausst_anteile -> ausstattung_anteile (nur zwei und mehr Stufen)', JSON.stringify(ref.ausstattung_anteile) === '{"fussboeden":[2,4]}', JSON.stringify(ref.ausstattung_anteile));
+  } else pruefe('B', 'B-GEW7', 'Mapper-Funktion gefunden', false, Object.keys(mfn).join(','));
+  /* Kette: Orchestrator setzt ausstattung_herkunft.woher und reicht ausstattung_anteile durch, CrossCheck gibt beides in BEIDE Sachwertlaeufe */
+  const srcCC = fs.readFileSync(path.join(SRC, 'services/CrossCheckService.js'), 'utf8');
+  const srcRO = fs.readFileSync(path.join(SRC, 'services/ReportOrchestrator.js'), 'utf8');
+  pruefe('B', 'B-GEW8', 'Kette: CrossCheck reicht ausstattung_woher und ausstattung_anteile in beide Sachwertläufe, Orchestrator führt beide',
+    (srcCC.match(/ausstattung_woher: \(p && p\.ausstattung\) \? null : \(\(ref\.ausstattung_herkunft && ref\.ausstattung_herkunft\.woher\)/g) || []).length === 2
+    && (srcCC.match(/ausstattung_anteile: \(p && p\.ausstattung_anteile\) \|\| ref\.ausstattung_anteile/g) || []).length === 2
+    && /ausstattung_anteile: \(input\.ausstattung_anteile/.test(srcRO) && /woher: _zus\.woher/.test(srcRO));
+  E.B.faelle++;
+} catch (e) { pruefe('B', 'B-GEW0', 'Gewerke-Abschnitt', false, e.message); }
+
 /* ══ AUSGABE ═════════════════════════════════════════════════════════ */
 if (ALLE) detail.forEach((z) => console.log(z));
 const titel = { A: 'amtliche Anwendungsbeispiele', B: 'Prompt-Testfälle 1–11', C: 'Demo-Objekte (eingefroren ' + (C.stand || '–') + ')' };
