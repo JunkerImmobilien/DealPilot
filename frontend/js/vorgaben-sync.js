@@ -50,8 +50,16 @@
     'dp_wert_anker',          /* v4300 · Objektwert aus dem Marktbericht: massgebend | mpi_mit | mpi_ohne (calc.js) */
     'dp_miete_neu_faktor',    /* v3845 · Neuvermietung ohne Mietpreisbremse 110/115/120 % (miete-regel.js) */
     'dp_qc_mpi_auto',        /* start-wahl-2 · Marktpreisindikation im Quick-Check vorausgewählt (fehlt = an, '0' = aus) */
-    'dp_akquise_mpi_auto'     /* v6130 · Marktpreisindikation bei Akquise-Exposés automatisch abrufen (fehlt = aus, '1' = an), liest mcp/akquise.js am Server */
+    'dp_akquise_mpi_auto',    /* v6130 · Marktpreisindikation bei Akquise-Exposés automatisch abrufen (fehlt = aus, '1' = an), liest mcp/akquise.js am Server */
+    'dp_detailgrad_zuletzt'   /* v6550 · Detailgrad Einsteiger 1, Fortgeschritten 2, Experte 3 (detailgrad.js), setzt auch der Connector (mcp/einrichtung.js) */
   ];
+  /* ══ v6550 · NACHZUG: Schluessel, die erst spaeter ans Konto kamen ══════
+     Marcel 07.12.2026: „die einrichtung soll über den mcp gehen … und auch welche stufe man abruft. Ob man Einsteiger,
+     fortgeschritten oder Experte ist.“ Bis v6540 lag der Detailgrad NUR im Browser. Ein Konto, das schon Vorgaben am Server
+     hat, kennt ihn dort noch nicht. Ohne Nachzug gewaenne der Server mit „fehlt“, setzen() loeschte den Browserwert, und ein
+     Experte stuende nach dem Neuladen als Einsteiger da. Deshalb: fehlt ein Nachzug-Schluessel am Server, bleibt der Wert des
+     Browsers und geht hoch. Nie ueberschrieben, nur ergaenzt. */
+  var NACHZUG = ['dp_detailgrad_zuletzt'];
   var LS_NUTZER = 'dp_vorgaben_nutzer';
   var SS_NEU = 'dp_vorgaben_neu_';
 
@@ -114,8 +122,11 @@
     var keys = (wert && wert.keys) || {};
     var felder = (wert && wert.flow_angelegt && Array.isArray(wert.flow_angelegt.felder)) ? wert.flow_angelegt.felder : [];
     var o = {};
+    /* v6550 · was der Connector gesetzt hat (mcp_gesetzt, z. B. Anlegerprofil oder Detailgrad aus Claude), gewinnt auch hier */
+    var mcp = (wert && wert.mcp_gesetzt && typeof wert.mcp_gesetzt === 'object') ? wert.mcp_gesetzt : {};
     KEYS.forEach(function (k) {
-      if (lokal && lokal[k] != null) o[k] = lokal[k];
+      if (keys[k] != null && mcp[k] && String(mcp[k].wert) === String(keys[k])) o[k] = keys[k];
+      else if (lokal && lokal[k] != null) o[k] = lokal[k];
       else if (keys[k] != null) o[k] = keys[k];
     });
     var sIp = _jp(keys.dp_investment_profile) || {};
@@ -136,13 +147,23 @@
     return _jp(ablage || '{}') || {};
   }
 
+  /* v6550 · Detailgrad sofort anwenden, wenn kein Neuladen mehr kommt (einmal je Sitzung schon geschehen) */
+  function detailgradAnwenden(alt, neu) {
+    var a = parseInt(alt, 10) || null, n = parseInt(neu, 10) || null;
+    if (!n || a === n) return;
+    try {
+      if (window.DpDetailgrad && typeof DpDetailgrad.anwenden === 'function') DpDetailgrad.anwenden();
+      window.dispatchEvent(new CustomEvent('dp:detailgrad', { detail: { stufe: n, alt: a || 1 } }));
+    } catch (e) {}
+  }
   function neuLaden() {
     try {
       var ss = window.sessionStorage;
-      if (ss.getItem(SS_NEU + uid)) return;   /* einmal je Sitzung und Konto - nie eine Schleife */
+      if (ss.getItem(SS_NEU + uid)) return false;   /* einmal je Sitzung und Konto - nie eine Schleife */
       ss.setItem(SS_NEU + uid, '1');
-    } catch (e) { return; }
+    } catch (e) { return false; }
     try { location.reload(); } catch (e) {}
+    return true;
   }
 
   function start() {
@@ -165,10 +186,15 @@
         _set.call(s, LS_NUTZER, uid);
         bereit = true;
         hoch(zus);
-        if (!gleich(zus, lokal)) { setzen(zus); neuLaden(); }
+        if (!gleich(zus, lokal)) { setzen(zus); if (!neuLaden()) detailgradAnwenden(lokal.dp_detailgrad_zuletzt, zus.dp_detailgrad_zuletzt); }
         return;
       }
       if (server) {
+        /* v6550 · Nachzug: fehlt der Schluessel am Server, bleibt der Browserwert und geht hoch */
+        var nach = {};
+        NACHZUG.forEach(function (k) { if (server[k] == null && lokal[k] != null) nach[k] = lokal[k]; });
+        var mitNach = Object.keys(nach).length > 0;
+        if (mitNach) { var srv = {}; Object.keys(server).forEach(function (k) { srv[k] = server[k]; }); Object.keys(nach).forEach(function (k) { srv[k] = nach[k]; }); server = srv; }
         /* Der bisherige Browserstand wird beiseitegelegt, bevor der Server ihn ersetzt -
            ohne bekannten Besitzer (erster Lauf nach v3024) unter „ohne": er gehört dann
            dem ersten Konto mit leerem Server, das hier angemeldet wird. */
@@ -178,7 +204,8 @@
         _set.call(s, LS_NUTZER, uid);
         zuletzt = server;
         bereit = true;
-        if (!gleich(server, lokal)) { setzen(server); neuLaden(); }
+        if (mitNach) hoch(server);   /* v6550 · den Browserwert ans Konto, die uebrigen Schluessel wie am Server */
+        if (!gleich(server, lokal)) { setzen(server); if (!neuLaden()) detailgradAnwenden(lokal.dp_detailgrad_zuletzt, server.dp_detailgrad_zuletzt); }
         return;
       }
       /* Server leer */
@@ -200,7 +227,7 @@
     }).catch(function () { /* kein Server - der Browser rechnet wie bisher */ });
   }
 
-  window.DpVorgabenSync = { start: start, KEYS: KEYS, stand: stand, zusammenfuehren: zusammenfuehren /* v3292 */ };
+  window.DpVorgabenSync = { start: start, KEYS: KEYS, NACHZUG: NACHZUG /* v6550 */, stand: stand, zusammenfuehren: zusammenfuehren /* v3292 */ };
   try { start(); } catch (e) {}
   /* Nach einer Anmeldung ohne Neuladen (Login-Fenster) kommt der Plan nach. */
   window.addEventListener('dp:plan-ready', function () { try { start(); } catch (e) {} });
