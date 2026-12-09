@@ -196,6 +196,41 @@ function unterlagenAuswertung(dateien) {
   risiken.filter((r) => r.schwere === 'hoch').slice(0, 4).forEach((r) => saetze.push('Risiko: ' + r.titel + (r.kosten_eur ? ', rund ' + eur(r.kosten_eur) : '') + (r.jahr ? ' (' + r.jahr + ')' : '') + ', laut ' + r.datei + '.'));
   return { risiken: risiken.slice(0, 16), sonderumlagen, weitere_angaben: weitere.slice(0, 30), text: saetze.length ? saetze.join(' ') : null };
 }
+/* v7250 · Marcel 09.12.: weitere Werte aus den Unterlagen am Vorgang halten und beim Anlegen ohne Neueinlesen übernehmen.
+   Regel bei Konflikt: die Eckdaten des Quick-Checks bleiben, die übrigen Felder kommen aus den Unterlagen mit Fundstelle.
+   felder = daten_aus_dokumenten.felder (dok.uebersicht), qc = Objektfelder des Quick-Checks (kp, nkm, wfl, …). Rein rechnend. */
+const EIN_ECKDATUM = ['kp', 'nkm', 'wfl', 'plz', 'ort', 'str', 'hnr', 'objart', 'baujahr', 'einheiten'];
+function _gleichWert(a, b) {
+  const n = (v) => { const t = String(v == null ? '' : v).trim(); if (!/^-?[\d.,]+$/.test(t)) return null;
+    const x = t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t); const z = Number(x); return isFinite(z) ? z : null; };
+  const x = n(a), y = n(b);
+  if (x != null && y != null) return Math.abs(x - y) < 0.01;
+  return String(a == null ? '' : a).trim().toLowerCase() === String(b == null ? '' : b).trim().toLowerCase();
+}
+function gehalteneWerteAus(felder, qc) {
+  qc = qc || {};
+  const uebernehmen = {}, liste = [], abweichend = [];
+  (felder || []).forEach((f) => {
+    const w = (f.aus_dokument || [])[0]; if (!w || w.wert == null || w.wert === '') return;
+    const fund = (w.datei || ('Datei ' + w.datei_nr)) + (w.seite ? ', S. ' + w.seite : '');
+    if (qc[f.feld] != null && qc[f.feld] !== '') {
+      const anders = (f.aus_dokument || []).filter((x) => x.wert != null && !_gleichWert(x.wert, qc[f.feld]));
+      if (anders.length) abweichend.push({ feld: f.feld, wort: f.wort || f.feld, quick_check: qc[f.feld], laut_unterlagen: anders[0].anzeige || anders[0].wert,
+        fundstelle: (anders[0].datei || ('Datei ' + anders[0].datei_nr)) + (anders[0].seite ? ', S. ' + anders[0].seite : ''), regel: 'Quick-Check-Eckdatum bleibt' });
+      return;
+    }
+    uebernehmen[f.feld] = w.wert;
+    liste.push({ feld: f.feld, wort: f.wort || f.feld, alt: null, neu: w.anzeige || w.wert, fundstelle: fund,
+      strittig: (f.aus_dokument || []).some((x) => !_gleichWert(x.wert, w.wert)) ? 'andere Datei nennt ' + (f.aus_dokument.find((x) => !_gleichWert(x.wert, w.wert)).anzeige) : undefined });
+  });
+  return { uebernehmen, liste, abweichend };
+}
+async function gehalteneWerte(userId, vorgangId, qc) {
+  const v = /^[0-9a-f-]{36}$/i.test(String(vorgangId || '')) ? await _akquiseVorgang(userId, vorgangId) : null;
+  if (!v) return null;
+  const ue = await deps().dok.uebersicht(userId, v, null);
+  return gehalteneWerteAus((ue && ue.daten_aus_dokumenten && ue.daten_aus_dokumenten.felder) || [], qc);
+}
 function eckdatenAus(ue) {
   const o = {};
   const felder = (ue && ue.daten_aus_dokumenten && ue.daten_aus_dokumenten.felder) || [];
@@ -411,7 +446,7 @@ async function akquise_expose(ctx, a) {
     naechste.push({ zweck: 'Marktpreisindikation abrufen (kostet 1 Abruf aus dem Kontingent)', name: 'marktpreis_ohne_objekt', arguments: mp,
       hinweis: 'die Preisansage ist kostenlos und nennt den Preis; abgerufen wird erst mit marktpreis_ohne_objekt_abrufen und dem Token aus der Preisansage nach dem Ja' });
   }
-  const ansichtArgs = Object.assign({}, qa, mpi.karte || mieteAnnahme ? { akquise_vorgang: vorgangId } : {});   /* v6170 · auch für die Kennzeichnung der Mietannahme */
+  const ansichtArgs = Object.assign({}, qa, vorgangId ? { akquise_vorgang: vorgangId } : {});   /* v6170 · auch für die Kennzeichnung der Mietannahme */
   naechste.push({ zweck: fehlt.length ? 'Quick-Check mit den fehlenden Angaben des Nutzers' : 'volle Quick-Check-Ansicht in Claude (Annahmen ändern, Zielkaufpreis, Dafür und Dagegen)',
     name: 'quickcheck_auswertung', arguments: ansichtArgs,
     hinweis: fehlt.length ? 'nur Angaben ergänzen, die der Nutzer nennt (' + fehlt.map((f) => f.feld).join(', ') + '), nie schätzen' : 'dieselbe Rechnung wie hier, mit eigener Ansicht' });
@@ -611,7 +646,18 @@ async function akquise_anlegen(ctx, a) {
           + '. Nichts angelegt. Werte dort übernehmen: akquise_anlegen mit ziel = dessen id. Nur wenn der Nutzer ausdrücklich ein ZWEITES Objekt an dieser Anschrift will: gleiche_anschrift_ok true.' };
     }
   }
-  const r = await deps().dok.einlesen_uebernehmen(ctx, { vorgang: v.id, ziel: ziel, bestaetigt: a.bestaetigt === true, gleiche_anschrift_ok: true });
+  /* v7250 · widersprechen sich Unterlagen bei einem Eckdatum, gilt der Wert, mit dem der Quick-Check rechnete (erste Datei, eckdatenAus) */
+  const wahl = {};
+  try {
+    const ue0 = await deps().dok.uebersicht(ctx.userId, v, null);
+    ((ue0 && ue0.daten_aus_dokumenten && ue0.daten_aus_dokumenten.felder) || []).forEach((f) => {
+      if (f.status === 'strittig' && EIN_ECKDATUM.indexOf(f.feld) >= 0 && f.aus_dokument && f.aus_dokument[0]) wahl[f.feld] = f.aus_dokument[0].datei_nr;
+    });
+  } catch (e) { /* ohne Vorauswahl fragt einlesen_uebernehmen nach */ }
+  if (a.wahl && typeof a.wahl === 'object') Object.assign(wahl, a.wahl);
+  const r = await deps().dok.einlesen_uebernehmen(ctx, { vorgang: v.id, ziel: ziel, bestaetigt: a.bestaetigt === true, gleiche_anschrift_ok: true,
+    wahl: Object.keys(wahl).length ? wahl : undefined });
+  if (r && Object.keys(wahl).length) r.regel_bei_widerspruch = 'Widersprechen sich die Unterlagen bei einem Eckdatum des Quick-Checks, gilt der Wert, mit dem der Quick-Check rechnete (' + Object.keys(wahl).join(', ') + ').';
   if (r && r.ok && r.objekt_id) {
     r.status = ziel === 'neu' ? 'In Prüfung' : undefined;
     r.link = require('./integrationen').appLink(ctx, { zu: '1', obj: r.objekt_id, reiter: 'objekt' });
@@ -682,4 +728,4 @@ function registrieren(eigene) {
 }
 
 module.exports = { WERKZEUGE, registrieren, akquise_expose, akquise_anlegen, urlPruefen, adressePrivat, erlaubteHosts, holeUrl, dubletten,
-  eckdatenAus, unterlagenAuswertung, quickcheckArgs, schnellcheckArgs, kennzahlenAus, gesamturteil, marktAkquise, EINSTELLUNG, darfSchreiben, ORDNER, _setzeDeps };
+  eckdatenAus, unterlagenAuswertung, gehalteneWerteAus, gehalteneWerte, quickcheckArgs, schnellcheckArgs, kennzahlenAus, gesamturteil, marktAkquise, EINSTELLUNG, darfSchreiben, ORDNER, _setzeDeps };

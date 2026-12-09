@@ -278,6 +278,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
       + '<div><span class="pill ' + (s.abrufbar ? 'ja' : 'nein') + '">' + (s.abrufbar ? 'MÖGLICH' : 'FEHLT NOCH') + '</span></div>'
       + (s.was ? '<div class="klein">' + esc(s.was) + '</div>' : '')
       + (f.length ? '<ul>' + f.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
+      + ((s.wird_beim_anlegen_uebernommen || []).length ? '<div class="klein">Wird beim Anlegen übernommen: ' + esc(s.wird_beim_anlegen_uebernommen.join(', ')) + '</div>' : '')
       + '<div class="knoepfe"><button data-s="' + i + '" class="' + (s.abrufbar ? 'p' : '') + '">' + (s.abrufbar ? 'Preis und Kontingent nennen' : (s.braucht_objekt ? 'Objekt anlegen lassen' : 'Fehlende Angaben klären')) + '</button></div></div>';
   }
   function bitte(s) {

@@ -348,7 +348,8 @@ function lageMessungAus(lm) {
 }
 
 /* ── Stufen 1 bis 3: was geht, was fehlt, welcher Aufruf als nächstes (abgerufen wird hier nie) ── */
-function stufenTeil(o, d, adr, ang) {
+function stufenTeil(o, d, adr, ang, a) {
+  a = a || {};
   const N = D.stufenNamen() || {};
   const out = [];
   for (const s of [1, 2, 3]) {
@@ -366,11 +367,17 @@ function stufenTeil(o, d, adr, ang) {
         argumente: { strasse: adr.strasse, plz: adr.plz, ort: adr.ort, objektart: ang.objart, wohnflaeche: ang.wfl, baujahr: ang.baujahr },
         zweck: 'Preisansage ohne Objekt, danach die Rückfrage an den Nutzer' };
     } else {
-      const pseudo = { objart: ang.objart || '', wfl: ang.wfl || '', baujahr: ang.baujahr || '', plz: adr.plz, ort: adr.ort, str: adr.str, hnr: adr.hnr };
+      /* v7250 · im Gespräch genannte Werte (Kaufpreis, Miete) gelten nicht als fehlend: sie gehen beim Anlegen mit */
+      const kp = zahl(a.kaufpreis), nkm = zahl(a.nettokaltmiete_monat);
+      const kpF = kp > 0 ? String(Math.round(kp)) : '', nkmF = nkm > 0 ? String(nkm).replace('.', ',') : '';
+      const pseudo = { objart: ang.objart || '', wfl: ang.wfl || '', baujahr: ang.baujahr || '', plz: adr.plz, ort: adr.ort, str: adr.str, hnr: adr.hnr, kp: kpF, nkm: nkmF };
       const f = (D.fehlendeAngaben(pseudo, s) || []).map((x) => x.name || x.id);
       e.abrufbar = false; e.braucht_objekt = true;
       e.fehlende_angaben = ['ein Objekt in DealPilot (Stufe ' + s + ' rechnet mit den Angaben des Objekts)'].concat(f);
-      const felder = { str: adr.str || undefined, hnr: adr.hnr || undefined, plz: adr.plz || undefined, ort: adr.ort || undefined, objart: ang.objart || undefined, wfl: ang.wfl || undefined, baujahr: ang.baujahr || undefined };
+      const mit = [ang.objart && 'Objektart', ang.wfl && 'Wohnfläche', ang.baujahr && 'Baujahr', kpF && 'Kaufpreis', nkmF && 'Nettokaltmiete'].filter(Boolean);
+      if (mit.length) e.wird_beim_anlegen_uebernommen = mit;
+      const felder = { str: adr.str || undefined, hnr: adr.hnr || undefined, plz: adr.plz || undefined, ort: adr.ort || undefined, objart: ang.objart || undefined, wfl: ang.wfl || undefined, baujahr: ang.baujahr || undefined,
+        kp: kpF || undefined, nkm: nkmF || undefined };
       Object.keys(felder).forEach((k) => { if (felder[k] === undefined) delete felder[k]; });
       e.naechster_schritt = { werkzeug: 'objekt_anlegen', argumente: { felder }, zweck: 'Objekt anlegen (mit Rückfrage), danach marktbericht_preis mit stufe ' + s };
     }
@@ -446,7 +453,7 @@ async function wohnung_bewerten(ctx, args) {
   if (miete && miete.lage_moeglich) rueckfragen.push({ feld: 'lage', warum: 'Der Mietspiegel unterscheidet die Wohnlage: ' + miete.lage_moeglich.map((x) => x.label).join(', ') + '.' });
   if (miete && miete.merkmale_moeglich) rueckfragen.push({ feld: 'merkmale', warum: 'Der Mietspiegel kennt Zu- und Abschläge, zum Beispiel ' + miete.merkmale_moeglich.slice(0, 5).map((x) => x.label).join(', ') + '.' });
 
-  const stufen = stufenTeil(o, d, adr, ang);
+  const stufen = stufenTeil(o, d, adr, ang, a);
   /* v7230 · Mietvergleich mit Wunschmiete und Quick-Check aus den Eckdaten */
   const wunsch = zahl(a.miete_wunsch_qm);
   const mietvergleich = mietvergleichAus(miete, zensus, ang.wfl, wunsch > 0 && wunsch < 100 ? wunsch : null, lage);
@@ -521,7 +528,7 @@ function markdown(e) {
     L.push(tab(['Miete', '€/m²', '€ im Monat'], mv.zeilen.map((z) => [z.titel, z.eur_qm != null ? z.eur_qm : (z.hinweis || '·'), z.eur_monat != null ? z.eur_monat : ''])));
     if (mv.wunsch) L.push('Deine Miete ' + mv.wunsch.miete_qm + ' €/m²: ' + mv.wunsch.text);
   }
-  L.push(tab(['Stufe', 'abrufbar', 'fehlt', 'nächster Schritt'], (e.stufen || []).map((s) => [s.stufe + ' ' + s.name, s.abrufbar ? 'ja' : 'nein', (s.fehlende_angaben || []).join(', '), s.naechster_schritt ? s.naechster_schritt.werkzeug : ''])));
+  L.push(tab(['Stufe', 'abrufbar', 'fehlt', 'nächster Schritt'], (e.stufen || []).map((s) => [s.stufe + ' ' + s.name, s.abrufbar ? 'ja' : 'nein', (s.fehlende_angaben || []).join(', ') + ((s.wird_beim_anlegen_uebernommen || []).length ? ' (wird beim Anlegen übernommen: ' + s.wird_beim_anlegen_uebernommen.join(', ') + ')' : ''), s.naechster_schritt ? s.naechster_schritt.werkzeug : ''])));
   if ((e.rueckfragen || []).length) L.push('**Rückfragen:**\n' + e.rueckfragen.map((r) => '- ' + r.feld + ': ' + r.warum).join('\n'));
   L.push('_' + e.kennzeichnung + ' Kostet kein Kontingent._');
   return L.join('\n\n');
