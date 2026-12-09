@@ -160,7 +160,7 @@ pruefe('Admin-Route: requireAdmin, Kachel über RA.kachel, Eintragen über werte
 pruefe('Admin-Route: nur beauftragte Gutachten, Stand beim Partner nur lesend (GET)', admin.includes("z.formular !== 'remaining-useful-life'") && admin.includes('ev.api.lesen(') && !/ev\.api\.(absenden|aendern|anlegen)/.test(admin));
 pruefe('Werkzeug liest nur (kein UPDATE/INSERT/DELETE, kein Schreiben)', !/\b(UPDATE|INSERT|DELETE)\b/.test(tool.replace(/\/\*[\s\S]*?\*\//g, '')) && !/writeFileSync/.test(tool));
 pruefe('Auswertung ändert den Kern nicht (kein Schreiben in Dateien, rnd-calc.js unberührt)', !/writeFile|rnd-calc\.js'/.test(svc));
-pruefe('Admin-UI: Kachel und Eintragen, Buster v7040', ui.includes('Kern gegen Gutachten (Maßstab)') && ui.includes("'/gutachten'") && lies('frontend/admin/index.html').includes('admin-gutachtenauftraege.js?v=v7040'));
+pruefe('Admin-UI: Kachel und Eintragen, Buster ab v7040', ui.includes('Kern gegen Gutachten (Maßstab)') && ui.includes("'/gutachten'") && /admin-gutachtenauftraege\.js\?v=v7(0[4-9]\d|[1-9]\d\d)/.test(lies('frontend/admin/index.html')));   /* v7180 · v7090 zog den Buster weiter, Aktualität prüft buster-ebenen */
 
 console.log('\n' + gruen + ' von ' + (gruen + rot) + ' Punkten grün');
 process.exit(rot ? 1 : 0);

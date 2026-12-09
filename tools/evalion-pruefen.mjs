@@ -425,7 +425,7 @@ console.log('H  Zahlungsart Vorkasse/Nach Erhalt, Kunde als Anfragender nur bei 
   /* Gegenproben an der echten Funktion */
   const ohneVollWache = routeFn(stueck('function mitAuftraggeber(').replace("art === 'voll' && ga.zahlartPruefen", 'ga.zahlartPruefen'), 'mitAuftraggeber');
   pruefe('Gegenprobe: ohne die Wache art === voll bekäme die Ersteinschätzung den Kunden als Anfragenden (erkannt)', ohneVollWache('lite', {}, { zahlart: 'vorkasse' }, KUNDE).requester.email === KUNDE.email);
-  const gaQuelle = fs.readFileSync(path.join(WURZEL, 'backend/src/services/gutachtenAuftrag.js'), 'utf8');
+  const gaQuelle = fs.readFileSync(path.join(WURZEL, 'backend/src/services/gutachtenAuftrag.js'), 'utf8').replace(/\r\n/g, '\n');   /* v7180 · autocrlf */
   const gaLaden = (q) => { const m = { exports: {} }; new Function('module', 'exports', 'require', q)(m, m.exports, (x) => require(path.join(WURZEL, 'backend/src/services', x))); return m.exports; };
   const festPre = gaLaden(gaQuelle.replace('paymentType: ZAHLARTEN[zahlartPruefen(auswahl)]', "paymentType: 'prePay'"));
   pruefe('Gegenprobe: eine fest eingetragene Vorkasse bräche die Vorgabe Nach Erhalt (erkannt), die echte Datei hält sie', festPre.vereinbarungFuerPartner({}).paymentType === 'prePay'
