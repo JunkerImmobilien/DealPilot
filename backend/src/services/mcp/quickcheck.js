@@ -152,6 +152,7 @@ const PARAMETER = { type: 'object', additionalProperties: false, properties: {  
   miete_sonstiges_monat: { type: 'number', description: 'davon Sonstiges im Monat in Euro' },
   akquise_vorgang: { type: 'string', description: 'v6130 · vorgang aus akquise_expose: nimmt die dort gespeicherte Marktpreisindikation (Marktspanne) mit, kostet nichts' },
   marktbericht_report_id: { type: ['integer', 'string'], description: 'v7130 · report_id einer eigenen Marktpreisindikation (aus marktpreis_ohne_objekt_abrufen nach dem Ja des Nutzers): die Marktspanne kommt in die Auswertung, nichts wird erneut verbraucht' },
+  cashflow_ziel_monat: { type: 'number', description: 'v7230 · gewünschter Cashflow vor Steuern im Monat in Euro (z. B. 0 oder 200): DealPilot sucht den Kaufpreis, bei dem er erreicht wird, mit derselben Rechnung wie der Kaufpreis für Cashflow null' },
   objekt_id: { type: 'string', maxLength: 40, description: 'Objekt-UUID aus objekte_liste, wenn ein bestehendes Objekt geprüft wird: das Urteil (Preis über Markt, also verhandeln) misst den Kaufpreis dann an dessen gespeichertem Verkehrswert (Gutachten, Bank oder DealPilot-Bewertung), sonst am Durchschnitt der Gegend. Nichts wird gespeichert' }
 } };
 
@@ -381,6 +382,27 @@ async function quickcheck_auswertung(ctx, args, opt) {
     zinsBei: zinsAuto ? (x, j, knk) => { const e = zahl(String(j.ek)), dl = Math.max(0, x * (1 + knk) + Math.max(0, zahl(j.san) || 0) - e); const z = zinsAusMarkt(bz, bindung, dl / x * 100);
       return z != null ? de((Math.round(z * 100) / 100).toFixed(2)) : null; } : null });
 
+  /* v7230 · Marcel 09.12.2026: „Wie hoch darf der Kaufpreis sein für Cashflow 0 oder einen Zielwert?“ Dieselbe Suche wie
+     kpCf0 (QcAuswertung.kpCf0, echte Rechnung mit EK nach Knopf und Zins nach Beleihung), nur gegen den Zielwert verschoben:
+     gesucht ist der höchste Preis, bei dem cfMon − Ziel ≥ 0. Keine zweite Rechnung. */
+  const cfZiel = zahl(a.cashflow_ziel_monat);
+  let kpZiel = null;
+  if (cfZiel != null && cfZiel >= -5000 && cfZiel <= 20000) {
+    const verschoben = (j) => { const r = scoreBei(j, knkPct); return r && r.kpi ? Object.assign({}, r, { kpi: Object.assign({}, r.kpi, { cfMon: r.kpi.cfMon - cfZiel }) }) : r; };
+    const heute = sc.kpi && sc.kpi.cfMon;
+    const kpZ = cfZiel === 0 ? kpCf0 : QA.kpCf0(i, { score: verschoben,
+      knkBei: (x) => (knkEigen != null && knkEigen >= 0 ? knkEigen / 100 : knkAus(x).summe / 100),
+      ekBei: ekEigen == null ? (x, knk) => (beleihung === 'voll' ? 0 : Math.max(0, Math.round(x * (1 + knk) - x * Number(beleihung) / 100))) : null,
+      zinsBei: zinsAuto ? (x, j, knk) => { const e = zahl(String(j.ek)), dl = Math.max(0, x * (1 + knk) + Math.max(0, zahl(j.san) || 0) - e); const z = zinsAusMarkt(bz, bindung, dl / x * 100);
+        return z != null ? de((Math.round(z * 100) / 100).toFixed(2)) : null; } : null });
+    kpZiel = { ziel_cashflow_monat: cfZiel, cashflow_heute_monat: heute != null ? Math.round(heute) : null,
+      kaufpreis: kpZ != null ? kpZ : null,
+      erreicht_schon: heute != null && heute >= cfZiel,
+      text: heute != null && heute >= cfZiel ? 'Mit dem genannten Kaufpreis wird der Zielwert schon erreicht (' + Math.round(heute) + ' € im Monat).'
+        : (kpZ != null ? 'Für ' + Math.round(cfZiel) + ' € Cashflow vor Steuern im Monat darf der Kaufpreis höchstens ' + Math.round(kpZ).toLocaleString('de-DE') + ' € betragen, mit denselben Annahmen (Miete, Hausgeld, Finanzierung, Nebenkosten).'
+          : 'Mit diesen Annahmen wird der Zielwert bei keinem Kaufpreis erreicht. Miete, Hausgeld oder Finanzierung müssten sich ändern.'),
+      weg: 'dieselbe Suche wie der Kaufpreis für Cashflow null im Quick-Check der App (QcAuswertung.kpCf0)' };
+  }
   const S = rk().schwellenAus({ min_dscr: ipGet(ip, 'min_dscr'), max_ltv: ipGet(ip, 'max_ltv'), min_cashflow_vor_st: ipGet(ip, 'min_cashflow_vor_st') });
   const pc = QA.prosCons(sc.kpi, { S: S, zielBmr: zielBmr, lageklasse: lk, mitte: null, card: card });
   const mwK = marktwertAusKarte(K.QcHeuristik, card);
@@ -406,6 +428,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
     erg0.verkehrswert_objekt = { objekt_id: objektId, gefunden: !!(vwObj && vwObj.gefunden), wert: vwO ? vwO.wert : null, art: vwO ? vwO.art : null,
       urteil_gegen: u.kern && u.kern.urteil_basis ? u.kern.urteil_basis : null, kaufpreis_zum_verkehrswert: vgl ? vgl.satz : null };
   }
+  if (kpZiel) erg0.kaufpreis_fuer_cashflow = kpZiel;   /* v7230 */
   return erg0;
 }
 
@@ -531,6 +554,7 @@ function markdown(e) {
   if (v && v.offerte) t += '**Kaufpreisofferte: ' + eu(v.offerte.preis) + '** (' + eu(v.offerte.nachlass_eur) + ' unter dem Angebot)\n'
     + v.offerte.begruendung.map((x) => '- ' + x).join('\n') + '\n\n**Schreiben an den Makler (Entwurf, unverbindlich)**\n\n' + v.offerte.text + '\n\n';
   else if (v && v.offerte_grund) t += '**Offerte:** ' + v.offerte_grund + '\n\n';
+  if (e.kaufpreis_fuer_cashflow) t += '**Kaufpreis für ' + e.kaufpreis_fuer_cashflow.ziel_cashflow_monat + ' € Cashflow im Monat:** ' + e.kaufpreis_fuer_cashflow.text + '\n\n';   /* v7230 */
   if (e.annahmen.length) t += '**Annahmen**\n' + e.annahmen.map((x) => '- ' + x).join('\n') + '\n\n';
   if (e.entfaellt.length) t += '**Nicht in dieser Auswertung**\n' + e.entfaellt.map((x) => '- ' + x).join('\n');
   return t.trim();
@@ -549,7 +573,8 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   verhandlung: { type: ['object', 'null'] }, marktpreisindikation: { type: ['object', 'null'] },   /* v6130 */
   miete_annahme: { type: ['object', 'null'] },   /* v6170 */
   mpi_frage: { type: ['object', 'null'] },   /* v7130 · Ja/Nein-Karte zur Marktpreisindikation (steuerung.js mpiFrage) */
-  verkehrswert_objekt: { type: ['object', 'null'] }   /* marktvergleich-2 */
+  verkehrswert_objekt: { type: ['object', 'null'] },   /* marktvergleich-2 */
+  kaufpreis_fuer_cashflow: { type: ['object', 'null'] }   /* v7230 */
 } };
 
 const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung', uri: UI_URI,

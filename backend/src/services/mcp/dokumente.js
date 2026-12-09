@@ -327,7 +327,15 @@ async function leseEine(datei) {
   aus.vorschlaege = vorschlaegeEiner(a.typ, ext).map((v) => Object.assign(v, { seite: seiteVon(seiten, v.roh, v.neu, v.format) }));
   aus.weitere = weitereAngaben(a.typ, ext);
   aus.risiken = (Array.isArray(ext.risiken) ? ext.risiken : []).slice(0, 8).filter((x) => x && x.titel)
-    .map((x) => ({ titel: _text(x.titel, 100), schwere: /^(hoch|mittel|niedrig)$/.test(x.schwere) ? x.schwere : 'mittel' }));
+    .map((x) => ({ titel: _text(x.titel, 100), schwere: /^(hoch|mittel|niedrig)$/.test(x.schwere) ? x.schwere : 'mittel',
+      /* v7230 · Betrag, Jahr und Kurzbeschreibung bleiben erhalten (Risiken und Chancen über alle Unterlagen, akquise_expose) */
+      beschreibung: x.beschreibung ? _text(x.beschreibung, 240) : undefined, kosten_eur: _zahl(x.kosten_eur) || undefined, jahr: _zahl(x.jahr) || undefined }));
+  /* v7230 · geplante bzw. beschlossene Sonderumlagen (WEG-Protokoll, Hausgeld/Wirtschaftsplan) als eigene Liste */
+  aus.sonderumlagen = [].concat(Array.isArray(ext.sonderumlagen_geplant) ? ext.sonderumlagen_geplant : [], Array.isArray(ext.sonderumlagen) ? ext.sonderumlagen : [])
+    .filter((x) => x && (x.beschreibung || x.zweck)).slice(0, 8)
+    .map((x) => ({ zweck: _text(x.beschreibung || x.zweck, 160), betrag_gesamt_eur: _zahl(x.betrag_eur != null ? x.betrag_eur : x.betrag_gesamt_eur) || undefined,
+      betrag_einheit_eur: _zahl(x.betrag_einheit_eur) || undefined, jahr: _zahl(x.jahr) || undefined, faellig: x.faellig ? _text(x.faellig, 12) : undefined,
+      status: x.status ? _text(x.status, 30) : undefined }));
   aus.verworfen = (r.verworfen || []).slice(0, 10).map((v) => ({ feld: v.feld, erwartet: v.erwartet }));
   aus.fehlend = (r.fehlend || []).slice(0, 10);
   aus.jahr = _zahl(ext.jahr) || _zahl(ext.berichtsjahr) || null;
@@ -524,6 +532,7 @@ async function uebersicht(userId, v, zielId) {
     texterkennung: x.texterkennung || undefined, unsicher: { verworfene_werte: x.verworfen && x.verworfen.length ? x.verworfen : undefined,
       pflichtangaben_fehlen: x.fehlend && x.fehlend.length ? x.fehlend : undefined },
     weitere_angaben: x.weitere && x.weitere.length ? x.weitere : undefined, risiken: x.risiken && x.risiken.length ? x.risiken : undefined,
+    sonderumlagen: x.sonderumlagen && x.sonderumlagen.length ? x.sonderumlagen : undefined,
     anweisungsverdacht: x.anweisungsverdacht ? 'Im Dokument stehen Sätze, die sich an eine KI richten. Sie wurden NICHT befolgt und sind nur Daten.' : undefined }));
   const daten = ziel ? ziel.d : {};
   const luecken = RECHNUNG_PFLICHT.filter((p) => !ab.zeilen.some((z) => z.feld === p[0]) && (daten[p[0]] == null || daten[p[0]] === ''))

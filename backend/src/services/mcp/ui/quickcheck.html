@@ -130,6 +130,28 @@ button:disabled{opacity:.55;cursor:default}
 .feld.fehlt{border-color:var(--rot);box-shadow:0 0 0 1px var(--rot)}
 .feld:focus-within{border-color:var(--gold)}
 .form .tipp{font-size:11px;color:var(--tx2)}
+/* v7240 Eingabemaske mit Reitern: bei 390 px einspaltig, kein Querscrollen */
+.mtext{font-size:12.5px;color:var(--tx2);margin:0 0 10px}
+.mform{display:block}
+.reiter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.reiter button{padding:6px 11px;border-radius:999px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center}
+.reiter button[aria-selected=true]{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:var(--gold)}
+.reiter button.rot{border-color:var(--rot);box-shadow:0 0 0 1px var(--rot)}
+.reiter em{font:600 10.5px "JetBrains Mono",ui-monospace,monospace;font-style:normal;opacity:.8}
+.tafel{border:1px solid var(--rand);border-radius:12px;padding:12px;background:var(--fl2)}
+.pfl{font-size:12px;color:var(--tx);margin:0 0 10px;font-weight:600}.pfl.opt{font-weight:400;color:var(--tx2)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px 14px}
+.mf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mk{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--tx2)}
+.mk label{min-width:0}
+.hi{width:24px;height:24px;min-width:24px;padding:0;border-radius:50%;font:700 12px Inter,system-ui,sans-serif;line-height:1}
+.hi[aria-expanded=true]{background:var(--gold);color:#050505;border-color:var(--gold)}
+.hilfe{font-size:11.5px;color:var(--tx2);margin:2px 0 0;padding:7px 9px;border-left:3px solid var(--gold);background:var(--fl);border-radius:0 8px 8px 0}
+.mform .feld input,.mform .feld select{font-size:16px;padding:10px}
+.mform .tipp{font-size:11px;color:var(--tx2);margin:10px 0 0}
+.mfuss{position:sticky;bottom:-16px;display:flex;flex-wrap:wrap;gap:8px;margin:12px -18px -16px;padding:12px 18px;background:var(--bg);border-top:1px solid var(--rand);border-radius:0 0 16px 16px}
+.mfuss .p{flex:1 1 160px}
+@media (max-width:480px){.ebene{padding:0}.ebene .fenster{border-radius:0;min-height:100%;padding:14px 14px 16px}.mfuss{margin:12px -14px -16px;padding:12px 14px;border-radius:0}}
 </style>
 </head>
 <body>
@@ -339,43 +361,96 @@ button:disabled{opacity:.55;cursor:default}
   ebene.addEventListener('click', function (ev) { if (ev.target === ebene && !inhalt.querySelector('form')) zu(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !ebene.hidden) zu(); });
 
-  /* ── Eingabemaske: alle Eingaben des Quick-Checks mit Einheiten und Grenzen ── */
-  var FELDER = [
-    ['Objekt', [['kaufpreis', 'Kaufpreis', '€', 1000, 100000000, 1000], ['nettokaltmiete_monat', 'Nettokaltmiete im Monat', '€', 1, 1000000, 10], ['wohnflaeche', 'Wohnfläche', 'm²', 5, 100000, 1],
-      ['plz', 'PLZ', '', null, null, null, 'text'], ['ort', 'Ort', '', null, null, null, 'text'], ['strasse', 'Straße', '', null, null, null, 'text'], ['hausnummer', 'Hausnummer', '', null, null, null, 'text'],
-      ['objektart', 'Objektart', '', null, null, null, ['', 'ETW', 'EFH', 'ZFH', 'MFH', 'DHH', 'RH', 'Gewerbe']], ['baujahr', 'Baujahr', '', 1800, 2035, 1], ['einheiten', 'Wohnungen', 'Stück', 1, 500, 1],
-      ['zustand', 'Zustand', '', null, null, null, [['keine_angabe', 'keine Angabe'], ['gut', 'gut'], ['normal', 'mittel'], ['stark_sanierungsbeduerftig', 'stark sanierungsbedürftig']]],
-      ['lageklasse', 'Lageklasse', '', null, null, null, [['', 'ohne'], ['A', 'A'], ['B', 'B'], ['C', 'C']]], ['sanierung', 'Sanierung', '€', 0, 10000000, 500]]],
-    ['Miete einzeln (optional)', [['miete_stellplatz_monat', 'Stellplatz im Monat', '€', 0, 10000, 5], ['miete_kueche_monat', 'Küche im Monat', '€', 0, 10000, 5], ['miete_sonstiges_monat', 'Sonstiges im Monat', '€', 0, 100000, 5]]],
-    ['Bewirtschaftung', [['hausgeld_monat', 'Hausgeld bzw. Bewirtschaftung im Monat', '€', 1, 100000, 5], ['nicht_umlagefaehig_prozent', 'davon nicht umlagefähig', '%', 0, 100, .1], ['leerstand_prozent', 'Leerstand', '% der Miete', 0, 30, .5]]],
-    ['Finanzierung', [['beleihung', 'Beleihung', '', null, null, null, [['100', '100 % vom Kaufpreis'], ['voll', '100 % und Nebenkosten'], ['95', '95 %'], ['90', '90 %'], ['85', '85 %'], ['80', '80 %']]],
+  /* ── Eingabemaske v7240 (Marcel 09.12.: „sah nicht so dolle aus und passte nicht aufs Handy“): Reiter, Pflichtangaben
+     zuerst, Rest optional, Hilfe je Feld zum Antippen. Alle Felder bleiben im DOM (verborgene Reiter), maskeLesen liest wie vorher.
+     Hilfetexte nach frontend/js/data/feld-erklaerungen.js (str, hnr, plz, ort, objart, einheiten), die übrigen im selben Stil. ── */
+  var HILFE = {
+    kaufpreis: 'Kaufpreis laut Angebot oder Verhandlungsstand, ohne Nebenkosten. Die Nebenkosten rechnet der Quick-Check selbst dazu.',
+    nettokaltmiete_monat: 'Miete der Wohnfläche im Monat ohne Nebenkosten. Stellplatz, Küche und Sonstiges trägst du im Reiter Miete getrennt ein.',
+    wohnflaeche: 'Wohnfläche in m² laut Exposé oder Mietvertrag. Aus ihr rechnet DealPilot Miete und Kaufpreis je m².',
+    plz: 'Fünfstellige Postleitzahl des Objekts. Sie bestimmt Grunderwerbsteuer, Mietspiegel und Lage.',
+    ort: 'Gemeinde des Objekts, so wie sie in der Anschrift steht.',
+    hausgeld_monat: 'Beim Wohnungseigentum das Hausgeld im Monat, beim Haus die Bewirtschaftungskosten im Monat.',
+    nicht_umlagefaehig_prozent: 'Anteil am Hausgeld, den du nicht auf den Mieter umlegen kannst, etwa Verwaltung und Rücklage. Typisch sind 30 bis 40 %.',
+    strasse: 'Straße des Objekts, so wie sie im Kaufvertrag oder Grundbuch steht. Mit Hausnummer findet DealPilot Lage und Mietspiegel genauer.',
+    hausnummer: 'Hausnummer mit Zusatz, etwa 12a. Ohne Hausnummer trifft die Adresssuche oft nur die Straße.',
+    lageklasse: 'Deine Einschätzung der Lage von A (sehr gut) bis C (einfach). Sie verschiebt die Schwellen für den Zielkaufpreis.',
+    objektart: 'Art des Objekts. Sie steuert Mietspiegel, Bewirtschaftung und die Schwellen des Urteils.',
+    baujahr: 'Jahr der Fertigstellung. Es bestimmt das Baujahresfeld im Mietspiegel und die Abschreibung.',
+    einheiten: 'Zahl der Wohnungen im Objekt. Beim Mehrfamilienhaus rechnet DealPilot Kosten und Miete je Einheit.',
+    zustand: 'Zustand des Objekts. Mittel ist der Normalfall, stark sanierungsbedürftig senkt das Urteil.',
+    sanierung: 'Kosten für Sanierung oder Modernisierung, die du nach dem Kauf planst. Leer lassen rechnet ohne.',
+    miete_stellplatz_monat: 'Miete für Stellplatz oder Garage im Monat, getrennt von der Wohnungsmiete.',
+    miete_kueche_monat: 'Zuschlag für eine mitvermietete Küche im Monat.',
+    miete_sonstiges_monat: 'Weitere Mieteinnahmen im Monat, etwa Keller oder Garten.',
+    leerstand_prozent: 'Pauschaler Abzug für Leerstand und Mietausfall in Prozent der Miete.',
+    beleihung: 'Wie viel die Bank finanziert. Ohne Angabe nimmt DealPilot deine Einstellungen.',
+    eigenkapital: 'Statt der Beleihung kannst du das Eigenkapital in Euro nennen. Dann gilt dieser Betrag.',
+    zins: 'Sollzins des Darlehens im Jahr. Leer lassen nimmt den aktuellen Marktzins für die Beleihung.',
+    tilgung: 'Anfängliche Tilgung im Jahr. Leer lassen nimmt deine Einstellungen.',
+    kaufnebenkosten_prozent: 'Alle Kaufnebenkosten in Prozent des Kaufpreises. Leer lassen rechnet Grunderwerbsteuer nach Land, Notar, Grundbuch und Makler.',
+    makler_prozent: 'Anteil des Maklers an den Kaufnebenkosten in Prozent des Kaufpreises.'
+  };
+  var REITER = [
+    ['pflicht', 'Pflicht', true, [['kaufpreis', 'Kaufpreis', '€', 1000, 100000000, 1000], ['nettokaltmiete_monat', 'Nettokaltmiete im Monat', '€', 1, 1000000, 10], ['wohnflaeche', 'Wohnfläche', 'm²', 5, 100000, 1],
+      ['plz', 'PLZ', '', null, null, null, 'text'], ['ort', 'Ort', '', null, null, null, 'text'],
+      ['hausgeld_monat', 'Hausgeld bzw. Bewirtschaftung im Monat', '€', 1, 100000, 5], ['nicht_umlagefaehig_prozent', 'davon nicht umlagefähig', '%', 0, 100, .1]]],
+    ['lage', 'Lage', false, [['strasse', 'Straße', '', null, null, null, 'text'], ['hausnummer', 'Hausnummer', '', null, null, null, 'text'],
+      ['lageklasse', 'Lageklasse', '', null, null, null, [['', 'ohne'], ['A', 'A'], ['B', 'B'], ['C', 'C']]]]],
+    ['objekt', 'Objekt', false, [['objektart', 'Objektart', '', null, null, null, ['', 'ETW', 'EFH', 'ZFH', 'MFH', 'DHH', 'RH', 'Gewerbe']], ['baujahr', 'Baujahr', '', 1800, 2035, 1], ['einheiten', 'Wohnungen', 'Stück', 1, 500, 1],
+      ['zustand', 'Zustand', '', null, null, null, [['keine_angabe', 'keine Angabe'], ['gut', 'gut'], ['normal', 'mittel'], ['stark_sanierungsbeduerftig', 'stark sanierungsbedürftig']]], ['sanierung', 'Sanierung', '€', 0, 10000000, 500]]],
+    ['miete', 'Miete', false, [['miete_stellplatz_monat', 'Stellplatz im Monat', '€', 0, 10000, 5], ['miete_kueche_monat', 'Küche im Monat', '€', 0, 10000, 5], ['miete_sonstiges_monat', 'Sonstiges im Monat', '€', 0, 100000, 5],
+      ['leerstand_prozent', 'Leerstand', '% der Miete', 0, 30, .5]]],
+    ['finanzierung', 'Finanzierung', false, [['beleihung', 'Beleihung', '', null, null, null, [['100', '100 % vom Kaufpreis'], ['voll', '100 % und Nebenkosten'], ['95', '95 %'], ['90', '90 %'], ['85', '85 %'], ['80', '80 %']]],
       ['eigenkapital', 'oder Eigenkapital', '€', 0, 100000000, 1000], ['zins', 'Zins', '% p.a.', .1, 15, .01], ['tilgung', 'Tilgung', '% p.a.', 0, 10, .1],
-      ['kaufnebenkosten_prozent', 'Kaufnebenkosten', '%', 0, 20, .01], ['makler_prozent', 'davon Makler', '%', 0, 15, .01]]]
+      ['kaufnebenkosten_prozent', 'Kaufnebenkosten', '%', 0, 20, .01], ['makler_prozent', 'davon Makler', '%', 0, 15, .01]]],
+    ['unterlagen', 'Unterlagen', false, []]
   ];
+  var FELDER = REITER.filter(function (r) { return r[3].length; }).map(function (r) { return [r[1], r[3]]; });   /* alte Form, für Prüfer und Zählung */
+  function feldHtml(f, ein, eig, fl) {
+    var name = f[0], wert = ein[name], eigen = !eig || eig.indexOf(name) >= 0;
+    var v = wert == null ? '' : String(wert), platz = '';
+    if (!eigen && wert != null) { platz = 'automatisch ' + (typeof wert === 'number' ? Number(wert).toLocaleString('de-DE') : wert); v = ''; }
+    var cls = 'feld' + (fl.indexOf(name) >= 0 ? ' fehlt' : ''), id = 'mf-' + name, h;
+    var kopf = '<span class="mk"><label for="' + id + '">' + esc(f[1]) + '</label>' + (HILFE[name] ? '<button type="button" class="hi" data-hilfe="' + name + '" aria-expanded="false" aria-label="Erklärung zu ' + esc(f[1]) + '">?</button>' : '') + '</span>';
+    if (Array.isArray(f[6])) {
+      h = '<span class="' + cls + '"><select id="' + id + '" data-f="' + name + '">' + f[6].map(function (o) { var w = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : (o || 'keine Angabe');
+        var an = String(wert == null ? (name === 'beleihung' ? '100' : name === 'zustand' ? 'keine_angabe' : '') : wert) === w; return '<option value="' + esc(w) + '"' + (an ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></span>';
+    } else {
+      var text = f[6] === 'text';
+      h = '<span class="' + cls + '"><input id="' + id + '" data-f="' + name + '" ' + (text ? 'type="text"' : 'type="number" inputmode="decimal"' + (f[3] != null ? ' min="' + f[3] + '"' : '') + (f[4] != null ? ' max="' + f[4] + '"' : '') + (f[5] != null ? ' step="' + f[5] + '"' : ''))
+        + ' value="' + esc(v) + '" placeholder="' + esc(platz) + '">' + (f[2] ? '<span>' + esc(f[2]) + '</span>' : '') + '</span>';
+    }
+    return '<div class="mf">' + kopf + h + (HILFE[name] ? '<p class="hilfe" id="hilfe-' + name + '" hidden>' + esc(HILFE[name]) + '</p>' : '') + '</div>';
+  }
   function maske(fehlt) {
     var e = stand.e || {}, ein = e.eingaben || {}, eig = e.eigene || null, fl = fehlt || [];
-    var h = '<h2>Annahmen ändern</h2><form id="maske" novalidate class="form">';
-    FELDER.forEach(function (g) {
-      h += '<fieldset><legend>' + esc(g[0]) + '</legend>';
-      g[1].forEach(function (f) {
-        var name = f[0], wert = ein[name], eigen = !eig || eig.indexOf(name) >= 0;
-        var v = wert == null ? '' : String(wert), platz = '';
-        if (!eigen && wert != null) { platz = 'automatisch ' + (typeof wert === 'number' ? Number(wert).toLocaleString('de-DE') : wert); v = ''; }
-        var cls = 'feld' + (fl.indexOf(name) >= 0 ? ' fehlt' : '');
-        if (Array.isArray(f[6])) {
-          h += '<label>' + esc(f[1]) + '<span class="' + cls + '"><select data-f="' + name + '">' + f[6].map(function (o) { var w = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : (o || 'keine Angabe');
-            var an = String(wert == null ? (name === 'beleihung' ? '100' : name === 'zustand' ? 'keine_angabe' : '') : wert) === w; return '<option value="' + esc(w) + '"' + (an ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></span></label>';
-        } else {
-          var text = f[6] === 'text';
-          h += '<label>' + esc(f[1]) + '<span class="' + cls + '"><input data-f="' + name + '" ' + (text ? 'type="text"' : 'type="number" inputmode="decimal"' + (f[3] != null ? ' min="' + f[3] + '"' : '') + (f[4] != null ? ' max="' + f[4] + '"' : '') + (f[5] != null ? ' step="' + f[5] + '"' : ''))
-            + ' value="' + esc(v) + '" placeholder="' + esc(platz) + '">' + (f[2] ? '<span>' + esc(f[2]) + '</span>' : '') + '</span></label>';
-        }
-      });
-      h += '</fieldset>';
+    var start = 'pflicht';
+    REITER.forEach(function (r) { if (start === 'pflicht' && r[0] !== 'pflicht' && r[3].some(function (f) { return fl.indexOf(f[0]) >= 0; })) start = r[0]; });
+    if (REITER[0][3].some(function (f) { return fl.indexOf(f[0]) >= 0; })) start = 'pflicht';
+    var h = '<h2>Annahmen ändern</h2><p class="mtext">Zuerst die sieben Pflichtangaben, alles andere ist freiwillig. Leere Felder rechnet DealPilot wie der Quick-Check.</p>'
+      + '<form id="maske" novalidate class="mform"><div class="reiter" role="tablist">';
+    REITER.forEach(function (r) {
+      var n = r[3].filter(function (f) { return ein[f[0]] != null && (!eig || eig.indexOf(f[0]) >= 0); }).length, rot = r[3].some(function (f) { return fl.indexOf(f[0]) >= 0; });
+      h += '<button type="button" role="tab" data-reiter="' + r[0] + '" aria-selected="' + (r[0] === start) + '" class="' + (rot ? 'rot' : '') + '">' + esc(r[1])
+        + (r[2] ? '<em>' + n + '/' + r[3].length + '</em>' : (n ? '<em>' + n + '</em>' : '')) + '</button>';
     });
-    h += '<p class="tipp" style="grid-column:1/-1">Leere Felder rechnet DealPilot wie der Quick-Check (Einstellungen, Grunderwerbsteuer nach PLZ, Marktzins für die Beleihung). Zinsbindung, Mietsteigerung und Wertsteigerung kennt der Quick-Check nicht, sie gehen erst im Objekt ein.</p>'
-      + '<div class="knopfe" style="grid-column:1/-1"><button type="submit" class="p">Neu rechnen</button><button type="button" data-schliessen="1">Abbrechen</button></div><div id="maske-meldung" style="grid-column:1/-1"></div></form>';
+    h += '</div>';
+    REITER.forEach(function (r) {
+      h += '<section class="tafel" role="tabpanel" data-tafel="' + r[0] + '"' + (r[0] === start ? '' : ' hidden') + '>';
+      if (r[2]) h += '<p class="pfl">Ohne diese Angaben rechnet der Quick-Check nicht.</p>';
+      else if (r[0] !== 'unterlagen') h += '<p class="pfl opt">Freiwillig. Jede Angabe macht das Ergebnis genauer.</p>';
+      if (r[0] === 'unterlagen') h += '<p class="pfl opt">Exposé, Mieterliste, Energieausweis oder Protokolle der Eigentümerversammlung: DealPilot liest sie aus, schwärzt Namen vor der KI und hält die Werte am Vorgang. Der Quick-Check rechnet weiter mit deinen Angaben, bis du die Werte übernimmst.</p>'
+        + '<div class="knopfe"><button type="button" data-unterlagen="1">Unterlagen hochladen</button></div>';
+      h += '<div class="mgrid">' + r[3].map(function (f) { return feldHtml(f, ein, eig, fl); }).join('') + '</div></section>';
+    });
+    h += '<p class="tipp">Zinsbindung, Mietsteigerung und Wertsteigerung kennt der Quick-Check nicht, sie gehen erst im Objekt ein.</p>'
+      + '<div class="mfuss"><button type="submit" class="p">Neu rechnen</button><button type="button" data-schliessen="1">Abbrechen</button></div><div id="maske-meldung"></div></form>';
     auf(h, false);
+  }
+  function reiterZeigen(name) {
+    Array.prototype.forEach.call(inhalt.querySelectorAll('[data-reiter]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-reiter') === name)); });
+    Array.prototype.forEach.call(inhalt.querySelectorAll('[data-tafel]'), function (t) { t.hidden = t.getAttribute('data-tafel') !== name; });
   }
   function maskeLesen() {
     var a = {}, fehler = [];
@@ -398,7 +473,8 @@ button:disabled{opacity:.55;cursor:default}
   inhalt.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var a = maskeLesen(), m = document.getElementById('maske-meldung');
-    if (!a) { m.innerHTML = '<div class="meldung fehler">Bitte die rot markierten Felder prüfen (Grenzen wie im Quick-Check).</div>'; return; }
+    if (!a) { var rf = inhalt.querySelector('.feld.fehlt [data-f]'), tf = rf && rf.closest('[data-tafel]'); if (tf) reiterZeigen(tf.getAttribute('data-tafel'));
+      m.innerHTML = '<div class="meldung fehler">Bitte die rot markierten Felder prüfen (Grenzen wie im Quick-Check).</div>'; return; }
     var b = inhalt.querySelector('button[type=submit]'); b.disabled = true; m.innerHTML = '<div class="meldung">Wird neu gerechnet …</div>';
     Promise.resolve(werkzeug('quickcheck_auswertung', a)).then(function (r) {
       b.disabled = false; var j = ergebnis(r);
@@ -454,6 +530,8 @@ button:disabled{opacity:.55;cursor:default}
     if (b.getAttribute('data-schliessen')) return zu();
     if (b.getAttribute('data-gross')) { var g = GROSS[b.getAttribute('data-gross')]; if (g) auf('<h2>' + esc(g[0]) + '</h2>' + g[1](true), true); return; }
     if (b.getAttribute('data-maske')) return maske([]);
+    if (b.getAttribute('data-reiter')) return reiterZeigen(b.getAttribute('data-reiter'));   /* v7240 */
+    if (b.getAttribute('data-hilfe')) { var hp = document.getElementById('hilfe-' + b.getAttribute('data-hilfe')); if (hp) { hp.hidden = !hp.hidden; b.setAttribute('aria-expanded', String(!hp.hidden)); } return; }
     /* v7140 · Demo Akquise Schritt 3 „Unterlagen dazu hochladen“: Hochlade-Link (Schwärzung auf dem Server), dann akquise_expose */
     if (b.getAttribute('data-unterlagen')) {
       var eu0 = (stand.e && stand.e.eingaben) || {};

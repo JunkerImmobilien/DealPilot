@@ -176,6 +176,26 @@ function _schl(v) {
 function _euro(n) { return n == null ? null : Math.round(n).toLocaleString('de-DE') + ' Euro'; }
 
 /** Felder der Übersicht (einlesen_stand-Form) → { feld: Wert } (erster Wert je Feld) */
+/* v7230 · Marcel 09.12.: „die übrigen Unterlagen auf Risiken und Chancen analysieren, z. B. ein WEG-Protokoll mit hohen Kosten 2027“.
+   Sammelt Risiken, Sonderumlagen und weitere Angaben aus ALLEN gelesenen Dateien (bis v7220 nur aus der ersten). Rein lesend: nichts
+   davon geht in die Eckdaten oder den Quick-Check, die Werte bleiben am Vorgang (mcp_einlesen.ergebnis) bis zur Übernahme. */
+function unterlagenAuswertung(dateien) {
+  const risiken = [], sonderumlagen = [], weitere = [], gesehen = {};
+  (dateien || []).forEach((x, i) => {
+    const von = 'Datei ' + (x.nr || i + 1) + (x.art ? ' (' + x.art + ')' : '');
+    (x.risiken || []).forEach((r) => risiken.push(Object.assign({}, r, { datei: von })));
+    (x.sonderumlagen || []).forEach((u) => sonderumlagen.push(Object.assign({}, u, { datei: von })));
+    (x.weitere_angaben || []).forEach((w) => { const k = String(w.angabe || '').toLowerCase(); if (!k || gesehen[k]) return; gesehen[k] = 1; weitere.push(Object.assign({}, w, { datei: von })); });
+  });
+  const rang = { hoch: 0, mittel: 1, niedrig: 2 };
+  risiken.sort((a, b) => (rang[a.schwere] - rang[b.schwere]) || ((b.kosten_eur || 0) - (a.kosten_eur || 0)));
+  const eur = (v) => Math.round(v).toLocaleString('de-DE') + ' €';
+  const saetze = sonderumlagen.map((u) => 'Sonderumlage' + (u.jahr ? ' ' + u.jahr : '') + ': ' + u.zweck
+    + (u.betrag_einheit_eur ? ', ' + eur(u.betrag_einheit_eur) + ' für die Wohnung' : (u.betrag_gesamt_eur ? ', ' + eur(u.betrag_gesamt_eur) + ' für die ganze Gemeinschaft' : ''))
+    + (u.status ? ' (' + u.status + ')' : '') + ', laut ' + u.datei + '.');
+  risiken.filter((r) => r.schwere === 'hoch').slice(0, 4).forEach((r) => saetze.push('Risiko: ' + r.titel + (r.kosten_eur ? ', rund ' + eur(r.kosten_eur) : '') + (r.jahr ? ' (' + r.jahr + ')' : '') + ', laut ' + r.datei + '.'));
+  return { risiken: risiken.slice(0, 16), sonderumlagen, weitere_angaben: weitere.slice(0, 30), text: saetze.length ? saetze.join(' ') : null };
+}
 function eckdatenAus(ue) {
   const o = {};
   const felder = (ue && ue.daten_aus_dokumenten && ue.daten_aus_dokumenten.felder) || [];
@@ -316,6 +336,7 @@ async function akquise_expose(ctx, a) {
     try { const z = await d.ablage.aendern(ctx.userId, dz.datei_id, { ordner: ORDNER }); if (z) ordner = z.ordner || ORDNER; } catch (e) { /* bleibt im Ordner nach Art */ }
   }
   const eck = eckdatenAus(ue);
+  const unterlagen = unterlagenAuswertung((ue.daten_aus_dokumenten && ue.daten_aus_dokumenten.dateien) || []);   /* v7230 · alle Dateien, rechnet nicht mit */
   const hausgeld = ((dz.weitere_angaben || []).find((x) => /Hausgeld/i.test(x.angabe)) || {}).wert;
   const dub = await dubletten(ctx.userId, eck);
   const bestand = dub.some((x) => x.status === 'im Bestand');
@@ -409,7 +430,8 @@ async function akquise_expose(ctx, a) {
       wohnflaeche_m2: _zahl(eck.wfl), baujahr: _zahl(eck.baujahr), grundstueck_m2: _zahl(eck.gsfl), einheiten: _zahl(eck.einheiten),
       energieklasse: eck.ds2_energie || null, maklerprovision_pct: _zahl(eck.makler_p), hausgeld_monat_laut_expose: hausgeld != null ? hausgeld : undefined },
     felder: ue.daten_aus_dokumenten ? ue.daten_aus_dokumenten.felder : [],
-    weitere_angaben: dz.weitere_angaben || undefined, risiken: dz.risiken || undefined,
+    weitere_angaben: unterlagen.weitere_angaben.length ? unterlagen.weitere_angaben : undefined, risiken: unterlagen.risiken.length ? unterlagen.risiken : undefined,
+    sonderumlagen: unterlagen.sonderumlagen.length ? unterlagen.sonderumlagen : undefined, chancen_und_risiken: unterlagen.text || undefined,
     quickcheck: gerechnet
       ? { gerechnet: true, kostenlos: true, gespeichert: false, weg: 'quickcheck_auswertung (js/qc-auswertung.js wie die App)',
         score: qc.ersteinschaetzung.score, stufe: stufe ? stufe.versal : null, ampel: qc.ersteinschaetzung.ampel, empfehlung: qc.ersteinschaetzung.ueberschrift,
@@ -660,4 +682,4 @@ function registrieren(eigene) {
 }
 
 module.exports = { WERKZEUGE, registrieren, akquise_expose, akquise_anlegen, urlPruefen, adressePrivat, erlaubteHosts, holeUrl, dubletten,
-  eckdatenAus, quickcheckArgs, schnellcheckArgs, kennzahlenAus, gesamturteil, marktAkquise, EINSTELLUNG, darfSchreiben, ORDNER, _setzeDeps };
+  eckdatenAus, unterlagenAuswertung, quickcheckArgs, schnellcheckArgs, kennzahlenAus, gesamturteil, marktAkquise, EINSTELLUNG, darfSchreiben, ORDNER, _setzeDeps };
