@@ -698,6 +698,9 @@ PA.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = PA.UI_URI; });
 /* v7120 · Grobeinschätzung und Gegenprüfung der Akquise mit Ansicht ui://dealpilot/akquise-v7120.html (services/mcp/grob.js) */
 const GR = require('./grob');
 GR.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = GR.UI_URI; });
+/* v7220 · Wohnung bewerten: Karte, Kauf- und Mietpreise je m², Aufbau der Vergleichsmiete, Stufen (services/mcp/bewertung.js) */
+const BW = require('./bewertung');
+BW.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = BW.UI_URI; });
 function mitAnsicht(name) { return istVisuell(name) || !!ANSICHT_FUER[name]; }
 
 /* ── Anbindung an tools/list, tools/call, resources ───────────────────── */
@@ -738,10 +741,11 @@ RESSOURCEN.push(SG.RESSOURCE);   /* v6450 · Marktzinsen, Zielbild, Steuer */
 RESSOURCEN.push(MP.RESSOURCE);   /* v6460 · Mietpotenzial */
 RESSOURCEN.push(PA.RESSOURCE);   /* v6520 · Partner-Cockpit */
 RESSOURCEN.push(GR.RESSOURCE);   /* v7120 · Akquise: Grobeinschätzung und Gegenprüfung */
+RESSOURCEN.push(BW.RESSOURCE);   /* v7220 · Wohnung bewerten */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI && uri !== OF.UI_URI && uri !== HI.UI_URI && uri !== SG.UI_URI && uri !== MP.UI_URI && uri !== PA.UI_URI && uri !== GR.UI_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI && uri !== OF.UI_URI && uri !== HI.UI_URI && uri !== SG.UI_URI && uri !== MP.UI_URI && uri !== PA.UI_URI && uri !== GR.UI_URI && uri !== BW.UI_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : (uri === OF.UI_URI ? OF.uiHtml() : (uri === HI.UI_URI ? HI.uiHtml() : (uri === SG.UI_URI ? SG.uiHtml() : (uri === MP.UI_URI ? MP.uiHtml() : (uri === PA.UI_URI ? PA.uiHtml() : (uri === GR.UI_URI ? GR.uiHtml() : uiHtml()))))))))))),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : (uri === OF.UI_URI ? OF.uiHtml() : (uri === HI.UI_URI ? HI.uiHtml() : (uri === SG.UI_URI ? SG.uiHtml() : (uri === MP.UI_URI ? MP.uiHtml() : (uri === PA.UI_URI ? PA.uiHtml() : (uri === GR.UI_URI ? GR.uiHtml() : (uri === BW.UI_URI ? BW.uiHtml() : uiHtml())))))))))))),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
@@ -815,6 +819,7 @@ function _steuerMd(s) {
   return '**Steuer:** ' + (s.halter ? s.halter + ', ' : '') + s.steuerart + '. ' + s.erklaerung + '\n\n';
 }
 function markdown(e) {
+  if (BW.art(e)) return BW.markdown(e);   /* v7220 */
   if (GR.art(e)) return GR.markdown(e);   /* v7120 */
   if (PA.art(e)) return PA.markdown(e);   /* v6520 */
   if (MP.art(e)) return MP.markdown(e);   /* v6460 */
@@ -918,6 +923,9 @@ function antwort(name, erg, ctx) {
   /* v6030 · Hochladen im Chat-Fenster: Adresse und Schlüssel NUR in _meta (Ansicht), nie im Text oder structuredContent */
   const hoch = ctx && ctx.uiMeta && ctx.uiMeta.hochladen;
   if (hoch && (ANSICHT_FUER[name] || MIT_ANSICHT[name])) res._meta = Object.assign({}, res._meta || {}, { 'dealpilot/hochladen': hoch });
+  /* v7220 · Kartenbild der Lage (data:-URI) nur in _meta für die Ansicht, nie im Text oder in structuredContent */
+  const karte = ctx && ctx.uiMeta && ctx.uiMeta.karte;
+  if (karte && ANSICHT_FUER[name] && /^data:image\/(jpeg|png|webp);base64,/.test(karte)) res._meta = Object.assign({}, res._meta || {}, { 'dealpilot/karte': karte });
   return res;
 }
 

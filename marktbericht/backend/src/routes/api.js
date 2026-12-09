@@ -251,11 +251,14 @@ router.get('/register/probe', (req, res) => {
     bodenpreisniveau: GAA.bodenpreisniveau,
     vergleichsfaktor: GAA.vergleichsfaktor,
     bodenpreisindex: GAA.bodenpreisindex,
+    /* v7220 · amtliche Durchschnittspreise je Baujahrsklasse (Grundstücksmarktdaten NRW), für den Connector (wohnung_bewerten).
+       art: we (Wohnungseigentum), efh, … wie die Quelle; ohne art alle Arten. Nur lesen, kein Kontingent. */
+    durchschnittspreis: (a) => GAA.durchschnittspreis({ ags: a.ags, art: req.query.art ? String(req.query.art).slice(0, 20) : undefined, baujahr: a.baujahr }),
   }[String(kennzahl)];
   if (!zugang) {
     return res.status(400).json({ fehler: `kennzahl '${kennzahl}' unbekannt`,
       bekannt: ['liegenschaftszinssatz', 'sachwertfaktor', 'bodenpreisniveau',
-                'vergleichsfaktor', 'bodenpreisindex'] });
+                'vergleichsfaktor', 'bodenpreisindex', 'durchschnittspreis'] });
   }
   let r;
   try { r = zugang(arg); } catch (e) {

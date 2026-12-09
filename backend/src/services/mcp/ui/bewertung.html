@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Bewertung</title>
+<!-- v7220 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für wohnung_bewerten (services/mcp/bewertung.js).
+     Karte der Lage (Bild nur aus _meta dealpilot/karte, data:-URI, keine fremden Kacheln), Kacheln Kauf und Miete je m², Kaufpreise je
+     Baujahrsklasse als Balken, Spannenbalken der Vergleichsmiete mit Investor-Marken, Aufbau als Treppe (Wasserfall), die drei Stufen mit
+     fehlenden Angaben. Abgerufen wird aus der Ansicht NIE: die Knöpfe schicken eine Bitte in den Chat, dort gilt Regel (4) (Preisansage, Ja,
+     naechster_aufruf). Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). Kein Gedankenstrich, kein Semikolon im Text. -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h2{font-size:16px;margin-bottom:8px}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.marke{display:flex;align-items:center;gap:8px;font:600 13px "Space Grotesk",Inter,sans-serif;color:var(--tx2);flex-wrap:wrap}
+.marke i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.kopf{margin:10px 0 2px}.kopf h1{font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.sagen{color:var(--tx2);margin:2px 0 12px;font-size:13.5px;overflow-wrap:anywhere}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten);min-width:0;margin-bottom:12px}
+.lagebild{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--gold-lo);background:#050505;margin-bottom:12px;min-height:120px}
+.lagebild img{display:block;width:100%;height:auto;max-height:300px;object-fit:cover}
+.lagebild .ohne{display:flex;align-items:center;justify-content:center;min-height:140px;color:#E8CC7A;font:600 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-align:center;padding:16px;
+  background:radial-gradient(circle at 50% 55%,rgba(201,168,76,.28),transparent 45%),repeating-linear-gradient(0deg,transparent 0 22px,rgba(201,168,76,.08) 22px 23px),repeating-linear-gradient(90deg,transparent 0 22px,rgba(201,168,76,.08) 22px 23px)}
+.lagebild .band{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(transparent,rgba(5,5,5,.82))}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font:600 11px "JetBrains Mono",monospace;letter-spacing:.03em;border:1px solid var(--gold);color:#FDFCFA;background:rgba(5,5,5,.6);white-space:nowrap}
+.chip.an{background:var(--gold);color:#050505}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kachel{border:1px solid var(--rand);border-radius:12px;padding:10px;background:var(--fl2);min-width:0}
+.kachel .v{font:700 18px "Space Grotesk",Inter,sans-serif;margin-top:2px;overflow-wrap:anywhere}
+.kachel .u{font-size:11.5px;color:var(--tx2);overflow-wrap:anywhere}
+.kachel.gold{border-color:var(--gold)}
+.zweispaltig{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.balken{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:5px 8px;align-items:center;font-size:12px}
+.balken .b{height:12px;border-radius:6px;background:var(--fl2);border:1px solid var(--rand);overflow:hidden}
+.balken .b i{display:block;height:100%;background:#8d8676;opacity:.75}
+.balken .b i.passt{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));opacity:1}
+.balken .z{font:600 12px "JetBrains Mono",ui-monospace,monospace;white-space:nowrap;text-align:right}
+.balken .t{color:var(--tx2);overflow-wrap:anywhere}
+.spanne{position:relative;height:58px;margin:8px 4px 4px}
+.spanne .achse{position:absolute;left:0;right:0;top:22px;height:12px;border-radius:6px;background:var(--fl2);border:1px solid var(--rand)}
+.spanne .band{position:absolute;top:22px;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(201,168,76,.35),rgba(201,168,76,.85));border:1px solid var(--gold-lo)}
+.spanne .mk{position:absolute;top:14px;width:2px;height:28px;background:var(--tx);transform:translateX(-1px)}
+.spanne .mk.inv{background:var(--gruen)}
+.spanne .mk span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 10.5px "JetBrains Mono",monospace;color:var(--tx2)}
+.spanne .mk span.o{top:-14px}.spanne .mk span.u{top:30px}
+.spanne .mk.inv span{color:var(--gruen)}
+.treppe{width:100%;height:auto;display:block}
+.treppe text{font:11.5px Inter,"Segoe UI",system-ui,sans-serif;fill:var(--tx)}
+.treppe text.z{font:600 11px "JetBrains Mono",ui-monospace,monospace}
+.treppe text.k{fill:var(--tx2)}
+.investor{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gold);background:var(--fl2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12.5px}
+.investor b.tag{flex:0 0 auto;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;padding:2px 8px;border-radius:999px;color:#050505;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.stufen{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.stufe{border:1px solid var(--rand);border-top:4px solid var(--rand);border-radius:12px;padding:12px;background:var(--fl);display:flex;flex-direction:column;gap:6px;min-width:0}
+.stufe.ja{border-top-color:var(--gruen)}.stufe.nein{border-top-color:var(--gold)}
+.stufe h3{font-size:14.5px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.05em;border:1px solid var(--rand);color:var(--tx2);white-space:nowrap}
+.pill.ja{background:var(--gruen);border-color:var(--gruen);color:#fff}.pill.nein{border-color:var(--gold);color:var(--gold-lo)}
+:root[data-theme="dark"] .pill.nein{color:var(--gold-hi)}
+.stufe ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--tx2)}
+.klein{color:var(--tx2);font-size:12px;overflow-wrap:anywhere}
+button{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:6px 12px;cursor:pointer;min-height:34px}
+button:hover{border-color:var(--gold)}button:disabled{opacity:.5;cursor:default}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:var(--gold-lo)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.fragen{margin:0;padding-left:18px;font-size:13px}
+.leer{color:var(--tx2);font-size:13px}
+a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="marke"><i></i>DealPilot · Bewertung</div><p class="leer">Lädt …</p></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = null, karte = null;
+  var app = document.getElementById('app');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahl(x, st) { if (x == null || !isFinite(Number(x))) return ''; return Number(x).toLocaleString('de-DE', { minimumFractionDigits: st || 0, maximumFractionDigits: st == null ? 2 : st }); }
+  function qm(x) { return x == null || !isFinite(Number(x)) ? '·' : zahl(x, 2) + ' €/m²'; }
+  function kqm(x) { return x == null || !isFinite(Number(x)) ? '·' : zahl(x, 0) + ' €/m²'; }
+  function vz(x) { return (x > 0 ? '+' : '') + zahl(x, 2); }
+  function kachel(l, v, u, kl) { return '<div class="kachel ' + (kl || '') + '"><div class="lab">' + esc(l) + '</div><div class="v">' + esc(v) + '</div>' + (u ? '<div class="u">' + esc(u) + '</div>' : '') + '</div>'; }
+
+  function zeigen(e, meta) {
+    if (!e || e.art !== 'bewertung') return;
+    stand = e;
+    if (meta && typeof meta['dealpilot/karte'] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(meta['dealpilot/karte'])) karte = meta['dealpilot/karte'];
+    var h = '<div class="marke"><i></i>DealPilot · Bewertung</div>';
+    if (e.ok === false) { app.innerHTML = h + '<p class="sagen">' + esc(e.hinweis || '') + '</p>'; return; }
+    var l = e.lage || {}, k = e.kauf || {}, m = e.miete || {}, a = e.angaben || {};
+    var titel = [l.plz, l.gemeinde || l.ort].filter(Boolean).join(' ');
+    var info = [a.objart || 'Wohnung', a.wfl ? zahl(a.wfl) + ' m²' : null, a.baujahr ? 'Baujahr ' + a.baujahr : null].filter(Boolean).join(' · ');
+    h += '<div class="kopf"><h1>' + esc(titel || e.gilt_fuer || 'Bewertung') + '</h1></div><p class="sagen">' + esc(e.gilt_fuer || '') + (info ? ' · ' + esc(info) : '') + '</p>';
+    /* Lage */
+    var chips = [];
+    if (l.ortsteil) chips.push('<span class="chip">' + esc(l.ortsteil) + '</span>');
+    if (l.einwohner) chips.push('<span class="chip">' + esc(zahl(l.einwohner.wert) + ' Einwohner' + (l.einwohner.ebene === 'kreis' ? ' im Kreis' : '')) + '</span>');
+    if (l.mietpreisbremse) chips.push('<span class="chip ' + (l.mietpreisbremse.gilt ? 'an' : '') + '">' + esc(l.mietpreisbremse.gilt ? 'Mietpreisbremse' + (l.mietpreisbremse.bis ? ' bis ' + l.mietpreisbremse.bis : '') : 'keine Mietpreisbremse') + '</span>');
+    if (l.kappungsgrenze) chips.push('<span class="chip">' + esc('Kappung ' + l.kappungsgrenze.pct + ' %') + '</span>');
+    h += '<div class="lagebild">' + (karte ? '<img alt="Karte der Lage" src="' + esc(karte) + '">' : '<div class="ohne">' + esc(l.ohne_karte || 'Karte der Lage') + '</div>') + (chips.length ? '<div class="band">' + chips.join('') + '</div>' : '') + '</div>';
+    /* Kacheln */
+    var ks = [];
+    if (k.gefunden && k.spanne_eur_qm) ks.push(kachel('Kaufpreis je m²', k.spanne_eur_qm.unten === k.spanne_eur_qm.oben ? kqm(k.spanne_eur_qm.unten) : zahl(k.spanne_eur_qm.unten, 0) + ' bis ' + kqm(k.spanne_eur_qm.oben),
+      k.passend ? 'passend: ' + k.passend.bezeichnung + ' ' + kqm(k.passend.eur_qm) : (k.art === 'durchschnittspreis' ? 'amtlich, je Baujahrsklasse' : 'amtlich'), 'gold'));
+    else ks.push(kachel('Kaufpreis je m²', 'kein amtlicher Wert', 'Stufe 1 liefert den Marktdurchschnitt'));
+    var v = m.vergleichsmiete, so = m.spanne_ort;
+    if (v) ks.push(kachel('Vergleichsmiete je m²', zahl(v.unten_eur_qm, 2) + ' bis ' + qm(v.oben_eur_qm), 'Mitte ' + qm(v.mittel_eur_qm) + (v.eur_monat != null ? ' · ' + zahl(v.eur_monat, 0) + ' € im Monat' : ''), 'gold'));
+    else if (so) ks.push(kachel('Miete je m² am Ort', zahl(so.unten_eur_qm, 2) + ' bis ' + qm(so.oben_eur_qm), 'Median ' + qm(so.mittel_eur_qm), 'gold'));
+    else ks.push(kachel('Miete je m²', 'kein Wert', m.fehler || ''));
+    if (m.investor && m.investor.neuvermietung_eur_qm) ks.push(kachel('Investor-Ansatz', qm(m.investor.neuvermietung_eur_qm), 'Neuvermietung, Bestand bis ' + qm(m.investor.bestand_oben_eur_qm)));
+    if (k.gefunden && v && k.passend && k.passend.eur_qm) ks.push(kachel('Miete zu Kaufpreis', zahl(v.mittel_eur_qm * 12 / k.passend.eur_qm * 100, 1) + ' %', 'Jahresmiete Mitte zu Durchschnittspreis, nur zur Einordnung'));
+    h += '<div class="karte"><div class="kacheln">' + ks.join('') + '</div></div>';
+    h += '<div class="zweispaltig">' + kaufKarte(k) + mieteKarte(m) + '</div>';
+    if ((m.aufbau || []).length > 1) h += '<div class="karte"><h2>So setzt sich die Miete zusammen</h2>' + treppe(m.aufbau) + (m.rechenweg ? '<p class="klein">' + esc(m.rechenweg) + '</p>' : '')
+      + (m.investor ? '<div class="investor"><b class="tag">INVESTOR</b><div>' + esc((m.investor.texte || []).join(' ')) + ' ' + esc(m.investor.kennzeichnung || '') + ' ' + esc(m.investor.recht || '') + '</div></div>' : '') + '</div>';
+    h += '<div class="karte"><h2>Bewertungsstufen</h2><div class="stufen">' + (e.stufen || []).map(stufeKarte).join('') + '</div>'
+      + '<p class="klein" style="margin-top:8px">Jede Stufe verbraucht einen Abruf aus dem Kontingent. Preis und Bestand nennt DealPilot im Chat, abgerufen wird erst nach deinem Ja.</p></div>';
+    if ((e.rueckfragen || []).length) h += '<div class="karte"><h2>Genauer mit diesen Angaben</h2><ul class="fragen">' + e.rueckfragen.map(function (r) { return '<li><b>' + esc(r.feld) + '</b>: ' + esc(r.warum) + '</li>'; }).join('') + '</ul>'
+      + '<div class="knoepfe" style="margin-top:8px"><button data-n="angaben">Angaben im Chat nennen</button></div></div>';
+    if ((e.vorhandene_berichte || []).length) h += '<div class="karte"><h2>Vorhandene Berichte</h2>' + e.vorhandene_berichte.map(function (b, i) { return '<div class="klein">Bericht ' + esc(b.report_id) + ', Stufe ' + esc(b.stufe || '') + ', ' + esc(b.erstellt || '') + ' <button data-b="' + i + '">Anzeigen</button></div>'; }).join('') + '</div>';
+    h += '<p class="klein">' + esc(e.kennzeichnung || '') + ' Diese Übersicht kostet kein Kontingent.</p>';
+    app.innerHTML = h;
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-s]'), function (bt) {
+      bt.onclick = function () { var s = (stand.stufen || [])[Number(bt.getAttribute('data-s'))]; if (s) bitte(s); };
+    });
+    var an = app.querySelector('button[data-n="angaben"]');
+    if (an) an.onclick = function () { nachricht('Ich nenne dir die fehlenden Angaben für die Bewertung von ' + (stand.gilt_fuer || 'dieser Wohnung') + ': ').catch(function () {}); };
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-b]'), function (bt) {
+      bt.onclick = function () { var b = stand.vorhandene_berichte[Number(bt.getAttribute('data-b'))];
+        nachricht('Zeig mir den Marktbericht ' + b.report_id + ' (marktbericht_anzeigen' + (stand.objekt_id ? ', id ' + stand.objekt_id : '') + ', report_id ' + b.report_id + ').').catch(function () {}); };
+    });
+  }
+  function kaufKarte(k) {
+    var h = '<div class="karte"><h2>Kaufpreise je m² Wohnfläche</h2>';
+    if (!k.gefunden) return h + '<p class="leer">' + esc(k.weg || 'Kein amtlicher Wert.') + '</p>' + (k.vergleichsfaktor_fehlt ? '<p class="klein">Für den amtlichen Vergleichsfaktor fehlen: ' + esc(k.vergleichsfaktor_fehlt.join(', ')) + '.</p>' : '') + '</div>';
+    if (k.art === 'durchschnittspreis') {
+      var max = 0; k.klassen.forEach(function (x) { if (x.eur_qm > max) max = x.eur_qm; });
+      h += '<div class="lab" style="margin-bottom:6px">' + esc(k.objektart + (k.gemeinde ? ', ' + k.gemeinde : '') + (k.berichtsjahr ? ', Kauffälle ' + k.berichtsjahr : '')) + '</div><div class="balken">'
+        + k.klassen.map(function (x) { var p = max > 0 ? Math.max(3, Math.round(x.eur_qm / max * 100)) : 0;
+          return '<span class="t">' + esc(x.bezeichnung) + '</span><div class="b"><i class="' + (x.passt ? 'passt' : '') + '" style="width:' + p + '%"></i></div><span class="z">' + esc(kqm(x.eur_qm)) + '</span>'; }).join('') + '</div>';
+      if (k.passend_fehlt) h += '<p class="klein">' + esc(k.passend_fehlt) + '</p>';
+    } else {
+      h += '<p><b>' + esc(k.spanne_eur_qm && k.spanne_eur_qm.unten !== k.spanne_eur_qm.oben ? kqm(k.spanne_eur_qm.unten) + ' bis ' + kqm(k.spanne_eur_qm.oben) : kqm(k.wert_eur_qm)) + '</b></p>';
+    }
+    return h + '<p class="klein">' + esc(k.kennzeichnung || '') + ' Herkunft: ' + esc(k.herkunft || '') + (k.stichtag ? ', Stand ' + esc(k.stichtag) : '') + '.</p></div>';
+  }
+  function mieteKarte(m) {
+    var h = '<div class="karte"><h2>Ortsübliche Vergleichsmiete</h2>';
+    if (!m.gefunden) return h + '<p class="leer">' + esc(m.fehler || 'Kein Wert.') + '</p></div>';
+    var v = m.vergleichsmiete, so = m.spanne_ort, inv = m.investor;
+    var u = v ? v.unten_eur_qm : so.unten_eur_qm, mi = v ? v.mittel_eur_qm : so.mittel_eur_qm, o = v ? v.oben_eur_qm : so.oben_eur_qm;
+    var punkte = [u, mi, o]; if (inv) { punkte.push(inv.bestand_oben_eur_qm, inv.neuvermietung_eur_qm); }
+    var lo = Math.min.apply(null, punkte.filter(function (x) { return x > 0; })), hi = Math.max.apply(null, punkte.filter(function (x) { return x > 0; }));
+    var a0 = lo - (hi - lo) * 0.12, a1 = hi + (hi - lo) * 0.12; if (a1 <= a0) { a0 = lo * 0.9; a1 = hi * 1.1; }
+    var pos = function (x) { return Math.max(0, Math.min(100, (x - a0) / (a1 - a0) * 100)); };
+    h += '<div class="lab">' + esc(m.stufe_text || '') + '</div>';
+    h += '<div class="spanne"><div class="achse"></div><div class="band" style="left:' + pos(u) + '%;width:' + Math.max(1, pos(o) - pos(u)) + '%"></div>'
+      + '<div class="mk" style="left:' + pos(u) + '%"><span class="u">' + esc(zahl(u, 2)) + '</span></div>'
+      + '<div class="mk" style="left:' + pos(mi) + '%"><span class="o">Mitte ' + esc(zahl(mi, 2)) + '</span></div>'
+      + '<div class="mk" style="left:' + pos(o) + '%"><span class="u">' + esc(zahl(o, 2)) + '</span></div>'
+      + (inv && inv.neuvermietung_eur_qm ? '<div class="mk inv" style="left:' + pos(inv.neuvermietung_eur_qm) + '%"><span class="o">Neu ' + esc(zahl(inv.neuvermietung_eur_qm, 2)) + '</span></div>' : '') + '</div>';
+    if (v) h += '<p class="klein">' + esc((v.eur_monat != null ? 'Für die Wohnung ' + zahl(v.eur_monat, 2) + ' € im Monat. ' : '') + (v.einordnung || '')) + '</p><p class="klein">' + esc(v.herkunft || '') + (v.genauigkeit ? ' · ' + esc(v.genauigkeit) : '') + '</p>';
+    if (so) h += '<p class="klein">' + esc(so.gilt_fuer) + '. ' + esc(m.kennzeichnung || '') + '</p>' + (m.je_baujahr && m.je_baujahr.length > 1 ? jeBaujahr(m.je_baujahr) : '');
+    if (m.einschraenkung) h += '<p class="klein">' + esc(m.einschraenkung) + '</p>';
+    if (m.mietspiegel && m.mietspiegel.link) h += '<p class="klein">' + esc(m.mietspiegel.art_text || '') + (m.mietspiegel.stand ? ', Stand ' + esc(m.mietspiegel.stand) : '') + ' · <a href="' + esc(m.mietspiegel.link) + '" target="_blank" rel="noopener">Original</a></p>';
+    return h + '</div>';
+  }
+  function jeBaujahr(l) {
+    var max = 0; l.forEach(function (x) { if (x.mittel_eur_qm > max) max = x.mittel_eur_qm; });
+    return '<div class="lab" style="margin:6px 0 4px">Mitte je Baujahr</div><div class="balken">' + l.map(function (x) {
+      return '<span class="t">ab ' + esc(x.baujahr) + '</span><div class="b"><i style="width:' + Math.max(3, Math.round(x.mittel_eur_qm / max * 100)) + '%"></i></div><span class="z">' + esc(qm(x.mittel_eur_qm)) + '</span>'; }).join('') + '</div>';
+  }
+  /* Treppe (Wasserfall): Basis und Ergebnis als ganze Balken ab der Achse, Zu- und Abschläge schwebend, Investor-Stufen grün */
+  function treppe(st) {
+    var W = 640, zeileH = 30, lw = 250, rw = 88, x0 = lw + 8, x1 = W - rw - 8, H = st.length * zeileH + 26;
+    var vals = []; st.forEach(function (s) { vals.push(s.eur_qm); if (s.delta_eur_qm != null) vals.push(s.eur_qm - s.delta_eur_qm); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var a0 = Math.max(0, Math.floor((lo - (hi - lo) * 0.6 - 0.5))), a1 = hi + (hi - lo) * 0.08 + 0.1;
+    var X = function (v) { return x0 + (v - a0) / (a1 - a0) * (x1 - x0); };
+    var g = '<svg class="treppe" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Aufbau der Vergleichsmiete"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#E8CC7A"/><stop offset=".55" stop-color="#C9A84C"/><stop offset="1" stop-color="#b8932f"/></linearGradient></defs>';
+    g += '<line x1="' + x0 + '" x2="' + x0 + '" y1="4" y2="' + (H - 20) + '" stroke="#8d8676" stroke-width="1"/><text class="k" x="' + x0 + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(zahl(a0, 0)) + ' €/m²</text>';
+    var vor = null;
+    st.forEach(function (s, i) {
+      var y = 6 + i * zeileH, hgt = zeileH - 10, voll = s.art === 'basis' || s.art === 'ergebnis';
+      var von = voll ? a0 : s.eur_qm - (s.delta_eur_qm || 0), bis = s.eur_qm;
+      var xa = X(Math.min(von, bis)), xb = X(Math.max(von, bis));
+      var farbe = s.art === 'investor' ? '#3FA56C' : (s.art === 'abschlag' ? '#B8625C' : (voll ? 'url(#gd)' : '#C9A84C'));
+      var text = s.text.length > 44 ? s.text.slice(0, 42) + '…' : s.text;
+      g += '<text x="0" y="' + (y + hgt / 2 + 4) + '"' + (s.art === 'ergebnis' ? ' font-weight="700"' : '') + '><title>' + esc(s.text) + '</title>' + esc(text) + '</text>';
+      g += '<rect x="' + xa.toFixed(1) + '" y="' + y + '" width="' + Math.max(2, xb - xa).toFixed(1) + '" height="' + hgt + '" rx="3" fill="' + farbe + '"' + (s.art === 'investor' ? ' fill-opacity=".85"' : '') + '/>';
+      if (vor != null && !voll) g += '<line x1="' + X(vor).toFixed(1) + '" x2="' + X(vor).toFixed(1) + '" y1="' + (y - 10) + '" y2="' + y + '" stroke="#8d8676" stroke-dasharray="2 2"/>';
+      if (s.art === 'ergebnis' && s.spanne && s.spanne.unten && s.spanne.oben) g += '<line x1="' + X(s.spanne.unten).toFixed(1) + '" x2="' + X(s.spanne.oben).toFixed(1) + '" y1="' + (y + hgt / 2) + '" y2="' + (y + hgt / 2) + '" stroke="#050505" stroke-width="2" stroke-opacity=".55"/>';
+      g += '<text class="z" x="' + (W - 2) + '" y="' + (y + hgt / 2 + 4) + '" text-anchor="end">' + esc(s.delta_eur_qm != null && !voll ? vz(s.delta_eur_qm) + ' → ' + zahl(s.eur_qm, 2) : zahl(s.eur_qm, 2)) + '</text>';
+      vor = s.eur_qm;
+    });
+    return g + '</svg><p class="klein">€/m² je Monat, Nettokaltmiete. Gold: Mietspiegel bzw. Näherung, rot: Abschlag, grün: Investor-Ansatz.</p>';
+  }
+  function stufeKarte(s, i) {
+    var f = s.fehlende_angaben || [];
+    return '<div class="stufe ' + (s.abrufbar ? 'ja' : 'nein') + '"><div class="lab">Stufe ' + esc(s.stufe) + '</div><h3>' + esc(s.name) + '</h3>'
+      + '<div><span class="pill ' + (s.abrufbar ? 'ja' : 'nein') + '">' + (s.abrufbar ? 'MÖGLICH' : 'FEHLT NOCH') + '</span></div>'
+      + (s.was ? '<div class="klein">' + esc(s.was) + '</div>' : '')
+      + (f.length ? '<ul>' + f.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
+      + '<div class="knoepfe"><button data-s="' + i + '" class="' + (s.abrufbar ? 'p' : '') + '">' + (s.abrufbar ? 'Preis und Kontingent nennen' : (s.braucht_objekt ? 'Objekt anlegen lassen' : 'Fehlende Angaben klären')) + '</button></div></div>';
+  }
+  function bitte(s) {
+    var n = s.naechster_schritt, wo = stand.gilt_fuer || 'diese Wohnung', t;
+    if (s.abrufbar && n) t = 'Ich möchte die ' + s.name + ' für ' + wo + '. Nenne mir Preis und Kontingent (' + n.werkzeug + ' ' + JSON.stringify(n.argumente) + ') und ruf erst nach meinem Ja ab.';
+    else if (s.braucht_objekt && n) t = 'Leg für ' + wo + ' ein Objekt an, damit die ' + s.name + ' möglich wird (' + n.werkzeug + ', mit Rückfrage). Danach fehlen noch: ' + (s.fehlende_angaben || []).slice(1).join(', ') + '.';
+    else t = 'Für die ' + s.name + ' von ' + wo + ' fehlen: ' + (s.fehlende_angaben || []).join(', ') + '. Frag mich danach' + (n ? ' (' + n.werkzeug + ')' : '') + '.';
+    nachricht(t).catch(function () {});
+  }
+  /* ── Host-Brücke ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return Promise.resolve(window.openai.sendFollowUpMessage({ prompt: text }));
+    return anfrage('ui/message', { role: 'user', content: [{ type: 'text', text: text }] });
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent, m.params._meta);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Bewertung', version: '7220' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput, window.openai.toolResponseMetadata || null);
+  window.__bewertungZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>
