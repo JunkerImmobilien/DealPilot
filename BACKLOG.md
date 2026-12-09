@@ -5267,6 +5267,7 @@ Damit es niemand für gemessen hält:
 ---
 
 ## Fertig
+- **v7250 gehaltene Werte bei der Übernahme, Stufen ohne Objekt** (09.12.2026, 1417cef1a, nur Staging): Quick-Check-Eckdaten bleiben, weitere Felder aus Unterlagen mit Fundstelle; Live-Prüfer `mcp-unterlagen-pruefen.live.cjs`. **Rest:** Sonderumlage, Rücklage und Hausgeld laut WEG-Protokoll gehen noch nicht ins Objekt (keine Objektfelder).
 - **v7220/v7230/v7240 Bewertung und Quick-Check im Connector, Eingabemaske mit Reitern** (09.12.2026, ee816b1b3, a5910b661, nur Staging 96242a16f): `wohnung_bewerten` (Adresse → Kauf-€/m² und Mietspanne, mit Angaben Vergleichsmiete mit Aufbau und Investor-Ansatz, Karte, Stufen 1 bis 3), Quick-Check wie in der App, Kaufpreis für Ziel-Cashflow, Wunschmiete eingeordnet, Risiken und Sonderumlagen aus allen Unterlagen, Maske „Annahmen ändern“ mit Reitern. Prüfer `mcp-bewertung-pruefen` 71 Punkte. **Rest:** Abnahme Marcel (Optik, Kartenstil, Marktdurchschnitt nur mit Stufe 1), dann Prod.
 - **Akquise-Gesamtvideo** (09.12.2026, 30c5c8cc3, Prod ce49ca8): Erklärvideo 16:9 mit 11 Kapiteln in der Videothek (Ü4), Kurzfassung und Werbefilm 9:16/4:5 im Werbeordner zur Freigabe, Endprüfung ohne private Angabe. Offen: Hub-Szene mit Kennung und Aufgabe „Exposé zuordnen“ fehlt (Hub legt die Aufgabe nicht an, Outlook-Aufnahme unbrauchbar), Marcels Freigabe des Werbepakets.
 
