@@ -47215,3 +47215,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `e4fa1d103`. Staging: ff-Merge, push, pull, `up -d --build backend`.
 - **Nachweis:** mcp-akquise-ablauf 100 grün, alle mcp-* RC 0. Connector Staging: Grobeinschätzung „32049 Herford (Innenstadt)“ zeigt den Stadtgebiet-Satz. Container: Kennung DP-7C21E4, Zuordnung über Kennung, über Zahlen (Güte hoch) und Rückfrage bei nur PLZ. Vormerken nicht bestätigt (kein Ja des Nutzers). Kein ImmoMetrica-Abruf (403 seit 09.12.).
 - **Rest:** Chrome-Anfrage einmal echt mit Marcel, Fragen siehe Backlog v7140, Hub-Schnittstellenwunsch.
+
+## Rollout-Journal · 09.12.2026 · v7160 Quick-Check-Urteil passt zur Score-Stufe (nur Staging)
+
+- **Was:** Finanzierungsfall (v3081) heißt nicht mehr „Objekt passt“, Kopf „Finanzierung trägt nicht. Mit mehr Eigenkapital prüfen“, Ton nach Stufe. `qc-auswertung.js`, `qc-heuristik.js`, Spiegel, Buster, IFRAME_SRC v7160, help.js, Pilot-Wissen, Frontend-Konstanten.
+- **Commit:** 232e37924, `deploy-staging.ps1`, Backend neu gebaut.
+- **Nachweis:** marktvergleich-pruefen 68/0 mit Gegenprobe, score-ketten 442, buster-ebenen sauber. Browser Staging: Fenster v7160, Score 25 bad, 40 warn. Im Container steht der neue Kopf im gespiegelten Kern.
+- **Rest:** Erstklick „Dokumente einlesen“ nicht nachstellbar (siehe Backlog). Prod.
