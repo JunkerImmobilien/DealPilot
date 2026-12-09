@@ -47253,3 +47253,22 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** 6a1c7f92a, 9c6ee3505, e07e433b7; Prod-Merge 4f16b1b.
 - **Nachweis:** `mcp-akquise-ablauf-pruefen.mjs` 185 grün, grep im Staging- und Prod-Container, Dreh auf Prod (Fehlzuordnung H1 → L2 und Doppelfall bei Mail 3 waren die Auslöser).
 - **Rest:** Hausgeld bei `akquise_anlegen`, Energieausweis-Felder, `portfolio_lesen` erst nach App-Rechnung (Backlog). Hub: keine Aufgabe aus `zuordnung_unklar`, Roh-JSON mit Mailadresse in der Notiz (anderes Produkt).
+
+## Rollout-Journal · 09.12.2026 · landing-videothek-30 Videothek Ü4 „Akquise mit Claude“ (Prod 1.0.313)
+- **Was:** Erklärvideo Akquise (16:9, 8:58, 11 Kapitel) als Ü4 in der Videothek, Datenumfang und Messe-Schleife neu gemessen, Hilfe-Daten (frontend-konstanten) mit Ü4, Buster landing-videothek-30.
+- **Commit:** 30c5c8cc3, 47937d6f1, 91c7e3065, Merge ce49ca806 (demo-hero-3d bleiben nur auf Staging).
+- **Nachweis:** Staging und Prod: videos.json mit Ü4/11 Kapiteln, beide MP4 206, Poster 200, videothek.html lädt dp2-live.js?v=landing-videothek-30. Endprüfung Film: privat-pruefen und Adress-Prüfer ohne echten Fund.
+- **Rest:** Werbepaket wartet auf Marcels Freigabe, Hub-Szene (Kennung, Aufgabe „Exposé zuordnen“) fehlt im Film.
+
+## Rollout-Journal · 09.12.2026 · landing-beispiele-1 Film „Akquise mit Claude“ und Beispielberichte (nur Staging)
+- **Was:** claude-chatgpt.html: Erklärvideo Ü4 im Kopf, Block „Ein Haus, zwei Berichte“ (Westerfeldstr. 146, Marktbericht Stufe 3 und Investment Case als PDF, Werte verändert, Score 72 Gut) unter „Was das Objekt wert ist“. index.html #claude: Film statt Bild. Film aus dem videos.json-Eintrag über `DpVideoQuelle`, kein fester Dateiname. Sperre `NUR_STAGING` in `landing-beispiele.js`, PDFs und Bilder in `medien/beispiele/` nur per scp auf Staging.
+- **Commit:** 7fd4ac972 (+ Werkzeug-Nachtrag), per push und git pull auf Staging (deploy-staging.ps1 brach wegen fremder ungesicherter Änderungen im Arbeitsordner ab).
+- **Nachweis:** headless, eigenes Profil: 1280 und 390 px ohne Querlauf, Bilder geladen, Film spielt (Quelle aus videos.json, readyState 4). PDFs mit dem PDF-Dienst aus einer Kopie im Konto `beispiel@landing-beispiel.dealpilot.test` (Bericht 707). Prüfer: sitemap-lastmod, landing-schema-pruefen (216 Punkte sauber), buster-ebenen RC 0, gold-audit RC 0.
+- **Rest:** Abnahme durch Marcel, danach Sperre aus und Medien auf Prod. GeoMap-Nennung im Profi-Bericht (Backlog).
+
+## Rollout-Journal · 09.12.2026 · P-28 Partner-Cockpit-Reiterleiste wie die Objekt-Reiterleiste (nur Staging)
+- **Was:** `partner-kunden.js` liest die Reiter-Optik von einer Probe `nav.tabs > .tab > .tab-ico/.tab-lbl` an der Stelle der Objekt-Leiste (statt vom .tab der Haupt-Leiste, das die header.hdr-Nachbarregeln trägt), Icons 18 px aus `Icons`, Markenfarbe, Umbruch auf Desktop, unter 700 px gleich breite Icon-Reiter, Neuablesen bei Größenwechsel. Buster `P-28`.
+- **Commit:** c3e2d77b7, per push und git pull auf Staging (deploy-staging.ps1 brach wegen fremder ungesicherter Änderungen ab).
+- **Nachweis:** headless (eigenes Profil, schreibende API abgewiesen), Partner-Testkonto: vorher 12,5 px/600/11-12 px/41 px/Icon 15 px Textfarbe, nachher wie Objekt-Leiste 12 px/500/14-16 px/48 px/Icon 18 px Markenfarbe, inaktiv 0,75; 390 px 6/8 px, nur Icons. Prüfer partner-kunden, mh-fuehrung, partner-anmerkungen, teamplatz, mcp-partner, buster-ebenen grün. gold-audit unter Windows mit Pfad RC 1 aus Pfadtrennern (js\ gegen Basislinie), partner-kunden.js nicht darunter, Diff ohne neues Gold.
+- **Rest:** Abnahme Marcel, Prod im gebündelten Rollout.
+
