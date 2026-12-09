@@ -276,6 +276,13 @@ const mp = P7.mailFall({ betreff: 'Exposé Eigentumswohnung Eching', vorschau: '
 ok(!mp || (!mp.fall && !(mp.kandidaten || []).length), 'Fremde Postleitzahl in der Mail: der Fall scheidet für die Zahlen aus, auch bei gleicher Fläche und Zimmerzahl');
 const mp2 = P7.mailFall({ betreff: 'Exposé Wohnung', vorschau: 'Wohnung 60 m², 2 Zimmer, 04275 Leipzig', art: 'expose' }, FP);
 ok(mp2 && mp2.fall && mp2.fall.id === 'l2', 'Gegenprobe: dieselbe Mail mit der Postleitzahl des Falls ordnet weiter zu');
+/* v7210 · gemessen im Dreh 09.12.2026: EFH-Exposé ohne PLZ hing über die gmx-Absenderdomain am Leipziger ETW-Fall */
+{ const l2 = { titel: 'Vermietete 2-Zimmer-Wohnung mit Balkon', adresse: 'Leipzig', kaufpreis: 180000, wohnflaeche: 60, daten: { anzeige: { objektart: 'ETW' } } };
+  ok(P7.widersprichtFall(l2, { objektart: 'EFH', wohnflaeche: 141 }) === true, 'Absender-Zuordnung: EFH 141 m² widerspricht ETW 60 m²');
+  ok(P7.widersprichtFall(l2, { objektart: 'ETW', wohnflaeche: 60.5, kaufpreis: 180000 }) === false, 'Gegenprobe: gleiche Wohnung widerspricht nicht');
+  ok(P7.widersprichtFall(l2, {}) === false, 'Gegenprobe: ohne Eckdaten kein Widerspruch');
+  ok(P7.FREEMAIL.test('gmx.net') && P7.FREEMAIL.test('googlemail.com') && !P7.FREEMAIL.test('demo-immobilien.de'), 'Freemail-Domains ordnen nie über den Absender zu, Firmendomains schon');
+  ok(/!FREEMAIL\.test\(domain\)/.test(fs.readFileSync(B('services/mcp/pipeline.js'), 'utf8')), 'exposeZuordnen prüft die Freemail-Domain vor der Absender-Regel'); }
 const zh = P7.zahlenAus('ETW 68,5 m², 3 Zimmer, Kaufpreis 129.000 €, 32657 Lemgo, Hausgeld 290 €, Baujahr 1972');
 ok(zh.preise.join() === '129000' && zh.flaechen.join() === '68.5' && zh.zimmer.join() === '3' && zh.plz.join() === '32657', 'Zahlen aus der Mail: Preis, Fläche, Zimmer, PLZ (Hausgeld und Baujahr nicht)');
 const FZ = [{ id: 'z1', status: 'angeschrieben', titel: 'Eigentumswohnung', adresse: '32657 Lemgo', kaufpreis: 129000, wohnflaeche: 68, daten: { anzeige: { zimmer: 3 } } },

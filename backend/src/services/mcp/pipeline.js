@@ -383,10 +383,14 @@ async function exposeZuordnen(ctx, args, erg) {
     if (x.rowCount) { r = x.rows[0]; ueber = 'anschrift'; }
   }
   const domain = args.absender ? String(args.absender).toLowerCase().replace(/^.*@/, '').replace(/[^a-z0-9.-]/g, '').slice(0, 120) : null;
-  if (!r && domain) {   /* derselbe Anbieter hat schon ein Exposé geschickt, und genau ein Fall von ihm wartet */
+  if (!r && domain && !FREEMAIL.test(domain)) {   /* derselbe Anbieter hat schon ein Exposé geschickt, und genau ein Fall von ihm wartet */
+    /* v7210 · gemessen im Dreh 09.12.2026: ein Einfamilienhaus-Exposé ohne PLZ (141 m²) hing danach am Leipziger Wohnungsfall (60 m²),
+       nur weil beide von derselben gmx-Adresse kamen. Freemail-Domains sagen nichts über den Anbieter, und widersprechen sich Objektart,
+       Fläche oder Kaufpreis, ist es ein anderes Objekt. */
     const x = await q('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND ' + offen + " AND daten->>'absender_domain' = $2 ORDER BY updated_at DESC LIMIT 2", [userId, domain]);
     const y = x.rows[0];
-    if (x.rowCount === 1 && (!plz || String(y.adresse || '').indexOf(plz) >= 0) && (!aSchl || !y.adresse_schluessel || y.adresse_schluessel === aSchl)) { r = y; ueber = 'absender'; }
+    if (x.rowCount === 1 && (!plz || String(y.adresse || '').indexOf(plz) >= 0) && (!aSchl || !y.adresse_schluessel || y.adresse_schluessel === aSchl)
+      && !widersprichtFall(y, { objektart: eck.objektart, kaufpreis: kp, wohnflaeche: wfl })) { r = y; ueber = 'absender'; }
   }
   if (!r && plz && (kp > 0 || wfl > 0)) {   /* ImmoMetrica nennt oft keine Hausnummer: PLZ und Preis (±3 %) oder Fläche (±2 m²) */
     const x = await q('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND ' + offen + " AND (adresse LIKE '%' || $2 || '%') ORDER BY updated_at DESC LIMIT 50", [userId, String(plz)]);
@@ -662,6 +666,17 @@ function zahlenAus(roh) {
 }
 const ART_WORT = { ETW: /eigentumswohnung|wohnung\b/i, MFH: /mehrfamilienhaus|zinshaus|wohn- und geschäftshaus/i, EFH: /einfamilienhaus/i, ZFH: /zweifamilienhaus/i,
   DHH: /doppelhaush/i, RH: /reihenhaus/i };
+const FREEMAIL = /(^|\.)(gmx\.(net|de|at|ch)|web\.de|gmail\.com|googlemail\.com|t-online\.de|outlook\.[a-z]+|hotmail\.[a-z]+|live\.[a-z]+|yahoo\.[a-z.]+|icloud\.com|me\.com|aol\.[a-z]+|freenet\.de|posteo\.(de|net)|mailbox\.org|online\.de|arcor\.de|1und1\.de|email\.de)$/i;
+/** v7210 · Widersprechen die Eckdaten des Exposés dem Fall? Objektart verschieden, Fläche > 10 % oder Kaufpreis > 10 % daneben. Fehlt eine Seite, kein Widerspruch. */
+function widersprichtFall(f, e) {
+  const art = _artVon(f), ea = e && e.objektart ? String(e.objektart).toUpperCase() : null;
+  if (art && ea && ART_NAME[ea] && art !== ea) return true;
+  const wf = _z(f.wohnflaeche), we = _z(e && e.wohnflaeche);
+  if (wf > 0 && we > 0 && Math.abs(we / wf - 1) > 0.1) return true;
+  const kf = _z(f.kaufpreis), ke = _z(e && e.kaufpreis);
+  if (kf > 0 && ke > 0 && Math.abs(ke / kf - 1) > 0.1) return true;
+  return false;
+}
 function _artVon(f) {
   const d = _json(f.daten) || {}, a = d.anzeige || {};
   if (a.objektart) return a.objektart;
@@ -755,7 +770,7 @@ async function mailsZuFaellen(userId, mails) {
   return mails.map((m) => mailFallForm(mailFall(m, faelle)));
 }
 
-module.exports = { STATUS, STATUS_WORT, NAECHSTER, WERKZEUG_PIPELINE, WERKZEUGE, RESSOURCE, UI_URI, uiHtml, registrieren, markdown, karte, holen, aendern,
+module.exports = { widersprichtFall, FREEMAIL, STATUS, STATUS_WORT, NAECHSTER, WERKZEUG_PIPELINE, WERKZEUGE, RESSOURCE, UI_URI, uiHtml, registrieren, markdown, karte, holen, aendern,
   mailFall, mailFallForm, mailsZuFaellen, WARTEND, kennung, zahlenAus, anfrageEntwurf,
   fallAnlegen, aufgabe, mailEntwurf, hubKann, BEI_ERLEDIGT, _beiErledigt, exposeZuordnen, objektAngelegt, stattFuerAngebote, offeneZahl, adressSchluessel, schl,
   akquise_pipeline, akquise_status_setzen, akquise_verwerfen, akquise_fall_anlegen, _ereignis, _setzeDeps };
