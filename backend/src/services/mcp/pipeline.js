@@ -426,9 +426,12 @@ async function exposeZuordnen(ctx, args, erg) {
   const qc = erg.quickcheck || {};
   const gerechnet = qc.gerechnet === true;
   const g = erg.gesamturteil || null;
+  /* v7190 · gemessen im Dreh 09.12.: der Exposé-Quick-Check liefert die Stufe in Versalien (Pille), Fall und Verlauf führen sie
+     in Kamelschrift wie die Grobeinschätzung („Kritisch“ statt „KRITISCH“) */
+  const stufeWort = !qc.stufe ? null : String(qc.stufe).toUpperCase() === 'SEHR GUT' ? 'Sehr gut' : String(qc.stufe).charAt(0).toUpperCase() + String(qc.stufe).slice(1).toLowerCase();
   const felder = { expose_vorgang: erg.vorgang || null, vorgang_ref: args.vorgang_ref ? _t(args.vorgang_ref, 120) : undefined,
     status: gerechnet ? 'geprueft' : 'expose_erhalten',
-    score: gerechnet && qc.score != null ? Math.round(qc.score * 10) / 10 : null, stufe: gerechnet ? (qc.stufe || null) : null,
+    score: gerechnet && qc.score != null ? Math.round(qc.score * 10) / 10 : null, stufe: gerechnet ? stufeWort : null,
     urteil: g && g.urteil ? _t(g.urteil, 120) : null,
     daten: { gesamturteil: g || null, offerte: erg.offerte ? { preis: erg.offerte.preis, betreff: erg.offerte.betreff } : null,
       verhandlungsspanne: erg.verhandlungsspanne || null,
@@ -444,7 +447,7 @@ async function exposeZuordnen(ctx, args, erg) {
   if (gerechnet && qc.bruttorendite_pct != null) felder.bruttorendite = qc.bruttorendite_pct;
   else if (kp > 0 && nkm > 0) felder.bruttorendite = Math.round(nkm * 12 / kp * 10000) / 100;
   if (adresseText) { felder.adresse = adresseText; if (aSchl) felder.adresse_schluessel = aSchl; }
-  const text = (gerechnet ? 'Exposé erhalten und geprüft: Score ' + Math.round(qc.score) + (qc.stufe ? ' ' + qc.stufe : '') + (g && g.urteil ? ', ' + g.urteil : '')
+  const text = (gerechnet ? 'Exposé erhalten und geprüft: Score ' + Math.round(qc.score) + (stufeWort ? ' ' + stufeWort : '') + (g && g.urteil ? ', ' + g.urteil : '')
     : 'Exposé erhalten, für den Quick-Check fehlen Angaben') + (erg.offerte ? ', Offerte ' + euro(erg.offerte.preis) + ' vorbereitet' : '');
   let neu = false, gegen = null;
   /* v7120 · Fall aus der Grobeinschätzung: Gegenprüfung Anzeige gegen Exposé mit Score vorher und nachher und Offerte (services/mcp/grob.js) */
