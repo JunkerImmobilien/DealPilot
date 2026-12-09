@@ -343,6 +343,8 @@ async function nachbereiten(ctx, name, args, erg) {
     if (name === 'akquise_expose' && erg.ok === true && erg.vorgang) {
       const z = await P.exposeZuordnen(ctx, args || {}, erg);
       erg = Object.assign({ pipeline_id: z.pipeline_id }, erg, { pipeline: z });   /* pipeline_id OBEN (Hub 0.40.0: ref der Aufgabe „Exposé prüfen“) */
+      /* v7150 · unklar, zu welchem angefragten Fall das Exposé gehört: Rückfrage oben, kein neuer Fall */
+      if (z.zuordnung_unklar) { erg.zuordnung_unklar = z.zuordnung_unklar; erg.so_sagen = z.so_sagen + (erg.so_sagen ? ' ' + erg.so_sagen : ''); }
       /* v6150b · Hub 0.43.0: Offerte als mail_entwerfen { an: Absender, betreff, text, ref: pipeline_id }. ref lässt den Hub ein späteres
          Exposé derselben Adresse diesem Fall zuordnen. an nur, wenn der Hub eine Mail-Adresse als absender geschickt hat (nicht gespeichert). */
       const an = args && typeof args.absender === 'string' && /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i.test(args.absender.trim()) ? args.absender.trim().toLowerCase() : null;

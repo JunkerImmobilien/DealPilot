@@ -22,6 +22,7 @@ const fs = require('fs');
 const STANDARD = {
   query: (...a) => require('../../db/pool').query(...a),
   hub: () => require('../mcpHub'),
+  postfachFrei: (uid) => require('../akquisePostfach').frei(uid),   /* v7150 */
   jetzt: () => Date.now(),
   appLink: (ctx, w) => require('./integrationen').appLink(ctx, w)
 };
@@ -153,12 +154,14 @@ async function fallAnlegen(userId, f) {
   const kp = _z(f.kaufpreis), nkm = _z(f.kaltmiete_monat);
   const br = _z(f.bruttorendite) != null ? _z(f.bruttorendite) : (kp > 0 && nkm > 0 ? Math.round(nkm * 12 / kp * 10000) / 100 : null);
   const ev = _ereignis((f.ereignis && f.ereignis.art) || 'angelegt', (f.ereignis && f.ereignis.text) || 'Fall angelegt');
-  const r = await q('INSERT INTO akquise_pipeline (user_id, status, quelle, titel, adresse, adresse_schluessel, kaufpreis, kaltmiete_monat, wohnflaeche, bruttorendite, '
-    + 'immometrica_id, suche_id, inserat_link, expose_vorgang, vorgang_ref, ereignisse, daten) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb) '
+  /* v7150 · Sammelanfrage: die id steht schon in der bestätigten Rückfrage (Kennung im Anfragetext), nur eine UUID wird angenommen */
+  const mitId = typeof f.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(f.id);
+  const r = await q('INSERT INTO akquise_pipeline (' + (mitId ? 'id, ' : '') + 'user_id, status, quelle, titel, adresse, adresse_schluessel, kaufpreis, kaltmiete_monat, wohnflaeche, bruttorendite, '
+    + 'immometrica_id, suche_id, inserat_link, expose_vorgang, vorgang_ref, ereignisse, daten) VALUES (' + (mitId ? '$18, ' : '') + '$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb) '
     + 'ON CONFLICT DO NOTHING RETURNING *',
   [userId, f.status || 'treffer', f.quelle || 'manuell', _t(f.titel, 160), _t(f.adresse, 200), f.adresse_schluessel || null, kp, nkm, _z(f.wohnflaeche), br,
     f.immometrica_id ? String(f.immometrica_id) : null, f.suche_id ? String(f.suche_id) : null, f.inserat_link ? String(f.inserat_link).slice(0, 1000) : null,
-    f.expose_vorgang || null, _t(f.vorgang_ref, 120), JSON.stringify([ev]), JSON.stringify(f.daten || {})]);
+    f.expose_vorgang || null, _t(f.vorgang_ref, 120), JSON.stringify([ev]), JSON.stringify(f.daten || {})].concat(mitId ? [f.id.toLowerCase()] : []));
   if (!r.rowCount && f.immometrica_id) {   /* gleichzeitig angelegt: den vorhandenen nehmen */
     const x = await q('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND immometrica_id = $2', [userId, String(f.immometrica_id)]);
     return { neu: false, zeile: x.rows[0] };
@@ -340,6 +343,7 @@ async function akquise_fall_anlegen(ctx, a) {
  * seine Aufgabe „Exposé prüfen“ mit ref = pipeline_id selbst an).
  * → { pipeline_id, zugeordnet_ueber, neu, status, aufgabe?, aufgabe_vorschlag }
  */
+const ART_NAME = { ETW: 'Eigentumswohnung', MFH: 'Mehrfamilienhaus', EFH: 'Einfamilienhaus', ZFH: 'Zweifamilienhaus', DHH: 'Doppelhaushälfte', RH: 'Reihenhaus', WGH: 'Wohn- und Geschäftshaus' };
 async function exposeZuordnen(ctx, args, erg) {
   const userId = ctx.userId, q = deps().query;
   args = args || {};
@@ -386,6 +390,36 @@ async function exposeZuordnen(ctx, args, erg) {
     const x = await q('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND ' + offen + " AND (adresse LIKE '%' || $2 || '%') ORDER BY updated_at DESC LIMIT 50", [userId, String(plz)]);
     const k = x.rows.filter((z) => (kp > 0 && _z(z.kaufpreis) > 0 && Math.abs(_z(z.kaufpreis) / kp - 1) <= 0.03) || (wfl > 0 && _z(z.wohnflaeche) > 0 && Math.abs(_z(z.wohnflaeche) - wfl) <= 2));
     if (k.length === 1) { r = k[0]; ueber = 'plz_und_preis'; }
+  }
+  /* v7150 · Exposé aus dem Hub-Postfach: Zuordnung über die Zahlen wie im Postfach (v7140), nur zu ANGEFRAGTEN Fällen. Sicher bzw. Güte hoch
+     ordnet zu, sonst KEIN neuer Fall, sondern die Rückfrage mit den Kandidaten (Hub legt daraus seine Aufgabe „Exposé zuordnen“ an). */
+  let unklar = null;
+  if (!r && args.neuer_fall !== true) {
+    let frei = false;
+    try { frei = await deps().postfachFrei(userId); } catch (e) { frei = false; }
+    if (frei) {
+      let wart = [];
+      try {
+        const x = await q('SELECT id, status, titel, adresse, immometrica_id, inserat_link, kaufpreis, wohnflaeche, daten, ereignisse FROM akquise_pipeline WHERE user_id = $1 AND status = ANY($2) ORDER BY updated_at DESC LIMIT 100', [userId, WARTEND]);
+        wart = x.rows || [];
+      } catch (e) { wart = []; }
+      const zahlen = [kp > 0 ? 'Kaufpreis ' + kp + ' €' : '', wfl > 0 ? 'Wohnfläche ' + wfl + ' m²' : '', _z(eck.zimmer) > 0 ? _z(eck.zimmer) + ' Zimmer' : '',
+        plz || '', eck.ort || '', ART_NAME[eck.objektart] || eck.objektart || ''].filter(Boolean).join(', ');
+      const mf = wart.length ? mailFall({ betreff: args.betreff || '', vorschau: zahlen, text: args.text ? String(args.text).slice(0, 4000) : '', art: 'expose' }, wart) : null;
+      if (mf && mf.fall && (mf.sicher || mf.guete === 'hoch')) { r = await holen(userId, mf.fall.id); ueber = r ? (mf.ueber === 'kennung' ? 'kennung' : 'zahlen') : null; }
+      else if (mf) unklar = mailFallForm(mf);
+    }
+  }
+  if (!r && unklar) {
+    const kand = unklar.rueckfrage ? (unklar.kandidaten || []) : [{ pipeline_id: unklar.pipeline_id, titel: unklar.titel + (unklar.ort ? ' in ' + unklar.ort : ''), kennung: unklar.kennung, treffer: unklar.treffer }];
+    const naechste = kand.map((k) => ({ zweck: 'gehört zu ' + k.titel, name: 'akquise_expose', arguments: { einlesen_vorgang: erg.vorgang, pipeline_id: k.pipeline_id } }))
+      .concat([{ zweck: 'neuer Fall', name: 'akquise_expose', arguments: { einlesen_vorgang: erg.vorgang, neuer_fall: true } }]);
+    const text = kand.length === 1 ? 'Gehört das Exposé zu ' + kand[0].titel + '? Übereinstimmung nur bei ' + ((kand[0].treffer || []).join(', ') || 'wenigen Angaben') + '.'
+      : 'Das Exposé passt zu ' + kand.length + ' angefragten Fällen (' + kand.map((k) => k.titel).join(', ') + ').';
+    return { pipeline_id: null, zugeordnet_ueber: null, neu: false, zuordnung_unklar: { text: text + ' DealPilot ordnet nicht von selbst zu.', kandidaten: kand },
+      naechste_aufrufe: naechste,
+      aufgabe_vorschlag: { titel: 'Exposé zuordnen: ' + (adresseText || (erg.datei && erg.datei.name) || 'Exposé'), notiz: text + ' Einlese-Vorgang ' + erg.vorgang + '.', ref: erg.vorgang },
+      so_sagen: text + ' Sag mir, zu welchem Fall es gehört, oder ob es ein neuer Fall ist.' };
   }
   const qc = erg.quickcheck || {};
   const gerechnet = qc.gerechnet === true;
@@ -584,15 +618,18 @@ function kennung(id) { const h = String(id || '').replace(/[^0-9a-f]/gi, '').sli
  * NICHT heraus: der Connector schwärzt sie ([E-Mail 1]), ins Formular gehört aber der Klartext. Angemeldet beim Anbieter steht sie meist schon dort,
  * sonst nennt der Nutzer sie selbst.
  */
-function anfrageEntwurf(r) {
+function anfrageEntwurf(r, opt) {
   if (!r || !r.id) return null;
+  opt = opt || {};
   const k = kennung(r.id), o = _ortVon(r.adresse);
   const was = (r.titel ? '„' + _t(r.titel, 120) + '“' : 'Ihrem Angebot') + (o.ort && !String(r.titel || '').includes(o.ort) ? ' in ' + o.ort : '');
   return { kennung: k, link: r.inserat_link || undefined,
     betreff: 'Anfrage Exposé ' + (r.titel ? _t(r.titel, 80) : 'Ihr Angebot') + ' (' + k + ')',
     text: 'Guten Tag,\n\nbitte lassen Sie mir das Exposé zu ' + was + ' zukommen, gern mit Mieterliste und Energieausweis, soweit vorhanden. '
       + 'Bitte nennen Sie in Ihrer Antwort die Kennung ' + k + ', dann kann ich sie dem Objekt zuordnen.\n\nVielen Dank und freundliche Grüße',
-    absender: 'Name und Mailadresse des Nutzers. Ist er beim Anbieter angemeldet, stehen sie meist schon im Formular. Sonst fragt Claude ihn danach.',
+    absender: opt.mail ? 'Mailadresse aus absender_mail (die eigene Anmeldeadresse des Nutzers). Den Namen trägt der Nutzer ein oder er steht schon im Formular.'
+      : 'Name und Mailadresse des Nutzers. Ist er beim Anbieter angemeldet, stehen sie meist schon im Formular. Sonst fragt Claude ihn danach.',
+    absender_mail: opt.mail || undefined,   /* v7150 · Marcel 09.12.2026: die eigene Adresse ist von der Schwärzung ausgenommen */
     senden: 'Erst nach dem ausdrücklichen Ja des Nutzers zu genau diesem Text, danach akquise_vormerken mit angefragt true und dieser pipeline_id.' };
 }
 const KENNUNG_RE = /\bDP-([0-9A-F]{6})\b/gi;

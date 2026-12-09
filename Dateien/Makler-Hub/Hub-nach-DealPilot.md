@@ -352,6 +352,33 @@ Antwort: `schritt { schritt, etappe, etappe_name, pflicht, frage, fragen [{ feld
 7. Fehlen Angaben (`fehlende_angaben`, meist der nicht umlagefähige Anteil): den Nutzer fragen und `quickcheck_auswertung` mit `naechste_aufrufe[…].arguments` plus seinen Angaben aufrufen, das Ergebnis trägt dieselben Felder unter `verhandlung` (`urteil`, `zielkaufpreis`, `verhandlungsspanne`, `offerte`, `offerte_grund`, `preis_passt`). Hat der Hub die Angaben schon (Vorgaben des Nutzers), gleich `akquise_expose` mit `angaben`.
 8. **Marktpreisindikation automatisch:** nur, wenn der Nutzer in DealPilot unter Einstellungen › Darstellung › Quick-Check „Marktpreisindikation bei Akquise-Exposés automatisch abrufen“ eingeschaltet hat (Vorgabe aus, Merker `dp_akquise_mpi_auto` am Konto). Die Einstellung ist die Zustimmung (vermerkt am Vorgang und in der Kostenfreigabe als `einstellung_akquise`), je Anschrift einmal, ohne Kontingent nur ein Hinweis, die Freigabe-Regel „nie“ gilt weiter. Ist sie aus, bleibt der Weg über `marktpreis_ohne_objekt` mit Preisansage und Ja.
 
+### 9f. Exposé aus dem Postfach dem angefragten Fall zuordnen (seit v7140/v7150, 09.12.2026)
+
+Marcel 09.12.2026: mit Makler-Hub läuft die Akquise über das private Postfach im Hub, ein Exposé wandert von dort in den Akquise-Fall.
+
+**Wunsch an den Hub (Schnittstelle, im Hub zu bauen):** bei jeder Mail, die der Hub als Exposé erkennt, `akquise_expose` wie in 9e aufrufen und
+zusätzlich den **Betreff** (`betreff`, bis 300 Zeichen) und, wenn kein Anhang da ist, den Mailtext (`text`) mitgeben. Jede Anfrage von DealPilot
+trägt eine Kennung `DP-xxxxxx` (die ersten sechs Hex-Zeichen der pipeline_id). Antwortet der Anbieter, steht sie meist im Betreff („AW: …“).
+
+DealPilot ordnet in dieser Reihenfolge zu: `pipeline_id` → derselbe Einlese-Vorgang → **Kennung** → Inserats-Link bzw. -Id → Anschrift → Absender-Domain
+→ PLZ und Preis → **Zahlen** (Kaufpreis ±1,5 %, Wohnfläche ±3 %, Zimmer, PLZ oder Ort, Objektart, nur angefragte Fälle, nur mit Güte hoch).
+
+Neu in der Antwort, wenn unklar ist, zu welchem angefragten Fall das Exposé gehört (`structuredContent`):
+
+| Feld | Bedeutung |
+|---|---|
+| `pipeline_id` | `null`, es wird **kein** neuer Fall angelegt |
+| `zuordnung_unklar` | `{ text, kandidaten: [{ pipeline_id, titel, kennung, treffer }] }` |
+| `pipeline.naechste_aufrufe` | je Kandidat `akquise_expose { einlesen_vorgang, pipeline_id }`, dazu `{ einlesen_vorgang, neuer_fall: true }` |
+| `pipeline.aufgabe_vorschlag` | `{ titel: "Exposé zuordnen: …", notiz, ref: <Einlese-Vorgang> }` |
+
+Der Hub legt daraus seine Aufgabe „Exposé zuordnen“ an und ruft nach der Antwort des Nutzers den passenden Aufruf. Meldung an den Nutzer bei Eingang:
+`so_sagen` als Nachricht bzw. Aufgabe.
+
+**Für wen:** die Zuordnung über die Zahlen und die Marke im Postfach hängen an `services/akquisePostfach.js` (Umgebung `AKQUISE_POSTFACH_MODUS`:
+`immer` mit verknüpftem Hub, `investor` nur mit Linie Investor, `merkmal` nur mit Plan-Merkmal `akquise_postfach`, `aus`). Vorgabe `immer`, die
+Paketentscheidung trifft Marcel. Die Kennung ordnet in jedem Modus zu.
+
 ## 10. Akquise-Pipeline, Wächter, Einstellung, Datei öffnen (seit v6150, 04.12.2026)
 
 Marcel 04.12.2026: „Dass wir das alles fremd steuern können.“ Ein Akquise-Fall läuft

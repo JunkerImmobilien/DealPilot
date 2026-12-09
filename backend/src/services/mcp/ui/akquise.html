@@ -128,6 +128,7 @@ td.leer{color:var(--tx2)}
     }
     if (k.ortskern) h += '<div class="ortskern">' + esc(k.ortskern) + '</div>';
     if (k.annahmen && k.annahmen.length) h += '<details><summary>Annahmen (' + k.annahmen.length + ')</summary><ul>' + k.annahmen.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></details>';
+    if (k.gelesen) h += '<div class="hinweis">' + esc(k.gelesen.charAt(0).toUpperCase() + k.gelesen.slice(1)) + (k.aus_text ? ', aus dem Text übernommen: ' + esc(k.aus_text.length) + (k.aus_text.length === 1 ? ' Angabe' : ' Angaben') : '') + '.</div>';   /* v7150 */
     h += statusZeile(k);
     var kn = [];
     if (k.vormerken && !stand.erledigt[k.nr]) {
@@ -148,7 +149,15 @@ td.leer{color:var(--tx2)}
     return '<div class="marke">DealPilot · Grobeinschätzung · ' + n + (n === 1 ? ' Anzeige' : ' Anzeigen') + '</div>'
       + '<h2>Grobeinschätzung</h2><p class="sub">Gerechnet mit den Angaben der ' + (n === 1 ? 'Anzeige' : 'Anzeigen') + ' und deinen Vorgaben. '
       + (g < n ? (n - g) + ' ohne Score, dort steht, was fehlt. ' : '') + 'Die Offerte kommt mit dem Exposé.</p>'
-      + '<div class="raster">' + (e.karten || []).map(grobKarte).join('') + '</div>' + abschluss(e);
+      + sammel(e) + '<div class="raster">' + (e.karten || []).map(grobKarte).join('') + '</div>' + abschluss(e);
+  }
+  /* v7150 · Marcel 09.12.2026: ein Ja für eine ganze Liste von Anfragen (akquise_anfragen) */
+  function sammel(e) {
+    var k = (e.karten || []).filter(function (x) { return x.vormerken && !stand.erledigt[x.nr]; });
+    if (k.length < 2) return '';
+    return '<div class="knoepfe">' + knopf({ wort: 'Mehrere gemeinsam anfragen', nachricht: 'Ich möchte mehrere dieser Anzeigen gemeinsam anfragen. Frag mich, welche (Nummern '
+      + k.map(function (x) { return x.nr; }).join(', ') + '), und ruf dann einmal akquise_anfragen mit den vormerken.anfragen-Argumenten dieser Karten auf. Zeig mir alle Texte, ein Ja gilt für alle.' })
+      + '</div>';
   }
   /* v7140 · Demo Akquise Schritt 2: sind alle Anzeigen entschieden, sagt die Ansicht, wie es weitergeht */
   function abschluss(e) {

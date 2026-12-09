@@ -80,6 +80,7 @@ Zeig diese Liste, wenn der Nutzer fragt „was kann DealPilot?“ oder „welche
 | `expose_text_einlesen` | lesen | Exposé-Text einlesen |
 | `akquise_grobeinschaetzung` | lesen | Mehrere Anzeigen grob einschätzen (Score, Urteil, Zielkaufpreis, ohne Offerte) |
 | `akquise_vormerken` | schreiben | Anzeige vormerken (anfragen) oder als nicht spannend verwerfen, nach dem Senden „Angefragt“ |
+| `akquise_anfragen` | schreiben | Mehrere Anzeigen auf einmal vormerken und anfragen, Texte mit Kennung, ein Ja für alle |
 | `akquise_gegenpruefung` | lesen | Anzeige gegen Exposé, Score vorher und nachher, Offerte |
 | `akquise_expose` | lesen | Exposé einlesen und prüfen (auch nach dem Hochlade-Link mit der Vorgangskennung) |
 | `akquise_anlegen` | schreiben | Akquise-Objekt anlegen |

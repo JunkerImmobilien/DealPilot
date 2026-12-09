@@ -40,6 +40,8 @@ const STANDARD = {
   cacheAngebot: (uid, s, a) => require('./immometrica').cacheAngebot(uid, s, a),
   mapToDp: (raw) => require('../immometricaMapping').mapToDp(raw),
   pipeline: () => require('./pipeline'),
+  eigeneMail: async (uid) => ((await require('../eigeneObjekte').eigeneMail(uid)) || [])[0] || null,   /* v7150 */
+  uuid: () => require('crypto').randomUUID(),
   jetzt: () => Date.now()
 };
 let _deps = null;
@@ -199,12 +201,64 @@ async function _kontext(ctx) {
   return { profil: profil, bwk: bwk };
 }
 
+/* ── v7150 · Anzeigentext lesen (Marcel 09.12.2026: „lies die Anzeigen aus meinen offenen Tabs aus“) ──────────────
+   Claude liest die Tabs mit der Chrome-Erweiterung und übergibt die Eckdaten, ohne Erweiterung fügt der Nutzer den Anzeigentext ein (text).
+   Aus dem Text nimmt DealPilot NUR beschriftete Werte („Kaufpreis 349.000 €“, „Wohnfläche 68 m²“) und nur für Felder, die nicht schon angegeben
+   sind. Kein Raten aus freien Zahlen. Der Text wird nicht gespeichert und nicht zurückgegeben, die KI sieht ihn hier nicht. */
+function _zahlText(s) {
+  let t = String(s || '').trim().replace(/\s/g, '');
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  else t = t.replace(',', '.');
+  const x = Number(t); return Number.isFinite(x) ? x : null;
+}
+const TEXT_ARTEN = [[/\bWohn-\s*und\s*Geschäftshaus\b/i, 'WGH'], [/\bMehrfamilienhaus\b/i, 'MFH'], [/\bZweifamilienhaus\b/i, 'ZFH'], [/\bDoppelhaush(?:ä|ae)lfte\b/i, 'DHH'],
+  [/\bReihen(?:mittel|end|eck)?haus\b/i, 'RH'], [/\bEinfamilienhaus\b/i, 'EFH'], [/\b(?:Eigentumswohnung|Etagenwohnung|Dachgeschosswohnung|Erdgeschosswohnung|Maisonette)\b/i, 'ETW']];
+function ausText(text) {
+  const t = String(text || '').slice(0, 8000).replace(/ /g, ' ');
+  if (!t.trim()) return {};
+  const o = {}, Z = '(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?)';
+  const hol = (re) => { const m = re.exec(t); return m ? _zahlText(m[1]) : null; };
+  o.kaufpreis = hol(new RegExp('Kaufpreis[^\\d\\n]{0,20}' + Z + '\\s*(?:€|EUR|Euro)', 'i'));
+  o.wohnflaeche = hol(new RegExp('Wohnfl(?:ä|ae)che[^\\d\\n]{0,20}' + Z + '\\s*(?:m²|m2|qm)', 'i'));
+  o.grundstueck_m2 = hol(new RegExp('Grundst(?:ü|ue)ck(?:sfl(?:ä|ae)che|sgr(?:ö|oe)(?:ß|ss)e)?[^\\d\\n]{0,20}' + Z + '\\s*(?:m²|m2|qm)', 'i'));
+  o.zimmer = hol(/(?:Zimmer(?:anzahl)?[^\d\n]{0,6}(\d{1,2}(?:,5)?)\b)/i) || hol(/\b(\d{1,2}(?:,5)?)\s*-?\s*Zimmer\b/i);
+  const bj = /Baujahr[^\d\n]{0,10}(1[7-9]\d\d|20\d\d)\b/i.exec(t); o.baujahr = bj ? Number(bj[1]) : null;
+  o.hausgeld_monat = hol(new RegExp('Hausgeld[^\\d\\n]{0,20}' + Z + '\\s*(?:€|EUR|Euro)', 'i'));
+  const km = hol(new RegExp('(?:Netto)?[Kk]altmiete[^\\d\\n]{0,30}' + Z + '\\s*(?:€|EUR|Euro)', 'i'));
+  const mj = hol(new RegExp('Mieteinnahmen?(?:\\s*\\(?Ist\\)?)?\\s*(?:pro\\s+Jahr|p\\.\\s?a\\.|jährlich)[^\\d\\n]{0,10}' + Z + '\\s*(?:€|EUR|Euro)', 'i'));
+  const mm = hol(new RegExp('Mieteinnahmen?(?:\\s*\\(?Ist\\)?)?\\s*(?:pro\\s+Monat|monatlich|mtl\\.)[^\\d\\n]{0,10}' + Z + '\\s*(?:€|EUR|Euro)', 'i'));
+  o.nettokaltmiete_monat = km || mm || (mj ? Math.round(mj / 12) : null);
+  const we = /\b(\d{1,3})\s*(?:Wohneinheiten|Wohnungen|WE)\b/.exec(t); o.einheiten = we ? Number(we[1]) : null;
+  if (/provisionsfrei/i.test(t)) o.makler_prozent = 0;
+  else { const pr = /(?:Käufer)?[Pp]rovision[^%\n]{0,40}?(\d{1,2}(?:,\d{1,2})?)\s*%/.exec(t); o.makler_prozent = pr ? _zahlText(pr[1]) : null; }
+  const ek = /Energieeffizienzklasse[^A-H\n]{0,6}\b(A\+|[A-H])\b/.exec(t); o.energieklasse = ek ? ek[1] : null;
+  const po = /\b(\d{5})\s+([A-ZÄÖÜ][\wäöüß\-]+(?:\s+[A-ZÄÖÜ][\wäöüß\-]+)?(?:\s*\([^)\n]{1,40}\))?)/.exec(t);
+  if (po) { o.plz = po[1]; o.ort = po[2]; }
+  for (const [re, a] of TEXT_ARTEN) if (re.test(t)) { o.objektart = a; break; }
+  Object.keys(o).forEach((k) => { if (o[k] == null) delete o[k]; });
+  return o;
+}
+/** Angaben einer Anzeige plus, was der eingefügte Text beschriftet nennt (nur fehlende Felder). → { roh, aus_text: [felder] } */
+function mitText(x) {
+  x = x || {};
+  if (typeof x.text !== 'string' || !x.text.trim()) return { roh: x, aus_text: [] };
+  const t = ausText(x.text), roh = Object.assign({}, x), neu = [];
+  delete roh.text;
+  Object.keys(t).forEach((k) => { if (roh[k] == null || roh[k] === '') { roh[k] = t[k]; neu.push(k); } });
+  return { roh: roh, aus_text: neu };
+}
+const HERKUNFT_WORT = { tab: 'aus Anzeige gelesen', text: 'aus eingefügtem Anzeigentext' };
+
 /* ── Werkzeug akquise_grobeinschaetzung ────────────────────────────────── */
 async function akquise_grobeinschaetzung(ctx, a) {
   a = a || {};
   const d = deps(), P = d.pipeline();
   const liste = [];
-  (Array.isArray(a.angebote) ? a.angebote : []).forEach((x) => liste.push({ quelle: 'angabe', an: anzeigeAus(x) }));
+  (Array.isArray(a.angebote) ? a.angebote : []).forEach((x) => {
+    const m = mitText(x);   /* v7150 · eingefügter Anzeigentext */
+    const herkunft = x && (x.herkunft === 'tab' || x.herkunft === 'text') ? x.herkunft : (m.aus_text.length ? 'text' : null);
+    liste.push({ quelle: 'angabe', an: anzeigeAus(m.roh), herkunft: herkunft, aus_text: m.aus_text });
+  });
   const pids = Array.isArray(a.pipeline_ids) ? a.pipeline_ids.slice(0, MAX_ANZEIGEN) : [];
   for (const id of pids) {
     const r = await P.holen(ctx.userId, id);
@@ -254,7 +308,8 @@ async function akquise_grobeinschaetzung(ctx, a) {
       hausgeld_geschaetzt: e.hausgeld_geschaetzt || undefined, miete_angenommen: e.miete_angenommen || undefined,
       fehlt: e.fehlt && e.fehlt.length ? e.fehlt : undefined, fragen: e.fragen && e.fragen.length ? e.fragen : undefined,
       pipeline_id: an.pipeline_id, pipeline_status: x.status || undefined,
-      pipeline_wort: x.status ? (P.STATUS_WORT[x.status] || x.status) : undefined };
+      pipeline_wort: x.status ? (P.STATUS_WORT[x.status] || x.status) : undefined,
+      gelesen: x.herkunft ? HERKUNFT_WORT[x.herkunft] : undefined, aus_text: x.aus_text && x.aus_text.length ? x.aus_text : undefined };
     /* Vormerken: die Anzeige geht unverändert mit (akquise_vormerken speichert sie als Stand der Anzeige für die Gegenprüfung) */
     const grob = { score: e.score, stufe: e.stufe ? e.stufe.wort : null, urteil: e.urteil ? e.urteil.wort : null, zielkaufpreis: e.zielkaufpreis ? e.zielkaufpreis.betrag : null,
       ortskern: !!e.ortskern, hausgeld_geschaetzt: !!e.hausgeld_geschaetzt, miete_angenommen: !!e.miete_angenommen };
@@ -274,7 +329,65 @@ async function akquise_grobeinschaetzung(ctx, a) {
     hinweis: 'Grobeinschätzung mit den Angaben der Anzeigen und den Vorgaben des Nutzers, kostenlos, nichts gespeichert. Je Karte Score, Stufe, Urteil und '
       + 'Zielkaufpreis, keine Offerte (die kommt erst mit dem Exposé in der Gegenprüfung). Annahmen und Ortskern stehen an der Karte. '
       + 'Zum Vormerken je Karte vormerken.anfragen bzw. vormerken.verwerfen (akquise_vormerken, mit Rückfrage). Die Anfrage beim Anbieter schickt der Nutzer selbst, '
-      + 'oder du mit der Chrome-Erweiterung: Nachricht zeigen, ausdrückliches Ja abwarten, senden, danach akquise_vormerken mit angefragt true.' };
+      + 'oder du mit der Chrome-Erweiterung: Nachricht zeigen, ausdrückliches Ja abwarten, senden, danach akquise_vormerken mit angefragt true. '
+      + 'Mehrere auf einmal: akquise_anfragen mit den vormerken.anfragen-Argumenten der gewählten Karten, ein Ja für alle.' };
+}
+
+/* ── v7150 · Werkzeug akquise_anfragen: Sammelanfrage, EIN Ja für alle (Marcel 09.12.2026) ────────────
+   Erster Aufruf: Vorschau mit allen Anfragetexten samt Kennung. Die Kennung hängt an der pipeline_id, deshalb vergibt die Vorschau
+   die ids neuer Fälle schon hier (crypto.randomUUID) und legt sie in die SERVERSEITIG gespeicherte Ausführung (bestaetigung.js
+   VORSCHAU, ausfuehren._ids). Der Client kann keine id setzen: _ids zählen nur aus der gespeicherten Ausführung (a._sammel, die Ausführung nimmt immer die gespeicherten Argumente).
+   Nach dem Ja: jeder Fall vorgemerkt und auf Angefragt (das Ja gibt das Senden genau dieser Texte frei), dann sendet Claude. */
+const MAX_SAMMEL = MAX_ANZEIGEN;
+function _sammelPosten(a) {
+  const l = Array.isArray(a && a.anzeigen) ? a.anzeigen.slice(0, MAX_SAMMEL) : [];
+  return l.map((x) => (x && typeof x === 'object' ? x : {})).filter((x) => x.pipeline_id || x.anzeige);
+}
+async function akquise_anfragen(ctx, a) {
+  a = a || {};
+  const d = deps(), P = d.pipeline();
+  const posten = _sammelPosten(a);
+  if (!posten.length) return { ok: false, bestaetigbar: false, hinweis: 'anzeigen mit je anzeige und grob (aus vormerken.anfragen der Karten von akquise_grobeinschaetzung) oder pipeline_id angeben, höchstens ' + MAX_SAMMEL + '.' };
+  if (Array.isArray(a.anzeigen) && a.anzeigen.length > MAX_SAMMEL) return { ok: false, bestaetigbar: false, hinweis: 'Höchstens ' + MAX_SAMMEL + ' Anzeigen auf einmal.' };
+  const ids = a.bestaetigt === true && a._sammel === true && Array.isArray(a._ids) ? a._ids : posten.map(() => d.uuid());
+  if (ids.length !== posten.length) return { ok: false, bestaetigbar: false, hinweis: 'Die Bestätigung passt nicht zur Liste. Bitte neu anfragen.' };
+  let mail = null; try { mail = await d.eigeneMail(ctx.userId); } catch (e) { mail = null; }
+  const liste = [];
+  for (let i = 0; i < posten.length; i++) {
+    const x = posten[i];
+    let r = null;
+    if (x.pipeline_id) {
+      r = await P.holen(ctx.userId, x.pipeline_id);
+      if (!r) return { ok: false, bestaetigbar: false, hinweis: 'Akquise-Fall ' + x.pipeline_id + ' nicht gefunden (nur eigene Fälle).' };
+      if (r.status === 'entschieden') return { ok: false, bestaetigbar: false, hinweis: (r.titel || 'Ein Fall') + ' ist schon entschieden. Wieder öffnen mit akquise_status_setzen.' };
+    }
+    const an = anzeigeAus(x.anzeige || {});
+    if (!r && !an.kaufpreis && !an.titel && !an.link) return { ok: false, bestaetigbar: false, hinweis: 'Anzeige ' + (i + 1) + ': mindestens Titel, Link oder Kaufpreis angeben.' };
+    const adresse = [[an.strasse, an.hausnummer].filter(Boolean).join(' '), [an.plz, an.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    const fall = r || { id: ids[i], titel: an.titel || adresse || 'Anzeige', adresse: adresse || null, inserat_link: an.link || null };
+    const ae = P.anfrageEntwurf(fall, { mail: mail });
+    liste.push({ nr: i + 1, titel: fall.titel || fall.adresse || 'Anzeige', link: ae.link || null, kennung: ae.kennung, betreff: ae.betreff, text: ae.text,
+      ohne_link: ae.link ? undefined : true, _r: r, _id: r ? r.id : ids[i], _x: x });
+  }
+  const sicht = liste.map((y) => ({ nr: y.nr, titel: y.titel, link: y.link, kennung: y.kennung, betreff: y.betreff, text: y.text, ohne_link: y.ohne_link }));
+  const n = liste.length;
+  if (a.bestaetigt !== true) {
+    return { ok: false, nicht_ausgefuehrt: true, vorschau: true, art: 'anfragen', anzahl: n, anfragen: sicht, absender_mail: mail || undefined, _ids: liste.map((y) => y._id),
+      bestaetigungsfrage: 'Sollen ' + (n === 1 ? 'diese Anzeige' : 'diese ' + n + ' Anzeigen') + ' vorgemerkt und ' + (n === 1 ? 'die Anfrage' : 'die ' + n + ' Anfragen')
+        + ' mit den Texten unten' + (mail ? ' und deiner Mailadresse' : '') + ' beim Anbieter gesendet werden? Ein Ja gilt für ' + (n === 1 ? 'diese Anfrage' : 'alle ' + n) + '.' };
+  }
+  const aus = [];
+  for (const y of liste) {
+    const c = Object.assign({}, ctx, { _sammelId: y._r ? undefined : y._id });
+    const v = await akquise_vormerken(c, { wahl: 'anfragen', pipeline_id: y._r ? y._r.id : undefined, anzeige: y._r ? undefined : y._x.anzeige, grob: y._x.grob,
+      angefragt: true, bestaetigt: true });
+    aus.push({ nr: y.nr, titel: y.titel, pipeline_id: v && v.pipeline_id, kennung: y.kennung, status_wort: v && v.status_wort, link: y.link, betreff: y.betreff, text: y.text,
+      ohne_link: y.ohne_link, ok: !!(v && v.ok), hinweis: v && v.ok ? undefined : (v && v.hinweis) });
+  }
+  return { ok: aus.every((y) => y.ok), art: 'anfragen', anzahl: aus.length, anfragen: aus, absender_mail: mail || undefined,
+    hinweis: 'Der Nutzer hat mit einem Ja das Senden genau dieser ' + aus.length + ' Texte freigegeben, die Fälle stehen auf Angefragt. Mit der Chrome-Erweiterung je Anzeige den Link öffnen, '
+      + 'das Kontaktformular mit text (die Kennung muss drinstehen) und absender_mail ausfüllen und senden. Weicht ein Formular ab (Pflichtfeld, Telefon, anderer Text) oder schlägt das Senden fehl, '
+      + 'nicht raten: dem Nutzer sagen und den Fall mit akquise_status_setzen auf Treffer zurücksetzen. Ohne Erweiterung gibst du dem Nutzer die Texte zum Senden.' };
 }
 
 /* ── Werkzeug akquise_vormerken (schreibt, Rückfrage) ─────────────────── */
@@ -324,7 +437,7 @@ async function akquise_vormerken(ctx, a) {
     const x = await P.fallAnlegen(ctx.userId, { quelle: an.immometrica_id ? 'immometrica' : 'manuell', status: wahl === 'verwerfen' ? 'treffer' : (angefragt ? 'angeschrieben' : 'treffer'),
       titel: an.titel || adresse || 'Anzeige', adresse: adresse || null, adresse_schluessel: P.adressSchluessel(an.strasse, an.hausnummer, an.plz),
       kaufpreis: kp, kaltmiete_monat: nkm, wohnflaeche: an.wohnflaeche, immometrica_id: an.immometrica_id || null, suche_id: an.suche_id || null,
-      inserat_link: an.link || null, daten: daten, ereignis: { art: 'vorgemerkt', text: evText } });
+      inserat_link: an.link || null, daten: daten, ereignis: { art: 'vorgemerkt', text: evText }, id: ctx._sammelId || undefined });
     const felder = {};
     if (wahl === 'verwerfen') { felder.status = 'entschieden'; felder.entscheidung = 'verwerfen'; felder.daten = daten; }
     if (grob && grob.score != null) { felder.score = grob.score; felder.stufe = grob.stufe; felder.urteil = grob.urteil; }
@@ -338,7 +451,9 @@ async function akquise_vormerken(ctx, a) {
   }
   const neuStatus = z.status;
   /* v7140 · Marcel 09.12.2026: Anfrage mit Kennung (DP-xxxxxx), die Antwort wird darüber zugeordnet */
-  const anfrage = wahl === 'anfragen' ? P.anfrageEntwurf(z) : null;
+  let mail = null;
+  if (wahl === 'anfragen') { try { mail = await d.eigeneMail(ctx.userId); } catch (e) { mail = null; } }
+  const anfrage = wahl === 'anfragen' ? P.anfrageEntwurf(z, { mail: mail }) : null;
   return { ok: true, art: 'vorgemerkt', wahl: wahl, pipeline_id: z.id, kennung: anfrage ? anfrage.kennung : undefined, status: neuStatus, status_wort: P.STATUS_WORT[neuStatus] || neuStatus, fall: P.karte(z, ctx, false),
     anfrage: anfrage && !angefragt ? anfrage : undefined,
     hinweis: wahl === 'verwerfen' ? 'Verworfen und gemerkt, die Anzeige kommt nicht wieder als neu.'
@@ -466,7 +581,7 @@ function markdown(e) {
 function art_(e) { return e && typeof e === 'object' && (e.art === 'grob' || e.art === 'gegenpruefung' || e.art === 'vorgemerkt') ? e.art : null; }
 
 /* ── Katalog ───────────────────────────────────────────────────────────── */
-const UI_URI = 'ui://dealpilot/akquise-v7140.html';   /* v7140 · Abschluss der Grobeinschätzung */
+const UI_URI = 'ui://dealpilot/akquise-v7150.html';   /* v7150 · Sammelanfrage, Herkunft der Anzeige */   /* v7140 · Abschluss der Grobeinschätzung */
 const UI_DATEI = path.join(__dirname, 'ui', 'akquise.html');
 const UI_MIME = 'text/html;profile=mcp-app';
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-akquise', title: 'DealPilot Akquise', mimeType: UI_MIME,
@@ -485,7 +600,9 @@ const ANZEIGE = { type: 'object', additionalProperties: false, description: 'Ang
   hausgeld_monat: { type: 'number', minimum: 0, description: 'nur wenn die Anzeige es nennt (bei Häusern: Bewirtschaftung)' },
   makler_prozent: { type: 'number', minimum: 0, maximum: 15, description: 'Käuferprovision in %' }, energieklasse: { type: 'string', maxLength: 4, description: 'Energieeffizienzklasse' },
   grundstueck_m2: { type: 'number', minimum: 0, description: 'Grundstücksfläche in m²' },
-  immometrica_id: { type: 'string', maxLength: 40, description: 'Angebot aus dem Suchauftrag' }, suche_id: { type: 'string', maxLength: 40, description: 'Suchauftrag des Angebots' } } };
+  immometrica_id: { type: 'string', maxLength: 40, description: 'Angebot aus dem Suchauftrag' }, suche_id: { type: 'string', maxLength: 40, description: 'Suchauftrag des Angebots' },
+  herkunft: { type: 'string', enum: ['tab', 'text'], description: 'tab: mit der Chrome-Erweiterung aus einem offenen Tab gelesen, text: vom Nutzer eingefügter Anzeigentext' },
+  text: { type: 'string', maxLength: 8000, description: 'nur ohne Chrome-Erweiterung: der vom Nutzer eingefügte Anzeigentext. DealPilot nimmt daraus nur beschriftete Werte für fehlende Felder, gespeichert wird er nicht' } } };
 const GROB = { type: 'object', additionalProperties: false, description: 'grob aus der Karte von akquise_grobeinschaetzung, unverändert', properties: {
   score: { type: ['number', 'null'], description: 'Score' }, stufe: { type: ['string', 'null'], description: 'Stufe' }, urteil: { type: ['string', 'null'], description: 'Urteil' },
   zielkaufpreis: { type: ['number', 'null'], description: 'Zielkaufpreis in Euro' }, ortskern: { type: 'boolean', description: 'Lage am Ortskern angenommen' },
@@ -499,8 +616,10 @@ const WERKZEUGE = [
     beschreibung: 'Schätzt bis zu 10 Kaufangebote auf einmal grob ein, kostenlos und ohne zu speichern: je Anzeige Score und Stufe, Urteil und Zielkaufpreis '
       + 'aus demselben Quick-Check wie die App. Keine Offerte, die kommt erst mit dem Exposé (akquise_gegenpruefung). Fehlt der Anzeige das Hausgeld bzw. die '
       + 'Bewirtschaftung, schätzt DealPilot es wie der Quick-Check der App mit den Vorgaben des Nutzers, fehlt die Miete, nimmt es sie gekennzeichnet an. Ohne '
-      + 'Straße gilt der Ortskern der Gemeinde und steht an der Karte. Quellen: angebote (was du aus Links, Texten oder mit der Chrome-Erweiterung aus Anzeigen '
-      + 'liest, nur Angaben, die dort stehen), pipeline_ids (Treffer der Suchaufträge) oder suche_id mit angebot_ids (Angebote der letzten 24 Stunden, ohne neuen Abruf). '
+      + 'Straße gilt das Stadtgebiet aus der Anzeige bzw. der Ortskern und steht an der Karte. Quellen: angebote (was du aus Links, Texten oder mit der Chrome-Erweiterung aus Anzeigen '
+      + 'liest, nur Angaben, die dort stehen). „Lies die Anzeigen aus meinen offenen Tabs“: mit der Chrome-Erweiterung die offenen Tabs durchgehen, je Tab mit einer '
+      + 'Immobilienanzeige (auch von Privatanbietern) Titel, Link und die Eckdaten lesen, die dort stehen, herkunft tab, höchstens 10. Ohne Erweiterung bittest du den Nutzer, '
+      + 'den Anzeigentext einzufügen, und gibst ihn als text mit Link mit (herkunft text). Nenne keine Portalnamen. Weitere Quellen: pipeline_ids (Treffer der Suchaufträge) oder suche_id mit angebot_ids (Angebote der letzten 24 Stunden, ohne neuen Abruf). '
       + 'Je Karte stehen die Aufrufe für „Spannend, anfragen“ und „Nicht spannend“ (akquise_vormerken). '
       + 'Wann nehmen: „schau dir diese Anzeigen an“, „welche lohnen sich?“, mehrere Links oder Treffer auf einmal. '
       + 'Wann nicht: ein einzelnes Objekt mit allen Angaben (quickcheck_auswertung), ein Exposé (akquise_expose), der Stand der Fälle (akquise_pipeline).',
@@ -527,6 +646,14 @@ const WERKZEUGE = [
     parameter: { type: 'object', additionalProperties: false, required: ['wahl'], properties: {
       wahl: { type: 'string', enum: ['anfragen', 'verwerfen'], description: 'anfragen: in der Pipeline vormerken, verwerfen: nicht spannend' }, pipeline_id: PID, anzeige: ANZEIGE, grob: GROB,
       angefragt: { type: 'boolean', description: 'true: die Anfrage beim Anbieter ist gesendet, Status Angefragt' } } } },
+  { name: 'akquise_anfragen', stufe: 'schreiben', fn: akquise_anfragen, titel: 'Akquise: mehrere Anzeigen auf einmal anfragen', annotations: SCHREIBT,
+    beschreibung: 'Sammelanfrage: merkt bis zu 10 Anzeigen auf einmal vor und bereitet je Anzeige die Anfrage nach dem Exposé mit eigener Kennung (DP-xxxxxx) vor. '
+      + 'Der erste Aufruf zeigt alle Texte, EIN Ja des Nutzers gilt für alle: danach stehen die Fälle auf Angefragt, und du sendest die Texte mit der Chrome-Erweiterung '
+      + '(Kontaktformular der Anzeige, Mailadresse aus absender_mail). Wann nehmen: der Nutzer will mehrere Anzeigen aus der Grobeinschätzung anfragen. '
+      + 'Je Anzeige die Argumente aus vormerken.anfragen der Karte (anzeige, grob) bzw. pipeline_id. Wann nicht: eine einzelne Anzeige (akquise_vormerken), verwerfen (akquise_vormerken mit wahl verwerfen).',
+    parameter: { type: 'object', additionalProperties: false, required: ['anzeigen'], properties: {
+      anzeigen: { type: 'array', minItems: 1, maxItems: MAX_SAMMEL, description: 'die Anzeigen, je aus vormerken.anfragen einer Karte', items: { type: 'object', additionalProperties: false, properties: {
+        anzeige: ANZEIGE, grob: GROB, pipeline_id: PID } } } } } },
   { name: 'akquise_gegenpruefung', stufe: 'lesen', fn: akquise_gegenpruefung, titel: 'Akquise: Gegenprüfung Anzeige gegen Exposé', annotations: LESEN, ansicht: true,
     beschreibung: 'Zeigt zu einem Akquise-Fall, was das Exposé gegenüber der Anzeige bringt: Tabelle Anzeige gegen Exposé (neu, geändert), Score vorher und nachher '
       + 'und die Kaufpreisofferte mit Begründung (Entwurf, versendet nichts). Entsteht von selbst, wenn akquise_expose einem vorgemerkten Fall zugeordnet wird. '
@@ -540,8 +667,18 @@ const WERKZEUGE_MIT_ANSICHT = ['akquise_grobeinschaetzung', 'akquise_gegenpruefu
 function registrieren(eigene) {
   WERKZEUGE.forEach((w) => { if (!eigene.some((x) => x.name === w.name)) eigene.push(w); });
   require('./bestaetigung').VORSCHAU.akquise_vormerken = 'fn';
+  /* v7150 · Sammelanfrage: die ids der neuen Fälle (= Kennungen der Texte) liegen nur in der gespeicherten Ausführung */
+  require('./bestaetigung').VORSCHAU.akquise_anfragen = async (ctx, a, w) => {
+    const x = Object.assign({}, a); delete x.bestaetigt; delete x.bestaetigung; delete x._ids;
+    const r = await w.fn(ctx, x);
+    if (r && r.vorschau && r.bestaetigbar !== false && r.ok !== true) {
+      const e = Object.assign({}, r); const ids = e._ids; delete e._ids;
+      return { ergebnis: e, ausfuehren: Object.assign({}, x, { _ids: ids, _sammel: true }) };
+    }
+    return { abbruch: r };
+  };
 }
 
 module.exports = { WERKZEUGE, WERKZEUGE_MIT_ANSICHT, UI_URI, UI_MIME, RESSOURCE, uiHtml, registrieren, markdown, art: art_,
   akquise_grobeinschaetzung, akquise_vormerken, akquise_gegenpruefung, einschaetzen, gegenpruefungRechnen, vergleichZeilen, exposeWerte, anzeigeAus,
-  adresseZerlegen, ortskernSatz, sauber, MAX_ANZEIGEN, _setzeDeps };
+  adresseZerlegen, ortskernSatz, sauber, MAX_ANZEIGEN, akquise_anfragen, ausText, mitText, HERKUNFT_WORT, _setzeDeps };

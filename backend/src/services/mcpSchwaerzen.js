@@ -59,10 +59,12 @@ function _aufraeumen(jetzt) {
 function _schluessel(userId, zugangId) { return String(userId) + '|' + String(zugangId == null ? '-' : zugangId); }
 
 class Zuordnung {
-  constructor() { this.vor = new Map(); this.rueck = new Map(); this.n = {}; this.zuletzt = Date.now(); this.eigene = []; this.eigeneBis = 0; }
+  constructor() { this.vor = new Map(); this.rueck = new Map(); this.n = {}; this.zuletzt = Date.now(); this.eigene = []; this.eigeneBis = 0; this.eigeneMails = new Set(); }
   platzhalter(typ, klar) {
     const k = _norm(klar);
     if (!k) return klar;
+    /* v7150 · Marcel 09.12.2026: die EIGENE Mailadresse des Kontos bleibt stehen (sie muss ins Anfrageformular), nie die eines Dritten */
+    if (typ === 'E-Mail' && this.eigeneMails.size && this.eigeneMails.has(k.toLowerCase())) return klar;
     const da = this.vor.get(k);
     if (da) return da;
     if (this.vor.size >= MAX_EINTRAEGE) return '[' + typ + ']';   /* Notbremse: Einbahn, Rücktausch weist dann ab */
@@ -100,6 +102,10 @@ function _adrNorm(s) {
 }
 function eigeneAnschriftenSetzen(z, liste) {
   z.eigene = (liste || []).map(_adrNorm).filter((x) => x.length >= 4);
+}
+/* v7150 · eigene Mailadresse(n) des Kontos (Anmeldeadresse), bleiben im Klartext. Nur gültige Adressen, klein geschrieben. */
+function eigeneMailsSetzen(z, liste) {
+  z.eigeneMails = new Set((liste || []).map((x) => String(x || '').trim().toLowerCase()).filter((x) => /^[^\s@<>\[\]]+@[^\s@<>\[\]]+\.[a-z]{2,}$/.test(x)));
 }
 function _istEigene(z, adr) {
   const m = String(adr).match(/^(.*?\d{1,4}\s?[a-zA-Z]?)(?![\d])/);
@@ -382,4 +388,4 @@ function betroffen(name, hub) {
 }
 
 module.exports = { bekannteErsetzen, FIRMA, TYPEN, PLATZHALTER_ALLE, PLATZHALTER_NR, RUHE_MS, stufe, zuordnung, text, struktur, textOderJson,
-  zuruecktauschen, betroffen, eigeneAnschriftenSetzen, _altern, _zuordnungen, DOKUMENT_WERKZEUGE };
+  zuruecktauschen, betroffen, eigeneAnschriftenSetzen, eigeneMailsSetzen, _altern, _zuordnungen, DOKUMENT_WERKZEUGE };

@@ -23,7 +23,7 @@ const objekte = require('./mcp/objekte');
 const rueckmeldung = require('./mcp/rueckmeldung');   /* v6400 · Rückmeldung der Ansichten (Brücke in ansichtStil.js), nur für Ansichten sichtbar */   /* v6390 · objekte_liste, objekte_rangliste, portfolio_lesen mit Ansicht (Karten, Rangliste, Portfolio) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '7120';   /* v7120 · Akquise-Ablauf: akquise_grobeinschaetzung, akquise_vormerken, akquise_gegenpruefung mit Ansicht, Pipeline „Angefragt“, Regel (20) mit Chrome-Erweiterung · v6580 · Hinweis „ViVi verknüpfen“ einmal je Gespräch in den instructions und bei vivi_* ohne Token (mcp/viviHinweis.js) · v6570 · Makler-Hub 0.49.0 durchgereicht: hub_vorschlaege, hub_nachrichten, hub_einrichtung_* mit Ansicht, Schreiben nur mit einer Rückfrage · v6560 · Partner-Portal (Einladungen, Plätze und Team, Marke, Aufgaben, Meldungen lesen, Kunden einladen, Einladung zurückziehen, Platz geben, Aufgabe anlegen, erinnern, abschließen, Übergabe widerrufen, Meldungen gelesen), nur für Partner · v6570 · Makler-Hub 0.49.0 durchgereicht: hub_vorschlaege, hub_nachrichten, hub_einrichtung_* mit Ansicht, Schreiben nur mit einer Rückfrage · v6550 · Einrichtung über den Connector: Detailgrad (Einsteiger, Fortgeschritten, Experte) am Konto, Stammdaten für PDFs, Ersteinrichtung abschließen · v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
+const SERVER_VERSION = '7150';   /* v7150 · Sammelanfrage, Anzeigen aus Tabs, eigene Mailadresse bleibt, Exposé-Zuordnung mit Rückfrage */   /* v7120 · Akquise-Ablauf: akquise_grobeinschaetzung, akquise_vormerken, akquise_gegenpruefung mit Ansicht, Pipeline „Angefragt“, Regel (20) mit Chrome-Erweiterung · v6580 · Hinweis „ViVi verknüpfen“ einmal je Gespräch in den instructions und bei vivi_* ohne Token (mcp/viviHinweis.js) · v6570 · Makler-Hub 0.49.0 durchgereicht: hub_vorschlaege, hub_nachrichten, hub_einrichtung_* mit Ansicht, Schreiben nur mit einer Rückfrage · v6560 · Partner-Portal (Einladungen, Plätze und Team, Marke, Aufgaben, Meldungen lesen, Kunden einladen, Einladung zurückziehen, Platz geben, Aufgabe anlegen, erinnern, abschließen, Übergabe widerrufen, Meldungen gelesen), nur für Partner · v6570 · Makler-Hub 0.49.0 durchgereicht: hub_vorschlaege, hub_nachrichten, hub_einrichtung_* mit Ansicht, Schreiben nur mit einer Rückfrage · v6550 · Einrichtung über den Connector: Detailgrad (Einsteiger, Fortgeschritten, Experte) am Konto, Stammdaten für PDFs, Ersteinrichtung abschließen · v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -71,9 +71,11 @@ const ANLEITUNG = 'DealPilot ist die Software für Immobilieninvestoren (Kennzah
   + '(anlegen, erinnern, abschließen), Meldungen mit partner_meldungen. Plätze kaufen oder kündigen, Preise und Marke ändern nur in DealPilot.'   /* v6560 */   /* v6520 */
   /* v7120 · Akquise-Ablauf, Marcel 08.12.2026: Grobeinschätzung, Anfrage beim Anbieter, Unterlagen, Gegenprüfung */
   + ' (20) Akquise: mehrere Anzeigen (Links, Texte, Treffer der Suchaufträge) zuerst mit akquise_grobeinschaetzung einschätzen, nur mit Angaben, die in der Anzeige stehen, '
-  + 'keine Offerte vor dem Exposé. „Spannend, anfragen“ und „Nicht spannend“ über akquise_vormerken. Die Anfrage nach dem Exposé schickt der Nutzer selbst. '
-  + 'Hast du die Chrome-Erweiterung (Claude in Chrome), darfst du die Anzeige im Browser des Nutzers öffnen, auslesen und die Anfrage beim Anbieter abschicken: '
-  + 'je Anzeige vorher die Nachricht zeigen und ein ausdrückliches Ja einholen, Absender sind die Daten des Nutzers, danach akquise_vormerken mit angefragt true. '
+  + 'keine Offerte vor dem Exposé. „Lies die Anzeigen aus meinen offenen Tabs“: mit der Chrome-Erweiterung die offenen Tabs mit Immobilienanzeigen durchgehen (auch Privatanbieter), '
+  + 'je Anzeige Link und Eckdaten an akquise_grobeinschaetzung (herkunft tab), ohne Erweiterung den eingefügten Anzeigentext (text). '
+  + '„Spannend, anfragen“ und „Nicht spannend“ über akquise_vormerken, mehrere auf einmal über akquise_anfragen (alle Texte zeigen, ein Ja für alle). Die Anfrage trägt die Kennung DP-xxxxxx. '
+  + 'Hast du die Chrome-Erweiterung (Claude in Chrome), darfst du die Anzeige im Browser des Nutzers öffnen und die Anfrage beim Anbieter abschicken: '
+  + 'erst nach dem ausdrücklichen Ja zu genau diesen Texten, Mailadresse aus absender_mail, danach akquise_vormerken mit angefragt true (bei akquise_anfragen steht der Fall schon auf Angefragt). '
   + 'Ohne Chrome-Erweiterung sag: die Anfrage schickst du selbst. Nenne in Texten an den Nutzer und an Anbieter keinen Portalnamen. Unterlagen kommen über '
   + 'unterlagen_hochladen (neu true, DealPilot schwärzt auf dem Server), dann akquise_expose mit einlesen_vorgang und pipeline_id, danach zeigt akquise_gegenpruefung '
   + 'Anzeige gegen Exposé mit der Offerte.';
@@ -271,6 +273,7 @@ async function _pseudonymisieren(z, name, hubWerkzeug, x, art, extra) {
   if (!schwaerzen.betroffen(name, hubWerkzeug)) return x;
   const zo = schwaerzen.zuordnung(z.user_id, z.zugang_id);
   schwaerzen.eigeneAnschriftenSetzen(zo, await _eigeneAnschriften(z.user_id));
+  schwaerzen.eigeneMailsSetzen(zo, await require('./eigeneObjekte').eigeneMail(z.user_id));   /* v7150 · eigene Mailadresse bleibt */
   const opt = { mieter: schwaerzen.stufe() === 'alles', namenFelder: !!hubWerkzeug && !(extra && extra.ohneNamenFelder) };   /* v6570 · Hub-Einrichtung: Anbieter sind keine Menschen */
   return art === 'text' ? schwaerzen.textOderJson(zo, x, opt) : schwaerzen.struktur(zo, x, opt);
 }
@@ -514,7 +517,9 @@ async function postfachAufruf(id, z, args, t0) {
   if (!roh) return ende(false, postfach.hinweisErgebnis('kaputt', postfach.TEXT.kaputt));
   /* v7140 · Zuordnung zu wartenden Akquise-Fällen auf dem Klartext, VOR der Pseudonymisierung; zurück geht nur der eigene Fall */
   let faelle = [];
-  try { faelle = await require('./mcp/pipeline').mailsZuFaellen(z.user_id, postfach.rohMails(roh)); } catch (e) { faelle = []; }
+  try {   /* v7150 · nur, wenn das Konto die Zuordnung hat (services/akquisePostfach.js, Paketfrage bei Marcel) */
+    if (await require('./akquisePostfach').frei(z.user_id)) faelle = await require('./mcp/pipeline').mailsZuFaellen(z.user_id, postfach.rohMails(roh));
+  } catch (e) { faelle = []; }
   let sauber;
   try { sauber = await _pseudonymisieren(z, postfach.HUB_LISTE, true, roh, 'struktur'); } catch (e) { return ende(false, postfach.hinweisErgebnis('kaputt', 'Die Mailliste ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.')); }
   const schemas = {};

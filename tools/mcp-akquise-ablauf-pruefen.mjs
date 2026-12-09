@@ -214,7 +214,7 @@ ok(!PORTAL.test(ohneKommentar), 'akquise.html: kein Portalname');
 const PIPEJS = fs.readFileSync(B('services/mcp/pipeline.js'), 'utf8');
 ok(/angeschrieben:\s*'Angefragt'/.test(PIPEJS), 'Pipeline zeigt „Angefragt“ (intern angeschrieben)');
 const RPCJS = fs.readFileSync(B('services/mcpRpc.js'), 'utf8'), PRJS = fs.readFileSync(B('services/mcp/prompts.js'), 'utf8');
-ok(/\(20\) Akquise/.test(RPCJS) && /Chrome-Erweiterung/.test(RPCJS) && /ausdrückliches Ja/.test(RPCJS), 'Server-Anleitung Regel (20): Chrome-Erweiterung nur mit ausdrücklichem Ja je Anfrage');
+ok(/\(20\) Akquise/.test(RPCJS) && /Chrome-Erweiterung/.test(RPCJS) && /ausdrücklichen? Ja/.test(RPCJS), 'Server-Anleitung Regel (20): Chrome-Erweiterung nur mit ausdrücklichem Ja je Anfrage');
 ok(/akquise_anzeigen_pruefen/.test(PRJS) && /Chrome-Erweiterung/.test(PRJS), 'geführter Ablauf akquise_anzeigen_pruefen (auch ChatGPT)');
 const regel20 = (RPCJS.match(/\(20\) Akquise[\s\S]*?Offerte\.'/) || [''])[0];
 ok(regel20 && !PORTAL.test(regel20) && !/[–—]/.test(regel20), 'Regel (20) ohne Portalnamen und ohne „–“');
@@ -275,7 +275,7 @@ ok(AE && AE.kennung === 'DP-A1B2C3' && /DP-A1B2C3/.test(AE.betreff) && /Bitte la
 ok(strichSemi([AE.text, AE.betreff, AE.absender, AE.senden]).length === 0 && portale([AE.text]).length === 0 && !/@/.test(JSON.stringify(AE)), 'Anfrage-Entwurf ohne „–“, „;“, Portalnamen und ohne Mailadresse');
 ok(P7.karte({ id: UID, status: 'angeschrieben', quelle: 'manuell', daten: {}, ereignisse: [] }, null, false).kennung === 'DP-A1B2C3', 'Pipeline-Karte zeigt die Kennung');
 const GJ = fs.readFileSync(B('services/mcp/grob.js'), 'utf8');
-ok(/const anfrage = wahl === 'anfragen' \? P\.anfrageEntwurf\(z\)/.test(GJ) && /anfrage: anfrage && !angefragt/.test(GJ), 'akquise_vormerken (anfragen) liefert den Anfrage-Entwurf mit Kennung');
+ok(/const anfrage = wahl === 'anfragen' \? P\.anfrageEntwurf\(z, \{ mail: mail \}\)/.test(GJ) && /anfrage: anfrage && !angefragt/.test(GJ), 'akquise_vormerken (anfragen) liefert den Anfrage-Entwurf mit Kennung');
 ok(/Kennung ' \+ ken/.test(AHTML) && /mit der Kennung/.test(AHTML), 'Ansicht: „Anfrage vorbereiten“ trägt die Kennung in den Chat');
 const POOLK = []; const altQK = POOL._q;
 POOL._q = async (sql, w) => { POOLK.push({ sql: sql, w: w }); return { rowCount: 0, rows: [] }; };
@@ -318,7 +318,154 @@ ok(/function abschluss\(e\)/.test(AHTML) && /in der Pipeline vorgemerkt/.test(AH
 const neueTexte = [EHTML.match(/'Schätz diese[^\n]*/)[0], (PFH.match(/<b>Akquise<\/b>[^\n]*/) || [''])[0], (QH.match(/'Ich habe Unterlagen[^\n]*\n[^\n]*\n[^\n]*/) || [''])[0]];
 ok(strichSemi(neueTexte).length === 0 && portale(neueTexte).length === 0, 'neue Kundentexte ohne „–“, „;“ und Portalnamen');
 const uriVon = (datei) => (fs.readFileSync(B('services/mcp/' + datei), 'utf8').match(/const UI_URI = '([^']+)'/) || [])[1];
-ok(['grob.js', 'quickcheck.js', 'eingabe.js', 'postfach.js'].every((d) => /-v7140\.html$/.test(uriVon(d) || '')), 'geänderte Ansichten tragen den neuen Namen v7140 (Akquise, Quick-Check, Eingabe, Postfach)');
+ok(['grob.js', 'quickcheck.js', 'eingabe.js', 'postfach.js'].every((d) => /-v71[45]0\.html$/.test(uriVon(d) || '')), 'geänderte Ansichten tragen den neuen Namen v7140/v7150 (Akquise, Quick-Check, Eingabe, Postfach)');
+
+console.log('8 · v7150 Sammelanfrage, eigene Mailadresse, Anzeigen aus Tabs, Exposé aus dem Hub-Postfach');
+/* 8a · Schwärzung: die EIGENE Mailadresse bleibt, jede fremde wird [E-Mail n] */
+const SW8 = require(B("services/mcpSchwaerzen.js"));
+const zoM = SW8.zuordnung('u-mail-pruefer', 'z1');
+SW8.eigeneMailsSetzen(zoM, ['Nutzer@Example.test']);
+const tM = SW8.text(zoM, 'Antwort an nutzer@example.test, Kopie an makler@example.test und nutzer@example.test.evil');
+ok(/nutzer@example\.test,/.test(tM) && /\[E-Mail \d+\] und/.test(tM) && !/makler@example\.test/.test(tM), 'eigene Mailadresse bleibt im Klartext (auch bei anderer Schreibweise), die des Maklers wird [E-Mail n] (' + tM + ')');
+ok(!/nutzer@example\.test\.evil/.test(tM), 'Gegenprobe: eine längere Adresse, die mit der eigenen beginnt, wird geschwärzt');
+const sM = SW8.struktur(zoM, { absender_mail: 'nutzer@example.test', email: 'dritte@example.test', an: 'nutzer@example.test' }, { mieter: true, namenFelder: true });
+ok(sM.absender_mail === 'nutzer@example.test' && /^\[E-Mail \d+\]$/.test(sM.email), 'Struktur: Feld absender_mail bleibt, Feld email eines Dritten wird ersetzt');
+const zoN = SW8.zuordnung('u-mail-pruefer-2', 'z1');
+ok(/^\[E-Mail \d+\]$/.test(SW8.struktur(zoN, { email: 'nutzer@example.test' }, {}).email), 'Gegenprobe: ohne gesetzte eigene Adresse wird auch sie geschwärzt (je Konto getrennt)');
+SW8.eigeneMailsSetzen(zoN, ['kein-mail', '', null, 'x@y']);
+ok(zoN.eigeneMails.size === 0, 'nur gültige Adressen zählen als eigene');
+ok(/eigeneMailsSetzen\(zo, await require\('\.\/eigeneObjekte'\)\.eigeneMail\(z\.user_id\)\)/.test(RPCJS), 'mcpRpc setzt die eigene Mailadresse vor jeder Schwärzung');
+const EO = require(B('services/eigeneObjekte.js'));
+let eoSql = null; EO._setzeAbfrage(async (sql, w) => { eoSql = { sql: sql, w: w }; return { rows: [{ email: 'nutzer@example.test' }] }; });
+const eoM = await EO.eigeneMail('u-eo');
+ok(eoM[0] === 'nutzer@example.test' && /FROM users WHERE id = \$1/.test(eoSql.sql) && eoSql.w[0] === 'u-eo', 'eigeneMail liest nur die Anmeldeadresse des eigenen Kontos');
+EO._setzeAbfrage(null);
+
+/* 8b · Anfrage-Entwurf mit eigener Mailadresse */
+const AEm = P7.anfrageEntwurf({ id: UID, titel: 'Zweifamilienhaus mit Garten', adresse: '32423 Minden' }, { mail: 'nutzer@example.test' });
+ok(AEm.absender_mail === 'nutzer@example.test' && /absender_mail/.test(AEm.absender), 'Anfrage-Entwurf trägt die eigene Mailadresse (absender_mail)');
+ok(!/@/.test(JSON.stringify(P7.anfrageEntwurf({ id: UID, titel: 'X' }))), 'Gegenprobe: ohne Mail keine Adresse im Entwurf');
+
+/* 8c · Sammelanfrage: ein Ja für die ganze Liste */
+const ANL = [];
+const fakeP = Object.assign(Object.create(P7), {
+  holen: async () => null,
+  fallAnlegen: async (u, f) => { ANL.push(f); return { neu: true, zeile: { id: f.id || 'ohne-id', status: f.status, titel: f.titel, inserat_link: f.inserat_link, daten: {}, ereignisse: [] } }; },
+  aendern: async (u, id, felder) => ({ id: id, status: felder.status || 'angeschrieben', titel: 'x', daten: {}, ereignisse: [] }),
+  aufgabe: async () => null, karte: () => ({}) });
+let uuidN = 0;
+GR._setzeDeps({ profil: async () => PROFIL, bwkProfil: async () => null, mieteAnnehmen: () => false, pipeline: () => fakeP, jetzt: () => Date.parse('2026-12-09T10:00:00Z'),
+  eigeneMail: async () => 'nutzer@example.test', uuid: () => ['a1b2c3d4-0000-4000-8000-00000000000' + (++uuidN), 'b1b2c3d4-0000-4000-8000-00000000000' + (++uuidN)][uuidN % 2] });
+const SAM = { anzeigen: [
+  { anzeige: { titel: 'Eigentumswohnung, 3 Zimmer', link: 'https://example.test/a', kaufpreis: 129000, plz: '32657', ort: 'Lemgo' }, grob: { score: 63, stufe: 'Solide' } },
+  { anzeige: { titel: 'Mehrfamilienhaus', link: 'https://example.test/b', kaufpreis: 595000, plz: '32052', ort: 'Herford' }, grob: { score: 72, stufe: 'Gut' } }] };
+const WA = GR.WERKZEUGE.find((w) => w.name === 'akquise_anfragen');
+ok(WA && WA.stufe === 'schreiben' && WA.parameter.properties.anzeigen.maxItems === 10, 'Werkzeug akquise_anfragen: schreibend, höchstens 10 Anzeigen');
+const BE = require(B('services/mcp/bestaetigung.js'));
+GR.registrieren([]);
+const vs = await BE.VORSCHAU.akquise_anfragen(ctx, Object.assign({}, SAM, { _ids: ['c0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002'] }), WA);
+const vE = vs.ergebnis || {};
+ok(vE.vorschau === true && vE.anfragen.length === 2 && vE.anfragen.every((x) => /^DP-[0-9A-F]{6}$/.test(x.kennung) && x.text.indexOf(x.kennung) >= 0 && x.link), 'Vorschau zeigt beide Texte mit eigener Kennung und Link');
+ok(/Ein Ja gilt für alle 2/.test(vE.bestaetigungsfrage) && /deiner Mailadresse/.test(vE.bestaetigungsfrage), 'Frage: ein Ja gilt für alle 2, mit deiner Mailadresse');
+ok(!('_ids' in vE) && Array.isArray(vs.ausfuehren._ids) && vs.ausfuehren._ids.length === 2 && vs.ausfuehren._sammel === true, 'ids der neuen Fälle nur in der gespeicherten Ausführung, nicht im Ergebnis an Claude');
+ok(vs.ausfuehren._ids.every((id) => !/^c0000000/.test(id)), 'Gegenprobe: vom Client mitgeschickte ids werden verworfen');
+ok(vE.anfragen.map((x) => x.kennung).join() === vs.ausfuehren._ids.map((id) => P7.kennung(id)).join(), 'Kennungen der Vorschau = Kennungen der späteren Fälle');
+ANL.length = 0;
+const ex = await WA.fn(ctx, Object.assign({}, vs.ausfuehren, { bestaetigt: true }));
+ok(ex.ok === true && ex.anzahl === 2 && ANL.length === 2 && ANL.map((f) => f.id).join() === vs.ausfuehren._ids.join(), 'nach dem einen Ja: beide Fälle mit genau den ids der Vorschau angelegt');
+ok(ANL.every((f) => f.status === 'angeschrieben') && ex.anfragen.every((x) => x.status_wort === 'Angefragt' && x.text && x.kennung), 'beide stehen auf Angefragt, Texte und Kennungen kommen zum Senden zurück');
+ok(ex.absender_mail === 'nutzer@example.test' && /nicht raten/.test(ex.hinweis) && /akquise_status_setzen auf Treffer/.test(ex.hinweis), 'Ergebnis: eigene Mailadresse und Weg zurück, wenn das Senden scheitert');
+ANL.length = 0;
+const fremdIds = await WA.fn(ctx, Object.assign({}, SAM, { bestaetigt: true, _ids: ['c0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002'] }));
+ok(ANL.every((f) => !/^c0000000/.test(f.id)), 'Gegenprobe: ids ohne die gespeicherte Ausführung (_sammel) zählen nicht');
+const elf = await WA.fn(ctx, { anzeigen: Array.from({ length: 11 }, () => SAM.anzeigen[0]) });
+ok(elf.ok === false && /Höchstens 10/.test(elf.hinweis), 'Gegenprobe: 11 Anzeigen werden abgewiesen');
+ok(strichSemi([vE.bestaetigungsfrage, ex.hinweis].concat(vE.anfragen.map((x) => x.text))).length === 0 && portale([vE.bestaetigungsfrage, ex.hinweis]).length === 0, 'Texte der Sammelanfrage ohne „–“, „;“ und Portalnamen');
+/* fallAnlegen nimmt eine id nur als UUID v4 */
+const SQLF = []; const altQF = POOL._q;
+POOL._q = async (sql, w) => { SQLF.push({ sql: sql, w: w }); return { rowCount: 1, rows: [{ id: w[w.length - 1] }] }; };
+await P7.fallAnlegen('u1', { titel: 'A', id: 'a1b2c3d4-0000-4000-8000-000000000009' });
+await P7.fallAnlegen('u1', { titel: 'B', id: "x'; DROP TABLE" });
+POOL._q = altQF;
+ok(/^INSERT INTO akquise_pipeline \(id, user_id/.test(SQLF[0].sql) && SQLF[0].w[17] === 'a1b2c3d4-0000-4000-8000-000000000009', 'fallAnlegen setzt eine vorgegebene UUID als id');
+ok(/^INSERT INTO akquise_pipeline \(user_id/.test(SQLF[1].sql) && SQLF[1].w.length === 17, 'Gegenprobe: keine UUID → keine vorgegebene id');
+const AHT = fs.readFileSync(B('services/mcp/ui/akquise.html'), 'utf8');
+ok(/Mehrere gemeinsam anfragen/.test(AHT) && /akquise_anfragen/.test(AHT) && /ein Ja gilt für alle/.test(AHT), 'Ansicht: Knopf „Mehrere gemeinsam anfragen“ bittet um akquise_anfragen');
+GR._setzeDeps({ profil: async () => PROFIL, bwkProfil: async () => null, mieteAnnehmen: () => false, pipeline: () => PIPE, jetzt: () => Date.parse('2026-12-08T10:00:00Z') });
+
+/* 8d · Anzeigen aus offenen Tabs bzw. eingefügtem Text */
+const AT = GR.ausText('Schöne Eigentumswohnung, 3 Zimmer\nKaufpreis: 129.000 €\nWohnfläche ca. 68,5 m²\nBaujahr 1972\nHausgeld 290 €\n32657 Lemgo (Brake)\nKaltmiete 485 € monatlich\nProvision 3,57 % inkl. MwSt.\nTel. 0171 2345678');
+ok(AT.kaufpreis === 129000 && AT.wohnflaeche === 68.5 && AT.zimmer === 3 && AT.baujahr === 1972 && AT.hausgeld_monat === 290 && AT.nettokaltmiete_monat === 485 && AT.makler_prozent === 3.57
+  && AT.plz === '32657' && /^Lemgo/.test(AT.ort) && AT.objektart === 'ETW', 'Anzeigentext: beschriftete Werte gelesen (' + JSON.stringify(AT) + ')');
+const AT2 = GR.ausText('Mehrfamilienhaus mit 6 Wohnungen, Mieteinnahmen p.a. 32.160 €, provisionsfrei, Grundstück 780 m²');
+ok(AT2.nettokaltmiete_monat === 2680 && AT2.einheiten === 6 && AT2.makler_prozent === 0 && AT2.grundstueck_m2 === 780 && AT2.objektart === 'MFH', 'Jahresmiete durch 12, provisionsfrei = 0 %, Wohnungen, Grundstück');
+ok(Object.keys(GR.ausText('Tolle Wohnung 129.000 68 3 1972')).length === 0, 'Gegenprobe: unbeschriftete Zahlen werden nicht geraten');
+ok(GR.mitText({ kaufpreis: 120000, text: 'Kaufpreis 129.000 €, 3 Zimmer' }).roh.kaufpreis === 120000, 'Gegenprobe: eine übergebene Angabe schlägt den Text');
+const gTab = await GR.WERKZEUGE.find((w) => w.name === 'akquise_grobeinschaetzung').fn(ctx, { angaben: FIN, angebote: [
+  { link: 'https://example.test/c', herkunft: 'text', text: 'Eigentumswohnung\nKaufpreis 129.000 €\nWohnfläche 68 m²\nBaujahr 1972\nKaltmiete 485 €\n32657 Lemgo (Brake)\nIhr Ansprechpartner Max Beispiel, Tel. 0171 2345678' },
+  { titel: 'Haus aus Tab', herkunft: 'tab', kaufpreis: 289000, wohnflaeche: 140, plz: '32105', ort: 'Bad Salzuflen', objektart: 'EFH', baujahr: 1985 }] });
+const kT = (gTab.karten || [])[0] || {}, kT2 = (gTab.karten || [])[1] || {};
+ok(kT.gerechnet === true && kT.kaufpreis_eur === 129000 && kT.gelesen === 'aus eingefügtem Anzeigentext' && (kT.aus_text || []).length >= 5, 'eingefügter Text: gerechnet, gekennzeichnet, ' + (kT.aus_text || []).length + ' Angaben übernommen');
+ok(/Stadtgebiet Brake in Lemgo/.test(kT.ortskern || ''), 'Stadtgebiet aus dem Text: „Lage angenommen: Stadtgebiet Brake in Lemgo“');
+ok(kT2.gelesen === 'aus Anzeige gelesen', 'Anzeige aus einem Tab: „aus Anzeige gelesen“');
+ok(!/Max Beispiel|0171/.test(JSON.stringify(gTab)), 'der Anzeigentext (mit Namen und Telefon) kommt nicht zurück und wird nicht gespeichert');
+ok(!('text' in ((kT.vormerken && kT.vormerken.anfragen.arguments.anzeige) || {})), 'vormerken trägt den Text nicht weiter');
+const DESC = GR.WERKZEUGE.find((w) => w.name === 'akquise_grobeinschaetzung').beschreibung;
+ok(/offenen Tabs/.test(DESC) && /Chrome-Erweiterung/.test(DESC) && /Anzeigentext einzufügen/.test(DESC) && /keine Portalnamen/.test(DESC) && portale([DESC]).length === 0, 'Werkzeugbeschreibung: Tabs mit Chrome-Erweiterung, sonst Text einfügen, keine Portalnamen');
+
+/* 8e · Exposé aus dem Hub-Postfach: Zahlen-Zuordnung, Rückfrage statt neuem Fall, Merkmal */
+const AP = require(B('services/akquisePostfach.js'));
+const altModus = process.env.AKQUISE_POSTFACH_MODUS;
+delete process.env.AKQUISE_POSTFACH_MODUS;
+ok(AP.modus() === 'immer' && await AP.frei('u') === true, 'Vorgabe: Zuordnung für jedes Konto mit Hub (Paketfrage offen)');
+process.env.AKQUISE_POSTFACH_MODUS = 'investor';
+AP._setze({ linien: async () => ({ linien: ['makler'] }) });
+ok(await AP.frei('u') === false, 'Modus investor: ohne Linie Investor keine Zuordnung');
+AP._setze({ linien: async () => ({ linien: ['makler', 'investor'] }) });
+ok(await AP.frei('u') === true, 'Modus investor: mit Linie Investor');
+process.env.AKQUISE_POSTFACH_MODUS = 'merkmal';
+AP._setze({ plan: async () => ({ plan_features: {} }) });
+ok(await AP.frei('u') === false, 'Modus merkmal: ohne Plan-Merkmal akquise_postfach keine Zuordnung');
+AP._setze({ plan: async () => { throw new Error('kaputt'); } });
+ok(await AP.frei('u') === false, 'Gegenprobe: Plan nicht lesbar = nicht frei');
+process.env.AKQUISE_POSTFACH_MODUS = 'aus';
+ok(await AP.frei('u') === false, 'Modus aus');
+if (altModus === undefined) delete process.env.AKQUISE_POSTFACH_MODUS; else process.env.AKQUISE_POSTFACH_MODUS = altModus;
+ok(/if \(await require\('\.\/akquisePostfach'\)\.frei\(z\.user_id\)\) faelle = /.test(RPCJS), 'Postfach-Marke nur, wenn das Konto die Zuordnung hat');
+const WART = [{ id: 'aaaaaaaa-0000-4000-8000-000000000001', status: 'angeschrieben', titel: 'Eigentumswohnung', adresse: '32657 Lemgo', kaufpreis: 129000, wohnflaeche: 68, daten: { anzeige: { zimmer: 3 } }, ereignisse: [] },
+  { id: 'bbbbbbbb-0000-4000-8000-000000000002', status: 'angeschrieben', titel: 'Eigentumswohnung', adresse: '32657 Lemgo', kaufpreis: 189000, wohnflaeche: 90, daten: {}, ereignisse: [] }];
+const lauf = async (eck, args, frei) => {
+  const Q = []; const alt = POOL._q;
+  P7._setzeDeps({ postfachFrei: async () => frei !== false, appLink: () => null, hub: () => ({}) });
+  POOL._q = async (sql, w) => { Q.push(sql); if (/status = ANY\(\$2\)/.test(sql)) return { rowCount: WART.length, rows: WART };
+    if (/^SELECT \* FROM akquise_pipeline WHERE id = \$1|WHERE user_id = \$1 AND id = \$2/.test(sql)) return { rowCount: 1, rows: [WART.find((x) => x.id === w[1] || x.id === w[0]) || WART[0]] };
+    if (/^UPDATE/.test(sql)) return { rowCount: 1, rows: [WART[0]] };
+    if (/^INSERT INTO akquise_pipeline/.test(sql)) return { rowCount: 1, rows: [{ id: 'cccccccc-0000-4000-8000-000000000003', status: 'expose_erhalten', titel: 'Exposé', daten: {}, ereignisse: [] }] };
+    return { rowCount: 0, rows: [] }; };
+  let z = null; try { z = await P7.exposeZuordnen({ userId: 'u-pruefer', kanal: 'hub' }, args, { vorgang: 'eeeeeeee-0000-4000-8000-000000000001', eckdaten: eck, quickcheck: {} }); } catch (e) { z = { fehler: String(e.message) }; }
+  POOL._q = alt; P7._setzeDeps(null);
+  return { z: z, Q: Q };
+};
+const L1 = await lauf({ kaufpreis_eur: 129000, wohnflaeche_m2: 68, zimmer: 3, plz: '32657', ort: 'Lemgo', objektart: 'ETW' }, { betreff: 'Exposé Wohnung' });
+ok(L1.z && L1.z.zugeordnet_ueber === 'zahlen' && L1.z.pipeline_id === WART[0].id && !L1.Q.some((s) => /^INSERT/.test(s)), 'Exposé mit Preis, Fläche, Zimmer, PLZ: dem richtigen angefragten Fall zugeordnet, kein neuer Fall (' + JSON.stringify(L1.z && (L1.z.zugeordnet_ueber || L1.z.fehler)) + ')');
+const L2 = await lauf({ plz: '32657', ort: 'Lemgo', objektart: 'ETW' }, { betreff: 'Exposé Wohnung' });
+ok(L2.z && L2.z.pipeline_id === null && L2.z.zuordnung_unklar && L2.z.zuordnung_unklar.kandidaten.length === 2 && !L2.Q.some((s) => /^INSERT/.test(s)), 'nur Ort und Art: Rückfrage mit beiden Kandidaten, KEIN neuer Fall');
+ok(L2.z && L2.z.naechste_aufrufe.length === 3 && L2.z.naechste_aufrufe.every((x) => x.name === 'akquise_expose' && x.arguments.einlesen_vorgang) && L2.z.naechste_aufrufe[2].arguments.neuer_fall === true
+  && /^Exposé zuordnen/.test(L2.z.aufgabe_vorschlag.titel), 'Rückfrage: je Kandidat ein Aufruf, dazu „neuer Fall“, Aufgabe „Exposé zuordnen“ für den Hub');
+ok(strichSemi([L2.z.so_sagen, L2.z.zuordnung_unklar.text]).length === 0, 'Rückfrage-Text ohne „–“ und „;“');
+const L5 = await lauf({ plz: '32657', ort: 'Lemgo', objektart: 'ETW', zimmer: 3 }, { betreff: 'Exposé Wohnung' });
+ok(L5.z && L5.z.pipeline_id === null && L5.z.zuordnung_unklar && L5.z.zuordnung_unklar.kandidaten.length === 1 && L5.z.zuordnung_unklar.kandidaten[0].pipeline_id === WART[0].id,
+  'vorne, aber nur Güte mittel (ohne Preis und Fläche): Rückfrage mit dem einen Kandidaten statt Zuordnung');
+const L3 = await lauf({ plz: '32657', ort: 'Lemgo', objektart: 'ETW' }, { betreff: 'Exposé Wohnung', neuer_fall: true });
+ok(L3.z && L3.z.zugeordnet_ueber === 'neu' && !L3.z.zuordnung_unklar && L3.Q.some((s) => /^INSERT/.test(s)), 'neuer_fall true: keine Rückfrage, neuer Fall');
+const L4 = await lauf({ kaufpreis_eur: 129000, wohnflaeche_m2: 68, zimmer: 3, plz: '32657', ort: 'Lemgo', objektart: 'ETW' }, { betreff: 'Exposé Wohnung' }, false);
+ok(L4.z && L4.z.zugeordnet_ueber === 'neu' && !L4.Q.some((s) => /status = ANY\(\$2\)/.test(s)), 'Gegenprobe: ohne Zuordnung im Paket (Merkmal) keine Zahlen-Zuordnung, Verhalten wie vor v7150');
+const STJ = fs.readFileSync(B('services/mcp/steuerung.js'), 'utf8');
+ok(/if \(z\.zuordnung_unklar\) \{ erg\.zuordnung_unklar = z\.zuordnung_unklar/.test(STJ), 'akquise_expose zeigt die Rückfrage oben im Ergebnis');
+const AKJ7 = fs.readFileSync(B('services/mcp/akquise.js'), 'utf8');
+ok(/neuer_fall: \{ type: 'boolean'/.test(AKJ7), 'akquise_expose nimmt neuer_fall an');
+const VERTRAG = fs.readFileSync(path.join(WURZEL, 'Dateien/Makler-Hub/Hub-nach-DealPilot.md'), 'utf8');
+ok(/### 9f\. Exposé aus dem Postfach/.test(VERTRAG) && /zuordnung_unklar/.test(VERTRAG) && /AKQUISE_POSTFACH_MODUS/.test(VERTRAG), 'Hub-Vertrag beschreibt Betreff, Rückfrage und Modus (Abschnitt 9f)');
 
 console.log('Gegenproben');
 const zweiL = P7.mailFall({ betreff: 'Ihre Anfrage: Eigentumswohnung in Lemgo', art: 'expose' }, FL.concat([{ id: 'p4', status: 'angeschrieben', titel: 'Eigentumswohnung mit Garten', adresse: '32657 Lemgo', ereignisse: [] }]));

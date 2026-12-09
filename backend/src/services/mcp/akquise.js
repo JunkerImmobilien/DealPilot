@@ -618,6 +618,7 @@ const WERKZEUGE = [
       mime: { type: 'string', maxLength: 80, description: 'application/pdf, image/jpeg, image/png oder image/webp' },
       quelle: { type: 'string', maxLength: 80, description: 'Herkunft, z. B. Akquise-Postfach oder Drive' },
       vorgang_ref: { type: 'string', maxLength: 120, description: 'Kennung des Vorgangs im Hub (z. B. Mail-Id), wird nur gemerkt' },
+      neuer_fall: { type: 'boolean', description: 'v7150 · true: das Exposé gehört zu keinem angefragten Fall, DealPilot legt einen neuen an (nach der Rückfrage zuordnung_unklar)' },
       betreff: { type: 'string', maxLength: 300, description: 'v7140 · Betreff der Mail, in der das Exposé kam. Steht dort die Kennung der Anfrage (DP-xxxxxx), ordnet DealPilot den Fall darüber zu' },
       einlesen_vorgang: { type: 'string', maxLength: 40, description: 'v7120 · vorgang aus unterlagen_hochladen (neu true), nachdem der Nutzer die Unterlagen über den Link hochgeladen hat: DealPilot hat sie dort gelesen und auf dem Server geschwärzt' },
       pipeline_id: { type: 'string', maxLength: 40, description: 'v6150 · Akquise-Fall, zu dem das Exposé gehört (aus akquise_pipeline bzw. ref der Hub-Aufgabe). Ohne Angabe ordnet DealPilot selbst zu (Inserat, Anschrift, PLZ und Preis)' },
