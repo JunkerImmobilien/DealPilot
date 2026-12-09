@@ -8,6 +8,11 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## Abnahme landing-beispiele-1: Film „Akquise mit Claude“ und Beispielberichte Westerfeldstr. 146 (Marcel)
+- Auf Staging fertig (7fd4ac972): claude-chatgpt.html Kopf mit Film, Block #beispielberichte unter „Was das Objekt wert ist“, index.html #claude Film statt Bild. Bilder und veränderte Werte: `Dateien/Demos/landing-beispielberichte-2026-12-09/LIESMICH.md`.
+- **BLOCKIERT:** wartet auf Marcels Abnahme (echte Adresse, neue Optik). Danach `NUR_STAGING = false` in `landing-beispiele.js`, Buster hoch, `frontend/landing/medien/beispiele/` per scp auf Prod.
+- Befund dabei: Profi-Bericht nennt im Rechenweg der Marktpreisindikation „(GeoMap-Quartile)“ im Fließtext (Text aus dem mb-Backend), nach der Regel vom 26.11. nur im Quellenblock.
+
 ## Akquise-Übernahme: Hausgeld, Energieausweis-Felder, Portfolio-Stand (Befund Dreh 09.12.2026)
 - `akquise_anlegen` übernimmt das Hausgeld aus Exposé/Quick-Check nicht, das Objekt hat danach keinen Score.
 - Energieausweis eingelesen: Gültigkeit, Heizungsart, Baujahr der Heizung landen nicht in Feldern. Teilungserklärung liefert „1 Wohneinheit“.

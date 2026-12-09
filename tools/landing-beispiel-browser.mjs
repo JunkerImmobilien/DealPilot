@@ -7,6 +7,7 @@
  *
  *   node tools/landing-beispiel-browser.mjs messen [--speichern]  Objekt laden (optional speichern), Kennzahlen und Scores
  *   node tools/landing-beispiel-browser.mjs bericht           Marktbericht Stufe 3 fuer das Objekt abrufen (wie der Knopf)
+ *   node tools/landing-beispiel-browser.mjs film [--seite=index.html]  Film anklicken, Quelle aus videos.json und Laden pruefen
  *   node tools/landing-beispiel-browser.mjs landing --bilder=<ordner> [--seite=claude-chatgpt.html]
  *                                                             Landing auf Staging bei 1280 und 390 px fotografieren und messen
  */
@@ -26,7 +27,7 @@ const args = Object.fromEntries(process.argv.slice(3).map((a) => { const m = a.m
 const schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let K = null;
-if (MODUS !== 'landing') {
+if (MODUS === 'messen' || MODUS === 'bericht') {
   K = JSON.parse(execSync(`ssh ${SERVER} "docker exec dealpilot-backend cat /tmp/landing-beispiel-token.json"`).toString());
 }
 
@@ -99,6 +100,17 @@ if (MODUS === 'messen') {
   console.log(JSON.stringify(await ev(MESSUNG), null, 1));
   if (konsole.length) console.log(konsole.slice(0, 5).join('\n'));
   ende(0);
+} else if (MODUS === 'film') {
+  /* Film abspielen: Klick auf das Vorschaubild, Quelle muss aus videos.json kommen und laden */
+  const seite = typeof args.seite === 'string' ? args.seite : 'claude-chatgpt.html';
+  await cdp('Page.navigate', { url: LANDING + '/' + seite + '?_=' + Date.now() });
+  await schlaf(5000);
+  await ev(`var b = document.querySelector('[data-vt-film] .lbf-start'); if (b) b.click(); return !!b;`);
+  await schlaf(6000);
+  console.log(JSON.stringify(await ev(`var v = document.querySelector('[data-vt-film] video'); if (!v) return null;
+    var j = await (await fetch('assets/videothek/videos.json', { cache: 'no-cache' })).json(); var e = j.videos.filter(function (x) { return x.id === v.closest('[data-vt-film]').getAttribute('data-vt-film'); })[0];
+    return { src: v.currentSrc, ausJson: !!e && (v.currentSrc.indexOf(e.datei_ton) >= 0 || v.currentSrc.indexOf(e.datei) >= 0), readyState: v.readyState, fehler: v.error && v.error.code, dauer: v.duration, laeuft: !v.paused, zeit: v.currentTime };`)));
+  ende(0);
 } else if (MODUS === 'landing') {
   const seite = typeof args.seite === 'string' ? args.seite : 'claude-chatgpt.html';
   const ziel = path.resolve(WURZEL, typeof args.bilder === 'string' ? args.bilder : 'Dateien/Demos/landing-beispielberichte-2026-12-09');
@@ -117,10 +129,15 @@ if (MODUS === 'messen') {
       return o;`);
     console.log(breite + ' px ' + JSON.stringify(m));
     for (const a of anker) {
-      const da = await ev(`var e = document.querySelector(${JSON.stringify(a)}); if (!e || e.hidden) return 0; e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); return 1;`);
-      if (!da) continue;
-      await schlaf(1500);
-      await bild(path.join(ziel, seite.replace(/\.html$/, '') + '-' + a.replace(/[^a-z0-9-]/gi, '') + '-' + breite + '.png'));
+      /* Bereich per Clip aus der ganzen Seite (die Landing scrollt weich, ein Bild nach scrollIntoView zeigte noch den Kopf) */
+      const r = await ev(`var e = document.querySelector(${JSON.stringify(a)}); if (!e || e.hidden) return null; var s = e.closest('.sk') || e;
+        Array.prototype.forEach.call(document.querySelectorAll('img[loading=lazy]'), function (i) { i.loading = 'eager'; });
+        var q = s.getBoundingClientRect(); return { y: Math.max(0, q.top + scrollY - 20), h: Math.min(q.height + 40, 5000) };`);
+      if (!r) continue;
+      await schlaf(2500);
+      const shot = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: r.y, width: breite, height: r.h, scale: 1 } });
+      fs.mkdirSync(ziel, { recursive: true });
+      fs.writeFileSync(path.join(ziel, seite.replace(/\.html$/, '') + '-' + a.replace(/[^a-z0-9-]/gi, '') + '-' + breite + '.png'), Buffer.from(shot.result.data, 'base64'));
     }
   }
   if (konsole.length) console.log(konsole.slice(0, 5).join('\n'));
