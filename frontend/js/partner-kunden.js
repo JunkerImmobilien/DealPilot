@@ -393,7 +393,7 @@
     return l;
   }
   /* Optik der Reiter ablesen, nicht nachbauen (Skin, Layout-Variante, hell/dunkel, Partnermarke).
-     P-28 · Marcel 09.12.2026: Vorbild ist die Objekt-Reiterleiste (nav.tabs.eig-tabs, Geschwister NACH der Haupt-Leiste). Von v3390 bis vor P-28
+     P-28 · Marcel 09.12.2026: Vorbild ist die Objekt-Reiterleiste (nav.tabs der Eigennutzer-Leiste, Geschwister NACH der Haupt-Leiste). Von v3390 bis vor P-28
      wurde vom .tab der Haupt-Leiste abgelesen - dort greifen die Regeln „header.hdr + nav.tabs .tab“ (12,5 px, 11/12 px Abstand,
      Icon 15 px in Textfarbe), gemessen anders als die Objekt-Leiste (12 px, 14/16 px, Icon 18 px in der Markenfarbe, inaktiv 0,75).
      Deshalb eine Probe mit den echten Klassen an derselben Stelle: einfügen, ablesen, sofort wieder entfernen (kein Bild dazwischen,
