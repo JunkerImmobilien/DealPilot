@@ -47265,3 +47265,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** 7fd4ac972 (+ Werkzeug-Nachtrag), per push und git pull auf Staging (deploy-staging.ps1 brach wegen fremder ungesicherter Änderungen im Arbeitsordner ab).
 - **Nachweis:** headless, eigenes Profil: 1280 und 390 px ohne Querlauf, Bilder geladen, Film spielt (Quelle aus videos.json, readyState 4). PDFs mit dem PDF-Dienst aus einer Kopie im Konto `beispiel@landing-beispiel.dealpilot.test` (Bericht 707). Prüfer: sitemap-lastmod, landing-schema-pruefen (216 Punkte sauber), buster-ebenen RC 0, gold-audit RC 0.
 - **Rest:** Abnahme durch Marcel, danach Sperre aus und Medien auf Prod. GeoMap-Nennung im Profi-Bericht (Backlog).
+
+## Rollout-Journal · 09.12.2026 · P-28 Partner-Cockpit-Reiterleiste wie die Objekt-Reiterleiste (nur Staging)
+- **Was:** `partner-kunden.js` liest die Reiter-Optik von einer Probe `nav.tabs > .tab > .tab-ico/.tab-lbl` an der Stelle der Objekt-Leiste (statt vom .tab der Haupt-Leiste, das die header.hdr-Nachbarregeln trägt), Icons 18 px aus `Icons`, Markenfarbe, Umbruch auf Desktop, unter 700 px gleich breite Icon-Reiter, Neuablesen bei Größenwechsel. Buster `P-28`.
+- **Commit:** c3e2d77b7, per push und git pull auf Staging (deploy-staging.ps1 brach wegen fremder ungesicherter Änderungen ab).
+- **Nachweis:** headless (eigenes Profil, schreibende API abgewiesen), Partner-Testkonto: vorher 12,5 px/600/11-12 px/41 px/Icon 15 px Textfarbe, nachher wie Objekt-Leiste 12 px/500/14-16 px/48 px/Icon 18 px Markenfarbe, inaktiv 0,75; 390 px 6/8 px, nur Icons. Prüfer partner-kunden, mh-fuehrung, partner-anmerkungen, teamplatz, mcp-partner, buster-ebenen grün. gold-audit unter Windows mit Pfad RC 1 aus Pfadtrennern (js\ gegen Basislinie), partner-kunden.js nicht darunter, Diff ohne neues Gold.
+- **Rest:** Abnahme Marcel, Prod im gebündelten Rollout.
+
