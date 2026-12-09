@@ -63,7 +63,7 @@ function modulLaden(quelle) {
   vm.runInContext(quelle, fenster, { filename: 'mb-berichtsliste.js' });
   return fenster.DpMbBerichte;
 }
-const QUELLE = lies('frontend/js/mb-berichtsliste.js');
+const QUELLE = lies('frontend/js/mb-berichtsliste.js').replace(/\r\n/g, '\n');   /* v7180 · Windows-Arbeitskopie (autocrlf): Anker der Gegenproben tragen \n */
 const M = modulLaden(QUELLE);
 ok('Modul lädt und gibt DpMbBerichte aus', !!(M && typeof M.werteAus === 'function' && typeof M.hauptwert === 'function'));
 const PAYLOAD = {
