@@ -270,6 +270,12 @@ const mg = P7.mailFall({ betreff: 'AW: Ihre Anfrage DP-B2C3D4 Wohnung Leipzig', 
 ok(mg && mg.fall && mg.fall.id === UG && mg.ueber === 'kennung', 'Kennung eines schon geprüften Falls: bleibt bei diesem Fall, nie über die Zahlen ein anderer');
 const mg2 = P7.mailFall({ betreff: 'Exposé Wohnung Leipzig', vorschau: 'Wohnung in Leipzig, 144.500 €, 40,79 m²', art: 'expose' }, FG);
 ok(!mg2 || (mg2.fall && mg2.fall.id === 'g2') || (mg2.rueckfrage && mg2.kandidaten.every((k) => k.fall.id !== UG)), 'Ohne Kennung zählen für die Zahlen nur wartende Fälle (Geprüft nicht)');
+/* v7200 · Dreh 09.12.2026: Eching-Exposé (85386, 59 m², 2 Zimmer) hing am Leipziger Fall (04275, 60,11 m², 2 Zimmer) */
+const FP = [{ id: 'l2', status: 'treffer', titel: 'Vermietete 2-Zimmer-Wohnung', adresse: '04275 Leipzig', kaufpreis: 180000, wohnflaeche: 60.11, daten: { anzeige: { zimmer: 2 } }, ereignisse: [] }];
+const mp = P7.mailFall({ betreff: 'Exposé Eigentumswohnung Eching', vorschau: 'anbei das Exposé zur 2-Zimmer-Wohnung in Eching: 59 m², 2 Zimmer, Kaufpreis 315.000 €, 85386 Eching', art: 'expose', anhaenge: ['Expose.pdf'] }, FP);
+ok(!mp || (!mp.fall && !(mp.kandidaten || []).length), 'Fremde Postleitzahl in der Mail: der Fall scheidet für die Zahlen aus, auch bei gleicher Fläche und Zimmerzahl');
+const mp2 = P7.mailFall({ betreff: 'Exposé Wohnung', vorschau: 'Wohnung 60 m², 2 Zimmer, 04275 Leipzig', art: 'expose' }, FP);
+ok(mp2 && mp2.fall && mp2.fall.id === 'l2', 'Gegenprobe: dieselbe Mail mit der Postleitzahl des Falls ordnet weiter zu');
 const zh = P7.zahlenAus('ETW 68,5 m², 3 Zimmer, Kaufpreis 129.000 €, 32657 Lemgo, Hausgeld 290 €, Baujahr 1972');
 ok(zh.preise.join() === '129000' && zh.flaechen.join() === '68.5' && zh.zimmer.join() === '3' && zh.plz.join() === '32657', 'Zahlen aus der Mail: Preis, Fläche, Zimmer, PLZ (Hausgeld und Baujahr nicht)');
 const FZ = [{ id: 'z1', status: 'angeschrieben', titel: 'Eigentumswohnung', adresse: '32657 Lemgo', kaufpreis: 129000, wohnflaeche: 68, daten: { anzeige: { zimmer: 3 } } },
