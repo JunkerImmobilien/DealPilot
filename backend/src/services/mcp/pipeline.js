@@ -706,7 +706,10 @@ function mailFall(m, faelle) {
   if (str.length === 1) return { fall: str[0], ueber: 'anschrift', sicher: true };
   /* 3 · Zahlen mit Treffergüte */
   const z = zahlenAus(roh);
-  const wert = faelle.map((f) => ({ f: f, tr: _punkte(f, z, roh) })).filter((x) => x.tr.length).sort((a, b) => b.tr.length - a.tr.length);
+  /* v7200 · gemessen im Dreh 09.12.2026: das Eching-Exposé (85386) hing danach am Leipziger Fall (04275), gleich waren nur Fläche,
+     Zimmer, Objektart. Nennt die Mail eine Postleitzahl und keine davon ist die des Falls, scheidet der Fall für die Zahlen aus */
+  const plzFremd = (f) => { const o = _ortVon(f.adresse); return !!(o.plz && z.plz.length && z.plz.indexOf(o.plz) < 0); };
+  const wert = faelle.filter((f) => !plzFremd(f)).map((f) => ({ f: f, tr: _punkte(f, z, roh) })).filter((x) => x.tr.length).sort((a, b) => b.tr.length - a.tr.length);
   if (!wert.length) return null;
   const b = wert[0], zweit = wert[1] ? wert[1].tr.length : 0;
   if (b.tr.length >= 2 && b.tr.length > zweit) {
