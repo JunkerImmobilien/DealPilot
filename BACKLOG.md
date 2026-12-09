@@ -8,6 +8,13 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## Akquise-Übernahme: Hausgeld, Energieausweis-Felder, Portfolio-Stand (Befund Dreh 09.12.2026)
+- `akquise_anlegen` übernimmt das Hausgeld aus Exposé/Quick-Check nicht, das Objekt hat danach keinen Score.
+- Energieausweis eingelesen: Gültigkeit, Heizungsart, Baujahr der Heizung landen nicht in Feldern. Teilungserklärung liefert „1 Wohneinheit“.
+- Am Objekt fehlt ein Feld „Hausgeld gesamt“ (nur umlagefähig / nicht umlagefähig), Claude muss aufteilen.
+- `portfolio_lesen` zeigt den Stand der letzten App-Rechnung; ein neues Bestandsobjekt erscheint erst nach App-Öffnen und dort mit Score „offen“.
+- `postfach` fand eine Unterlagen-Mail ohne Kennung nicht (Energieausweis/Teilungserklärung zu DP-3B145C).
+
 ## ✓ Prod-Rollout release-1209 (v6550 bis v7180: Akquise im Connector, Quick-Check-Urteil, BelWertV/Erbbaurecht, Hinterland, Flurstück, Gewerke-Tipps, Stufe-3-Vorschau, Berichtsliste, gutachten.org nur Admin/Vorschau, OpenAI-Adresse als Einstellung) · FERTIG 09.12.2026, Prod 13e46fb58
 **Befund:** Merge von staging 4bd709405 auf main, Hückelhoven 05370020 samt Mietableitungen, mietanker-pruefen, demo-hero-3d und checks-ideen (samt Script-Zeile in index.html, haus-check.html) wie main gehalten. Vorher drei auf staging rote Prüfer nachgezogen (v7180, kein Produktfehler): mcp-quickcheck (eingefrorene App-Referenz vor v7160), mb-berichtsliste und evalion (Gegenproben mit \n gegen CRLF der Windows-Arbeitskopie), rnd-gutachten-abgleich (Buster genau v7040). Keine Migration, kein Register, keine Videos. Backend, mb-Backend, PDF-Dienst neu gebaut. Journal „release-1209“.
 **Offen:** detailgrad-pruefen rot wie schon auf Prod vorher (Experte 351 statt Soll 326, Abstand 25 unverändert, Altbefund). Akquise auf Prod nicht in Claude abgenommen. Hub 0.50.0 (Exposé-Zuordnung) wartet auf Marcels Ja in der Hub-Sitzung.
