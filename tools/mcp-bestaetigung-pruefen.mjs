@@ -80,6 +80,8 @@ const ARGS = {
   akquise_status_setzen: [{ pipeline_id: ID1, status: 'angeschrieben' }, { pipeline_id: ID1, status: 'geprueft' }],   /* v6150 */
   akquise_verwerfen: [{ pipeline_id: ID1, grund: 'Preis' }, { pipeline_id: ID1, grund: 'Lage' }],   /* v6150 */
   akquise_fall_anlegen: [{ titel: 'Inserat A' }, { titel: 'Inserat B' }],   /* v6150 */
+  akquise_anfragen: [{ anzeigen: [{ anzeige: { titel: 'Anzeige A', kaufpreis: 200000 } }] }, { anzeigen: [{ anzeige: { titel: 'Anzeige B', kaufpreis: 210000 } }] }],   /* v7150 */
+  akquise_vormerken: [{ wahl: 'anfragen', anzeige: { titel: 'Anzeige A', kaufpreis: 200000 } }, { wahl: 'anfragen', anzeige: { titel: 'Anzeige B', kaufpreis: 210000 } }],   /* v7120 */
   immometrica_regel_setzen: [{ suche_id: '110695', max_preis: 200000 }, { suche_id: '110695', max_preis: 210000 }],   /* v6150 */
   einstellung_mpi_automatik: [{ bereich: 'akquise', an: true }, { bereich: 'quickcheck', an: true }],   /* v6150 */
   hub_linien_setzen: [{ linien: ['privat', 'investor'] }, { linien: ['privat'] }],   /* v6180 */
@@ -91,7 +93,16 @@ const ARGS = {
   jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }],   /* v6050c */
   partner_anmerkung_schreiben: [{ stand_id: ID1, text: 'Bitte den Kaufvertrag nachreichen' }, { stand_id: ID1, text: 'Bitte den Mietvertrag nachreichen' }],   /* v6520 */
   partner_rueckmeldung_senden: [{ stand_id: ID1 }, { stand_id: ID1, text: 'Danke dir' }],   /* v6520 */
-  partner_objekt_uebergeben: [{ objekt_id: ID1, kunde_nr: 1 }, { objekt_id: ID1, kunde_nr: 2 }]   /* v6520 */
+  partner_objekt_uebergeben: [{ objekt_id: ID1, kunde_nr: 1 }, { objekt_id: ID1, kunde_nr: 2 }],   /* v6520 */
+  /* v6560 · Partner-Portal (services/mcp/partnerPortal.js) */
+  partner_kunde_einladen: [{ name: 'Muster Person', email: 'neu@person.test' }, { name: 'Muster Person', email: 'neu2@person.test' }],
+  partner_einladung_widerrufen: [{ einladung_id: ID1 }, { einladung_id: 'bbbbbbbb-2222-4222-8222-222222222222' }],
+  partner_platz_zuweisen: [{ kunde_nr: 1 }, { kunde_nr: 2 }],
+  partner_aufgabe_anlegen: [{ titel: 'Steuerjahr 2025', alle: true }, { titel: 'Steuerjahr 2024', alle: true }],
+  partner_aufgabe_erinnern: [{ aufgabe_id: ID1 }, { aufgabe_id: ID1, kunde_nr: 2 }],
+  partner_aufgabe_abschliessen: [{ aufgabe_id: ID1 }, { aufgabe_id: 'bbbbbbbb-2222-4222-8222-222222222222' }],
+  partner_uebergabe_widerrufen: [{ uebergabe_id: ID1 }, { uebergabe_id: 'bbbbbbbb-2222-4222-8222-222222222222' }],
+  partner_meldungen_gelesen: [{ anzahl: 2 }, { anzahl: 3 }]
 };
 /* Kosten: Preisansage → Abruf */
 const PREIS = { marktbericht_abrufen: ['marktbericht_preis', { id: ID1, stufe: 1 }, { id: ID1, stufe: 2 }], marktpreis_ohne_objekt_abrufen: ['marktpreis_ohne_objekt',

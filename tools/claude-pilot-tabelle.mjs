@@ -226,6 +226,19 @@ export const EINTRAEGE = [
     antwort: 'Ja. Claude legt das Exposé in deine Ablage, rechnet kostenlos den Quick-Check mit Score, Zielkaufpreis und Verhandlungsspanne und nennt, was fehlt. Spricht alles fürs Verhandeln, kommt ein Entwurf für ein Kaufpreisangebot an den Makler dazu, verschickt wird nichts. Als Objekt angelegt wird erst nach deinem Ja.',
     sagen: 'Prüf das Exposé aus meinem Postfach und sag mir, was ich bieten soll.', kosten: 'Eine Marktpreisindikation holt Claude nur, wenn du das eingestellt hast, sie kostet Kontingent.',
     werkzeuge: ['akquise_expose', 'akquise_anlegen'], prompts: ['akquise_expose_pruefen'], worte: 'akquise expose pruefen angebot bieten kaufpreisangebot offerte verhandeln zielkaufpreis makler' },
+  /* v7140/v7150 · Akquise-Ablauf im Chat: Anzeigen grob einschätzen, anfragen mit Kennung, Exposé gegen Anzeige */
+  { id: 'anzeigen_grob', rubriken: ['akquise'], frage: 'Kann Claude mehrere Anzeigen auf einmal grob einschätzen?',
+    antwort: 'Ja. Gib Claude Links oder Texte von bis zu zehn Anzeigen, oder sag „lies die Anzeigen aus meinen offenen Tabs“, dann geht Claude mit der Chrome-Erweiterung deine offenen Tabs durch. Je Anzeige kommen Score, Urteil und Zielkaufpreis, kostenlos und ohne zu speichern. Fehlt die Straße, rechnet DealPilot mit dem Stadtgebiet bzw. dem Ortskern und schreibt es dazu.',
+    sagen: 'Lies die Anzeigen aus meinen offenen Tabs und schätz sie grob ein.', werkzeuge: ['akquise_grobeinschaetzung'], prompts: ['akquise_anzeigen_pruefen'],
+    worte: 'anzeigen grob einschaetzen tabs browser chrome inserat links mehrere lohnt angebote' },
+  { id: 'anzeigen_anfragen', rubriken: ['akquise'], frage: 'Kann Claude beim Anbieter das Exposé anfragen?',
+    antwort: 'Ja. Was du spannend findest, merkt DealPilot in der Akquise vor und schreibt je Anzeige einen Anfragetext mit einer Kennung. Mehrere Anzeigen fragst du mit einem Ja auf einmal an. Mit der Chrome-Erweiterung füllt Claude das Formular mit deiner Mailadresse aus und sendet erst nach deinem Ja. Antwortet der Anbieter, ordnet DealPilot das Exposé über die Kennung dem Fall zu.',
+    sagen: 'Frag die Wohnung in Lemgo und das Haus in Herford an.', werkzeuge: ['akquise_vormerken', 'akquise_anfragen'],
+    worte: 'anfragen anfrage expose anfordern anbieter makler kennung vormerken spannend senden' },
+  { id: 'gegenpruefung', rubriken: ['akquise'], frage: 'Was bringt das Exposé gegenüber der Anzeige?',
+    antwort: 'Kommt das Exposé zu einem vorgemerkten Fall, rechnet DealPilot die Gegenprüfung: Anzeige gegen Exposé mit allem, was neu oder anders ist, Score vorher und nachher und eine Kaufpreisofferte als Entwurf. Verschickt wird nichts ohne dein Ja.',
+    sagen: 'Was steht im Exposé für die Wohnung in Lemgo?', werkzeuge: ['akquise_gegenpruefung'],
+    worte: 'gegenpruefung anzeige expose vergleich vorher nachher offerte' },
   { id: 'pipeline', rubriken: ['akquise', 'ansichten'], frage: 'Zeigt Claude meine Akquise als Übersicht?',
     antwort: 'Ja. Claude zeigt deine Akquise-Fälle als Board nach Stand: Treffer, Angeschrieben, Exposé erhalten, Geprüft und Entschieden, je Fall mit Preis, Rendite, Score und dem nächsten Schritt. Claude legt neue Fälle an, setzt den Stand weiter oder verwirft einen Fall, jeweils nach deinem Ja. Gelöscht wird dabei nichts.',
     sagen: 'Zeig mir meine Akquise-Pipeline.', werkzeuge: ['akquise_pipeline', 'akquise_status_setzen', 'akquise_verwerfen', 'akquise_fall_anlegen'],
@@ -297,6 +310,16 @@ export const EINTRAEGE = [
   { id: 'partner_uebergeben', rubriken: ['aendern'], frage: 'Kann Claude ein Objekt an meinen Kunden übergeben?',
     antwort: 'Ja, ein eigenes Objekt. Claude fragt vorher, dann schickt DealPilot deinem Kunden eine E-Mail in deiner Marke mit einem Link, 30 Tage gültig. Er bekommt eine Kopie, dein Objekt bleibt bei dir. An eine neue Adresse geht es nur mit einem freien Kundenplatz.',
     sagen: 'Übergib Objekt 2026-004 an Kunde 2.', werkzeuge: ['partner_objekt_uebergeben'], worte: 'uebergeben uebergabe objekt schicken senden an kunden mandant weitergeben' },
+  /* v6560 · Partner-Portal im Connector (backend/src/services/mcp/partnerPortal.js), nur mit Partner-Paket */
+  { id: 'partner_portal', rubriken: ['ansichten', 'lesen'], frage: 'Kann Claude mein Partner-Portal zeigen?',
+    antwort: 'Ja, mit dem Paket Partner. Claude zeigt deine offenen Einladungen, Kundenplätze und Teamplätze mit Laufzeit, wer auf einen Platz wartet, den Stand deiner Marke mit Logo, Farben und Kontakt und die Meldungen des Portals. Plätze kaufen oder kündigen und die Marke ändern geht nur in DealPilot, dafür kommt der Link.',
+    sagen: 'Wie viele Kundenplätze habe ich noch frei?', werkzeuge: ['partner_einladungen', 'partner_plaetze', 'partner_marke', 'partner_meldungen', 'partner_meldungen_gelesen'], worte: 'partnerportal portal einladungen eingeladen plaetze teamplaetze team berater whitelabel marke logo farben meldungen frei' },
+  { id: 'partner_einladen', rubriken: ['aendern'], frage: 'Kann Claude Kunden für mich einladen?',
+    antwort: 'Ja. Claude fragt vorher, dann schickt DealPilot der Person eine Einladung in deiner Marke, auf Wunsch mit Kundenplatz. Claude zieht offene Einladungen zurück, gibt einem wartenden Kunden einen freien Platz und widerruft eine laufende Übergabe. Gekauft wird dabei nie etwas.',
+    sagen: 'Lade meinen Mandanten ein.', werkzeuge: ['partner_kunde_einladen', 'partner_einladung_widerrufen', 'partner_platz_zuweisen', 'partner_uebergabe_widerrufen'], worte: 'einladen einladung zurueckziehen widerrufen platz geben zuweisen neuer kunde mandant' },
+  { id: 'partner_aufgabe_stellen', rubriken: ['aufgaben'], frage: 'Kann Claude meinen Kunden Aufgaben stellen?',
+    antwort: 'Ja, mit dem Paket Partner. Claude zeigt alle Aufgaben an deine Kunden mit dem Stand je Kunde, stellt auf dein Ja eine neue Aufgabe wie Steuerjahr anfordern oder Bestand senden, erinnert Kunden und schließt erledigte Aufgaben ab.',
+    sagen: 'Fordere bei allen Kunden das Steuerjahr 2025 an.', werkzeuge: ['partner_aufgaben', 'partner_aufgabe_anlegen', 'partner_aufgabe_erinnern', 'partner_aufgabe_abschliessen'], worte: 'aufgabe stellen anfordern steuerjahr bestand senden erinnern abschliessen kunden' },
   { id: 'todos', rubriken: ['aufgaben'], frage: 'Was ist bei meinen Objekten noch offen?',
     antwort: 'Claude sammelt je Objekt die offenen Punkte aus deinen Daten, etwa Fragen an Verwalter oder Verkäufer aus den Unterlagen, auslaufende Zinsbindungen und fällige Schritte, jeweils mit Quelle und Fälligkeit.',
     sagen: 'Was ist bei meinen Objekten gerade offen?', werkzeuge: ['portfolio_todos'], worte: 'offen offene punkte todos to do erledigen faellig' },
@@ -471,7 +494,9 @@ export const TESTFRAGEN = [
   { q: 'Wo kann ich die Miete erhöhen?', erwartet: ['potenzial'] },
   { q: 'Beantwortet Claude Fachfragen?', erwartet: ['fachfragen'] },
   { q: 'Kann ich mit Claude meine Buchhaltung machen?', erwartet: ['buchhaltung_vivi'] },
-  { q: 'Kann Claude mein Partner-Cockpit zeigen?', erwartet: ['partner_cockpit'] }
+  { q: 'Kann Claude mein Partner-Cockpit zeigen?', erwartet: ['partner_cockpit'] },
+  { q: 'Kann Claude Kunden für mich einladen?', erwartet: ['partner_einladen'] },
+  { q: 'Kann Claude meinen Kunden Aufgaben stellen?', erwartet: ['partner_aufgabe_stellen'] }
 ];
 /* Fragen, die NICHTS finden dürfen (ehrliche Antwort statt Zufallstreffer) */
 export const TESTFRAGEN_LEER = ['Wie wird das Wetter morgen?', 'Kannst du mir ein Rezept für Pfannkuchen geben?'];

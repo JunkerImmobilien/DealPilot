@@ -116,6 +116,10 @@
           /* Server gewinnt; das eigene Geheimnis und ein zu großes Logo bleiben lokal */
           var neu = {};
           Object.keys(server.settings).forEach(function (k) { neu[k] = server.settings[k]; });
+          /* v6550 · vom Connector angelegt (services/mcp/einrichtung.js, Marke mcp_angelegt): die Felder des Connectors
+             gewinnen, alle anderen lokalen Felder dieses Kontos bleiben (z. B. Logo, Steuernummer) und gehen danach hoch */
+          var mcpNeu = !!(server.mcp_angelegt && lokal && (!besitzer || besitzer === uid));
+          if (mcpNeu) Object.keys(lokal).forEach(function (k) { if (neu[k] == null || neu[k] === '') { if (GEHEIM.indexOf(k) < 0) neu[k] = lokal[k]; } });
           if (besitzer === uid && lokal) {
             GEHEIM.forEach(function (k) { if (lokal[k]) neu[k] = lokal[k]; });
             if (server.logo_zu_gross && lokal.pdf_logo_b64) neu.pdf_logo_b64 = lokal.pdf_logo_b64;
@@ -129,6 +133,8 @@
         zuletzt = stand();
         /* Lokal erledigt, Server wusste es noch nicht: nachtragen */
         if (!server.onboarding_fertig && s.getItem(fertigKey())) { zuletzt = null; hoch(); }
+        /* v6550 · Marke mcp_angelegt: den zusammengefuehrten Stand einmal ganz hochschreiben, die Marke faellt damit weg */
+        else if (server.mcp_angelegt) { zuletzt = null; hoch(); }
         ende();
         return;
       }

@@ -206,12 +206,14 @@ ok(r1.eckdaten.adresse === 'Musterweg 7, 12345 Beispielstadt', 'Anschrift: ' + r
 ok(r1.datei.ablage === 'abgelegt' && r1.datei.ordner === 'Akquise' && DB.dateien.length === 1 && DB.dateien[0].ordner === 'Akquise' && DB.dateien[0].object_id === null,
   'Original in der Ablage, Ordner Akquise, noch ohne Objekt');
 ok(DB.einlesen.get(r1.vorgang).ergebnis.akquise && DB.einlesen.get(r1.vorgang).ergebnis.akquise.vorgang_ref === 'mail-4711' && r1.quelle === 'Akquise-Postfach', 'quelle und vorgang_ref am Vorgang gemerkt');
-ok(r1.quickcheck.gerechnet === false && r1.fehlende_felder.includes('nicht_umlagefaehig_prozent') && r1.fehlende_angaben.includes('nicht umlagefähiger Anteil') && r1.offerte === null && /fehlen/.test(r1.offerte_grund),
-  'v6130: Quick-Check wie die App braucht den nicht umlagefähigen Anteil: genannt, nichts angenommen, keine Offerte (' + r1.offerte_grund + ')');
+ok(!r1.fehlende_felder.includes('nicht_umlagefaehig_prozent') && Array.isArray(r1.quickcheck.annahmen) && r1.quickcheck.annahmen.some((x) => /nicht umlagefähig/.test(x)) && !r1.quickcheck.hausgeld_geschaetzt,
+  'v7170 (Marcel 09.12., hob v6130 „nichts angenommen“ auf): fehlender nicht umlagefähiger Anteil wird wie in der App angenommen und an der Karte genannt, Hausgeld laut Exposé bleibt (' + JSON.stringify(r1.quickcheck.annahmen) + ')');
+ok(r1.quickcheck.gerechnet === false ? (r1.offerte === null && /fehlen/.test(r1.offerte_grund) && !/nicht umlagef/.test(r1.offerte_grund)) : true,
+  'fehlt danach noch etwas anderes (hier ohne Marktzins im Prüfer), keine Offerte und der Grund nennt nur das, was wirklich fehlt (' + r1.offerte_grund + ')');
 const ans1 = r1.naechste_aufrufe.find((x) => x.name === 'quickcheck_auswertung');
 ok(ans1 && ans1.arguments.kaufpreis === 245000 && ans1.arguments.nettokaltmiete_monat === 820 && ans1.arguments.wohnflaeche === 72.5 && ans1.arguments.hausgeld_monat === 290
-  && ans1.arguments.plz === '12345' && ans1.arguments.strasse === 'Musterweg' && ans1.arguments.hausnummer === '7' && ans1.arguments.nicht_umlagefaehig_prozent === undefined && ans1.arguments.zins === undefined,
-  'naechste_aufrufe: quickcheck_auswertung mit genau den Angaben des Exposés (Hausgeld laut Exposé, kein Anteil, kein Zins erfunden)');
+  && ans1.arguments.plz === '12345' && ans1.arguments.strasse === 'Musterweg' && ans1.arguments.hausnummer === '7' && typeof ans1.arguments.nicht_umlagefaehig_prozent === 'number' && ans1.arguments.zins === undefined,
+  'naechste_aufrufe: quickcheck_auswertung mit den Angaben des Exposés, Hausgeld laut Exposé, Anteil nicht umlagefähig wie die App (gekennzeichnet), kein Zins erfunden');
 ok(r1.gesamturteil && r1.gesamturteil.urteil === null && /fehlen/.test(r1.gesamturteil.saetze[0]) && r1.links && r1.links.app === r1.link && r1.links.ansicht.werkzeug === 'quickcheck_auswertung',
   'gesamturteil ohne Urteil (fehlt), links.app und links.ansicht');
 ok(r1.marktpreisindikation.status === 'aus' && MK.abrufe.length === 0, 'Einstellung aus (Vorgabe): keine Marktpreisindikation abgerufen, Hinweis');
@@ -353,8 +355,9 @@ const sch = W._schema(W.finde('akquise_expose'));
 ok(require(B('services/mcp/schemaPruefen.js')).pruefen(sch, { datei_base64: 'x', unbekannt: 1 }).length > 0, 'unbekannter Parameter: Schema-Fehler');
 dbNeu(); SC.aufrufe.length = 0;
 f = await AK.akquise_expose(ctx(), { text: 'Exposé. Objektanschrift: Musterweg 7, 12345 Beispielstadt. Objektart: Eigentumswohnung. Kaufpreis: 245.000 EUR. Wohnflaeche: ca. 72,5 m2. Baujahr: 1985. Nettokaltmiete: 820 EUR monatlich.', dateiname: 'Mailtext' });
-ok(f.ok && f.datei.ablage === 'keine_datei' && f.eckdaten.kaufpreis_eur === 245000 && SC.aufrufe.length === 0 && f.fehlende_felder.includes('hausgeld_monat'),
-  'Text-Weg: gelesen, keine Datei in der Ablage, ohne Hausgeld im Text fragt der Quick-Check danach');
+ok(f.ok && f.datei.ablage === 'keine_datei' && f.eckdaten.kaufpreis_eur === 245000 && SC.aufrufe.length === 0 && !f.fehlende_felder.includes('hausgeld_monat')
+  && f.quickcheck.hausgeld_geschaetzt === true && f.quickcheck.annahmen.some((x) => /Hausgeld|Bewirtschaftung/i.test(x)),
+  'Text-Weg: gelesen, keine Datei in der Ablage, ohne Hausgeld im Text nimmt der Quick-Check es wie die App an und kennzeichnet es (v7170)');
 
 /* ── G ── */
 console.log('G  Hub-Kanal und Rumpfgrenzen');
@@ -461,7 +464,7 @@ AK._setzeDeps(AK_DEPS);
 const sk1 = require(B('services/mcp/soSagen.js')).ergaenzen('akquise_expose', k1).so_sagen;
 ok(Array.isArray(k1.fehlende_angaben) && k1.fehlende_angaben.every((x) => typeof x === 'string' && x.length <= 40) && k1.fehlende_angaben.includes('Kaltmiete')
   && k1.fehlende_felder.includes('nettokaltmiete_monat') && k1.fragen.every((x) => x.length <= 80), 'fehlende_angaben kompakt: ' + JSON.stringify(k1.fehlende_angaben));
-ok(/Für den Quick-Check fehlen die Kaltmiete und die Bewirtschaftung\./.test(sk1) && sk1.length <= 300, 'so_sagen nennt die fehlenden Angaben (' + sk1.length + ' Zeichen): ' + sk1);
+ok(/Für den Quick-Check fehlt die Kaltmiete\./.test(sk1) && !/Bewirtschaftung/.test(sk1) && sk1.length <= 300, 'so_sagen nennt die fehlenden Angaben (' + sk1.length + ' Zeichen): ' + sk1);
 const so1 = require(B('services/mcp/soSagen.js')).ergaenzen('akquise_expose', o1).so_sagen;
 ok(so1.length <= 300 && /Offerte über 408\.000 Euro/.test(so1), 'so_sagen mit Offerte höchstens 300 Zeichen (' + so1.length + ')');
 ok(k1.quickcheck.gerechnet === false && /Kaltmiete/.test(k1.quickcheck.grund) && (!k1.dublette_kurz), 'quickcheck.grund kurz: ' + k1.quickcheck.grund);
@@ -502,7 +505,7 @@ ok(aj1.akquise_vorgang === j1.vorgang && qj1.miete && qj1.miete.angenommen && /^
 const qj1b = await QCM.quickcheck_auswertung(ctx(), Object.assign({}, aj1, { nettokaltmiete_monat: 520 }));
 ok(qj1b.miete && !qj1b.miete.angenommen && qj1b.annahmen[0] !== mj1.text, 'Ansicht mit eigener Miete (520 €): keine Kennzeichnung mehr');
 const htmlQ = QCM.uiHtml();
-ok(/m\.angenommen \? '<small class="angen">' \+ esc\(m\.angenommen\.hinweis\)/.test(htmlQ) && /\.miete \.v small\.angen\{/.test(htmlQ) && /quickcheck-v6400\.html/.test(QCM.UI_URI),
+ok(/m\.angenommen \? '<small class="angen">' \+ esc\(m\.angenommen\.hinweis\)/.test(htmlQ) && /\.miete \.v small\.angen\{/.test(htmlQ) && /quickcheck-v7140\.html/.test(QCM.UI_URI),
   'Ansicht (quickcheck.html) zeigt die Kennzeichnung, neue Ressource ' + QCM.UI_URI);
 /* J1b · zweiter Aufruf derselben Anschrift: wiederverwendete Indikation, kein Abruf */
 const j1b = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });

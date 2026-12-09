@@ -13,7 +13,9 @@
      · qc_gefuehrt   quickcheck_gefuehrt: sechs Zahlen nacheinander oder auf einmal, Ergebnis mit Score-Dial (Stufe aus ScoreTier),
                      Ampeln, Zielkaufpreis bzw. im Bestand Halten und optimieren, „Als Objekt anlegen“ über quickcheck_uebernehmen mit Rückfrage
      · hauscheck     haus_check: Haus-Score-Dial, Teile, Leistbarkeit als Ampel, Finanzierung, Kurzurteil
-     Keine externen Skripte, Schriften oder Bilder. Texte nur maskiert (esc), EINE innerHTML-Stelle (setzen). -->
+     Keine externen Skripte, Schriften oder Bilder. Texte nur maskiert (esc), EINE innerHTML-Stelle (setzen).
+     v6550 · Einrichtung: Schritt Detailgrad mit drei Karten (am Konto, über der Partner-Stufe gesperrt), Schritt Daten mit den
+     Stammdaten für PDFs, Aussehen und Hilfe als Link in die App. -->
 <style>
 :root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--rot2:#D8564C;--creme:#FDFCFA;--karte:#FBF6E9;
   --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
@@ -166,7 +168,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
       return wkarte('data-weg="' + esc(w.werkzeug) + '"', w.id, w.titel, w.satz, false, w.stand ? '<span class="chip' + (/^eingerichtet/.test(w.stand) ? ' ok' : '') + '">' + esc(w.stand) + '</span>' : '');
     }).join('') + '</div>';
     if (e.unterlagen) h += '<div class="karte" style="margin-top:12px"><div class="lab">Unterlagen</div><p class="klein" style="margin:4px 0 0">' + esc(e.unterlagen.satz) + '</p><div class="knoepfe"><button data-sag="Ich will Unterlagen zu einem Objekt hochladen.">Unterlagen hochladen</button></div></div>';
-    if (e.konto) h += '<p class="klein">' + (e.konto.objekte != null ? esc(e.konto.objekte) + ' Objekte · ' : '') + 'Anlegerprofil ' + esc(e.konto.anlegerprofil) + ' · Bewertung ' + esc(e.konto.bewertungsprofil) + '</p>';
+    if (e.konto) h += '<p class="klein">' + (e.konto.objekte != null ? esc(e.konto.objekte) + ' Objekte · ' : '') + 'Anlegerprofil ' + esc(e.konto.anlegerprofil) + ' · Bewertung ' + esc(e.konto.bewertungsprofil) + (e.konto.detailgrad ? ' · Detailgrad ' + esc(e.konto.detailgrad) : '') + '</p>';
     if (e.link) h += '<div class="knoepfe"><button class="l" data-link="' + esc(e.link) + '">DealPilot öffnen</button></div>';
     setzen(h);
   }
@@ -221,6 +223,13 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
       } else if (s.id === 'verbindungen') {
         h += (s.verbindungen || []).map(function (x) { return '<div class="amp"><span class="d ' + (x.stand === 'verbunden' ? 'gruen' : '') + '"></span><span class="t">' + esc(x.name) + '<br><span class="klein">' + esc(x.stand === 'verbunden' ? 'verbunden' : x.stand === 'nicht_im_paket' ? 'nicht im Paket' : 'nicht verbunden') + '</span></span>'
           + (x.link ? '<button class="l" data-link="' + esc(x.link) + '">In der App</button>' : '<span></span>') + '</div>'; }).join('') || '<p class="leer">Stand gerade nicht lesbar.</p>';
+      } else if (s.id === 'detailgrad') {
+        /* v6550 · Detailgrad am Konto: drei Karten wie das Einrichtungsfenster, über der Partner-Stufe gesperrt */
+        var gd = st.ant.detailgrad || (s.karten.filter(function (k) { return k.gewaehlt; })[0] || {}).wert;
+        if (s.steht_auf) h += '<p class="klein">Am Konto: ' + esc(s.steht_auf) + '</p>';
+        h += '<div class="wahl">' + s.karten.map(function (k) {
+          return wkarte('data-wahl="detailgrad" data-wert="' + esc(k.wert) + '"', null, k.titel, k.satz, String(gd) === String(k.wert), k.unter ? '<span class="chip">' + esc(k.unter) + '</span>' : '', k.gesperrt);
+        }).join('') + '</div>';
       } else if (s.fragen && s.fragen.length) {
         h += '<div class="form">' + s.fragen.map(function (q) { return feldHtml(q, st.ant[q.feld]); }).join('') + '</div>';
       }
@@ -396,7 +405,9 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     var ei = b.getAttribute('data-einr');
     if (ei) {
       var s = st.e && st.e.schritt;
-      if (ei === 'weiter' || ei === 'speichern') { Object.assign(st.ant, formLesen()); if (s && s.id === 'verbindungen') st.vg = true; }
+      if (ei === 'weiter' || ei === 'speichern') { Object.assign(st.ant, formLesen()); if (s && s.id === 'verbindungen') st.vg = true;
+        /* v6550 · Weiter ohne Klick übernimmt die Stufe, die am Konto schon gewählt ist */
+        if (s && s.id === 'detailgrad' && !st.ant.detailgrad) { var gw = (s.karten || []).filter(function (k) { return k.gewaehlt; })[0]; if (gw) st.ant.detailgrad = gw.wert; } }
       if (ei === 'ueber' && s && st.ueber.indexOf(s.id) < 0) st.ueber.push(s.id);
       return einrichtungRufen(ei === 'speichern' ? { jetzt_speichern: true } : {});
     }

@@ -440,7 +440,7 @@ const STELLEN = {   /* Datei -> Zahl der OpenAI-Aufrufe (fetch / WebSocket / htt
   'backend/src/ws/voiceStream.js': 1,              /* Realtime-Transkription */
   'marktbericht/backend/src/services/ReportGenerationService.js': 1   /* rawCompletion */
 };
-const MUSTER = /fetch\(\s*OPENAI_URL|fetch\(\s*['"`]https:\/\/api\.openai\.com|new WebSocket\(\s*REALTIME_URL|httpJson\(\s*`\$\{cfg\.ai\.base\}/g;
+const MUSTER = /fetch\(\s*(?:require\(['"][^'"]*kiSchluessel['"]\)|kiSchluessel)\.openaiUrl\(|fetch\(\s*OPENAI_URL|fetch\(\s*['"`]https:\/\/api\.openai\.com|new WebSocket\(\s*REALTIME_URL|httpJson\(\s*`\$\{cfg\.ai\.base\}/g;
 function dateienUnter(d) {
   const out = [];
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {

@@ -30,12 +30,27 @@
  *
  * Eine Ansicht ui://dealpilot/start-v6370.html (ui/start.html) für alle Arten, jede Art auch als Text (Markdown).
  * Zugangsdaten werden nie über den Connector erfragt (Verbindungen nur als Stand und Link). Kundentexte ohne Gedankenstrich und Semikolon.
+ *
+ * v6550 · Marcel 07.12.2026 abends: „die einrichtung soll über den mcp gehen … investoren set, die einstellungen, die man braucht,
+ * und auch welche stufe man abruft. Ob man Einsteiger, fortgeschritten oder Experte ist. Das muss alles funktionieren.“
+ *   · DETAILGRAD AM KONTO: dp_detailgrad_zuletzt steht jetzt in browser_vorgaben (frontend/js/vorgaben-sync.js KEYS, Nachzug des
+ *     Browserwerts, wenn das Konto noch keinen hat). Der Connector zeigt und setzt ihn (Antwort detailgrad 1, 2, 3 bzw. Einsteiger,
+ *     Fortgeschritten, Experte), über das Tor wie alles andere. Ein Kunde mit Platz beim Partner bekommt höchstens die Stufe, die der
+ *     Partner gewählt hat (partnerKunden.aktiveVerbindung, wie partner-kunden.js rechteAnwenden). Die Marktbericht-Stufe ist keine
+ *     Kontovorgabe: sie wird je Abruf gewählt und ist bis zum Detailgrad frei (objekt-reiter.js mbWahl), der Detailgrad deckelt sie.
+ *   · STAMMDATEN: Name, Firma, Rolle, Anschrift, Telefon, E-Mail und Webseite für die PDFs (user_settings stammdaten, dieselben
+ *     Felder wie js/settings.js, js/konto-stammdaten.js gleicht ab). Logo, Steuernummer und USt-ID bleiben in der App. Legt der
+ *     Connector den Blob neu an, trägt er die Marke mcp_angelegt: die App führt dann ihre lokalen Felder dazu, statt sie zu ersetzen.
+ *   · ABSCHLUSS: sind alle Schritte beantwortet, setzt das Speichern auch den Merker „Ersteinrichtung erledigt“ (stammdaten
+ *     onboarding_fertig), damit das Einrichtungsfenster der App nicht noch einmal alles fragt.
+ *   · Jeder Schritt des Einrichtungsfensters (onboarding.js SCHRITTE) hat hier eine Entsprechung: Aussehen und Hilfe (Rundgang)
+ *     bleiben bewusst am Gerät bzw. in der App und kommen als Link. Das Aussehen passt je Bildschirm (Handy oder großer Monitor).
  * ═══════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const path = require('path');
 
-const VERSION = 'v6370';
-const UI_URI = 'ui://dealpilot/start-v6400.html';
+const VERSION = 'v6550';
+const UI_URI = 'ui://dealpilot/start-v6550.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'start.html');
 const ARTEN = { start: true, einrichtung: true, neu: true, qc_gefuehrt: true, hauscheck: true };
@@ -55,7 +70,12 @@ const STANDARD = {
   bauzins: () => require('../bauzinsService').getBauzins(),
   werkzeuge: () => require('../mcpWerkzeuge'),
   qc: () => require('./quickcheck'),
-  jetzt: () => Date.now()
+  jetzt: () => Date.now(),
+  /* v6550 · höchste Stufe, die der Partner einem Kunden mit Platz freigibt (sonst null), wie partnerKunden.meinStand verbunden.stufe */
+  partnerStufe: async (uid) => {
+    const v = await require('../partnerKunden').aktiveVerbindung(uid);
+    return v && v.platz_art === 'platz' && v.stufe ? Number(v.stufe) : null;
+  }
 };
 let _deps = null;
 function deps() { return _deps || STANDARD; }
@@ -93,6 +113,13 @@ async function _vorgaben(uid) {
   const v = r && r.rowCount ? _json(r.rows[0].wert) : null;
   return v && typeof v === 'object' ? v : null;
 }
+/* v6550 · Stammdaten (Name, Anschrift für PDFs, Merker „Ersteinrichtung erledigt“), wie js/konto-stammdaten.js */
+async function _stammdaten(uid) {
+  const r = await deps().query("SELECT wert FROM user_settings WHERE user_id = $1 AND schluessel = 'stammdaten'", [uid]);
+  const v = r && r.rowCount ? _json(r.rows[0].wert) : null;
+  return v && typeof v === 'object' ? v : null;
+}
+async function _partnerStufe(uid) { try { const s = await deps().partnerStufe(uid); return s >= 1 && s <= 3 ? s : null; } catch (e) { return null; } }
 async function _eigFrei(uid) { try { return (await deps().eigFrei(uid)) === true; } catch (e) { return false; } }
 /** Rückfrage eines schreibenden Werkzeugs über das Tor (nichts geschrieben), wie gefuehrt.js rueck() */
 async function _rueck(ctx, name, args) {
@@ -108,20 +135,42 @@ async function _rueck(ctx, name, args) {
 /* Schritte in der Reihenfolge des Einrichtungsfensters (onboarding.js SCHRITTE). app: liegt nur im Browser bzw. in der App. */
 const SCHRITTE = [
   { id: 'aussehen', titel: 'Wie soll DealPilot aussehen?', kurz: 'Aussehen', app: true,
-    satz: 'Das Aussehen (Aktenmappe, Kanzlei oder Tower) gehört zum Gerät und wird in der App gewählt.', tab: 'darstellung' },
+    satz: 'Das Aussehen (Aktenmappe, Kanzlei oder Tower) gehört zum Gerät, auf dem Handy passt ein anderes als am großen Bildschirm. Du wählst es in der App.', tab: 'darstellung' },
   { id: 'daten', titel: 'Deine Daten', kurz: 'Daten',
-    satz: 'Name, Firma und Anschrift für deine PDFs trägst du in der App ein. Hier nur die PLZ deines Wohnorts, davon hängt die Grunderwerbsteuer-Vorbelegung ab.', tab: 'profil' },
+    satz: 'Name, Firma und Anschrift stehen auf deinen PDFs. Die PLZ deines Wohnorts bestimmt die Grunderwerbsteuer-Vorbelegung. Logo, Steuernummer und USt-ID trägst du in der App ein.', tab: 'profil' },
   { id: 'anlegerprofil', titel: 'Dein Anlegerprofil, womit sollen wir rechnen?', kurz: 'Finanzierung',
     satz: 'Mit diesen Werten rechnet jeder neue Quick-Check, bis du am Objekt etwas anderes einträgst. Alles bleibt in den Einstellungen änderbar.' },
   { id: 'steuer', titel: 'Steuer', kurz: 'Steuer',
     satz: 'Der Grenzsteuersatz ist der Satz auf den nächsten Euro Einkommen. Aus dem zu versteuernden Einkommen schätzt ihn die App, Einkommensdaten bleiben in der App.', tab: 'steuer' },
   { id: 'bewertung', titel: 'Wie soll DealPilot bewerten?', kurz: 'Bewertung',
     satz: 'Das Profil gewichtet Rendite, Finanzierung, Risiko, Lage und Upside im Deal Score und lässt sich jederzeit ändern.' },
-  { id: 'detailgrad', titel: 'Wie tief möchtest du einsteigen?', kurz: 'Detailgrad', app: true,
-    satz: 'Einsteiger, Fortgeschritten oder Experte stellst du in der App unter Mein Profil ein, es gilt für neue Objekte.', tab: 'profil' },
+  { id: 'detailgrad', titel: 'Wie tief möchtest du einsteigen?', kurz: 'Detailgrad',
+    satz: 'Wie viele Felder du bei einem Objekt siehst, gilt am Konto für alle Objekte und auf jedem Gerät. Bis zu dieser Stufe rufst du auch den Marktbericht ab. Ausgeblendete Felder behalten ihre Werte und rechnen weiter.', tab: 'standardwerte' },
+  { id: 'hilfe', titel: 'Möchtest du Hilfe beim Start?', kurz: 'Hilfe', app: true,
+    satz: 'Den Rundgang durch die App und den Piloten (F1 oder ?) startest du in der App. Der Rundgang läuft im Browser.', zu: 'hilfe' },
   { id: 'verbindungen', titel: 'Verbindungen', kurz: 'Verbindungen', hinweis: true,
     satz: 'ViVi, ImmoMetrica, Makler-Hub und Telegram verbindest du in der App. Zugangsdaten gibst du nur dort ein, nie im Chat.' }
 ];
+/* v6550 · Detailgrad: Texte aus dem Einrichtungsfenster (onboarding.js DETAILGRAD über frontend-konstanten.json), Namen wie detailgrad.js NAMEN */
+const DG_NAME = { 1: 'Einsteiger', 2: 'Fortgeschritten', 3: 'Experte' };
+const DG_SCHLUESSEL = 'dp_detailgrad_zuletzt';
+function detailgradStufen() {
+  const d = konst().detailgrad;
+  return Array.isArray(d) && d.length === 3 ? d.slice() : [1, 2, 3].map((n) => ({ n: n, name: DG_NAME[n], unter: '', fuer: '' }));
+}
+function dgName(v) { const n = parseInt(v, 10); return DG_NAME[n] || null; }
+/* v6550 · Stammdaten: Antwort → Feld in dp_user_settings (js/settings.js), Grenzen wie dort sinnvoll */
+const SD_FELDER = {
+  name: { k: 'user_name', wort: 'Name', max: 80 },
+  firma: { k: 'user_company', wort: 'Firma', max: 100 },
+  rolle: { k: 'user_role', wort: 'Rolle', max: 60 },
+  anschrift_strasse: { k: 'pdf_address', wort: 'Straße und Hausnummer', max: 100 },
+  anschrift_plz: { k: 'pdf_plz', wort: 'PLZ der Anschrift', re: /^\d{5}$/, grund: 'fünfstellige Postleitzahl' },
+  anschrift_ort: { k: 'pdf_city', wort: 'Ort der Anschrift', max: 60 },
+  telefon: { k: 'pdf_phone', wort: 'Telefon', re: /^[+\d][\d\s()/.-]{3,30}$/, grund: 'eine Telefonnummer aus Ziffern' },
+  email: { k: 'pdf_email', wort: 'E-Mail für PDFs', re: /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/, grund: 'eine E-Mail-Adresse' },
+  webseite: { k: 'pdf_website', wort: 'Webseite', max: 100 }
+};
 const ZINSSTUFE = { premium: 'Premium (LTV 60 %)', standard: 'Standard (LTV 80 %)', schwach: 'Schwach (LTV 90 %)', voll: 'Vollfinanzierung (LTV 100 %)' };
 /* Eingaben „Selbst festlegen“ und Steuer: Schlüssel im Investmentprofil (investment-profile.js), Grenzen wie die Felder der App */
 const FELDER = {
@@ -162,13 +211,33 @@ function zeigWert(k, v, vorgabe) {
 }
 
 /** Antworten prüfen → { gueltig, abgewiesen } */
-function pruefeAntworten(ant) {
+function pruefeAntworten(ant, opt) {
+  opt = opt || {};
   const gueltig = {}, abgewiesen = [];
   const a = ant && typeof ant === 'object' && !Array.isArray(ant) ? ant : {};
   const weg = (feld, gesagt, grund, erlaubt) => abgewiesen.push({ feld: feld, gesagt: gesagt, grund: grund, erlaubte_werte: erlaubt });
   Object.keys(a).slice(0, 40).forEach((k) => {
     const w = a[k];
     if (w == null || w === '') return;
+    /* v6550 · Detailgrad 1 bis 3 oder Klartext, höchstens die Stufe des Partners */
+    if (k === 'detailgrad') {
+      const t = String(w).trim().toLowerCase();
+      let n = /^[123]$/.test(t) ? Number(t) : null;
+      if (n == null) { const f = Object.keys(DG_NAME).find((x) => DG_NAME[x].toLowerCase() === t || (t.length >= 4 && DG_NAME[x].toLowerCase().indexOf(t) === 0)); n = f ? Number(f) : null; }
+      if (n == null) weg(k, w, 'Einsteiger, Fortgeschritten oder Experte', ['einsteiger', 'fortgeschritten', 'experte']);
+      else if (opt.maxStufe && n > opt.maxStufe) weg(k, w, 'Dein Partner hat höchstens die Stufe ' + DG_NAME[opt.maxStufe] + ' freigegeben', Object.keys(DG_NAME).filter((x) => Number(x) <= opt.maxStufe).map((x) => DG_NAME[x].toLowerCase()));
+      else gueltig.detailgrad = n;
+      return;
+    }
+    /* v6550 · Stammdaten für die PDFs: Text ohne spitze Klammern und Steuerzeichen, Grenzen je Feld */
+    if (SD_FELDER[k]) {
+      const f = SD_FELDER[k];
+      const s = String(w).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!s || /[<>]/.test(s) || s.length > (f.max || 100) || (f.re && !f.re.test(s))) weg(k, typeof w === 'string' ? w.slice(0, 120) : w, f.grund || ('Text bis ' + (f.max || 100) + ' Zeichen, ohne spitze Klammern'));
+      else gueltig[k] = s;
+      return;
+    }
+    if (k === 'abschliessen') { if (w === true || w === 'true') gueltig.abschliessen = true; return; }
     if (k === 'anlegerprofil') {
       const ids = anlegerprofile().map((x) => x.id).concat(['eigen']);
       const t = String(w).trim().toLowerCase();
@@ -218,10 +287,20 @@ function pruefeAntworten(ant) {
 }
 
 /** Was gespeichert würde: Investmentprofil setzen/löschen, Schlüssel am Konto setzen/löschen, Zeilen alt → neu. Rein. */
-function plan(g, keys, ip) {
+function plan(g, keys, ip, sd) {
   keys = keys || {}; ip = ip || {};
+  const sdSet = (sd && sd.settings && typeof sd.settings === 'object') ? sd.settings : {};
   const vor = konst().investment_vorgaben || {};
-  const ipSetzen = {}, ipLoeschen = [], keysSetzen = {}, keysLoeschen = [], zeilen = [];
+  const ipSetzen = {}, ipLoeschen = [], keysSetzen = {}, keysLoeschen = [], zeilen = [], sdSetzen = {};
+  let fertigSetzen = false;
+  /* v6550 · Stammdaten (Schritt Daten) */
+  Object.keys(SD_FELDER).forEach((a) => {
+    if (g[a] == null) return;
+    const f = SD_FELDER[a], alt = sdSet[f.k] == null ? '' : String(sdSet[f.k]);
+    if (alt === g[a]) return;
+    sdSetzen[f.k] = g[a];
+    zeilen.push({ schritt: 'daten', feld: a, wort: f.wort, alt: alt || 'leer', neu: g[a] });
+  });
   const zeile = (schritt, k, alt, neu, wort) => { if (String(alt) !== String(neu)) zeilen.push({ schritt: schritt, feld: k, wort: wort || IP_WORT[k] || k, alt: alt, neu: neu }); };
   const ipNeu = (schritt, k, v) => {
     const altZ = zeigWert(k, ip[k], vor[k]);
@@ -264,15 +343,37 @@ function plan(g, keys, ip) {
     const gr = grenzen()[preset];
     if (gr && gr.risk) ipNeu('bewertung', 'ai_risk', gr.risk);
   }
-  return { ipSetzen, ipLoeschen, keysSetzen, keysLoeschen, zeilen };
+  /* v6550 · Detailgrad am Konto (vorgaben-sync.js gleicht ihn mit dem Browser ab) */
+  if (g.detailgrad && String(keys[DG_SCHLUESSEL] || '') !== String(g.detailgrad)) {
+    keysSetzen[DG_SCHLUESSEL] = String(g.detailgrad);
+    zeilen.push({ schritt: 'detailgrad', feld: DG_SCHLUESSEL, wort: 'Detailgrad', alt: dgName(keys[DG_SCHLUESSEL]) || 'noch nicht am Konto (es gilt der Stand im Browser)', neu: DG_NAME[g.detailgrad] });
+  }
+  /* v6550 · Ersteinrichtung erledigt: nur wenn alle Schritte beantwortet sind und der Merker am Konto fehlt */
+  if (g.abschliessen === true && !(sd && sd.onboarding_fertig)) {
+    fertigSetzen = true;
+    zeilen.push({ schritt: 'abschluss', feld: 'onboarding_fertig', wort: 'Einrichtungsfenster der App', alt: 'kommt beim nächsten Öffnen', neu: 'erledigt (Aussehen und Rundgang wählst du in der App)' });
+  }
+  return { ipSetzen, ipLoeschen, keysSetzen, keysLoeschen, zeilen, sdSetzen, fertigSetzen };
 }
 function _setName(id) { const s = anlegerprofile().find((x) => x.id === id); return s ? s.name : (id === 'eigen' ? 'Eigenes' : 'nicht gewählt'); }
 function _presetName(k) { const p = bewertungsprofile().find((x) => x.key === k); return p ? p.label : (k === 'custom' ? 'Eigene Gewichte' : String(k || 'Ausgewogen')); }
 
 /** Den Blob am Konto schreiben (wie flowProfil.blobNeu und steuerung.schluesselSetzen). Nur das eigene Konto. */
 async function schreiben(userId, p) {
-  const bv = await _vorgaben(userId);
   const stand = new Date(deps().jetzt()).toISOString();
+  /* v6550 · Stammdaten und Merker „Ersteinrichtung erledigt“ (user_settings stammdaten, js/konto-stammdaten.js) */
+  if (Object.keys(p.sdSetzen || {}).length || p.fertigSetzen) {
+    const sd = await _stammdaten(userId);
+    const neuSd = Object.assign({}, sd || { nutzer: userId });
+    neuSd.settings = Object.assign({}, (sd && sd.settings) || {}, p.sdSetzen || {});
+    if (p.fertigSetzen && !neuSd.onboarding_fertig) neuSd.onboarding_fertig = stand;
+    /* neu angelegt: die App führt ihre lokalen Felder dazu, statt sie zu ersetzen (konto-stammdaten.js mcp_angelegt) */
+    if (!sd || sd.mcp_angelegt) neuSd.mcp_angelegt = { am: (sd && sd.mcp_angelegt && sd.mcp_angelegt.am) || stand, felder: Array.from(new Set(((sd && sd.mcp_angelegt && sd.mcp_angelegt.felder) || []).concat(Object.keys(p.sdSetzen || {})))) };
+    await deps().query("INSERT INTO user_settings (user_id, schluessel, wert, updated_at) VALUES ($1, 'stammdaten', $2::jsonb, NOW()) "
+      + 'ON CONFLICT (user_id, schluessel) DO UPDATE SET wert = $2::jsonb, updated_at = NOW()', [userId, JSON.stringify(neuSd)]);
+  }
+  if (!p.ipSetzen || (!Object.keys(p.ipSetzen).length && !p.ipLoeschen.length && !Object.keys(p.keysSetzen).length && !p.keysLoeschen.length)) return true;
+  const bv = await _vorgaben(userId);
   const keys = Object.assign({}, (bv && bv.keys) || {});
   const ip = _json(keys.dp_investment_profile) || {};
   Object.keys(p.ipSetzen).forEach((k) => { ip[k] = p.ipSetzen[k]; });
@@ -298,27 +399,32 @@ async function schreiben(userId, p) {
 async function _stand(userId) {
   const bv = await _vorgaben(userId);
   const keys = (bv && bv.keys) || {};
-  return { bv: bv, keys: keys, ip: _json(keys.dp_investment_profile) || {} };
+  const sd = await _stammdaten(userId);
+  return { bv: bv, keys: keys, ip: _json(keys.dp_investment_profile) || {}, sd: sd, maxStufe: await _partnerStufe(userId) };
 }
 
 async function einrichtung_gefuehrt(ctx, a) {
   a = a || {};
   const st = await _stand(ctx.userId);
-  const { gueltig, abgewiesen } = pruefeAntworten(a.antworten);
+  const { gueltig, abgewiesen } = pruefeAntworten(a.antworten, { maxStufe: st.maxStufe });
   const ueber = new Set(Array.isArray(a.ueberspringen) ? a.ueberspringen.map(String) : []);
   const vor = konst().investment_vorgaben || {};
+  const sdSet = (st.sd && st.sd.settings) || {};
   const beantwortet = {
-    daten: !!gueltig.plz_wohnort,
+    daten: !!gueltig.plz_wohnort || Object.keys(SD_FELDER).some((k) => gueltig[k] != null),
     anlegerprofil: !!gueltig.anlegerprofil || ['zinsbindung_default', 'zins_margin', 'tilgung_default', 'ek_quote_default', 'max_ltv', 'mietausfall_pct', 'min_dscr', 'zins_modus'].some((k) => gueltig[k] != null),
     steuer: ['veranlagung', 'kirchensteuer', 'grenzsteuersatz'].some((k) => gueltig[k] != null),
     bewertung: !!gueltig.bewertungsprofil,
+    detailgrad: !!gueltig.detailgrad,
     verbindungen: ueber.has('verbindungen') || a.verbindungen_gesehen === true
   };
   const setzbar = SCHRITTE.filter((s) => !s.app);
   const offen = setzbar.filter((s) => !beantwortet[s.id] && !ueber.has(s.id));
   let aktuell = a.schritt ? SCHRITTE.find((s) => s.id === String(a.schritt)) : null;
   if (!aktuell) aktuell = offen[0] || null;
-  const p = plan(gueltig, st.keys, st.ip);
+  /* v6550 · alle Schritte durch (beantwortet oder übersprungen): das Speichern schließt die Ersteinrichtung der App mit ab */
+  if (!offen.length) gueltig.abschliessen = true;
+  const p = plan(gueltig, st.keys, st.ip, st.sd);
   const setGemerkt = st.keys.dp_std_set || null;
   const presetJetzt = st.keys.dp_dealscore2_preset || 'balanced';
 
@@ -326,18 +432,32 @@ async function einrichtung_gefuehrt(ctx, a) {
     eingerichtet: !!(st.bv && st.bv.keys && (st.keys.dp_std_set || st.keys.dp_investment_profile)),
     schritte: SCHRITTE.map((s) => ({ id: s.id, titel: s.titel, kurz: s.kurz, nur_app: !!s.app || undefined,
       stand: s.app ? 'app' : (beantwortet[s.id] ? 'fertig' : (ueber.has(s.id) ? 'uebersprungen' : 'offen')), aktuell: aktuell && aktuell.id === s.id || undefined,
-      link: s.app || s.tab ? appLink(ctx, { zu: 'einstellungen', tab: s.tab || 'darstellung' }) : undefined })),
+      link: s.zu ? appLink(ctx, { zu: s.zu }) : (s.app || s.tab ? appLink(ctx, { zu: 'einstellungen', tab: s.tab || 'darstellung' }) : undefined) })),
     fortschritt: { schritte: setzbar.length, fertig: setzbar.filter((s) => beantwortet[s.id]).length, uebersprungen: setzbar.filter((s) => ueber.has(s.id) && !beantwortet[s.id]).length },
     angenommen: Object.keys(gueltig).length ? gueltig : undefined,
     abgewiesen: abgewiesen.length ? abgewiesen : undefined,
-    aktuell: { anlegerprofil: _setName(setGemerkt), bewertungsprofil: st.keys.dp_dealscore_eigen === '1' ? 'Eigene Gewichte' : _presetName(presetJetzt) } };
+    aktuell: { anlegerprofil: _setName(setGemerkt), bewertungsprofil: st.keys.dp_dealscore_eigen === '1' ? 'Eigene Gewichte' : _presetName(presetJetzt),
+      detailgrad: dgName(st.keys[DG_SCHLUESSEL]) || 'noch nicht am Konto', detailgrad_max: st.maxStufe ? DG_NAME[st.maxStufe] : undefined,
+      einrichtung_app: st.sd && st.sd.onboarding_fertig ? 'erledigt' : 'offen' } };
 
   if (aktuell) {
     const s = { id: aktuell.id, titel: aktuell.titel, satz: aktuell.satz };
     if (aktuell.id === 'daten') {
       s.fragen = [{ feld: 'plz_wohnort', bezeichnung: 'PLZ deines Wohnorts', einheit: 'Text', hilfe: 'Nur für die Grunderwerbsteuer-Vorbelegung, wenn ein Objekt noch keine PLZ hat.',
-        steht_auf: st.ip.bundesland ? 'Bundesland ' + st.ip.bundesland : undefined }];
-      s.in_der_app = { text: 'Name, Firma, Anschrift und Logo für die PDFs', link: appLink(ctx, { zu: 'einstellungen', tab: 'profil' }) };
+        steht_auf: st.ip.bundesland ? 'Bundesland ' + st.ip.bundesland : undefined }]
+        .concat(Object.keys(SD_FELDER).map((k) => ({ feld: k, bezeichnung: SD_FELDER[k].wort, einheit: 'Text', steht_auf: sdSet[SD_FELDER[k].k] ? String(sdSet[SD_FELDER[k].k]) : undefined,
+          hilfe: k === 'name' ? 'Steht als Absender auf deinen PDFs. Alles freiwillig, leer lassen geht.' : undefined })));
+      s.in_der_app = { text: 'Logo, Steuernummer und USt-ID für die PDFs', link: appLink(ctx, { zu: 'einstellungen', tab: 'profil' }) };
+    } else if (aktuell.id === 'detailgrad') {
+      const jetzt = parseInt(st.keys[DG_SCHLUESSEL], 10) || null;
+      s.karten = detailgradStufen().map((d) => ({ wert: d.n, titel: d.name, satz: d.fuer, unter: d.unter,
+        gewaehlt: (gueltig.detailgrad || jetzt) === d.n || undefined,
+        gesperrt: st.maxStufe && d.n > st.maxStufe ? 'Dein Partner hat höchstens ' + DG_NAME[st.maxStufe] + ' freigegeben.' : undefined }));
+      s.steht_auf = jetzt ? DG_NAME[jetzt] : 'noch nicht gesetzt, bis dahin gilt der Stand im Browser';
+      s.in_der_app = { text: 'Auch umschaltbar in der App unter Einstellungen, Mein Profil', link: appLink(ctx, { zu: 'einstellungen', tab: 'standardwerte' }) };
+    } else if (aktuell.id === 'aussehen' || aktuell.id === 'hilfe') {
+      s.in_der_app = { text: aktuell.id === 'hilfe' ? 'Rundgang und Pilot in der App' : 'Aussehen in der App wählen', link: aktuell.zu ? appLink(ctx, { zu: aktuell.zu }) : appLink(ctx, { zu: 'einstellungen', tab: aktuell.tab }) };
+      s.fragen = [];
     } else if (aktuell.id === 'anlegerprofil') {
       s.karten = anlegerprofile().map((x) => ({ wert: x.id, titel: x.name, satz: x.txt, gewaehlt: (gueltig.anlegerprofil || setGemerkt) === x.id || undefined,
         werte: Object.keys(x.werte || {}).map((wk) => ({ wort: IP_WORT[SET_FELD[wk]] || wk, wert: zeigWert(SET_FELD[wk], String(x.werte[wk]).trim() === '' ? null : Number(x.werte[wk])) })),
@@ -381,15 +501,15 @@ async function einrichtung_gefuehrt(ctx, a) {
   aus.hinweis = (aktuell ? 'Stell dem Nutzer den Schritt „' + aktuell.titel + '“ (karten bzw. fragen mit Einheit und erlaubten Werten). Mit seinen Antworten '
       + 'einrichtung_gefuehrt erneut aufrufen, mit ALLEN bisherigen antworten. Weiß er etwas nicht, den Schritt in ueberspringen. Nie selbst einen Wert annehmen. ' : 'Alle Schritte sind beantwortet. ')
     + (aus.bestaetigung_noetig ? 'Zeig die zusammenfassung (alt und neu) und frag, ob gespeichert werden soll. Erst nach dem Ja genau naechster_aufruf senden. ' : '')
-    + 'Aussehen, Daten für PDFs, Detailgrad und Zugangsdaten nur in der App (Links). Keine Zugangsdaten im Chat.';
+    + 'Aussehen und Rundgang nur in der App (Links), Logo und Steuernummer ebenso. Keine Zugangsdaten im Chat.';
   return aus;
 }
 
 async function einrichtung_speichern(ctx, a) {
   a = a || {};
-  const { gueltig, abgewiesen } = pruefeAntworten(a.antworten);
   const st = await _stand(ctx.userId);
-  const p = plan(gueltig, st.keys, st.ip);
+  const { gueltig, abgewiesen } = pruefeAntworten(a.antworten, { maxStufe: st.maxStufe });
+  const p = plan(gueltig, st.keys, st.ip, st.sd);
   const link = appLink(ctx, { zu: 'einstellungen', tab: 'investment' });
   if (!p.zeilen.length) {
     return { ok: false, bestaetigbar: false, art: 'einrichtung', ansicht: 'unveraendert', abgewiesen: abgewiesen.length ? abgewiesen : undefined,
@@ -403,7 +523,8 @@ async function einrichtung_speichern(ctx, a) {
   await schreiben(ctx.userId, p);
   return { ok: true, art: 'einrichtung', ansicht: 'gespeichert', gespeichert: true, zusammenfassung: p.zeilen, link: link,
     hinweis: 'Gespeichert am Konto. Die App übernimmt die Werte beim nächsten Laden (ein offenes DealPilot-Fenster einmal neu laden). '
-      + 'Bestehende Objekte behalten ihre Werte, die Vorgaben gelten für neue Objekte und Quick-Checks.' };
+      + 'Bestehende Objekte behalten ihre Werte, die Vorgaben gelten für neue Objekte und Quick-Checks.'
+      + (p.keysSetzen[DG_SCHLUESSEL] ? ' Der Detailgrad gilt für alle Objekte und auf jedem Gerät, mit dem du dich anmeldest.' : '') };
 }
 
 /* ═══ Start ═════════════════════════════════════════════════════════════ */
@@ -422,7 +543,8 @@ async function dealpilot_start(ctx) {
       { id: 'neu', titel: 'Neues Objekt', satz: 'Zum Vermieten oder selbst nutzen, dann Daten aufnehmen.', werkzeug: 'objekt_neu', arguments: {} },
       { id: 'quickcheck', titel: 'Quick-Check', satz: 'Sechs Zahlen, Urteil in 30 Sekunden.', werkzeug: 'quickcheck_gefuehrt', arguments: {} }],
     unterlagen: hoch ? { werkzeug: 'unterlagen_hochladen', satz: 'Unterlagen hast du schon? Lade sie hoch, DealPilot liest sie aus.' } : null,
-    konto: { objekte: objekte, eingerichtet: eingerichtet, anlegerprofil: _setName(st.keys.dp_std_set), bewertungsprofil: _presetName(st.keys.dp_dealscore2_preset || 'balanced') },
+    konto: { objekte: objekte, eingerichtet: eingerichtet, anlegerprofil: _setName(st.keys.dp_std_set), bewertungsprofil: _presetName(st.keys.dp_dealscore2_preset || 'balanced'),
+      detailgrad: dgName(st.keys[DG_SCHLUESSEL]) || undefined },
     link: appLink(ctx, { zu: 'start' }),
     hinweis: 'Zeig dem Nutzer die drei Wege (wege) und frag, womit er starten will. Dann das werkzeug des Wegs aufrufen. '
       + (eingerichtet ? '' : 'Das Konto ist noch nicht eingerichtet, schlag „DealPilot einrichten“ zuerst vor. ') + 'Nichts wird hier gespeichert.' };
@@ -625,7 +747,7 @@ function startMd(e) {
   const t = [_markeZeile(e) + '## ' + e.titel];
   t.push(tab(['Weg', 'Was', 'Werkzeug'], e.wege.map((w) => [w.titel + (w.stand ? ' (' + w.stand + ')' : ''), w.satz, w.werkzeug])));
   if (e.unterlagen) t.push(e.unterlagen.satz + ' (' + e.unterlagen.werkzeug + ')');
-  if (e.konto) t.push('Konto: ' + (e.konto.objekte != null ? e.konto.objekte + ' Objekte, ' : '') + 'Anlegerprofil ' + e.konto.anlegerprofil + ', Bewertung ' + e.konto.bewertungsprofil + '.');
+  if (e.konto) t.push('Konto: ' + (e.konto.objekte != null ? e.konto.objekte + ' Objekte, ' : '') + 'Anlegerprofil ' + e.konto.anlegerprofil + ', Bewertung ' + e.konto.bewertungsprofil + (e.konto.detailgrad ? ', Detailgrad ' + e.konto.detailgrad : '') + '.');
   if (e.link) t.push('[DealPilot öffnen](' + e.link + ')');
   return t.join('\n\n');
 }
@@ -644,7 +766,8 @@ function einrichtungMd(e0) {
   if (s) {
     t.push('### ' + s.titel + '\n\n' + s.satz);
     if (s.karten) t.push(tab(['Wahl', 'Was', 'Werte'], s.karten.map((k) => [k.titel + (k.gewaehlt ? ' (gewählt)' : '') + ' [' + k.wert + ']', k.satz || '',
-      k.werte ? k.werte.map((w) => w.wort + ' ' + w.wert).join(', ') : (k.grenzen ? 'DSCR ' + de(k.grenzen.dscr) + ', LTV ' + k.grenzen.ltv + ' %, EK ' + k.grenzen.ek + ' %' : '')])));
+      k.werte ? k.werte.map((w) => w.wort + ' ' + w.wert).join(', ') : (k.grenzen ? 'DSCR ' + de(k.grenzen.dscr) + ', LTV ' + k.grenzen.ltv + ' %, EK ' + k.grenzen.ek + ' %' : (k.unter || '') + (k.gesperrt ? ' (' + k.gesperrt + ')' : ''))])));
+    if (s.steht_auf) t.push('Steht am Konto auf: ' + s.steht_auf);
     if (s.fragen && s.fragen.length) t.push(tab(['Feld', 'Angabe', 'Einheit bzw. Werte', 'steht auf'], s.fragen.map((q) => [q.feld, q.bezeichnung + (q.nur_bei ? ' (bei Selbst festlegen)' : ''),
       q.erlaubte_werte ? q.erlaubte_werte.map((w) => w.text).join(', ') : q.einheit, q.steht_auf || ''])));
     if (s.verbindungen) t.push(tab(['Verbindung', 'Stand', 'Link'], s.verbindungen.map((x) => [x.name, x.stand, x.link ? '[öffnen](' + x.link + ')' : ''])));
@@ -703,7 +826,8 @@ function markdown(e) {
 /* ═══ Werkzeuge ═══ */
 const QC_PARAM = () => { const p = JSON.parse(JSON.stringify(require('./quickcheck').PARAMETER)); p.properties.bestand = { type: 'boolean', description: 'true: das Objekt ist schon im Bestand (Urteil Halten und optimieren, kein Zielkaufpreis)' };
   p.properties.schritt = { type: 'string', maxLength: 20, description: 'einen bestimmten Schritt zeigen (kaufpreis, miete, flaeche, lage, hausgeld, umlage)' }; return p; };
-const ANTWORTEN = { type: 'object', description: 'Feld zu Antwort, ALLE bisherigen: anlegerprofil (dp, vor, ren, eigen), plz_wohnort, zins_modus (markt, eigen), zins_override, '
+const ANTWORTEN = { type: 'object', description: 'Feld zu Antwort, ALLE bisherigen: name, firma, rolle, anschrift_strasse, anschrift_plz, anschrift_ort, telefon, email, webseite (Stammdaten für PDFs, freiwillig), '
+  + 'detailgrad (1 Einsteiger, 2 Fortgeschritten, 3 Experte), anlegerprofil (dp, vor, ren, eigen), plz_wohnort, zins_modus (markt, eigen), zins_override, '
   + 'zinsbindung_default (5, 10, 15, 20), zins_margin (premium, standard, schwach, voll), tilgung_default, ek_quote_default, max_ltv, mietausfall_pct, min_dscr, '
   + 'veranlagung (einzel, splitting), kirchensteuer (0, 8, 9), grenzsteuersatz, bewertungsprofil (balanced, conservative, optimistic, lage, cashflow, sicherheit)' };
 const WERKZEUGE = [
@@ -715,18 +839,19 @@ const WERKZEUGE = [
     parameter: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'einrichtung_gefuehrt', stufe: 'lesen', fn: einrichtung_gefuehrt, titel: 'DealPilot einrichten (geführt)',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    beschreibung: 'Die Schritte des Einrichtungsfensters der App: Aussehen und Detailgrad (nur in der App, Link), Wohnort für die Grunderwerbsteuer, Anlegerprofil '
+    beschreibung: 'Die Schritte des Einrichtungsfensters der App: Aussehen und Rundgang (nur in der App, Link), Deine Daten (Name, Firma, Anschrift für PDFs, Wohnort für die Grunderwerbsteuer), Anlegerprofil '
       + '(Ausgewogen, Vorsichtig, Renditeorientiert mit ihren Werten, oder selbst festlegen: Zins, Zinsbindung, Zinsstufe, Tilgung, Eigenkapital, LTV, Mietausfall, '
-      + 'Mindest-DSCR), Steuer (Veranlagung, Kirchensteuer, Grenzsteuersatz), Bewertungsprofil des Deal Score, Verbindungen nur als Stand mit Link. '
+      + 'Mindest-DSCR), Steuer (Veranlagung, Kirchensteuer, Grenzsteuersatz), Bewertungsprofil des Deal Score, Detailgrad (Einsteiger, Fortgeschritten, Experte, gilt am Konto '
+      + 'und deckelt die Marktbericht-Stufe), Verbindungen nur als Stand mit Link. '
       + 'Schreibt selbst nie: am Ende kommt EINE Rückfrage von einrichtung_speichern mit alt und neu. Wann nehmen: „richte DealPilot ein“, „Anlegerprofil festlegen“, '
-      + '„mit welchen Werten rechnest du?“. Wann nicht: Vorgaben für Flow und Hub (vorgaben_setzen), Zugangsdaten (nie im Chat).',
+      + '„mit welchen Werten rechnest du?“, „stell mich auf Experte“, „welche Stufe habe ich?“. Wann nicht: Vorgaben für Flow und Hub (vorgaben_setzen), Zugangsdaten (nie im Chat).',
     parameter: { type: 'object', properties: { antworten: ANTWORTEN,
-      ueberspringen: { type: 'array', items: { type: 'string', maxLength: 20 }, maxItems: 10, description: 'Schritte, die der Nutzer auslässt (daten, anlegerprofil, steuer, bewertung, verbindungen)' },
+      ueberspringen: { type: 'array', items: { type: 'string', maxLength: 20 }, maxItems: 10, description: 'Schritte, die der Nutzer auslässt (daten, anlegerprofil, steuer, bewertung, detailgrad, verbindungen)' },
       schritt: { type: 'string', maxLength: 20, description: 'einen bestimmten Schritt zeigen' },
       verbindungen_gesehen: { type: 'boolean', description: 'true, wenn der Nutzer den Schritt Verbindungen gesehen hat' },
       jetzt_speichern: { type: 'boolean', description: 'schon vor dem letzten Schritt die Rückfrage zum Speichern holen' } }, additionalProperties: false } },
   { name: 'einrichtung_speichern', stufe: 'schreiben', fn: einrichtung_speichern, titel: 'Einrichtung speichern',
-    beschreibung: 'Speichert die Antworten der geführten Einrichtung am Konto (Investmentprofil, Anlegerprofil, Bewertungsprofil, dieselben Speicher wie die App). '
+    beschreibung: 'Speichert die Antworten der geführten Einrichtung am Konto (Investmentprofil, Anlegerprofil, Bewertungsprofil, Detailgrad, Stammdaten, dieselben Speicher wie die App). '
       + 'Ohne Bestätigung nur die Rückfrage mit alt und neu. Wann nehmen: nur mit naechster_aufruf aus einrichtung_gefuehrt nach dem Ja des Nutzers. '
       + 'Wann nicht: um Werte nur anzuzeigen (einrichtung_gefuehrt).',
     parameter: { type: 'object', properties: { antworten: ANTWORTEN }, required: ['antworten'], additionalProperties: false } },

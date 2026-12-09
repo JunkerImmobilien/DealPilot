@@ -357,7 +357,7 @@
       "id": "belwertv_mindestzins",
       "name": "BelWertV-Mindestkapitalisierungszins (Beleihungswert-Check)",
       "gruppe": "finanzierung",
-      "stand": "Wohnen 5,5 % / Gewerbe 6,5 % seit 01.01.2024, unverändert für 2027 (geprüft 06.12.2026)",
+      "stand": "Wohnen 5,5 % / Gewerbe 6,5 % seit 01.01.2024, unverändert für 2027 (geprüft 06.12.2026, erneut 08.12.2026)",
       "erwartet": "5.5,6.5",
       "quelle": "BaFin, Bekanntgabe der Mindestkapitalisierungszinssätze nach § 12 Abs. 4 BelWertV (bafin.de › Pfandbriefbanken › Bekanntgabe BelWertV: \"Seit 1.1.2024\" gewerblich 6,5 %, wohnwirtschaftlich 5,5 %, keine neuere Bekanntgabe, abgerufen 06.12.2026); Anpassungsregel § 12 Abs. 4 Satz 2/3 BelWertV (gesetze-im-internet.de/belwertv/__12.html, abgerufen 06.12.2026); Deutsche Bundesbank BBSIS.D.I.ZST.ZI.EUR.S1311.B.A604.R30XX.R.A.A._Z._Z.A am 30.11.2026: 3,76 % -> 3,8 + 3 = 6,8 / + 4 = 7,8, über der Korridor-Obergrenze 5,5 / 6,5",
       "turnus": "jaehrlich nach dem 30.11. (Anpassungsregel)",
@@ -367,6 +367,7 @@
       "wert_text": "2027: Wohnen 5,5 %, Gewerbe 6,5 % (Korridor-Obergrenze, unverändert seit 01.01.2024); Rendite 30 J. 30.11.2026: 3,76 %",
       "hinweis": "Pruefer: tools/beleihungswert-pruefen.mjs. rendite_30j daneben mitziehen. Nächste Prüfung nach der Stichtagsrendite 30.11.2027."
     },
+    {"id": "belwertv_verordnung", "name": "BelWertV-Wortlaut: Mindestquote BWK, Sicherheitsabschläge (Beleihungswert-Check)", "gruppe": "finanzierung", "stand": "BelWertV i. d. F. der Änderung vom 04.10.2022 (BGBl. I 2022 S. 1614, Anlagen S. 1713), Wortlaut geprüft 08.12.2026", "erwartet": "0.15,0.10,0.10", "quelle": "gesetze-im-internet.de/belwertv, abgerufen 08.12.2026: § 11 Abs. 2 Satz 3 (Verwaltung, Instandhaltung, Mietausfall zusammen mindestens 15 % des Rohertrags), § 16 Abs. 2 Satz 1 (Sicherheitsabschlag mindestens 10 % auf den Herstellungswert), § 19 Abs. 1 Satz 2 (Sicherheitsabschlag mindestens 10 % auf den Vergleichswert), Anlage 1 (Mietausfall 2 / 4 %, Instandhaltung 0,5 % der Herstellungskosten ohne Baunebenkosten), Anlage 2 (Nutzungsdauer Wohnen höchstens 80 J.), Anlage 3 (nur Aufschläge 0,5 / 1,0 Pp. für Sondernutzungen), pfandbg § 16 Abs. 2 Satz 3 (Marktwert als Obergrenze). Bericht Dateien/Konzepte/BelWertV-Recherche-2026-12-08.md", "turnus": "jaehrlich (Durchsicht auf Änderungsverordnungen)", "faellig_am": "2027-12-05", "verfahren": "durchsicht", "orte": [{"datei": "marktbericht/backend/src/lib/beleihungswert.js", "bezeichner": "BELWERTV (bwk_min_quote, sicherheitsabschlag_hk, sicherheitsabschlag_vergleich)", "muster": "bwk_min_quote: ([\\d.]+),[\\s\\S]*?sicherheitsabschlag_hk: ([\\d.]+),[\\s\\S]*?sicherheitsabschlag_vergleich: ([\\d.]+),"}], "wert_text": "BWK mindestens 15 %, Sicherheitsabschlag Sachwert und Vergleichswert je mindestens 10 %", "hinweis": "Pruefer: tools/beleihungswert-pruefen.mjs (Teil 1b Rechenbeispiel nach der Verordnung). Bei einer Änderungsverordnung alle Konstanten in BELWERTV und das Rechenbeispiel nachziehen."},
     {
       "id": "brw_jahrgang",
       "name": "Bodenrichtwert-Jahrgang (BORIS-Abrufe)",

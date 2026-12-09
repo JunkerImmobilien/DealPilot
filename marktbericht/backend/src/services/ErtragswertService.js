@@ -136,9 +136,13 @@ export const ErtragswertService = {
       });
       out.schritte.push({
         pos: _auf.quelle_art === 'eigene Angabe'
-          ? '+ Hinterlandfläche'
+          ? (_auf.art === 'teilflaeche' ? '+ selbständig nutzbare Teilfläche'
+            : _auf.art === 'verpachtet' ? '+ Zusatzfläche (verpachtet/vermietet)' : '+ Hinterlandfläche')
           : '+ überschüssige Fläche als private Grünfläche',
-        detail: `${_auf.gruen_qm} m² × ${deZahl(_auf.gruen_eur_qm)} €/m²`,
+        /* hinterland-1 · woher der Wertansatz kommt, steht an der Zeile (Näherung immer gekennzeichnet) */
+        detail: `${_auf.gruen_qm} m² × ${deZahl(_auf.gruen_eur_qm)} €/m²`
+          + (_auf.wertansatz_herkunft && _auf.wertansatz_herkunft !== 'eigen' && _auf.wertansatz_herkunft_text
+            ? ` (${_auf.wertansatz_herkunft_text})` : ''),
         wert: round0(_auf.wert_gruen_eur),
       });
       out.hinweise.push(_auf.hinweis);
@@ -160,10 +164,16 @@ export const ErtragswertService = {
 
     // GFZ-Umrechnung nur mit ausdruecklich angegebenem Koeffizienten. Wir erfinden
     // keinen — die Umrechnungstabellen sind regional und gehoeren zum Marktbericht.
+    /* flurstueck-1 · Der Hinterland-/Gruenflaechenanteil ist KEIN Bodenrichtwert-Bauland: die WGFZ-Umrechnung
+       (§ 40 Abs. 5 ImmoWertV, Koeffizient der Zone) gilt nur fuer den Teil, der zum Bodenrichtwert angesetzt ist.
+       Bis hierher multiplizierte sie die ganze Summe - 828 m2 Hinterland zu 5 EUR/m2 wurden bei WGFZ x 1,12 zu
+       5,60 EUR/m2. `_gruen` fuehrt den Anteil durch die folgenden Schritte mit (fuer wert_rentierlich unten). */
+    let _gruen = (_auf && _auf.verfuegbar && _auf.gruen_qm > 0) ? Number(_auf.wert_gruen_eur) || 0 : 0;
     const koeff = pos(grund.gfz_koeff);
     if (koeff && koeff !== 1) {
-      wert *= koeff;
-      out.schritte.push({ pos: 'GFZ-Umrechnung', detail: grund.gfz_detail || `× ${koeff}`, wert: round0(wert) });   /* v2361 */
+      wert = (wert - _gruen) * koeff + _gruen;
+      out.schritte.push({ pos: 'GFZ-Umrechnung', detail: (grund.gfz_detail || `× ${koeff}`)
+        + (_gruen > 0 ? ' (nur Bauland, nicht die zusätzliche Fläche)' : ''), wert: round0(wert) });   /* v2361 */
     } else if (grund.brw_gfz && grund.obj_gfz && Number(grund.brw_gfz) !== Number(grund.obj_gfz)) {
       out.hinweise.push(`Die GFZ des Objekts (${grund.obj_gfz}) weicht von der des Richtwertgrundstücks (${grund.brw_gfz}) ab. Ohne Umrechnungskoeffizient aus dem Grundstücksmarktbericht wurde nicht umgerechnet — der Bodenwert ist insoweit ungenau.`);
     }
@@ -172,6 +182,8 @@ export const ErtragswertService = {
     const anp = num(grund.anpassung_pct);
     if (anp && anp !== 0) {
       wert *= (1 + anp / 100);
+      _gruen *= (1 + anp / 100);   /* hinterland-1 · die Anpassung trifft das ganze Grundstueck, auch das Hinterland - so am Pruefobjekt
+                                      abgenommen (−10 % Laerm), Marcel 08.12.2026 „mach das alles so fertig“. Bewusst so, nicht vergessen. */
       out.schritte.push({
         pos: 'Anpassung Zuschnitt / Lage',
         detail: `${anp > 0 ? '+' : ''}${deZahl(anp)} %${grund.anpassung_grund ? ' — ' + grund.anpassung_grund : ''}`,
@@ -188,14 +200,25 @@ export const ErtragswertService = {
     }
 
     out.bodenwert_gesamt = round0(wert);
+    /* hinterland-1 · der Anteil der Zusatzflaeche, wie er im Bodenwert steht (nach WGFZ-Ausnahme und Anpassung).
+       Das Sachwertverfahren fuehrt ihn ausserhalb der Marktanpassung (nhk2010.sachwert). MEA kuerzt ihn unten mit. */
+    if (_auf && _auf.verfuegbar && _gruen > 0) {
+      out.wert_zusatzflaeche = round0(_gruen);
+      out.zusatzflaeche = { art: _auf.art || (_auf.rentierlich ? 'verpachtet' : 'garten'), art_text: _auf.art_text || null,
+        qm: _auf.gruen_qm, eur_qm: _auf.gruen_eur_qm, herkunft: _auf.wertansatz_herkunft || null };
+    }
 
     /* v1072-WREN-2 · Der rentierliche Teil. Ohne Aufteilung ist er der
      * ganze Bodenwert — das alte Verhalten, unveraendert. */
     if (_auf && _auf.verfuegbar && _auf.wert_gruen_eur > 0 && _auf.rentierlich === false) {
-      out.wert_rentierlich = round0(wert - _auf.wert_gruen_eur);
-      out.hinweise.push('Die zusätzliche Grundstücksfläche ist als nicht rentierlich '
-        + 'gekennzeichnet: sie geht in den Bodenwert ein, unterliegt aber nicht der '
-        + 'Bodenwertverzinsung im Ertragswertverfahren (§ 41 ImmoWertV).');
+      /* flurstueck-1 · abgezogen wird der Anteil, wie er nach Anpassung im Bodenwert steht */
+      out.wert_rentierlich = round0(wert - _gruen);
+      out.hinweise.push(_auf.art === 'teilflaeche'
+        ? 'Die zusätzliche Grundstücksfläche ist als selbständig nutzbare Teilfläche angegeben: sie geht mit eigenem '
+          + 'Bodenwert in den Bodenwert ein, ist aber bei der Bodenwertverzinsung nicht zu berücksichtigen (§ 41 ImmoWertV).'
+        : 'Die zusätzliche Grundstücksfläche ist als Garten/Hinterland ohne eigenen Ertrag '
+          + 'gekennzeichnet: sie geht in den Bodenwert ein, unterliegt aber nicht der '
+          + 'Bodenwertverzinsung im Ertragswertverfahren (§ 41 ImmoWertV).');
     } else {
       out.wert_rentierlich = round0(wert);
     }
@@ -245,6 +268,7 @@ export const ErtragswertService = {
       if (Number.isFinite(Number(out.wert_rentierlich))) {
         out.wert_rentierlich = round0(Number(out.wert_rentierlich) * (mea / 100));
       }
+      if (Number(out.wert_zusatzflaeche) > 0) out.wert_zusatzflaeche = round0(Number(out.wert_zusatzflaeche) * (mea / 100));   /* hinterland-1 */
     }
 
     out.wert = round0(wert);

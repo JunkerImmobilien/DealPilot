@@ -179,7 +179,7 @@ const lPf = (await rpc('u-pf', 'tools/list')).tools;
 const pw = lPf.find((t) => t.name === 'postfach');
 ok(!!pw, 'verknüpfter Hub mit mails: postfach steht in tools/list');
 ok(pw && pw.annotations.readOnlyHint === true && pw.annotations.destructiveHint === false, 'postfach ist lesend');
-ok(pw && pw._meta.ui.resourceUri === PF.UI_URI && PF.UI_URI === 'ui://dealpilot/postfach-v6400.html', 'postfach trägt die Ansicht ' + PF.UI_URI);
+ok(pw && pw._meta.ui.resourceUri === PF.UI_URI && PF.UI_URI === 'ui://dealpilot/postfach-v7140.html', 'postfach trägt die Ansicht ' + PF.UI_URI);
 ok(pw && /Wann nehmen/.test(pw.description) && /Wann nicht/.test(pw.description) && pw.inputSchema.properties.stunden.maximum === 336, 'Beschreibung Wann nehmen/nicht, stunden bis 336');
 ok(!(await rpc('u-ohne', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub ohne mails: kein postfach');
 ok(!(await rpc('u-nv', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub nicht verknüpft: kein postfach');

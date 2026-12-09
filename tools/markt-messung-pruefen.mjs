@@ -167,7 +167,7 @@ function b3Pruefen(fn, still) {
 b3Pruefen(AM.vergleichsMessungen).forEach(rot);
 { const o = lies('marktbericht/backend/src/services/ReportOrchestrator.js');
   const f = [];
-  if (!/rentLevel\(ref, \{ listings: NUR_WERT \? 0 : cfg\.geomap\.reportMietListings \}\)/.test(o)) f.push('Bericht holt die Mietangebote nicht über den Schalter (oder auch in NUR_WERT)');
+  if (!/rentLevel\(ref, \{ listings: NUR_WERT \? 0 : cfg\.geomap\.reportMietListings(, nurCache: OHNE_MARKT)? \}\)/.test(o)) f.push('Bericht holt die Mietangebote nicht über den Schalter (oder auch in NUR_WERT)');
   const iP = o.indexOf('protokolliereMiete(rent, ref)'), iL = o.indexOf('rent.comparables = [];');
   if (!(iP > 0 && iL > iP)) f.push('Mietangebote werden nicht nach dem Protokoll aus dem Bericht genommen');
   if (!/const balanceBeforeP = NUR_WERT \? Promise\.resolve\(null\) : GeoMapConnector\.getBalance\(\)/.test(o) || !/geomapCostEur = \(balanceBefore != null/.test(o))

@@ -20,7 +20,8 @@ import { zweiVerfahren } from '../lib/zwei_verfahren.js';   /* v6120 */
 /* v1816 · dieselbe Restnutzungsdauer wie Sachwert und Erbbaurecht */
 import { restnutzungsdauerEinheitlich as rndEinheitlich } from '../lib/rnd-einheitlich.js';
 /* v1070-WUK-4 · Umrechnungskoeffizienten und Hinterland-Abgrenzung. */
-import { flaechenaufteilung, manuelleAufteilung } from '../lib/umrechnung_nrw.js';
+import { flaechenaufteilung, manuelleAufteilung, hinterlandArt } from '../lib/umrechnung_nrw.js';
+import { vorschlag as hinterlandVorschlag } from '../lib/hinterland.js';   /* hinterland-1 */
 import { groessenanpassung as ukAusRegister, naeherung as ukNaeherung,
          sperreSchliesstNaeherungAus } from '../lib/umrechnung_flaeche.js';   /* v2280, v2288 */
 import { wgfzAnpassung, wgfzNaeherung, wgfzAbleitung } from '../lib/umrechnung_wgfz.js';   /* v2361, v2377, v3293 */
@@ -86,7 +87,7 @@ export const ReportOrchestrator = {
     const t0 = Date.now();
     const step = (msg) => {
       const line = `[bericht +${Date.now() - t0}ms] ${msg}`;
-      if (!(opts && opts.ohneAblage)) console.log(line);   /* v3940 · ohne Ablage: auch keine Koordinaten im Protokoll */
+      if (!(opts && (opts.ohneAblage || opts.leise))) console.log(line);   /* stufe3-vorschau-1: leise */   /* v3940 · ohne Ablage: auch keine Koordinaten im Protokoll */
       trace.push(msg);
       if (opts && typeof opts.onStep === 'function') { try { opts.onStep(msg); } catch {} }
     };
@@ -100,6 +101,9 @@ export const ReportOrchestrator = {
        Marktkontext, kein GeoMap-Kontostand, kein KI-Text, kein Bericht. Die
        Rueckgabe endet direkt nach CrossCheckService.compute (siehe unten). */
     const NUR_WERT = !!(opts && opts.nurWertBasis);
+    /* stufe3-vorschau-1 · 08.12.2026 · Vorschau der Qualitaetsstufe waehrend der Eingabe: derselbe Nur-Wert-Lauf,
+       aber Kauf- und Mietangebote NUR aus dem Zwischenspeicher (kein neuer, kostenpflichtiger Marktdatenabruf). */
+    const OHNE_MARKT = NUR_WERT && !!(opts && opts.ohneMarktdaten);
     /* v3940 · OHNE ABLAGE fuer den Einzel-Check der Landing (Besucher ohne Konto): derselbe Rechenweg,
        aber keine Zeile in mb.addresses, mb.properties, mb.valuation_results, mb.deal_scores,
        mb.market_reports, mb.object_snapshots, mb.laufzeiten und keine Protokollzeilen mit Koordinaten.
@@ -247,6 +251,8 @@ export const ReportOrchestrator = {
       /* v3175 · eigene Angaben: angemessener Erbbauzinssatz und Entschaedigung bei Zeitablauf */
       leasehold_rate_pct: input.leasehold_rate_pct != null && Number(input.leasehold_rate_pct) > 0 ? Number(input.leasehold_rate_pct) : null,
       leasehold_compensation_pct: input.leasehold_compensation_pct != null && Number(input.leasehold_compensation_pct) > 0 ? Number(input.leasehold_compensation_pct) : null,
+      /* v7100 · nur fuer den Beleihungswert nach BelWertV (lib/beleihungswert.js), der Verkehrswert rechnet ohne */
+      erbbauzins_bestehen_bleibt: input.erbbauzins_bestehen_bleibt === 'ja' || input.erbbauzins_bestehen_bleibt === 'nein' ? input.erbbauzins_bestehen_bleibt : null,
       mea_pct: input.mea_pct != null ? Number(input.mea_pct) : null,
       /* WREF-1 · Wertermittlung Stufe 2/3. Diese Felder fehlten hier komplett:
        * das Frontend schickte sie, der Orchestrator liess sie fallen. Sichtbar
@@ -343,6 +349,8 @@ export const ReportOrchestrator = {
       mod_punkte_herkunft: input.mod_punkte_herkunft ? String(input.mod_punkte_herkunft) : null,
       mod_zustand_quelle: input.mod_zustand_quelle ? String(input.mod_zustand_quelle) : null,
       mod_ableitung: input.mod_ableitung && typeof input.mod_ableitung === 'object' ? input.mod_ableitung : null,
+      /* gewerke-praxis-1 (v6720) · Modernisierungsklasse je Gewerk fuer die Jahresregeln der Ableitung */
+      mod_bauteile: (input.mod_bauteile && typeof input.mod_bauteile === 'object') ? input.mod_bauteile : null,
       mod_angaben: input.mod_angaben != null && input.mod_angaben !== ''
         && Number.isFinite(Number(input.mod_angaben)) ? Number(input.mod_angaben) : null,
       bgf: input.bgf ? Number(input.bgf) : null,
@@ -372,6 +380,9 @@ export const ReportOrchestrator = {
       hinterland_eur_qm: input.hinterland_eur_qm ? Number(input.hinterland_eur_qm) : null,
       hinterland_rentierlich: input.hinterland_rentierlich === true
         || input.hinterland_rentierlich === 'ja',   /* v1072-WREN-5 */
+      /* hinterland-1 · Art der Zusatzflaeche und Herkunft des Wertansatzes (Knopf „berechnen“) */
+      hinterland_art: input.hinterland_art || null,
+      hinterland_herkunft: input.hinterland_herkunft || null,
       /* v1072-WGAR-4 · Garage als eigene bauliche Anlage. */
       garagen_bgf_qm: input.garagen_bgf_qm ? Number(input.garagen_bgf_qm) : null,
       garagen_stufe: input.garagen_stufe ? Number(input.garagen_stufe) : null,
@@ -381,6 +392,8 @@ export const ReportOrchestrator = {
       /* v1074-WAUS9-3 · Die ref-Liste ist ausdruecklich — wer hier fehlt,
        * kommt nicht an (Lehre aus v1071). */
       ausstattung: (input.ausstattung && typeof input.ausstattung === 'object') ? input.ausstattung : null,
+      /* v6590 · Mehrfachauswahl je Gewerk ({ fussboeden: [3, 4] }), gerechnet in nhk2010.gewogenerKennwert */
+      ausstattung_anteile: (input.ausstattung_anteile && typeof input.ausstattung_anteile === 'object') ? input.ausstattung_anteile : null,
       bauteile_hk: input.bauteile_hk ? Number(input.bauteile_hk) : null,
       bauteile_detail: (input.bauteile_detail && typeof input.bauteile_detail === 'object') ? input.bauteile_detail : null,
       bauteile_unplausibel: (input.bauteile_unplausibel && typeof input.bauteile_unplausibel === 'object') ? input.bauteile_unplausibel : null,   /* v2383 */
@@ -405,7 +418,11 @@ export const ReportOrchestrator = {
        sachverstaendige Einschaetzung. Aus 72 Anteilen hochzurechnen waere
        eine Behauptung. */
     try {
-      const _av = ausstAbleiten(ref);
+      /* gewerke-praxis-1 (v6720) · Baujahr und Bauteiljahr (Modernisierungsklasse je Gewerk):
+         die Jahreszahlen der Anlage 4 meinen die Waermeschutzanforderungen ihrer Zeit
+         (ImmoWertA IV.(III).5 a). */
+      const _av = ausstAbleiten(ref, { baujahr: ref.build_year, stichjahr: new Date().getFullYear(),
+        mod: ref.mod_bauteile || {} });
       if (_av.anzahl > 0) {
         const _zus = ausstMerge(ref.ausstattung || {}, _av.gewerke);
         ref.ausstattung = _zus.gewerke;
@@ -452,12 +469,12 @@ export const ReportOrchestrator = {
       (e) => { _lz.push({ name, ms: Date.now() - _lzStart, ok: false }); throw e; });
     const balanceBeforeP = NUR_WERT ? Promise.resolve(null) : GeoMapConnector.getBalance().catch(() => null);   /* v2430 */
 
-    const saleP = MarketAnalysisService.saleLevel(ref)
+    const saleP = MarketAnalysisService.saleLevel(ref, OHNE_MARKT ? { nurCache: true } : {})
       .then((r) => { step(`Vergleichspreise: ${r.sample_size} Objekte`); return r; });
     /* v5330g3 · bis zu 10 Mietangebote mit Details mitholen (1 Cent je Angebot), nur fuer die Messung.
        Nicht in NUR_WERT (Zielbild/Potenzial): dort wird kein Kontostand gelesen, die Kosten stuenden in keinem
        Protokoll, und der Lauf wiederholt sich je Objekt. */
-    const rentP = MarketAnalysisService.rentLevel(ref, { listings: NUR_WERT ? 0 : cfg.geomap.reportMietListings })
+    const rentP = MarketAnalysisService.rentLevel(ref, { listings: NUR_WERT ? 0 : cfg.geomap.reportMietListings, nurCache: OHNE_MARKT })
       .then((r) => { step(`Vergleichsmieten: ${r.sample_size} Objekte`); return r; });
 
     /* v2430: die Mikrolage traegt nur die Verfahrenswahl, nicht den Ertragswert */
@@ -1340,12 +1357,23 @@ export const ReportOrchestrator = {
          *
          * VORSCHLAG, nicht Rechnung: er fuellt nur, was leer ist. */
         let _garten = null;
+        /* hinterland-1 · der Vorschlag kommt aus EINER Stelle (lib/hinterland.js). Still eingesetzt wird hier wie bisher
+           nur ein amtlicher PUNKTWERT des Ausschusses (Stufe A) - nie die Mitte einer Spanne, nie die DealPilot-Naeherung
+           und nie der Bodenrichtwert einer Teilflaeche: die werden nur im Reiter Objekt per Klick uebernommen. */
+        const _hlArt = hinterlandArt(ref.hinterland_art, ref.hinterland_rentierlich);
         if (Number(ref.hinterland_qm) > 0) {
           try {
-            _garten = gartenlandVorschlag({
-              ags: ref.ags || null,
-              brw_eur_qm: (landValue && landValue.available) ? landValue.value_sqm : null,
-            });
+            const _hv = hinterlandVorschlag({ ags: ref.ags || null, art: _hlArt,
+              brw_eur_qm: (landValue && landValue.available) ? landValue.value_sqm : null });
+            _garten = (_hv && _hv.verfuegbar && _hv.stufe === 'A')
+              ? { verfuegbar: true, vorschlag_eur_qm: _hv.eur_qm, pct: _hv.pct || null,
+                  quelle_text: [_hv.quelle && _hv.quelle.ausschuss, _hv.quelle && (_hv.quelle.dokument || _hv.quelle.url),
+                    _hv.quelle && _hv.quelle.fundstelle].filter(Boolean).join(', '),
+                  hinweis: _hv.hinweis || (_hv.kennzeichnung + ': ' + _hv.rechnung), stufe: 'A' }
+              : null;
+            if (_hv && _hv.verfuegbar && _hv.stufe !== 'A' && !ref.hinterland_eur_qm) {
+              step('hinterland: Vorschlag ' + _hv.eur_qm + ' EUR/m2 (' + _hv.kennzeichnung + ') nicht eingesetzt - nur per Klick');
+            }
             if (_garten && _garten.verfuegbar) {
               step('gartenland: Vorschlag ' + _garten.vorschlag_eur_qm + ' EUR/m2 ('
                 + (_garten.pct ? _garten.pct + ' % des BRW' : 'pauschal') + ')');
@@ -1361,6 +1389,7 @@ export const ReportOrchestrator = {
             hinterland_eur_qm: ref.hinterland_eur_qm
               || (_garten && _garten.verfuegbar ? _garten.vorschlag_eur_qm : null),
             rentierlich: ref.hinterland_rentierlich === true,   /* v1072-WREN-4 */
+            art: _hlArt, herkunft: ref.hinterland_eur_qm ? ref.hinterland_herkunft : null,   /* hinterland-1 */
             brw_eur_qm: (landValue && landValue.available) ? landValue.value_sqm : null,
             ags: ref.ags || null,
           });
@@ -1522,6 +1551,15 @@ export const ReportOrchestrator = {
         }
         _flaeche.kern = _k;
       }
+      /* stufe3-vorschau-1 · 08.12.2026 · Herkunft der Groessenanpassung als EIN Feld (bisher nur im
+         Hinweistext). Liest lib/stufe3_vorschau.js - fuer die Vorschau UND fuer den gespeicherten Bericht. */
+      if (_flaeche) {
+        try {
+          _flaeche.uk_herkunft = (_uk && _uk.verfuegbar && (_uk.koeffizient_angewandt || _uk.naeherung || _uk.gruen_qm > 0))
+            ? (_uk.naeherung ? 'N' : (/eigene/i.test(String(_uk.quelle_art || '')) ? 'E' : 'A'))
+            : (_flaeche.bodenwert_nicht_angepasst ? ((_ukReg && _ukReg.grund === 'sperre') ? 'S' : 'F') : null);
+        } catch (e) { /* nur Auskunft */ }
+      }
 
       /* WNHK-1 · Sachwertfaktor aus derselben Kaskade wie der Zinssatz.
        * Er steht in denselben Grundstuecksmarktberichten — die Ernte
@@ -1651,6 +1689,11 @@ export const ReportOrchestrator = {
           bes_bauteile: ref.bes_bauteile || null, aussenanlagen: ref.aussenanlagen || null,
           /* v1074-WAUS9-4 · Kette von A nach B. */
           ausstattung: ref.ausstattung || null,
+          /* v6590a · Herkunft je Gewerk und Mehrfachauswahl. Ohne diese zwei Zeilen kam die Herkunft
+             nie im Sachwert an (p.ausstattung ist hier immer gesetzt) - gemessen im Nur-Wert-Lauf
+             Habighorst auf Staging, der Pruefer hatte nur den Quelltext gelesen. */
+          ausstattung_woher: (ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null,
+          ausstattung_anteile: ref.ausstattung_anteile || null,
           bauteile_hk: ref.bauteile_hk || null,
           bauteile_detail: ref.bauteile_detail || null,
           ags: ref.ags || null,   /* v1075-WAGS-2 · Kette bis swfNachTabelle */
@@ -1720,6 +1763,24 @@ export const ReportOrchestrator = {
     let erbbau = null;
     let erbbauMpi = null;   /* v5300h2 · Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026) */
     let _erbEin = null, _erbZinsSatz = null;   /* v5300h2 · fuer die zweite Rechnung am fuehrenden Verfahren */
+    let _erbZinsWeg = null;   /* v6790 · ohne oertlichen Satz und ohne eigene Angabe: der Weg zum zustaendigen Ausschuss */
+    /* v6790 · Weg-Satz und Kennzeichnung an ein Erbbau-Ergebnis haengen, wenn der angemessene Satz NICHT aus dem
+       Register oder der eigenen Angabe kommt (hilfsweise Liegenschaftszins oder fehlend). Ueberschreibt nichts. */
+    const _erbWegAnhaengen = (r) => {
+      if (!r || !_erbZinsWeg) return r;
+      const a = r.annahmen || (r.annahmen = {});
+      const _h = a.zinssatzAngemessenHerkunft;
+      const _fehlt = Array.isArray(r.fehlt) && r.fehlt.includes('zinssatz_angemessen');
+      if ((_h !== 'liegenschaftszins' && !_fehlt) || a.zinsWeg) return r;   /* a.zinsWeg: schon angehaengt (flache Kopie teilt annahmen) */
+      a.zinsWeg = _erbZinsWeg;
+      if (!a.zinsAusschuss && _erbZinsWeg.stelle) a.zinsAusschuss = _erbZinsWeg.stelle;
+      if (Array.isArray(r.hinweise)) {
+        r.hinweise.push('Der angemessene Erbbauzinssatz für diesen Ort fehlt im Register. Wo veröffentlicht, steht er im '
+          + 'Grundstücksmarktbericht: ' + (_erbZinsWeg.stelle || 'zuständiger Gutachterausschuss')
+          + (_erbZinsWeg.url ? ', ' + _erbZinsWeg.url : '') + '. Als eigene Angabe im Reiter Objekt eingetragen, rechnet der Bericht damit.');
+      }
+      return r;
+    };
     if (ref && ref.leasehold) {
       try {
         /* Bodenwert: Bodenrichtwert mal Flaeche, bei einer ETW auf den
@@ -1768,6 +1829,14 @@ export const ReportOrchestrator = {
         let _zinsEigen = false;
         if (ref.leasehold_rate_pct != null && ref.leasehold_rate_pct > 0) {
           _zinsAmtlich = ref.leasehold_rate_pct; _zinsQuelle = 'eigene Angabe'; _zinsHinweis = null; _zinsEigen = true;
+        }
+        /* v6790 · keine Vorgabe 3,5 % mehr (Marcel 08.12.2026). Ohne Satz: Weg zum zustaendigen Ausschuss. */
+        if (_zinsAmtlich == null) {
+          try {
+            const _wAgs = (macroBundle && macroBundle.agsInfo && macroBundle.agsInfo.gemeinde_ags) || (p && p.ags) || ref.ags || null;
+            const _q = _wAgs ? quelleFuer(_wAgs) : null;
+            _erbZinsWeg = { stelle: (_q && _q.stelle) || null, url: (_q && _q.url) || null };
+          } catch (e) { _erbZinsWeg = { stelle: null, url: null }; }
         }
 
         const _mv = (valuation && valuation.market_value && valuation.market_value.estimated != null)
@@ -1822,7 +1891,7 @@ export const ReportOrchestrator = {
            Ausgewiesen als „Marktpreisindikation für Volleigentum X, im Erbbaurecht Y". */
         try {
           const _m = (erbbau && erbbau.ok) ? { ...erbbau } : Erbbaurecht.vorlaeufigOhneBodenwert(_erbEin);
-          if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _m; }
+          if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _erbWegAnhaengen(_m); }
         } catch (e) { /* ohne Umrechnung bleibt die Indikation Volleigentum, mit Hinweis im Text */ }
         if (_zinsAmtlich != null) _erbZinsSatz = { wert: _zinsAmtlich, quelle: _zinsQuelle, hinweis: _zinsHinweis, eigen: _zinsEigen, ausschuss: _zinsEigen ? null : _zinsAusschuss };
 
@@ -1876,7 +1945,7 @@ export const ReportOrchestrator = {
             const _einM = { ..._erbEin, bodenwert: _bwCc, kapitalzins: (crossCheck && crossCheck.ertragswert && Number(crossCheck.ertragswert.lzs_pct) > 0) ? Number(crossCheck.ertragswert.lzs_pct) : _erbEin.kapitalzins };   /* v5320e3 */
             const _c = Erbbaurecht.compute(_einM);
             const _m = (_c && _c.ok) ? _c : Erbbaurecht.vorlaeufigOhneBodenwert(_einM);
-            if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _m; }
+            if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _erbWegAnhaengen(_m); }
           } catch (e) { /* bleibt die erste Rechnung */ }
         }
         if (_vf) _ein2.volleigentum = _vf.wert;
@@ -1913,6 +1982,7 @@ export const ReportOrchestrator = {
         }
         if (!(_e2 && _e2.ok)) _e2 = Erbbaurecht.vorlaeufigOhneBodenwert(_ein2) || _e2;
         if (_e2) {
+          _erbWegAnhaengen(_e2);   /* v6790 */
           _e2.basis = _vf ? _vf.basis : 'marktpreisindikation';
           _e2.volleigentum_eur = _ein2.volleigentum != null ? Math.round(Number(_ein2.volleigentum)) : null;
           erbbau = _e2;

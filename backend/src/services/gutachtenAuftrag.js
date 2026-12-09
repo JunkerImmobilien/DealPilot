@@ -78,11 +78,83 @@ function requesterFuerPartner(a, art) {
   if (art === 'lite') Object.assign(r, { leadSource: 'other', leadSourceDetails: 'DealPilot', acceptPrivacy: true, acceptTerms: true });
   return r;
 }
-/* Vereinbarung beim vollstaendigen Gutachten: Marcel beauftragt als Firma, Zahlung auf Rechnung (an Marcel) */
+/* ── v6980 · Zahlungsart waehlbar (Marcel 08.12.2026: „soll der Kunde dann auswählen können“) ──────────
+   Gemessen 08.12.2026 an der Testumgebung (26DP04230, prePay): nach dem Absenden status „awaitingPayment“,
+   customerStatus „paymentOutstanding“, allowedActions nur „view“ — KEIN Zahlungslink, keine Aktion, kein Betrag in
+   der Partner-API (Vertrag 0.2.0: PartnerRequest additionalProperties false, kein Zahlungsfeld, keine Webhooks;
+   das Vollformular erfasst ausdruecklich keinen abweichenden Rechnungsempfaenger). Den Zahlungslink schickt der
+   Partner per E-Mail an den ANFRAGENDEN (Mailvorlage „no-initial-assessment-prePay-pay“ mit paymentLink und drei
+   Erinnerungen in der Web-App des Partners). Deshalb: bei Vorkasse ist der KUNDE der Anfragende beim Partner,
+   nur in diesem Fall; Nach Erhalt (Vorgabe) bleibt Junker Solution. Ersteinschaetzung unveraendert.
+   Schalter GUTACHTEN_VORKASSE_AKTIV (Standard AUS): ohne ihn gibt es die Wahl nicht und es gilt postPay —
+   offen ist, wer bei Vorkasse abrechnet (der Partner nach SEINER Preisliste, nicht Junker Immobilien). */
+const ZAHLARTEN = { nach_erhalt: 'postPay', vorkasse: 'prePay' };
+function vorkasseAktiv() { return String(process.env.GUTACHTEN_VORKASSE_AKTIV || '').trim().toLowerCase() === 'true'; }
+/** Die geltende Zahlungsart: 'vorkasse' nur mit Schalter und ausdruecklicher Wahl, sonst 'nach_erhalt'. */
+function zahlartPruefen(auswahl) { return vorkasseAktiv() && auswahl && auswahl.zahlart === 'vorkasse' ? 'vorkasse' : 'nach_erhalt'; }
+/** Kunde als Anfragender beim Partner (nur Vorkasse). null, wenn eine Pflichtangabe des Partners fehlt. */
+function requesterKunde(k) {
+  k = k || {};
+  const s = (x) => String(x == null ? '' : x).trim();
+  const name = s(k.nachname) || s(k.firma);
+  if (!name || !s(k.strasse) || !s(k.hnr) || !s(k.plz) || !s(k.ort) || !s(k.email) || !s(k.telefon)) return null;
+  const r = { title: s(k.firma) ? 'company' : 'other', firstName: s(k.vorname) || '-', lastName: name,
+    address: { streetName: s(k.strasse), streetNumber: s(k.hnr), postalCode: s(k.plz), city: s(k.ort), country: 'DE' },
+    phoneNumber: s(k.telefon), email: s(k.email) };
+  if (s(k.firma)) r.companyName = s(k.firma);
+  return r;
+}
+/** Zahlungsstand NUR aus dem, was der Partner meldet (nie geraten).
+   v7090 (gutachten-zahlung-2), gemessen 08.12.2026 an der Testumgebung, 26DP04231 (prePay):
+     vor der Zahlung   status awaitingPayment / customerStatus paymentOutstanding, allowedActions [view]
+     nach der Zahlung  status ordered / customerStatus ordered (Stripe, Mail des Partners „Zahlung … erhalten“)
+   Daraus: 'offen' bei awaitingPayment/paymentOutstanding. Bei Vorkasse heisst ein Stand ab „ordered“
+   (ordered, appraisalInProgress, appraisalSent, underRevision, closed) 'bezahlt' — der Partner beginnt erst nach der
+   Zahlung. Bei Zahlung nach Erhalt (postPay) 'auf_rechnung'. Ohne Zahlart (Ersteinschaetzung) und bei
+   draft/received/canceled nichts. */
+const NACH_ZAHLUNG = ['ordered', 'appraisalInProgress', 'appraisalSent', 'underRevision', 'closed'];
+function zahlungsStand(d, zahlart) {
+  d = d || {};
+  if (zahlart === 'nach_erhalt') return 'auf_rechnung';
+  if (d.status === 'awaitingPayment' || d.customerStatus === 'paymentOutstanding') return 'offen';
+  if (zahlart === 'vorkasse' && (NACH_ZAHLUNG.indexOf(d.status) >= 0 || NACH_ZAHLUNG.indexOf(d.customerStatus) >= 0)) return 'bezahlt';
+  return null;
+}
+/** Gemerkter Zahlungsstand je Anfrage (gutachter_anfragen.ergebnis.zahlung), fortgeschrieben bei jedem Lesen beim Partner.
+   bezahlt_am = Zeitpunkt des ERSTEN Abrufs, in dem der Wechsel gesehen wurde (nie spaeter ueberschrieben).
+   Ein Stand ohne Aussage (z. B. draft) laesst den gemerkten stehen. */
+function zahlungFortschreiben(alt, d, zahlart, jetzt) {
+  alt = alt && typeof alt === 'object' ? alt : null;
+  d = d || {};
+  const stand = zahlungsStand(d, zahlart);
+  if (!stand) return alt;
+  const z = { stand, zahlart, partner_status: d.status || null, partner_customer_status: d.customerStatus || null, gelesen_am: jetzt,
+    offen_seit: (alt && alt.offen_seit) || null, bezahlt_am: (alt && alt.bezahlt_am) || null };
+  if (stand === 'offen' && !z.offen_seit) z.offen_seit = jetzt;
+  if (stand === 'bezahlt' && !z.bezahlt_am) z.bezahlt_am = jetzt;
+  return z;
+}
+/** Liest Zahlart (gutachten_auftraege.auswahl) und gemerkten Stand, schreibt den neuen. Nur fuer Anfragen mit Auftrag.
+   Ein Fehler hier bricht den Abruf nie. */
+async function zahlungMerken(query, rid, d) {
+  try {
+    const r = await query("SELECT g.ergebnis->'zahlung' AS alt, a.auswahl->>'zahlart' AS zahlart FROM gutachter_anfragen g "
+      + 'JOIN gutachten_auftraege a ON a.request_id = g.request_id WHERE g.request_id = $1 ORDER BY a.id DESC LIMIT 1', [rid]);
+    if (!r.rowCount) return null;
+    const zahlart = r.rows[0].zahlart === 'vorkasse' ? 'vorkasse' : 'nach_erhalt';
+    const neu = zahlungFortschreiben(r.rows[0].alt, d, zahlart, new Date().toISOString());
+    if (!neu) return null;
+    await query("UPDATE gutachter_anfragen SET ergebnis = COALESCE(ergebnis, '{}'::jsonb) || jsonb_build_object('zahlung', $2::jsonb) WHERE request_id = $1",
+      [rid, JSON.stringify(neu)]);
+    return neu;
+  } catch (e) { return null; }
+}
+
+/* Vereinbarung beim vollstaendigen Gutachten: Vorgabe Zahlung nach Erhalt (Rechnung an Junker Solution), v6980 Vorkasse waehlbar */
 const BESICHTIGUNG_PARTNER = { keine: 'none', aussen: 'onSiteInspection', innen_aussen: 'interiorExteriorOnSiteInspection' };
 function vereinbarungFuerPartner(auswahl) {
   const b = BESICHTIGUNG_PARTNER[(auswahl && auswahl.besichtigung) || 'keine'] || 'none';
-  return { desiredProducts: 'noAssessment', paymentType: 'postPay', addonService: b, taxPlausibilityCheckService: 'none',
+  return { desiredProducts: 'noAssessment', paymentType: ZAHLARTEN[zahlartPruefen(auswahl)], addonService: b, taxPlausibilityCheckService: 'none',
     leadSource: 'other', leadSourceDetails: 'DealPilot', acceptPrivacy: true, acceptTerms: true, acceptServiceWithdrawalTerms: true,
     generalComments: (auswahl && auswahl.express ? 'Expresszuschlag beauftragt (Fertigstellung binnen einer Woche). ' : '') + 'Beauftragt über Junker Immobilien (DealPilot).' };
 }
@@ -110,6 +182,7 @@ async function benachrichtigen(auftrag) {
     p.rabatt ? 'Rabatt: ' + p.rabatt.text + ' −' + eur(p.rabatt.betrag) : 'Rabatt: –',
     'Endpreis: ' + eur(p.endpreis) + ' (§ 19 UStG, keine USt)',
     'Express: ' + (auftrag.auswahl && auftrag.auswahl.express ? 'ja' : 'nein'),
+    'Zahlung: ' + (zahlartPruefen(auftrag.auswahl) === 'vorkasse' ? 'Vorkasse direkt bei gutachten.org (Kunde ist Anfragender, Zahlungslink per Mail vom Partner, keine eigene Rechnung)' : 'nach Erhalt des Gutachtens (Rechnung Junker Immobilien)'),
     'gutachten.org Anfrage-Nr.: ' + (auftrag.request_number || '–'), 'Zeit: ' + new Date().toISOString()].join('\n');
   try {
     await mailer.sendMail({ to: an, subject: 'Gutachtenauftrag ' + (auftrag.request_number || '') + ' · ' + eur(p.endpreis), text });
@@ -118,4 +191,5 @@ async function benachrichtigen(auftrag) {
 }
 
 module.exports = { preisliste, beauftragungAktiv, preisBerechnen, auftraggeber, requesterFuerPartner, vereinbarungFuerPartner, BESICHTIGUNG_PARTNER,
+  ZAHLARTEN, vorkasseAktiv, zahlartPruefen, requesterKunde, zahlungsStand, NACH_ZAHLUNG, zahlungFortschreiben, zahlungMerken,
   benachrichtigen, istTestadresse, istStaging, mailEmpfaenger };

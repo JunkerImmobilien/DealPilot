@@ -7,7 +7,10 @@
 <!-- v6150 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für akquise_pipeline: Board je Status (Treffer, Angeschrieben,
      Exposé erhalten, Geprüft, Entschieden), Karten mit Preis, Preisänderung, Bruttorendite, Score-Ring, Urteil, nächstem Schritt und
      Knöpfen. Schreibende Knöpfe rufen das Werkzeug, zeigen die Rückfrage von DealPilot und senden erst nach „Ja“ den naechster_aufruf.
-     Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). Ab 1080 px fünf Spalten, ab 640 px zwei, darunter gestapelt. -->
+     Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc).
+     v7120 · Marcel 08.12.2026: „Pipeline NICHT waagrecht rollen, sondern ganz anzeigen“. Die Spalten brechen um (auto-fit, je mindestens
+     190 px): in Chat-Breite drei und zwei, schmal untereinander, ab 1080 px alle fünf nebeneinander. Nichts wird abgeschnitten.
+     Angeschrieben heißt in der Anzeige „Angefragt“ (Server, STATUS_WORT). Knöpfe mit nachricht gehen als Bitte in den Chat. -->
 <style>
 :root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
   --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
@@ -24,8 +27,7 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;lette
 .zahlen{display:flex;gap:8px;flex-wrap:wrap}
 .pill{border:1px solid var(--rand);background:var(--fl);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--tx2)}
 .pill b{color:var(--tx)}
-.board{display:grid;grid-template-columns:1fr;gap:12px}
-@media (min-width:640px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:start}
 @media (min-width:1080px){.board{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .spalte{background:var(--fl2);border:1px solid var(--rand);border-radius:14px;padding:10px;min-width:0}
 .spalte h3{font-size:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
@@ -146,6 +148,7 @@ button:disabled{opacity:.5;cursor:wait}
     var b = ev.target.closest && ev.target.closest('button[data-k]'); if (!b) return;
     var k = KN[+b.getAttribute('data-k')]; if (!k) return;
     if (k.link) { (window.DPB ? window.DPB.link(k.link) : anfrage('ui/open-link', { url: k.link })).catch(function () { try { window.open(k.link, '_blank', 'noopener'); } catch (e) {} }); return; }
+    if (k.nachricht) { nachricht(k.nachricht).catch(function () {}); return; }   /* v7120 · z. B. Unterlagen hochladen */
     b.disabled = true;
     Promise.resolve(werkzeug(k.name, k.arguments || {})).then(function (r) {
       b.disabled = false;
@@ -155,6 +158,7 @@ button:disabled{opacity:.5;cursor:wait}
           return Promise.resolve(werkzeug(j.naechster_aufruf.name, j.naechster_aufruf.arguments)).then(function (r2) { var x = ergebnis(r2) || {}; return x.hinweis || (x.ok ? 'Gespeichert.' : 'Nicht ausgeführt.'); });
         });
       } else if (j.art === 'quickcheck' || j.art === 'pipeline') { if (j.art === 'pipeline') zeigen(j); else nachricht('Zeig mir den Quick-Check zu diesem Akquise-Fall.').catch(function () {}); }
+      else if (j.art === 'gegenpruefung') nachricht('Zeig mir die Gegenprüfung zum Akquise-Fall ' + (j.pipeline_id || '') + ' (akquise_gegenpruefung).').catch(function () {});   /* v7120 */
       else if (j.hinweis) dialog(j.hinweis, function () { return 'OK'; });
     }, function () { b.disabled = false; nachricht('Akquise-Fall: ' + k.wort + ' (' + JSON.stringify(k.arguments || {}) + ')').catch(function () {}); });
   });
@@ -193,7 +197,7 @@ button:disabled{opacity:.5;cursor:wait}
   var letzteH = 0;
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Akquise-Pipeline', version: '6400' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Akquise-Pipeline', version: '7120' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });

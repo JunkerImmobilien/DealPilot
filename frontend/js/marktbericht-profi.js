@@ -27,7 +27,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = 'v5400d1';
+  var VERSION = 'v7070';
   /* v6200 · Datenaufbereitung (js/marktbericht-profi-daten.js, vor dieser Datei geladen) */
   var PD = window.DpProfiDaten;
 
@@ -461,6 +461,17 @@
       return x ? x.report_id : null;
     }).catch(function () { return null; });
   }
+  /* v6850 · Marcel 08.12.2026: „Geben wir den BelWertV jetzt auch an … Sicherheitsabschlag … Kapitalisierungszins?
+     Also wie es richtig gerechnet wird?“ Gerechnet wird im Marktbericht-Dienst (lib/beleihungswert.js, EINE Stelle)
+     aus dem gespeicherten Bericht. Die Marktparameter (Mindestzins der BaFin) stehen in config.js und gehen mit,
+     der Kern liest keine Einstellungen. Hier wird nur dargestellt. Fehler = kein Abschnitt. */
+  /* v7100 · ezb: bleibt der Erbbauzins nach einer Versteigerung bestehen (Feld am Objekt, geht vor dem Stand des Berichts) */
+  function beleihungLaden(id, ezb) {
+    var cfg = (window.DealPilotConfig && DealPilotConfig.beleihungswert) || {};
+    return api('/marktbericht/beleihungswert', { method: 'POST', body: { report_id: id, erbbauzins_bestehen_bleibt: ezb || null, parameter: { mindestzins: cfg.mindestzins || null, rendite_30j: cfg.rendite_30j || null } } })
+      .then(function (j) { return (j && j.bericht && j.bericht.verfuegbar) ? j.bericht : null; })
+      .catch(function () { return null; });
+  }
   function sammeln(objKey, reportId) {
     var rid = reportId ? Promise.resolve(reportId) : berichtFuer(objKey);
     return rid.then(function (id) {
@@ -484,10 +495,11 @@
           karte(lat, lon, 12, 1200, 620).then(function (k) { return mitOsmVermerk(k, 1200, 620); }),
           ((obj && obj.photos) || []).length ? Promise.resolve(null) : karte(lat, lon, 15, 1000, 800),
           zonenListe(lat, lon, 16, 1200, 620).catch(function () { return null; }),
-          window.DealPilotPdfLogo ? DealPilotPdfLogo.fuerMarke(b).catch(function () { return null; }) : Promise.resolve(null)
+          window.DealPilotPdfLogo ? DealPilotPdfLogo.fuerMarke(b).catch(function () { return null; }) : Promise.resolve(null),
+          _wer ? beleihungLaden(id, (obj && obj.data && obj.data.erbbauzins_bestehen_bleibt) || null) : Promise.resolve(null)   /* v6850 · Beleihungswert nach BelWertV zu genau diesem Bericht */
         ]).then(function (z) {
           return { id: id, p: p, md: rep.report_md || p.report_md || '', erstellt: rep.created_at || null,
-            obj: obj, fotos: (obj && obj.photos) || [], karteNah: z[0], karteFern: z[1], karteTitel: z[2], brwZonen: z[3], logo: z[4], marke: b };
+            obj: obj, fotos: (obj && obj.photos) || [], karteNah: z[0], karteFern: z[1], karteTitel: z[2], brwZonen: z[3], logo: z[4], marke: b, belw: z[5] };
         });
       });
     });
@@ -675,9 +687,20 @@
     teile.push(seite(d, 'Ergebnis', ab('Ergebnis') + '<h2>' + e.name + ' ' + eur(e.wert) + '</h2>'
       + (B.erbbauSub ? '<p class="sub">' + B.erbbauSub + '</p>' : '')
       + '<p class="sub">' + esc(B.ergebnisSub) + '</p>'
-      + fuehrendBox(B.fuehrend) + ergZusatz() + '<h3>Wertspanne</h3>' + spanneBand(B.spanne) + '<h3>Die Verfahren</h3>' + verfahrenBalken(B.balken)
+      + fuehrendBox(B.fuehrend) + ergZusatz() + belwKurz(d.belw) + '<h3>Wertspanne</h3>' + spanneBand(B.spanne) + '<h3>Die Verfahren</h3>' + verfahrenBalken(B.balken)
       + (d.md ? '<h3>Einschätzung</h3>' + zusammenfassung(B.einschaetzung) : '')));
 
+    /* v6850 · Beleihungswert in einem Satz auf der Ergebnisseite, der Rechenweg steht unter Rechenwege */
+    function belwKurz(bw) {
+      if (!bw || !istZahl(bw.beleihungswert)) return '';
+      return '<div class="hinweis"><b>Beleihungswert nach BelWertV, indikativ: ' + eur(bw.beleihungswert) + '</b>'
+        + (istZahl(bw.verhaeltnis_zum_verkehrswert_pct) ? ', das sind ' + zahl(bw.verhaeltnis_zum_verkehrswert_pct, 0) + ' % des Verkehrswerts' : '')
+        + (bw.erbbaurecht && istZahl(bw.erbbaurecht.wert) ? ' und ' + zahl(bw.beleihungswert / bw.erbbaurecht.wert * 100, 0) + ' % des Werts des Erbbaurechts' : '')
+        /* v7100 · Erbbauzins unbekannt: beide Werte (bleibt bestehen bzw. nur Vorlast) */
+        + (bw.erbbauzins && bw.erbbauzins.spanne ? '. Bleibt der Erbbauzins nach einer Versteigerung nicht bestehen, sind es ' + eur(bw.erbbauzins.wert_vorlast)
+          + ', dann zählt er als Vorlast (pfandbrieffähig ' + eur(bw.erbbauzins.deckungsfaehig_vorlast) + '). Was gilt, steht im Erbbaurechtsvertrag' : '')
+        + '. Eine Plausibilisierung nach der Systematik der Beleihungswertermittlungsverordnung, keine Beleihungswertermittlung durch die Bank. Rechenweg im Abschnitt Beleihungswert.</div>';
+    }
     /* v5400d1 · Aussagekraft der Indikation, Marktpreisindikation im Erbbaurecht, Deal-Score, Angaben, die geprüft gehören */
     function ergZusatz() {
       var out = [], z = B.zusatz;
@@ -759,18 +782,67 @@
     var EBR = RW.erbbau;
     var ebHinw = EBR ? EBR.hinweise.map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('') : '';
     var ebKv = function (kv) { return '<div class="kv">' + kv.map(function (z) { return '<div><span>' + esc(z[0]) + '</span><span class="num">' + (z[2] ? '<b>' + z[1] + '</b>' : z[1]) + '</span></div>'; }).join('') + '</div>'; };
+    /* v7070 · Marcel 08.12.2026: „Das Erbbaurecht im Bericht auf die nächste Seite (Seitenumbruch) und dort den Rechenweg
+       ausweisen.“ Erbbaurecht und Beleihungswert stehen jeweils auf einer eigenen Seite nach den Rechenwegen. Bis v6850 liefen
+       sie auf derselben Strecke, und „Herstellungswert der baulichen Anlage 446.880 €“ stand direkt unter dem Erbbaurecht. */
+    var ebInnen = '';
+    var ebEckdaten = (function () {
+      var eb = (p.cross_check && p.cross_check.erbbaurecht) || p.erbbaurecht;
+      if (!eb || !eb.ok || !istZahl(eb.erbbaurechtswert)) return '';
+      var a = eb.annahmen || {}, kv = [];
+      var voll = istZahl(eb.volleigentum_eur) ? eb.volleigentum_eur : (e.volleigentum != null ? e.volleigentum : null);
+      if (istZahl(voll)) kv.push(['Wert bei Volleigentum', eur(voll)]);
+      if (istZahl(eb.abschlag)) kv.push(['Abschlag für das Erbbaurecht', eur(eb.abschlag) + (istZahl(eb.abschlagPct) ? ' (' + zahl(eb.abschlagPct, 1) + ' %)' : '')]);
+      if (istZahl(a.restlaufzeit)) kv.push(['Restlaufzeit des Erbbaurechts', zahl(a.restlaufzeit, 0) + ' Jahre']);
+      if (istZahl(a.restnutzungsdauer)) kv.push(['Restnutzungsdauer des Gebäudes', zahl(a.restnutzungsdauer, 0) + ' Jahre']);
+      kv.push(['Wert des Erbbaurechts', eur(eb.erbbaurechtswert), true]);
+      return '<h3>Ergebnis</h3>' + ebKv(kv);
+    })();
     if (EBR && EBR.art === 'rechenweg') {
-      rwTeil('<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + (EBR.vorlaeufig ? ', vorläufig' : '') + '</h2>' + EB_SATZ
-        + '<p class="sub">Rechenweg nach § 50 ImmoWertV und ImmoWertA 50.</p>'
-        + staffelTabelle(EBR.zeilen) + ebHinw);
+      ebInnen = '<h2>' + EB_BEGRIFF + (EBR.vorlaeufig ? ', vorläufig' : '') + '</h2>' + EB_SATZ
+        + '<p class="sub">Rechenweg nach § 50 ImmoWertV und ImmoWertA 50: Wert bei Volleigentum minus Bodenwert, plus Bodenwertanteil des Erbbaurechts '
+        + '(angemessener Erbbauzins minus vertraglicher, als Barwert über die Restlaufzeit), minus Gebäude bei Ablauf ohne Entschädigung.</p>'
+        + staffelTabelle(EBR.zeilen) + ebEckdaten + ebHinw;
     } else if (EBR && EBR.art === 'vorlaeufig') {
-      rwTeil('<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ + ebKv(EBR.kv) + ebHinw);
+      ebInnen = '<h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ + ebKv(EBR.kv) + ebHinw;
     } else if (EBR) {
-      rwTeil('<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ + ebKv(EBR.kv) + ebHinw
-        + '<p class="det">' + esc(EBR.quelle) + '</p>');
+      ebInnen = '<h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ + ebKv(EBR.kv) + ebHinw + '<p class="det">' + esc(EBR.quelle) + '</p>';
+    }
+
+    /* v7070 · Beleihungswert nach BelWertV, eigene Seite, gegliedert wie die Verordnung: maßgebliches Verfahren, Kontrollwerte,
+       Ergebnis mit Begrenzung. Jede Zeile mit Paragraf. Kennzeichnung: Plausibilisierung, keine Beleihungswertermittlung. */
+    var BW = d.belw, BR = BW && BW.rechenweg, bwInnen = '';
+    if (BR && BR.ergebnis) {
+      var bwWarum = (BW.hinweise || []).filter(function (h) { return /^Warum der Sachwert nach BelWertV/.test(String(h)); });
+      var bwHinw = (BW.hinweise || []).filter(function (h) { return !/^Warum der Sachwert nach BelWertV/.test(String(h)); })
+        .map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('');
+      var bwBasis = String(BW.basis || '');
+      var swMass = /^sachwert/.test(bwBasis), vgMass = /^vergleichswert/.test(bwBasis);
+      var nr = 0, bwKopf = function (t) { nr++; return '<h3>' + nr + ' · ' + t + '</h3>'; };
+      bwInnen = '<h2>Beleihungswert nach BelWertV, indikativ</h2>'
+        + '<p class="sub">So ungefähr rechnet eine Bank, die nach der Beleihungswertermittlungsverordnung bewertet: dauerhaft erzielbare Miete, '
+        + 'Bewirtschaftungskosten mindestens 15 %, ein gesetzlicher Mindestzins und Sicherheitsabschläge auf Baukosten und Vergleichswert.</p>'
+        + '<div class="hinweis"><b>Was dieser Wert ist. </b>Eine Plausibilisierung nach der Systematik der Beleihungswertermittlungsverordnung, gerechnet aus den Zahlen dieses Berichts. '
+        + '<b>Was er nicht ist. </b>Eine Beleihungswertermittlung. Den Beleihungswert setzt die Bank selbst fest, auf Grundlage eines Gutachtens mit Besichtigung durch einen Gutachter, '
+        + 'der von der Kreditentscheidung unabhängig ist (§§ 5 bis 7 BelWertV), bei Darlehen bis 600.000 € auch einer vereinfachten Wertermittlung (§ 24 BelWertV). '
+        + 'Ein Gutachten, das der Darlehensnehmer selbst in Auftrag gibt, darf die Bank dafür nicht verwenden (§ 5 Abs. 2 BelWertV). Sparkassen und Genossenschaftsbanken bewerten oft nach eigenen Beleihungsgrundsätzen. '
+        + 'Der Wert eignet sich als Gesprächsgrundlage. Er bindet keine Bank und ersetzt kein Gutachten.</div>'
+        + (BR.ertrag
+          ? bwKopf('Ertragswert nach BelWertV, maßgeblich (§§ 8 bis 13)') + staffelTabelle(BR.ertrag.zeilen, BR.ertrag.fundstellen)
+            + (BW.zins_text ? '<p class="det"><b>Kapitalisierungszins. </b>' + esc(BW.zins_text) + '</p>' : '')
+          : (BW.eigennutzung ? bwKopf('Ertragswert entfällt (§ 4 Abs. 2)') + '<p class="det">Selbst genutztes Ein- oder Zweifamilienhaus bzw. Wohnung: die Bank darf sich am Sach- oder Vergleichswert orientieren, '
+            + 'wenn das Objekt zweifelsfrei zur Eigennutzung taugt und dauerhaft nachgefragt wird. Ein Ertragswert aus einer gedachten Miete wird dann nicht gerechnet.</p>' : ''))
+        + (BR.sach ? bwKopf('Sachwert nach BelWertV' + (swMass ? ', maßgeblich' : ', zur Kontrolle') + ' (§§ 14 bis 17' + (swMass ? ', § 4 Abs. 2' : '') + ')')
+          + staffelTabelle(BR.sach.zeilen, BR.sach.fundstellen)
+          + bwWarum.map(function (h) { return '<p class="det"><b>Warum der Sachwert nach BelWertV über dem marktangepassten Sachwert liegen kann. </b>' + esc(String(h).replace(/^Warum[^:]*:\s*/, '')) + '</p>'; }).join('') : '')
+        + (BR.vergleich ? bwKopf('Vergleichswert nach BelWertV' + (vgMass ? ', maßgeblich' : ', zur Kontrolle') + ' (§ 19)') + staffelTabelle(BR.vergleich.zeilen, BR.vergleich.fundstellen) : '')
+        + bwKopf('Ergebnis mit Begrenzung auf den Marktwert (§ 4 BelWertV, § 16 Abs. 2 PfandBG)') + staffelTabelle(BR.ergebnis.zeilen, BR.ergebnis.fundstellen)
+        + (bwHinw ? '<h3>Hinweise</h3><div class="block">' + bwHinw + '</div>' : '');
     }
 
     if (rw.length) teile.push(seite(d, 'Rechenwege', ab('Rechenwege') + '<h2>Rechenwege</h2><p class="sub">Jedes Verfahren Zeile für Zeile, mit der Fundstelle jeder Zahl.</p>' + rw.join('')));
+    if (ebInnen) teile.push(seite(d, 'Erbbaurecht', ab('Erbbaurecht') + ebInnen));
+    if (bwInnen) teile.push(seite(d, 'Beleihungswert', ab('Beleihungswert nach BelWertV') + bwInnen));
 
     /* v3178c · Ausfuehrliche Einschaetzung (KI-Abschnitte B-D, wie der normale Bericht) */
     var ausf = ausfuehrlich(B.ausfuehrlich);

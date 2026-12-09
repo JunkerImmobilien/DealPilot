@@ -22,6 +22,7 @@ const fs = require('fs');
 const STANDARD = {
   query: (...a) => require('../../db/pool').query(...a),
   hub: () => require('../mcpHub'),
+  postfachFrei: (uid) => require('../akquisePostfach').frei(uid),   /* v7150 */
   jetzt: () => Date.now(),
   appLink: (ctx, w) => require('./integrationen').appLink(ctx, w)
 };
@@ -35,9 +36,10 @@ function _setzeDeps(d) {
 }
 
 const STATUS = ['treffer', 'angeschrieben', 'expose_erhalten', 'geprueft', 'entschieden'];
-const STATUS_WORT = { treffer: 'Treffer', angeschrieben: 'Angeschrieben', expose_erhalten: 'Exposé erhalten', geprueft: 'Geprüft', entschieden: 'Entschieden' };
+/* v7120 · Marcel 08.12.2026: angezeigt „Angefragt“, intern bleibt der Status angeschrieben (Hub, Prüfer, Datenbank) */
+const STATUS_WORT = { treffer: 'Treffer', angeschrieben: 'Angefragt', expose_erhalten: 'Exposé erhalten', geprueft: 'Geprüft', entschieden: 'Entschieden' };
 const NAECHSTER = {
-  treffer: 'Anbieter anschreiben und ein Exposé anfordern',
+  treffer: 'Beim Anbieter anfragen und ein Exposé anfordern',
   angeschrieben: 'Auf das Exposé warten. Kommt es im Postfach an, ordnet DealPilot es diesem Fall zu',
   expose_erhalten: 'Fehlende Angaben ergänzen, dann rechnet der Quick-Check',
   geprueft: 'Wie weiter? Als Objekt anlegen oder verwerfen',
@@ -76,8 +78,11 @@ function karte(r, ctx, voll) {
     expose_vorgang: r.expose_vorgang || undefined, objekt_id: r.objekt_id || undefined,
     aufgabe: r.hub_aufgabe_id ? { ort: 'hub', id: r.hub_aufgabe_id } : (d.aufgabe ? { ort: 'dealpilot', titel: d.aufgabe.titel } : undefined),
     entwurf_id: r.hub_entwurf_id || undefined,
+    kennung: kennung(r.id) || undefined,   /* v7140 · steht in der Anfrage, ordnet die Antwort zu */
     ziel: d.ziel || undefined,
-    naechster_schritt: NAECHSTER[r.status] || undefined,
+    naechster_schritt: (r.status === 'treffer' && d.anfrage && d.anfrage.freigegeben_am && !d.anfrage.gesendet_am)
+      ? 'Anfrage freigegeben, noch nicht gesendet. Nach dem Senden steht der Fall auf Angefragt' : (NAECHSTER[r.status] || undefined),
+    anfrage_offen: (r.status === 'treffer' && d.anfrage && d.anfrage.freigegeben_am && !d.anfrage.gesendet_am) ? true : undefined,   /* v7170 */
     aktualisiert: r.updated_at ? new Date(r.updated_at).toISOString() : undefined,
     ereignisse: (voll ? ev : ev.slice(-3)).map((e) => ({ am: e.am, art: e.art, text: e.text })) };
   if (ctx && r.objekt_id) k.link_objekt = deps().appLink(ctx, { zu: '1', obj: r.objekt_id, reiter: 'objekt' });
@@ -97,8 +102,11 @@ function karte(r, ctx, voll) {
 function knoepfe(r) {
   const id = r.id, b = [];
   const s = (status, wort) => b.push({ wort: wort, name: 'akquise_status_setzen', arguments: { pipeline_id: id, status: status } });
-  if (r.status === 'treffer') { if (r.inserat_link) b.push({ wort: 'Inserat öffnen', link: r.inserat_link }); s('angeschrieben', 'Angeschrieben'); }
+  if (r.status === 'treffer') { if (r.inserat_link) b.push({ wort: 'Inserat öffnen', link: r.inserat_link }); s('angeschrieben', 'Angefragt'); }
   if (r.status === 'angeschrieben') s('expose_erhalten', 'Exposé ist da');
+  /* v7120 · Unterlagen über den Hochlade-Link (Schwärzen auf dem Server wie bei allen Dokumenten), dann akquise_expose mit dem Vorgang */
+  if (r.status === 'angeschrieben' || r.status === 'expose_erhalten') b.push({ wort: 'Unterlagen hochladen', nachricht: 'Ich habe Unterlagen zum Akquise-Fall ' + id + '. Gib mir den Link zum Hochladen (unterlagen_hochladen mit neu true) und lies sie danach mit akquise_expose (einlesen_vorgang, pipeline_id ' + id + ') aus.' });
+  if (_json(r.daten) && _json(r.daten).gegenpruefung) b.push({ wort: 'Gegenprüfung', name: 'akquise_gegenpruefung', arguments: { pipeline_id: id } });
   if (r.status === 'expose_erhalten' && r.expose_vorgang) b.push({ wort: 'Quick-Check', name: 'quickcheck_auswertung', arguments: { akquise_vorgang: r.expose_vorgang } });
   if (r.status === 'geprueft' && r.expose_vorgang && !r.objekt_id) b.push({ wort: 'Als Objekt anlegen', name: 'akquise_anlegen', arguments: { vorgang: r.expose_vorgang } });
   if (r.status === 'geprueft' && !r.expose_vorgang && r.immometrica_id && r.suche_id && !r.objekt_id) b.push({ wort: 'Als Objekt anlegen', name: 'immometrica_uebernehmen', arguments: { suche_id: r.suche_id, angebot_id: r.immometrica_id } });
@@ -148,12 +156,14 @@ async function fallAnlegen(userId, f) {
   const kp = _z(f.kaufpreis), nkm = _z(f.kaltmiete_monat);
   const br = _z(f.bruttorendite) != null ? _z(f.bruttorendite) : (kp > 0 && nkm > 0 ? Math.round(nkm * 12 / kp * 10000) / 100 : null);
   const ev = _ereignis((f.ereignis && f.ereignis.art) || 'angelegt', (f.ereignis && f.ereignis.text) || 'Fall angelegt');
-  const r = await q('INSERT INTO akquise_pipeline (user_id, status, quelle, titel, adresse, adresse_schluessel, kaufpreis, kaltmiete_monat, wohnflaeche, bruttorendite, '
-    + 'immometrica_id, suche_id, inserat_link, expose_vorgang, vorgang_ref, ereignisse, daten) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb) '
+  /* v7150 · Sammelanfrage: die id steht schon in der bestätigten Rückfrage (Kennung im Anfragetext), nur eine UUID wird angenommen */
+  const mitId = typeof f.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(f.id);
+  const r = await q('INSERT INTO akquise_pipeline (' + (mitId ? 'id, ' : '') + 'user_id, status, quelle, titel, adresse, adresse_schluessel, kaufpreis, kaltmiete_monat, wohnflaeche, bruttorendite, '
+    + 'immometrica_id, suche_id, inserat_link, expose_vorgang, vorgang_ref, ereignisse, daten) VALUES (' + (mitId ? '$18, ' : '') + '$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb) '
     + 'ON CONFLICT DO NOTHING RETURNING *',
   [userId, f.status || 'treffer', f.quelle || 'manuell', _t(f.titel, 160), _t(f.adresse, 200), f.adresse_schluessel || null, kp, nkm, _z(f.wohnflaeche), br,
     f.immometrica_id ? String(f.immometrica_id) : null, f.suche_id ? String(f.suche_id) : null, f.inserat_link ? String(f.inserat_link).slice(0, 1000) : null,
-    f.expose_vorgang || null, _t(f.vorgang_ref, 120), JSON.stringify([ev]), JSON.stringify(f.daten || {})]);
+    f.expose_vorgang || null, _t(f.vorgang_ref, 120), JSON.stringify([ev]), JSON.stringify(f.daten || {})].concat(mitId ? [f.id.toLowerCase()] : []));
   if (!r.rowCount && f.immometrica_id) {   /* gleichzeitig angelegt: den vorhandenen nehmen */
     const x = await q('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND immometrica_id = $2', [userId, String(f.immometrica_id)]);
     return { neu: false, zeile: x.rows[0] };
@@ -335,6 +345,7 @@ async function akquise_fall_anlegen(ctx, a) {
  * seine Aufgabe „Exposé prüfen“ mit ref = pipeline_id selbst an).
  * → { pipeline_id, zugeordnet_ueber, neu, status, aufgabe?, aufgabe_vorschlag }
  */
+const ART_NAME = { ETW: 'Eigentumswohnung', MFH: 'Mehrfamilienhaus', EFH: 'Einfamilienhaus', ZFH: 'Zweifamilienhaus', DHH: 'Doppelhaushälfte', RH: 'Reihenhaus', WGH: 'Wohn- und Geschäftshaus' };
 async function exposeZuordnen(ctx, args, erg) {
   const userId = ctx.userId, q = deps().query;
   args = args || {};
@@ -350,6 +361,14 @@ async function exposeZuordnen(ctx, args, erg) {
   if (!r && erg.vorgang) {   /* dasselbe Exposé noch einmal */
     const x = await q('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND expose_vorgang = $2 LIMIT 1', [userId, erg.vorgang]);
     if (x.rowCount) { r = x.rows[0]; ueber = 'vorgang'; }
+  }
+  if (!r) {   /* v7140 · Kennung der Anfrage (DP-xxxxxx) in Betreff, Text oder vorgang_ref der Antwort */
+    const ken = _kennungenIn([args.text, args.vorgang_ref, args.betreff, args.inserat].filter(Boolean).join(' '));
+    for (const k of ken) {
+      const x = await q("SELECT * FROM akquise_pipeline WHERE user_id = $1 AND " + offen + " AND replace(id::text, '-', '') LIKE $2 ORDER BY updated_at DESC LIMIT 2",
+        [userId, k.slice(3).toLowerCase() + '%']);
+      if (x.rowCount === 1) { r = x.rows[0]; ueber = 'kennung'; break; }
+    }
   }
   if (!r) {   /* Inserats-Id oder Link im Text (Hub reicht text bzw. vorgang_ref durch) */
     const hay = [args.text, args.vorgang_ref, args.inserat].filter(Boolean).join(' ');
@@ -374,6 +393,36 @@ async function exposeZuordnen(ctx, args, erg) {
     const k = x.rows.filter((z) => (kp > 0 && _z(z.kaufpreis) > 0 && Math.abs(_z(z.kaufpreis) / kp - 1) <= 0.03) || (wfl > 0 && _z(z.wohnflaeche) > 0 && Math.abs(_z(z.wohnflaeche) - wfl) <= 2));
     if (k.length === 1) { r = k[0]; ueber = 'plz_und_preis'; }
   }
+  /* v7150 · Exposé aus dem Hub-Postfach: Zuordnung über die Zahlen wie im Postfach (v7140), nur zu ANGEFRAGTEN Fällen. Sicher bzw. Güte hoch
+     ordnet zu, sonst KEIN neuer Fall, sondern die Rückfrage mit den Kandidaten (Hub legt daraus seine Aufgabe „Exposé zuordnen“ an). */
+  let unklar = null;
+  if (!r && args.neuer_fall !== true) {
+    let frei = false;
+    try { frei = await deps().postfachFrei(userId); } catch (e) { frei = false; }
+    if (frei) {
+      let wart = [];
+      try {
+        const x = await q('SELECT id, status, titel, adresse, immometrica_id, inserat_link, kaufpreis, wohnflaeche, daten, ereignisse FROM akquise_pipeline WHERE user_id = $1 AND status = ANY($2) ORDER BY updated_at DESC LIMIT 100', [userId, WARTEND]);
+        wart = x.rows || [];
+      } catch (e) { wart = []; }
+      const zahlen = [kp > 0 ? 'Kaufpreis ' + kp + ' €' : '', wfl > 0 ? 'Wohnfläche ' + wfl + ' m²' : '', _z(eck.zimmer) > 0 ? _z(eck.zimmer) + ' Zimmer' : '',
+        plz || '', eck.ort || '', ART_NAME[eck.objektart] || eck.objektart || ''].filter(Boolean).join(', ');
+      const mf = wart.length ? mailFall({ betreff: args.betreff || '', vorschau: zahlen, text: args.text ? String(args.text).slice(0, 4000) : '', art: 'expose' }, wart) : null;
+      if (mf && mf.fall && (mf.sicher || mf.guete === 'hoch')) { r = await holen(userId, mf.fall.id); ueber = r ? (mf.ueber === 'kennung' ? 'kennung' : 'zahlen') : null; }
+      else if (mf) unklar = mailFallForm(mf);
+    }
+  }
+  if (!r && unklar) {
+    const kand = unklar.rueckfrage ? (unklar.kandidaten || []) : [{ pipeline_id: unklar.pipeline_id, titel: unklar.titel + (unklar.ort ? ' in ' + unklar.ort : ''), kennung: unklar.kennung, treffer: unklar.treffer }];
+    const naechste = kand.map((k) => ({ zweck: 'gehört zu ' + k.titel, name: 'akquise_expose', arguments: { einlesen_vorgang: erg.vorgang, pipeline_id: k.pipeline_id } }))
+      .concat([{ zweck: 'neuer Fall', name: 'akquise_expose', arguments: { einlesen_vorgang: erg.vorgang, neuer_fall: true } }]);
+    const text = kand.length === 1 ? 'Gehört das Exposé zu ' + kand[0].titel + '? Übereinstimmung nur bei ' + ((kand[0].treffer || []).join(', ') || 'wenigen Angaben') + '.'
+      : 'Das Exposé passt zu ' + kand.length + ' angefragten Fällen (' + kand.map((k) => k.titel).join(', ') + ').';
+    return { pipeline_id: null, zugeordnet_ueber: null, neu: false, zuordnung_unklar: { text: text + ' DealPilot ordnet nicht von selbst zu.', kandidaten: kand },
+      naechste_aufrufe: naechste,
+      aufgabe_vorschlag: { titel: 'Exposé zuordnen: ' + (adresseText || (erg.datei && erg.datei.name) || 'Exposé'), notiz: text + ' Einlese-Vorgang ' + erg.vorgang + '.', ref: erg.vorgang },
+      so_sagen: text + ' Sag mir, zu welchem Fall es gehört, oder ob es ein neuer Fall ist.' };
+  }
   const qc = erg.quickcheck || {};
   const gerechnet = qc.gerechnet === true;
   const g = erg.gesamturteil || null;
@@ -397,7 +446,12 @@ async function exposeZuordnen(ctx, args, erg) {
   if (adresseText) { felder.adresse = adresseText; if (aSchl) felder.adresse_schluessel = aSchl; }
   const text = (gerechnet ? 'Exposé erhalten und geprüft: Score ' + Math.round(qc.score) + (qc.stufe ? ' ' + qc.stufe : '') + (g && g.urteil ? ', ' + g.urteil : '')
     : 'Exposé erhalten, für den Quick-Check fehlen Angaben') + (erg.offerte ? ', Offerte ' + euro(erg.offerte.preis) + ' vorbereitet' : '');
-  let neu = false;
+  let neu = false, gegen = null;
+  /* v7120 · Fall aus der Grobeinschätzung: Gegenprüfung Anzeige gegen Exposé mit Score vorher und nachher und Offerte (services/mcp/grob.js) */
+  if (r && (_json(r.daten) || {}).grob) {
+    try { gegen = await require('./grob').gegenpruefungRechnen(ctx, r, erg); } catch (e) { gegen = null; }
+    if (gegen) felder.daten.gegenpruefung = gegen;
+  }
   if (r) {
     if (r.kaufpreis != null && kp > 0 && _z(r.kaufpreis) !== kp) felder.kaufpreis_vorher = _z(r.kaufpreis);
     r = await aendern(userId, r.id, felder, _ereignis('expose', text, { zugeordnet_ueber: ueber }));
@@ -424,7 +478,10 @@ async function exposeZuordnen(ctx, args, erg) {
   if (ctx.kanal === 'hub') auf = { ort: 'hub', vom_hub: true, hinweis: 'Im Hub-Kanal legt der Hub seine Aufgabe selbst an (ref = pipeline_id). Titel und Notiz: aufgabe_vorschlag.' };
   else auf = await aufgabe(userId, r, vorschlag);
   return { pipeline_id: r.id, zugeordnet_ueber: ueber, neu: neu, status: (await holen(userId, r.id) || r).status, status_wort: STATUS_WORT[gerechnet ? 'geprueft' : 'expose_erhalten'],
-    aufgabe: auf, aufgabe_vorschlag: vorschlag };
+    aufgabe: auf, aufgabe_vorschlag: vorschlag,
+    gegenpruefung: gegen ? { saetze: gegen.saetze, offerte: gegen.offerte ? { preis: gegen.offerte.preis } : null, score_vorher: gegen.vorher ? gegen.vorher.score : null,
+      score_nachher: gegen.nachher.score, neu: gegen.zeilen.filter((x) => x.neu).length, geaendert: gegen.zeilen.filter((x) => x.geaendert).length,
+      ansicht: { name: 'akquise_gegenpruefung', arguments: { pipeline_id: r.id } } } : undefined };
 }
 
 /** Nach akquise_anlegen bzw. immometrica_uebernehmen: Fall auf entschieden (anlegen) mit Objekt. → pipeline_id oder null */
@@ -470,7 +527,7 @@ function markdown(e) {
 
 /* ── Katalog ───────────────────────────────────────────────────────────── */
 const PID = { type: 'string', maxLength: 40, description: 'pipeline_id aus akquise_pipeline' };
-const UI_URI = 'ui://dealpilot/pipeline-v6400.html';
+const UI_URI = 'ui://dealpilot/pipeline-v7120.html';   /* v7120 · Angefragt, alle Spalten sichtbar, Knopf Unterlagen hochladen */
 const UI_DATEI = path.join(__dirname, 'ui', 'pipeline.html');
 const LESEN = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const SCHREIBT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
@@ -478,7 +535,7 @@ const FALL_SCHEMA = { type: 'object' };
 const AUSGABE = { type: 'object', properties: { ok: { type: 'boolean' }, art: { type: 'string' }, ansicht: { type: 'string' }, spalten: { type: 'array' }, fall: FALL_SCHEMA, hinweis: { type: 'string' } } };
 
 const WERKZEUG_PIPELINE = { name: 'akquise_pipeline', stufe: 'lesen', fn: akquise_pipeline, titel: 'Akquise-Pipeline', uri: UI_URI, ausgabe: AUSGABE, annotations: LESEN,
-  beschreibung: 'Zeigt die Akquise-Fälle des Nutzers als Board nach Status: Treffer, Angeschrieben, Exposé erhalten, Geprüft, Entschieden. Je Fall Preis, '
+  beschreibung: 'Zeigt die Akquise-Fälle des Nutzers als Board nach Status: Treffer, Angefragt (intern angeschrieben), Exposé erhalten, Geprüft, Entschieden. Je Fall Preis, '
     + 'Preisänderung, Bruttorendite, Score und Urteil, Link zum Inserat, Verlauf und der nächste Schritt (anschreiben, auf das Exposé warten, Quick-Check, '
     + 'anlegen oder verwerfen). Mit pipeline_id ein Fall im Detail mit Gesamturteil und Offerte. Wann nehmen: „was ist in der Akquise offen?“, '
     + '„wie steht es um das Objekt aus dem Suchauftrag?“, Aufgaben zur Akquise. Wann nicht: eigene Objekte im Bestand (objekte_liste), Angebote einer Suche '
@@ -529,6 +586,161 @@ function registrieren(eigene) {
   V.akquise_status_setzen = 'fn'; V.akquise_verwerfen = 'fn'; V.akquise_fall_anlegen = 'fn';
 }
 
+/* ── v7140 · Postfach: Mail einem wartenden Fall zuordnen (Demo Akquise Schritt 5) ──────────────────────────
+ * „Exposé zu angefragtem Fall eingegangen“: schon in der Mailliste steht, zu welchem Fall eine Mail vermutlich gehört. Nur ein Hinweis,
+ * zugeordnet wird erst mit „Exposé an DealPilot“ (exposeZuordnen, eigene Regeln). Gelesen wird der Klartext der Mail auf dem Server,
+ * vor der Pseudonymisierung, zurück geht nur der eigene Fall (Titel, Ort, angefragt am), nie Text der Mail.
+ * Wartend = treffer (vorgemerkt) oder angeschrieben (angefragt). Marcel 09.12.2026: zuerst über die KENNUNG der Anfrage (DP-xxxxxx),
+ * sonst über die Zahlen (Preis, Fläche, Zimmer, PLZ, Ort, Objektart) mit Treffergüte, bei Unsicherheit Rückfrage statt Zuordnung.
+ *   sicher:     Kennung, Inseratslink, Inserats-Id oder Straße der Anschrift
+ *   vermutlich: Punkte aus den Zahlen, mindestens 2 und klar vor dem nächsten Fall (güte hoch ab 3 mit Preis oder Fläche, sonst mittel)
+ *   rueckfrage: ein einzelner Punkt oder mehrere Fälle gleichauf, die Kandidaten werden genannt, zugeordnet wird nichts
+ * Kein Prozentwert: eine erfundene Wahrscheinlichkeit sähe aus wie eine Messung. Genannt wird, WAS übereinstimmt. */
+const WARTEND = ['treffer', 'angeschrieben'];
+function _ortVon(adresse) { const m = /\b(\d{5})\s+([^,]+)$/.exec(String(adresse || '').trim()); return m ? { plz: m[1], ort: m[2].trim() } : { plz: null, ort: null }; }
+function _strasseVon(adresse) {
+  const teil = String(adresse || '').split(',')[0];
+  if (/^\s*\d{5}\b/.test(teil)) return null;
+  const s = schl(teil.replace(/\d+\s*[a-z]?\s*$/i, ''));
+  return s.length >= 5 ? s : null;
+}
+function _angefragtAm(ev) {
+  const l = Array.isArray(ev) ? ev : [];
+  for (let i = l.length - 1; i >= 0; i--) {
+    const e = l[i];
+    if (e && e.am && (/^Beim Anbieter angefragt/.test(e.text || '') || /→ Angefragt/.test(e.text || ''))) return e.am;
+  }
+  return null;
+}
+/** Kennung der Anfrage aus der pipeline_id: DP- und die ersten 6 Hex-Zeichen, groß. Steht in Anfrage und Antwort, ordnet zu. */
+function kennung(id) { const h = String(id || '').replace(/[^0-9a-f]/gi, '').slice(0, 6).toUpperCase(); return h.length === 6 ? 'DP-' + h : null; }
+/**
+ * v7140 · Marcel 09.12.2026: Anfrage nach dem Exposé mit Kennung, damit die Antwort zugeordnet werden kann. Claude füllt das Formular der Anzeige
+ * mit der Chrome-Erweiterung aus und sendet erst nach dem ausdrücklichen Ja des Nutzers (Regel 08.12.). Die Mailadresse gibt DealPilot hier
+ * NICHT heraus: der Connector schwärzt sie ([E-Mail 1]), ins Formular gehört aber der Klartext. Angemeldet beim Anbieter steht sie meist schon dort,
+ * sonst nennt der Nutzer sie selbst.
+ */
+function anfrageEntwurf(r, opt) {
+  if (!r || !r.id) return null;
+  opt = opt || {};
+  const k = kennung(r.id), o = _ortVon(r.adresse);
+  const was = (r.titel ? '„' + _t(r.titel, 120) + '“' : 'Ihrem Angebot') + (o.ort && !String(r.titel || '').includes(o.ort) ? ' in ' + o.ort : '');
+  return { kennung: k, link: r.inserat_link || undefined,
+    betreff: 'Anfrage Exposé ' + (r.titel ? _t(r.titel, 80) : 'Ihr Angebot') + ' (' + k + ')',
+    text: 'Guten Tag,\n\nbitte lassen Sie mir das Exposé zu ' + was + ' zukommen, gern mit Mieterliste und Energieausweis, soweit vorhanden. '
+      + 'Bitte nennen Sie in Ihrer Antwort die Kennung ' + k + ', dann kann ich sie dem Objekt zuordnen.\n\nVielen Dank und freundliche Grüße'
+      + (opt.name ? '\n' + _t(opt.name, 80) : ''),   /* v7170 · eigener Name unter dem Gruß */
+    absender: opt.mail || opt.name ? 'Name aus absender_name und Mailadresse aus absender_mail (die eigenen Angaben des Kontos, nicht geschwärzt).'
+      + (opt.name ? '' : ' Den Namen trägt der Nutzer ein oder er steht schon im Formular.') + (opt.mail ? '' : ' Die Mailadresse trägt der Nutzer ein.')
+      : 'Name und Mailadresse des Nutzers. Ist er beim Anbieter angemeldet, stehen sie meist schon im Formular. Sonst fragt Claude ihn danach.',
+    absender_mail: opt.mail || undefined,   /* v7150 · Marcel 09.12.2026: die eigene Adresse ist von der Schwärzung ausgenommen */
+    absender_name: opt.name || undefined,   /* v7170 · Marcel 09.12.2026: auch der eigene Name */
+    senden: 'Erst nach dem ausdrücklichen Ja des Nutzers zu genau diesem Text, danach akquise_vormerken mit angefragt true und dieser pipeline_id.' };
+}
+const KENNUNG_RE = /\bDP-([0-9A-F]{6})\b/gi;
+function _kennungenIn(text) { const aus = []; let m; KENNUNG_RE.lastIndex = 0; while ((m = KENNUNG_RE.exec(String(text || '')))) aus.push('DP-' + m[1].toUpperCase()); return aus; }
+function _num(s) { const x = Number(String(s).replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(x) ? x : null; }
+/** Zahlen einer Mail: Preise (mit € oder „Kaufpreis“), Flächen (m², qm), Zimmer, PLZ */
+function zahlenAus(roh) {
+  const t = String(roh || ''), z = { preise: [], flaechen: [], zimmer: [], plz: [] };
+  let m;
+  const rp = /(\d{1,3}(?:\.\d{3})+|\d{5,7})(?:,\d{1,2})?\s*(?:€|EUR\b|Euro\b)|Kaufpreis[:\s]*(?:von\s*)?(\d{1,3}(?:\.\d{3})+|\d{5,7})/gi;
+  while ((m = rp.exec(t))) { const n = _num(m[1] || m[2]); if (n >= 10000) z.preise.push(n); }
+  const rf = /(\d{2,4}(?:,\d{1,2})?)\s*(?:m²|m2\b|qm\b|Quadratmeter)/gi;
+  while ((m = rf.exec(t))) { const n = _num(m[1]); if (n >= 15 && n <= 5000) z.flaechen.push(n); }
+  const rz = /(\d{1,2}(?:,5)?)\s*-?\s*(?:Zimmer|Zi\.?)(?![a-zäöü])/gi;
+  while ((m = rz.exec(t))) { const n = _num(m[1]); if (n >= 1 && n <= 30) z.zimmer.push(n); }
+  const rplz = /(?:^|\D)(\d{5})(?!\d|\s*(?:€|EUR|Euro|m²|qm))/g;
+  while ((m = rplz.exec(t))) z.plz.push(m[1]);
+  return z;
+}
+const ART_WORT = { ETW: /eigentumswohnung|wohnung\b/i, MFH: /mehrfamilienhaus|zinshaus|wohn- und geschäftshaus/i, EFH: /einfamilienhaus/i, ZFH: /zweifamilienhaus/i,
+  DHH: /doppelhaush/i, RH: /reihenhaus/i };
+function _artVon(f) {
+  const d = _json(f.daten) || {}, a = d.anzeige || {};
+  if (a.objektart) return a.objektart;
+  const tt = String(f.titel || '');
+  return Object.keys(ART_WORT).find((k) => ART_WORT[k].test(tt)) || null;
+}
+function _punkte(f, z, roh) {
+  const tr = [], d = _json(f.daten) || {}, a = d.anzeige || {};
+  const o = _ortVon(f.adresse);
+  const kp = _z(f.kaufpreis), wfl = _z(f.wohnflaeche), zi = _z(a.zimmer);
+  if (kp && z.preise.some((p) => Math.abs(p / kp - 1) <= 0.015)) tr.push('Kaufpreis');
+  if (wfl && z.flaechen.some((x) => Math.abs(x / wfl - 1) <= 0.03)) tr.push('Wohnfläche');
+  if (zi && z.zimmer.some((x) => x === zi)) tr.push('Zimmer');
+  if (o.plz && z.plz.indexOf(o.plz) >= 0) tr.push('PLZ');
+  else if (o.ort && o.ort.length >= 3 && new RegExp('(^|[^\\p{L}])' + o.ort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^\\p{L}]|$)', 'iu').test(roh)) tr.push('Ort');
+  const art = _artVon(f);
+  if (art && ART_WORT[art] && ART_WORT[art].test(roh)) tr.push('Objektart');
+  return tr;
+}
+/** Eine Mail (Klartext: betreff, vorschau, text, anhaenge) gegen die wartenden Fälle → { fall, ueber, sicher, treffer, guete } | { rueckfrage, kandidaten } | null. Rein, ohne DB. */
+function mailFall(m, faelle) {
+  if (!m || !Array.isArray(faelle) || !faelle.length) return null;
+  const anh = (Array.isArray(m.anhaenge) ? m.anhaenge : []).map((x) => (typeof x === 'string' ? x : (x && x.name) || '')).join(' ');
+  const roh = [m.betreff, m.vorschau, m.text, anh].filter(Boolean).join(' ');
+  if (!roh) return null;
+  const s = schl(roh);
+  const art = String(m.art || '').toLowerCase();
+  if (['newsletter', 'werbung', 'rechnung', 'bank', 'mieter', 'behoerde'].indexOf(art) >= 0) return null;
+  /* 1 · Kennung (auch ohne Exposé-Merkmal: die Kennung steht nur in Antworten auf unsere Anfrage) */
+  const ken = _kennungenIn(roh);
+  if (ken.length) { const f = faelle.find((x) => ken.indexOf(kennung(x.id)) >= 0); if (f) return { fall: f, ueber: 'kennung', sicher: true }; }
+  const passtArt = art === 'expose' || anh.length > 0 || /expos|anfrage|unterlagen|objekt|wohnung|haus|immobilie/i.test(roh);
+  if (!passtArt) return null;
+  /* 2 · Inserat, Anschrift */
+  for (const f of faelle) {
+    if (f.inserat_link && roh.indexOf(f.inserat_link) >= 0) return { fall: f, ueber: 'inserat', sicher: true };
+    if (f.immometrica_id && String(f.immometrica_id).length >= 5 && new RegExp('(^|\\D)' + String(f.immometrica_id).replace(/\D/g, '') + '(\\D|$)').test(roh)) return { fall: f, ueber: 'inserat', sicher: true };
+  }
+  const str = faelle.filter((f) => { const x = _strasseVon(f.adresse); return x && s.indexOf(x) >= 0; });
+  if (str.length === 1) return { fall: str[0], ueber: 'anschrift', sicher: true };
+  /* 3 · Zahlen mit Treffergüte */
+  const z = zahlenAus(roh);
+  const wert = faelle.map((f) => ({ f: f, tr: _punkte(f, z, roh) })).filter((x) => x.tr.length).sort((a, b) => b.tr.length - a.tr.length);
+  if (!wert.length) return null;
+  const b = wert[0], zweit = wert[1] ? wert[1].tr.length : 0;
+  if (b.tr.length >= 2 && b.tr.length > zweit) {
+    const zahl = b.tr.indexOf('Kaufpreis') >= 0 || b.tr.indexOf('Wohnfläche') >= 0;
+    return { fall: b.f, ueber: 'zahlen', sicher: false, treffer: b.tr, guete: b.tr.length >= 3 && zahl ? 'hoch' : 'mittel' };
+  }
+  const gleich = wert.filter((x) => x.tr.length === b.tr.length).slice(0, 3);
+  return { rueckfrage: true, kandidaten: gleich.map((x) => ({ fall: x.f, treffer: x.tr })) };
+}
+/** Kurzform des Falls für die Mailliste: nur eigene Angaben, kein Mailtext */
+function _fallName(f) { const o = _ortVon(f.adresse); return _t(f.titel || f.adresse || 'Akquise-Fall', 120) + (o.ort && !String(f.titel || '').includes(o.ort) ? ' in ' + o.ort : ''); }
+function mailFallForm(t) {
+  if (!t) return undefined;
+  if (t.rueckfrage) {
+    const k = (t.kandidaten || []).map((x) => ({ pipeline_id: x.fall.id, titel: _fallName(x.fall), kennung: kennung(x.fall.id) || undefined, treffer: x.treffer }));
+    if (!k.length) return undefined;
+    return { rueckfrage: true, kandidaten: k, sicher: false,
+      text: (k.length === 1 ? 'Gehört das zu ' + k[0].titel + '? Übereinstimmung nur bei ' + k[0].treffer.join(', ')
+        : 'Passt zu ' + k.length + ' Fällen (' + k.map((x) => x.titel).join(' oder ') + ')') + '. Bitte sag, zu welchem Fall, DealPilot ordnet nicht von selbst zu' };
+  }
+  const f = t.fall, o = _ortVon(f.adresse);
+  const am = _angefragtAm(_json(f.ereignisse));
+  return { pipeline_id: f.id, titel: _t(f.titel || f.adresse || 'Akquise-Fall', 120), ort: o.ort || undefined, status: f.status,
+    status_wort: STATUS_WORT[f.status] || f.status, angefragt_am: am || undefined, zugeordnet_ueber: t.ueber, sicher: t.sicher,
+    kennung: kennung(f.id) || undefined, treffer: t.treffer || undefined, guete: t.guete || undefined,
+    text: (t.sicher ? 'Gehört zu ' : 'Gehört vermutlich zu ') + _fallName(f)
+      + (am ? ', angefragt am ' + String(am).slice(8, 10) + '.' + String(am).slice(5, 7) + '.' : '')
+      + (t.ueber === 'kennung' ? ' (Kennung ' + kennung(f.id) + ')' : t.treffer ? ' (gleich: ' + t.treffer.join(', ') + ')' : '') };
+}
+/** Alle Mails einer Liste (Klartext, gleiche Reihenfolge wie die pseudonymisierte) → Liste der Zuordnungen (oder undefined) */
+async function mailsZuFaellen(userId, mails) {
+  if (!userId || !Array.isArray(mails) || !mails.length) return [];
+  let faelle = [];
+  try {
+    const x = await deps().query('SELECT id, status, titel, adresse, immometrica_id, inserat_link, kaufpreis, wohnflaeche, daten, ereignisse FROM akquise_pipeline WHERE user_id = $1 AND status = ANY($2) ORDER BY updated_at DESC LIMIT 300', [userId, WARTEND]);
+    faelle = x.rows || [];
+  } catch (e) { return []; }
+  if (!faelle.length) return [];
+  return mails.map((m) => mailFallForm(mailFall(m, faelle)));
+}
+
 module.exports = { STATUS, STATUS_WORT, NAECHSTER, WERKZEUG_PIPELINE, WERKZEUGE, RESSOURCE, UI_URI, uiHtml, registrieren, markdown, karte, holen, aendern,
+  mailFall, mailFallForm, mailsZuFaellen, WARTEND, kennung, zahlenAus, anfrageEntwurf,
   fallAnlegen, aufgabe, mailEntwurf, hubKann, BEI_ERLEDIGT, _beiErledigt, exposeZuordnen, objektAngelegt, stattFuerAngebote, offeneZahl, adressSchluessel, schl,
   akquise_pipeline, akquise_status_setzen, akquise_verwerfen, akquise_fall_anlegen, _ereignis, _setzeDeps };

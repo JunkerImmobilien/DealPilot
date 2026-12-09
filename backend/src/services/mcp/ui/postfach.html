@@ -63,6 +63,9 @@ button.klein:hover{color:var(--tx)}
 .badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge.expose{border-color:var(--gold);color:var(--gold-lo);background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .badge.offen{border-color:var(--rot);color:var(--rot)}
+.badge.fall{border-color:var(--gold);color:var(--tx);background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.fallzeile{margin:10px 0 0;padding:8px 10px;border:1px solid var(--gold);border-radius:8px;font:500 13px Inter,sans-serif;color:var(--tx);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.fallzeile b{font-weight:700}
 .badge svg{width:12px;height:12px;flex:0 0 auto}
 .nr{font:600 11px "JetBrains Mono",ui-monospace,monospace;color:var(--tx2);border:1px solid var(--rand);border-radius:6px;padding:0 5px;margin-right:6px}
 .detail .kopfz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;margin:6px 0 10px}
@@ -139,7 +142,8 @@ button.klein:hover{color:var(--tx)}
       + '<button class="klein' + (stand.filter.nur_unbeantwortet ? ' an' : '') + '" data-unbeantwortet="1">Nur unbeantwortet</button><button data-neu="1">Neu laden</button></div></div>'
       + '<div class="sagen">' + esc(e.so_sagen || '') + '</div>'
       + '<div class="chips"><span class="chip"><b>' + (A.mails || 0) + '</b> Mails</span><span class="chip"><b>' + (A.ungelesen || 0) + '</b> ungelesen</span>'
-      + '<span class="chip"><b>' + (A.unbeantwortet || 0) + '</b> unbeantwortet</span>' + (A.exposes ? '<span class="chip gold"><b>' + A.exposes + '</b> Exposé' + (A.exposes > 1 ? 's' : '') + '</span>' : '') + '</div>'
+      + '<span class="chip"><b>' + (A.unbeantwortet || 0) + '</b> unbeantwortet</span>' + (A.exposes ? '<span class="chip gold"><b>' + A.exposes + '</b> Exposé' + (A.exposes > 1 ? 's' : '') + '</span>' : '')
+      + (A.zu_faellen ? '<span class="chip gold"><b>' + A.zu_faellen + '</b> zu angefragten Fällen</span>' : '') + '</div>'
       + '<div class="spalten' + (stand.offen ? ' offen' : '') + '">' + listeHtml(e) + (stand.offen ? detailHtml() : '') + '</div>';
     el.innerHTML = h;
     melden();
@@ -158,6 +162,7 @@ button.klein:hover{color:var(--tx)}
         + (m.vorschau ? '<div class="vs">' + esc(m.vorschau) + '</div>' : '')
         + '<div class="badges">' + (m.art_text ? '<span class="badge' + (m.ist_expose ? ' expose' : '') + '">' + esc(m.art_text) + '</span>' : '')
         + (anh.length ? '<span class="badge" title="' + esc(anh.map(function (a) { return a.name; }).join(', ')) + '">' + KLAMMER + '<span>' + esc(anh.length === 1 ? anh[0].name : anh.length + ' Anhänge') + '</span></span>' : '')
+        + (m.akquise_fall ? '<span class="badge fall" title="' + esc(m.akquise_fall.text || '') + '"><span>' + (m.akquise_fall.rueckfrage ? 'Fall unklar' : m.akquise_fall.sicher ? 'Angefragter Fall' : 'Angefragter Fall?') + '</span></span>' : '')
         + (m.unbeantwortet ? '<span class="badge offen">unbeantwortet</span>' : '')
         + (m.ordner ? '<span class="badge"><span>' + esc(m.ordner) + '</span></span>' : '') + '</div>'
         + '</div></div>';
@@ -171,6 +176,11 @@ button.klein:hover{color:var(--tx)}
     var h = '<section class="karte detail" aria-label="Mail"><h2 style="justify-content:space-between"><span>' + esc(m.betreff || 'Mail') + '</span><button class="klein" data-schliessen-mail="1" aria-label="Mail schließen">×</button></h2>'
       + '<dl class="kopfz"><dt>Von</dt><dd>' + esc(vonText(m.von)) + '</dd>' + (m.an ? '<dt>An</dt><dd>' + esc(typeof m.an === 'object' ? vonText(m.an) : m.an) + '</dd>' : '')
       + '<dt>Datum</dt><dd>' + esc(datumText(m.datum)) + '</dd>' + (m.vorgang ? '<dt>Vorgang</dt><dd>' + esc(typeof m.vorgang === 'object' ? (m.vorgang.titel || m.vorgang.name || m.vorgang.id || '') : m.vorgang) + '</dd>' : '') + '</dl>';
+    /* v7140 · Fall der Pipeline, zu dem die Mail gehört (aus der Liste, hub_mail_lesen kennt ihn nicht) */
+    var fall = m.akquise_fall || ((mailVon(o.id) || {}).akquise_fall);
+    if (fall && fall.rueckfrage) h += '<div class="fallzeile"><b>Akquise</b> ' + esc(fall.text || '') + '.</div>';
+    else if (fall) h += '<div class="fallzeile"><b>Akquise</b> ' + esc(fall.text || '') + '. Status ' + esc(fall.status_wort || '')
+      + '. Mit „Exposé an DealPilot“ wird es ausgelesen und dem Fall zugeordnet, danach folgt die Gegenprüfung.</div>';
     if (anh.length) h += '<div class="anh">' + anh.map(function (a) { return '<span class="badge">' + KLAMMER + '<span>' + esc(a.name) + (a.groesse_text ? ' · ' + esc(a.groesse_text) : '') + '</span></span>'; }).join('') + '</div>';
     h += o.laedt ? '<div class="leer">Mail wird geladen …</div>' : '<div class="text">' + esc(m.text != null ? m.text : (m.vorschau || '')) + '</div>';
     h += '<div class="knoepfe">' + (hat('antwort_entwerfen') ? '<button data-antwort="1">Antwort entwerfen</button>' : '')

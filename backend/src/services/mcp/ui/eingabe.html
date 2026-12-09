@@ -274,9 +274,19 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
         + (x.in_dealpilot ? '' : '<button class="badge" data-ang="' + esc(x.angebot_id) + '">In DealPilot prüfen</button>') + '</div></div>'
         + '<div class="r">' + eur(x.kaufpreis_eur) + '<div class="klein">' + (x.bruttorendite_pct != null ? zahl(x.bruttorendite_pct) + ' %' : '') + '</div></div></div>';
     }).join('') : '<p class="leer">Keine Angebote auf dieser Seite.</p>') + '</div>';
+    /* v7140 · „Alle grob einschätzen“ (Demo Akquise Schritt 1): Bitte in den Chat, Claude ruft akquise_grobeinschaetzung, kein Abruf */
+    var gA = e.grob_aufruf;
+    if (gA && gA.arguments) h += '<div class="knoepfe"><button class="p" id="grob">' + esc(gA.wort || 'Grob einschätzen') + '</button></div>'
+      + '<p class="klein">Kostenlos und ohne neuen Abruf: Score, Urteil und Zielkaufpreis je Angebot. Danach entscheidest du je Angebot, ob du anfragst.</p>';
     if (e.kontingent) h += '<div class="karte">' + meter(e.kontingent) + '</div>';
     app.innerHTML = h;
     Array.prototype.forEach.call(app.querySelectorAll('button[data-ang]'), function (bt) { bt.onclick = function () { uebernehmen(e.suche_id, bt.getAttribute('data-ang')); }; });
+    var gb = document.getElementById('grob');
+    if (gb) gb.onclick = function () {
+      gb.disabled = true;
+      nachricht('Schätz diese ' + gA.arguments.angebot_ids.length + ' Angebote grob ein: akquise_grobeinschaetzung mit suche_id ' + gA.arguments.suche_id
+        + ' und angebot_ids ' + gA.arguments.angebot_ids.join(', ') + '. Kein neuer Abruf.').catch(function () { gb.disabled = false; });
+    };
   }
   function uebernehmen(sid, aid) {
     aufruf('immometrica_uebernehmen', { suche_id: String(sid), angebot_id: String(aid) }, function (r) {

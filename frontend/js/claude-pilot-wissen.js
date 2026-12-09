@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 137,
- "eintraege": 93,
+ "werkzeuge": 154,
+ "eintraege": 99,
  "rubriken": [
   {
    "id": "ansichten",
@@ -1053,6 +1053,64 @@ window.DpClaudePilotWissen = {
    "worte": "akquise expose pruefen angebot bieten kaufpreisangebot offerte verhandeln zielkaufpreis makler"
   },
   {
+   "id": "anzeigen_grob",
+   "rubriken": [
+    "akquise"
+   ],
+   "frage": "Kann Claude mehrere Anzeigen auf einmal grob einschätzen?",
+   "antwort": "Ja. Gib Claude Links oder Texte von bis zu zehn Anzeigen, oder sag „lies die Anzeigen aus meinen offenen Tabs“, dann geht Claude mit der Chrome-Erweiterung deine offenen Tabs durch. Je Anzeige kommen Score, Urteil und Zielkaufpreis, kostenlos und ohne zu speichern. Fehlt die Straße, rechnet DealPilot mit dem Stadtgebiet bzw. dem Ortskern und schreibt es dazu.",
+   "sagen": "Lies die Anzeigen aus meinen offenen Tabs und schätz sie grob ein.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "akquise_grobeinschaetzung"
+   ],
+   "worte": "anzeigen grob einschaetzen tabs browser chrome inserat links mehrere lohnt angebote"
+  },
+  {
+   "id": "anzeigen_anfragen",
+   "rubriken": [
+    "akquise"
+   ],
+   "frage": "Kann Claude beim Anbieter das Exposé anfragen?",
+   "antwort": "Ja. Was du spannend findest, merkt DealPilot in der Akquise vor und schreibt je Anzeige einen Anfragetext mit einer Kennung. Mehrere Anzeigen fragst du mit einem Ja auf einmal an. Mit der Chrome-Erweiterung füllt Claude das Formular mit deiner Mailadresse aus und sendet erst nach deinem Ja. Antwortet der Anbieter, ordnet DealPilot das Exposé über die Kennung dem Fall zu.",
+   "sagen": "Frag die Wohnung in Lemgo und das Haus in Herford an.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "akquise_vormerken",
+    "akquise_anfragen"
+   ],
+   "worte": "anfragen anfrage expose anfordern anbieter makler kennung vormerken spannend senden"
+  },
+  {
+   "id": "gegenpruefung",
+   "rubriken": [
+    "akquise"
+   ],
+   "frage": "Was bringt das Exposé gegenüber der Anzeige?",
+   "antwort": "Kommt das Exposé zu einem vorgemerkten Fall, rechnet DealPilot die Gegenprüfung: Anzeige gegen Exposé mit allem, was neu oder anders ist, Score vorher und nachher und eine Kaufpreisofferte als Entwurf. Verschickt wird nichts ohne dein Ja.",
+   "sagen": "Was steht im Exposé für die Wohnung in Lemgo?",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "akquise_gegenpruefung"
+   ],
+   "worte": "gegenpruefung anzeige expose vergleich vorher nachher offerte"
+  },
+  {
    "id": "pipeline",
    "rubriken": [
     "akquise",
@@ -1418,6 +1476,74 @@ window.DpClaudePilotWissen = {
     "partner_objekt_uebergeben"
    ],
    "worte": "uebergeben uebergabe objekt schicken senden an kunden mandant weitergeben"
+  },
+  {
+   "id": "partner_portal",
+   "rubriken": [
+    "ansichten",
+    "lesen"
+   ],
+   "frage": "Kann Claude mein Partner-Portal zeigen?",
+   "antwort": "Ja, mit dem Paket Partner. Claude zeigt deine offenen Einladungen, Kundenplätze und Teamplätze mit Laufzeit, wer auf einen Platz wartet, den Stand deiner Marke mit Logo, Farben und Kontakt und die Meldungen des Portals. Plätze kaufen oder kündigen und die Marke ändern geht nur in DealPilot, dafür kommt der Link.",
+   "sagen": "Wie viele Kundenplätze habe ich noch frei?",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "partner_einladungen",
+    "partner_plaetze",
+    "partner_marke",
+    "partner_meldungen",
+    "partner_meldungen_gelesen"
+   ],
+   "worte": "partnerportal portal einladungen eingeladen plaetze teamplaetze team berater whitelabel marke logo farben meldungen frei"
+  },
+  {
+   "id": "partner_einladen",
+   "rubriken": [
+    "aendern"
+   ],
+   "frage": "Kann Claude Kunden für mich einladen?",
+   "antwort": "Ja. Claude fragt vorher, dann schickt DealPilot der Person eine Einladung in deiner Marke, auf Wunsch mit Kundenplatz. Claude zieht offene Einladungen zurück, gibt einem wartenden Kunden einen freien Platz und widerruft eine laufende Übergabe. Gekauft wird dabei nie etwas.",
+   "sagen": "Lade meinen Mandanten ein.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "partner_kunde_einladen",
+    "partner_einladung_widerrufen",
+    "partner_platz_zuweisen",
+    "partner_uebergabe_widerrufen"
+   ],
+   "worte": "einladen einladung zurueckziehen widerrufen platz geben zuweisen neuer kunde mandant"
+  },
+  {
+   "id": "partner_aufgabe_stellen",
+   "rubriken": [
+    "aufgaben"
+   ],
+   "frage": "Kann Claude meinen Kunden Aufgaben stellen?",
+   "antwort": "Ja, mit dem Paket Partner. Claude zeigt alle Aufgaben an deine Kunden mit dem Stand je Kunde, stellt auf dein Ja eine neue Aufgabe wie Steuerjahr anfordern oder Bestand senden, erinnert Kunden und schließt erledigte Aufgaben ab.",
+   "sagen": "Fordere bei allen Kunden das Steuerjahr 2025 an.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "partner_aufgaben",
+    "partner_aufgabe_anlegen",
+    "partner_aufgabe_erinnern",
+    "partner_aufgabe_abschliessen"
+   ],
+   "worte": "aufgabe stellen anfordern steuerjahr bestand senden erinnern abschliessen kunden"
   },
   {
    "id": "todos",

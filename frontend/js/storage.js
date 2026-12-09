@@ -55,12 +55,13 @@ var WM_FIELDS = [
   'sachwertfaktor','uk_flaeche','wgfz_objekt','stellplatz_miete_monat','sonstige_jahr',   /* v2282: uk_flaeche, v2361: wgfz_objekt */
   'vgf_wohnlage','vgf_ausstattung',   /* v3008: Klassen des Gutachterausschusses (Vergleichsfaktor) */
   'gemarkung_eigen',   /* gemarkung-1: Gemarkung laut Grundbuch, Rueckfall fuer den Vergleichsfaktor je Gemarkung */
+  'flurstueck_herkunft','flurstuecke_kataster',   /* flurstueck-1: Herkunft des Vorschlags und die Flurstuecke des Katasterabrufs */
   'vollgeschosse',     /* vollgeschosse-feld: Haus, Zeile unter „Anzahl Etagen“ (Geschosszahl laut Modell des Ausschusses) */
   'nhk_haus','nhk_geschosse','nhk_dach',
-  'hinterland_qm','hinterland_eur_qm','hinterland_rentierlich',
+  'hinterland_qm','hinterland_eur_qm','hinterland_rentierlich','hinterland_art','hinterland_herkunft',
   'garagen_bgf_qm','garagen_stufe','garagen_baujahr' /* v3043 */,'aussenanlagen_pct','aussenanlagen',
   'ausst_aussenwaende','ausst_dach','ausst_fenster','ausst_innenwaende',
-  'ausst_decken','ausst_fussboeden','ausst_sanitaer','ausst_heizung','ausst_technik',
+  'ausst_decken','ausst_fussboeden','ausst_sanitaer','ausst_heizung','ausst_technik','ausst_anteile' /* v6590 */,
   'bes_bauteile','btl_gauben','btl_balkone','btl_vordach','btl_terrassen','btl_sonstige',
   'lzs_pct','brw_manuell','brw_anpassung_pct','brw_anpassung_grund','brw_stichtag',
   'wertermittlungsstichtag'   /* v3010 · leer = heute */
@@ -188,6 +189,8 @@ var FIELDS = [
   '_haus_score',     /* v5270f4 · Haus-Score selbst genutzter Objekte (eigennutzer-app.js schreibt ihn), Karte und Sortierung nach Score */
   'nk_vorauszahlung',   /* v3950 · Nebenkosten-Vorauszahlung des Mieters je Monat (§ 556 Abs. 2 BGB), Stammdatum fuer ViVi, kein Kern liest es. Beim MFH je Wohnung in _mfh */
   '_vivi',              /* v3950 · ViVi-Verknuepfung (js/vivi-felder.js): eigene Werte und Anzeige-Spiegel, JSON im versteckten Feld */
+  '_mb_uebernahme',     /* v6640 · übernommener bzw. gefragter Stufe-3-Bericht (js/mb-berichtsliste.js), JSON {rid, am, felder, gefragt} */
+  '_mb_ausgeblendet',   /* v6690 · ausgeblendete Marktberichte (js/mb-berichtsliste.js), JSON {report_id: Zeitpunkt}; gelöscht wird nichts */
   // V36: DealScore 2.0 Zusatzangaben
   'ds2_zustand','ds2_energie','ds2_mietausfall','ds2_marktmiete',
   'ds2_bevoelkerung','ds2_nachfrage','ds2_marktfaktor',
@@ -232,7 +235,8 @@ var FIELDS = [
   'dp_stufe',
   /* v1312 · Erbbaurecht: die Vertragsangaben. Die Checkbox selbst laeuft
      ueber _erbpacht (Checkboxen gehen nicht ueber FIELDS). */
-  'erbbauzins','erb_restlz','erb_zs_ang','erb_entsch'
+  'erbbauzins','erb_restlz','erb_zs_ang','erb_entsch',
+  'erbbauzins_bestehen_bleibt' /* v7100 · BelWertV § 21, ja / nein / leer */
 ].concat(WM_FIELDS);  /* v1136-WMTAB-1 · siehe oben */
 var _currentObjKey = null;  // Local mode key OR API object id
 
@@ -745,9 +749,14 @@ function loadData(d) {
     'mv_befristet_bis', 'mv_kuendigungsverzicht_bis', 'mv_abw_jahre',
     'mv_naechste_anpassung', 'mv_erhoehung_wert', 'mv_erhoehung_art', 'mv_rhythmus_jahre', 'mv_stufen_offen', 'mv_index_basis', 'mv_index_aktuell', 'mv_index_aktuell_monat',   /* v6310 */
     '_besichtigung',   /* v5020: sonst erbt Objekt B die Haken und Notizen der Besichtigung von A */
+    /* v6610 flurstueck-1: gemessen headless 08.12.2026 - Objekt B (Leipzig, ohne Flurangaben) zeigte das Flurstueck
+       von Objekt A und haette es beim Speichern mitgeschrieben. Dieselbe Falle wie v1237/v2430. */
+    'gemarkung', 'flur', 'flurstueck',
     '_nutzung',        /* v5120ii6: sonst erbt Objekt B die Nutzung von A */
     '_haus_score',     /* v5270f4: sonst erbt Objekt B den Haus-Score von A */
     'nk_vorauszahlung', '_vivi',   /* v3950: sonst erbt Objekt B die Vorauszahlung und die ViVi-Verknuepfung von A */
+    '_mb_uebernahme',   /* v6640: sonst gilt der übernommene Bericht von A an Objekt B als übernommen, und B wird nie gefragt */
+    '_mb_ausgeblendet', /* v6690: sonst blendet Objekt B die Berichte aus, die an A ausgeblendet wurden */
     /* v3073: sonst erbt ein Bestandsobjekt ohne Detailgrad den des vorigen Objekts (leer = Experte) */
     'dp_stufe'
   ].concat(WM_FIELDS);  /* v1136-WMTAB-1: dieselbe Falle, siehe Kommentar an WM_FIELDS */
@@ -4198,6 +4207,7 @@ function _bxBelwHtml(objects, je, cfg) {
         + (e.lzs_bericht_pct != null ? ' <span style="color:var(--muted)">(Bericht ' + _bxPct(e.lzs_bericht_pct) + ')</span>' : ''), x.kapitalisierungszins);
       h += zeile('Restnutzungsdauer', String(e.rnd_jahre).replace('.', ',') + ' Jahre');
       h += zeile('Ertragswert (Bank)', _bxEur(e.wert));
+      if (r.zins_text) h += '<div style="font-size:11px;color:var(--muted);line-height:1.45;margin:4px 0 2px">' + _bxEsc(r.zins_text) + '</div>';   /* v6850 */
     }
     if (sw) h += zeile('Sachwert (Bank, −10 %)', _bxEur(sw.wert) + (k && k.art === 'sachwert' ? ' · ' + (k.abweichung_pct > 0 ? '+' : '') + _bxPct(k.abweichung_pct) : ''), x.sicherheitsabschlag);
     if (a) h += zeile('Beleihungsauslauf', '<b style="color:' + (a.ueber_60 ? '#B8625C' : '#3FA56C') + '">' + _bxPct(a.auslauf_pct) + '</b> <span style="color:var(--muted)">(60 % = ' + _bxEur(a.grenze_60_eur) + ')</span>', x.beleihungsauslauf);
@@ -4211,9 +4221,9 @@ function _bxBelwHtml(objects, je, cfg) {
     + '<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--muted);max-width:900px">Was eine Bank nach der Beleihungswertermittlungsverordnung (BelWertV) ungefähr ansetzen würde, gerechnet aus deinem letzten Marktbericht. '
     + '<b>Kein Beleihungswertgutachten nach § 5 BelWertV</b>, keine Festsetzung durch die Bank und kein Verkehrswert. Die Bank rechnet vorsichtiger: nur die dauerhaft erzielbare Miete, mindestens 15 % Bewirtschaftungskosten, ein gesetzlicher Mindestzins und 10 % Sicherheitsabschlag auf die Baukosten.</p>';
   if (karten) out += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px">' + karten + '</div>';
-  if (ohne.length) out += '<p style="margin:10px 0 0;font-size:12px;color:var(--muted)">Ohne Check (' + ohne.length + '): ' + ohne.map(_bxEsc).join(', ') + ' – dafür braucht es einen Marktbericht mit Ertrags- oder Sachwert (Stufe 3) im Reiter Objekt.</p>';
+  if (ohne.length) out += '<p style="margin:10px 0 0;font-size:12px;color:var(--muted)">Ohne Check (' + ohne.length + '): ' + ohne.map(_bxEsc).join(', ') + '. Dafür braucht es einen Marktbericht mit Ertrags- oder Sachwert (Stufe 3) im Reiter Objekt.</p>';
   out += '<p style="margin:10px 0 0;font-size:11px;color:var(--muted)">Mindestkapitalisierungszins '
-    + (mz.wohnen_pct != null ? _bxPct(mz.wohnen_pct) + ' Wohnen / ' + _bxPct(mz.gewerbe_pct) + ' Gewerbe, von der BaFin bekanntgegeben' + (mz.gueltig_ab ? ', gültig seit ' + _bxEsc(mz.gueltig_ab) : '') : 'nicht hinterlegt – gerechnet mit der Untergrenze 3,5 %')
+    + (mz.wohnen_pct != null ? _bxPct(mz.wohnen_pct) + ' Wohnen / ' + _bxPct(mz.gewerbe_pct) + ' Gewerbe, von der BaFin bekanntgegeben' + (mz.gueltig_ab ? ', gültig seit ' + _bxEsc(mz.gueltig_ab) : '') : 'nicht hinterlegt, gerechnet mit der Untergrenze 3,5 %')
     + (rd.pct != null ? ' · Rendite 30-jähriger Bundesanleihen ' + _bxPct(rd.pct, 2) + ' (' + _bxEsc(rd.datum || '') + ', Deutsche Bundesbank)' : '') + '.</p>';
   if (erkl) out += '<details style="margin-top:8px;font-size:12px"><summary style="cursor:pointer;font-weight:600">Begriffe erklärt</summary><dl style="margin:8px 0 0;line-height:1.5">'
     + [['Beleihungswert', erkl.beleihungswert], ['Nachhaltige Miete', erkl.nachhaltige_miete], ['Bewirtschaftungskosten', erkl.bewirtschaftungskosten], ['Kapitalisierungszins', erkl.kapitalisierungszins], ['Sicherheitsabschlag', erkl.sicherheitsabschlag], ['Beleihungsauslauf', erkl.beleihungsauslauf], ['Kleindarlehen', erkl.kleindarlehen]]

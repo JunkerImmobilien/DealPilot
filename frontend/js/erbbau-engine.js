@@ -41,7 +41,8 @@
    Quellen (abgerufen 11.09.2026):
    - gesetze-im-internet.de/immowertv_2022 §§ 48-52
    - dejure.org/gesetze/BewG/193 (Liegenschaftszinssaetze Abs. 4 S. 3)
-   - dejure.org/gesetze/ErbbauRG/27 (Entschaedigung, 2/3-Mindestregel)
+   - dejure.org/gesetze/ErbbauRG/27 (Entschaedigung; zwei Drittel nur nach Abs. 2,
+     Wohnversorgung minderbemittelter Bevoelkerungskreise)
    ═══════════════════════════════════════════════════════════════════════ */
 (function (W) {
   'use strict';
@@ -49,12 +50,23 @@
   /* ── Voreinstellungen ────────────────────────────────────────────────
      Alles ueberschreibbar. Die Zahlen sind Marktmitte, keine Wahrheit. */
 
-  /* Angemessener Erbbauzinssatz bei Neubestellung, Wohnen.
-     Marktueblich 3-5 % vom Bodenwert; Schnitt 2023 lag bei 3-4 %,
-     kommunale und kirchliche Ausgeber liegen darunter (Berlin: 2,25 %). */
-  var ZINSSATZ_ANGEMESSEN = 3.5;
+  /* v6790 · KEINE bundesweite Vorgabe fuer den angemessenen Erbbauzinssatz mehr
+     (Marcel 08.12.2026: „nein" zur Frage, ob 3,5 % bleiben sollen). Bis v6790 stand hier
+     ZINSSATZ_ANGEMESSEN = 3.5 als „Marktmitte" und rechnete jedes Objekt ohne eigene Angabe
+     still mit einer Zahl, die kein Gutachterausschuss fuer diesen Ort veroeffentlicht hat.
+     Jetzt gilt: eigene Angabe (Feld erb_zs_ang) oder der oertliche Satz aus dem Register
+     (kommt ueber den Marktbericht), hilfsweise der Liegenschaftszins nach ImmoWertA 50.1,
+     wenn einer uebergeben wird. Fehlt alles, fehlt die Angabe: kein Wert, sondern der Weg
+     zum Grundstuecksmarktbericht (fehlt: 'zinssatz_angemessen'). Gebraucht wird der Satz
+     nur, wenn ein vertraglicher Erbbauzins bekannt ist: ohne ihn gilt der Vertrag als
+     marktgerecht, die Differenz ist null, der Satz geht nicht in den Wert ein. */
+  var ZINSSATZ_ANGEMESSEN = null;
 
-  /* Kapitalisierungszinssatz. § 193 Abs. 4 S. 3 BewG staffelt nach Art:
+  /* Kapitalisierungszinssatz (nicht der angemessene Erbbauzins). Gesetzliche
+     Zahlen, keine Marktmitte, deshalb bleibt die Tabelle (v6790): sie greift nur,
+     wenn kein Liegenschaftszins uebergeben wird, und ist im Ergebnis als
+     kapitalzinsHerkunft 'bewg193' gekennzeichnet.
+     § 193 Abs. 4 S. 3 BewG staffelt nach Art:
      EFH/ZFH 2,5 · MFH 3,5 · gemischt bis 50 % gewerbl. 4,5 ·
      ueber 50 % gewerbl. 5,0 · Geschaeftsgrundstueck 6,0.
      Liegt ein oertlicher Liegenschaftszinssatz vor, schlaegt der das. */
@@ -68,9 +80,13 @@
   var LIZ_STANDARD = 3.5;
 
   /* Entschaedigung fuer das Bauwerk bei Zeitablauf, § 27 ErbbauRG.
-     Fuer Wohnraum ist zwei Drittel des Verkehrswerts das gesetzliche
-     Minimum, von dem der Grundstueckseigentuemer nicht nach unten
-     abweichen darf. Viele Vertraege schreiben genau das. */
+     v6790 · richtiggestellt (Marcel 08.12.2026): Hier stand bis dahin, zwei Drittel seien
+     fuer Wohnraum „das gesetzliche Minimum". Das stimmt nicht allgemein. § 27 Abs. 2
+     ErbbauRG verlangt mindestens zwei Drittel des gemeinen Werts nur, wenn das
+     Erbbaurecht zur Befriedigung des Wohnbeduerfnisses minderbemittelter
+     Bevoelkerungskreise bestellt ist. Sonst regelt der Vertrag die Hoehe (Abs. 1).
+     Die 66,67 % sind eine DealPilot-Annahme fuer den Fall ohne Angabe (Marcel 08.12.2026:
+     Vorgabe bleibt), ausgewiesen als Annahme (entschaedigungHerkunft), nie als Gesetz. */
   var ENTSCHAEDIGUNG_PCT = 66.67;
 
   /* Markt-Erfahrungswerte fuer die Plausibilitaetsampel. Das sind
@@ -136,12 +152,15 @@
    *                     bei ETW der MEA-Anteil
    *   restlaufzeit      Restlaufzeit des Erbbaurechts in Jahren
    *   erbbauzins        vertraglich vereinbarter Erbbauzins in EUR pro Jahr
-   *   zinssatzAngemessen  angemessener Erbbauzinssatz in % (Vorgabe 3,5)
+   *   zinssatzAngemessen  angemessener Erbbauzinssatz in % (eigene Angabe oder oertlicher
+   *                     Satz, sonst hilfsweise kapitalzins nach ImmoWertA 50.1, sonst fehlt
+   *                     er, sobald ein Vertragszins bekannt ist; v6790 ohne Vorgabe)
    *   kapitalzins       Kapitalisierungszinssatz in % (schlaegt objektart)
    *   objektart         'etw' | 'efh' | 'mfh' | 'gemischt' | ... (fuer den Zins)
    *   restnutzungsdauer Restnutzungsdauer des Gebaeudes in Jahren
    *   entschaedigungPct Entschaedigung bei Zeitablauf in % des Gebaeudewerts
-   *                     (Vorgabe 66,67 - das gesetzliche Minimum fuer Wohnraum)
+   *                     (ohne Angabe 66,67 als DealPilot-Annahme; gesetzlich zwei
+   *                     Drittel nur nach § 27 Abs. 2 ErbbauRG, v6790)
    *
    * Ausgabe: { ok, erbbaurechtswert, abschlag, abschlagPct, teile{...},
    *            annahmen{...}, hinweise[], markt{...} }
@@ -175,13 +194,20 @@
 
     var zsAng = _zahl(e.zinssatzAngemessen);
     var zsAngHerkunft = 'angegeben';
+    var zinsVertragEin = _zahl(e.erbbauzins);
+    var zinsBekannt = (zinsVertragEin != null && zinsVertragEin >= 0);
     if (!(zsAng > 0)) {
       if (lizUebergeben) { zsAng = liz; zsAngHerkunft = 'liegenschaftszins'; }
-      else { zsAng = ZINSSATZ_ANGEMESSEN; zsAngHerkunft = 'marktmitte'; }
+      else if (zinsBekannt) {
+        /* v6790 · keine erfundene Marktmitte: ohne Satz kein Wert, sondern der Weg dorthin */
+        out.fehlt.push('zinssatz_angemessen');
+        return out;
+      } else { zsAng = null; zsAngHerkunft = 'nicht_benoetigt'; }
     }
 
     var ent = _zahl(e.entschaedigungPct);
-    if (ent == null || ent < 0) ent = ENTSCHAEDIGUNG_PCT;
+    var entHerkunft = 'angegeben';
+    if (ent == null || ent < 0) { ent = ENTSCHAEDIGUNG_PCT; entHerkunft = 'annahme'; }
     if (ent > 100) ent = 100;
 
     /* 1 · Wertanteil der baulichen Anlagen = Volleigentum minus Boden.
@@ -192,9 +218,8 @@
            angemessen = Bodenwert x angemessener Zinssatz
            vertraglich = was tatsaechlich gezahlt wird
            Positiv = der Vertrag ist guenstiger als der Markt = Vorteil. */
-    var zinsAngemessenEur = bw * (zsAng / 100);
-    var zinsVertragEur = _zahl(e.erbbauzins);
-    var zinsBekannt = (zinsVertragEur != null && zinsVertragEur >= 0);
+    var zinsAngemessenEur = zsAng != null ? bw * (zsAng / 100) : 0;
+    var zinsVertragEur = zinsVertragEin;
     if (!zinsBekannt) {
       /* Ohne Vertragszins nehmen wir an, der Vertrag sei marktgerecht -
          die Differenz ist dann null. Das ist die neutrale Annahme, aber
@@ -291,6 +316,7 @@
       zinsGeschaetzt: !zinsBekannt,
       kapitalzinsHerkunft: lizUebergeben ? 'liegenschaftszins' : 'bewg193',
       zinssatzAngemessenHerkunft: zsAngHerkunft,
+      entschaedigungHerkunft: entHerkunft,
       quelle: lizUebergeben
         ? '§ 50 ImmoWertV 2021 mit ImmoWertA 50.1, 50.(2).1 und 50.(2).5, Entschädigung § 27 ErbbauRG'
         : '§ 50 ImmoWertV 2021, Näherung ohne Liegenschaftszins (Zinssätze § 193 Abs. 4 BewG), Entschädigung § 27 ErbbauRG'

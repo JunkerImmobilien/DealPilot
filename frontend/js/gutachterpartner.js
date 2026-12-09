@@ -96,18 +96,20 @@
   /* ── Reiter: Gruppen der Definition -> Reiter (wie die Schritte des RND-Rechners) ── */
   var REITER = {
     lite: [
-      { kurz: 'Objekt', titel: 'Objekt und Adresse', gruppen: ['propertyType', 'constructionYear', 'propertyAddress'] },
+      /* v6900 · Revision 2026-12-01.2 fasst Objektart, Baujahr und Adresse in der Gruppe „property“ zusammen (gemessen 08.12.2026);
+         ohne sie landete die Objektkarte im Reiter „Modernisierung“, und der Reiter „Objekt“ fiel weg */
+      { kurz: 'Objekt', titel: 'Objekt und Adresse', gruppen: ['property', 'propertyType', 'constructionYear', 'propertyAddress'] },
       { kurz: 'Modernisierung', titel: 'Modernisierung und Kernsanierung', gruppen: ['modernizations', 'renovation'] },
       /* v3590: die anfragende Person beim Partner ist Junker Solution (Backend) - keine Felder fuer den Kunden */
       { kurz: 'Absenden', titel: 'Ersteinschätzung anfordern', gruppen: ['requester'], letzter: true }
     ],
     voll: [
       { kurz: 'Objekt', titel: 'Objekt, Stichtag und Objektdaten', gruppen: ['property', 'valuation', 'objectDetails'] },
-      { kurz: 'Bauweise', titel: 'Bauweise und Ausstattung', gruppen: ['construction'] },
+      { kurz: 'Bauweise', titel: 'Bauweise, Ausstattung und Unterlagen', gruppen: ['construction', 'documents'] },   /* v6900: documents (Unterlagen, Foto) */
       { kurz: 'Modernisierung', titel: 'Modernisierungen', gruppen: ['modernizations'] },
       { kurz: 'Eigentümer', titel: 'Eigentümer', gruppen: ['owner'] },
       /* v3590: Bestellung bei Junker Immobilien (Preis, Kunde, Zustimmungen); die Vereinbarung beim Partner setzt das Backend */
-      { kurz: 'Bestellung', titel: 'Bestellung und Preis', gruppen: ['agreement'], letzter: true }
+      { kurz: 'Bestellung', titel: 'Bestellung und Preis', gruppen: ['agreement', 'requester'], letzter: true }   /* v6900: requester setzt das Backend */
     ]
   };
   /* Gruppen, die keine Zuordnung haben (neue Gruppe des Partners), kommen in den vorletzten Reiter */
@@ -129,9 +131,24 @@
       /* v3989 · F24 Gesamt-Flow 22.11.2026: „Objektbeschreibung“ stand doppelt. Das versteckte Feld (Gewerbe, visibleWhen) trug [hidden],
          rnd-styles.css „html:not(#rnd-nie) .rnd-wiz-overlay.rnd-hub .rnd-wiz-field{display:flex !important}“ war spezifischer (1 ID + 3 Klassen schlagen 1 ID + 1 Attribut). */
       'html:not(#gp-nie) #gp-overlay .rnd-wiz-field[hidden]{display:none !important}',
-      '#gp-overlay .gp-logo{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:6px 10px;margin:0 12px 0 0}',
-      '#gp-overlay .gp-logo img{height:16px;width:auto;display:block}',
-      '#gp-overlay .gp-kopf-rechts{display:flex;align-items:center}',
+      /* v6980 · Boarding-Rahmen: Markenleiste Obsidian, Gold-Kopf im Runway-Verlauf (wie modal-boarding-skin.js), Gold nur über var(--wl-…) */
+      'html:not(#gp-nie) #gp-overlay .rnd-wiz-header.gp-kopf{display:block !important;flex:none;padding:0 !important;background:none !important;border:0 !important}',
+      '#gp-overlay .gp-brand{background:#070707;padding:12px 22px;display:flex;align-items:center;gap:12px}',
+      '#gp-overlay .gp-marke{font:700 17px "Space Grotesk","Inter",system-ui,sans-serif;color:#fff;letter-spacing:.3px}',
+      '#gp-overlay .gp-marke b{color:var(--wl-e8cc7a, #E8CC7A);font-weight:700}',
+      '#gp-overlay .gp-tag{margin-left:auto;font:700 10px "JetBrains Mono",monospace;letter-spacing:2px;color:var(--wl-c9a84c, #C9A84C)}',
+      '#gp-overlay .gp-logo{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:5px 9px}',
+      '#gp-overlay .gp-logo img{height:15px;width:auto;display:block}',
+      'html:not(#gp-nie) #gp-overlay .gp-brand .gp-x{position:relative;background:#17130d !important;border:1.5px solid var(--wl-e8cc7a, #E8CC7A) !important;color:var(--wl-e8cc7a, #E8CC7A) !important;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer}',
+      'html:not(#gp-nie) #gp-overlay .gp-brand .gp-x:hover{background:var(--wl-c9a84c, #C9A84C) !important;color:#1a1508 !important}',
+      '#gp-overlay .gp-brand .gp-x::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,44px);height:max(100%,44px)}',
+      '#gp-overlay .gp-hero{background:var(--hub-runway, linear-gradient(110deg, var(--wl-e8cc7a, #E8CC7A), var(--wl-c9a84c, #C9A84C) 55%, var(--wl-b8932f, #b8932f)));padding:14px 22px 14px}',
+      '#gp-overlay .gp-kick{font:700 11px "JetBrains Mono",monospace;letter-spacing:3px;color:#4a3d10;margin-bottom:5px}',
+      'html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-title h2{color:#1a1407 !important;font:700 21px/1.2 "Space Grotesk","Inter",system-ui,sans-serif !important;letter-spacing:0 !important;margin:0 !important}',
+      'html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-sub{color:#3a2e08 !important;opacity:1 !important;font-size:13px !important;line-height:1.5;margin:3px 0 0 !important}',
+      '@media (max-width:640px){#gp-overlay .gp-brand{padding:10px 14px;gap:10px}#gp-overlay .gp-tag{display:none}#gp-overlay .gp-logo{margin-left:auto}#gp-overlay .gp-hero{padding:12px 14px}#gp-overlay .gp-kick{font-size:10px;letter-spacing:1.5px}html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-title h2{font-size:18px !important}html:not(#gp-nie) #gp-overlay .gp-hero .rnd-wiz-sub{font-size:12px !important}}',
+      /* v6980 · Zahlungsart */
+      '#gp-overlay .gp-zahl-hinweis{margin:8px 0 0;padding:10px 12px;border-radius:9px;border:1px solid var(--hub-line,#E0DBD3);background:var(--hub-gold-bg,#FBF6E9);font-size:12.5px;line-height:1.5;color:var(--hub-ink,#1A1814)}',
       '#gp-overlay .gp-offen{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:9px;background:#B8625C;color:#fff;font:600 10px/16px Inter,sans-serif;text-align:center}',
       '#gp-overlay .gp-offen.gp-ok{background:#3FA56C}',
       '#gp-overlay .gp-herk{font-size:11px;color:var(--hub-muted,#6B6660);margin-top:3px}',
@@ -150,7 +167,7 @@
       '#gp-overlay .gp-knopf{border:1px solid var(--hub-line,#E0DBD3);background:var(--hub-surface,#fff);color:var(--hub-ink,#1A1814);border-radius:8px;padding:7px 12px;font:500 12.5px var(--hub-body);cursor:pointer}',
       '#gp-overlay .gp-knopf.gp-primaer{background:var(--hub-runway);border-color:transparent;color:#1a1508;font-weight:600}',
       '#gp-overlay .rnd-wiz-footer .gp-entwurf{margin-left:auto}',
-      '@media (max-width:640px){#gp-overlay .gp-logo{display:none}}'
+      '#gp-overlay .gp-zahlung-offen{color:#B8625C;font-weight:600}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -161,8 +178,11 @@
     var titel = art === 'lite' ? 'Ersteinschätzung der Restnutzungsdauer' : 'Restnutzungsdauer-Gutachten beauftragen';
     var o = document.createElement('div'); o.id = 'gp-overlay'; o.className = 'rnd-wiz-overlay rnd-hub';
     o.innerHTML = '<div class="rnd-wiz-modal" role="dialog" aria-modal="true" aria-label="' + esc(titel) + '">'
-      + '<div class="rnd-wiz-header"><div class="rnd-wiz-title"><h2 id="gp-titel">' + esc(titel) + '</h2><p class="rnd-wiz-sub" id="gp-sub">Gutachten durch ' + MARKE + '</p></div>'
-      + '<div class="gp-kopf-rechts"><span class="gp-logo"><img src="' + LOGO + '" alt="' + MARKE + '"></span><button class="rnd-wiz-close" id="gp-zu" aria-label="Schließen">&times;</button></div></div>'
+      /* v6980 · Boarding-Rahmen wie die übrigen DealPilot-Fenster (modal-boarding-skin.js, Berichtsliste v6690), Marcel 08.12.2026 */
+      + '<div class="rnd-wiz-header gp-kopf"><div class="gp-brand"><span class="gp-marke">Deal<b>Pilot</b></span><span class="gp-tag">PRE-FLIGHT · BOARDING</span>'
+      + '<span class="gp-logo"><img src="' + LOGO + '" alt="' + MARKE + '"></span><button type="button" class="rnd-wiz-close gp-x" id="gp-zu" aria-label="Schließen">&times;</button></div>'
+      + '<div class="gp-hero"><div class="gp-kick">' + (art === 'lite' ? 'RESTNUTZUNGSDAUER · ERSTEINSCHÄTZUNG' : 'RESTNUTZUNGSDAUER · GUTACHTEN') + '</div>'
+      + '<div class="rnd-wiz-title"><h2 id="gp-titel">' + esc(titel) + '</h2><p class="rnd-wiz-sub" id="gp-sub">Gutachten durch ' + MARKE + '</p></div></div></div>'
       + '<div class="rnd-wiz-progress rnd-hub-leiste"><div class="rnd-wiz-steps rnd-hub-schritte" id="gp-schritte"></div>'
       + '<div class="rnd-hub-balken"><div class="rnd-wiz-progress-bar" id="gp-balken"></div></div></div>'
       + '<div class="rnd-wiz-body" id="gp-inhalt"><section class="rnd-hub-karte"><p class="gp-herk">Formular wird geladen …</p></section></div>'
@@ -182,12 +202,52 @@
   function escZu(e) { if (e.key === 'Escape' && el('gp-overlay')) schliessen(); }
   function schliessen() { var o = el('gp-overlay'); if (o) o.remove(); document.removeEventListener('keydown', escZu); if (st && st.takt) clearTimeout(st.takt); }
 
-  var STATUS_TEXT = { draft: 'Entwurf', received: 'eingegangen', initialAssessment: 'Ersteinschätzung liegt vor', ordered: 'beauftragt' };
+  /* v6980 · awaitingPayment steht nicht im Vertrag 0.2.0, gemessen 08.12.2026 an 26DP04230 (Vorkasse) */
+  var STATUS_TEXT = { draft: 'Entwurf', received: 'eingegangen', initialAssessment: 'Ersteinschätzung liegt vor', ordered: 'beauftragt', awaitingPayment: 'Zahlung offen',
+    appraisalInProgress: 'in Bearbeitung', appraisalSent: 'Gutachten versandt', underRevision: 'in Überarbeitung', closed: 'abgeschlossen' };
+  /* v7090 · Zahlungsstand, den DealPilot beim Abruf gemerkt hat (Backend gutachtenAuftrag.zahlungMerken):
+     offen, bezahlt mit dem Tag des ersten Abrufs nach der Zahlung, auf Rechnung. Kundentext ohne Gedankenstrich und Semikolon. */
+  function zahlungText(a) {
+    var z = a.zahlung_info || {};
+    if (a.zahlung === 'offen') return a.status === 'awaitingPayment' ? '' : 'Zahlung offen';
+    if (a.zahlung === 'bezahlt') return 'bezahlt' + (z.bezahlt_am ? ' (festgestellt am ' + datum(z.bezahlt_am) + ')' : '');
+    if (a.zahlung === 'auf_rechnung') return 'auf Rechnung';
+    return '';
+  }
+  function statText(a) {
+    var z = zahlungText(a);
+    return (STATUS_TEXT[a.status] || a.status || '') + (z ? ' · ' + z : '') + (a.umgebung === 'test' ? ' · Testumgebung' : '');
+  }
   var HERK_TEXT = { objekt: 'aus dem Objekt', abgeleitet: 'aus dem Objekt abgeleitet, bitte prüfen', konto: 'aus deinen Einstellungen' };
   function datum(d) { try { return new Date(d).toLocaleDateString('de-DE'); } catch (e) { return ''; } }
   function zahl(n, d) { return Number(n).toLocaleString('de-DE', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   /* Unsere AfA: 100 ÷ RND (Marcel 16.11.2026) — dieselbe Rechnung wie afa-eigen.js setzen() */
   function unsereAfa(rnd) { var n = Math.round(Number(rnd)); return n > 0 ? 100 / n : null; }
+  /* v6900 · Partner-API 0.2.0 liefert keinen Mittelwert mehr: die Jahreszahl kommt aus dem Backend (rnd_jahre,
+     Backend ergebnisNormal: alter Mittelwert oder Untergrenze der Spanne), alte Zeilen tragen finalAverageRUL */
+  function rndJahre(r) { r = r || {}; var n = Number(r.rnd_jahre != null ? r.rnd_jahre : r.finalAverageRUL); return n > 0 ? n : null; }
+  /* v6910 · Marcel 08.12.2026: RND = MITTE der Spanne (Backend ergebnisNormal, rnd_basis 'mitte', kaufmaennisch gerundet).
+     Die AfA des Partners steht auf der UNTERGRENZE (annualDepreciation = 100 / lowerBoundRUL) und wird getrennt genannt. */
+  function spanneText(r) {
+    r = r || {};
+    if (r.rnd_spanne_unten != null && r.rnd_spanne_oben != null) return zahl(r.rnd_spanne_unten) + ' bis ' + zahl(r.rnd_spanne_oben);
+    return r.finalRangeRUL ? String(r.finalRangeRUL).replace(/\s*[-–]\s*/, ' bis ') : '';
+  }
+  function rndHerkunft(r) {
+    r = r || {}; var sp = spanneText(r);
+    if (r.rnd_basis === 'mitte') return 'Restnutzungsdauer, Mitte der Spanne ' + sp + ' Jahre';
+    if (r.rnd_basis === 'untergrenze') return 'Restnutzungsdauer, untere Grenze der Spanne' + (sp ? ' (Spanne ' + sp + ' Jahre)' : '');
+    return 'voraussichtliche Restnutzungsdauer' + (sp ? ' (Spanne ' + sp + ' Jahre)' : '');
+  }
+  /* Grundlage, die mit der RND in den Reiter Steuer geht (afa_eigen_grundlage) */
+  function rndZusatz(r) { r = r || {}; return r.rnd_basis === 'mitte' ? 'Mitte der Spanne ' + spanneText(r) + ' Jahre' : (r.rnd_basis === 'untergrenze' ? 'untere Grenze der Spanne ' + spanneText(r) + ' Jahre' : ''); }
+  /* AfA des Partners: rechnet er mit der Untergrenze, wird das ausdruecklich gesagt */
+  function partnerAfaText(r, unsere) {
+    r = r || {}; var partner = Number(r.annualDepreciation), unten = Number(r.rnd_spanne_unten);
+    if (!(r.annualDepreciation != null && isFinite(partner) && partner > 0) || !unsere || Math.abs(partner - unsere) < 0.005) return '';
+    if (unten > 0 && Math.abs(partner - 100 / unten) < 0.01) return MARKE + ' rechnet mit der Untergrenze: ' + zahl(partner, 2) + ' % (100 ÷ ' + zahl(unten) + ' Jahre)';
+    return MARKE + ' nennt ' + zahl(partner, 2) + ' %';
+  }
 
   function oeffnen(art, opt) {
     opt = opt || {};
@@ -202,6 +262,7 @@
       art === 'voll' ? api('/preise').catch(function () { return {}; }) : Promise.resolve({})
     ]).then(function (r) {
       st.preisliste = (r[3] && r[3].preisliste) || null; if (r[3] && r[3].beauftragt_ueber) st.ueber = r[3].beauftragt_ueber;
+      st.vorkasse = !!(r[3] && r[3].vorkasse_aktiv);   /* v6980 · Wahl der Zahlungsart nur mit Schalter auf dem Server */
       st.def = (r[0] && r[0].data) || null;
       st.unterlagen = (r[2] && r[2].dateien) || [];
       if (!st.def || !st.def.ui) { inhalt.innerHTML = '<section class="rnd-hub-karte"><p class="gp-fehler">Das Formular von ' + MARKE + ' ist gerade nicht lesbar.</p></section>'; return; }
@@ -218,11 +279,11 @@
         var r = a.result || {};
         return '<div class="gp-zeile" data-rid="' + esc(a.request_id) + '">'
           + '<span>' + esc(datum(a.created_at)) + ' · ' + (a.art === 'lite' ? 'Ersteinschätzung' : 'Gutachten') + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</span>'
-          + '<span class="gp-herk" data-gp="stat">' + esc(STATUS_TEXT[a.status] || a.status || '') + (a.umgebung === 'test' ? ' · Testumgebung' : '') + '</span>'
-          + (r.finalAverageRUL ? '<b>' + zahl(r.finalAverageRUL) + ' Jahre · AfA ' + zahl(unsereAfa(r.finalAverageRUL), 2) + ' %</b>' : '')
+          + '<span class="gp-herk" data-gp="stat">' + esc(statText(a)) + '</span>'
+          + (rndJahre(r) ? '<b>' + zahl(rndJahre(r)) + ' Jahre' + (r.rnd_basis === 'mitte' ? ' (Mitte ' + esc(spanneText(r)) + ')' : '') + ' · AfA ' + zahl(unsereAfa(rndJahre(r)), 2) + ' %</b>' : '')
           + '<span style="flex:1"></span>'
           + '<button type="button" class="gp-knopf" data-gp="stand">Stand abrufen</button>'
-          + (r.finalAverageRUL ? '<button type="button" class="gp-knopf" data-gp="uebernehmen" data-rnd="' + esc(r.finalAverageRUL) + '" data-datum="' + esc(datum(a.created_at)) + '">Als RND übernehmen</button>' : '')
+          + (rndJahre(r) ? '<button type="button" class="gp-knopf" data-gp="uebernehmen" data-rnd="' + esc(rndJahre(r)) + '" data-datum="' + esc(datum(a.created_at)) + '" data-zusatz="' + esc(rndZusatz(r)) + '">Als RND übernehmen</button>' : '')
           + '</div>';
       }).join('') + '</section>';
   }
@@ -272,6 +333,10 @@
 
   /* v3590 · diese Partnerfelder setzt das Backend (Junker Solution als Anfragender, Vereinbarung beim Gutachten) */
   function vomServer(p) { return /^requester\./.test(p) || (st.art === 'voll' && /^agreement\./.test(p)); }
+  /* v6900 · versteckte Felder des Partners (Geokodierung: latitude, longitude, formattedAddress …, inputType „hidden“, hidden: true)
+     erscheinen nicht als leere Eingabe. Gemessen 08.12.2026: sie standen als „Breitengrad“, „Längengrad“ … im Reiter Objekt. */
+  function verdeckt(f) { return !!(f && (f.hidden === true || f.inputType === 'hidden')); }
+  function ohneEingabe(f) { return vomServer(A().feldPfad(f)) || verdeckt(f); }
 
   /* ── v3590 · Bestellung bei Junker Immobilien (Preise aus GET /preise, gerechnet von POST /preis) ── */
   var KUNDE = [['firma', 'Firma (optional)', 'text'], ['vorname', 'Vorname', 'text'], ['nachname', 'Nachname', 'text'], ['strasse', 'Straße', 'text'], ['hnr', 'Hausnummer', 'text'],
@@ -291,6 +356,7 @@
       + '<div class="rnd-wiz-field"><label for="gp-code">Rabattcode</label><input type="text" id="gp-code" autocomplete="off"><div class="gp-herk" id="gp-code-t"></div></div>'
       + '</div></section>'
       + '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Preis</h3><div id="gp-preis" class="gp-herk">wird berechnet …</div></section>'
+      + zahlartHtml()
       + '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Deine Angaben für die Rechnung</h3><div class="rnd-wiz-grid rnd-hub-felder">'
       + KUNDE.map(function (k) { return '<div class="rnd-wiz-field" data-kunde="' + k[0] + '"><label for="gp-k-' + k[0] + '">' + esc(k[1]) + '</label><input type="' + k[2] + '" id="gp-k-' + k[0] + '"><div class="gp-fehlt-t" data-fehlt hidden>fehlt, bitte ergänzen</div><div class="gp-fehler"></div></div>'; }).join('')
       + '</div></section>'
@@ -299,11 +365,32 @@
       + '<a href="https://junker-immobilien.io/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></label><div class="gp-fehler"></div></div>'
       /* PLATZHALTER fuer Marcel: eine eigene Widerrufsbelehrung gibt es auf junker-immobilien.io noch nicht (gemessen 16.11.2026) */
       + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="widerruf"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-widerruf"> Ich habe die Widerrufsbelehrung zur Kenntnis genommen <i>[Platzhalter, Text von Junker Immobilien folgt]</i>.</label><div class="gp-fehler"></div></div>'
-      + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="kosten"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-kosten"> Ich beauftrage das Gutachten <b>kostenpflichtig</b> zum oben genannten Endpreis. ' + esc(pl.zahlung || '') + '</label><div class="gp-fehler"></div></div>'
+      + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="kosten"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-kosten"> Ich beauftrage das Gutachten <b>kostenpflichtig</b><span> zum oben genannten Endpreis. ' + esc(pl.zahlung || '') + '</span></label><div class="gp-fehler"></div></div>'
       + '<p class="gp-herk" style="margin:6px 0 0">' + esc(pl.steuer || '') + ' ' + esc(pl.skonto_vorkasse || '') + '</p>';
   }
+  /* v6980 · Zahlungsart (Marcel 08.12.2026: „soll der Kunde dann auswählen können“). Vorgabe „Nach Erhalt“.
+     Vorkasse läuft über gutachten.org: die Partner-API liefert keinen Zahlungslink (gemessen 26DP04230), der Partner
+     schickt ihn per E-Mail an den Anfragenden, deshalb ist bei Vorkasse der Kunde der Anfragende. */
+  var ZAHLART_HINWEIS = 'Bei Vorkasse beauftragst du direkt bei ' + MARKE + '. ' + MARKE + ' schickt dir den Zahlungslink per E-Mail an die Adresse unten, '
+    + 'die Bearbeitung beginnt nach der Zahlung. Maßgeblich ist der Betrag im Zahlungslink von ' + MARKE + '. Bestellbestätigung und Erinnerungen kommen ebenfalls von ' + MARKE + '.';
+  function zahlartHtml() {
+    if (!st.vorkasse) return '';
+    return '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Zahlungsart</h3><div class="gp-wahl rnd-hub-chips" id="gp-zahlart">'
+      + '<label class="rnd-hub-chip"><input type="radio" name="gp-zahlart" value="nach_erhalt" checked>Nach Erhalt (Rechnung von ' + esc(st.ueber || 'Junker Immobilien') + ')</label>'
+      + '<label class="rnd-hub-chip"><input type="radio" name="gp-zahlart" value="vorkasse">Vorkasse über ' + MARKE + '</label></div>'
+      + '<p class="gp-zahl-hinweis" id="gp-zahlart-t" hidden>' + esc(ZAHLART_HINWEIS) + '</p></section>';
+  }
+  function zahlart() { var z = document.querySelector('#gp-zahlart input:checked'); return st.vorkasse && z && z.value === 'vorkasse' ? 'vorkasse' : 'nach_erhalt'; }
+  function zahlartGeaendert() {
+    var t = el('gp-zahlart-t'), v = zahlart() === 'vorkasse', pl = st.preisliste || {};
+    if (t) t.hidden = !v;
+    var k = document.querySelector('#gp-overlay [data-zust="kosten"] label');
+    if (k) k.lastChild.textContent = v ? '. Die Zahlung erfolgt per Vorkasse direkt an ' + MARKE + ', maßgeblich ist der Betrag im Zahlungslink.' : ' zum oben genannten Endpreis. ' + (pl.zahlung || '');
+    aktualisieren();
+  }
+  function kundePflicht(k) { return !!KUNDE_PFLICHT[k] || (zahlart() === 'vorkasse' && (k === 'hnr' || k === 'telefon')); }
   function kundeLesen() { var k = {}; KUNDE.forEach(function (x) { var e = el('gp-k-' + x[0]); if (e) k[x[0]] = String(e.value || '').trim(); }); return k; }
-  function auswahlLesen() { var b = document.querySelector('#gp-bes input:checked'); return { besichtigung: b ? b.value : 'keine', express: !!(el('gp-express') && el('gp-express').checked), rabattcode: el('gp-code') ? el('gp-code').value.trim() : '' }; }
+  function auswahlLesen() { var b = document.querySelector('#gp-bes input:checked'); return { besichtigung: b ? b.value : 'keine', express: !!(el('gp-express') && el('gp-express').checked), rabattcode: el('gp-code') ? el('gp-code').value.trim() : '', zahlart: zahlart() }; }
   function zustimmungenLesen() { var z = {}; ['daten', 'widerruf', 'kosten'].forEach(function (k) { var e = el('gp-z-' + k); z[k] = !!(e && e.checked); }); return z; }
   var _preisTakt = null;
   function preisRechnen() {
@@ -335,10 +422,10 @@
       html += '<div class="gp-reiter" data-reiter="' + ri + '"' + (ri ? ' hidden' : '') + '>';
       if (ri === 0) html += listeHtml(liste);
       r.liste.forEach(function (g) {
-        if (!g.fields.some(function (f) { return !vomServer(A().feldPfad(f)); })) return;
+        if (!g.fields.some(function (f) { return !ohneEingabe(f); })) return;
         html += '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">' + N(g.label) + '</h3>'
           + (g.description ? '<p class="gp-herk">' + N(g.description) + '</p>' : '') + '<div class="rnd-wiz-grid rnd-hub-felder">';
-        g.fields.forEach(function (f) { if (vomServer(A().feldPfad(f))) return; html += feldHtml(f, alle.length); alle.push(Object.assign(f, { _reiter: ri })); });
+        g.fields.forEach(function (f) { if (ohneEingabe(f)) return; html += feldHtml(f, alle.length); alle.push(Object.assign(f, { _reiter: ri })); });
         html += '</div></section>';
       });
       if (r.letzter) {
@@ -377,13 +464,14 @@
     el('gp-weiter').onclick = function () { if (st.reiter < st.reiterListe.length - 1) reiterZeigen(st.reiter + 1); else if (st.fertig) schliessen(); else senden(true); };
     var be = el('gp-entwurf'); be.hidden = st.art !== 'voll'; be.onclick = function () { senden(false); };
     inhalt.querySelectorAll('[data-gp="stand"]').forEach(function (b) { b.onclick = function () { standAbrufen(b.closest('.gp-zeile').getAttribute('data-rid'), b); }; });
-    inhalt.querySelectorAll('[data-gp="uebernehmen"]').forEach(function (b) { b.onclick = function () { uebernehmen(b.getAttribute('data-rnd'), b.getAttribute('data-datum')); }; });
+    inhalt.querySelectorAll('[data-gp="uebernehmen"]').forEach(function (b) { b.onclick = function () { uebernehmen(b.getAttribute('data-rnd'), b.getAttribute('data-datum'), b.getAttribute('data-zusatz')); }; });
     if (st.art === 'voll') {
       var nu = nutzerDaten(), mk = {};
       try { mk = JSON.parse(localStorage.getItem(MERK_KUNDE) || '{}') || {}; } catch (e) {}
       var vorK = { firma: nu.firma, vorname: nu.vorname, nachname: nu.nachname, strasse: nu.str, hnr: nu.hnr, plz: nu.plz, ort: nu.ort, email: nu.email, telefon: nu.telefon };
       KUNDE.forEach(function (k) { var e = el('gp-k-' + k[0]); if (e) e.value = mk[k[0]] || vorK[k[0]] || ''; });
       ['gp-bes', 'gp-express', 'gp-code'].forEach(function (id) { var e = el(id); if (e) { e.addEventListener('change', preisRechnen); e.addEventListener('input', preisRechnen); } });
+      if (el('gp-zahlart')) el('gp-zahlart').addEventListener('change', zahlartGeaendert);
       preisRechnen();
     }
     aktualisieren(); aktualisieren();
@@ -479,7 +567,7 @@
     /* v3590 · Bestellung: Rechnungsangaben und Zustimmungen zaehlen im letzten Reiter */
     if (st.art === 'voll') {
       KUNDE.forEach(function (k) { var box = document.querySelector('#gp-overlay [data-kunde="' + k[0] + '"]'); if (!box) return; var leer = !String((el('gp-k-' + k[0]) || {}).value || '').trim();
-        var muss = !!KUNDE_PFLICHT[k[0]] && leer; box.classList.toggle('gp-fehlt', muss); var t = box.querySelector('[data-fehlt]'); if (t) t.hidden = !muss; });
+        var muss = kundePflicht(k[0]) && leer; box.classList.toggle('gp-fehlt', muss); var t = box.querySelector('[data-fehlt]'); if (t) t.hidden = !muss; });
       ['daten', 'widerruf', 'kosten'].forEach(function (k) { var box = document.querySelector('#gp-overlay [data-zust="' + k + '"]'); if (box) box.classList.toggle('gp-fehlt', !(el('gp-z-' + k) || {}).checked); });
       preisRechnen();
     }
@@ -575,7 +663,10 @@
       reiterZeigen(st.reiterListe.length - 1);
       el('gp-ergebnis').innerHTML = '<div class="gp-erg"><div class="gp-herk" style="text-transform:uppercase;letter-spacing:1.4px;font-weight:600">' + ({ beauftragt: 'Beauftragt', bestellt: 'Bestellt' }[a.status] || 'Entwurf gespeichert')
         + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</div><div class="gp-zahl" style="font-size:22px;margin:4px 0">' + eurT(a.preis && a.preis.endpreis) + '</div>'
-        + '<p class="gp-herk" style="margin:0">' + (a.status === 'beauftragt' ? 'Der Auftrag ist bei ' + MARKE + ' eingegangen. Den Stand siehst du hier unter „Stand abrufen“. Die Rechnung kommt nach Erhalt des Gutachtens.' : a.status === 'bestellt' ? 'Junker Immobilien hat deine Bestellung erhalten und gibt sie an ' + MARKE + ' weiter. Die Rechnung kommt nach Erhalt des Gutachtens.' : 'Du kannst den Entwurf später beauftragen.') + '</p></div>';
+        + '<p class="gp-herk" style="margin:0">' + (a.zahlart === 'vorkasse' && a.status === 'beauftragt' ? (a.zahlung === 'offen' ? '<span class="gp-zahlung-offen">Zahlung offen.</span> ' : '')
+          + MARKE + ' schickt dir den Zahlungslink per E-Mail' + (a.zahlung_an ? ' an ' + esc(a.zahlung_an) : '') + '. Die Bearbeitung beginnt nach der Zahlung. Den Stand siehst du hier unter „Stand abrufen“.'
+          : a.zahlart === 'vorkasse' && a.status === 'bestellt' ? 'Junker Immobilien hat deine Bestellung erhalten. Nach dem Absenden schickt dir ' + MARKE + ' den Zahlungslink per E-Mail.'
+          : a.status === 'beauftragt' ? 'Der Auftrag ist bei ' + MARKE + ' eingegangen. Den Stand siehst du hier unter „Stand abrufen“. Die Rechnung kommt nach Erhalt des Gutachtens.' : a.status === 'bestellt' ? 'Junker Immobilien hat deine Bestellung erhalten und gibt sie an ' + MARKE + ' weiter. Die Rechnung kommt nach Erhalt des Gutachtens.' : 'Du kannst den Entwurf später beauftragen.') + '</p></div>';
       el('gp-ergebnis').scrollIntoView({ block: 'center', behavior: 'smooth' });
     }).catch(function (e) {
       if (e && e.data && e.data.request_id) st.rid = e.data.request_id;
@@ -623,12 +714,11 @@
 
   /* Hauptzahl: unsere AfA (100 ÷ RND); die AfA von gutachten.org nur klein daneben (Marcel 16.11.2026) */
   function ergebnisKarte(a, ms) {
-    var r = a.result || {}, unsere = unsereAfa(r.finalAverageRUL);
-    var partner = Number(r.annualDepreciation);
-    var abw = isFinite(partner) && unsere && Math.abs(partner - unsere) >= 0.005;
+    var r = a.result || {}, jahre = rndJahre(r), unsere = unsereAfa(jahre);
+    var partnerText = partnerAfaText(r, unsere);   /* v6910 */
     return '<div class="gp-erg"><div class="gp-herk" style="text-transform:uppercase;letter-spacing:1.4px;font-weight:600">Ersteinschätzung von ' + MARKE + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + (a.umgebung === 'test' ? ' · Testumgebung' : '') + (ms ? ' · in ' + zahl(ms / 1000, 1) + ' s' : '') + '</div>'
-      + '<div style="display:flex;gap:32px;flex-wrap:wrap;margin:6px 0 8px"><div><div class="gp-zahl">' + zahl(r.finalAverageRUL) + ' Jahre</div><div class="gp-herk">voraussichtliche Restnutzungsdauer' + (r.finalRangeRUL ? ' (Spanne ' + esc(String(r.finalRangeRUL).replace(/\s*[-–]\s*/, ' bis ')) + ' Jahre)' : '') + '</div></div>'
-      + (unsere ? '<div><div class="gp-zahl">' + zahl(unsere, 2) + ' %</div><div class="gp-herk">jährliche AfA (100 ÷ ' + zahl(Math.round(r.finalAverageRUL)) + ' Jahre)' + (abw ? ' · ' + MARKE + ' nennt ' + zahl(partner, 2) + ' %' : '') + '</div></div>' : '') + '</div>'
+      + '<div style="display:flex;gap:32px;flex-wrap:wrap;margin:6px 0 8px"><div><div class="gp-zahl">' + zahl(jahre) + ' Jahre</div><div class="gp-herk">' + esc(rndHerkunft(r)) + '</div></div>'
+      + (unsere ? '<div><div class="gp-zahl">' + zahl(unsere, 2) + ' %</div><div class="gp-herk">jährliche AfA (100 ÷ ' + zahl(Math.round(jahre)) + ' Jahre)' + (partnerText ? '<br>' + esc(partnerText) : '') + '</div></div>' : '') + '</div>'
       + '<p class="gp-herk" style="margin:0 0 10px">Ersteinschätzung, kein Gutachten. Für einen eigenen AfA-Satz verlangt das Finanzamt ein Gutachten.</p>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gp-knopf" id="gp-uebernehmen">Als Restnutzungsdauer übernehmen</button>'
       + '<button type="button" class="gp-knopf gp-primaer" id="gp-zum-gutachten">Gutachten beauftragen →</button></div>'
@@ -640,9 +730,9 @@
     reiterZeigen(st.reiterListe.length - 1);
     var r = a.result || {};
     if (st.art === 'lite') {
-      if (r.finalAverageRUL) {
+      if (rndJahre(r)) {
         box.innerHTML = ergebnisKarte(a, a.dauer_ms || ms);
-        el('gp-uebernehmen').onclick = function () { uebernehmen(r.finalAverageRUL, datum(a.updated_at || new Date())); };
+        el('gp-uebernehmen').onclick = function () { uebernehmen(rndJahre(r), datum(a.updated_at || new Date()), rndZusatz(r)); };
         el('gp-zum-gutachten').onclick = function () { oeffnen('voll', { vorlage: st.gesendet || {} }); };
       } else {
         box.innerHTML = '<div class="gp-erg"><div class="gp-herk">Anfrage gestellt' + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</div>'
@@ -652,7 +742,7 @@
         var abrufen = function (vonHand) {
           api('/anfragen/' + encodeURIComponent(a.request_id || st.rid)).then(function (x) {
             var n = x.anfrage || {};
-            if (n.result && n.result.finalAverageRUL) { ergebnisZeigen(n, true); return; }
+            if (rndJahre(n.result)) { ergebnisZeigen(n, true); return; }
             versuch++;
             if (!vonHand && versuch < 3) st.takt = setTimeout(function () { abrufen(false); }, 5000);
             else if (el('gp-warte')) el('gp-warte').textContent = 'Das Ergebnis ist noch nicht abrufbar (Stand: ' + (STATUS_TEXT[n.status] || n.status || '') + '). Bitte später „Ergebnis abrufen“, die Anfrage bleibt am Objekt gespeichert.';
@@ -676,10 +766,10 @@
       var a = r.anfrage || {}, res = a.result || {};
       var zeile = knopf && knopf.closest('.gp-zeile');
       if (zeile) {
-        var sp = zeile.querySelector('[data-gp="stat"]'); if (sp) sp.textContent = (STATUS_TEXT[a.status] || a.status || '') + (a.umgebung === 'test' ? ' · Testumgebung' : '');
-        if (res.finalAverageRUL && !zeile.querySelector('[data-gp="uebernehmen"]')) {
+        var sp = zeile.querySelector('[data-gp="stat"]'); if (sp) sp.textContent = statText(a);
+        if (rndJahre(res) && !zeile.querySelector('[data-gp="uebernehmen"]')) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'gp-knopf'; b.textContent = 'Als RND übernehmen';
-          b.onclick = function () { uebernehmen(res.finalAverageRUL, datum(a.updated_at)); }; zeile.appendChild(b);
+          b.onclick = function () { uebernehmen(rndJahre(res), datum(a.updated_at), rndZusatz(res)); }; zeile.appendChild(b);
         }
       }
       if (knopf) knopf.textContent = 'aktuell';
@@ -688,12 +778,12 @@
   }
 
   /* Nur auf Klick: Ersteinschaetzung als eigene RND im Reiter Steuer (js/afa-eigen.js setzen(): 100 ÷ RND) */
-  function uebernehmen(rnd, dat) {
+  function uebernehmen(rnd, dat, zusatz) {
     var n = Math.round(Number(rnd));
     if (!(n >= 3 && n <= 200) || !window.DpAfaEigen || !DpAfaEigen.setzen) return;
-    var ok = DpAfaEigen.setzen(n, 'Ersteinschätzung ' + MARKE + (dat ? ' vom ' + dat : '') + ' (kein Gutachten)');
+    var ok = DpAfaEigen.setzen(n, 'Ersteinschätzung ' + MARKE + (dat ? ' vom ' + dat : '') + ' (' + (zusatz ? 'RND ' + n + ' Jahre, ' + zusatz + ', ' : '') + 'kein Gutachten)');   /* v6910 */
     if (ok) { schliessen(); if (typeof window.toast === 'function') window.toast('Restnutzungsdauer ' + n + ' Jahre übernommen. Für das Finanzamt braucht es ein Gutachten.'); }
   }
 
-  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, _mitNull: mitNull, _unsereAfa: unsereAfa, _REITER: REITER };
+  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, _mitNull: mitNull, _unsereAfa: unsereAfa, _rndJahre: rndJahre, _rndHerkunft: rndHerkunft, _partnerAfaText: partnerAfaText, _rndZusatz: rndZusatz, _zahlungText: zahlungText, _statText: statText, _REITER: REITER };
 })();

@@ -52,4 +52,34 @@ async function anzahl(userId, query) {
 
 function _setzeAbfrage(fn) { _abfrage = fn; _anschriften.clear(); }
 
-module.exports = { NUR_EIGENE, nurEigene, anschriften, anzahl, _setzeAbfrage };
+/* v7150 · Anmeldeadresse des Kontos, je Nutzer 5 Minuten im Speicher. Bleibt bei der Pseudonymisierung stehen (Anfrageformular). */
+const _mails = new Map();
+async function eigeneMail(userId) {
+  const c = _mails.get(userId);
+  if (c && Date.now() - c.t < ANSCHRIFTEN_MS) return c.liste;
+  let liste = [];
+  try {
+    const r = await _query()('SELECT email FROM users WHERE id = $1', [userId]);
+    liste = r.rows.map((x) => x.email).filter(Boolean);
+  } catch (e) { liste = (c && c.liste) || []; }
+  _mails.set(userId, { t: Date.now(), liste: liste });
+  return liste;
+}
+
+/* v7170 · Marcel 09.12.2026 („2. ja“): auch der eigene Name des Kontos (users.name) bleibt im Klartext, er gehört ins Anfrageformular.
+   Nur der eigene, nie der eines Dritten. Je Nutzer 5 Minuten im Speicher wie die Mailadresse. */
+const _namen = new Map();
+async function eigenerName(userId) {
+  const c = _namen.get(userId);
+  if (c && Date.now() - c.t < ANSCHRIFTEN_MS) return c.name;
+  let name = null;
+  try {
+    const r = await _query()('SELECT name FROM users WHERE id = $1', [userId]);
+    const n = r.rows[0] && String(r.rows[0].name || '').replace(/\s+/g, ' ').trim();
+    name = n && n.indexOf('@') < 0 && n.length >= 3 ? n : null;
+  } catch (e) { name = c ? c.name : null; }
+  _namen.set(userId, { t: Date.now(), name: name });
+  return name;
+}
+
+module.exports = { NUR_EIGENE, nurEigene, anschriften, anzahl, eigeneMail, eigenerName, _setzeAbfrage };

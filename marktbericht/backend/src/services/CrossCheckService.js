@@ -746,6 +746,9 @@ export const CrossCheckService = {
         bes_bauteile: (p && p.bes_bauteile) || null, aussenanlagen: (p && p.aussenanlagen) || null,
         /* v1074-WAUS9-5 · Kette. */
         ausstattung: (p && p.ausstattung) || ref.ausstattung || null,
+        /* gewerke-tipps-1 (v6590): Herkunft je Gewerk (eigene Angabe / abgeleitet) und Mehrfachauswahl */
+        ausstattung_woher: (p && p.ausstattung_woher) || (ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null,
+        ausstattung_anteile: (p && p.ausstattung_anteile) || ref.ausstattung_anteile || null,
         bauteile_hk: (p && p.bauteile_hk) || ref.bauteile_hk || null,
         bauteile_detail: (p && p.bauteile_detail) || ref.bauteile_detail || null,
         /* v1072-WGAR-5 · Die Kette von A nach B — ohne diese vier Zeilen
@@ -907,6 +910,9 @@ export const CrossCheckService = {
             zweifamilienhaus: _istZfh(ref),   /* v1427b-ZFH · zweiter Lauf */
             /* v2720 · Bezug des Index im Modell des Ausschusses (nur fuer den Rechenweg). */
             baupreisindex_bezug: ((_swfTab.modellansaetze || {}).baupreisindex_bezug) || null,
+            /* hinterland-1 · nennt das Modell Garten-/Hinterland ausdruecklich IM Faktor (Zahl/Flag im Satz, nie Fliesstext),
+               bleibt die Zusatzflaeche im vorlaeufigen Sachwert. Heute fuehrt kein Satz dieses Feld. */
+            zusatzflaeche_im_modell: ((_swfTab.modellansaetze || {}).zusatzflaechen_im_faktor) === true,
             ..._mfhKorr,   /* v2383 · zweiter Lauf */
             regionalfaktor: _rfSw,   /* v3005 · W2 */
             gnd_jahre: _gndSw, rnd_jahre: _rndEinheitlich(_gndSw),
@@ -936,6 +942,8 @@ export const CrossCheckService = {
             garagen_baujahr: (p && p.garagen_baujahr) || ref.garagen_baujahr || null, baujahr_haus: ref.build_year || null, stichtag_jahr: _wst.datum.getFullYear(),   /* v3043 */
             /* v1074-WAUS9-9 · Kette, zweiter Lauf. */
             ausstattung: (p && p.ausstattung) || ref.ausstattung || null,
+            ausstattung_woher: (p && p.ausstattung_woher) || (ref.ausstattung_herkunft && ref.ausstattung_herkunft.woher) || null,   /* v6590 */
+            ausstattung_anteile: (p && p.ausstattung_anteile) || ref.ausstattung_anteile || null,
             bauteile_hk: (p && p.bauteile_hk) || ref.bauteile_hk || null,
             bauteile_detail: (p && p.bauteile_detail) || ref.bauteile_detail || null,
           }, _bwSw, {
@@ -954,7 +962,8 @@ export const CrossCheckService = {
              Gesamtnutzungsdauer geaendert, IST der vorlaeufige Sachwert
              ein anderer, und zwar mit Absicht. Sonst haette die
              Sicherung ausgerechnet die modellkonforme Rechnung verworfen. */
-          const _erwartetAbweichend = _gndModell != null;
+          const _erwartetAbweichend = _gndModell != null
+            || ((_swfTab.modellansaetze || {}).zusatzflaechen_im_faktor) === true;   /* hinterland-1 */
           if (_sw2 && _sw2.wert != null
               && (_erwartetAbweichend
                   || _sw2.vorlaeufiger_sachwert_eur === _sw.vorlaeufiger_sachwert_eur)) {
@@ -1003,6 +1012,8 @@ export const CrossCheckService = {
           /* v1338: bOM und die Streuung wandern mit nach aussen. */
           bom_eur: _sw.bom_eur != null ? _sw.bom_eur : null,
           bom_grund: _sw.bom_grund || null,
+          /* hinterland-1 · Zusatzflaeche ausserhalb der Marktanpassung (nhk2010.sachwert) */
+          zusatzflaeche: _sw.zusatzflaeche || null,
           bom_positionen: _sw.bom_positionen || null,
           hinweise_sachwert: (function () {   /* v5300h2 · Aussenanlagen nach Modell */
             const _am = aussenanlagenModell(_swfTab, _sw);   /* auch in hinweise, notes und das PDF */
@@ -1106,6 +1117,8 @@ export const CrossCheckService = {
            * nicht — Zahlen ohne Herleitung sind im Dossier wertlos. */
           hinweise: (_sw.hinweise && _sw.hinweise.length) ? _sw.hinweise : null,
           ausstattung_gewogen: _sw.ausstattung_gewogen || null,
+          ausstattung_nicht_gewogen: _sw.ausstattung_nicht_gewogen || null,   /* v6590 */
+          standardstufe_widerspruch: _sw.standardstufe_widerspruch || null,   /* gewerke-praxis-1 (v6720) */
           bauteile_hk_eur: _sw.bauteile_hk_eur != null ? _sw.bauteile_hk_eur : null,
           bauteile_detail: _sw.bauteile_detail || null,
           garage: _sw.garage || null,

@@ -87,7 +87,7 @@ const BASIS = {
   garagen_bgf_qm: '18', garagen_stufe: '3', aussenanlagen_pct: '3',
   aussenanlagen: '6000', bes_bauteile: '4000',
   btl_gauben: '1000', btl_balkone: '2000', btl_vordach: '500',
-  hinterland_qm: '828', hinterland_eur_qm: '5', hinterland_rentierlich: '',
+  hinterland_qm: '828', hinterland_eur_qm: '5', hinterland_rentierlich: '', hinterland_art: '', hinterland_herkunft: '',   /* hinterland-1 */
   lzs_pct: '2.56', brw: '90', brw_manuell: '', brw_anpassung_pct: '-10',
   brw_anpassung_grund: 'Lärm', stellplatz_miete_monat: '45', sonstige_jahr: '240',
   eq_heating: 'ZENTRALHEIZUNG', eq_windows: 'ZWEIFACHVERGLASUNG',
@@ -127,7 +127,7 @@ const ANDERS = {
   garagen_bgf_qm: '40', garagen_stufe: '5', aussenanlagen_pct: '8',
   aussenanlagen: '22000', bes_bauteile: '15000',
   btl_gauben: '5000', btl_balkone: '9000', btl_vordach: '2500',
-  hinterland_qm: '0', hinterland_eur_qm: '40', hinterland_rentierlich: 'ja',
+  hinterland_qm: '0', hinterland_eur_qm: '40', hinterland_rentierlich: 'ja', hinterland_art: 'teilflaeche', hinterland_herkunft: 'naeherung|N|27.5|20|40|2026-12-08',
   lzs_pct: '4.80', brw: '320', brw_anpassung_pct: '15',
   brw_anpassung_grund: 'Eckgrundstueck', stellplatz_miete_monat: '95',
   sonstige_jahr: '1800',

@@ -76,7 +76,7 @@ const werkzeuge = require('./agentWerkzeuge');
 const projektwissen = require('./projektwissen');
 const wissen = projektwissen.wissen;
 
-const OPENAI_URL = 'https://api.openai.com/v1/responses';
+/* v7110 · Adresse ueber kiSchluessel.openaiUrl (EU-Datenresidenz nur mit unserem Schluessel) */
 const kiVerbrauch = require('./kiVerbrauch');   /* v3318 */
 const kiSchluessel = require('./kiSchluessel');   /* v6220 · eigener Schluessel des Kunden hat Vorrang */
 const RUNDEN_MAX = 6;
@@ -242,7 +242,7 @@ async function _ruf(body, apiKey, userId) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), FRIST_MS);
   try {
-    const r = await fetch(OPENAI_URL, {
+    const r = await fetch(kiSchluessel.openaiUrl('/responses', _eigen), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
       body: JSON.stringify(Object.assign({ store: false }, body)),   /* v2209 */

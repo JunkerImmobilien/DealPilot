@@ -199,7 +199,19 @@ export function flaechenaufteilung({ ags, brw_eur_qm, flaeche_qm, bezugsgroesse_
  *
  * Der Wertansatz ist eine Eingabe. Vorgeschlagen wird der amtliche
  * Gruenflaechenwert des Ausschusses (5 EUR/m2), aber nur wo es einen gibt. */
-export function manuelleAufteilung({ flaeche_qm, hinterland_qm, hinterland_eur_qm, brw_eur_qm, ags, rentierlich, groesse }) {
+/* hinterland-1 (v6670, Marcel 08.12.2026 „mach das alles so fertig“) · ART DER ZUSATZFLAECHE statt eines Hakens.
+   'garten'      Garten/Hinterland, nicht selbstaendig nutzbar: eigener Wertansatz, nicht verzinst (bisher „nein“)
+   'teilflaeche' selbstaendig nutzbare Teilflaeche (§ 41 ImmoWertV): Wertansatz in der Regel der Bodenrichtwert,
+                 nicht verzinst (§ 41 Satz 2 ImmoWertV: bei der Bodenwertverzinsung nicht zu beruecksichtigen)
+   'verpachtet'  verpachtet/vermietet: verzinst, ihr Ertrag gehoert in den Rohertrag (bisher „ja“)
+   Altbestand: hinterland_rentierlich 'ja' -> 'verpachtet', sonst 'garten' - beides rechnet wie vorher. */
+export const HINTERLAND_ARTEN = ['garten', 'teilflaeche', 'verpachtet'];
+export function hinterlandArt(art, rentierlich) {
+  const a = String(art || '').toLowerCase();
+  if (HINTERLAND_ARTEN.indexOf(a) >= 0) return a;
+  return (rentierlich === true || /^(ja|true|1)$/i.test(String(rentierlich || ''))) ? 'verpachtet' : 'garten';
+}
+export function manuelleAufteilung({ flaeche_qm, hinterland_qm, hinterland_eur_qm, brw_eur_qm, ags, rentierlich, groesse, art, herkunft }) {
   const fl = Number(flaeche_qm), hl = Number(hinterland_qm), brw = Number(brw_eur_qm);
   if (!(fl > 0) || !(brw > 0)) return { verfuegbar: false, grund: 'angaben_fehlen' };
   if (!(hl > 0)) return { verfuegbar: false, grund: 'kein_hinterland' };
@@ -218,6 +230,21 @@ export function manuelleAufteilung({ flaeche_qm, hinterland_qm, hinterland_eur_q
             + 'hängt von Zuschnitt, Zuwegung und Nutzbarkeit ab.') };
   }
 
+  const _art = hinterlandArt(art, rentierlich);
+  /* hinterland-1 · Herkunft des Wertansatzes (Knopf „berechnen“ im Reiter Objekt): 'naeherung|N|…' heisst
+     DealPilot-Naeherung uebernommen, 'amtlich|…' Vorschlag des Ausschusses uebernommen, sonst eigene Angabe. */
+  let _hk = String(herkunft || '');
+  /* Die Herkunft gilt nur, solange der Betrag der uebernommene ist - wer danach selbst aendert, hat eine eigene Angabe. */
+  { const t = _hk.split('|'); const hv = Number(t[0] === 'naeherung' ? t[4] : t[1]);
+    if (!_hk || !Number.isFinite(hv) || Math.abs(hv - Number(hinterland_eur_qm)) > 0.005) _hk = ''; }
+  const _hkArt = /^naeherung\|/.test(_hk) ? 'naeherung' : (/^amtlich\|/.test(_hk) ? 'amtlich'
+    : (/^spanne\|/.test(_hk) ? 'spanne' : (/^brw\|/.test(_hk) ? 'brw' : 'eigen')));
+  const _hkText = _hkArt === 'naeherung' ? 'DealPilot-Näherung (Stufe N), übernommen; eigene Angabe genauer'
+    : _hkArt === 'amtlich' ? 'Vorschlag des Gutachterausschusses, übernommen'
+    : _hkArt === 'spanne' ? 'Mitte der Spanne des Gutachterausschusses, übernommen; eigene Angabe genauer'
+    : _hkArt === 'brw' ? 'Bodenrichtwert der Zone, übernommen' : 'eigene Angabe';
+  const _artText = _art === 'teilflaeche' ? 'selbständig nutzbare Teilfläche'
+    : _art === 'verpachtet' ? 'verpachtete/vermietete Zusatzfläche' : 'Garten-/Hinterlandfläche';
   const bauland = Math.max(0, fl);
   /* v2280 · Liegt fuer das Bauland eine Groessenanpassung aus dem Register
      vor (lib/umrechnung_flaeche.js), behaelt es sie - das Hinterland kommt
@@ -235,14 +262,19 @@ export function manuelleAufteilung({ flaeche_qm, hinterland_qm, hinterland_eur_q
               lizenz: g.lizenz, kennzahl: g.kennzahl, berichtsjahr: g.berichtsjahr } : {}),
     /* v1072-WREN-3 · Vorgabe: eine zusaetzliche Gartenflaeche wirft keinen
      * Ertrag ab. Wer sie vermietet, setzt den Haken. */
-    rentierlich: rentierlich === true,
+    /* hinterland-1 · verzinst wird nur die verpachtete/vermietete Flaeche */
+    rentierlich: _art === 'verpachtet',
+    art: _art, art_text: _artText,
+    wertansatz_herkunft: _hkArt, wertansatz_herkunft_text: _hkText,
     wert_bauland_eur: Math.round(bauland * bwQm),
     wert_gruen_eur: Math.round(hl * satz),
     wert_eur: Math.round(bauland * bwQm + hl * satz),
-    hinweis: 'Zusätzliche Grundstücksfläche von ' + hl + ' m² mit '
-      + String(satz).replace('.', ',') + ' €/m² angesetzt (eigene Angabe). '
-      + 'Sie unterliegt nicht der Bodenwertverzinsung des Hauptgrundstücks; '
-      + 'nach § 41 ImmoWertV ist für selbständig nutzbare oder überschüssige '
+    hinweis: 'Zusätzliche Grundstücksfläche von ' + hl + ' m² (' + _artText + ') mit '
+      + String(satz).replace('.', ',') + ' €/m² angesetzt (' + _hkText + '). '
+      + (_art === 'verpachtet'
+        ? 'Sie wirft einen eigenen Ertrag ab und wird deshalb mit verzinst; die Pacht gehört in den Rohertrag. '
+        : 'Sie unterliegt nicht der Bodenwertverzinsung des Hauptgrundstücks. ')
+      + 'Nach § 41 ImmoWertV ist für selbständig nutzbare oder überschüssige '
       + 'Teilflächen eine getrennte Bewertung vorzunehmen.'
       + (amtlich
         ? ' Zum Vergleich: der Gutachterausschuss weist für private Grünflächen '
@@ -251,4 +283,4 @@ export function manuelleAufteilung({ flaeche_qm, hinterland_qm, hinterland_eur_q
 }
 
 export default { UK_STAND, UK_FLAECHEN, UK_ZEILEN, zeileFuerBrw, koeffizient,
-  flaechenaufteilung, manuelleAufteilung };
+  flaechenaufteilung, manuelleAufteilung, hinterlandArt, HINTERLAND_ARTEN };

@@ -1,0 +1,494 @@
+{
+ "hinweis": "Fassung v2 (07.12.2026 abends). Ohne Musik. Wie lang: Eingabe nur das Innere des Eingabefelds. L10: Statuszeile \"Checking current mortgage rates…\" auf weißem Grund weggerechnet (verdecken), Absatz mit Portalnamen liegt außerhalb der Ausschnitte, Streifen ab 67 s nur Objekt, Darlehen und Zins-Tabelle (Scroll-Pfeil weggerechnet). L9 ab 18 bis 28 s anderes Fenster mit echter Anschrift: nicht verwenden. Aussprache: \"Deal Pilot\" getrennt geschrieben (Transkriptionstest 07.12.2026), ViVi als \"Wiwi\".",
+ "pause_nach_zeile": 0.7,
+ "szenen": [
+  {
+   "teil": "L1",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-1-karten.mp4",
+     "start": 2.2,
+     "dauer": 2.8,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 302,
+      "h": 90
+     },
+     "breite": 420
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-1-karten.mp4",
+     "start": 29.5,
+     "dauer": 5.4,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "v01",
+   "ab": 0.6
+  },
+  {
+   "teil": "L2",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-2-steckbrief.mp4",
+     "start": 1.8,
+     "dauer": 2.8,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-2-steckbrief.mp4",
+     "start": 49.5,
+     "dauer": 5.5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "v02",
+   "ab": 0.6
+  },
+  {
+   "teil": "L3",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-3-quickcheck.mp4",
+     "start": 1.8,
+     "dauer": 3,
+     "tempo": 2.35,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 640,
+      "h": 96
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-3-quickcheck.mp4",
+     "start": 27,
+     "dauer": 3.5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 295,
+      "w": 746,
+      "h": 700
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-3b-quickcheck.mp4",
+     "start": 52.5,
+     "dauer": 5.5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     },
+     "verdecken": [
+      {
+       "x": 654,
+       "y": 770,
+       "w": 26,
+       "h": 30
+      }
+     ]
+    }
+   ],
+   "ton": "v03",
+   "ab": 0.6
+  },
+  {
+   "teil": "L4",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-4-bewertung.mp4",
+     "start": 1.8,
+     "dauer": 2.8,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-4-bewertung.mp4",
+     "start": 51.5,
+     "dauer": 5.6,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "v04",
+   "ab": 0.6
+  },
+  {
+   "teil": "L5",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-5-marktbericht.mp4",
+     "start": 0,
+     "dauer": 3.6,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-5b-marktbericht.mp4",
+     "start": 0.5,
+     "dauer": 5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-5b-marktbericht.mp4",
+     "start": 17,
+     "dauer": 4,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "v05",
+   "ab": 0.6
+  },
+  {
+   "teil": "L6",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-6-jahresabschluss.mp4",
+     "start": 0.8,
+     "dauer": 3,
+     "tempo": 2.2,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-6-jahresabschluss.mp4",
+     "start": 54.5,
+     "dauer": 5.8,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "v06",
+   "ab": 0.6
+  },
+  {
+   "teil": "L7",
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-7-portfolio.mp4",
+     "start": 1.8,
+     "dauer": 2.6,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 420,
+      "h": 90
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-7-portfolio.mp4",
+     "start": 39,
+     "dauer": 5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-7-portfolio.mp4",
+     "start": 49.5,
+     "dauer": 5,
+     "ausschnitt": {
+      "x": 590,
+      "y": 205,
+      "w": 755,
+      "h": 708
+     }
+    }
+   ],
+   "ton": "v07",
+   "ab": 0.6
+  },
+  {
+   "teil": "L8",
+   "ton": "v08",
+   "ab": 0.6,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-8-hilfe-lzs.mp4",
+     "start": 2,
+     "dauer": 3.2,
+     "tempo": 1.5,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 520,
+      "h": 90
+     },
+     "halten": 0.8
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-8-hilfe-lzs.mp4",
+     "start": 28,
+     "dauer": 4.5,
+     "ausschnitt": {
+      "x": 592,
+      "y": 205,
+      "w": 736,
+      "h": 690
+     }
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-8-hilfe-lzs.mp4",
+     "start": 41,
+     "dauer": 4.5,
+     "ausschnitt": {
+      "x": 592,
+      "y": 195,
+      "w": 736,
+      "h": 690
+     }
+    }
+   ]
+  },
+  {
+   "teil": "L9",
+   "ton": "v09",
+   "ab": 0.6,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-9-hilfe-kappung.mp4",
+     "start": 2.2,
+     "dauer": 3.2,
+     "tempo": 1.6,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 540,
+      "h": 90
+     },
+     "halten": 0.8
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-9-hilfe-kappung.mp4",
+     "start": 31,
+     "dauer": 4.5,
+     "ausschnitt": {
+      "x": 592,
+      "y": 205,
+      "w": 736,
+      "h": 690
+     }
+    }
+   ]
+  },
+  {
+   "teil": "L10",
+   "ton": "v10",
+   "ab": 0.6,
+   "segmente": [
+    {
+     "art": "eingabe",
+     "datei": "lang-10-bauzinsen.mp4",
+     "start": 2.4,
+     "dauer": 3.2,
+     "tempo": 2,
+     "ausschnitt": {
+      "x": 640,
+      "y": 522,
+      "w": 660,
+      "h": 96
+     },
+     "halten": 0.8
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-10-bauzinsen.mp4",
+     "start": 44,
+     "dauer": 5,
+     "ausschnitt": {
+      "x": 592,
+      "y": 205,
+      "w": 736,
+      "h": 690
+     },
+     "verdecken": [
+      {
+       "x": 592,
+       "y": 326,
+       "w": 445,
+       "h": 28
+      }
+     ]
+    },
+    {
+     "art": "ansicht",
+     "datei": "lang-10-bauzinsen.mp4",
+     "start": 67,
+     "dauer": 2.8,
+     "passend": true,
+     "ausschnitt": {
+      "x": 590,
+      "y": 686,
+      "w": 755,
+      "h": 260
+     },
+     "verdecken": [
+      {
+       "x": 943,
+       "y": 892,
+       "w": 34,
+       "h": 36
+      }
+     ],
+     "rand": 18
+    }
+   ]
+  },
+  {
+   "teil": "Lvivi",
+   "ton": "v11",
+   "ab": 0.6,
+   "segmente": [
+    {
+     "art": "tafel",
+     "dauer": 6
+    }
+   ]
+  }
+ ],
+ "intro": {
+  "dauer": 4.2,
+  "ton": "v00",
+  "ab": 0.5
+ },
+ "schluss": {
+  "dauer": 9,
+  "ton": "v12",
+  "ab": 0.6
+ },
+ "sprecher": {
+  "stimme": "Marcels Stimmklon, Higgsfield text2speech_v2 elevenlabs, voice_type element, voice_id eafebf54-2d65-4086-b146-22cc37a02fd7. v02, v04, v05 aus ton-lang (vo2, vo4, vo5) übernommen, v03 und v07 neu (Aussprache „Quick Check“ und „Portfolio“ per Transkription geprüft). v3b (08.12.2026, Marcel: „Aussprache Claude Nummer 6 und Werbung Nummer 4“): Claude als „Kload“ (Test Nr. 6), Webadresse als „www Punkt Dealpilot Punkt immo“ (Test Nr. 4); v00, v10, v12 neu, je 3 bis 11 Takes, ausgewählt per Transkription (whisper-1, gpt-4o-transcribe). v3c: v00/v10/v12 aus ton-v3c (Claude als „Claude“ geschrieben, Satzbau Claude + Verb).",
+  "zeilen": {
+   "v00": {
+    "datei": "ton-v3c/takes/v00-c1.mp3",
+    "text": "Frag Claude. Oder ChatGPT. DealPilot rechnet.",
+    "vorlage": "Frag Claude. Oder ChatGPT. Deal-Pilot rechnet."
+   },
+   "v01": {
+    "datei": "ton-v2/takes/v01.mp3",
+    "text": "Du fragst nach deinen Objekten. Im Chat siehst du sie als Karten, mit Foto und Score."
+   },
+   "v02": {
+    "datei": "ton-v2/takes/v02.mp3",
+    "text": "Ein Objekt im Detail? Der Steckbrief kommt direkt in den Chat."
+   },
+   "v03": {
+    "datei": "ton-v2/takes/v03b.mp3",
+    "text": "Für den Quick-Check tippst du die Eckdaten ein. Fehlt eine Zahl, wird nachgefragt. Dann kommt das Urteil, mit Score und Begründung."
+   },
+   "v04": {
+    "datei": "ton-v2/takes/v04.mp3",
+    "text": "Die Bewertung zeigt jeden Score mit Begründung. So siehst du sofort, wo das Objekt stark ist."
+   },
+   "v05": {
+    "datei": "ton-v2/takes/v05.mp3",
+    "text": "Der Marktbericht ermittelt den Wert mit amtlichen Daten. Und du siehst die Spanne gleich dazu."
+   },
+   "v06": {
+    "datei": "ton-v2/takes/v06.mp3",
+    "text": "Beim Jahresabschluss wirst du Schritt für Schritt zur Anlage V geführt."
+   },
+   "v07": {
+    "datei": "ton-v2/takes/v07c.mp3",
+    "text": "Und was macht dein Portfolio? Alle Objekte, Cashflow und Darlehen in einem Cockpit."
+   },
+   "v08": {
+    "datei": "ton-v2/takes/v08.mp3",
+    "text": "Was ist der Liegenschaftszins? Die ganze Hilfe kommt in den Chat. Mit Erklärung, Lernvideos und weiteren Treffern."
+   },
+   "v09": {
+    "datei": "ton-v2/takes/v09.mp3",
+    "text": "Genauso die Kappungsgrenze. Und mit einem Klick rechnest du für dein eigenes Objekt."
+   },
+   "v10": {
+    "datei": "ton-v3c/takes/v10-c1.mp3",
+    "text": "Auch Daten von außen kommen dazu. Claude sucht die aktuellen Bauzinsen, und du siehst gleich, was ein anderer Zins für deinen Cashflow heißt.",
+    "vorlage": "wie text, Claude normal geschrieben (Aussprache-Test Nr. 4)"
+   },
+   "v11": {
+    "datei": "ton-v2/takes/v11b.mp3",
+    "text": "Und mit dem Skill machst du auch die Buchhaltung mit ViVi. Belege zuordnen, Jahresabschluss. Gebucht wird erst, wenn du zustimmst."
+   },
+   "v12": {
+    "datei": "ton-v3c/takes/v12-c3.mp3",
+    "text": "DealPilot. Die Immobiliensoftware für Ankauf und Bestand. Claude verbindest du ab dem Paket Investor, ChatGPT genauso. Mehr auf www.dealpilot.immo.",
+    "vorlage": "Deal-Pilot. Die Immobiliensoftware für Ankauf und Bestand. Claude verbindest du ab dem Paket Investor, ChatGPT genauso. Mehr auf www Punkt Dealpilot Punkt immo."
+   }
+  }
+ },
+ "hinweis_v3": "Fassung v3 (08.12.2026): v00, v10, v12 neu vertont (Claude in normaler Schreibweise, DealPilot als Deal-Pilot, Adresse als \"w w w, Punkt, Deal Pilot, Punkt, immo\"). Übrige Zeilen aus ton-v2. Tafeln: tafeln-v3.html.",
+ "hinweis_v3c": "v3c (08.12.2026, Marcel: „im v3b-Werbefilm … spricht er Claude ganz falsch aus“): v00, v10, v12 neu aus ton-v3c/takes. „Kload“ (Nr. 6) kippte in v3b zu „Cloud/Cloat/CloArt“ (Transkription des Films: 0:00 „Frag CloArt“, 1:51 „Mit Cloat oder ChatGPT“). Jetzt „Claude“ normal geschrieben (Nr. 4) und nur am Satzanfang vor einem Verb bzw. nach „Frag“; je Zeile 3 bis 5 Takes, gewählt per whisper-1 und gpt-4o-transcribe (kein „Cloud“). Anschriften: Rohclips aus D-roh-v3c (Milchglas, milchglas-anwenden.mjs), wo vorhanden."
+}

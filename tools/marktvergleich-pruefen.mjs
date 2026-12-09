@@ -151,7 +151,7 @@ ok(!!zeile && /_svwBelastbar/.test(zeile) && /ertragswert\|sachwert\|vergleichsw
 const pa = lies(path.join(JS, 'pilot-analyse-v4.js'));
 ok(/State\.verkehrswert_vergleich/.test(pa) && /vergleichAussage\(kp,/.test(pa) && /dem Durchschnitt der Gegend'/.test(pa), 'pilot-analyse-v4.js: Kachel am Verkehrswert, Rückfall „Durchschnitt der Gegend“');
 const idx = lies(path.join(WURZEL, 'frontend/index.html'));
-ok(/js\/qc-heuristik\.js\?v=marktvergleich-\d/.test(idx) && /js\/calc\.js\?v=marktvergleich-1/.test(idx) && /js\/pilot-analyse-v4\.js\?v=marktvergleich-1/.test(idx), 'Buster in index.html gezogen');
+ok(/js\/qc-heuristik\.js\?v=(marktvergleich-\d|v\d+[a-z]?)/.test(idx) && /js\/calc\.js\?v=(marktvergleich-1|v\d+[a-z]?)/.test(idx) && /js\/pilot-analyse-v4\.js\?v=marktvergleich-1/.test(idx), 'Buster in index.html gezogen');
 
 /* ── G · Gegenprobe ────────────────────────────────────────────────── */
 console.log('G · Gegenprobe (Stand vor marktvergleich-1)');
@@ -193,7 +193,24 @@ const u6a = Q.empfehlung(Object.assign({}, finD, { marktwert: 250000, verkehrswe
 ok(u6a.finanzierung && u6a.verdict === 'PRUEFEN' && /der Preis liegt nicht über dem Verkehrswert \(indikativ\)/.test(u6a.text), 'Finanzierung: Verkehrswert über dem Kaufpreis, Durchschnitt darunter: PRUEFEN „nicht über dem Verkehrswert (indikativ)“ (' + u6a.verdict + ')');
 const u6b = Q.empfehlung(Object.assign({}, finD, { marktwert: 360000, verkehrswert: 270000 }));
 ok(!u6b.finanzierung, 'Finanzierung: Verkehrswert unter dem Kaufpreis, kein „Objekt passt“ (Preis über dem Verkehrswert)');
+/* v7160 · Urteil und Stufe widersprechen sich nie: im Finanzierungsfall kein „passt“, Ton aus der Stufe */
+ok(!/passt/i.test(u6a.text) && /^Lage und Preis stimmen/.test(u6a.text) && u6a.farbklasse === 'qc-rec-red', 'v7160 Kern: Score 30 im Finanzierungsfall ohne „passt“, Farbe rot');
+const u6c = Q.empfehlung(Object.assign({}, finD, { score: 40, marktwert: 250000, verkehrswert: 400000 }));
+ok(u6c.finanzierung && u6c.farbklasse === 'qc-rec-gold', 'v7160 Kern: Score 40 (Schwach) im Finanzierungsfall gold');
+if (QA && QA.urteil) {
+  const uk = QA.urteil(Object.assign({}, finD, { marktwert: 250000, verkehrswert: 400000 }), []);
+  ok(uk.ton === 'bad' && !/passt/i.test(uk.ueberschrift) && /^Finanzierung trägt nicht/.test(uk.ueberschrift), 'v7160 Urteil Score 30: Ton rot, Kopf „' + uk.ueberschrift + '“ ohne „passt“');
+  const us = QA.urteil(Object.assign({}, finD, { score: 40, marktwert: 250000, verkehrswert: 400000 }), []);
+  ok(us.ton === 'warn' && /^Finanzierung trägt nicht/.test(us.ueberschrift), 'v7160 Urteil Score 40: Ton gelb');
+  /* Gegenprobe: der Stand vor v7160 hätte „Objekt passt“ neben Score 30 gezeigt */
+  let altA = null; try { altA = kerne(execSync('git show 7700a6164:frontend/js/qc-heuristik.js', { cwd: WURZEL, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }), execSync('git show 7700a6164:frontend/js/qc-auswertung.js', { cwd: WURZEL, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch (e) { altA = null; }
+  const ua = altA && altA.QcAuswertung ? altA.QcAuswertung.urteil(Object.assign({}, finD, { marktwert: 250000, verkehrswert: 400000 }), []) : null;
+  ok(ua && /Objekt passt/.test(ua.ueberschrift) && ua.ton === 'warn', 'Gegenprobe v7160: der alte Stand zeigt „' + (ua && ua.ueberschrift) + '“ neben Score 30, die neuen Punkte wären rot');
+} else ok(false, 'v7160: QcAuswertung.urteil nicht geladen');
 /* Ohne Verkehrswert: Zahl für Zahl wie vor marktvergleich-2 */
+/* v7160 · gewollte Änderung im Finanzierungsfall (Marcel 09.12.2026): „Lage und Preis stimmen“ statt „Das Objekt passt“, Farbe rot unter 35.
+   Sonst bleibt alles Zahl für Zahl gleich, deshalb wird der alte Stand nur um genau diese zwei Stellen umgeschrieben. */
+const v7160 = (e, sc) => { if (!e || !e.finanzierung) return e; const c = Object.assign({}, e); c.text = String(c.text).replace('Das Objekt passt: ', 'Lage und Preis stimmen: '); if (sc < 35) c.farbklasse = 'qc-rec-red'; return c; };
 let altK = null;
 try { altK = kerne(execSync('git show 4d0a9baac:frontend/js/qc-heuristik.js', { cwd: WURZEL, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }), lies(path.join(JS, 'qc-auswertung.js'))); } catch (e) { altK = null; }
 if (altK) {
@@ -204,7 +221,7 @@ if (altK) {
       const d = { score, kp, nkm: kp * 0.055 / 12, bmr: 5.5, nmr: 4, cfMon: cf, dscr: 1.15, ltv: 85, ekr: 6, bewirtPctNkm: 22, zielBmr: lk ? 5 : null, lageklasse: lk,
         objektart: 'ETW', marktwert: mwF == null ? null : kp * mwF, annuitaetPct: 5.5, bestand: best, durchschnitt_qm: 2500 };
       n++;
-      const a = ohne(Q.empfehlung(Object.assign({}, d))), b = JSON.stringify(altK.QcHeuristik.empfehlung(Object.assign({}, d)));
+      const a = ohne(Q.empfehlung(Object.assign({}, d))), b = JSON.stringify(v7160(altK.QcHeuristik.empfehlung(Object.assign({}, d)), score));
       if (a !== b) { abw++; if (!beispiel) beispiel = JSON.stringify(d); }
     }
   ok(abw === 0, 'ohne Verkehrswert: ' + n + ' Fälle Zahl für Zahl gleich dem Stand vor marktvergleich-2 (Urteil, Text, Zielpreis, Wertpuffer, Lage, Finanzierung)' + (abw ? ', ' + abw + ' abweichend, z. B. ' + beispiel : ''));

@@ -129,6 +129,7 @@ pruefe('Umgebung aus dem Host: partner-api = produktion', ev.konfig() && ev.konf
 const r503 = await ev.aufruf('GET', '/api/v1/partner/forms/remaining-useful-life-lite');
 pruefe('Aufruf ohne Konfiguration: 503 nicht_konfiguriert, kein Netz', r503.status === 503 && r503.body.code === 'nicht_konfiguriert' && r503.ms === 0);
 const route = fs.readFileSync(path.join(WURZEL, 'backend/src/routes/gutachterpartner.js'), 'utf8');
+const adminRoute = fs.readFileSync(path.join(WURZEL, 'backend/src/routes/adminGutachtenAuftraege.js'), 'utf8');
 const iStatus = route.indexOf("router.get('/status'"), iTor = route.indexOf("code: 'nicht_konfiguriert'"), iForm = route.indexOf("router.get('/formular/");
 pruefe('Route: /status vor dem Tor, Tor (Freigabe + Konfiguration) vor allen Partner-Aufrufen', iStatus > 0 && iTor > iStatus && iForm > iTor && /nicht_freigeschaltet/.test(route));
 pruefe('Route: vollständige Anfrage nur mit kostenpflichtig_bestaetigt === true', /kostenpflichtig_bestaetigt !== true/.test(route));
@@ -138,7 +139,7 @@ pruefe('index.js montiert /api/v1/gutachterpartner', /app\.use\('\/api\/v1\/guta
 const mig = fs.readdirSync(path.join(WURZEL, 'backend/migrations')).filter((f) => /gutachterpartner/.test(f));
 pruefe('Migration gutachter_anfragen/gutachter_aufrufe vorhanden', mig.length === 1 && /gutachter_aufrufe/.test(fs.readFileSync(path.join(WURZEL, 'backend/migrations', mig[0]), 'utf8')));
 
-/* ── E Live-Definitionen (abgelegt 16.11.2026): Deutsch, Vorbelegung, Direktweg ── */
+/* ── E Live-Definitionen (abgelegt 08.12.2026, Revision 2026-12-01.2; die vom 16.11. liegen als *-20261116.json daneben) ── */
 console.log('E  Live-Definitionen lite + voll (tools/evalion-beispiele/live-definition-*.json)');
 /* Felder, die DealPilot bewusst NICHT vorbelegt — mit Grund. Jedes andere Feld braucht eine Regel. */
 const BEWUSST_LEER = {
@@ -156,7 +157,10 @@ const BEWUSST_LEER = {
   'agreement.addonService': 'Entscheidung des Nutzers (kostet)', 'agreement.taxPlausibilityCheckService': 'Entscheidung des Nutzers (kostet)',
   'agreement.acceptInitialAssessmentPrivacy': 'Zustimmung nur durch den Nutzer', 'agreement.acceptPrivacy': 'Zustimmung nur durch den Nutzer',
   'agreement.acceptTerms': 'Zustimmung nur durch den Nutzer', 'agreement.acceptServiceWithdrawalTerms': 'Zustimmung nur durch den Nutzer',
-  'agreement.generalComments': 'Freitext', 'requester.acceptPrivacy': 'Zustimmung nur durch den Nutzer', 'requester.acceptTerms': 'Zustimmung nur durch den Nutzer'
+  'agreement.generalComments': 'Freitext', 'requester.acceptPrivacy': 'Zustimmung nur durch den Nutzer', 'requester.acceptTerms': 'Zustimmung nur durch den Nutzer',
+  /* v6900 · neu in Revision 2026-12-01.2 */
+  'files': 'Datei wählt der Nutzer', 'frontViewPhoto': 'Foto wählt der Nutzer', 'agreement.acceptOffer': 'Vereinbarung setzt das Backend (Zustimmung des Nutzers im Bestellschritt)',
+  'agreement.acceptInitialAssessmentMarketingConsent': 'Werbeeinwilligung nie vorbelegt', 'agreement.discountCode': 'Rabatt rechnet Junker Immobilien selbst (Rabattcode im Bestellschritt)'
 };
 const OBJ_TEST = { objart: 'MFH', str: 'Ravensberger Weg', hnr: '38', plz: '33719', ort: 'Bielefeld', baujahr: '1978', wfl: '606', einheiten: '8', nhk_geschosse: '1',
   nhk_dach: '3', eq_floor: 'TEPPICH_LAMINAT', eq_windows: 'ZWEIFACHVERGLASUNG', eq_roof: 'DACHPFANNEN', eq_heating: 'ZENTRALHEIZUNG', eq_bath: 'MIT_FENSTER',
@@ -171,7 +175,8 @@ for (const art of ['lite', 'voll']) {
   A.felder(d).forEach((g) => g.fields.forEach((f) => {
     const p = A.feldPfad(f);
     A.optionen(f, d.schema).forEach((o) => { const t = A.optionText(p, o); if (t.unbekannt) unbek.push(p + ':' + o.value); if (/^[a-z]+[A-Z][A-Za-z]*$/.test(t.text) || (/^[a-z]+$/.test(t.text) && t.text === o.value)) engl.push(p + ':' + t.text); });
-    if (!BEWUSST_LEER[p] && !A.REGELN.some((r) => r[0].test(p))) ohneRegel.push(p);
+    /* v6900 · versteckte Felder des Partners (Geokodierung) zeigt die Oberfläche nicht, sie brauchen keine Regel */
+    if (!(f.hidden === true || f.inputType === 'hidden') && !BEWUSST_LEER[p] && !A.REGELN.some((r) => r[0].test(p))) ohneRegel.push(p);
   }));
   /* Unterfelder der Liste (Eigentuemer) */
   const items = (A.schemaAn(d.schema, 'owner.ownerDetailsData') || {}).items;
@@ -201,8 +206,31 @@ pruefe('Modernisierung: alle sechs Stufen deutsch', ['fiveYears', 'fiveToTenYear
   .every((x) => /^(vor|nie)/.test(A.optionText('modernizations.roof', { value: x, label: x }).text)));
 pruefe('echte deutsche Beschriftung des Partners gewinnt', A.optionText('property.type', { value: 'apartment', label: 'Wohnung' }).text === 'Wohnung');
 pruefe('unbekannter Schlüssel: lesbar, als „weitere Angabe“ markiert', A.optionText('x.y', { value: 'newThing', label: 'newThing' }).text === 'weitere Angabe (new thing)');
-pruefe('Pflichtfeld nach Bedingung (Energieklasse nur mit Ausweis)', (() => { const d = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/live-definition-voll.json'), 'utf8')).data;
-  return A.pflicht(d, 'construction.energyEfficiencyClass', { construction: { energyCertificate: 'available' } }) && A.pflicht(d, 'objectDetails.propertyMonument', {}) && !A.pflicht(d, 'valuation.valuationDateComments', {}); })());
+for (const datei of ['live-definition-voll-20261116.json', 'live-definition-voll.json']) {
+  pruefe('Pflichtfeld nach Bedingung (Energieklasse nur mit Ausweis), ' + datei, (() => { const d = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/' + datei), 'utf8')).data;
+    return A.pflicht(d, 'construction.energyEfficiencyClass', { construction: { energyCertificate: 'available' } }) && !A.pflicht(d, 'construction.energyEfficiencyClass', { construction: { energyCertificate: 'notAvailable' } })
+      && A.pflicht(d, 'objectDetails.propertyMonument', {}) && !A.pflicht(d, 'valuation.valuationDateComments', {}); })());
+}
+/* v6900 · Revision 2026-12-01.2: bedingte Pflicht im obersten schema.allOf (gemessen 08.12.2026, Sachsenstraße: Partner lehnte ab, UI meldete „alle gefüllt“) */
+{
+  const dN = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/live-definition-voll.json'), 'utf8')).data;
+  const dL = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/live-definition-lite.json'), 'utf8')).data;
+  pruefe('Revision 2026-12-01.2 abgelegt (Bedingungen im obersten allOf)', dN.metadata.revision === '2026-12-01.2' && (dN.schema.allOf || []).length >= 8 && !(A.schemaAn(dN.schema, 'construction') || {}).allOf);
+  pruefe('Wurzel-Bedingung: Sanierungsjahr nur mit Sanierung', A.pflicht(dN, 'construction.renovationsYearOfRenovations', { construction: { hasRenovations: 'yes' } })
+    && !A.pflicht(dN, 'construction.renovationsYearOfRenovations', { construction: { hasRenovations: 'no' } }) && !A.pflicht(dN, 'construction.renovationsYearOfRenovations', {}));
+  pruefe('Wurzel-Bedingung: Eigentümerdaten nur bei Miteigentum/Nichteigentümer', A.pflicht(dN, 'owner.ownerDetailsData', { owner: { ownershipType: 'notSoleOwner' } })
+    && !A.pflicht(dN, 'owner.ownerDetailsData', { owner: { ownershipType: 'soleOwner' } }));
+  pruefe('Wurzel-Bedingung: Umfang Grundriss nur mit Grundrissänderung (verschachtelt, drei Ebenen)', A.pflicht(dN, 'modernizations.floorPlan.scopeOfChanges', { modernizations: { floorPlan: { age: 'fiveYears' } } })
+    && !A.pflicht(dN, 'modernizations.floorPlan.scopeOfChanges', { modernizations: { floorPlan: { age: 'none' } } }));
+  pruefe('Wurzel-Bedingung lite: Beschreibung nur bei Wohnung/Gewerbe, Sanierungsjahr nur mit Sanierung', A.pflicht(dL, 'property.description', { property: { type: 'apartment' } })
+    && !A.pflicht(dL, 'property.description', { property: { type: 'singleFamilyHouse' } }) && A.pflicht(dL, 'renovation.year', { renovation: { hasRenovations: 'yes' } }) && !A.pflicht(dL, 'renovation.year', { renovation: { hasRenovations: 'no' } }));
+  /* Gegenprobe: ohne die Wurzel-Auswertung (nur Elternknoten) bliebe die Energieklasse frei - genau der gemessene Fehler */
+  const nurEltern = (d, pfad) => { const t = pfad.split('.'), l = t.pop(); const e = A.schemaAn(d.schema, t.join('.')); return !!(e && ((e.required || []).includes(l) || (e.allOf || []).some((x) => x.then && (x.then.required || []).includes(l)))); };
+  pruefe('Gegenprobe: reine Elternknoten-Prüfung übersieht die Energieklasse in 2026-12-01.2', nurEltern(dN, 'construction.energyEfficiencyClass') === false && A.pflicht(dN, 'construction.energyEfficiencyClass', { construction: { energyCertificate: 'available' } }) === true);
+  const uiQ = fs.readFileSync(path.join(WURZEL, 'frontend/js/gutachterpartner.js'), 'utf8');
+  const versteckt = A.felder(dN).flatMap((g) => g.fields).filter((f) => f.hidden === true || f.inputType === 'hidden').map((f) => A.feldPfad(f));
+  pruefe('versteckte Partnerfelder (Geokodierung) erscheinen nicht als Eingabe', versteckt.includes('property.address.latitude') && uiQ.includes('function verdeckt(f)') && uiQ.includes('if (ohneEingabe(f)) return;'));
+}
 const dir = ev.liteZuDirekt({ property: { type: 'commercialProperty', description: 'Büro / Bank / Praxis', constructionYear: 1984, address: { streetName: 'A', streetNumber: '1', postalCode: '10115', city: 'Berlin', country: 'DE' } },
   modernizations: { roof: 'none' }, renovation: { hasRenovations: 'no' }, requester: { title: 'company', companyName: 'X', firstName: 'a', lastName: 'b', email: 'e@example.com', phoneNumber: '1', acceptPrivacy: true, leadSource: 'other', address: { city: 'Berlin' } } }, 'k1');
 pruefe('Direktweg: Rumpf nach Direct-API (Adresse flach, requestDetails, Gewerbe-Schlüssel, ohne Formular-Zusätze)', dir.idempotencyKey === 'k1' && dir.property.streetName === 'A' && !dir.property.address
@@ -292,7 +320,7 @@ pruefe('Vereinbarung: noAssessment, postPay, Besichtigung → addonService, kein
   && GA.vereinbarungFuerPartner({}).addonService === 'none' && vb.taxPlausibilityCheckService === 'none' && /Express/.test(vb.generalComments));
 Object.keys(AG).forEach((k) => { if (envAlt[k] === undefined) delete process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; else process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = envAlt[k]; });
 pruefe('Backend überschreibt requester/agreement (mitAuftraggeber) bei Anlegen, Ändern, Direktweg und Auftrag', (route.match(/mitAuftraggeber\(/g) || []).length >= 4 && route.includes("if (art === 'voll') d.agreement = ga.vereinbarungFuerPartner"));
-pruefe('Kundendaten nur mit Zustimmung, Pflichtangaben geprüft, Preis im Backend gerechnet', route.includes("if (z.daten !== true)") && route.includes('kundePruefen(kunde)') && route.includes('ga.preisBerechnen(Object.assign('));
+pruefe('Kundendaten nur mit Zustimmung, Pflichtangaben geprüft, Preis im Backend gerechnet', route.includes("if (z.daten !== true)") && route.includes('kundePruefen(kunde, ') && route.includes('ga.preisBerechnen(Object.assign('));
 pruefe('UI: Beauftragen erst ohne offene Pflichtangaben (Entwurf jederzeit)', ui.includes('Bitte zuerst alle Pflichtangaben füllen') && ui.includes('var offen = offeneJeReiter(), erster'));
 pruefe('UI: Kundenfelder statt requester-Feldern, requester/agreement vom Server', ui.includes('function vomServer(p)') && ui.includes('Meine Angaben dürfen zur Beauftragung an Junker Solution und den beauftragten Gutachter übermittelt werden'));
 const altApp = process.env.APP_URL, altMail = process.env.GUTACHTEN_AUFTRAG_MAIL;
@@ -306,6 +334,191 @@ pruefe('keine echte Mail von Staging (info@ unterdrückt, Testadresse nie über 
 delete process.env.GUTACHTEN_BEAUFTRAGUNG_AKTIV;
 pruefe('Schalter: verbindliches Absenden an gutachten.org Standard AUS (Status „bestellt“)', GA.beauftragungAktiv() === false && route.includes("const anPartner = b.beauftragen === true && ga.beauftragungAktiv();")
   && route.includes("(anPartner ? 'beauftragt' : 'bestellt')"));
+
+/* ── G v6900 · Vertrag 0.2.0 (08.12.2026): kein Mittelwert, Mail-Meldung des Partners ── */
+console.log('G  Ergebnis ohne Mittelwert, Mail-Meldung (evalionClient.ergebnisNormal / kundenMail)');
+/* v6910 · Marcel 08.12.2026: RND = MITTE der Spanne, kaufmaennisch auf ganze Jahre gerundet; die AfA des Partners bleibt 100 / Untergrenze */
+const n020 = ev.ergebnisNormal({ finalRangeRUL: '28 - 32', annualDepreciation: 3.57, lowerBoundRUL: 28, upperBoundRUL: 32 });
+pruefe('0.2.0: RND = Mitte der Spanne 28–32 → 30, AfA des Partners (3,57 = 100 / 28) bleibt unverändert', n020.rnd_jahre === 30 && n020.rnd_basis === 'mitte'
+  && n020.rnd_spanne_unten === 28 && n020.rnd_spanne_oben === 32 && n020.annualDepreciation === 3.57, JSON.stringify(n020));
+const n04224 = ev.ergebnisNormal({ finalRangeRUL: '33 - 37', lowerBoundRUL: 33, upperBoundRUL: 37, annualDepreciation: 3.03 });
+const n04225 = ev.ergebnisNormal({ finalRangeRUL: '18 - 22', lowerBoundRUL: 18, upperBoundRUL: 22, annualDepreciation: 5.56 });
+pruefe('26DP04224 (33–37) → 35, AfA 100 ÷ 35 = 2,86 %; 26DP04225 (18–22) → 20, AfA 5,00 %', n04224.rnd_jahre === 35 && Math.round(10000 / n04224.rnd_jahre) / 100 === 2.86
+  && n04225.rnd_jahre === 20 && Math.round(10000 / n04225.rnd_jahre) / 100 === 5, JSON.stringify([n04224.rnd_jahre, n04225.rnd_jahre]));
+const nUngerade = ev.ergebnisNormal({ lowerBoundRUL: 33, upperBoundRUL: 36 }), nUngerade2 = ev.ergebnisNormal({ lowerBoundRUL: 18, upperBoundRUL: 21 });
+pruefe('ungerade Breite: kaufmännisch gerundet (33–36 = 34,5 → 35; 18–21 = 19,5 → 20)', nUngerade.rnd_jahre === 35 && nUngerade2.rnd_jahre === 20, JSON.stringify([nUngerade.rnd_jahre, nUngerade2.rnd_jahre]));
+pruefe('nur Untergrenze bekannt: Untergrenze, so beschriftet', ev.ergebnisNormal({ lowerBoundRUL: 25 }).rnd_jahre === 25 && ev.ergebnisNormal({ lowerBoundRUL: 25 }).rnd_basis === 'untergrenze');
+pruefe('alte Ableitung im gespeicherten Ergebnis wird neu gerechnet (rnd_jahre 33 / untergrenze → 35 / mitte)',
+  ev.ergebnisNormal({ rnd_jahre: 33, rnd_basis: 'untergrenze', lowerBoundRUL: 33, upperBoundRUL: 37 }).rnd_jahre === 35);
+const nAlt = ev.ergebnisNormal({ finalRangeRUL: '12 - 16', finalAverageRUL: 10, lowerBoundRUL: 12, annualDepreciation: 8 });
+pruefe('alte Zeile mit Mittelwert bleibt beim Mittelwert (auch wenn er außerhalb der Spanne liegt)', nAlt.rnd_jahre === 10 && nAlt.rnd_basis === 'mittelwert');
+const nText = ev.ergebnisNormal({ finalRangeRUL: '22 - 26' });
+pruefe('nur Spannentext: Mitte aus dem Text (22–26 → 24)', nText.rnd_jahre === 24 && nText.rnd_basis === 'mitte');
+pruefe('ohne Zahl kein RND (leer, null, Text ohne Spanne)', ev.ergebnisNormal({}).rnd_jahre === undefined && ev.ergebnisNormal(null) === null && ev.ergebnisNormal({ finalRangeRUL: 'k. A.' }).rnd_jahre === undefined);
+/* Gegenprobe: der alte Normalisierer (Untergrenze, v6900) muss gegen die Regel rot werden, ebenso ein ungerundeter Mittelwert */
+const untergrenzeNormal = (e) => Object.assign({}, e, { rnd_jahre: Number(e.lowerBoundRUL), rnd_basis: 'untergrenze' });
+const ungerundetNormal = (e) => Object.assign({}, e, { rnd_jahre: (Number(e.lowerBoundRUL) + Number(e.upperBoundRUL)) / 2 });
+pruefe('Gegenprobe: Untergrenze (33 statt 35) wird erkannt', untergrenzeNormal({ lowerBoundRUL: 33, upperBoundRUL: 37 }).rnd_jahre !== n04224.rnd_jahre);
+pruefe('Gegenprobe: ungerundeter Mittelwert (34,5 statt 35) wird erkannt', ungerundetNormal({ lowerBoundRUL: 33, upperBoundRUL: 36 }).rnd_jahre !== nUngerade.rnd_jahre);
+pruefe('Mail-Meldung: nur boolean des Partners, sonst null (nie geraten)', ev.kundenMail({ customerEmailWillBeSentByEvalion: false }) === false
+  && ev.kundenMail({ customerEmailWillBeSentByEvalion: true }) === true && ev.kundenMail({ customerEmailWillBeSentByEvalion: 'false' }) === null && ev.kundenMail({}) === null && ev.kundenMail(null) === null);
+pruefe('Direktweg hält kunden_mail je Anfrage fest, Lesen führt zusammen statt zu ersetzen', route.includes('kunden_mail: ev.kundenMail(d)') && route.includes('COALESCE(ergebnis,jsonb_build_object()) || $5::jsonb')
+  && route.includes('result: ev.ergebnisNormal(d.result') && route.includes('result: ev.ergebnisNormal(z.ergebnis)'));   /* v6900b: auch die Liste (gemessen: Zeile ohne Jahreszahl) */
+const direktRumpf = ev.liteZuDirekt({ requester: { email: 'a@b.test', firstName: 'A', lastName: 'B', title: 'company', companyName: 'C', phoneNumber: '+49 1' }, property: { type: 'apartment', constructionYear: 1998 } }, 'dp-x');
+pruefe('Direktweg sendet nur Vertragsfelder (kein ungeprüfter Mail-Schalter, Vertrag: additionalProperties false)', Object.keys(direktRumpf).sort().join(',') === 'idempotencyKey,property,requestDetails,requester'
+  && Object.keys(direktRumpf.requester).every((k2) => ['title', 'firstName', 'lastName', 'companyName', 'email', 'phoneNumber', 'address'].includes(k2)) && direktRumpf.requester.email === 'a@b.test');
+pruefe('UI: Jahreszahl nur über rndJahre (rnd_jahre, Rückfall finalAverageRUL), Mitte und Untergrenze beschriftet', /function rndJahre\(r\)/.test(ui) && (ui.match(/finalAverageRUL/g) || []).length === 2
+  && ui.includes('Mitte der Spanne ') && ui.includes('untere Grenze der Spanne') && ui.includes('rechnet mit der Untergrenze'));
+/* v6910 · UI-Texte am echten Modul (vm, ohne DOM) */
+{
+  const vm = require('vm');
+  const fen = { addEventListener() {} };
+  const ctx = { window: fen, document: { readyState: 'loading', addEventListener() {} }, console, setTimeout, clearTimeout };
+  vm.createContext(ctx); vm.runInContext(ui, ctx);
+  const G = fen.DpGutachterpartner;
+  const herk = G._rndHerkunft(n04224), afaP = G._partnerAfaText(n04224, G._unsereAfa(G._rndJahre(n04224)));
+  pruefe('UI 26DP04224: „35 Jahre, Mitte der Spanne 33 bis 37“, AfA 2,86 %, Partner „rechnet mit der Untergrenze: 3,03 % (100 ÷ 33 Jahre)“',
+    G._rndJahre(n04224) === 35 && herk === 'Restnutzungsdauer, Mitte der Spanne 33 bis 37 Jahre' && Math.round(G._unsereAfa(35) * 100) / 100 === 2.86
+    && afaP === 'gutachten.org rechnet mit der Untergrenze: 3,03 % (100 ÷ 33 Jahre)', JSON.stringify([herk, afaP]));
+  pruefe('UI: Grundlage für den Reiter Steuer nennt die Spanne', G._rndZusatz(n04225) === 'Mitte der Spanne 18 bis 22 Jahre', G._rndZusatz(n04225));
+  pruefe('UI: Partner-AfA nicht auf der Untergrenze → „nennt“, gleich unserer → kein Zusatz',
+    G._partnerAfaText({ annualDepreciation: 4.1, rnd_spanne_unten: 33 }, 2.86) === 'gutachten.org nennt 4,10 %' && G._partnerAfaText({ annualDepreciation: 2.86 }, 100 / 35) === '');
+  pruefe('Gegenprobe UI: mit Untergrenze-Ergebnis stünde „untere Grenze“ statt „Mitte“', G._rndHerkunft(untergrenzeNormal({ lowerBoundRUL: 33, upperBoundRUL: 37 })).indexOf('Mitte') === -1);
+}
+
+/* ── H v6980 · Zahlungsart (Marcel 08.12.2026) und Boarding-Rahmen ── */
+console.log('H  Zahlungsart Vorkasse/Nach Erhalt, Kunde als Anfragender nur bei Vorkasse, Fenster im Boarding-Rahmen');
+{
+  const vm = require('vm');
+  /* echte Funktionen aus der Route (ohne DB): mitAuftraggeber und kundePruefen */
+  const stueck = (anfang) => { const i = route.indexOf(anfang); return route.slice(i, route.indexOf('\n}', i) + 2); };
+  const routeFn = (quelle, name) => { const c = { ga: GA }; vm.createContext(c); vm.runInContext('const EMAIL_RX = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;\n' + quelle + '\nthis.f = ' + name + ';', c); return c.f; };
+  const mitAuftraggeber = routeFn(stueck('function mitAuftraggeber('), 'mitAuftraggeber');
+  const kundePruefen = routeFn(stueck('function kundePruefen('), 'kundePruefen');
+  const AGH = { FIRMA: 'Muster Solution (Test)', VORNAME: 'Max', NACHNAME: 'Muster', STRASSE: 'Musterweg', HNR: '1', PLZ: '12345', ORT: 'Musterstadt', EMAIL: 'auftrag@muster.test', TELEFON: '+49 000 000' };
+  const envH = {}; Object.keys(AGH).forEach((k) => { envH[k] = process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = AGH[k]; });
+  const vkAlt = process.env.GUTACHTEN_VORKASSE_AKTIV;
+  const KUNDE = { vorname: 'Erika', nachname: 'Beispiel', strasse: 'Beispielweg', hnr: '7', plz: '33602', ort: 'Bielefeld', email: 'erika@beispiel.test', telefon: '+49 521 000' };
+
+  delete process.env.GUTACHTEN_VORKASSE_AKTIV;
+  const ausV = mitAuftraggeber('voll', {}, { zahlart: 'vorkasse' }, KUNDE);
+  pruefe('Schalter GUTACHTEN_VORKASSE_AKTIV Standard AUS: Wahl „vorkasse“ wird zu postPay, Anfragender bleibt Junker Solution', GA.vorkasseAktiv() === false
+    && GA.zahlartPruefen({ zahlart: 'vorkasse' }) === 'nach_erhalt' && ausV.agreement.paymentType === 'postPay' && ausV.requester.companyName === AGH.FIRMA, JSON.stringify(ausV.agreement));
+
+  process.env.GUTACHTEN_VORKASSE_AKTIV = 'true';
+  const v = mitAuftraggeber('voll', {}, { zahlart: 'vorkasse', besichtigung: 'aussen' }, KUNDE);
+  const n = mitAuftraggeber('voll', {}, { zahlart: 'nach_erhalt' }, KUNDE), o = mitAuftraggeber('voll', {}, {}, KUNDE), q = mitAuftraggeber('voll', {}, { zahlart: 'quatsch' }, KUNDE);
+  pruefe('Schalter an: Vorkasse → prePay mit dem KUNDEN als Anfragendem (Zahlungslink geht an ihn)', v.agreement.paymentType === 'prePay' && v.requester.email === KUNDE.email
+    && v.requester.lastName === 'Beispiel' && v.requester.title === 'other' && v.requester.address.streetNumber === '7' && v.requester.phoneNumber === KUNDE.telefon && !v.requester.companyName
+    && v.agreement.addonService === 'onSiteInspection', JSON.stringify(v.requester));
+  pruefe('Vorgabe Nach Erhalt (auch ohne oder mit unbekannter Wahl): postPay, Anfragender Junker Solution', [n, o, q].every((x) => x.agreement.paymentType === 'postPay' && x.requester.email === AGH.EMAIL && x.requester.companyName === AGH.FIRMA));
+  const lite = mitAuftraggeber('lite', {}, { zahlart: 'vorkasse' }, KUNDE);
+  pruefe('Ersteinschätzung bleibt ohne Kunde: lite immer Junker Solution, keine Vereinbarung (keine Kunden-Mail)', lite.requester.email === AGH.EMAIL && lite.agreement === undefined);
+  const firma = GA.requesterKunde(Object.assign({}, KUNDE, { firma: 'Beispiel GmbH' }));
+  pruefe('Kunde mit Firma: title company, companyName gesetzt; ohne Telefon oder Hausnummer kein Anfragender (null)', firma.title === 'company' && firma.companyName === 'Beispiel GmbH'
+    && GA.requesterKunde(Object.assign({}, KUNDE, { telefon: '' })) === null && GA.requesterKunde(Object.assign({}, KUNDE, { hnr: ' ' })) === null);
+  const fV = kundePruefen(Object.assign({}, KUNDE, { hnr: '', telefon: '' }), true).map((x) => x.path), fN = kundePruefen(Object.assign({}, KUNDE, { hnr: '', telefon: '' }), false);
+  pruefe('Pflicht bei Vorkasse: Hausnummer und Telefon (der Partner verlangt sie vom Anfragenden), bei Nach Erhalt nicht', fV.join(',') === 'kunde.hnr,kunde.telefon' && fN.length === 0, JSON.stringify(fV));
+  pruefe('Zahlungsstand ohne Zahlart nur aus der Meldung des Partners (26DP04230: awaitingPayment / paymentOutstanding → offen, sonst nichts)',
+    GA.zahlungsStand({ status: 'awaitingPayment', customerStatus: 'paymentOutstanding' }) === 'offen' && GA.zahlungsStand({ customerStatus: 'paymentOutstanding' }) === 'offen'
+    && GA.zahlungsStand({ status: 'ordered', customerStatus: 'ordered' }) === null && GA.zahlungsStand({}) === null && GA.zahlungsStand(null) === null);
+  /* Gegenproben an der echten Funktion */
+  const ohneVollWache = routeFn(stueck('function mitAuftraggeber(').replace("art === 'voll' && ga.zahlartPruefen", 'ga.zahlartPruefen'), 'mitAuftraggeber');
+  pruefe('Gegenprobe: ohne die Wache art === voll bekäme die Ersteinschätzung den Kunden als Anfragenden (erkannt)', ohneVollWache('lite', {}, { zahlart: 'vorkasse' }, KUNDE).requester.email === KUNDE.email);
+  const gaQuelle = fs.readFileSync(path.join(WURZEL, 'backend/src/services/gutachtenAuftrag.js'), 'utf8');
+  const gaLaden = (q) => { const m = { exports: {} }; new Function('module', 'exports', 'require', q)(m, m.exports, (x) => require(path.join(WURZEL, 'backend/src/services', x))); return m.exports; };
+  const festPre = gaLaden(gaQuelle.replace('paymentType: ZAHLARTEN[zahlartPruefen(auswahl)]', "paymentType: 'prePay'"));
+  pruefe('Gegenprobe: eine fest eingetragene Vorkasse bräche die Vorgabe Nach Erhalt (erkannt), die echte Datei hält sie', festPre.vereinbarungFuerPartner({}).paymentType === 'prePay'
+    && gaLaden(gaQuelle).vereinbarungFuerPartner({}).paymentType === 'postPay');
+  /* v7090 · gemessene Statusfolge 08.12.2026 (26DP04231, prePay): awaitingPayment/paymentOutstanding → ordered/ordered nach der Stripe-Zahlung */
+  const VOR = { status: 'awaitingPayment', customerStatus: 'paymentOutstanding' }, NACH = { status: 'ordered', customerStatus: 'ordered' };
+  pruefe('v7090 Vorkasse: awaitingPayment → offen, ordered (auch appraisalInProgress/appraisalSent) → bezahlt, canceled/draft → nichts',
+    GA.zahlungsStand(VOR, 'vorkasse') === 'offen' && GA.zahlungsStand(NACH, 'vorkasse') === 'bezahlt'
+    && GA.zahlungsStand({ status: 'ordered', customerStatus: 'appraisalInProgress' }, 'vorkasse') === 'bezahlt' && GA.zahlungsStand({ status: 'ordered', customerStatus: 'appraisalSent' }, 'vorkasse') === 'bezahlt'
+    && GA.zahlungsStand({ status: 'canceled', customerStatus: 'cancelled' }, 'vorkasse') === null && GA.zahlungsStand({ status: 'draft' }, 'vorkasse') === null);
+  pruefe('v7090 Postpay bleibt „auf Rechnung“ (auch bei ordered), ohne Zahlart (Ersteinschätzung) kein „bezahlt“',
+    GA.zahlungsStand(NACH, 'nach_erhalt') === 'auf_rechnung' && GA.zahlungsStand({ status: 'appraisalSent' }, 'nach_erhalt') === 'auf_rechnung'
+    && GA.zahlungsStand(NACH) === null && GA.zahlungsStand(NACH, undefined) === null);
+  const T1 = '2026-12-08T09:30:00.000Z', T2 = '2026-12-08T14:05:00.000Z', T3 = '2026-12-10T08:00:00.000Z';
+  const z1 = GA.zahlungFortschreiben(null, VOR, 'vorkasse', T1), z2 = GA.zahlungFortschreiben(z1, NACH, 'vorkasse', T2);
+  const z3 = GA.zahlungFortschreiben(z2, { status: 'ordered', customerStatus: 'appraisalSent' }, 'vorkasse', T3), z4 = GA.zahlungFortschreiben(z3, {}, 'vorkasse', T3);
+  pruefe('v7090 Folge am Speicher: offen seit T1 → bezahlt am T2 (erster Abruf mit dem Wechsel), späterer Abruf überschreibt das Datum nicht, Stand ohne Aussage lässt ihn stehen',
+    z1.stand === 'offen' && z1.offen_seit === T1 && z1.bezahlt_am === null && z2.stand === 'bezahlt' && z2.bezahlt_am === T2 && z2.offen_seit === T1
+    && z2.partner_status === 'ordered' && z3.bezahlt_am === T2 && z3.gelesen_am === T3 && z4 === z3, JSON.stringify([z1, z2, z3]));
+  const p1 = GA.zahlungFortschreiben(null, VOR, 'nach_erhalt', T1), p2 = GA.zahlungFortschreiben(p1, NACH, 'nach_erhalt', T2);
+  pruefe('v7090 Postpay am Speicher: auf Rechnung, nie bezahlt_am', p2.stand === 'auf_rechnung' && p2.bezahlt_am === null && p2.offen_seit === null);
+  /* zahlungMerken an der echten Funktion mit nachgebauter DB */
+  const fakeQ = (zeile) => { const log = []; const q = async (sql, par) => { log.push({ sql, par }); return /^\s*SELECT/i.test(sql) ? (zeile ? { rowCount: 1, rows: [zeile] } : { rowCount: 0, rows: [] }) : { rowCount: 1 }; }; q.log = log; return q; };
+  const qV = fakeQ({ alt: z1, zahlart: 'vorkasse' }), mV = await GA.zahlungMerken(qV, 'rid-5', NACH);
+  const qP = fakeQ({ alt: null, zahlart: null }), mP = await GA.zahlungMerken(qP, 'rid-x', NACH);
+  const qL = fakeQ(null), mL = await GA.zahlungMerken(qL, 'rid-lite', NACH);
+  const upd = qV.log.find((x) => /^\s*UPDATE gutachter_anfragen/.test(x.sql));
+  pruefe('v7090 zahlungMerken: Auftrag 5 (Vorkasse, vorher offen) speichert bezahlt in ergebnis.zahlung, Auftrag ohne Zahlart = auf Rechnung, Anfrage ohne Auftrag schreibt nichts',
+    mV && mV.stand === 'bezahlt' && mV.offen_seit === T1 && upd && upd.par[0] === 'rid-5' && JSON.parse(upd.par[1]).stand === 'bezahlt' && /jsonb_build_object\('zahlung'/.test(upd.sql)
+    && /JOIN gutachten_auftraege/.test(qV.log[0].sql) && mP && mP.stand === 'auf_rechnung' && mL === null && qL.log.length === 1);
+  pruefe('v7090 Wege: „Stand abrufen“ der App (GET /anfragen/:rid → zeileFortschreiben) und des Admins (POST /:id/partnerstand) schreiben den Zahlungsstand fort, Listen und Sicht geben ihn aus',
+    /async function zeileFortschreiben[\s\S]{0,700}await ga\.zahlungMerken\(query, rid, d\)/.test(route) && /router\.get\('\/anfragen\/:rid'[\s\S]{0,500}zeileFortschreiben\(zeile\.request_id, r\)/.test(route)
+    && adminRoute.includes("zahlungMerken(query, z.request_id, d)") && adminRoute.includes("g.ergebnis->'zahlung' AS zahlung")
+    && route.includes('zahlung_info: (zeile && zeile.ergebnis && zeile.ergebnis.zahlung) || null') && route.includes('zahlung: (z.ergebnis && z.ergebnis.zahlung && z.ergebnis.zahlung.stand) || null')
+    && route.includes('if (anPartner) { await ga.zahlungMerken(query, zeile.request_id, pd)'));
+  {
+    const fen = { addEventListener() {} };
+    const ctx = { window: fen, document: { readyState: 'loading', addEventListener() {} }, console, setTimeout, clearTimeout };
+    vm.createContext(ctx); vm.runInContext(ui, ctx);
+    const G = fen.DpGutachterpartner;
+    const tB = G._statText({ status: 'ordered', zahlung: 'bezahlt', zahlung_info: { bezahlt_am: T2 }, umgebung: 'test' }), tO = G._statText({ status: 'awaitingPayment', zahlung: 'offen' }),
+      tR = G._statText({ status: 'ordered', zahlung: 'auf_rechnung' }), tL = G._statText({ status: 'initialAssessment' });
+    const texte = [tB, tO, tR, tL];
+    pruefe('v7090 App-Text: „beauftragt · bezahlt (festgestellt am 8.12.2026)“, „Zahlung offen“ (nicht doppelt), „auf Rechnung“, Ersteinschätzung ohne Zahlungszusatz, ohne „–“ und „;“',
+      tB === 'beauftragt · bezahlt (festgestellt am 8.12.2026) · Testumgebung' && tO === 'Zahlung offen' && tR === 'beauftragt · auf Rechnung' && tL === 'Ersteinschätzung liegt vor'
+      && texte.every((t) => !/[–;]/.test(t)), JSON.stringify(texte));
+  }
+  const adminUi = fs.readFileSync(path.join(WURZEL, 'frontend/admin/js/admin-gutachtenauftraege.js'), 'utf8');
+  pruefe('v7090 Admin › Gutachtenaufträge: Zahlung offen / bezahlt am … / auf Rechnung in der Spalte Gutachten-RND (Stand)', adminUi.includes('function zahlungHtml(a)') && adminUi.includes("+ zahlungHtml(a);")
+    && adminUi.includes("paymentOutstanding: 'Zahlung offen'") && adminUi.includes(' (erster Abruf nach der Zahlung)'));
+  /* Gegenproben an der echten Datei */
+  const ohneDatumsSperre = gaLaden(gaQuelle.replace("if (stand === 'bezahlt' && !z.bezahlt_am) z.bezahlt_am = jetzt;", "if (stand === 'bezahlt') z.bezahlt_am = jetzt;"));
+  pruefe('Gegenprobe: ohne Sperre würde ein späterer Abruf das Bezahlt-Datum verschieben (erkannt)',
+    ohneDatumsSperre.zahlungFortschreiben(ohneDatumsSperre.zahlungFortschreiben(z1, NACH, 'vorkasse', T2), NACH, 'vorkasse', T3).bezahlt_am === T3);
+  const ohneZahlartWache = gaLaden(gaQuelle.replace("if (zahlart === 'vorkasse' && (NACH_ZAHLUNG", "if ((NACH_ZAHLUNG"));
+  pruefe('Gegenprobe: ohne die Wache zahlart === vorkasse hieße jede beauftragte Ersteinschätzung „bezahlt“ (erkannt)', ohneZahlartWache.zahlungsStand(NACH) === 'bezahlt');
+  const ohneRechnung = gaLaden(gaQuelle.replace("  if (zahlart === 'nach_erhalt') return 'auf_rechnung';\n", ''));
+  pruefe('Gegenprobe: ohne die Postpay-Zeile wäre ein Postpay-Auftrag im Status awaitingPayment „offen“ (erkannt)', ohneRechnung.zahlungsStand(VOR, 'nach_erhalt') === 'offen');
+  if (vkAlt === undefined) delete process.env.GUTACHTEN_VORKASSE_AKTIV; else process.env.GUTACHTEN_VORKASSE_AKTIV = vkAlt;
+  Object.keys(AGH).forEach((k) => { if (envH[k] === undefined) delete process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; else process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = envH[k]; });
+
+  pruefe('Route: Zahlungsart geprüft gespeichert (auswahl.zahlart), Antwort mit zahlart/zahlung/zahlung_an, GET /preise meldet vorkasse_aktiv, Liste mit customer_status/zahlung',
+    route.includes('auswahl.zahlart = ga.zahlartPruefen(b.auswahl)') && route.includes("zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd, auswahl.zahlart)") && route.includes('vorkasse_aktiv: ga.vorkasseAktiv()')
+    && route.includes('customer_status: d.customerStatus || null') && route.includes("mitAuftraggeber('voll', daten, auswahl, kunde)"));
+  pruefe('Mail an Marcel nennt die Zahlungsart', fs.readFileSync(path.join(WURZEL, 'backend/src/services/gutachtenAuftrag.js'), 'utf8').includes("'Zahlung: ' + (zahlartPruefen(auftrag.auswahl) === 'vorkasse'"));
+  pruefe('UI: Zahlungsart nur mit Schalter (st.vorkasse), Vorgabe „Nach Erhalt“ angehakt, Hinweis auf den Zahlungslink, Status „Zahlung offen“',
+    ui.includes('if (!st.vorkasse) return') && ui.includes('value="nach_erhalt" checked') && !ui.includes('value="vorkasse" checked') && ui.includes('schickt dir den Zahlungslink per E-Mail')
+    && ui.includes("awaitingPayment: 'Zahlung offen'") && ui.includes('zahlart: zahlart() }'));
+  /* Fenster: Boarding-Rahmen, schließt nur über ×/Schließen/Esc */
+  pruefe('UI: Boarding-Rahmen (Markenleiste DealPilot, PRE-FLIGHT · BOARDING, Gold-Kopf mit Kicker)', ui.includes('class="gp-brand"') && ui.includes('PRE-FLIGHT · BOARDING') && ui.includes('class="gp-hero"')
+    && ui.includes('RESTNUTZUNGSDAUER · ERSTEINSCHÄTZUNG') && ui.includes('RESTNUTZUNGSDAUER · GUTACHTEN'));
+  const stilBlock = ui.slice(ui.indexOf('function stilEinmal()'), ui.indexOf('function fenster('));
+  const hartesGold = (stilBlock.match(/#(c9a84c|e8cc7a|b8932f)(?![0-9a-f])/gi) || []).length, tokenGold = (stilBlock.match(/var\(--wl-(c9a84c|e8cc7a|b8932f), #(c9a84c|e8cc7a|b8932f)\)/gi) || []).length;
+  pruefe('UI: Gold im Fensterstil nur über var(--wl-…) (Whitelabel)', hartesGold === tokenGold && tokenGold > 0, hartesGold + ' Gold-Literale, ' + tokenGold + ' davon als Token');
+  /* Klick daneben: am echten Modul mit nachgebautem DOM */
+  const fensterQuelle = ui.slice(ui.indexOf('function fenster('), ui.indexOf('function escZu('));
+  const klickDaneben = (quelle) => {
+    let handler = null, entfernt = false;
+    const o = { id: '', className: '', innerHTML: '', addEventListener: (t, f) => { if (t === 'click') handler = f; }, remove: () => { entfernt = true; } };
+    const c = { document: { createElement: () => o, body: { appendChild() {} }, addEventListener() {}, removeEventListener() {} }, el: (i) => (i === 'gp-overlay' ? (entfernt ? null : o) : { onclick: null }),
+      esc: (x) => x, MARKE: 'gutachten.org', LOGO: '', schliessen: () => { entfernt = true; }, stilEinmal() {}, escZu() {} };
+    vm.createContext(c); vm.runInContext(quelle + '\nthis.f = fenster;', c);
+    c.f('voll'); entfernt = false;   /* fenster() raeumt zu Beginn ein altes Fenster ab */
+    let gestoppt = false;
+    if (handler) handler({ target: o, stopPropagation: () => { gestoppt = true; } });
+    return { entfernt, gestoppt };
+  };
+  const echt = klickDaneben(fensterQuelle);
+  pruefe('Klick daneben schließt das Fenster nicht (echte fenster(), Klick auf den Hintergrund)', echt.entfernt === false && echt.gestoppt === true, JSON.stringify(echt));
+  const kaputt = klickDaneben(fensterQuelle.replace('if (e.target === o) e.stopPropagation();', 'if (e.target === o) schliessen();'));
+  pruefe('Gegenprobe: schlösse der Hintergrund-Klick, würde es erkannt', kaputt.entfernt === true);
+  pruefe('× und Esc schließen (gp-zu → schliessen, keydown Escape)', fensterQuelle.includes("el('gp-zu').onclick = schliessen;") && ui.includes("function escZu(e) { if (e.key === 'Escape' && el('gp-overlay')) schliessen(); }"));
+}
 
 /* ── D Live gegen die TEST-Umgebung ─────────────────────────────────── */
 if (arg('live')) {
@@ -362,10 +575,11 @@ if (arg('live')) {
       A.setzen(data, 'requester.acceptPrivacy', true);
       const t0 = Date.now();
       const r = await ev.api.direkt(ev.liteZuDirekt(data, ev.idemSchluessel('dp-pruef-lite')));
-      const dd = (r.body && r.body.data) || {}, res = dd.result;
-      pruefe('Lite ' + (i + 1) + ' (Direktweg): 201 mit Ergebnis sofort', r.status === 201 && res && res.finalAverageRUL > 0, r.status + ' ' + JSON.stringify(r.body).slice(0, 400));
+      const dd = (r.body && r.body.data) || {}, res = ev.ergebnisNormal(dd.result);
+      pruefe('Lite ' + (i + 1) + ' (Direktweg): 201 mit Ergebnis sofort', r.status === 201 && res && res.rnd_jahre > 0, r.status + ' ' + JSON.stringify(r.body).slice(0, 400));
+      console.log('       customerEmailWillBeSentByEvalion = ' + JSON.stringify(dd.customerEmailWillBeSentByEvalion));
       ids.push({ art: 'lite direkt', fall: fall.objart + ' ' + fall.str + ' ' + fall.hnr + ', ' + fall.ort + ', Bj ' + fall.baujahr, requestId: dd.evalionRequestId, nummer: dd.evalionRequestNumber,
-        status: 'Ergebnis nach ' + (Date.now() - t0) + ' ms', rnd: res && res.finalAverageRUL, afa: res && res.annualDepreciation, spanne: res && res.finalRangeRUL });
+        status: 'Ergebnis nach ' + (Date.now() - t0) + ' ms', rnd: res && res.rnd_jahre, afa: res && res.annualDepreciation, spanne: res && res.finalRangeRUL });
     }
     for (let i = 0; i < n && arg('formularweg'); i++) {
       const fall = faelle[i % faelle.length];
@@ -378,10 +592,10 @@ if (arg('live')) {
       if (!c.ok) continue;
       const rid = c.body.data.requestId;
       const s = await ev.api.absenden(rid, c.etag, ev.idemSchluessel('dp-pruef-absenden'));
-      const res = s.body && s.body.data && s.body.data.result;
-      pruefe('Lite ' + (i + 1) + ': absenden (200) mit Ergebnis', s.ok && res && res.finalAverageRUL > 0, s.status + ' ' + JSON.stringify(s.body).slice(0, 400));
+      const res = ev.ergebnisNormal(s.body && s.body.data && s.body.data.result);
+      pruefe('Lite ' + (i + 1) + ': absenden (200) mit Ergebnis', s.ok && res && res.rnd_jahre > 0, s.status + ' ' + JSON.stringify(s.body).slice(0, 400));
       ids.push({ art: 'lite', fall: fall.objart + ' ' + fall.str + ' ' + fall.hnr + ', ' + fall.ort + ', Bj ' + fall.baujahr, requestId: rid, nummer: c.body.data.requestNumber,
-        status: s.body && s.body.data && s.body.data.status, rnd: res && res.finalAverageRUL, afa: res && res.annualDepreciation, spanne: res && res.finalRangeRUL });
+        status: s.body && s.body.data && s.body.data.status, rnd: res && res.rnd_jahre, afa: res && res.annualDepreciation, spanne: res && res.finalRangeRUL });
       const l = await ev.api.lesen(rid);
       pruefe('Lite ' + (i + 1) + ': Stand lesen (200)', l.ok && l.body.data.requestId === rid, l.status);
     }

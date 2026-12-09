@@ -210,7 +210,18 @@ async function _kontingentJetzt(ctx, moeglich) {
 const HINWEIS_ANGEBOTE = 'Angebote der Suche. link_angebot öffnet das Inserat, eine Anfrage an den Anbieter stellt der Nutzer dort (ImmoMetrica liefert '
   + 'keine Kontaktdaten und keinen eigenen Anfrage-Link). Übernehmen nach DealPilot: immometrica_uebernehmen mit suche_id und angebot_id '
   + '(Vorschau mit kostenlosem Quick-Check, angelegt erst nach dem Ja). Dieselbe Seite kommt 24 Stunden lang aus DealPilot, ohne neuen Abruf. '
+  + 'Mehrere auf einmal einschätzen: grob_aufruf (akquise_grobeinschaetzung mit suche_id und angebot_ids, kostenlos, kein neuer Abruf). '
   + 'Keine Portalnamen nennen.';
+
+/* v7140 · Demo Akquise Schritt 1 „Alle grob einschätzen“: die Angebote dieser Seite, die noch nicht in DealPilot sind (höchstens 10),
+   gehen an akquise_grobeinschaetzung. Die liest nur den 24-Stunden-Speicher dieser Suche, also kein Abruf und nichts gezählt. */
+const GROB_MAX = 10;
+function grobAufruf(sucheId, liste) {
+  const ids = (liste || []).filter((x) => x && x.angebot_id && !x.in_dealpilot).map((x) => x.angebot_id).slice(0, GROB_MAX);
+  if (!ids.length) return undefined;
+  return { name: 'akquise_grobeinschaetzung', arguments: { suche_id: String(sucheId), angebot_ids: ids },
+    wort: ids.length === 1 ? 'Grob einschätzen' : 'Alle ' + ids.length + ' grob einschätzen' };
+}
 
 /** Kern für immometrica_angebote und immometrica_treffer mit suche_id. bestaetigt: der Nutzer hat die Rückfrage bejaht (Einmal-Token). */
 async function angeboteHolen(ctx, a, bestaetigt) {
@@ -228,7 +239,7 @@ async function angeboteHolen(ctx, a, bestaetigt) {
     return { ok: true, nur_lesen: bestaetigt ? undefined : true, art: 'immometrica', ansicht: 'angebote', suche_id: String(a.suche_id), suche_name: c.suche_name || undefined,
       anzahl: liste.length, insgesamt: c.count != null ? c.count : undefined, weitere_seite: c.next ? (seite || 1) + 1 : undefined,
       treffer: liste.slice(0, max), treffer_weitere: liste.length > max ? liste.length - max : undefined,
-      aus_cache: true, abgerufen_at: c.abgerufen_at, gezaehlt: 0,
+      aus_cache: true, abgerufen_at: c.abgerufen_at, gezaehlt: 0, grob_aufruf: grobAufruf(a.suche_id, liste.slice(0, max)),
       kontingent: await _kontingentJetzt(ctx, 0),
       kontingent_text: 'Aus DealPilot (abgerufen am ' + _zeit(c.abgerufen_at) + '), kein neuer Abruf, nichts gezählt.', hinweis: HINWEIS_ANGEBOTE };
   }
@@ -262,7 +273,7 @@ async function angeboteHolen(ctx, a, bestaetigt) {
   return { ok: true, nur_lesen: bestaetigt ? undefined : true, art: 'immometrica', ansicht: 'angebote', suche_id: String(a.suche_id), suche_name: suche ? suche.name : undefined,
     anzahl: liste.length, insgesamt: r.count != null ? r.count : undefined, weitere_seite: r.next ? (seite || 1) + 1 : undefined,
     treffer: liste.slice(0, max), treffer_weitere: liste.length > max ? liste.length - max : undefined,
-    aus_cache: false, gezaehlt: b.gezaehlt, gezaehlt_aus_kopf: b.aus_kopf, ohne_rueckfrage: !bestaetigt ? true : undefined,
+    aus_cache: false, grob_aufruf: grobAufruf(a.suche_id, liste.slice(0, max)), gezaehlt: b.gezaehlt, gezaehlt_aus_kopf: b.aus_kopf, ohne_rueckfrage: !bestaetigt ? true : undefined,
     kontingent: nachher,
     kontingent_text: 'Abgerufen. ImmoMetrica hat ' + b.gezaehlt + (b.gezaehlt === 1 ? ' neues Angebot' : ' neue Angebote') + ' gezählt'
       + (b.aus_kopf ? '' : ' (ohne Zählerkopf als Obergrenze gebucht)') + '. '
@@ -473,4 +484,4 @@ function registrieren(eigene) {
 }
 
 module.exports = { WERKZEUGE, registrieren, immometrica_treffer, immometrica_uebernehmen, immometrica_angebote, immometrica_kontingent, immometrica_abruf_automatik,
-  angeboteHolen, cacheSchluessel, cacheAngebot, moeglichAuf, suchenHolen, treffer, link, OHNE_ZUGANG, AUTO_SCHLUESSEL, _setzeDeps, _suchenLeeren: () => _suchen.clear() };
+  angeboteHolen, cacheSchluessel, cacheAngebot, moeglichAuf, grobAufruf, GROB_MAX, suchenHolen, treffer, link, OHNE_ZUGANG, AUTO_SCHLUESSEL, _setzeDeps, _suchenLeeren: () => _suchen.clear() };

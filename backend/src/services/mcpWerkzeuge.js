@@ -775,6 +775,7 @@ require('./mcp/immometrica').registrieren(EIGENE);   /* v6080 · ImmoMetrica: Su
 require('./mcp/gefuehrt').registrieren(EIGENE);   /* v6080 · geführte Eingabe der App (services/mcp/gefuehrt.js) */
 require('./mcp/mieterhoehung').registrieren(EIGENE);   /* v6240 · Mietleiter und Mieterhöhung eintragen, Kern mietpotenzial-kern (services/mcp/mieterhoehung.js) */
 require('./mcp/pipeline').registrieren(EIGENE);   /* v6150 · Akquise-Pipeline: Status setzen, verwerfen, Fall anlegen (services/mcp/pipeline.js) */
+require('./mcp/grob').registrieren(EIGENE);   /* v7120 · Akquise: Grobeinschätzung mehrerer Anzeigen, vormerken, Gegenprüfung Anzeige gegen Exposé (services/mcp/grob.js) */
 require('./mcp/waechter').registrieren(EIGENE);   /* v6150 · ImmoMetrica-Wächter je Suchauftrag (services/mcp/waechter.js) */
 require('./mcp/linien').registrieren(EIGENE);
 require('./mcp/hilfe').registrieren(EIGENE);   /* v6430 · hilfe_suchen: ganze Hilfe, Glossar, Videos, Atlas, Sprünge, Ansicht (services/mcp/hilfe.js) */
@@ -895,6 +896,7 @@ async function _aufrufen(zugang, name, args, basis, opt) {
   const ctx = ctxAus(zugang, basis);
   let ergebnis;
   const kanal = B.kanalSchluessel(zugang);
+  ctx._kanal = kanal;   /* v7170 · Folge-Token aus einem Werkzeug (akquise_anfragen: „gesendet“ melden ohne zweite Rückfrage) */
   const pflichtig = (w.stufe === 'schreiben' || w.stufe === 'kostet') && opt.intern !== true;
 
   /* Objektgrenze des Plans: schon vor der Rückfrage (wie POST /objects) */

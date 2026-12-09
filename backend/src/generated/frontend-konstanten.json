@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-07T18:23:42.068Z",
+ "erzeugt_am": "2026-12-09T08:04:21.485Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "90de83ca829359d9",
-  "index-html": "6365f13bef5fd302",
+  "storage": "19b0aec335cbaa76",
+  "index-html": "4cd6977ff10cbb29",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -636,6 +636,8 @@
    "_haus_score",
    "nk_vorauszahlung",
    "_vivi",
+   "_mb_uebernahme",
+   "_mb_ausgeblendet",
    "ds2_zustand",
    "ds2_energie",
    "ds2_mietausfall",
@@ -753,6 +755,7 @@
    "erb_restlz",
    "erb_zs_ang",
    "erb_entsch",
+   "erbbauzins_bestehen_bleibt",
    "baustatus",
    "bgf",
    "standardstufe",
@@ -769,6 +772,8 @@
    "vgf_wohnlage",
    "vgf_ausstattung",
    "gemarkung_eigen",
+   "flurstueck_herkunft",
+   "flurstuecke_kataster",
    "vollgeschosse",
    "nhk_haus",
    "nhk_geschosse",
@@ -776,6 +781,8 @@
    "hinterland_qm",
    "hinterland_eur_qm",
    "hinterland_rentierlich",
+   "hinterland_art",
+   "hinterland_herkunft",
    "garagen_bgf_qm",
    "garagen_stufe",
    "garagen_baujahr",
@@ -790,6 +797,7 @@
    "ausst_sanitaer",
    "ausst_heizung",
    "ausst_technik",
+   "ausst_anteile",
    "bes_bauteile",
    "btl_gauben",
    "btl_balkone",
@@ -892,7 +900,7 @@
    {
     "id": "wert_soll",
     "kind": "text",
-    "label": "Wert nach Sanierung (optional · stabilisiert)"
+    "label": "Wert nach Sanierung (für den LTV nach Sanierung)"
    },
    {
     "id": "kaufdat",
@@ -937,7 +945,7 @@
    {
     "id": "svwert",
     "kind": "text",
-    "label": "Marktwert / Verkehrswert (Herkunft daneben wählen)"
+    "label": "Marktwert / Verkehrswert (Herkunft unten)"
    },
    {
     "id": "svw_herkunft",
@@ -964,7 +972,7 @@
       "text": "eigene Schätzung"
      }
     ],
-    "label": "Herkunft"
+    "label": "Herkunft des Werts"
    },
    {
     "id": "makrolage",
@@ -2798,6 +2806,21 @@
     "label": "Entschädigung bei Zeitablauf (%)"
    },
    {
+    "id": "erbbauzins_bestehen_bleibt",
+    "kind": "select",
+    "optionen": [
+     {
+      "wert": "ja",
+      "text": "ja · vereinbart nach § 9 Abs. 3 ErbbauRG"
+     },
+     {
+      "wert": "nein",
+      "text": "nein · fällt in der Versteigerung weg"
+     }
+    ],
+    "label": "Erbbauzins bleibt nach einer Versteigerung bestehen"
+   },
+   {
     "id": "baustatus",
     "kind": "select",
     "optionen": [
@@ -3010,18 +3033,22 @@
    {
     "id": "hinterland_eur_qm",
     "kind": "text",
-    "label": "Wertansatz Hinterland (€/m²)"
+    "label": "Wertansatz Hinterland (€/m²) berechnen"
    },
    {
-    "id": "hinterland_rentierlich",
+    "id": "hinterland_art",
     "kind": "select",
     "optionen": [
      {
-      "wert": "ja",
-      "text": "ja · wird vermietet oder verpachtet"
+      "wert": "teilflaeche",
+      "text": "selbständig nutzbare Teilfläche · z. B. bebaubar (§ 41)"
+     },
+     {
+      "wert": "verpachtet",
+      "text": "verpachtet oder vermietet · eigener Ertrag"
      }
     ],
-    "label": "Zusatzfläche ist rentierlich"
+    "label": "Art der Zusatzfläche"
    },
    {
     "id": "garagen_bgf_qm",
@@ -4216,7 +4243,7 @@
      },
      {
       "h": "Die Bewertung: eine Karte, drei Prüfsteine",
-      "text": "Sind alle Pflichtfelder gefüllt, zeigt der Quick-Check seine Bewertung in einer Karte, von oben nach unten:\n\n1 · Urteil, Score, Stufe und eine Handlung, dazu die Lageklasse A · B · C mit ihrem Ziel. Die Handlung folgt dem Score:\n• ab 70: Starker Kauf, empfehlenswert. Liegt der Kaufpreis über dem Marktwert, heißt es stattdessen „verhandeln nötig“.\n• 50–69: Kauf möglich, verhandeln nötig, wenn der Preis ein Hebel ist, sonst Kauf möglich, genauer prüfen mit der schwächsten Kennzahl als Grund.\n• 35–49: Nur mit Nachbesserung tragfähig\n• unter 35: Finger weg, weitersuchen\nVerfehlt die Bruttomietrendite das Ziel deiner Lageklasse, heißt es Nicht kaufen, Rendite unter deinem Ziel, auch bei gutem Score. Passt das Objekt (Lage-Ziel erfüllt, Preis nicht über dem Marktwert) und scheitert es nur am negativen Cashflow, heißt es Objekt passt, Finanzierung prüfen, mit dem Eigenkapital, das den Cashflow auf null bringt.\n\n2 · Drei Prüfsteine, der Preis gegen die Spanne der DealPilot-Marktbewertung (in der Spanne „im Rahmen des Marktes“, ohne Vor- oder Nachteil), die Bruttomietrendite gegen das Ziel der Lageklasse und die Finanzierung (Cashflow und DSCR gegen deine Schwellen).\n\n3 · Zielkaufpreis, was der Preis sein müsste: Rendite-Ziel, Cashflow null mit deiner Finanzierung und, wenn abgerufen, der Marktwert nach Angebotsabschlag. Die Grenze, die greift, ist hervorgehoben. Ein Verhandlungsrahmen, kein Wert.\n\n4 · Angesetzte Miete, mit Kappungsgrenze und Mietpreisbremse der Gemeinde (nächster Abschnitt).\n\nDer Kommentar des Co-Piloten steht zugeklappt darunter. Sind alle Pflichtfelder gefüllt, startet er von selbst."
+      "text": "Sind alle Pflichtfelder gefüllt, zeigt der Quick-Check seine Bewertung in einer Karte, von oben nach unten:\n\n1 · Urteil, Score, Stufe und eine Handlung, dazu die Lageklasse A · B · C mit ihrem Ziel. Die Handlung folgt dem Score:\n• ab 70: Starker Kauf, empfehlenswert. Liegt der Kaufpreis über dem Marktwert, heißt es stattdessen „verhandeln nötig“.\n• 50–69: Kauf möglich, verhandeln nötig, wenn der Preis ein Hebel ist, sonst Kauf möglich, genauer prüfen mit der schwächsten Kennzahl als Grund.\n• 35–49: Nur mit Nachbesserung tragfähig\n• unter 35: Finger weg, weitersuchen\nVerfehlt die Bruttomietrendite das Ziel deiner Lageklasse, heißt es Nicht kaufen, Rendite unter deinem Ziel, auch bei gutem Score. Passt das Objekt (Lage-Ziel erfüllt, Preis nicht über dem Marktwert) und scheitert es nur am negativen Cashflow, heißt es Finanzierung trägt nicht. Mit mehr Eigenkapital prüfen, mit dem Eigenkapital, das den Cashflow auf null bringt. Die Farbe folgt der Stufe des Scores.\n\n2 · Drei Prüfsteine, der Preis gegen die Spanne der DealPilot-Marktbewertung (in der Spanne „im Rahmen des Marktes“, ohne Vor- oder Nachteil), die Bruttomietrendite gegen das Ziel der Lageklasse und die Finanzierung (Cashflow und DSCR gegen deine Schwellen).\n\n3 · Zielkaufpreis, was der Preis sein müsste: Rendite-Ziel, Cashflow null mit deiner Finanzierung und, wenn abgerufen, der Marktwert nach Angebotsabschlag. Die Grenze, die greift, ist hervorgehoben. Ein Verhandlungsrahmen, kein Wert.\n\n4 · Angesetzte Miete, mit Kappungsgrenze und Mietpreisbremse der Gemeinde (nächster Abschnitt).\n\nDer Kommentar des Co-Piloten steht zugeklappt darunter. Sind alle Pflichtfelder gefüllt, startet er von selbst."
      },
      {
       "h": "Miete, Mietpotenzial und Mietrecht",
@@ -4411,7 +4438,7 @@
      },
      {
       "h": "Alte Berichte wiederfinden",
-      "text": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an zwei Stellen:\n\n• Deal-Aktion → Abschnitt Marktberichte („Gespeicherte Berichte als PDF“): neueste zuerst, mit Datum, Uhrzeit und Marktwert. PDF abrufen lädt den Bericht herunter, ✕ löscht ihn endgültig. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf Verlauf ansehen.\n• Pilot-Analyse → Unter-Reiter Marktbericht-Verlauf. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt Marktbericht erstellen in den Reiter Objekt zur Box Marktbericht abrufen."
+      "text": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an drei Stellen:\n\n• Reiter Objekt → Box Marktbericht abrufen (auch im Modus „Selbst nutzen“, dort im Reiter Haus): in der Kopfzeile steht der letzte Bericht mit Datum, Stufe und Wert, dazu Ansehen und PDF. Alle Berichte (n) öffnet das Fenster mit der ganzen Liste: neueste zuerst, mit Stichtag, Ansehen, PDF, bei Stufe 3 Werte übernehmen und Ausblenden. Ausblenden löscht nichts: der Bericht bleibt gespeichert und steht im Fenster unter „Ausgeblendet“ mit wieder einblenden. Ein neuer Bericht der Stufe 3 fragt einmal, welche Werte in die Felder sollen (alt → neu, mit Haken je Zeile). Im Fenster stehen auch ältere Berichte an genau dieser Anschrift, die noch keinem Objekt gehören, mit diesem Objekt zuordnen.\n• Deal-Aktion (nur bei Kapitalanlage, aus der Kopfzeile mit in Deal-Aktion →) → Abschnitt Marktberichte: neueste zuerst, mit Datum, Uhrzeit und Marktwert. PDF abrufen lädt den Bericht herunter, ✕ blendet ihn aus (er bleibt gespeichert), Alle Berichte im Fenster öffnet dasselbe Fenster. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf Verlauf ansehen.\n• Pilot-Analyse → Unter-Reiter Marktbericht-Verlauf. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt Marktbericht erstellen in den Reiter Objekt zur Box Marktbericht abrufen."
      },
      {
       "h": "Verkehrswert ins Objekt übernehmen",
@@ -5989,6 +6016,7 @@
     "erbpacht",
     "erbbauzins",
     "erb_restlz",
+    "erbbauzins_bestehen_bleibt",
     "nutzungsart",
     "garagen",
     "stellpl_aussen",
@@ -6014,6 +6042,8 @@
     "hinterland_qm",
     "hinterland_eur_qm",
     "hinterland_rentierlich",
+    "hinterland_art",
+    "hinterland_herkunft",
     "garagen_bgf_qm",
     "garagen_stufe",
     "garagen_baujahr",
@@ -6028,6 +6058,7 @@
     "ausst_sanitaer",
     "ausst_heizung",
     "ausst_technik",
+    "ausst_anteile",
     "bes_bauteile",
     "btl_gauben",
     "btl_balkone",
@@ -6180,15 +6211,35 @@
     "risk": "Konservativ (sicherheitsorientiert)"
    }
   },
+  "detailgrad": [
+   {
+    "n": 1,
+    "name": "Einsteiger",
+    "unter": "Marktbericht Stufe 1 · Marktpreisindikation",
+    "fuer": "Nur die wichtigsten Felder je Reiter (rund 50). Der Rest rechnet mit deinen Standardwerten."
+   },
+   {
+    "n": 2,
+    "name": "Fortgeschritten",
+    "unter": "Marktbericht Stufe 2 · erweiterte Indikation",
+    "fuer": "Dazu Gewerke, Sanierung, Mietvertrag, zweites Darlehen und Erbbaurecht (rund 155 Felder)."
+   },
+   {
+    "n": 3,
+    "name": "Experte",
+    "unter": "Marktbericht Stufe 3 · Wertermittlung nach ImmoWertV",
+    "fuer": "Alle Felder, mit Mieterhöhung und Zielbild, Bauteilen und Sach- und Ertragswert, wie ein Gutachten."
+   }
+  ],
   "hilfe_gesamt": {
    "pilot": {
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 93,
+     "claude": 99,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 404,
+     "eintraege": 410,
      "rubriken": 20
     },
     "rubriken": [
@@ -6681,6 +6732,7 @@
          "c-tagesplan",
          "c-postfach",
          "c-partner_cockpit",
+         "c-partner_portal",
          "c-objekt_termine",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
@@ -6717,6 +6769,7 @@
          "c-track_record",
          "c-ablage",
          "c-partner_cockpit",
+         "c-partner_portal",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
          "c-objekt_energie",
@@ -6755,6 +6808,7 @@
          "c-vorgaben",
          "c-partner_anmerkung",
          "c-partner_uebergeben",
+         "c-partner_einladen",
          "c-mieterhoehung_schreiben",
          "c-bestaetigung",
          "c-loeschen"
@@ -6811,6 +6865,9 @@
          "c-mpi_ohne_objekt",
          "c-expose",
          "c-akquise",
+         "c-anzeigen_grob",
+         "c-anzeigen_anfragen",
+         "c-gegenpruefung",
          "c-pipeline",
          "c-waechter",
          "c-mpi_automatik",
@@ -6834,6 +6891,7 @@
          "c-hub_protokoll",
          "c-hub_aufnahme",
          "c-partner_aufgaben",
+         "c-partner_aufgabe_stellen",
          "c-todos",
          "c-objekt_termine",
          "c-hub"
@@ -7321,7 +7379,7 @@
       "id": "h-quickcheck-4",
       "r": "quickcheck",
       "frage": "Die Bewertung: eine Karte, drei Prüfsteine",
-      "a": "Sind alle Pflichtfelder gefüllt, zeigt der Quick-Check seine Bewertung in <strong>einer Karte</strong>, von oben nach unten:\n\n<strong>1 · Urteil</strong>, Score, Stufe und eine Handlung, dazu die Lageklasse A · B · C mit ihrem Ziel. Die Handlung folgt dem Score:\n• ab 70: <strong>Starker Kauf, empfehlenswert</strong>. Liegt der Kaufpreis über dem Marktwert, heißt es stattdessen „verhandeln nötig“.\n• 50–69: <strong>Kauf möglich, verhandeln nötig</strong>, wenn der Preis ein Hebel ist, sonst <strong>Kauf möglich, genauer prüfen</strong> mit der schwächsten Kennzahl als Grund.\n• 35–49: <strong>Nur mit Nachbesserung tragfähig</strong>\n• unter 35: <strong>Finger weg, weitersuchen</strong>\nVerfehlt die Bruttomietrendite das Ziel deiner Lageklasse, heißt es <strong>Nicht kaufen, Rendite unter deinem Ziel</strong>, auch bei gutem Score. Passt das Objekt (Lage-Ziel erfüllt, Preis nicht über dem Marktwert) und scheitert es nur am negativen Cashflow, heißt es <strong>Objekt passt, Finanzierung prüfen</strong>, mit dem Eigenkapital, das den Cashflow auf null bringt.\n\n<strong>2 · Drei Prüfsteine</strong>, der Preis gegen die Spanne der DealPilot-Marktbewertung (in der Spanne „im Rahmen des Marktes“, ohne Vor- oder Nachteil), die Bruttomietrendite gegen das Ziel der Lageklasse und die Finanzierung (Cashflow und DSCR gegen deine Schwellen).\n\n<strong>3 · Zielkaufpreis</strong>, was der Preis sein müsste: Rendite-Ziel, Cashflow null mit deiner Finanzierung und, wenn abgerufen, der Marktwert nach Angebotsabschlag. Die Grenze, die greift, ist hervorgehoben. Ein Verhandlungsrahmen, kein Wert.\n\n<strong>4 · Angesetzte Miete</strong>, mit Kappungsgrenze und Mietpreisbremse der Gemeinde (nächster Abschnitt).\n\nDer <strong>Kommentar des Co-Piloten</strong> steht zugeklappt darunter. Sind alle Pflichtfelder gefüllt, startet er von selbst.",
+      "a": "Sind alle Pflichtfelder gefüllt, zeigt der Quick-Check seine Bewertung in <strong>einer Karte</strong>, von oben nach unten:\n\n<strong>1 · Urteil</strong>, Score, Stufe und eine Handlung, dazu die Lageklasse A · B · C mit ihrem Ziel. Die Handlung folgt dem Score:\n• ab 70: <strong>Starker Kauf, empfehlenswert</strong>. Liegt der Kaufpreis über dem Marktwert, heißt es stattdessen „verhandeln nötig“.\n• 50–69: <strong>Kauf möglich, verhandeln nötig</strong>, wenn der Preis ein Hebel ist, sonst <strong>Kauf möglich, genauer prüfen</strong> mit der schwächsten Kennzahl als Grund.\n• 35–49: <strong>Nur mit Nachbesserung tragfähig</strong>\n• unter 35: <strong>Finger weg, weitersuchen</strong>\nVerfehlt die Bruttomietrendite das Ziel deiner Lageklasse, heißt es <strong>Nicht kaufen, Rendite unter deinem Ziel</strong>, auch bei gutem Score. Passt das Objekt (Lage-Ziel erfüllt, Preis nicht über dem Marktwert) und scheitert es nur am negativen Cashflow, heißt es <strong>Finanzierung trägt nicht. Mit mehr Eigenkapital prüfen</strong>, mit dem Eigenkapital, das den Cashflow auf null bringt. Die Farbe folgt der Stufe des Scores.\n\n<strong>2 · Drei Prüfsteine</strong>, der Preis gegen die Spanne der DealPilot-Marktbewertung (in der Spanne „im Rahmen des Marktes“, ohne Vor- oder Nachteil), die Bruttomietrendite gegen das Ziel der Lageklasse und die Finanzierung (Cashflow und DSCR gegen deine Schwellen).\n\n<strong>3 · Zielkaufpreis</strong>, was der Preis sein müsste: Rendite-Ziel, Cashflow null mit deiner Finanzierung und, wenn abgerufen, der Marktwert nach Angebotsabschlag. Die Grenze, die greift, ist hervorgehoben. Ein Verhandlungsrahmen, kein Wert.\n\n<strong>4 · Angesetzte Miete</strong>, mit Kappungsgrenze und Mietpreisbremse der Gemeinde (nächster Abschnitt).\n\nDer <strong>Kommentar des Co-Piloten</strong> steht zugeklappt darunter. Sind alle Pflichtfelder gefüllt, startet er von selbst.",
       "q": "hilfe"
      },
      {
@@ -7601,7 +7659,7 @@
       "id": "h-marktbericht-2",
       "r": "marktbericht",
       "frage": "Alte Berichte wiederfinden",
-      "a": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an zwei Stellen:\n\n• <strong>Deal-Aktion</strong> → Abschnitt <strong>Marktberichte</strong> („Gespeicherte Berichte als PDF“): neueste zuerst, mit Datum, Uhrzeit und Marktwert. <strong>PDF abrufen</strong> lädt den Bericht herunter, ✕ löscht ihn endgültig. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf <strong>Verlauf ansehen</strong>.\n• <strong>Pilot-Analyse</strong> → Unter-Reiter <strong>Marktbericht-Verlauf</strong>. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt <strong>Marktbericht erstellen</strong> in den Reiter Objekt zur Box <strong>Marktbericht abrufen</strong>.",
+      "a": "Jeder Abruf landet im Verlauf des Objekts. Du findest ihn an drei Stellen:\n\n• <strong>Reiter Objekt</strong> → Box <strong>Marktbericht abrufen</strong> (auch im Modus „Selbst nutzen“, dort im Reiter Haus): in der Kopfzeile steht der <strong>letzte Bericht</strong> mit Datum, Stufe und Wert, dazu <strong>Ansehen</strong> und <strong>PDF</strong>. <strong>Alle Berichte (n)</strong> öffnet das Fenster mit der ganzen Liste: neueste zuerst, mit Stichtag, <strong>Ansehen</strong>, <strong>PDF</strong>, bei Stufe 3 <strong>Werte übernehmen</strong> und <strong>Ausblenden</strong>. Ausblenden löscht nichts: der Bericht bleibt gespeichert und steht im Fenster unter „Ausgeblendet“ mit <strong>wieder einblenden</strong>. Ein neuer Bericht der Stufe 3 fragt einmal, welche Werte in die Felder sollen (alt → neu, mit Haken je Zeile). Im Fenster stehen auch ältere Berichte an genau dieser Anschrift, die noch keinem Objekt gehören, mit <strong>diesem Objekt zuordnen</strong>.\n• <strong>Deal-Aktion</strong> (nur bei Kapitalanlage, aus der Kopfzeile mit <strong>in Deal-Aktion →</strong>) → Abschnitt <strong>Marktberichte</strong>: neueste zuerst, mit Datum, Uhrzeit und Marktwert. <strong>PDF abrufen</strong> lädt den Bericht herunter, ✕ blendet ihn aus (er bleibt gespeichert), <strong>Alle Berichte im Fenster</strong> öffnet dasselbe Fenster. Drei stehen offen, der Rest hinter „… weitere anzeigen“. Ab zwei Berichten zeigt eine Zeile die Entwicklung des Marktwerts und den Knopf <strong>Verlauf ansehen</strong>.\n• <strong>Pilot-Analyse</strong> → Unter-Reiter <strong>Marktbericht-Verlauf</strong>. Er erscheint erst, wenn mindestens zwei Berichte mit Marktwert vorliegen.\n\nNoch kein Bericht da? In Deal-Aktion führt <strong>Marktbericht erstellen</strong> in den Reiter Objekt zur Box <strong>Marktbericht abrufen</strong>.",
       "q": "hilfe"
      },
      {
@@ -8734,6 +8792,45 @@
       ]
      },
      {
+      "id": "c-anzeigen_grob",
+      "r": "claude",
+      "frage": "Kann Claude mehrere Anzeigen auf einmal grob einschätzen?",
+      "a": "Ja. Gib Claude Links oder Texte von bis zu zehn Anzeigen, oder sag „lies die Anzeigen aus meinen offenen Tabs“, dann geht Claude mit der Chrome-Erweiterung deine offenen Tabs durch. Je Anzeige kommen Score, Urteil und Zielkaufpreis, kostenlos und ohne zu speichern. Fehlt die Straße, rechnet DealPilot mit dem Stadtgebiet bzw. dem Ortskern und schreibt es dazu.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "anzeigen grob einschaetzen tabs browser chrome inserat links mehrere lohnt angebote",
+      "sagen": "Lies die Anzeigen aus meinen offenen Tabs und schätz sie grob ein.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-anzeigen_anfragen",
+      "r": "claude",
+      "frage": "Kann Claude beim Anbieter das Exposé anfragen?",
+      "a": "Ja. Was du spannend findest, merkt DealPilot in der Akquise vor und schreibt je Anzeige einen Anfragetext mit einer Kennung. Mehrere Anzeigen fragst du mit einem Ja auf einmal an. Mit der Chrome-Erweiterung füllt Claude das Formular mit deiner Mailadresse aus und sendet erst nach deinem Ja. Antwortet der Anbieter, ordnet DealPilot das Exposé über die Kennung dem Fall zu.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "anfragen anfrage expose anfordern anbieter makler kennung vormerken spannend senden",
+      "sagen": "Frag die Wohnung in Lemgo und das Haus in Herford an.",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-gegenpruefung",
+      "r": "claude",
+      "frage": "Was bringt das Exposé gegenüber der Anzeige?",
+      "a": "Kommt das Exposé zu einem vorgemerkten Fall, rechnet DealPilot die Gegenprüfung: Anzeige gegen Exposé mit allem, was neu oder anders ist, Score vorher und nachher und eine Kaufpreisofferte als Entwurf. Verschickt wird nichts ohne dein Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "gegenpruefung anzeige expose vergleich vorher nachher offerte",
+      "sagen": "Was steht im Exposé für die Wohnung in Lemgo?",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
       "id": "c-pipeline",
       "r": "claude",
       "frage": "Zeigt Claude meine Akquise als Übersicht?",
@@ -8969,6 +9066,47 @@
       "worte": "uebergeben uebergabe objekt schicken senden an kunden mandant weitergeben",
       "sagen": "Übergib Objekt 2026-004 an Kunde 2.",
       "m": [
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-partner_portal",
+      "r": "claude",
+      "frage": "Kann Claude mein Partner-Portal zeigen?",
+      "a": "Ja, mit dem Paket Partner. Claude zeigt deine offenen Einladungen, Kundenplätze und Teamplätze mit Laufzeit, wer auf einen Platz wartet, den Stand deiner Marke mit Logo, Farben und Kontakt und die Meldungen des Portals. Plätze kaufen oder kündigen und die Marke ändern geht nur in DealPilot, dafür kommt der Link.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "partnerportal portal einladungen eingeladen plaetze teamplaetze team berater whitelabel marke logo farben meldungen frei",
+      "sagen": "Wie viele Kundenplätze habe ich noch frei?",
+      "m": [
+       "ansicht",
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-partner_einladen",
+      "r": "claude",
+      "frage": "Kann Claude Kunden für mich einladen?",
+      "a": "Ja. Claude fragt vorher, dann schickt DealPilot der Person eine Einladung in deiner Marke, auf Wunsch mit Kundenplatz. Claude zieht offene Einladungen zurück, gibt einem wartenden Kunden einen freien Platz und widerruft eine laufende Übergabe. Gekauft wird dabei nie etwas.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "einladen einladung zurueckziehen widerrufen platz geben zuweisen neuer kunde mandant",
+      "sagen": "Lade meinen Mandanten ein.",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-partner_aufgabe_stellen",
+      "r": "claude",
+      "frage": "Kann Claude meinen Kunden Aufgaben stellen?",
+      "a": "Ja, mit dem Paket Partner. Claude zeigt alle Aufgaben an deine Kunden mit dem Stand je Kunde, stellt auf dein Ja eine neue Aufgabe wie Steuerjahr anfordern oder Bestand senden, erinnert Kunden und schließt erledigte Aufgaben ab.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "aufgabe stellen anfordern steuerjahr bestand senden erinnern abschliessen kunden",
+      "sagen": "Fordere bei allen Kunden das Steuerjahr 2025 an.",
+      "m": [
+       "ansicht",
        "fragt"
       ]
      },
@@ -10115,7 +10253,7 @@
       "id": "f-tab3.marktmiete",
       "r": "felder",
       "frage": "Marktmiete (€/m²)",
-      "a": "Markt-übliche Nettokaltmiete pro m² für vergleichbare Objekte in der Region. Aus Mietspiegel, Immobilienscout-Statistik oder KI-Recherche. Wird mit der Ist-Miete verglichen für den Upside-Score: wenn Ist < Markt → Mietsteigerungs-Potenzial.",
+      "a": "Markt-übliche Nettokaltmiete pro m² für vergleichbare Objekte in der Region. Aus dem Mietspiegel oder dem aktuellen Marktdurchschnitt. Wird mit der Ist-Miete verglichen für den Upside-Score: wenn Ist < Markt → Mietsteigerungs-Potenzial.",
       "q": "feld",
       "tip": "tab3.marktmiete"
      },
@@ -15761,11 +15899,12 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "9633ba83efbd1ddd",
+  "hilfe_gesamt": "deba9446c68cde76",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
-  "hilfe": "68614590de08cfe6",
-  "bewertung": "650f74fd1aaa2537",
+  "detailgrad": "d507c1c4e1aab346",
+  "hilfe": "d5a4b661cba3f850",
+  "bewertung": "4f86143f3f771f5d",
   "landing_fragen": "c95130eb227eb91e"
  }
 }

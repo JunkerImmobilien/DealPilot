@@ -185,7 +185,7 @@ function bestaetigungErgaenzen(o) {
     }
     return { sc: Object.assign({}, sc, zusatz), zusatzText: JSON.stringify(Object.assign({ vorhaben: vh.id }, zusatz)) };
   }
-  const en = o.nameOhne === 'dokumente_entwerfen' ? entwurfAus(sc) : null;
+  const en = o.nameOhne === 'dokumente_entwerfen' || o.entwurf === true ? entwurfAus(sc) : null;   /* v6570 · auch WhatsApp-Entwürfe (hubAssistent.ENTWURF) */
   if (en && kann.indexOf('entwurf_senden') >= 0) {
     const name = 'hub_entwurf_senden';
     const t = B.ausstellen({ userId: o.userId, kanal: o.kanal, name: name, args: { id: en.id } });

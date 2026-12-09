@@ -1,6 +1,6 @@
 # Skill „DealPilot und ViVi“: Anleitung
 
-Stand 06.12.2026, v6270. Mit dem Skill nutzt Claude die Connectoren DealPilot und ViVi zusammen für die Jahresarbeit an vermieteten Objekten. Claude liest und rechnet, geändert wird nur nach deinem Ja. Keine Steuer- und keine Rechtsberatung.
+Stand 08.12.2026, v6580 (zuerst v6270). Mit dem Skill nutzt Claude die Connectoren DealPilot und ViVi zusammen für die Jahresarbeit an vermieteten Objekten. Claude liest und rechnet, geändert wird nur nach deinem Ja. Keine Steuer- und keine Rechtsberatung.
 
 ## Was der Skill kann
 
@@ -16,6 +16,17 @@ Stand 06.12.2026, v6270. Mit dem Skill nutzt Claude die Connectoren DealPilot un
 | Hilfe und Fachfragen (seit v6430) | „Was ist der Liegenschaftszins?“, „Wie funktioniert die Kappungsgrenze?“ | nicht nötig | `hilfe_suchen`, für aktuelle Daten von außen die eigene Websuche, gekennzeichnet |
 
 Die Abrechnung an die Mieter mit Mieterbrief erstellt ViVi selbst. Der Skill prüft sie vorher.
+
+**Neu in v6580 (Marcel 08.12.2026):**
+
+- **Erklärung und Einstieg am Anfang** (was der Skill ist, drei Connectoren, erste Schritte, Beispielsätze) und eine **vollständige Liste aller Funktionen** in `referenz/funktionen.md` (alle Werkzeuge von DealPilot nach Bereichen, dazu die des Makler-Hubs).
+- **Prüfung zu Beginn, einmal je Chat:** welche Connectoren im Chat verbunden sind und, über `integrationen_status`, ob ViVi und der Makler-Hub im DealPilot-Konto eingerichtet sind. Fehlendes schlägt Claude **einmal** am Ende der ersten Antwort vor, mit Anleitung und dem Link aus dem Werkzeug. Sagt man nein, kommt es im selben Chat nicht wieder.
+- **Anleitungen** in `referenz/einrichtung.md`: DealPilot in Claude und ChatGPT verbinden, ViVi in DealPilot verbinden (Token, Link, Objekt verknüpfen), Connector ViVi hinzufügen, Makler-Hub verbinden und einrichten.
+- **Buchen in ViVi nur über den eigenen Connector von ViVi**, nach Vorschau und Ja. Die Anbindung in DealPilot liest nur. Nie über den Browser.
+- **Makler-Hub:** nur, wenn er im Paket ist oder seine Werkzeuge da sind. Linien, Makler-Vorgänge mit Vorhaben und Ja, Einrichtung des Hubs mit sicherem Link für Zugangsdaten.
+- **Name bleibt `dealpilot-vivi`**, damit das Hochladen die alte Fassung in Claude ersetzt statt einen zweiten Skill daneben zu legen.
+
+Im Connector selbst (v6580): Ist ViVi im Konto nicht verbunden, sagt DealPilot das Claude beim Verbinden einmal mit (instructions), mit Link in die Einstellungen. Die Werkzeuge `vivi_*` geben ohne Token zusätzlich Link und Nutzen mit (`services/mcp/viviHinweis.js`).
 
 ## Einrichten in Claude (einmal, am Rechner)
 
@@ -44,9 +55,9 @@ ChatGPT kennt keine Skills in diesem Format. Derselbe Ablauf steht im Connector 
 
 | | |
 |---|---|
-| Skill (Quelle) | `Dateien/MCP/skills/dealpilot-vivi/SKILL.md`, `referenz/ablaeufe.md` |
+| Skill (Quelle) | `Dateien/MCP/skills/dealpilot-vivi/SKILL.md`, `referenz/ablaeufe.md`, `referenz/einrichtung.md`, `referenz/funktionen.md` |
 | ZIP zum Herunterladen | `frontend/downloads/dealpilot-vivi-skill.zip`, gebaut mit `node tools/skill-zip-bauen.mjs dealpilot-vivi` (bitgenau reproduzierbar) |
 | MCP-Prompt | `backend/src/services/mcp/prompts.js`, `abrechnung_mit_vivi` |
-| Prüfer | `node tools/mcp-integrationen-pruefen.mjs` (Prompt je Ablauf, Werkzeuge vorhanden, Skill-Kopf, Kundentext, ZIP passt zur Quelle) |
+| Prüfer | `node tools/mcp-integrationen-pruefen.mjs` (Prompt je Ablauf, Werkzeuge vorhanden auch hub_, Ergebnisfelder im Code, Einstieg, Prüfung zu Beginn, Buchen nur über ViVi, alle Werkzeuge in funktionen.md, nur bekannte Adressen, mit `--netz` erreichbar, ViVi-Hinweis im Connector, ZIP passt zur Quelle) |
 
 **Wer den Skill ändert, baut das ZIP neu** (`node tools/skill-zip-bauen.mjs dealpilot-vivi`) und zieht den Buster `?v=` von `SKILL_ZIP` in `frontend/js/mcp-apps.js` hoch. Sonst wird der Prüfer rot bzw. der Browser liefert das alte ZIP.

@@ -1,0 +1,4 @@
+{"_zweck":"Von Hand gesetzte Kästen, wo die Texterkennung eine Anschrift nicht liest. milchglas-anwenden.mjs nimmt sie zusätzlich zu milchglas/<rohclip>.json, adressen-finden.mjs überschreibt sie nie (08.12.2026).",
+ "info-i-zinsen-hilfe.mp4":[
+  {"von":62.75,"bis":80.13,"x":696,"y":604,"w":246,"h":40,"text":"Ravensberger Weg 38, Bielefeld (Hand: OCR-Luecke 63,1 bis 68,3 s)"}
+ ]}

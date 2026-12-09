@@ -1,0 +1,23 @@
+{
+  "stand": "2026-12-09, nur gelesen, ohne Anmeldung, nichts abgeschickt; keine Anbieterdaten (Name, E-Mail, Telefon) erfasst",
+  "anzeigen": [
+    { "fall": "L1", "portal": "ohne-makler", "link": "https://www.ohne-makler.net/immobilie/5rz97n/", "objektart": "ETW", "typ": "Erdgeschosswohnung, vermietet",
+      "kaufpreis": 144500, "wohnflaeche": 40.79, "zimmer": 1.5, "plz": "04275", "ort": "Leipzig", "ortsteil": "Südvorstadt", "baujahr": 1904,
+      "kaltmiete_monat": 615, "hausgeld_monat": 117.69, "hausgeld_nicht_umlagefaehig": 14.25, "ruecklage": 23.75, "energie_kwh": 92.87, "zustand": "Erstbezug nach Sanierung" },
+    { "fall": "L2", "portal": "ohne-makler", "link": "https://www.ohne-makler.net/immobilie/52d4cf/", "objektart": "ETW", "typ": "Wohnung mit TG-Stellplatz, vermietet",
+      "kaufpreis": 180000, "wohnflaeche": 60.11, "zimmer": 2, "plz": "04275", "ort": "Leipzig", "ortsteil": "Südvorstadt", "baujahr": 1996,
+      "kaltmiete_monat": 600, "hausgeld_monat": 234, "energie_kwh": 102.0, "zustand": "gepflegt" },
+    { "fall": "D1", "portal": "ohne-makler", "link": "https://www.ohne-makler.net/immobilie/cx7wr3/", "objektart": "ETW", "typ": "2-Zimmer-Wohnung 2. OG, vermietet",
+      "kaufpreis": 89900, "wohnflaeche": 46, "zimmer": 2, "plz": "44388", "ort": "Dortmund", "ortsteil": "Holte", "baujahr": 1959,
+      "kaltmiete_monat": 425, "hausgeld_monat": 285, "energie_kwh": 215.0, "zustand": "gepflegt" },
+    { "fall": "E1", "portal": "ohne-makler", "link": "https://www.ohne-makler.net/immobilie/478494/", "objektart": "ETW", "typ": "sanierte 2-Zimmer-Wohnung mit Balkon",
+      "kaufpreis": 315000, "wohnflaeche": 59, "zimmer": 2, "plz": "85386", "ort": "Eching", "ortsteil": null, "baujahr": 1970,
+      "kaltmiete_monat": null, "hausgeld_monat": null, "hinweis": "Anzeige ohne Miete und Hausgeld: Exposé liefert sie nach (Zahlen-Zuordnung)" },
+    { "fall": "M1", "portal": "immobilienscout24", "link": "https://www.immobilienscout24.de/expose/171406630", "objektart": "MFH", "typ": "Mehrfamilienhaus, 4 Etagen",
+      "kaufpreis": 450000, "wohnflaeche": 307.59, "nutzflaeche": 71.21, "zimmer": 10, "plz": "44145", "ort": "Dortmund", "ortsteil": "Nordmarkt", "baujahr": 1956,
+      "grundstueck": 175, "mieteinnahmen_monat": 2360, "heizung": "Gas", "energie_kwh": 187.3, "zustand": "gepflegt", "provision_kaeufer_pct": 4.76 },
+    { "fall": "M2", "portal": "immobilienscout24", "link": "https://www.immobilienscout24.de/expose/169020010", "objektart": "MFH", "typ": "Mehrfamilienhaus, kernsaniert, voll vermietet",
+      "kaufpreis": 649000, "wohnflaeche": 336, "zimmer": 16, "plz": "04315", "ort": "Leipzig", "ortsteil": "Neustadt-Neuschönefeld", "baujahr": 1900,
+      "grundstueck": 380, "mieteinnahmen_monat": 2562.33, "heizung": "Fernwärme", "zustand": "kernsaniert" }
+  ]
+}

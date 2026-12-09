@@ -21,7 +21,7 @@ const projektwissen = require('./projektwissen');
 const dokumentSchemas = require('./dokumentSchemas');   /* v1678 */
 const ocr = require('./ocr');   /* v3089 · Dokumentbilder nur als geschwaerzter Text hinaus */
 
-const OPENAI_URL = 'https://api.openai.com/v1/responses';
+/* v7110 · Adresse je Aufruf ueber kiSchluessel.openaiUrl (EU-Datenresidenz nur mit unserem Schluessel) */
 const ohneMd = require('../utils/ohneMarkdown');   /* v4230 · kein ** in KI-Texten */
 const kiVerbrauch = require('./kiVerbrauch');   /* v3318 · Erfassen + Monatsdeckel */
 const kiSchluessel = require('./kiSchluessel');   /* v6220 · eigener Schluessel des Kunden hat Vorrang */
@@ -2118,7 +2118,7 @@ async function callOpenAI(prompt, opts) {
 
   /* v3318 · Monatsdeckel VOR dem Aufruf (wirft KI_KONTINGENT, 429). Eigener Schluessel = frei. */
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: keySource === 'user', funktion: opts.kiFunktion });
-  const resp = await fetch(OPENAI_URL, {
+  const resp = await fetch(kiSchluessel.openaiUrl('/responses', keySource === 'user'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -4449,7 +4449,7 @@ async function _callOpenAIVision(contentParts, opts) {
      Hotelrechnung je Lauf andere Betraege. Fuer Buchhaltung zaehlt Wiederholbarkeit, nicht Abwechslung. */
   if (opts.temperature != null && !/^(o\d|gpt-5)/.test(String(model))) body.temperature = opts.temperature;
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: keySource === 'user', funktion: opts.kiFunktion });   /* v3318 */
-  const resp = await fetch(OPENAI_URL, {
+  const resp = await fetch(kiSchluessel.openaiUrl('/responses', keySource === 'user'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
     body: JSON.stringify(Object.assign({ store: false }, body))   /* v2209 */

@@ -691,6 +691,9 @@ function runBmf(){
     wohnflaeche: parseDe(($('bmf_wfl') || {}).value || _v('wfl')),
     grundstuecksgroesse: parseDe(($('bmf_gsfl') || {}).value || _v('gsfl')),
     bodenrichtwert: parseDe(($('bmf_brw') || {}).value || _v('brw')),
+    /* hinterland-1 (v6670) · Hinterland als zweite Teilflaeche (KPA G20/K20, Ziffern 13/14 der Anleitung) */
+    grundstuecksgroesse2: (function(){ var f = window.DpHinterland && DpHinterland.bmfFlaeche2(($('bmf_brw') || {}).value || _v('brw')); return f ? f.qm : ''; })(),
+    bodenrichtwert2: (function(){ var f = window.DpHinterland && DpHinterland.bmfFlaeche2(($('bmf_brw') || {}).value || _v('brw')); return f ? f.eur_qm : ''; })(),
     /* V292.6.8-runbmf-mea: MEA aus bmf_mea (war hardcoded 0 → negativer Gebäudeanteil in Pane 3!) */
     mea_zaehler: (function(){
       var pct = parseDe(($('bmf_mea') || {}).value || _v('mea'));
@@ -1012,6 +1015,9 @@ function downloadXlsx(){
       /* Optional — V292.6.2-xlsx-mea-fix: mea aus DOM lesen, nicht hardcoded */
       grundstuecksgroesse: _v292_5_parseDe(_v292_5_pane2('bmf_gsfl')) || obj.gsfl || 0,
       bodenrichtwert: _v292_5_parseDe(_v292_5_pane2('bmf_brw')) || (gaa.brw_user || obj.brw || 0),
+      /* hinterland-1 (v6670) · Hinterland als zweite Teilflaeche (KPA G20/K20) */
+      grundstuecksgroesse2: (function(){ var f = window.DpHinterland && DpHinterland.bmfFlaeche2(_v292_5_pane2('bmf_brw') || gaa.brw_user || obj.brw); return f ? f.qm : ''; })(),
+      bodenrichtwert2: (function(){ var f = window.DpHinterland && DpHinterland.bmfFlaeche2(_v292_5_pane2('bmf_brw') || gaa.brw_user || obj.brw); return f ? f.eur_qm : ''; })(),
       /* V292.6.4-backend-keys: MEA als Zähler/Nenner (Backend braucht beide)
        * Tab Objekt hat mea als Prozent z.B. '7,06' → konvertieren zu 706/10000
        * Wenn 100 (kein WE) → 1000/1000 = 100% */

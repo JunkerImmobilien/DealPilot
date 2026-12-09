@@ -189,6 +189,45 @@ function pfadVonDirekt(p) {
   return p;
 }
 
+/* ── v6900 · Ergebnis der Ersteinschaetzung nach Vertrag 0.2.0 ────────────
+   Gelesen 08.12.2026 (app.evalion.net/docs/api/partners/remaining-useful-life/initial-assessment-requests/openapi.yaml,
+   „Evalion Partner API“ 0.2.0): „removes method results and average from public results (including historical
+   replays), retaining the saved range and its two-decimal depreciation“. Es gibt kein finalAverageRUL mehr, nur
+   finalRangeRUL, lowerBoundRUL, upperBoundRUL und annualDepreciation = 100 / lowerBoundRUL.
+   Deshalb EINE Stelle fuer die Jahreszahl: alter Mittelwert, wo er gespeichert ist, sonst die Untergrenze der Spanne
+   (dieselbe Zahl, auf die gutachten.org seine AfA stuetzt). Kein selbst gebildeter Mittelwert.
+   Dazu meldet die Antwort customerEmailWillBeSentByEvalion (boolean, nur Antwortfeld) — ob der Partner selbst eine
+   Mail an den Anfragenden schickt. Ein Eingabefeld zum Abschalten steht im Vertrag NICHT (additionalProperties: false).
+
+   v6910 · Entscheidung Marcel 08.12.2026: als Restnutzungsdauer gilt die MITTE der Spanne, nicht die Untergrenze.
+   Regel: Mitte = (Untergrenze + Obergrenze) / 2, auf ganze Jahre kaufmaennisch gerundet (x,5 nach oben):
+   33–37 → 35, 18–22 → 20, 33–36 → 34,5 → 35. Grenzen aus lowerBoundRUL/upperBoundRUL, sonst aus dem Spannentext.
+   Rangfolge: gespeicherter alter Mittelwert (finalAverageRUL, API vor 0.2.0) → Mitte der Spanne → nur Untergrenze
+   bekannt → Untergrenze (rnd_basis 'untergrenze'). Die AfA des Partners (annualDepreciation = 100 / Untergrenze)
+   bleibt unveraendert im Ergebnis; die Oberflaeche nennt sie getrennt („rechnet mit der Untergrenze“). */
+function grenzeZahl(v) { if (v == null || v === '') return NaN; const n = Number(String(v).replace(',', '.')); return isFinite(n) && n > 0 ? n : NaN; }
+function ergebnisNormal(e) {
+  if (!e || typeof e !== 'object') return e || null;
+  const r = Object.assign({}, e);
+  delete r.rnd_jahre; delete r.rnd_basis; delete r.rnd_spanne_unten; delete r.rnd_spanne_oben;   /* nie eine alte Ableitung durchreichen */
+  const mittel = Number(e.finalAverageRUL);
+  let m = null;
+  if (e.finalRangeRUL != null) m = String(e.finalRangeRUL).match(/(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/);
+  let unten = grenzeZahl(e.lowerBoundRUL), oben = grenzeZahl(e.upperBoundRUL);
+  if (!isFinite(unten) && m) unten = grenzeZahl(m[1]);
+  if (!isFinite(oben) && m) oben = grenzeZahl(m[2]);
+  if (isFinite(unten)) r.rnd_spanne_unten = unten;
+  if (isFinite(oben) && isFinite(unten) && oben >= unten) r.rnd_spanne_oben = oben;
+  if (e.finalAverageRUL != null && isFinite(mittel) && mittel > 0) { r.rnd_jahre = mittel; r.rnd_basis = 'mittelwert'; }
+  else if (r.rnd_spanne_oben != null) { r.rnd_jahre = Math.floor((unten + oben) / 2 + 0.5); r.rnd_basis = 'mitte'; }
+  else if (isFinite(unten)) { r.rnd_jahre = unten; r.rnd_basis = 'untergrenze'; }
+  return r;
+}
+/** Mail-Meldung der Direct-API: true/false, wenn der Partner es sagt, sonst null (nie geraten). */
+function kundenMail(d) {
+  return d && typeof d.customerEmailWillBeSentByEvalion === 'boolean' ? d.customerEmailWillBeSentByEvalion : null;
+}
+
 /* ── die Aufrufe des Vertrags ─────────────────────────────────────────── */
 const P = '/api/v1/partner';
 const enc = encodeURIComponent;
@@ -206,4 +245,4 @@ const api = {
 };
 
 module.exports = { konfig, FORMULARE, LEER_SHA256, sha256Hex, kanonisch, signieren, signaturKoepfe, multipart, idemSchluessel,
-  neutral, fehlerText, aufruf, api, liteWegDirekt, liteZuDirekt, pfadVonDirekt, GEWERBE_SCHLUESSEL };
+  neutral, fehlerText, aufruf, api, liteWegDirekt, liteZuDirekt, pfadVonDirekt, GEWERBE_SCHLUESSEL, ergebnisNormal, kundenMail };

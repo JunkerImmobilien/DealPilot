@@ -334,8 +334,12 @@ function parseAddr(it) {
   /* v2199 · "Petershagen (Petershagen)", "Herford (Innenstadt)": der
      Klammerteil ist ein Ortsteil des Portals. Ins Feld Ort gehoert die
      Gemeinde - mit Klammer findet weder Geocoder noch Bodenrichtwert sie. */
+  /* v7140 · Marcel 09.12.2026: ohne Strasse vorlaeufig Ortskern bzw. Stadtgebiet rechnen. Den Klammerteil
+     ("Innenstadt") deshalb nicht wegwerfen, sondern als Ortsteil behalten, wenn er nicht nur den Ort wiederholt. */
+  const kl = /\(([^)]*)\)\s*$/.exec(String(ort || ''));
   ort = String(ort || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-  return { plz, str, hnr, ort };
+  const ortsteil = kl && kl[1].trim() && kl[1].trim().toLowerCase() !== ort.toLowerCase() ? kl[1].trim().slice(0, 80) : '';
+  return ortsteil ? { plz, str, hnr, ort, ortsteil } : { plz, str, hnr, ort };
 }
 
 /* ---- Hauptfunktion: Inserat -> DealPilot-Felder ---- */
@@ -400,6 +404,7 @@ function mapToDp(it) {
     _immometrica_id: it.id,
     _quelle: p ? p.platform : '',
     _expose: p ? p.url : '',
+    _ortsteil: a.ortsteil || undefined,   /* v7140 · nur fuer die Grobeinschaetzung ohne Strasse (Stadtgebiet), kein Objektfeld */
     _immometrica_online_since: it.online_since || null,  // NEU (B1)
     _immometrica_reaktiviert: it.reactivated_at || null,   // v1998
     _immometrica_portals: plist.length,                   // NEU (B1)

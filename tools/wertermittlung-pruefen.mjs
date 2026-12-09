@@ -2168,6 +2168,68 @@ fallB('B78', () => {
   pruefe('B', 'B78', 'Isernhagen, Zone mit 0430099 (Tabelle nicht lesbar) → kein Wert', !lz.verfuegbar, lz.grund);
 });
 
+/* ══ v6610 flurstueck-1 · B79 · HINTERLAND IM BODENWERT ══════════════════════════════════════════════════
+   Pruefobjekt 2026-001 (CLAUDE.md): 950 × 90 + 828 × 5, −10 % Lärm, × 50 % MEA = 40.338 € (bleibt).
+   NEU: die WGFZ-Umrechnung trifft nur das Bauland - 828 m² Hinterland zu 5 €/m² sind kein Bodenrichtwert.
+   Und der nicht rentierliche Anteil wird so abgezogen, wie er nach Anpassung im Bodenwert steht. */
+fallB('B79', () => {
+  const auf = (x) => ({ verfuegbar: true, quelle_art: 'eigene Angabe', bauland_qm: 950, gruen_qm: 828, bodenwert_eur_qm: 90, gruen_eur_qm: 5,
+    faktor: 1, koeffizient_angewandt: false, rentierlich: false, wert_bauland_eur: 85500, wert_gruen_eur: 4140, wert_eur: 89640, hinweis: 'h', ...x });
+  const a = bodenwert({ flaeche_qm: 950, brw_sqm: 90, groessenanpassung: auf(), anpassung_pct: -10, anpassung_grund: 'Lärm', ist_wohnung: true, mea_pct: 50 });
+  pruefe('B', 'B79', 'Prüfobjekt 2026-001: 950 × 90 + 828 × 5, −10 %, × 50 % = 40.338 € (unverändert)', a.wert === 40338, a.wert);
+  pruefe('B', 'B79', 'rentierlich = (89.640 − 4.140) × 0,9 × 0,5 = 38.475 € (Hinterland nach Anpassung abgezogen)', a.wert_rentierlich === 38475, a.wert_rentierlich);
+  const g = bodenwert({ flaeche_qm: 950, brw_sqm: 90, groessenanpassung: auf(), gfz_koeff: 1.12, gfz_detail: 'WGFZ 1,4 statt 1,2' });
+  pruefe('B', 'B79', 'WGFZ × 1,12 nur aufs Bauland: 85.500 × 1,12 + 4.140 = 99.900 €', g.wert === 99900, g.wert);
+  pruefe('B', 'B79', 'GFZ-Schritt sagt, dass die zusätzliche Fläche nicht umgerechnet ist', g.schritte.some((s) => s.pos === 'GFZ-Umrechnung' && /nur Bauland/.test(s.detail)), '');
+  pruefe('B', 'B79', 'Gegenprobe: ohne Hinterland × 1,12 auf alles (85.500 × 1,12 = 95.760 €)', bodenwert({ flaeche_qm: 950, brw_sqm: 90, gfz_koeff: 1.12 }).wert === 95760, '');
+  pruefe('B', 'B79', 'rentierlich mit WGFZ: 99.900 − 4.140 = 95.760 €', g.wert_rentierlich === 95760, g.wert_rentierlich);
+  const r = bodenwert({ flaeche_qm: 950, brw_sqm: 90, groessenanpassung: auf({ rentierlich: true }), gfz_koeff: 1.12 });
+  pruefe('B', 'B79', 'Hinterland rentierlich: ganzer Bodenwert wird verzinst', r.wert_rentierlich === r.wert, r.wert_rentierlich + '/' + r.wert);
+});
+
+/* ══ v6670 hinterland-1 · B80 · HINTERLAND AUSSERHALB DER MARKTANPASSUNG, ART DER ZUSATZFLAECHE ═══════════════════
+   § 41 ImmoWertV: Wert der Teilflaeche „in der Regel als besonderes objektspezifisches Grundstuecksmerkmal“;
+   § 35 Abs. 3/4: boG nach der Marktanpassung; ImmoWertA zu § 39 (Hessen 21.02.2024, S. 37): der Sachwertfaktor
+   „darf nur auf solche Wertanteile … angewandt werden, die auch der Ermittlung des Sachwertfaktors … zugrunde lagen“.
+   Pruefobjekt 2026-001 (ETW, kein Sachwertfaktor): Bodenwert 40.338 €, rentierlich 38.475 € - unveraendert.
+   Zusatzflaeche im Bodenwert nach Anpassung und MEA: 828 × 5 × 0,9 × 0,5 = 1.863 €. */
+{
+  const UN = await lade('lib/umrechnung_nrw.js');
+  const auf = (x) => UN.manuelleAufteilung({ flaeche_qm: 950, hinterland_qm: 828, hinterland_eur_qm: 5, brw_eur_qm: 90, ags: '05770024', ...x });
+  fallB('B80', () => {
+    /* Altbestand: nie still umwerten */
+    pruefe('B', 'B80', 'Altbestand rentierlich leer → Garten, nicht verzinst (wie vorher)', auf({}).art === 'garten' && auf({}).rentierlich === false, auf({}).art);
+    pruefe('B', 'B80', 'Altbestand rentierlich true → verpachtet, verzinst (wie vorher)', auf({ rentierlich: true }).art === 'verpachtet' && auf({ rentierlich: true }).rentierlich === true, auf({ rentierlich: true }).art);
+    pruefe('B', 'B80', 'Art teilflaeche → nicht verzinst (§ 41 ImmoWertV, BMF-Anleitung Anhang II)', auf({ art: 'teilflaeche' }).rentierlich === false, '');
+    pruefe('B', 'B80', 'Art schlägt den alten Haken (verpachtet trotz rentierlich leer)', auf({ art: 'verpachtet' }).rentierlich === true, '');
+    /* Herkunft nur, solange der Betrag der übernommene ist */
+    pruefe('B', 'B80', 'Herkunft Näherung bei gleichem Betrag → gekennzeichnet', auf({ herkunft: 'naeherung|N|27.5|20|5|2026-12-08' }).wertansatz_herkunft === 'naeherung', '');
+    pruefe('B', 'B80', 'Gegenprobe: Betrag danach geändert → eigene Angabe', auf({ hinterland_eur_qm: 6, herkunft: 'naeherung|N|27.5|20|5|2026-12-08' }).wertansatz_herkunft === 'eigen', '');
+    const bwE = bodenwert({ flaeche_qm: 950, brw_sqm: 90, groessenanpassung: auf({}), anpassung_pct: -10, anpassung_grund: 'Lärm', ist_wohnung: true, mea_pct: 50 });
+    pruefe('B', 'B80', 'Prüfobjekt 2026-001 Bodenwert 40.338 € (unverändert)', bwE.wert === 40338, bwE.wert);
+    pruefe('B', 'B80', 'Prüfobjekt 2026-001 rentierlich 38.475 € (unverändert)', bwE.wert_rentierlich === 38475, bwE.wert_rentierlich);
+    pruefe('B', 'B80', 'Zusatzfläche im Bodenwert 828 × 5 × 0,9 × 0,5 = 1.863 €', bwE.wert_zusatzflaeche === 1863, bwE.wert_zusatzflaeche);
+    /* Haus mit Sachwertfaktor: Hinterland nach dem Faktor */
+    const bwH = bodenwert({ flaeche_qm: 700, brw_sqm: 150, groessenanpassung: UN.manuelleAufteilung({ flaeche_qm: 700, hinterland_qm: 928, hinterland_eur_qm: 30, brw_eur_qm: 150 }) });
+    pruefe('B', 'B80', 'Haus: Bodenwert 700 × 150 + 928 × 30 = 132.840 €, Zusatzfläche 27.840 €', bwH.wert === 132840 && bwH.wert_zusatzflaeche === 27840, bwH.wert + '/' + bwH.wert_zusatzflaeche);
+    const ein = { nhk_typ: '1.01', bgf_direkt: 200, standardstufe: 3, baupreisindex: 1.91, gnd_jahre: 80, rnd_jahre: 40 };
+    const sOhne = sachwert(ein, { vollstaendig: true, wert: 105000 }, { wert: 1.2 });
+    const sMit = sachwert(ein, bwH, { wert: 1.2 });
+    const geb = sOhne.vorlaeufiger_sachwert_eur - 105000;
+    pruefe('B', 'B80', 'vorläufiger Sachwert ohne Zusatzfläche (Gebäude + 105.000 €)', sMit.vorlaeufiger_sachwert_eur === sOhne.vorlaeufiger_sachwert_eur, sMit.vorlaeufiger_sachwert_eur + '/' + sOhne.vorlaeufiger_sachwert_eur);
+    pruefe('B', 'B80', 'Sachwert = (Gebäude + 105.000) × 1,2 + 27.840 (nicht × 1,2)', sMit.wert === Math.round((geb + 105000) * 1.2) + 27840, sMit.wert + ' soll ' + (Math.round((geb + 105000) * 1.2) + 27840));
+    pruefe('B', 'B80', 'Gegenprobe alter Weg: (Gebäude + 132.840) × 1,2 liegt um 27.840 × 0,2 = 5.568 € höher', Math.round((geb + 132840) * 1.2) - sMit.wert === 5568, Math.round((geb + 132840) * 1.2) - sMit.wert);
+    pruefe('B', 'B80', 'Staffel nennt die Zusatzfläche nach der Marktanpassung (§ 8 Abs. 3)', sMit.staffel.some((z) => /Hinterland/.test(z.pos) && /nach der Marktanpassung/.test(z.detail || '')), '');
+    pruefe('B', 'B80', 'Bodenwert für das Nachschlagen des Faktors ohne Zusatzfläche (105.000 €)', sMit.bodenwert_eur === 105000, sMit.bodenwert_eur);
+    const sMod = sachwert({ ...ein, zusatzflaeche_im_modell: true }, bwH, { wert: 1.2 });
+    pruefe('B', 'B80', 'Modell nennt Zusatzflächen im Faktor → alter Weg (× 1,2 auf alles)', sMod.wert === Math.round((geb + 132840) * 1.2), sMod.wert);
+    const sKein = sachwert(ein, bwH, null);
+    pruefe('B', 'B80', 'ohne Sachwertfaktor dieselbe Summe wie bisher (Gebäude + 132.840)', sKein.wert === geb + 132840, sKein.wert);
+    const bwM = bodenwert({ flaeche_qm: 700, brw_sqm: 150, groessenanpassung: UN.manuelleAufteilung({ flaeche_qm: 700, hinterland_qm: 928, hinterland_eur_qm: 30, brw_eur_qm: 150 }), ist_wohnung: true, mea_pct: 50 });
+    pruefe('B', 'B80', 'MEA kürzt die Zusatzfläche mit (27.840 × 0,5 = 13.920 €)', bwM.wert_zusatzflaeche === 13920, bwM.wert_zusatzflaeche);
+  });
+}
+
 /* ══ v3343 · C2 · ANKER = VERGLEICHSMIETE DER WOHNUNG — ALT → NEU (Entscheidung offen, bis Marcel neu einfriert) ══
    Die eingefrorenen Argumente der Ebene C tragen keinen vergleichsmiete_kontext (der kommt im Orchestrator aus
    Dateien und mb.zensus_werte). Hier wird er offline gebaut (Mietspiegel-Werte, Naeherung mit
@@ -2209,7 +2271,8 @@ try {
     const vm = await import('node:vm');
     const ctx = { window: {} }; vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/erbbau-engine.js'), 'utf8'), ctx);
-    const fe = ctx.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60 });
+    /* v6790 · Satz 3,5 ausdruecklich: keine Vorgabe mehr im Kern (Marcel 08.12.2026), der Prueffall bleibt derselbe */
+    const fe = ctx.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60, zinssatzAngemessen: 3.5 });
     pruefe('B', 'B-ERB2', 'Zwilling Frontend erbbau-engine.js = Backend (41.277)', fe.ok && Math.round(fe.abschlag) === 41277, String(fe.ok && Math.round(fe.abschlag)));
   } catch (e) { pruefe('B', 'B-ERB2', 'Zwilling Frontend laden', false, e.message); }
   const v = EB.vorlaeufigOhneBodenwert({ volleigentum: 417656, bodenwert: 91598 });
@@ -2225,11 +2288,72 @@ try {
   pruefe('B', 'B-AUS3', 'Satz ohne Angabe im Modell: keine Auskunft', CCS.aussenanlagenModell({ modellansaetze: { aussenanlagen_prozent: 'Zeitwerte' } }, {}) === null, '');
   /* Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026, gilt allgemein): die Angebote sind Volleigentum,
      die Umrechnung ist § 50 am Volleigentumswert der Indikation, ohne Restlaufzeit vorlaeufig ohne Bodenwert. */
-  const mpi = EB.compute({ volleigentum: 431000, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, objektart: 'efh', restnutzungsdauer: 63 });
+  /* v6790 · B-ERB7/B-ERB8 pruefen die Mechanik der Umrechnung, nicht den Satz: 3,5 jetzt ausdruecklich als Eingabe
+     (bis v6790 war es die Vorgabe des Kerns). Sollwerte 415.990 und 2.206 € bleiben deshalb unveraendert. */
+  const mpi = EB.compute({ volleigentum: 431000, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, objektart: 'efh', restnutzungsdauer: 63, zinssatzAngemessen: 3.5 });
   const mpiSoll = 431000 - 91598 + mpi.teile.zinsvorteil - mpi.teile.heimfallabschlag;
   pruefe('B', 'B-ERB7', 'Marktpreisindikation 431.000 im Erbbaurecht (Habighorst 17): Volleigentum − Bodenwert + Zinsvorteil − Heimfall', mpi.ok && Math.abs(mpi.erbbaurechtswert - mpiSoll) < 0.01 && Math.round(mpi.erbbaurechtswert) === 415990, String(Math.round(mpi.erbbaurechtswert)));
-  const mpiV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000 });
+  const mpiV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000, zinssatzAngemessen: 3.5 });
   pruefe('B', 'B-ERB8', 'Marktpreisindikation ohne Restlaufzeit: 431.000 − 91.598 = 339.402, Zinsvorteil nur genannt', mpiV && mpiV.erbbaurechtswert === 339402 && /2\.206 €/.test(mpiV.hinweise.join(' ')), mpiV ? String(mpiV.erbbaurechtswert) : 'null');
+  /* ══ v6790 · KEINE VORGABE 3,5 % (Marcel 08.12.2026) ══════════════════════════════════════════════════
+     Ohne eigene Angabe, ohne oertlichen Satz und ohne Liegenschaftszins, aber mit Vertragszins: KEIN Wert,
+     die Angabe fehlt (kein halbes Rechnen). Ohne Vertragszins braucht die Rechnung den Satz nicht (Differenz
+     null), sie rechnet weiter. Die Entschaedigung ohne Angabe ist als Annahme gekennzeichnet. */
+  {
+    const oS = EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60 });
+    pruefe('B', 'B-ERB13', 'ohne Satz, ohne Liegenschaftszins, mit Vertragszins: kein Wert, fehlt zinssatz_angemessen', oS && oS.ok === false && oS.fehlt.includes('zinssatz_angemessen') && oS.erbbaurechtswert == null, JSON.stringify(oS && oS.fehlt));
+    pruefe('B', 'B-ERB14', 'Gegenprobe: dieselbe Eingabe mit Satz 3,5 rechnet 41.277, die Konstante ist leer', EB.pruefwert() === 41277 && EB.ZINSSATZ_ANGEMESSEN == null, String(EB.ZINSSATZ_ANGEMESSEN));
+    const oZ = EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, objektart: 'etw', restnutzungsdauer: 60 });
+    const oZsoll = 300000 - 60000 - oZ.teile.heimfallabschlag;
+    pruefe('B', 'B-ERB15', 'ohne Vertragszins und ohne Satz: rechnet, Differenz null, Herkunft nicht_benoetigt', oZ.ok && oZ.teile.zinsvorteil === 0 && oZ.annahmen.zinssatzAngemessen == null && oZ.annahmen.zinssatzAngemessenHerkunft === 'nicht_benoetigt' && Math.abs(oZ.erbbaurechtswert - oZsoll) < 0.01, Math.round(oZ.erbbaurechtswert));
+    const oV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000 });
+    pruefe('B', 'B-ERB16', 'vorlaeufig ohne Satz: 339.402, keine Zahl zum angemessenen Zins, Satz fehlt mit Weg', oV && oV.erbbaurechtswert === 339402 && oV.teile.zinsAngemessenEur == null && oV.fehlt.includes('zinssatz_angemessen') && oV.hinweise.includes(EB.SATZ_FEHLT) && !/3,5/.test(oV.hinweise.join(' ')) && !/[–—;]/.test(oV.hinweise.join(' ')), oV && JSON.stringify(oV.fehlt));
+    const oR = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000, restlaufzeit: 82 });
+    const oRw = EB.rechenweg(Object.assign({}, oR, { volleigentum_eur: 431000 }), { ausschuss: 'Der Gutachterausschuss im Kreis Herford' });
+    pruefe('B', 'B-ERB17', 'vorlaeufig mit Restlaufzeit, ohne Satz: Zeile 4 nennt den fehlenden Satz und den Ausschuss', oR && /ohne angemessenen Erbbauzinssatz/i.test(oR.hinweise[1]) && oRw && /ohne angemessenen Erbbauzinssatz.*Gutachterausschuss im Kreis Herford/.test(oRw.zeilen[3].text), oRw && oRw.zeilen[3].text);
+    pruefe('B', 'B-ERB18', 'Entschaedigung ohne Angabe ist Annahme, mit Angabe nicht', oS && EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, zinssatzAngemessen: 3.5, restnutzungsdauer: 60 }).annahmen.entschaedigungHerkunft === 'annahme' && EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, zinssatzAngemessen: 3.5, restnutzungsdauer: 60, entschaedigungPct: 75 }).annahmen.entschaedigungHerkunft === 'angegeben', '');
+    /* alter Bericht (bis v6790, Herkunft fehlt, 3,5 aus der Vorgabe): nicht umrechnen, aber sagen, dass die Vorgabe nicht mehr gilt */
+    const alt = EB.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, zinssatzAngemessen: 3.5, kapitalzins: 2.5, restnutzungsdauer: 63 });
+    const altA = Object.assign({}, alt.annahmen); delete altA.zinssatzAngemessenHerkunft; delete altA.entschaedigungHerkunft;
+    const altRw = EB.rechenweg(Object.assign({}, alt, { annahmen: altA, volleigentum_eur: 438551 }));
+    pruefe('B', 'B-ERB19', 'gespeicherter Bericht mit Vorgabe 3,5: Rechenweg sagt „gilt nicht mehr“, Betrag unveraendert, Heimfall als Annahme', altRw && /gilt nicht mehr/.test(altRw.zeilen[3].text) && Math.abs(altRw.zeilen[altRw.zeilen.length - 1].betrag - alt.erbbaurechtswert) < 0.01 && altRw.zeilen.every((x) => !/[–—;]/.test(x.text)), altRw && altRw.zeilen[3].text);
+    try {
+      const vm3 = await import('node:vm');
+      const ctx3 = { window: {} }; vm3.createContext(ctx3);
+      vm3.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/erbbau-engine.js'), 'utf8'), ctx3);
+      const f13 = ctx3.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60 });
+      const f15 = ctx3.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, objektart: 'etw', restnutzungsdauer: 60 });
+      pruefe('B', 'B-ERB20', 'Zwilling Frontend: ohne Satz kein Wert, ohne Vertragszins gleicher Wert wie Backend, keine Vorgabe', f13.ok === false && f13.fehlt.includes('zinssatz_angemessen') && f15.ok && Math.abs(f15.erbbaurechtswert - oZ.erbbaurechtswert) < 0.01 && ctx3.window.Erbbau.ZINSSATZ_ANGEMESSEN == null, JSON.stringify(f13.fehlt));
+    } catch (e) { pruefe('B', 'B-ERB20', 'Zwilling Frontend laden', false, e.message); }
+    E.B.faelle++;
+  }
+  /* ══ v7070 · B-BELW-ERB · Kette Erbbaurecht → Beleihungswert nach BelWertV (§ 21, § 4 Abs. 2 Satz 4) ══════════
+     Echter lib/erbbaurecht.js liefert die Teile des § 50-Rechenwegs, echter lib/beleihungswert.js liest sie aus dem
+     Bericht: Sachwert nach BelWertV ohne vollen Bodenwert, mit Bodenwertanteil des Erbbaurechts, dann der Abschlag
+     fuer die Marktlage in Hoehe des Sachwertfaktors. EFH, selbst genutzt, Volleigentum 415.011, Bodenwert 89.643,
+     Restlaufzeit 80, Vertrag 1.000 €/J., angemessen 3 %, Liegenschaftszins 1,8 %, RND 61/80. Sollwerte von Hand:
+     Bodenwertanteil (2.689,29 − 1.000) × 42,2233 = 71.327, Erbbaurecht 396.695 (Verkehrswert, § 50 ImmoWertV).
+     v7100 · Beleihungswert nach der Auslegung der Aufsicht zu § 21 BelWertV: 306.671 + 10.738 + 15.334 (Außenanlagen × 0,9)
+     + 89.643 = 422.386 × 0,882 = 372.544 − 21.513 (Boden fällt zurück) − 8.964 (10 % Boden) = 342.067 − Erbbauzins
+     1.000 × V(5 %, 80) 19.596 (bleibt bestehen oder unbekannt) = 322.471 → 322.000. */
+  {
+    const BWK = await import(pathToFileURL(path.join(SRC, 'lib/beleihungswert.js')).href);
+    const ebH = EB.compute({ volleigentum: 415011, bodenwert: 89643, restlaufzeit: 80, erbbauzins: 1000, zinssatzAngemessen: 3, kapitalzins: 1.8, restnutzungsdauer: 61, objektart: 'efh' });
+    pruefe('B', 'B-BELW-ERB1', 'Erbbaurecht 396.695 (Bodenwertanteil 71.327)', ebH.ok && Math.round(ebH.erbbaurechtswert) === 396695 && Math.round(ebH.teile.zinsvorteil) === 71327, ebH.ok ? String(Math.round(ebH.erbbaurechtswert)) : 'kein Wert');
+    const ccH = { sachwert: { available: true, value_eur: 415011, marktangepasst: true, sachwertfaktor: { wert: 0.882, stufe: 'A' }, staffel: [
+      { pos: '= Herstellungskosten Gebäude', wert: 446880 }, { pos: '− Alterswertminderung (19 von 80 Jahren)', wert: -106134 }, { pos: '+ Außenanlagen', wert: 28214 }],
+      gebaeude_sachwert_eur: 380891, bodenwert_eur: 89643, restnutzungsdauer_jahre: 61, gesamtnutzungsdauer_jahre: 80 },
+      verfahrenswahl: { verfahren: 'sachwert' }, erbbaurecht: Object.assign({}, ebH, { volleigentum_eur: 415011 }) };
+    const P7 = { mindestzins: { wohnen_pct: 5.5, gewerbe_pct: 6.5 } };
+    const bH = BWK.beleihungswert(BWK.eingabenAusBericht(ccH, { objektart: 'haus', eigennutzung: true }), P7);
+    wert('B', 'B-BELW-ERB2', 'Sachwert des Erbbaurechts nach BelWertV ohne Erbbauzins (Abschläge 1 bis 3)', bH.sachwert && bH.sachwert.wert, 342067, 0);
+    wert('B', 'B-BELW-ERB3', 'Beleihungswert indikativ (Erbbaurecht, Marktabschlag 0,882, Erbbauzins vorsichtig abgezogen)', bH.beleihungswert, 322000, 0);
+    /* Gegenprobe: Volleigentum (ohne Erbbaurecht) rechnet mit vollem Bodenwert 422.386 × 0,882 = 372.544 → 372.000 */
+    const ccV = Object.assign({}, ccH); delete ccV.erbbaurecht;
+    const bV = BWK.beleihungswert(BWK.eingabenAusBericht(ccV, { objektart: 'haus', eigennutzung: true }), P7);
+    pruefe('B', 'B-BELW-ERB4', 'Gegenprobe Volleigentum: 372.000, also hängt der Unterschied am Erbbaurecht', bV.beleihungswert === 372000 && bV.beleihungswert !== bH.beleihungswert, String(bV.beleihungswert));
+    E.B.faelle++;
+  }
   /* v5320e3 · ImmoWertA Anhang G.I.2 */
   const g1 = EB.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 55, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, faktor: 0.70 });
   pruefe('A', 'A-ERB2', 'ImmoWertA Anhang G Fall (1): finanzmathematisch 254.402, x 0,70 = 178.081 (± 15 €)', g1.ok && Math.abs(g1.finanzmathematischer_wert - 254402) <= 15 && Math.abs(g1.erbbaurechtswert - 178081) <= 15 && g1.teile.heimfallabschlag === 0, Math.round(g1.finanzmathematischer_wert) + ' / ' + Math.round(g1.erbbaurechtswert));
@@ -2276,6 +2400,152 @@ try {
   pruefe('B', 'B-AUS5', 'nhk2010: Regelansatz 6 % trägt Herkunft und Kennung', nA && nA.aussenanlagen_auto === true && /^6 % des Gebäudesachwerts, Regelfall nach Modell/.test(String(nA.aussenanlagen_herkunft)), nA && String(nA.aussenanlagen_herkunft));
   E.B.faelle++;
 } catch (e) { pruefe('B', 'B-ERB0', 'Erbbaurecht-Abschnitt', false, e.message); }
+
+/* ══ v6590 · gewerke-tipps-1 · Standardstufe gegen abgeleitete Gewerke, Mehrfachauswahl ══
+   Habighorst 17 (08.12.2026): Standardstufe 4 eingetragen, vier Gewerke selbst eingeschaetzt
+   (Innenwaende 3, Decken 3, Technik 3, Heizung 5), fuenf aus den Ausstattungsangaben abgeleitet
+   (Aussenwaende 3, Dach 3, Fenster 4, Boeden 3, Sanitaer 3). Bis v6550 gewann die gewogene 3,29. */
+try {
+  const aus = { aussenwaende: 3, dach: 3, fenster_tueren: 4, innenwaende: 3, decken_treppen: 3, fussboeden: 3, sanitaer: 3, heizung: 5, sonstige_technik: 3 };
+  const woher = { aussenwaende: 'abgeleitet', dach: 'abgeleitet', fenster_tueren: 'abgeleitet', fussboeden: 'abgeleitet', sanitaer: 'abgeleitet',
+    innenwaende: 'eigene_angabe', decken_treppen: 'eigene_angabe', heizung: 'eigene_angabe', sonstige_technik: 'eigene_angabe' };
+  const basis = { nhk_typ: '1.21', standardstufe: 4, bgf_direkt: 190, wohnflaeche_qm: 140, objektart: 'efh', baupreisindex: 2.0, gnd_jahre: 80, rnd_jahre: 61, aussenanlagen_pct: 8 };
+  const bw = { vollstaendig: true, wert: 100000 };
+  const kw = (r) => { const m = /\((\d[\d.]*) €\/m²/.exec((r.staffel[0] || {}).pos || ''); return m ? Number(m[1].replace(/\./g, '')) : null; };
+  const h = sachwert({ ...basis, ausstattung: aus, ausstattung_woher: woher }, bw, null);
+  wert('B', 'B-GEW1', 'Habighorst: eingetragene Standardstufe 4 gilt (Kennwert 1.21 Stufe 4)', kw(h), 1215);
+  pruefe('B', 'B-GEW1', 'Hinweis „4 von 9 Gewerken selbst eingeschätzt, 5 nur abgeleitet … Standardstufe 4“',
+    (h.hinweise || []).some((x) => /4 von 9 Gewerken selbst eingeschätzt, 5 nur aus den Ausstattungsangaben abgeleitet\. Gerechnet wurde mit der eingetragenen Standardstufe 4/.test(x))
+    && h.ausstattung_nicht_gewogen && h.ausstattung_nicht_gewogen.abgeleitete_gewerke.length === 5);
+  const g = sachwert({ ...basis, ausstattung: aus }, bw, null);
+  wert('B', 'B-GEW2', 'Gegenprobe: ohne Herkunft (alter Weg) gewinnt die gewogene 3,29', kw(g), 1074);
+  const e9 = sachwert({ ...basis, ausstattung: aus, ausstattung_woher: Object.fromEntries(Object.keys(aus).map((k) => [k, 'eigene_angabe'])) }, bw, null);
+  wert('B', 'B-GEW3', 'alle neun Gewerke selbst eingeschätzt: gewogen (3,29 -> 1.074) trotz Standardstufe 4', kw(e9), 1074);
+  const o = sachwert({ ...basis, standardstufe: null, ausstattung: aus, ausstattung_woher: woher }, bw, null);
+  wert('B', 'B-GEW4', 'ohne eingetragene Standardstufe: wie bisher gewogen (abgeleitete füllen auf)', kw(o), 1074);
+  /* Mehrfachauswahl: Mittel der Einzelkennwerte je Gewerk (SW-RL Anlage 2), 1.01 = 655/725/835/1005/1260 */
+  const a3 = { aussenwaende: 3, dach: 3, fenster_tueren: 3, innenwaende: 3, decken_treppen: 3, fussboeden: 3, sanitaer: 3, heizung: 3, sonstige_technik: 3 };
+  wert('B', 'B-GEW5', 'Fußböden 2+4 (je 2,5 %): 835 + 5 % × ((725 + 1005)/2 − 835) = 836,5 -> 837', gewogenerKennwert('1.01', a3, { fussboeden: [2, 4] }).kennwert_eur_qm, 837);
+  wert('B', 'B-GEW5', 'Fußböden 3+4 = halbe Stufe 3,5 (benachbarte Stufen, linear) -> 839', gewogenerKennwert('1.01', { ...a3, fussboeden: 3.5 }, { fussboeden: [3, 4] }).kennwert_eur_qm,
+    gewogenerKennwert('1.01', { ...a3, fussboeden: 3.5 }).kennwert_eur_qm);
+  wert('B', 'B-GEW6', 'Gegenprobe: Anteile 4+5 passen nicht zur eingetragenen Stufe 3 -> ohne Anteile (835)', gewogenerKennwert('1.01', a3, { fussboeden: [4, 5] }).kennwert_eur_qm, 835);
+  const mp = (await lade('services/DealPilotObjectMapper.js'));
+  const mfn = mp.DealPilotObjectMapper || mp.default || mp;
+  const toRef = mfn.reportInput || null;
+  if (toRef) {
+    const r = toRef.call(mfn, { objart: 'EFH', plz: '32278', ort: 'Kirchlengern', str: 'Habighorst', hnr: '17', wfl: '140', baujahr: '2007', ausst_fussboeden: '3', ausst_anteile: '{"fussboeden":[2,4],"dach":[3]}' });
+    const ref = (r && r.ref) || (r && r.input) || r || {};
+    pruefe('B', 'B-GEW7', 'Mapper: ausst_anteile -> ausstattung_anteile (nur zwei und mehr Stufen)', JSON.stringify(ref.ausstattung_anteile) === '{"fussboeden":[2,4]}', JSON.stringify(ref.ausstattung_anteile));
+  } else pruefe('B', 'B-GEW7', 'Mapper-Funktion gefunden', false, Object.keys(mfn).join(','));
+  /* Kette, ECHTER Lauf (v6590a): CrossCheck.compute mit ref + Parametern so, wie der Orchestrator sie baut
+     (p.ausstattung ist dort IMMER gesetzt). Bis v6590 las dieser Punkt nur den Quelltext und war gruen, waehrend
+     die Herkunft im Nur-Wert-Lauf auf Staging nie ankam. */
+  const srcRO = fs.readFileSync(path.join(SRC, 'services/ReportOrchestrator.js'), 'utf8');
+  const parBlock = srcRO.slice(srcRO.indexOf('/* WNHK-2 · Sachwert-Eingaben */'), srcRO.indexOf('ags: ref.ags || null,   /* v1075-WAGS-2'));
+  pruefe('B', 'B-GEW8', 'Orchestrator-Parameter führen ausstattung_woher und ausstattung_anteile (Sachwert-Eingaben)',
+    /ausstattung_woher: \(ref\.ausstattung_herkunft && ref\.ausstattung_herkunft\.woher\) \|\| null/.test(parBlock) && /ausstattung_anteile: ref\.ausstattung_anteile \|\| null/.test(parBlock)
+    && /ausstattung_anteile: \(input\.ausstattung_anteile/.test(srcRO) && /woher: _zus\.woher/.test(srcRO));
+  const refH = { property_type: 'haus', property_subtype: 'efh', living_area: 140, build_year: 2007, plot_area: 730, nhk_typ: '1.21', standardstufe: 4, bgf: 190,
+    ausstattung: aus, ausstattung_herkunft: { woher } };
+  const parH = (x) => Object.assign({ brw_sqm: 200, nhk_typ: '1.21', standardstufe: 4, bgf_direkt: 190, ausstattung: aus,
+    ausstattung_woher: woher }, x || {});
+  const lvH = { available: true, value_sqm: 200 };
+  const k1 = kw((compute(refH, lvH, null, null, parH()) || {}).sachwert || { staffel: [] });
+  wert('B', 'B-GEW9', 'Kette compute (Parameter wie Orchestrator): Habighorst rechnet Stufe 4', k1, 1215);
+  const k2 = kw((compute(Object.assign({}, refH, { ausstattung_herkunft: null }), lvH, null, null, parH({ ausstattung_woher: null })) || {}).sachwert || { staffel: [] });
+  wert('B', 'B-GEW9', 'Gegenprobe compute: Parameter ohne Herkunft -> gewogen 1.074 (der Fehler bis v6590)', k2, 1074);
+  E.B.faelle++;
+} catch (e) { pruefe('B', 'B-GEW0', 'Gewerke-Abschnitt', false, e.message); }
+
+/* ══ v6720 · gewerke-praxis-1 · Gutachtenpraxis Standardstufe (Marcel 08.12.2026, vier Fachfragen) ══
+   Quellen: ImmoWertA zu Anlage 4, IV.(III).3 bis IV.(III).5 mit Beispiel Kostenkennwert (S. 72-74);
+   SW-RL 2012 Nr. 4.1.1.2 und Anlage 2; Sachwertmodell Bielefeld Anlage 2 (Gebaeudestandardkennzahl).
+   Bericht: Dateien/Konzepte/Standardstufe-Gewerke-Recherche-2026-12-08.md */
+try {
+  /* Frage 3 · das amtliche Beispiel selbst, diesmal mit seinen Mehrfachnennungen als ANTEILE statt als
+     vorgerechnete Kommastufen: Heizung 0,6 x Stufe 3 + 0,4 x Stufe 4 */
+  const bspStufen = { aussenwaende: 3, dach: 3.5, fenster_tueren: 4, innenwaende: 3.5, decken_treppen: 4, fussboeden: 3.5, sanitaer: 1, heizung: 3.5, sonstige_technik: 1.5 };
+  const bspAnteile = { dach: [3, 4], innenwaende: [3, 4], fussboeden: [3, 4], heizung: { 3: 60, 4: 40 }, sonstige_technik: [1, 2] };
+  const bsp = gewogenerKennwert('1.01', bspStufen, bspAnteile);
+  wert('B', 'B-GEW10', 'ImmoWertA-Beispiel mit Anteilen (Heizung 60/40 als { "3": 60, "4": 40 }) = 880 €/m² BGF', bsp.kennwert_eur_qm, 880);
+  const tH = (bsp.teile || []).find((x) => x.gewerk === 'heizung') || {};
+  pruefe('B', 'B-GEW10', 'Heizung: gewogene Stufe 3,4, Anteile 60/40 im Rechenweg', tH.stufe === 3.4 && JSON.stringify(tH.anteile_pct) === '[60,40]', JSON.stringify(tH));
+  wert('B', 'B-GEW10', 'Gegenprobe: Heizung gleichmäßig [3, 4] statt 60/40 -> 882 (nicht das Beispiel)',
+    gewogenerKennwert('1.01', bspStufen, { ...bspAnteile, heizung: [3, 4] }).kennwert_eur_qm, 882);
+  wert('B', 'B-GEW10', 'Anteile als Bruch (0,6/0,4) = Prozent (60/40)', gewogenerKennwert('1.01', bspStufen, { ...bspAnteile, heizung: { 3: 0.6, 4: 0.4 } }).kennwert_eur_qm, 880);
+  const a3b = { aussenwaende: 3, dach: 3, fenster_tueren: 3, innenwaende: 3, decken_treppen: 3, fussboeden: 3, sanitaer: 3, heizung: 3, sonstige_technik: 3 };
+  wert('B', 'B-GEW10', 'Gegenprobe: 2+4 mit 90/10 (Mittel 2,2) passt nicht zur Stufe 3 -> ohne Anteile (835)',
+    gewogenerKennwert('1.01', a3b, { fussboeden: { 2: 90, 4: 10 } }).kennwert_eur_qm, 835);
+
+  /* Frage 1 · alle neun Gewerke eigene Angabe, eingetragen 4, gewogen 3,29: gewogen bleibt massgeblich,
+     der Widerspruch wird gezeigt (Grenze mehr als eine halbe Stufe) */
+  const aus = { aussenwaende: 3, dach: 3, fenster_tueren: 4, innenwaende: 3, decken_treppen: 3, fussboeden: 3, sanitaer: 3, heizung: 5, sonstige_technik: 3 };
+  const alleEigen = Object.fromEntries(Object.keys(aus).map((k) => [k, 'eigene_angabe']));
+  const basis = { nhk_typ: '1.21', standardstufe: 4, bgf_direkt: 190, wohnflaeche_qm: 140, objektart: 'efh', baupreisindex: 2.0, gnd_jahre: 80, rnd_jahre: 61, aussenanlagen_pct: 8 };
+  const bw = { vollstaendig: true, wert: 100000 };
+  const kw = (r) => { const m = /\((\d[\d.]*) €\/m²/.exec((r.staffel[0] || {}).pos || ''); return m ? Number(m[1].replace(/\./g, '')) : null; };
+  const w4 = sachwert({ ...basis, ausstattung: aus, ausstattung_woher: alleEigen }, bw, null);
+  wert('B', 'B-GEW11', 'neun eigene Gewerke, eingetragen 4: Kennwert aus den Gewerken (3,29 -> 1.074)', kw(w4), 1074);
+  pruefe('B', 'B-GEW11', 'Widerspruch ausgewiesen: eingetragen 4, gewogen 3,29, Differenz −0,71, Hinweis mit ImmoWertA',
+    w4.standardstufe_widerspruch && w4.standardstufe_widerspruch.eingetragen === 4 && w4.standardstufe_widerspruch.gewogen === 3.29
+      && w4.standardstufe_widerspruch.differenz === -0.71 && (w4.hinweise || []).some((x) => /^Widerspruch in den Angaben: eingetragen ist Standardstufe 4, die neun selbst eingeschätzten Gewerke ergeben gewogen 3,29 \(-0,71 Stufen\)\. Gerechnet wird wie in der Gutachtenpraxis mit den Gewerken \(ImmoWertA zu Anlage 4, IV\.\(III\)\.5\)/.test(x)),
+    JSON.stringify(w4.standardstufe_widerspruch));
+  const w3 = sachwert({ ...basis, standardstufe: 3, ausstattung: aus, ausstattung_woher: alleEigen }, bw, null);
+  pruefe('B', 'B-GEW11', 'Gegenprobe: eingetragen 3 (Abstand 0,29) -> kein Widerspruch', !w3.standardstufe_widerspruch && kw(w3) === 1074, JSON.stringify(w3.standardstufe_widerspruch));
+  const w0 = sachwert({ ...basis, standardstufe: null, ausstattung: aus, ausstattung_woher: alleEigen }, bw, null);
+  pruefe('B', 'B-GEW11', 'Gegenprobe: ohne eingetragene Stufe -> kein Widerspruch', !w0.standardstufe_widerspruch && kw(w0) === 1074);
+  const wa = sachwert({ ...basis, ausstattung: aus, ausstattung_woher: { ...alleEigen, dach: 'abgeleitet' } }, bw, null);
+  pruefe('B', 'B-GEW11', 'Gegenprobe: ein Gewerk nur abgeleitet -> eingetragene 4 gilt (1.215), kein Widerspruch', kw(wa) === 1215 && !wa.standardstufe_widerspruch);
+
+  /* Frage 2 · Ableitung nach Baujahr und Bauteiljahr (ImmoWertA IV.(III).5 a: Jahreszahlen = Waermeschutz ihrer Zeit) */
+  const AS = await lade('lib/ausstattung_stufen.js');
+  const eqH = { eq_walls: 'AUSSENWAENDE_GEDAEMMT', eq_roof: 'DACHPFANNEN', eq_windows: 'DREIFACHVERGLASUNG', eq_bath: 'EIN_BAD', eq_guest_wc: 'GAESTE_WC', eq_floor: 'FLIESEN' };
+  const h07 = AS.ableiten(eqH, { baujahr: 2007, stichjahr: 2026 });
+  pruefe('B', 'B-GEW12', 'Habighorst Bj 2007: Außenwände gedämmt 3,5 (Stufe 3 und 4, „Wärmedämmung (nach ca. 2005)“), Dach 3,5, Fenster 4',
+    h07.gewerke.aussenwaende === 3.5 && h07.gewerke.dach === 3.5 && h07.gewerke.fenster_tueren === 4 && JSON.stringify(h07.anteile.aussenwaende) === '[3,4]'
+      && h07.hinweise.some((x) => /Außenwände gedämmt nach ca\. 2005: Merkmale der Stufen 3 und 4 \(Baujahr 2007\): Stufe 3,5 statt 3/.test(x)), JSON.stringify(h07.gewerke));
+  const hOhne = AS.ableiten(eqH);
+  pruefe('B', 'B-GEW12', 'Gegenprobe: ohne Baujahr wie bisher (Außenwände 3, Dach 3)', hOhne.gewerke.aussenwaende === 3 && hOhne.gewerke.dach === 3);
+  const h85 = AS.ableiten({ ...eqH, eq_windows: 'ISOLIERVERGLASUNG', eq_heating: 'FUSSBODENHEIZUNG' }, { baujahr: 1985, stichjahr: 2026, mod: { aussenwand: 'Keine/Nie', fenster: 'Keine/Nie' } });
+  pruefe('B', 'B-GEW12', 'Bj 1985 nie modernisiert: Außenwände 2 (vor ca. 1995), Isolierverglasung 2, Fußbodenheizung 2 („(vor ca. 1995)“ in Stufe 2), Dach unbekannt 3',
+    h85.gewerke.aussenwaende === 2 && h85.gewerke.fenster_tueren === 2 && h85.gewerke.heizung === 2 && h85.gewerke.dach === 3, JSON.stringify(h85.gewerke));
+  const h85m = AS.ableiten({ ...eqH, eq_heating: 'FUSSBODENHEIZUNG' }, { baujahr: 1985, stichjahr: 2026, mod: { aussenwand: '< 5 Jahre', dach: '10 - 20 Jahre', heizung: '5 - 10 Jahre' } });
+  pruefe('B', 'B-GEW12', 'Bj 1985, Fassade vor < 5 J., Dach vor 10-20 J. gedämmt: 3,5 / 3,5; Fußbodenheizung alt, Erzeuger neu: 3',
+    h85m.gewerke.aussenwaende === 3.5 && h85m.gewerke.dach === 3.5 && h85m.gewerke.heizung === 3, JSON.stringify(h85m.gewerke));
+  const h85x = AS.ableiten({ eq_walls: 'AUSSENWAENDE_GEDAEMMT' }, { baujahr: 1985, stichjahr: 2026, mod: { aussenwand: '> 20 Jahre' } });
+  pruefe('B', 'B-GEW12', 'Gegenprobe: Fassade „> 20 Jahre“ bei Bj 1985 (1985 bis 2006, Jahr unklar) -> bleibt 3', h85x.gewerke.aussenwaende === 3);
+  const h70 = AS.ableiten({ eq_walls: 'AUSSENWAENDE_NICHT_GEDAEMMT' }, { baujahr: 1965, stichjahr: 2026 });
+  pruefe('B', 'B-GEW12', 'Bj 1965 nicht gedämmt: 1,5 („kein Wärmeschutz (vor ca. 1980)“ = 1, Mauerwerk 2); Bj 1990: 2',
+    h70.gewerke.aussenwaende === 1.5 && AS.ableiten({ eq_walls: 'AUSSENWAENDE_NICHT_GEDAEMMT' }, { baujahr: 1990, stichjahr: 2026 }).gewerke.aussenwaende === 2);
+  const hFw = AS.ableiten({ eq_heating: 'ZENTRALHEIZUNG', eq_energie: 'FERNWAERME' }, { baujahr: 2010 });
+  const hWp = AS.ableiten({ eq_heating: 'FUSSBODENHEIZUNG', eq_energie: 'WAERMEPUMPE' }, { baujahr: 1985, stichjahr: 2026 });
+  pruefe('B', 'B-GEW12', 'Fernwärme hebt nicht mehr auf 4 (Anlage 4: Fernheizung nur Stufe 2/3); Wärmepumpe hebt FBH von 1985 auf 5',
+    hFw.gewerke.heizung === 3 && hWp.gewerke.heizung === 5, hFw.gewerke.heizung + ' / ' + hWp.gewerke.heizung);
+  const bj = AS.bauteilJahre(1970, '10 - 20 Jahre', 2026);
+  pruefe('B', 'B-GEW12', 'Bauteiljahr: Bj 1970, modernisiert vor 10-20 Jahren -> 2006 bis 2016', bj.von === 2006 && bj.bis === 2016, JSON.stringify(bj));
+  /* Kette: Mapper (echt) -> mod_bauteile; Orchestrator und Vorschlag-API reichen Baujahr und Bauteiljahre an ableiten() */
+  const mp = (await lade('services/DealPilotObjectMapper.js'));
+  const mfn = mp.DealPilotObjectMapper || mp.default || mp;
+  const r = mfn.reportInput.call(mfn, { objart: 'EFH', plz: '32278', ort: 'Muster', wfl: '140', baujahr: '2007', mod_aussenwand: '< 5 Jahre', mod_dach: 'Keine/Nie', ausst_anteile: '{"heizung":{"3":60,"4":40}}' });
+  const ref = (r && r.ref) || (r && r.input) || r || {};
+  pruefe('B', 'B-GEW13', 'Mapper: mod_aussenwand/mod_dach -> mod_bauteile; Anteile 60/40 -> ausstattung_anteile als Objekt',
+    JSON.stringify(ref.mod_bauteile) === '{"aussenwand":"< 5 Jahre","dach":"Keine/Nie"}' && JSON.stringify(ref.ausstattung_anteile) === '{"heizung":{"3":60,"4":40}}',
+    JSON.stringify(ref.mod_bauteile) + ' ' + JSON.stringify(ref.ausstattung_anteile));
+  const srcRO = fs.readFileSync(path.join(SRC, 'services/ReportOrchestrator.js'), 'utf8');
+  const srcApi = fs.readFileSync(path.join(SRC, 'routes/api.js'), 'utf8');
+  pruefe('B', 'B-GEW13', 'Orchestrator und /ausstattung/vorschlag rufen ableiten() mit Baujahr und mod_bauteile',
+    /ausstAbleiten\(ref, \{ baujahr: ref\.build_year, stichjahr: new Date\(\)\.getFullYear\(\),\s*mod: ref\.mod_bauteile \|\| \{\} \}\)/.test(srcRO)
+      && /mod_bauteile: \(input\.mod_bauteile && typeof input\.mod_bauteile === 'object'\)/.test(srcRO)
+      && /ableiten\(eq, kx \? \{ baujahr: kx\.baujahr/.test(srcApi));
+  /* Kette compute: der Widerspruch kommt im Bericht an */
+  const refW = { property_type: 'haus', property_subtype: 'efh', living_area: 140, build_year: 2007, plot_area: 730, nhk_typ: '1.21', standardstufe: 4, bgf: 190,
+    ausstattung: aus, ausstattung_herkunft: { woher: alleEigen } };
+  const parW = { brw_sqm: 200, nhk_typ: '1.21', standardstufe: 4, bgf_direkt: 190, ausstattung: aus, ausstattung_woher: alleEigen };
+  const cw = compute(refW, { available: true, value_sqm: 200 }, null, null, parW) || {};
+  const cwS = JSON.stringify(cw);
+  pruefe('B', 'B-GEW13', 'Kette compute: standardstufe_widerspruch kommt im Ergebnis an', /"standardstufe_widerspruch":\{"eingetragen":4,"gewogen":3.29/.test(cwS));
+  E.B.faelle++;
+} catch (e) { pruefe('B', 'B-GEW10', 'Gewerke-Praxis-Abschnitt', false, e.message); }
 
 /* ══ AUSGABE ═════════════════════════════════════════════════════════ */
 if (ALLE) detail.forEach((z) => console.log(z));

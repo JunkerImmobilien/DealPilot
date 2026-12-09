@@ -1429,7 +1429,7 @@ router.post('/copilot-frage', authenticate, dialogLimiter, async (req, res, next
     /* v6220 · eigener Schluessel des Kunden zuerst (services/kiSchluessel.js), kein Rueckfall auf unseren */
     const _ks = await require('../services/kiSchluessel').aufloesen({ userId: req.user && req.user.id });
     await kiVerbrauch.vorAufruf({ eigenerSchluessel: _ks.eigener });   /* v3318 · meist schon von _kiPruefung erledigt (je Vorgang einmal) */
-    const r = await fetch('https://api.openai.com/v1/responses', {
+    const r = await fetch(require('../services/kiSchluessel').openaiUrl('/responses', _ks.eigener), {   /* v7110 */
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + _ks.apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ store: false, model: modell, input: [{ role: 'user', content: prompt }], max_output_tokens: 700 })

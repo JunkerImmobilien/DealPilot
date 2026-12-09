@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Akquise</title>
+<!-- v7120 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für akquise_grobeinschaetzung und akquise_gegenpruefung (services/mcp/grob.js).
+     Vorlage: Dateien/Demos/akquise-ablauf-2026-12-08 (Schritt 2 Grobeinschätzung, Schritt 5 Gegenprüfung), übernommen ist die Gestaltung.
+     Grob: Karten je Anzeige mit Score-Ring, Stufe und Urteil, Kaufpreis, Zielkaufpreis und Bruttorendite, Ortskern-Hinweis, Annahmen,
+     Knöpfe „Spannend, anfragen“ und „Nicht spannend“ (akquise_vormerken: erst die Rückfrage von DealPilot, nach „Ja“ der naechster_aufruf).
+     Keine Offerte in der Grobeinschätzung (Marcel 08.12.2026: „Offerte ERST nach dem Exposé“).
+     Gegenprüfung: Ringe vorher und nachher, Tabelle Anzeige gegen Exposé mit „neu“ und „geändert“, Kaufpreisofferte mit Begründung.
+     Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h2{font-size:20px;margin:14px 0 2px}
+.sub{color:var(--tx2);margin:0 0 12px;font-size:13.5px}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.marke{margin-bottom:4px}
+.raster{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:720px){.raster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten);min-width:0}
+.karte.aus{opacity:.62}
+.k1{display:flex;gap:12px;align-items:flex-start}
+.k1 .t{flex:1;min-width:0}
+.titel{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere;margin-top:2px}
+.adr{font-size:12px;color:var(--tx2);overflow-wrap:anywhere}
+.ring{flex:0 0 58px;width:58px;height:58px}
+.urteil{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 8px}
+.pille{font:700 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.06em;border-radius:999px;padding:4px 8px;color:#fff;background:var(--tx2)}
+.pille.green,.pille.top{background:var(--gruen)}.pille.gold{background:var(--gold);color:#050505}.pille.red{background:var(--rot)}
+.urteil b{font-size:13.5px}
+.kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:420px){.kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kachel{background:var(--fl2);border:1px solid var(--rand);border-radius:10px;padding:8px 10px;min-width:0}
+.kachel .v{font:700 15px/1.25 "Space Grotesk",Inter,sans-serif;overflow-wrap:anywhere;margin-top:2px}
+.kachel .u{font-size:11px;color:var(--tx2);overflow-wrap:anywhere}
+.kachel.ziel{border-color:var(--gold)}
+.ortskern{margin-top:10px;border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;font-size:12.5px;background:var(--fl2)}
+.fehlt{margin-top:10px;border-left:3px solid var(--rot);padding:4px 10px;font-size:12.5px;background:var(--fl2);border-radius:0 8px 8px 0}
+details{margin-top:8px;font-size:12px;color:var(--tx2)}
+details summary{cursor:pointer}
+details ul{margin:4px 0 0 18px;padding:0}
+.knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+button{font:600 12.5px Inter,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:7px 11px;cursor:pointer}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+button:disabled{opacity:.5;cursor:wait}
+.status{margin-top:10px;font-size:12.5px;border-radius:10px;padding:8px 10px;background:rgba(63,165,108,.12);border:1px solid rgba(63,165,108,.35)}
+.status.weg{background:var(--fl2);border-color:var(--rand);color:var(--tx2)}
+.hinweis{font-size:12px;color:var(--tx2);margin-top:12px}
+.vergleich{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vergleich .pfeil{font:700 18px "Space Grotesk",sans-serif;color:var(--tx2)}
+.vergleich .st{font-size:12px;color:var(--tx2)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th{text-align:left;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);border-bottom:1px solid var(--rand);padding:6px 4px}
+td{border-bottom:1px solid var(--rand);padding:7px 4px;vertical-align:top;overflow-wrap:anywhere}
+td.leer{color:var(--tx2)}
+.chip{display:inline-block;font:600 10px/1 "JetBrains Mono",monospace;border-radius:999px;padding:2px 6px;margin-left:6px;border:1px solid var(--gruen);color:var(--gruen)}
+.chip.ge{border-color:var(--gold-lo);color:var(--gold-lo)}
+.offerte{margin-top:12px;border:1px solid var(--gold);border-radius:12px;padding:12px;background:var(--fl2)}
+.offerte .v{font:700 22px "Space Grotesk",Inter,sans-serif}
+.offerte ul{margin:6px 0 0 18px;padding:0;font-size:12.5px}
+.saetze{margin-top:10px;border-left:3px solid var(--gold);padding:8px 12px;background:var(--fl2);border-radius:0 10px 10px 0;font-size:13px}
+.dlg{position:fixed;inset:0;background:rgba(5,5,5,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg>div{background:var(--fl);border:1px solid var(--gold);border-radius:14px;max-width:520px;width:100%;padding:16px}
+.dlg p{margin:8px 0}
+.dlg .knoepfe{justify-content:flex-end}
+.meldung{font-size:12px;margin-top:8px;color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="hinweis">Wird geladen …</div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null, erledigt: {} };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eur(n) { return n == null ? 'offen' : Math.round(n).toLocaleString('de-DE') + ' €'; }
+  function pct(n) { return n == null ? 'offen' : Number(n).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'; }
+  function farbe(f, score) {
+    if (f === 'green' || f === 'top') return 'var(--gruen)'; if (f === 'gold') return 'var(--gold)'; if (f === 'red') return 'var(--rot)';
+    return score == null ? 'var(--rand)' : score >= 70 ? 'var(--gruen)' : score >= 50 ? 'var(--gold)' : 'var(--rot)';
+  }
+  function ring(score, f, gross) {
+    var g = gross ? 72 : 58, r = gross ? 30 : 24, m = g / 2, u = 2 * Math.PI * r, p = score == null ? 0 : Math.max(0, Math.min(100, score)) / 100;
+    return '<svg class="ring" style="width:' + g + 'px;height:' + g + 'px;flex-basis:' + g + 'px" viewBox="0 0 ' + g + ' ' + g + '" aria-label="Score ' + (score == null ? 'offen' : Math.round(score)) + '">'
+      + '<circle cx="' + m + '" cy="' + m + '" r="' + r + '" fill="none" stroke="var(--rand)" stroke-width="6"/>'
+      + '<circle cx="' + m + '" cy="' + m + '" r="' + r + '" fill="none" stroke="' + farbe(f, score) + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (u * p).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 ' + m + ' ' + m + ')"/>'
+      + '<text x="' + m + '" y="' + (m + 6) + '" text-anchor="middle" font-size="' + (gross ? 19 : 16) + '" font-weight="700" fill="var(--tx)" font-family="Space Grotesk,Inter,sans-serif">' + (score == null ? '' : Math.round(score)) + '</text></svg>';
+  }
+  var KN = [];
+  function knopf(k, klasse) { var i = KN.push(k) - 1; return '<button type="button" class="' + (klasse || '') + '" data-k="' + i + '">' + esc(k.wort) + '</button>'; }
+
+  /* ── Grobeinschätzung ── */
+  function statusZeile(k) {
+    var x = stand.erledigt[k.nr];
+    if (x) return '<div class="status' + (x.wahl === 'verwerfen' ? ' weg' : '') + '">' + esc(x.text) + '</div>';
+    if (k.pipeline_status) {
+      var w = k.pipeline_status === 'entschieden' ? 'Schon entschieden' : 'In der Pipeline · ' + (k.pipeline_wort || k.pipeline_status);
+      return '<div class="status' + (k.pipeline_status === 'entschieden' ? ' weg' : '') + '">' + esc(w) + '</div>';
+    }
+    return '';
+  }
+  function grobKarte(k) {
+    if (k.fehler) return '<div class="karte"><div class="lab">Anzeige ' + k.nr + '</div><p>' + esc(k.fehler) + '</p></div>';
+    var st = k.stufe || null, kz = k.kennzahlen || {}, z = k.zielkaufpreis;
+    var lab = [k.quelle === 'pipeline' ? 'Suchauftrag' : k.quelle === 'suche' ? 'Suchauftrag' : 'Anzeige', k.objektart, k.wohnflaeche_m2 ? Number(k.wohnflaeche_m2).toLocaleString('de-DE') + ' m²' : null, k.baujahr ? 'Bj ' + k.baujahr : null].filter(Boolean).join(' · ');
+    var h = '<div class="karte' + (stand.erledigt[k.nr] && stand.erledigt[k.nr].wahl === 'verwerfen' ? ' aus' : '') + '" data-nr="' + k.nr + '">'
+      + '<div class="k1"><div class="t"><div class="lab">' + esc(lab) + '</div><div class="titel">' + esc(k.titel) + '</div>'
+      + (k.adresse && k.adresse !== k.titel ? '<div class="adr">' + esc(k.adresse) + '</div>' : '') + '</div>' + ring(k.gerechnet ? k.score : null, st && st.farbe) + '</div>';
+    if (k.gerechnet) {
+      h += '<div class="urteil">' + (st ? '<span class="pille ' + esc(st.farbe || '') + '">' + esc(st.versal || st.wort) + '</span>' : '') + '<b>' + esc(k.urteil ? k.urteil.wort : '') + '</b></div>'
+        + '<div class="kacheln"><div class="kachel"><div class="lab">Kaufpreis</div><div class="v">' + eur(k.kaufpreis_eur) + '</div><div class="u">laut Anzeige</div></div>'
+        + '<div class="kachel ziel"><div class="lab">Zielkaufpreis</div><div class="v">' + (z ? eur(z.betrag) : 'offen') + '</div><div class="u">'
+        + (z ? (z.nachlass_eur > 0 ? esc(pct(z.nachlass_pct)) + ' unter Angebot' : 'Preis passt') : '') + '</div></div>'
+        + '<div class="kachel"><div class="lab">Bruttorendite</div><div class="v">' + (kz.bruttorendite_pct == null ? 'offen' : pct(kz.bruttorendite_pct)) + '</div><div class="u">'
+        + (kz.cashflow_monat == null ? '' : 'Cashflow ' + esc(eur(kz.cashflow_monat)) + ' im Monat') + '</div></div></div>';
+    } else {
+      h += '<div class="fehlt"><b>Noch keine Einschätzung.</b> Es fehlt: ' + esc((k.fragen && k.fragen.length ? k.fragen : (k.fehlt || [])).join(' ')) + '</div>';
+    }
+    if (k.ortskern) h += '<div class="ortskern">' + esc(k.ortskern) + '</div>';
+    if (k.annahmen && k.annahmen.length) h += '<details><summary>Annahmen (' + k.annahmen.length + ')</summary><ul>' + k.annahmen.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></details>';
+    if (k.gelesen) h += '<div class="hinweis">' + esc(k.gelesen.charAt(0).toUpperCase() + k.gelesen.slice(1)) + (k.aus_text ? ', aus dem Text übernommen: ' + esc(k.aus_text.length) + (k.aus_text.length === 1 ? ' Angabe' : ' Angaben') : '') + '.</div>';   /* v7150 */
+    h += statusZeile(k);
+    var kn = [];
+    if (k.vormerken && !stand.erledigt[k.nr]) {
+      kn.push(knopf({ wort: 'Spannend, anfragen', aufruf: k.vormerken.anfragen, nr: k.nr, titel: k.titel }, 'p'));
+      kn.push(knopf({ wort: 'Nicht spannend', aufruf: k.vormerken.verwerfen, nr: k.nr, titel: k.titel }));
+    }
+    if (stand.erledigt[k.nr] && stand.erledigt[k.nr].wahl === 'anfragen' && stand.erledigt[k.nr].pipeline_id) {
+      var ken = stand.erledigt[k.nr].kennung;
+      kn.push(knopf({ wort: 'Anfrage vorbereiten', nachricht: 'Bereite die Anfrage nach dem Exposé für ' + k.titel + ' vor (Akquise-Fall ' + stand.erledigt[k.nr].pipeline_id + (ken ? ', Kennung ' + ken : '') + ').'
+        + (k.link ? ' Anzeige: ' + k.link + '.' : '') + ' Nimm den Anfragetext von DealPilot mit der Kennung. Hast du die Chrome-Erweiterung, öffne die Anzeige, füll das Formular mit meinen Absenderdaten aus, zeig mir die Nachricht und schick sie erst nach meinem ausdrücklichen Ja. Danach akquise_vormerken mit angefragt true. Sonst sag mir, was ich selbst schicken soll.' }, 'p'));
+    }
+    if (k.link) kn.push(knopf({ wort: 'Anzeige öffnen', link: k.link }));
+    if (kn.length) h += '<div class="knoepfe">' + kn.join('') + '</div>';
+    return h + '</div>';
+  }
+  function grob(e) {
+    var n = e.anzahl || 0, g = e.gerechnet || 0;
+    return '<div class="marke">DealPilot · Grobeinschätzung · ' + n + (n === 1 ? ' Anzeige' : ' Anzeigen') + '</div>'
+      + '<h2>Grobeinschätzung</h2><p class="sub">Gerechnet mit den Angaben der ' + (n === 1 ? 'Anzeige' : 'Anzeigen') + ' und deinen Vorgaben. '
+      + (g < n ? (n - g) + ' ohne Score, dort steht, was fehlt. ' : '') + 'Die Offerte kommt mit dem Exposé.</p>'
+      + sammel(e) + '<div class="raster">' + (e.karten || []).map(grobKarte).join('') + '</div>' + abschluss(e);
+  }
+  /* v7150 · Marcel 09.12.2026: ein Ja für eine ganze Liste von Anfragen (akquise_anfragen) */
+  function sammel(e) {
+    var k = (e.karten || []).filter(function (x) { return x.vormerken && !stand.erledigt[x.nr]; });
+    if (k.length < 2) return '';
+    return '<div class="knoepfe">' + knopf({ wort: 'Mehrere gemeinsam anfragen', nachricht: 'Ich möchte mehrere dieser Anzeigen gemeinsam anfragen. Frag mich, welche (Nummern '
+      + k.map(function (x) { return x.nr; }).join(', ') + '), und ruf dann einmal akquise_anfragen mit den vormerken.anfragen-Argumenten dieser Karten auf. Zeig mir alle Texte, ein Ja gilt für alle.' })
+      + '</div>';
+  }
+  /* v7140 · Demo Akquise Schritt 2: sind alle Anzeigen entschieden, sagt die Ansicht, wie es weitergeht */
+  function abschluss(e) {
+    var k = (e.karten || []).filter(function (x) { return x.vormerken; });
+    if (!k.length || k.some(function (x) { return !stand.erledigt[x.nr]; })) return '';
+    var vor = k.filter(function (x) { return stand.erledigt[x.nr].wahl === 'anfragen'; }).length;
+    if (!vor) return '<div class="saetze">Keine Anzeige weiter verfolgt. Die verworfenen kommen nicht wieder als neu.</div>';
+    return '<div class="saetze">' + (vor === 1 ? 'Ein Fall ist' : vor + ' Fälle sind') + ' in der Pipeline vorgemerkt. Schick die Anfrage an den Anbieter selbst '
+      + 'oder über „Anfrage vorbereiten“. Kommt das Exposé in dein Postfach, ordnet DealPilot es dem Fall zu, danach folgt die Gegenprüfung.</div>';
+  }
+
+  /* ── Gegenprüfung ── */
+  function gegen(e) {
+    var g = e.gegenpruefung || {}, v = g.vorher, n = g.nachher || {};
+    var h = '<div class="marke">DealPilot · Gegenprüfung · ' + esc(e.titel || '') + '</div>'
+      + '<h2>Anzeige gegen Exposé</h2><p class="sub">Was das Exposé gegenüber der Anzeige bringt. „neu“ heißt, die Anzeige hatte den Wert nicht.</p>';
+    h += '<div class="karte"><div class="vergleich">'
+      + (v ? '<div>' + ring(v.score, null, true) + '<div class="st">vorher · ' + esc(v.stufe || '') + '</div></div><div class="pfeil">→</div>' : '')
+      + '<div>' + ring(n.gerechnet ? n.score : null, n.stufe_farbe, true) + '<div class="st">mit Exposé · ' + esc(n.stufe || 'offen') + '</div></div>'
+      + '<div style="flex:1;min-width:180px"><div class="lab">Urteil</div><b>' + esc(n.urteil || (v && v.urteil) || '') + '</b>'
+      + (n.zielkaufpreis != null ? '<div class="u" style="font-size:12.5px;color:var(--tx2)">Zielkaufpreis ' + esc(eur(n.zielkaufpreis)) + (v && v.zielkaufpreis != null && v.zielkaufpreis !== n.zielkaufpreis ? ' (vorher ' + esc(eur(v.zielkaufpreis)) + ')' : '') + '</div>' : '')
+      + '</div></div>';
+    if (g.saetze && g.saetze.length) h += '<div class="saetze">' + esc(g.saetze.join(' ')) + '</div>';
+    h += '</div>';
+    h += '<div class="karte" style="margin-top:12px"><div class="lab">Angaben</div><table><thead><tr><th>Angabe</th><th>Anzeige</th><th>Exposé</th></tr></thead><tbody>'
+      + (g.zeilen || []).map(function (z) {
+        return '<tr><td>' + esc(z.wort) + '</td><td class="' + (z.anzeige ? '' : 'leer') + '">' + esc(z.anzeige || 'fehlte') + '</td><td class="' + (z.expose ? '' : 'leer') + '">'
+          + esc(z.expose || 'nicht genannt') + (z.neu ? '<span class="chip">neu</span>' : z.geaendert ? '<span class="chip ge">geändert</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    if (g.offerte) {
+      h += '<div class="offerte"><div class="lab">Kaufpreisofferte</div><div class="v">' + esc(eur(g.offerte.preis)) + '</div>'
+        + (g.offerte.begruendung && g.offerte.begruendung.length ? '<ul>' + g.offerte.begruendung.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '')
+        + '<div class="hinweis" style="margin-top:6px">Entwurf. Gesendet wird nichts ohne dein Ja.</div></div>';
+    } else if (g.offerte_grund) h += '<div class="saetze">' + esc(g.offerte_grund) + '</div>';
+    if (n.annahmen && n.annahmen.length) h += '<details><summary>Annahmen (' + n.annahmen.length + ')</summary><ul>' + n.annahmen.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></details>';
+    if (n.fehlt && n.fehlt.length) h += '<div class="fehlt">Für den Score mit Exposé fehlt: ' + esc(n.fehlt.join(', ')) + '</div>';
+    if (e.knoepfe && e.knoepfe.length) h += '<div class="knoepfe">' + e.knoepfe.map(function (k, i) { return knopf(k, i === 0 ? 'p' : ''); }).join('') + '</div>';
+    return h;
+  }
+
+  function zeigen(e) {
+    if (!e || (e.art !== 'grob' && e.art !== 'gegenpruefung')) return;
+    stand.e = e; KN = [];
+    var app = document.getElementById('app');
+    if (e.ok === false) app.innerHTML = '<div class="marke">DealPilot · Akquise</div><div class="karte" style="margin-top:12px">' + esc(e.hinweis || 'Nicht verfügbar.') + '</div>';
+    else app.innerHTML = e.art === 'grob' ? grob(e) : gegen(e);
+    melden();
+  }
+
+  /* ── Rückfrage im Fenster: erst nach „Ja“ den naechster_aufruf (Bestätigungstor von DealPilot) ── */
+  function dialog(frage, ja) {
+    var d = document.createElement('div'); d.className = 'dlg';
+    d.innerHTML = '<div role="dialog" aria-modal="true"><h3>Rückfrage von DealPilot</h3><p>' + esc(frage) + '</p><div class="knoepfe"><button type="button" data-x="nein">Abbrechen</button><button type="button" class="p" data-x="ja">Ja</button></div><div class="meldung"></div></div>';
+    document.body.appendChild(d);
+    function zu() { d.remove(); document.removeEventListener('keydown', esc_); }
+    function esc_(ev) { if (ev.key === 'Escape') zu(); }
+    document.addEventListener('keydown', esc_);
+    d.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
+      if (b.getAttribute('data-x') === 'nein') return zu();
+      b.disabled = true;
+      Promise.resolve(ja()).then(function (txt) { d.querySelector('.meldung').textContent = txt || 'Erledigt.'; setTimeout(zu, 900); }, function () { d.querySelector('.meldung').textContent = 'Das hat nicht geklappt.'; b.disabled = false; });
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button[data-k]'); if (!b) return;
+    var k = KN[+b.getAttribute('data-k')]; if (!k) return;
+    if (k.link) { (window.DPB ? window.DPB.link(k.link) : anfrage('ui/open-link', { url: k.link })).catch(function () {}); return; }
+    if (k.nachricht) { nachricht(k.nachricht).catch(function () {}); return; }
+    var auf = k.aufruf || (k.name ? { name: k.name, arguments: k.arguments || {} } : null); if (!auf) return;
+    b.disabled = true;
+    Promise.resolve(werkzeug(auf.name, auf.arguments || {})).then(function (r) {
+      b.disabled = false;
+      var j = ergebnis(r) || {};
+      if (j.bestaetigung_noetig && j.naechster_aufruf) {
+        dialog(j.frage || 'Soll das so ausgeführt werden?', function () {
+          return Promise.resolve(werkzeug(j.naechster_aufruf.name, j.naechster_aufruf.arguments)).then(function (r2) {
+            var x = ergebnis(r2) || {};
+            if (x.ok && k.nr != null) {
+              var verw = auf.arguments && auf.arguments.wahl === 'verwerfen';
+              stand.erledigt[k.nr] = { wahl: verw ? 'verwerfen' : 'anfragen', pipeline_id: x.pipeline_id, kennung: x.kennung || null,
+                text: verw ? 'Nicht spannend · verworfen, kommt nicht wieder als neu' : 'In der Pipeline · ' + (x.status === 'angeschrieben' ? 'angefragt' : 'vorgemerkt, Anfrage beim Anbieter noch offen') + (x.kennung ? ' · Kennung ' + x.kennung : '') };
+              zeigen(stand.e);
+            }
+            return x.hinweis || (x.ok ? 'Gespeichert.' : 'Nicht ausgeführt.');
+          });
+        });
+      } else if (j.art === 'grob' || j.art === 'gegenpruefung') zeigen(j);
+      else if (j.hinweis) dialog(j.hinweis, function () { return 'OK'; });
+    }, function () { b.disabled = false; nachricht((k.titel ? k.titel + ': ' : '') + k.wort).catch(function () {}); });
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie pipeline.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return window.openai.callTool(name, args);
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: [{ type: 'text', text: text }] });
+  }
+  function ergebnis(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art || r.ok !== undefined) return r;
+    try { var t = (r.content || []).filter(function (c) { return c.type === 'text'; }); return JSON.parse(t[t.length - 1].text); } catch (e) { return null; }
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Akquise', version: '7120' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__akqZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>

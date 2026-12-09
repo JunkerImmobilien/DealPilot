@@ -16,6 +16,7 @@ import * as Jahreswerte from '../services/JahreswerteService.js';   /* v3021 */
 import { oeffentlich as abschlagOeffentlich, RECHERCHE as ABSCHLAG_RECHERCHE, aktive as abschlagAktive } from '../lib/angebot_abschlag.js';   /* v3021 */
 import { jahreswerteRegister, jahreswerteStatus } from '../lib/jahreswerte.js';   /* v3021 */
 import { angebotswertAusVerlauf } from '../lib/angebotswert_ausgabe.js';
+import { adressePasst, UUID as BERICHT_UUID } from '../lib/bericht_zuordnung.js';   /* v6640 */
 import { ohneKaufpreisAlsMiete } from '../lib/ki_text_pruefung.js';   /* v5950 */   /* v5450a2 */
 import { indexreihen } from '../lib/indexreihen.js';                             /* v3026 */
 import { mietspiegelFuer } from '../lib/mietspiegel/verzeichnis.js';              /* v3250 */
@@ -43,6 +44,8 @@ import { baukosten as msBaukosten, baupreisindex as msBpi } from '../services/Ba
 import { sperrenAnfrageliste, ANFRAGE_STATUS, STATUS_NAME, GRUND_NAME as ANFRAGE_GRUND_NAME } from '../lib/sperren_anfragen.js';   /* v3020 */
 import { DestatisConnector } from '../connectors/stubConnectors.js';
 import { AgsResolver } from '../connectors/AgsResolver.js';
+import { flurstueckZurKoordinate, WEG_MANUELL as WEG_FLURSTUECK } from '../lib/flurstueck.js';   /* flurstueck-1 */
+import { vorschlag as hinterlandVorschlag } from '../lib/hinterland.js';   /* hinterland-1 */
 import { IrwConnector, IRW_EBENEN, ebeneFuer as irwEbeneFuer } from '../connectors/IrwConnector.js';   /* vollgeschosse-feld */
 import { satzFuer as irwSatzFuer, geschosseMerkmal as irwGeschosseMerkmal } from '../lib/vergleichswert_irw.js';   /* vollgeschosse-feld */
 /* v1846 · fuer POST /wertparameter/zinssatz — der amtliche Zins und die
@@ -73,6 +76,9 @@ import { nebenkostenFuer } from '../lib/nebenkosten/nebenkosten.js';   /* nn6 ·
 import { rechenwegAnhaengen } from '../lib/erbbaurecht.js';   /* v5340e4 */
 import { umfangDerStufe } from '../lib/stufe_umfang.js';   /* v6110 · Stufe 1 und 2 ohne Sachwert, auch beim Lesen */
 import { zweiVerfahren, waehle as verfahrenWaehlen } from '../lib/zwei_verfahren.js';   /* v6120 · nur fuehrend und stuetzend */
+import crypto from 'node:crypto';   /* stufe3-vorschau-1 */
+import { cacheGet, cacheSet } from '../lib/cache.js';   /* stufe3-vorschau-1 */
+import { stufenAusBericht, herkunftAusWertParams } from '../lib/stufe3_vorschau.js';   /* stufe3-vorschau-1 */
 
 export const router = express.Router();
 
@@ -764,6 +770,31 @@ router.post('/beleihungswert', async (req, res) => {
   const uid = _uidAus(req);
   if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
   const b = req.body || {};
+  /* v6850 · Marcel 08.12.2026 („Geben wir den BelWertV jetzt auch an?“): der Profi-Bericht zeigt den
+     Beleihungswert zu GENAU dem Bericht, den er druckt. POST { user_id, report_id, parameter } liest diesen
+     einen gespeicherten Bericht (nur der Besitzer, wie /reports/one) und rechnet daraus. Kein Abruf, keine Kosten. */
+  const rid = parseInt(b.report_id, 10);
+  if (rid > 0) {
+    try {
+      const r = await q1('SELECT id, created_at, payload FROM mb.market_reports WHERE id = $1 AND user_id = $2', [rid, uid]);
+      if (!r) return res.status(404).json({ error: 'kein Bericht (id=' + rid + ')' });
+      let data = r.payload;
+      if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
+      const cc = data && data.cross_check;
+      if (!cc || cc.nicht_im_umfang) return res.json({ bericht: { verfuegbar: false, grund: 'keine Wertermittlung (Stufe 3) in diesem Bericht' } });
+      /* v6950 · Eigennutzung aus dem Bericht (ref.usage_type, Mapper aus `nutzungsart`): bis hier rechnete der Profi-Bericht
+         ein selbst genutztes Haus über die fiktive Miete und den Mindestzins (Habighorst 17, Bericht 704: 150.000 € =
+         35 % des Verkehrswerts), der Haus-Check desselben Objekts dagegen nach § 4 Abs. 2 (v5130). */
+      const ein = belwEingaben(cc, { objektart: (data.ref && data.ref.property_type) || null,
+        eigennutzung: !!(data.ref && data.ref.usage_type === 'eigennutzung'),
+        /* v7100 · bleibt der Erbbauzins nach einer Versteigerung bestehen? Die Angabe am Objekt (body) geht vor der des Berichts,
+           aeltere Berichte kennen sie nicht. Erlaubt nur ja / nein, alles andere = unbekannt (Kern zeigt dann beide Werte). */
+        erbbauzins_bestehen_bleibt: b.erbbauzins_bestehen_bleibt || (data.ref && data.ref.erbbauzins_bestehen_bleibt) || null });
+      const erg = ein ? belwCheck(ein, b.parameter || {}) : { verfuegbar: false, grund: 'ohne_wert' };
+      erg.bericht = { report_id: r.id, created_at: r.created_at };
+      return res.json({ bericht: erg, stand: new Date().toISOString().slice(0, 10) });
+    } catch (e) { return res.status(500).json({ error: e.message }); }
+  }
   const refs = (Array.isArray(b.refs) ? b.refs : [b.ref]).filter((r) => r && /^[A-Za-z0-9_.:-]{1,80}$/.test(String(r))).slice(0, 60);
   if (!refs.length) return res.status(400).json({ error: 'refs erforderlich' });
   const darl = (b.darlehen && typeof b.darlehen === 'object') ? b.darlehen : {};
@@ -772,7 +803,7 @@ router.post('/beleihungswert', async (req, res) => {
        der einen Ertragswert ODER Sachwert traegt. */
     const rows = await q(
       'SELECT DISTINCT ON (external_ref) external_ref, report_id, created_at, address, property_type,'
-      + " data->'cross_check' AS cc"
+      + " data->'cross_check' AS cc, data->'ref'->>'usage_type' AS usage_type, data->'ref'->>'erbbauzins_bestehen_bleibt' AS ezb"
       + ' FROM mb.object_snapshots'
       + ' WHERE user_id = $1 AND external_ref = ANY($2)'
       + " AND ((data->'cross_check'->'ertragswert'->>'value_eur') IS NOT NULL OR (data->'cross_check'->'sachwert'->>'value_eur') IS NOT NULL"
@@ -781,7 +812,9 @@ router.post('/beleihungswert', async (req, res) => {
       + ' ORDER BY external_ref, created_at DESC', [uid, refs]);
     const je = {};
     for (const r of rows) {
-      const ein = belwEingaben(r.cc, { objektart: r.property_type, darlehen: darl[r.external_ref] });
+      /* v6950 · Eigennutzung wie im Profi-Bericht (§ 4 Abs. 2) */
+      const ein = belwEingaben(r.cc, { objektart: r.property_type, darlehen: darl[r.external_ref], eigennutzung: r.usage_type === 'eigennutzung',
+        erbbauzins_bestehen_bleibt: (b.erbbauzins_bestehen_bleibt && typeof b.erbbauzins_bestehen_bleibt === 'object' ? b.erbbauzins_bestehen_bleibt[r.external_ref] : null) || r.ezb || null });   /* v7100 */
       const erg = belwCheck(ein, b.parameter || {});
       erg.bericht = { report_id: r.report_id, created_at: r.created_at, address: r.address };
       je[r.external_ref] = erg;
@@ -1155,6 +1188,52 @@ router.get('/objects/history', async (req, res) => {
  * trugen auch Berichte Stufe 2 einen - die waeren eine Freigabe ohne Bezahlung.
  * Nur LESEND, nur intern (der Haupt-Backend-Proxy ruft es, kein Weg von aussen).
  * Die Adresse geht mit: der Proxy prueft, ob der Bericht zum Objekt passt. */
+/* v6640 . Berichte OHNE Objektbezug an derselben Anschrift (Altbestand der alten Marktbericht-App,
+   object_key geo:...) als VORSCHLAG fuer die Liste am Objekt, und die Zuordnung auf Klick.
+   Die Anschrift des Objekts kommt vom Haupt-Backend aus der Objekt-Tabelle (nie aus dem Browser),
+   die Pruefung steht an EINER Stelle (lib/bericht_zuordnung.js: Strasse und Hausnummer genau, PLZ).
+   Keine Backticks hier. */
+router.get('/objects/ohne-bezug', async (req, res) => {
+  const uid = _uidAus(req);
+  if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
+  const o = { str: req.query.str, hnr: req.query.hnr, plz: req.query.plz };
+  if (!/^\d{5}$/.test(String(o.plz || '')) || !o.str || !o.hnr) return res.json({ vorschlaege: [], grund: 'anschrift_unvollstaendig' });
+  try {
+    const r = await q(
+      'SELECT id, report_id, created_at, address, property_type, living_area, build_year, market_value,'
+      + " (data->'ref'->>'wert_stufe') AS wert_stufe,"
+      + " (data->'cross_check'->'sachwert'->>'value_eur')::numeric AS sachwert_eur,"
+      + " (data->'cross_check'->'ertragswert'->>'value_eur')::numeric AS ertragswert_eur,"
+      + " (data->'cross_check'->'sachwert'->>'vorlaeufig')::boolean AS sachwert_vorlaeufig,"
+      + " (data->'cross_check'->'sachwert'->>'marktangepasst')::boolean AS sw_marktangepasst,"
+      + " (data->'cross_check'->'verfahrenswahl'->>'verfahren') AS fuehrend,"
+      + " (data->'valuation'->'market_value'->'angebot_abschlag'->>'pct')::numeric AS angebot_abschlag_pct"
+      + ' FROM mb.object_snapshots'
+      + ' WHERE user_id = $1 AND external_ref IS NULL AND report_id IS NOT NULL AND address LIKE $2'
+      + ' ORDER BY created_at DESC, id DESC LIMIT 200',
+      [uid, '%' + String(o.plz) + '%']);
+    const vorschlaege = (r.rows || r || []).filter(function (x) { return adressePasst(x.address, o); });
+    res.json({ vorschlaege });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+router.post('/objects/zuordnen', async (req, res) => {
+  const uid = _uidAus(req);
+  if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
+  const b = req.body || {};
+  const rid = parseInt(b.report_id, 10), ref = String(b.ref || '');
+  if (!(rid > 0) || !BERICHT_UUID.test(ref)) return res.status(400).json({ error: 'report_id und ref (Objekt-ID) erforderlich' });
+  try {
+    const s = await q1('SELECT id, property_id, external_ref, address FROM mb.object_snapshots WHERE report_id = $1 AND user_id = $2', [rid, uid]);
+    if (!s) return res.status(404).json({ error: 'kein Bericht (id=' + rid + ')' });
+    if (s.external_ref) return res.status(409).json({ error: 'schon_zugeordnet', external_ref: s.external_ref });
+    if (!adressePasst(s.address, { str: b.str, hnr: b.hnr, plz: b.plz })) return res.status(422).json({ error: 'adresse_passt_nicht', address: s.address });
+    await q("UPDATE mb.object_snapshots SET external_ref = $1, object_key = 'dp:' || $1 WHERE id = $2 AND user_id = $3 AND external_ref IS NULL", [ref, s.id, uid]);
+    if (s.property_id != null) await q('UPDATE mb.properties SET external_ref = $1 WHERE id = $2 AND external_ref IS NULL', [ref, s.property_id]);
+    console.log('[mb] report ' + rid + ' dem Objekt ' + ref + ' zugeordnet (user ' + uid + ', vorher object_key geo)');
+    res.json({ ok: true, report_id: rid, external_ref: ref });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 router.get('/objects/stufe3', async (req, res) => {
   const uid = _uidAus(req);
   if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
@@ -1906,6 +1985,39 @@ router.get('/geocode', async (req, res) => {
   res.json(g);
 });
 
+/* hinterland-1 · GET /hinterland/vorschlag?plz=&ort=&ags=&brw=&art=garten|teilflaeche|verpachtet
+   Vorschlag fuer den Wertansatz Hinterland (lib/hinterland.js, EINE Stelle). Die AGS kommt aus der Anfrage oder aus
+   PLZ/Ort (Gemeinde, wenn eindeutig, sonst Kreis). Schreibt nichts; uebernommen wird im Reiter Objekt per Klick. */
+router.get('/hinterland/vorschlag', async (req, res) => {
+  try {
+    const kurz = (x) => String(x == null ? '' : x).slice(0, 80);
+    let ags = kurz(req.query.ags).replace(/\D/g, '');
+    const plz = kurz(req.query.plz).replace(/\D/g, '').slice(0, 5);
+    if (!ags && /^\d{5}$/.test(plz)) {
+      const gem = await AgsResolver.gemeindeEindeutig(plz, kurz(req.query.ort)).catch(() => null);
+      ags = String((gem && (gem.ags || gem.gemeinde_ags)) || '').replace(/\D/g, '');
+      if (!ags) { const k = await AgsResolver.fromPostcode(plz).catch(() => null); ags = String((k && k.kreis_ags) || '').replace(/\D/g, ''); }   /* Kreis: die erste Gemeinde der PLZ ist bei Misch-PLZ geraten */
+    }
+    const brw = Number(String(req.query.brw || '').replace(',', '.'));
+    res.json(hinterlandVorschlag({ ags: ags || null, brw_eur_qm: Number.isFinite(brw) && brw > 0 ? brw : null, art: kurz(req.query.art) }));
+  } catch (e) {
+    res.json({ verfuegbar: false, grund: 'fehler', hinweis: 'Der Vorschlag ist gerade nicht verfügbar.' });
+  }
+});
+
+/* flurstueck-1 · GET /flurstueck?lat=&lon=&land=NW&strasse=&hnr= — Gemarkung, Flur, Flurstueck aus dem offenen
+   ALKIS-Dienst des Landes (lib/flurstueck.js). Vorschlag fuer den Reiter Objekt, nie Eigentuemerangaben. */
+router.get('/flurstueck', async (req, res) => {
+  const lat = parseFloat(req.query.lat), lon = parseFloat(req.query.lon);
+  if (isNaN(lat) || isNaN(lon)) return res.status(400).json({ error: 'lat und lon erforderlich' });
+  const kurz = (v) => (v == null ? null : String(v).slice(0, 80).trim() || null);
+  try {
+    res.json(await flurstueckZurKoordinate(lat, lon, { land: kurz(req.query.land), strasse: kurz(req.query.strasse), hnr: kurz(req.query.hnr) }));
+  } catch (e) {
+    res.json({ verfuegbar: false, grund: 'dienst_aus', hinweis: WEG_FLURSTUECK });
+  }
+});
+
 // POST /import/offers — CSV-Import (JSON-Array von Angeboten)
 // Body: { offers: [ {listing_type,property_type,postcode,city,lat,lon,living_area,
 //                    rooms,build_year,condition,energy_class,price,offer_date} ] }
@@ -1977,7 +2089,9 @@ router.post('/ausstattung/vorschlag', async (req, res) => {
     const { standardstufeAusGewerken, WAEGUNGSANTEILE_EFH } = await import('../lib/anlage2.js');
     const eq = (req.body && req.body.eq) || {};
     const eigene = (req.body && req.body.gewerke) || {};
-    const av = ableiten(eq);
+    /* gewerke-praxis-1 (v6720) · Baujahr und Modernisierung je Gewerk: dieselben Jahresregeln wie im Bericht */
+    const kx = (req.body && req.body.kontext && typeof req.body.kontext === 'object') ? req.body.kontext : null;
+    const av = ableiten(eq, kx ? { baujahr: kx.baujahr, stichjahr: new Date().getFullYear(), mod: kx.mod || {} } : null);
     /* Die eigene Angabe gewinnt, der Vorschlag fuellt nur Leeres - dieselbe
        Regel wie im Orchestrator. Die Standardstufe des Gebaeudes kommt aus
        anlage2.js (volle 100 Anteile), sonst nur ein gewogener ROHWERT mit
@@ -1988,7 +2102,7 @@ router.post('/ausstattung/vorschlag', async (req, res) => {
     { let s = 0, g = 0;
       for (const [k, w] of Object.entries(WAEGUNGSANTEILE_EFH)) { const v = Number(zus.gewerke && zus.gewerke[k]); if (v >= 1 && v <= 5) { s += v * w; g += w; } }
       if (g > 0) { roh = Math.round((s / g) * 100) / 100; deckung = g; } }
-    res.json({ gewerke: av.gewerke || {}, herkunft: av.herkunft || {}, hinweise: av.hinweise || [],
+    res.json({ gewerke: av.gewerke || {}, herkunft: av.herkunft || {}, hinweise: av.hinweise || [], anteile: av.anteile || {},
                anzahl: av.anzahl || Object.keys(av.gewerke || {}).length, stufe: 'D',
                zusammen: zus.gewerke || {}, woher: zus.woher || {},
                standardstufe: ges.stufe, standardstufe_roh: roh, abdeckung_pct: deckung, grund: ges.grund || null });
@@ -2402,6 +2516,56 @@ router.get('/potenzial/markt/verlauf', async (req, res) => {
     res.json({ abrufe: zeilen.map((z) => ({ id: z.id, abgerufen_am: z.abgerufen_am, adresse: z.adresse, daten: z.daten })),
       einordnung: _verlaufEinordnung(zeilen) });
   } catch (e) { res.status(500).json({ abrufe: [], grund: e.message }); }
+});
+
+/* ══ stufe3-vorschau-1 · POST /reports/stufe3-vorschau ══════════════════════════════════════
+   Marcel 08.12.2026: „prüfen während der Eingabe, welches Level A–D wir mit Stufe-3-Marktbericht
+   erreichen können. So sieht der Kunde gleich, ob es sich für ihn lohnt."
+   Body: { object } wie /potenzial. NUR LESEN: ReportOrchestrator mit nurWertBasis (derselbe Weg wie der
+   Bericht bis zum Quercheck, kein Eintrag in mb.properties/mb.market_reports, keine KI, kein Kontingent),
+   Kauf- und Mietangebote nur aus dem Zwischenspeicher (ohneMarktdaten). Die Stufen liest
+   lib/stufe3_vorschau.js aus dem Ergebnis, dieselbe Funktion liest sie aus dem gespeicherten Bericht.
+   Antwort OHNE Werte (kein Zins, kein Faktor, kein Bodenrichtwert): nur Stufen und Erklaerung.
+   Zwischenspeicher 30 Minuten je Objektsignatur, gleichzeitige Anfragen derselben Signatur teilen
+   sich einen Lauf. */
+const S3V_TTL_MS = 30 * 60 * 1000;
+const _s3vLauf = new Map();
+router.post('/reports/stufe3-vorschau', async (req, res) => {
+  const t0 = Date.now();
+  try {
+    const body = req.body || {};
+    const obj = body.object || body.dealpilot || null;
+    if (!obj || typeof obj !== 'object') return res.status(400).json({ verfuegbar: false, grund: 'Kein Objekt im Aufruf.' });
+    const m = DealPilotObjectMapper.reportInput(obj);
+    const d = (obj && obj.data) || obj;
+    if (!String(d.plz || '').trim() || !(m.address || d.str)) {
+      return res.json({ verfuegbar: false, unvollstaendig: true, grund: 'Für die Vorschau fehlen noch Anschrift und Postleitzahl.' });
+    }
+    if (!m.property_type) return res.json({ verfuegbar: false, unvollstaendig: true, grund: 'Für die Vorschau fehlt noch die Objektart.' });
+    const sig = 's3v|' + crypto.createHash('sha1').update(JSON.stringify(m)).digest('hex');
+    const hit = cacheGet(sig);
+    if (hit) return res.json(Object.assign({}, hit, { zwischenspeicher: true, took_ms: Date.now() - t0 }));
+    let lauf = _s3vLauf.get(sig);
+    if (!lauf) {
+      lauf = (async () => {
+        const wb = await runLimited(() => ReportOrchestrator.generate(
+          { dealpilot: obj, wert_stufe: 3, user_id: _uidAus(req) || null }, { nurWertBasis: true, ohneMarktdaten: true, leise: true }));
+        const s = stufenAusBericht({ cross_check: wb.cross_check, land_value: wb.land_value_roh || wb.land_value,
+          herkunft: herkunftAusWertParams(wb.wert_params) }, { vorschau: true });
+        s.stand = new Date().toISOString().slice(0, 10);
+        s.hinweis = 'Vorschau aus deinen bisherigen Angaben. Der Bericht kann abweichen, wenn sich Angaben ändern oder Marktdaten fehlen.';
+        cacheSet(sig, s, S3V_TTL_MS);
+        return s;
+      })().finally(() => _s3vLauf.delete(sig));
+      _s3vLauf.set(sig, lauf);
+    }
+    const out = await lauf;
+    console.log('[req] POST /reports/stufe3-vorschau ' + (out.gesamt || '-') + ' in ' + (Date.now() - t0) + 'ms');
+    res.json(Object.assign({}, out, { took_ms: Date.now() - t0 }));
+  } catch (e) {
+    console.error('[req] /reports/stufe3-vorschau FEHLER:', e.message);
+    res.status(500).json({ verfuegbar: false, grund: 'Die Vorschau ist gerade nicht verfügbar.' });
+  }
 });
 
 router.post('/potenzial', async (req, res) => {

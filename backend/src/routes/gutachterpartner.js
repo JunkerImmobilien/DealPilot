@@ -100,10 +100,14 @@ function sicht(d, zeile) {
     formular: (d.form && d.form.type) || (zeile && zeile.formular) || null,
     form_version: (d.form && d.form.version) || null,
     status: d.status || (zeile && zeile.status) || null,
+    customer_status: d.customerStatus || null,
+    /* v6980 · nur was der Partner meldet; v7090 · gemerkter Stand je Anfrage (offen, bezahlt mit Datum, auf Rechnung) */
+    zahlung: (zeile && zeile.ergebnis && zeile.ergebnis.zahlung && zeile.ergebnis.zahlung.stand) || ga.zahlungsStand(d.status ? d : { status: zeile && zeile.status }),
+    zahlung_info: (zeile && zeile.ergebnis && zeile.ergebnis.zahlung) || null,
     allowed_actions: d.allowedActions || [],
     data: d.data || null,
     attachments: (d.attachments || []).map((a) => ({ fileId: a.fileId, filename: a.filename, fieldId: a.fieldId, uploadStatus: a.uploadStatus, sizeBytes: a.sizeBytes })),
-    result: d.result || (zeile && zeile.ergebnis) || null,
+    result: ev.ergebnisNormal(d.result ? Object.assign({}, (zeile && zeile.ergebnis) || {}, d.result) : ((zeile && zeile.ergebnis) || null)),   /* v6900 */
     objekt_id: zeile ? zeile.objekt_id : null,
     umgebung: zeile ? zeile.umgebung : null,
     created_at: d.createdAt || (zeile && zeile.created_at) || null,
@@ -118,8 +122,10 @@ async function zeileHolen(userId, rid) {
 async function zeileFortschreiben(rid, r) {
   const d = (r.body && r.body.data) || {};
   await query('UPDATE gutachter_anfragen SET status=COALESCE($2,status), etag=COALESCE($3,etag), request_number=COALESCE($4,request_number), '
-    + 'ergebnis=COALESCE($5::jsonb,ergebnis), updated_at=NOW() WHERE request_id=$1',
+    /* v6900 · zusammenfuehren statt ersetzen: weg, ms und kunden_mail aus dem Direktweg bleiben stehen */
+    + 'ergebnis=CASE WHEN $5::jsonb IS NULL THEN ergebnis ELSE COALESCE(ergebnis,jsonb_build_object()) || $5::jsonb END, updated_at=NOW() WHERE request_id=$1',
     [rid, d.status || null, r.etag || null, d.requestNumber || null, d.result ? JSON.stringify(d.result) : null]);
+  await ga.zahlungMerken(query, rid, d);   /* v7090 · Wechsel offen → bezahlt beim ersten Abruf festhalten */
 }
 
 /* Bei veraltetem ETag (409) einmal frisch lesen und wiederholen — der Nutzer hat nichts falsch gemacht. */
@@ -176,7 +182,8 @@ router.get('/anfragen', async (req, res, next) => {
       + 'FROM gutachter_anfragen WHERE user_id=$1' + (o ? ' AND objekt_id=$2' : '') + ' ORDER BY created_at DESC LIMIT 50',
       o ? [req.user.id, o] : [req.user.id]);
     res.json({ anfragen: r.rows.map((z) => ({ request_id: z.request_id, request_number: z.request_number,
-      art: z.formular === ev.FORMULARE.lite ? 'lite' : 'voll', umgebung: z.umgebung, status: z.status, result: z.ergebnis,
+      art: z.formular === ev.FORMULARE.lite ? 'lite' : 'voll', umgebung: z.umgebung, status: z.status, result: ev.ergebnisNormal(z.ergebnis),   /* v6900b */
+      zahlung: (z.ergebnis && z.ergebnis.zahlung && z.ergebnis.zahlung.stand) || null, zahlung_info: (z.ergebnis && z.ergebnis.zahlung) || null,   /* v7090 */
       objekt_id: z.objekt_id, created_at: z.created_at, updated_at: z.updated_at })) });
   } catch (e) { next(e); }
 });
@@ -216,7 +223,9 @@ async function liteDirekt(req, res, objekt, data) {
     return fehler(res, r);
   }
   const k = ev.konfig();
-  const ergebnis = Object.assign({}, d.result || {}, { weg: 'direkt', ms: r.ms });
+  /* v6900 · kunden_mail: Antwortfeld customerEmailWillBeSentByEvalion (true/false/null), festgehalten je Anfrage */
+  const ergebnis = Object.assign({}, d.result || {}, { weg: 'direkt', ms: r.ms, kunden_mail: ev.kundenMail(d) });
+  try { console.log('[gutachterpartner] direkt kunden_mail=' + String(ev.kundenMail(d))); } catch (e) {}
   const kern = await kernMessen(req.user.id, objekt);   /* v3580 · Kern gegen Partner */
   await query('INSERT INTO gutachter_anfragen (user_id, objekt_id, formular, umgebung, request_id, request_number, status, etag, idem_submit, ergebnis, eingaben, kern) '
     + 'VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,$8,$9::jsonb,$10::jsonb,$11::jsonb) ON CONFLICT (request_id) DO NOTHING',
@@ -231,25 +240,27 @@ async function liteDirekt(req, res, objekt, data) {
    Beim Partner steht immer Junker Solution als Anfragender (aus der Umgebung), nie der Kunde.
    Beim vollstaendigen Gutachten setzt DealPilot auch die Vereinbarung (Besichtigung, Zahlung). */
 const ga = require('../services/gutachtenAuftrag');
-function mitAuftraggeber(art, data, auswahl) {
+function mitAuftraggeber(art, data, auswahl, kunde) {
   const a = ga.auftraggeber();
   const d = Object.assign({}, data || {});
   if (!a) return d;
   d.requester = ga.requesterFuerPartner(a, art);
   if (art === 'voll') d.agreement = ga.vereinbarungFuerPartner(auswahl || {});
+  /* v6980 · NUR bei Vorkasse ist der Kunde der Anfragende: der Partner schickt den Zahlungslink an den Anfragenden */
+  if (art === 'voll' && ga.zahlartPruefen(auswahl) === 'vorkasse') { const rk = ga.requesterKunde(kunde); if (rk) d.requester = rk; }
   return d;
 }
 
 router.get('/preise', (req, res) => {
   const a = ga.auftraggeber();
-  res.json({ preisliste: ga.preisliste(), beauftragt_ueber: a ? a.anzeige : null, beauftragung_aktiv: ga.beauftragungAktiv() });
+  res.json({ preisliste: ga.preisliste(), beauftragt_ueber: a ? a.anzeige : null, beauftragung_aktiv: ga.beauftragungAktiv(), vorkasse_aktiv: ga.vorkasseAktiv() });
 });
 router.post('/preis', (req, res) => {
   res.json(ga.preisBerechnen(req.body || {}));
 });
 
 const EMAIL_RX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-function kundePruefen(k) {
+function kundePruefen(k, vorkasse) {
   const f = [];
   const s = (x) => String(x == null ? '' : x).trim();
   if (!s(k.nachname) && !s(k.firma)) f.push({ path: 'kunde.nachname', message: 'Bitte Name oder Firma angeben.' });
@@ -257,6 +268,9 @@ function kundePruefen(k) {
   if (!s(k.plz)) f.push({ path: 'kunde.plz', message: 'Bitte die Postleitzahl angeben.' });
   if (!s(k.ort)) f.push({ path: 'kunde.ort', message: 'Bitte den Ort angeben.' });
   if (!EMAIL_RX.test(s(k.email))) f.push({ path: 'kunde.email', message: 'Bitte eine gültige E-Mail-Adresse angeben.' });
+  /* v6980 · bei Vorkasse ist der Kunde Anfragender beim Partner: dort sind Hausnummer und Telefon Pflicht */
+  if (vorkasse && !s(k.hnr)) f.push({ path: 'kunde.hnr', message: 'Bei Vorkasse bitte die Hausnummer angeben.' });
+  if (vorkasse && !s(k.telefon)) f.push({ path: 'kunde.telefon', message: 'Bei Vorkasse bitte eine Telefonnummer angeben.' });
   return f;
 }
 const KUNDE_FELDER = ['firma', 'vorname', 'nachname', 'strasse', 'hnr', 'plz', 'ort', 'email', 'telefon'];
@@ -276,7 +290,7 @@ router.post('/auftraege', async (req, res, next) => {
       return res.status(400).json({ error: 'Ohne deine Zustimmung zur Übermittlung können wir den Auftrag nicht annehmen.', code: 'zustimmung_fehlt',
         felder: [{ path: 'zustimmung.daten', message: 'Bitte der Übermittlung deiner Angaben zustimmen.' }] });
     }
-    const kf = kundePruefen(kunde);
+    const kf = kundePruefen(kunde, ga.zahlartPruefen(b.auswahl) === 'vorkasse');
     if (kf.length) return res.status(400).json({ error: 'Bitte deine Angaben für die Rechnung vervollständigen.', code: 'validation_failed', felder: kf });
     if (b.beauftragen === true && (z.kosten !== true || z.widerruf !== true)) {
       return res.status(400).json({ error: 'Bitte die kostenpflichtige Beauftragung und die Widerrufsbelehrung bestätigen.', code: 'bestaetigung_fehlt',
@@ -291,12 +305,13 @@ router.post('/auftraege', async (req, res, next) => {
     }
     const auswahl = { besichtigung: (b.auswahl && b.auswahl.besichtigung) || 'keine', express: !!(b.auswahl && b.auswahl.express === true),
       rabattcode: String((b.auswahl && b.auswahl.rabattcode) || '').trim().slice(0, 40) };
+    auswahl.zahlart = ga.zahlartPruefen(b.auswahl);   /* v6980 · 'vorkasse' nur mit Schalter GUTACHTEN_VORKASSE_AKTIV */
     const daten = b.data && typeof b.data === 'object' ? b.data : {};
     const od = daten.objectDetails || {};
     const preis = ga.preisBerechnen(Object.assign({ flaeche: od.propertyArea || od.propertyResidentialArea || b.flaeche }, auswahl));
     if (preis.fehler) return res.status(400).json({ error: preis.text, code: preis.fehler, felder: [{ path: 'objectDetails.propertyArea', message: preis.text }] });
     preis.quelle = ga.preisliste().quelle; preis.stand = ga.preisliste().stand; preis.vorlaeufig = !!ga.preisliste().vorlaeufig;
-    const partnerDaten = mitAuftraggeber('voll', daten, auswahl);
+    const partnerDaten = mitAuftraggeber('voll', daten, auswahl, kunde);
 
     /* Entwurf beim Partner: vorhandener (eigener) oder neuer */
     let zeile = b.request_id ? await zeileHolen(req.user.id, String(b.request_id)) : null;
@@ -317,6 +332,14 @@ router.post('/auftraege', async (req, res, next) => {
     /* v3590 · verbindlich an gutachten.org nur mit Schalter GUTACHTEN_BEAUFTRAGUNG_AKTIV=true; sonst „bestellt“ (Marcel sendet ab) */
     const anPartner = b.beauftragen === true && ga.beauftragungAktiv();
     if (b.beauftragen === true) await query('UPDATE gutachter_anfragen SET kostenpflichtig_bestaetigt_at=NOW() WHERE request_id=$1', [zeile.request_id]);
+    /* v7040 · Kern gegen fertiges Gutachten (Massstab, Marcel 08.12.2026): Eingaben (ohne Person) und Kern zum Zeitpunkt
+       der Beauftragung festhalten. Das Ergebnis des Gutachtens traegt der Admin ein (services/rndAbgleich.js). */
+    if (b.beauftragen === true) {
+      try {
+        await query('UPDATE gutachter_anfragen SET eingaben=COALESCE(eingaben,$2::jsonb), kern=COALESCE(kern,$3::jsonb) WHERE request_id=$1',
+          [zeile.request_id, JSON.stringify(eingabenOhnePerson(daten)), JSON.stringify(await kernMessen(req.user.id, objekt))]);
+      } catch (e) { /* Abgleich bricht die Bestellung nicht */ }
+    }
     if (anPartner) {
       r = await mitFrischemEtag(req.user.id, zeile, 'absenden', (etag) => ev.api.absenden(zeile.request_id, etag, zeile.idem_submit));
       if (!r.ok) return fehler(res, r, zeile.request_id);
@@ -344,7 +367,10 @@ router.post('/auftraege', async (req, res, next) => {
       benachrichtigung = await ga.benachrichtigen({ status, kunde, auswahl, preis, objekt_text: objektText, request_number: zeile.request_number });
       await query('UPDATE gutachten_auftraege SET benachrichtigung=$2::jsonb WHERE id=$1', [auftragId, JSON.stringify(Object.assign({ zeit: jetzt }, benachrichtigung))]);
     }
-    res.status(201).json({ auftrag: { id: auftragId, status, preis, request_id: zeile.request_id, request_number: zeile.request_number, benachrichtigung: benachrichtigung && benachrichtigung.status },
+    const pd = (r.body && r.body.data) || {};
+    if (anPartner) { await ga.zahlungMerken(query, zeile.request_id, pd); zeile = await zeileHolen(req.user.id, zeile.request_id); }   /* v7090 · offen_seit ab dem Absenden */
+    res.status(201).json({ auftrag: { id: auftragId, status, preis, request_id: zeile.request_id, request_number: zeile.request_number, benachrichtigung: benachrichtigung && benachrichtigung.status,
+      zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd, auswahl.zahlart), zahlung_an: auswahl.zahlart === 'vorkasse' ? kunde.email : null },
       anfrage: sicht(r.body && r.body.data, zeile) });
   } catch (e) { next(e); }
 });

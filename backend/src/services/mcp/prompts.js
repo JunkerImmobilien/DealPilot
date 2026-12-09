@@ -120,6 +120,20 @@ const PROMPTS = [
       + '3. Gibt es die Anschrift schon als Objekt, sag es mit der Objektnummer und leg kein neues an.\n'
       + '4. Frag, ob ich es als Objekt anlegen will (akquise_anlegen, Rückfrage, erst nach meinem Ja) und ob ich eine Marktpreisindikation will '
       + '(marktpreis_ohne_objekt nennt den Preis, abgerufen erst nach meinem Ja).\n' + REGELN },
+  /* v7120 · Akquise-Ablauf (Marcel 08.12.2026): mehrere Anzeigen grob einschätzen, anfragen, Unterlagen, Gegenprüfung. Auch für ChatGPT. */
+  { name: 'akquise_anzeigen_pruefen', title: 'Akquise: Anzeigen prüfen und anfragen',
+    description: 'Mehrere Kaufangebote grob einschätzen, die spannenden vormerken und anfragen, das Exposé gegen die Anzeige prüfen und eine Offerte vorbereiten.',
+    arguments: [{ name: 'anzeigen', description: 'Links oder Texte der Anzeigen (ohne Angabe die Treffer meiner Suchaufträge)', required: false }],
+    text: (a) => 'Prüfe diese Anzeigen für meine Akquise' + (a.anzeigen ? ':\n\n' + a.anzeigen + '\n\n' : ' (die Treffer meiner Suchaufträge, akquise_pipeline Status treffer).\n\n') + 'Ablauf:\n'
+      + '1. Lies je Anzeige nur, was dort steht (Preis, Fläche, Zimmer, Ort, Straße falls genannt, Objektart, Baujahr, Wohnungen, Hausgeld, Miete). Sage ich „aus meinen offenen Tabs“, geh mit der Chrome-Erweiterung die Tabs mit Anzeigen durch (herkunft tab). Dann ruf akquise_grobeinschaetzung '
+      + 'einmal für alle auf (höchstens 10). Nichts schätzen, DealPilot nimmt Fehlendes selbst gekennzeichnet an.\n'
+      + '2. Zeig die Ansicht und frag je Anzeige: spannend oder nicht. Keine Offerte vor dem Exposé.\n'
+      + '3. Spannend: akquise_vormerken mit wahl anfragen (Rückfrage, erst nach meinem Ja), mehrere auf einmal mit akquise_anfragen (ein Ja für alle). Nicht spannend: akquise_vormerken mit wahl verwerfen.\n'
+      + '4. Anfrage nach dem Exposé mit der Kennung von DealPilot: Hast du die Chrome-Erweiterung, öffne die Anzeige in meinem Browser, füll das Formular mit dem Text, meinem Namen und meiner Mailadresse aus dem Ergebnis aus, '
+      + 'zeig mir die Texte und schick sie erst nach meinem ausdrücklichen Ja. Danach akquise_vormerken mit angefragt true (bei akquise_anfragen nach jeder gesendeten Anfrage die Meldung „gesendet“ aus dem Ergebnis, erst dann steht sie auf Angefragt). Ohne Chrome-Erweiterung '
+      + 'sag mir, dass ich die Anfrage selbst schicke, und gib mir den Text. Nenne keinen Portalnamen.\n'
+      + '5. Kommen Unterlagen: unterlagen_hochladen mit neu true (DealPilot schwärzt auf dem Server), dann akquise_expose mit der Vorgangskennung aus dem Hochladen und der Kennung des Falls, '
+      + 'danach akquise_gegenpruefung zeigen (Anzeige gegen Exposé, Score vorher und nachher, Offerte als Entwurf).\n' + REGELN },
   /* v6270 · Abrechnung mit ViVi (Marcel 06.12.2026: „einen Skill bauen, der unseren MCP und den von ViVi nimmt … in Kombi die
      Abrechnungen“). Derselbe Ablauf wie der Claude-Skill Dateien/MCP/skills/dealpilot-vivi, als Prompt auch für ChatGPT. ViVi hat
      einen eigenen Connector (mcp.vivi-immo.de, OAuth, liest und schreibt). Seine Werkzeugnamen sind nicht veröffentlicht, deshalb

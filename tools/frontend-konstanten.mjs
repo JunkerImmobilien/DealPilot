@@ -364,6 +364,13 @@ function ernte() {
     const GR = vm.runInNewContext('(' + g[1] + ')', {});
     if (!GR || !GR.balanced || !GR.conservative || !GR.optimistic) throw new Error('onboarding.js GRENZEN ohne die drei Hauptprofile');
     ergebnis.daten.profil_grenzen = JSON.parse(JSON.stringify(GR));
+    /* v6550 · die drei Stufen des Detailgrads mit den Texten des Einrichtungsfensters (onboarding.js DETAILGRAD), für den
+       Schritt Detailgrad der geführten Einrichtung im Connector (services/mcp/einrichtung.js) */
+    const d = /var DETAILGRAD = (\[[\s\S]*?\n  \]);/.exec(ob);
+    if (!d) throw new Error('onboarding.js: var DETAILGRAD nicht gefunden');
+    const DG = vm.runInNewContext('(' + d[1] + ')', {});
+    if (!Array.isArray(DG) || DG.length !== 3 || DG.map((x) => x.n).join() !== '1,2,3') throw new Error('onboarding.js DETAILGRAD ohne die drei Stufen 1, 2, 3');
+    ergebnis.daten.detailgrad = DG.map((x) => ({ n: x.n, name: x.name, unter: x.unter, fuer: x.fuer }));
   }
 
   /* ── 9 · v6430 · Die ganze Hilfe für den Connector (hilfe_suchen, services/hilfeSuche.js) ─────────────────────────────────
@@ -407,6 +414,7 @@ function ernte() {
     hilfe_gesamt: inhaltSumme(ergebnis.daten.hilfe_gesamt),
     anlegerprofile: inhaltSumme(ergebnis.daten.anlegerprofile),
     profil_grenzen: inhaltSumme(ergebnis.daten.profil_grenzen),
+    detailgrad: inhaltSumme(ergebnis.daten.detailgrad),
     hilfe: inhaltSumme(ergebnis.daten.hilfe),
     bewertung: inhaltSumme(ergebnis.daten.bewertung),
     landing_fragen: inhaltSumme(ergebnis.daten.landing_fragen)

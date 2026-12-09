@@ -844,9 +844,10 @@ window.QcHeuristik = (function () {
       var ekMehr = (isFinite(ann) && ann > 0) ? Math.ceil((-cfMon * 12) / (ann / 100) / 1000) * 1000 : null;
       finanzierung = { ek_mehr: ekMehr, cf_mon: cfMon, dscr: (+d.dscr > 0 ? +d.dscr : null) };
       verdict = 'PRUEFEN';
-      farbklasse = 'qc-rec-gold';
+      farbklasse = score < SCHWELLE.kritisch ? 'qc-rec-red' : 'qc-rec-gold';   /* v7160 · Farbe passt zur Stufe */
       var pctT = function (x) { return (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %'; };
-      advice = 'Das Objekt passt: ' + b(pctT(lage.ist)) + ' brutto erfüllen dein Ziel für die ' + lage.klasse + '-Lage' +
+      advice = 'Lage und Preis stimmen: ' + b(pctT(lage.ist))   /* v7160 · nicht „passt“ neben Schwach/Kritisch */
+                + ' brutto erfüllen dein Ziel für die ' + lage.klasse + '-Lage' +
                (mitVwU ? ', und der Preis liegt nicht über dem ' + vwUName   /* marktvergleich-2 */
                  : (isFinite(markt) && markt > 0) ? ', und der Preis liegt nicht über dem Durchschnitt der Gegend' : '') + '. ' +   /* marktvergleich-1 */
                'Es scheitert an der Finanzierung: Cashflow ' + _eurMon(cfMon) +
