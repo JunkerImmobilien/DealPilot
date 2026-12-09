@@ -34,3 +34,13 @@ Vorschlag ist **alle vier**. Ohne deine Antwort wird nirgends hochgeladen (ich l
 - [ ] YouTube Shorts
 - [ ] LinkedIn Unternehmensseite DealPilot
 - [ ] alle vier
+
+## Gepostet am 09.12.2026 (Claude über Chrome, Marcels Auftrag „auf allen Kanälen posten“)
+
+- [x] Instagram @dealpilot.immo: https://www.instagram.com/reel/DguR6GNqAo5/ (KI-Label an, „KI-Info“ sichtbar, Kommentare aus, Facebook-Teilen aus, Titelbild Abschlusskarte, Werbe-Boost abgelehnt)
+- [x] TikTok @dealpilot.immo: https://www.tiktok.com/@dealpilot.immo/video/7717237404758838550 (KI-generierter Inhalt an, Originalton, nach Inhaltsprüfung öffentlich „Alle“)
+- [x] YouTube Shorts (Kanal DealPilot): https://youtube.com/shorts/gl98fs_AU3Y (öffentlich, „KI verwendet: Ja“, nicht für Kinder, Vorabprüfung ohne Befund)
+- [x] LinkedIn Unternehmensseite DealPilot.immo: https://www.linkedin.com/feed/update/urn:li:activity:7536365821464539136/ (Link als erster Kommentar von DealPilot.immo; LinkedIn hat automatische Untertitel ergänzt)
+- LinkedIn Profil Marcel: nicht gepostet (Entscheidung 09.12.)
+
+Bio-Links von Instagram und TikTok habe ich nicht geändert. Ob dort der UTM-Link steht, prüfst du bitte selbst.
