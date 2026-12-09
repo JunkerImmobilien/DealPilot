@@ -47222,3 +47222,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** 232e37924, `deploy-staging.ps1`, Backend neu gebaut.
 - **Nachweis:** marktvergleich-pruefen 68/0 mit Gegenprobe, score-ketten 442, buster-ebenen sauber. Browser Staging: Fenster v7160, Score 25 bad, 40 warn. Im Container steht der neue Kopf im gespiegelten Kern.
 - **Rest:** Erstklick „Dokumente einlesen“ nicht nachstellbar (siehe Backlog). Prod.
+
+## Rollout-Journal · 09.12.2026 · v7150 Akquise: Sammelanfrage, eigene Mail, Tabs, Hub-Postfach (nur Staging)
+
+- **Was:** `akquise_anfragen` (ein Ja für bis zu 10 Anfragen, ids nur in der gespeicherten Ausführung), `eigeneMailsSetzen` in `mcpSchwaerzen.js` (eigene Adresse aus `users.email` bleibt Klartext), Grobeinschätzung mit `text`/`herkunft` (`ausText` liest nur beschriftete Werte), Zahlen-Zuordnung mit Rückfrage in `exposeZuordnen`, `services/akquisePostfach.js` (Modus immer/investor/merkmal/aus), Hub-Vertrag 9f, Prompt, Regel 20, Pilot-Tabelle, Skill-Referenz und ZIP.
+- **Commit:** c807ef9bf, 62c932da9 (rebased auf v7160). Staging: ff-Merge, push, pull, `up -d --build backend`.
+- **Nachweis:** mcp-akquise-ablauf 151 grün mit Gegenproben (7 von 8 Mutationen rot, die achte gleichwertig), claude-pilot, mcp-integrationen, mcp-bestaetigung, buster-ebenen RC 0. Container Staging: SERVER 7150, eigene Mail bleibt, fremde wird [E-Mail 1], ausText liest Preis/Fläche/Zimmer/Baujahr/PLZ/Ort, Postfach-Modus frei. Nichts bestätigt, kein ImmoMetrica-Abruf.
+- **Rest:** Modusentscheidung Marcel, Hub-Schnittstellenwunsch 9f, Sammelanfrage einmal echt mit Chrome.
