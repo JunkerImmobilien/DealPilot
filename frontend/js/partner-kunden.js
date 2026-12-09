@@ -215,13 +215,19 @@
       '#dppk-hdr-titel{font:600 15px "Space Grotesk",Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
       '#dppk-hdr-titel small{font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-right:8px}',
       'html:not([data-pk-offen]) #dppk-tabzeile{display:none !important}',
-      '#dppk-tabzeile{display:flex;align-items:stretch;flex:0 0 auto;min-width:0}',
-      '#dppk-tabzeile .dppk-tab{display:flex;align-items:center;gap:6px;border:0;border-bottom:1px solid transparent;background:transparent;cursor:pointer;white-space:nowrap;flex:0 0 auto;font-family:Inter,sans-serif}',
-      '#dppk-tabzeile .dppk-tab svg{flex:0 0 auto}',
-      '#dppk-tabzeile .dppk-zurueck{opacity:.8}',
-      '#dppk-tabzeile .dppk-zurueck svg{transform:scaleX(-1)}',
+      /* P-28 · Marcel 09.12.2026: Reiter wie die Objekt-Reiterleiste (Selbst genutzt: Überblick · Haus · …). Schrift, Abstände,
+         Farben, Icon-Größe und -Farbe liest tabStilAblesen() von einer Probe mit den echten Klassen nav.tabs > .tab > .tab-ico/.tab-lbl
+         an der Stelle der Objekt-Leiste (Geschwister NACH nav.tabs, nicht header.hdr + nav.tabs). Hier steht nur das Gerüst:
+         Umbruch wie die Objekt-Leiste (Desktop zweizeilig statt Scrollbalken, unter 700 px gleich breite Icon-Reiter). */
+      '#dppk-tabzeile{display:flex;align-items:stretch;flex:1 1 auto;min-width:0;flex-wrap:wrap}',
+      '#dppk-tabzeile .dppk-tab{display:flex;align-items:center;border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;white-space:nowrap;flex:0 0 auto;font-family:Inter,sans-serif;position:relative}',
+      '#dppk-tabzeile .dppk-ico{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:18px;height:18px}',
+      '#dppk-tabzeile .dppk-ico svg{width:100%;height:100%}',
+      '#dppk-tabzeile .dppk-zurueck .dppk-ico svg{transform:scaleX(-1)}',
       '#dppk-tabzeile .dppk-trenner{flex:0 0 1px;align-self:center;height:18px;background:currentColor;opacity:.2;margin:0 6px}',
-      '#dppk-tabzeile .pk-zahl{display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#B8625C;color:#fff;font:600 10px Inter,sans-serif;text-align:center;padding:0 5px}',
+      '#dppk-tabzeile .pk-zahl{display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#B8625C;color:#fff;font:600 10px Inter,sans-serif;text-align:center;padding:0 5px;margin-left:6px}',
+      '@media(max-width:700px){#dppk-tabzeile{flex-wrap:nowrap;width:100%}#dppk-tabzeile .dppk-tab{flex:1 1 0;min-width:34px;justify-content:center}' +
+        '#dppk-tabzeile .dppk-trenner{margin:0 2px}#dppk-tabzeile .pk-zahl{position:absolute;top:3px;left:50%;margin-left:4px;min-width:15px;height:15px;line-height:15px;font-size:9px;padding:0 4px}}',
       '#dppk-ab{display:block;padding:14px 0 20px;font-family:Inter,system-ui,sans-serif}',
       '#dppk-ab .pk-box{width:auto;box-shadow:none;background:#FDFCFA;border:1px solid #EDE2C6;border-radius:14px;margin:0;color:#2A2727;overflow:hidden}',
       '#dppk-ab .pk-kopf{background:transparent;color:#2A2727;border-bottom-color:#EDE6D6;display:flex;align-items:flex-end;gap:12px;padding:18px 22px 14px;border-bottom:1px solid #EDE6D6;flex-wrap:wrap}',
@@ -386,20 +392,48 @@
     if (window.DealPilotResellerPortal && typeof DealPilotResellerPortal.markeZeichnen === 'function') l.push({ k: 'verwaltung', t: 'Verwaltung' });
     return l;
   }
-  /* Optik der Reiter vom echten .tab ablesen (Skin, Layout-Variante, hell/dunkel) - nicht nachbauen */
+  /* Optik der Reiter ablesen, nicht nachbauen (Skin, Layout-Variante, hell/dunkel, Partnermarke).
+     P-28 · Marcel 09.12.2026: Vorbild ist die Objekt-Reiterleiste (nav.tabs.eig-tabs, Geschwister NACH der Haupt-Leiste). Von v3390 bis vor P-28
+     wurde vom .tab der Haupt-Leiste abgelesen - dort greifen die Regeln „header.hdr + nav.tabs .tab“ (12,5 px, 11/12 px Abstand,
+     Icon 15 px in Textfarbe), gemessen anders als die Objekt-Leiste (12 px, 14/16 px, Icon 18 px in der Markenfarbe, inaktiv 0,75).
+     Deshalb eine Probe mit den echten Klassen an derselben Stelle: einfügen, ablesen, sofort wieder entfernen (kein Bild dazwischen,
+     ui.js/main.js/pdf.js zählen .tab nur außerhalb dieses Augenblicks). */
   function tabStilAblesen(nav) {
-    var n = nav.querySelector('.tab:not(.active)'), a = nav.querySelector('.tab.active') || n;
-    if (!n) return;
-    var P = ['color', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-transform', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
-      'min-height', 'border-bottom-width', 'border-bottom-style', 'background-color', 'border-top-left-radius', 'border-top-right-radius'];
-    var A = ['color', 'font-weight', 'border-bottom-color', 'background-color', 'background-image', 'box-shadow'];
-    function regeln(el, liste) { var cs = getComputedStyle(el); return liste.map(function (p) { var v = cs.getPropertyValue(p); return v ? p + ':' + v + ' !important' : ''; }).filter(Boolean).join(';'); }
-    var t = '#dppk-tabzeile .dppk-tab{' + regeln(n, P) + ';border-bottom-color:transparent !important}' +
-      '#dppk-tabzeile .dppk-tab.an{' + regeln(a, A) + '}' +
-      '#dppk-tabzeile .dppk-tab:hover{color:' + getComputedStyle(a).getPropertyValue('color') + ' !important}';
+    if (!nav || !nav.parentNode) return;
+    var pr = document.createElement('nav'); pr.className = 'tabs'; pr.setAttribute('aria-hidden', 'true');
+    pr.innerHTML = '<button type="button" class="tab active" tabindex="-1"><span class="tab-ico">' + ico('house', 18) + '</span><span class="tab-lbl">A</span></button>' +
+      '<button type="button" class="tab" tabindex="-1"><span class="tab-ico">' + ico('house', 18) + '</span><span class="tab-lbl">B</span></button>';
+    nav.parentNode.insertBefore(pr, nav.nextSibling);
+    var a = pr.children[0], n = pr.children[1];
+    function cs(el) { return getComputedStyle(el); }
+    function regeln(el, liste) { var c = cs(el); return liste.map(function (p) { var v = c.getPropertyValue(p); return v ? p + ':' + v + ' !important' : ''; }).filter(Boolean).join(';'); }
+    function teil(el, sel) { return el.querySelector(sel); }
+    var TAB = ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'min-height', 'border-bottom-width', 'border-bottom-style', 'background-color',
+      'border-top-left-radius', 'border-top-right-radius', 'opacity', 'column-gap', 'color'];
+    var TAB_AN = ['border-bottom-color', 'background-color', 'background-image', 'box-shadow', 'opacity', 'color'];
+    var LBL = ['font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-transform', 'color', 'display'];
+    var LBL_AN = ['font-weight', 'color'];
+    var ICO = ['width', 'height', 'margin-right', 'color', 'display'];
+    var t = '#dppk-tabzeile .dppk-tab{' + regeln(n, TAB) + ';border-bottom-color:transparent !important}' +
+      '#dppk-tabzeile .dppk-tab .dppk-lbl{' + regeln(teil(n, '.tab-lbl'), LBL) + '}' +
+      '#dppk-tabzeile .dppk-tab .dppk-ico{' + regeln(teil(n, '.tab-ico'), ICO) + '}' +
+      '#dppk-tabzeile .dppk-tab .dppk-ico svg{' + regeln(teil(n, '.tab-ico svg'), ['stroke']) + '}' +
+      '#dppk-tabzeile .dppk-tab.an{' + regeln(a, TAB_AN) + '}' +
+      '#dppk-tabzeile .dppk-tab.an .dppk-lbl{' + regeln(teil(a, '.tab-lbl'), LBL_AN) + '}' +
+      '#dppk-tabzeile .dppk-tab.an .dppk-ico{' + regeln(teil(a, '.tab-ico'), ['color']) + '}' +
+      '#dppk-tabzeile .dppk-tab.an .dppk-ico svg{' + regeln(teil(a, '.tab-ico svg'), ['stroke']) + '}' +
+      /* Hover lässt sich nicht ablesen: wie die Objekt-Leiste (gemessen) voll deckend, Schrift in der Farbe des aktiven Reiters */
+      '#dppk-tabzeile .dppk-tab:not(.an):hover{opacity:1 !important}' +
+      '#dppk-tabzeile .dppk-tab:hover .dppk-lbl{color:' + cs(teil(a, '.tab-lbl')).getPropertyValue('color') + ' !important}';
+    pr.remove();
     var st = document.getElementById('dppk-tabstil');
     if (!st) { st = document.createElement('style'); st.id = 'dppk-tabstil'; document.head.appendChild(st); }
     st.textContent = t;
+    /* Breakpoints der Objekt-Leiste (unter 720 px nur Icons, 6/8 px Abstand): bei Größenwechsel neu ablesen */
+    if (!PK._tabStilResize) {
+      PK._tabStilResize = true;
+      window.addEventListener('resize', function () { clearTimeout(PK._tabStilT); PK._tabStilT = setTimeout(function () { if (PK.offen) tabStilAblesen(document.querySelector('nav.tabs')); }, 200); });
+    }
   }
   function tabzeile() {
     var nav = document.querySelector('nav.tabs'); if (!nav) return;
@@ -407,10 +441,10 @@
     if (!z) { z = document.createElement('div'); z.id = 'dppk-tabzeile'; z.setAttribute('role', 'tablist'); }
     z.setAttribute('aria-label', PK.art === 'kunde' ? 'Mein Partner' : 'Partner-Cockpit');
     if (z.parentNode !== nav) nav.insertBefore(z, nav.firstChild);
-    z.innerHTML = '<button type="button" class="dppk-tab dppk-zurueck" data-pk-zurueck="1" title="Zurück zu den Objekten">' + ico('arrowRight', 14) + '<span>Objekte</span></button><span class="dppk-trenner" aria-hidden="true"></span>' +
+    z.innerHTML = '<button type="button" class="dppk-tab dppk-zurueck" data-pk-zurueck="1" title="Zurück zu den Objekten" aria-label="Zurück zu den Objekten"><span class="dppk-ico">' + ico('arrowRight', 18) + '</span><span class="dppk-lbl">Objekte</span></button><span class="dppk-trenner" aria-hidden="true"></span>' +
       reiterListe().map(function (x) {
-        return '<button type="button" role="tab" class="dppk-tab' + (x.k === PK.aktiv ? ' an' : '') + '" data-pk-reiter="' + x.k + '" aria-selected="' + (x.k === PK.aktiv) + '">' + ico(REITER_ICO[x.k]) +
-          '<span>' + esc(x.t) + '</span>' + (x.zahl ? '<span class="pk-zahl">' + x.zahl + '</span>' : '') + '</button>';
+        return '<button type="button" role="tab" class="dppk-tab' + (x.k === PK.aktiv ? ' an' : '') + '" data-pk-reiter="' + x.k + '" aria-selected="' + (x.k === PK.aktiv) + '" title="' + esc(x.t) + '" aria-label="' + esc(x.t) + (x.zahl ? ' (' + x.zahl + ')' : '') + '"><span class="dppk-ico">' + ico(REITER_ICO[x.k], 18) + '</span>' +
+          '<span class="dppk-lbl">' + esc(x.t) + '</span>' + (x.zahl ? '<span class="pk-zahl">' + x.zahl + '</span>' : '') + '</button>';
       }).join('');
     z.querySelector('[data-pk-zurueck]').onclick = function () { zurueckZuObjekten(); };
     [].forEach.call(z.querySelectorAll('[data-pk-reiter]'), function (b) { b.onclick = function () { reiterWahl(b.getAttribute('data-pk-reiter')); }; });
