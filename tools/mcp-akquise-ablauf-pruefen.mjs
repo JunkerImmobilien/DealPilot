@@ -282,6 +282,7 @@ ok(mp2 && mp2.fall && mp2.fall.id === 'l2', 'Gegenprobe: dieselbe Mail mit der P
   ok(P7.widersprichtFall(l2, { objektart: 'ETW', wohnflaeche: 60.5, kaufpreis: 180000 }) === false, 'Gegenprobe: gleiche Wohnung widerspricht nicht');
   ok(P7.widersprichtFall(l2, {}) === false, 'Gegenprobe: ohne Eckdaten kein Widerspruch');
   ok(P7.FREEMAIL.test('gmx.net') && P7.FREEMAIL.test('googlemail.com') && !P7.FREEMAIL.test('demo-immobilien.de'), 'Freemail-Domains ordnen nie über den Absender zu, Firmendomains schon');
+  ok(/AND vorgang_ref = \$2/.test(fs.readFileSync(B('services/mcp/pipeline.js'), 'utf8')), 'dieselbe Hub-Mail noch einmal eingelesen findet ihren Fall über vorgang_ref (kein doppelter Fall)');
   ok(/!FREEMAIL\.test\(domain\)/.test(fs.readFileSync(B('services/mcp/pipeline.js'), 'utf8')), 'exposeZuordnen prüft die Freemail-Domain vor der Absender-Regel'); }
 const zh = P7.zahlenAus('ETW 68,5 m², 3 Zimmer, Kaufpreis 129.000 €, 32657 Lemgo, Hausgeld 290 €, Baujahr 1972');
 ok(zh.preise.join() === '129000' && zh.flaechen.join() === '68.5' && zh.zimmer.join() === '3' && zh.plz.join() === '32657', 'Zahlen aus der Mail: Preis, Fläche, Zimmer, PLZ (Hausgeld und Baujahr nicht)');
