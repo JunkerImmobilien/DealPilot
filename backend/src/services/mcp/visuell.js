@@ -577,11 +577,14 @@ async function quickcheck_uebernehmen(ctx, a) {
   if (!qcF.kp || !qcF.nkm) return { ok: false, art: 'aktion', hinweis: 'Kaufpreis und Nettokaltmiete fehlen. Nimm die Eingaben aus quickcheck_auswertung.' };
   /* v7250 · gehaltene Werte des Akquise-Vorgangs: weitere Felder aus den Unterlagen, die Eckdaten des Quick-Checks bleiben */
   let g = null;
-  if (a.akquise_vorgang) { try { g = await require('./akquise').gehalteneWerte(ctx.userId, a.akquise_vorgang, qcF); } catch (e) { g = null; } }
+  if (a.akquise_vorgang) { try { g = await require('./akquise').gehalteneWerte(ctx.userId, a.akquise_vorgang, qcF, qcF.nul_sonst != null ? 'immer' : a.hausgeld_monat); } catch (e) { g = null; } }
   const felder = Object.assign({}, g ? g.uebernehmen : {}, qcF);
   const ausUnterlagen = g && g.liste.length ? g.liste : undefined, abweichend = g && g.abweichend.length ? g.abweichend : undefined;
+  const su = g && g.sonderumlagen ? g.sonderumlagen : null;
+  const suZeigen = su ? { alt: su.alt, neu: su.neu, hinweise: su.hinweise.length ? su.hinweise : undefined } : undefined;
+  const hgHinweise = g && g.hausgeld_hinweise && g.hausgeld_hinweise.length ? g.hausgeld_hinweise : undefined;
   if (a.bestaetigt !== true) {
-    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder, aus_unterlagen: ausUnterlagen, abweichend_in_unterlagen: abweichend,
+    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder, aus_unterlagen: ausUnterlagen, abweichend_in_unterlagen: abweichend, sonderumlagen: suZeigen, hausgeld_hinweise: hgHinweise,
       regel: g ? 'Eckdaten aus dem Quick-Check bleiben, weitere Felder aus den Unterlagen mit Fundstelle (alt leer, neu laut Unterlage).' : undefined,
       hinweis: 'Noch NICHTS angelegt. Frag den Nutzer, ob DealPilot mit diesen Feldern ein neues Objekt anlegen soll, und rufe erst nach seinem Ja '
         + 'quickcheck_uebernehmen mit denselben Angaben und bestaetigt:true auf. Prozentangaben zur Bewirtschaftung werden nicht übernommen.' };
@@ -590,7 +593,12 @@ async function quickcheck_uebernehmen(ctx, a) {
   const r = await W.aufrufen({ user_id: ctx.userId, zustand: {} }, 'objekt_anlegen', { felder: felder, beschreibung: '', bestaetigt: true }, ctx.basis, { intern: true });   /* v6020 · eigener Aufruf ist schon bestätigt */
   const e = r.ergebnis || {};
   if (r.ctx && r.ctx.letztesObjekt) ctx.merkeObjekt(r.ctx.letztesObjekt);
-  return Object.assign({ art: 'aktion', aktion: 'angelegt', aus_unterlagen: ausUnterlagen }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
+  let suGeschrieben;
+  if (e.ok && e.id && su && su.weg_su_neu) {   /* v7260 · Sonderumlagen ins versteckte Feld weg_su, wie akquise_anlegen */
+    try { await require('../../db/pool').query("UPDATE objects SET data = COALESCE(data, '{}'::jsonb) || jsonb_build_object('weg_su', $3::text), version = version + 1, updated_at = NOW() WHERE id = $1 AND user_id = $2",
+      [e.id, ctx.userId, su.weg_su_neu]); suGeschrieben = su.neu; } catch (err) { suGeschrieben = { fehler: 'Sonderumlagen nicht gespeichert' }; }
+  }
+  return Object.assign({ art: 'aktion', aktion: 'angelegt', aus_unterlagen: ausUnterlagen, sonderumlagen: suGeschrieben, hausgeld_hinweise: hgHinweise }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
 }
 
 async function quickcheck_zuordnen(ctx, a) {

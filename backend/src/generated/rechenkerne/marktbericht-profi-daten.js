@@ -33,8 +33,15 @@
   function datum(s) { if (!s) return ''; try { var d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleDateString('de-DE'); } catch (e) { return ''; } }
   /* v3219 · Marcel 08.11.2026: „keine Semikolons oder Bindestriche, normale Werte, normale Saetze mit Punkt und Komma“.
      Das PDF wendet sie auf jeden Textknoten an, die Ansicht im Connector auf jeden Text des Ergebnisses (satzTief). */
+  /* v7230 · Marcel 09.12.2026 (Beispielbericht auf der Landing): der Name des Bewertungspartners steht NUR im Quellenblock
+     („© by RealEstatePilot“, Zustimmung 26.11.2026), nie im Fliesstext. Gespeicherte Berichte trugen „(GeoMap-Quartile)“ aus
+     ValuationService - hier fuer jeden Text des Berichts ersetzt, auch fuer alte Berichte. */
   function satz(t) {
     return String(t)
+      .replace(/GeoMap-Quartile/g, 'Quartile der Vergleichsangebote')
+      .replace(/GeoMap[- ](Aggregate|Inserate|Portalinserate|Daten)/g, 'Angebotsdaten')
+      .replace(/\b(von|bei) GeoMap\b/g, function (m, p) { return p === 'von' ? 'vom unabhängigen Bewertungspartner' : 'beim unabhängigen Bewertungspartner'; })
+      .replace(/\bGeoMap\b/g, 'unabhängiger Bewertungspartner')
       .replace(/(\d)\s*[–—]\s*(\d)/g, '$1 bis $2')
       .replace(/(\d\s?(?:€|%|€\/m²|T€|m²))\s*[–—]\s*(\d)/g, '$1 bis $2')
       .replace(/\s+[–—]\s+/g, ', ')

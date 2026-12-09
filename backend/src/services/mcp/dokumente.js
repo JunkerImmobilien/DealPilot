@@ -339,6 +339,13 @@ async function leseEine(datei) {
   aus.verworfen = (r.verworfen || []).slice(0, 10).map((v) => ({ feld: v.feld, erwartet: v.erwartet }));
   aus.fehlend = (r.fehlend || []).slice(0, 10);
   aus.jahr = _zahl(ext.jahr) || _zahl(ext.berichtsjahr) || null;
+  /* v7260 · Rohangaben der Sonderumlagen für die Kette der App (sonderumlageKette.js), nur WEG-Protokoll und Hausgeld/Wirtschaftsplan */
+  if (a.typ === 'weg_protokoll' || a.typ === 'hausgeld') {
+    aus.su_ext = { typ: a.typ, sonderumlagen_geplant: (ext.sonderumlagen_geplant || []).slice(0, 10), sonderumlagen: (ext.sonderumlagen || []).slice(0, 10),
+      versammlungsdatum: ext.versammlungsdatum || null, jahr: ext.jahr || null, art: ext.art || null, mea: ext.mea || null, umfang: ext.umfang || null,
+      einheit: ext.einheit || null, gesamt: ext.gesamt || null, einzel: ext.einzel || null, positionen: Array.isArray(ext.positionen) ? ext.positionen.slice(0, 60) : null,
+      hausgeld_monatlich_eur: _zahl(ext.hausgeld_monatlich_eur), ruecklage_stand_eur: _zahl(ext.ruecklage_stand_eur), ruecklage_zufuehrung_jahr_eur: _zahl(ext.ruecklage_zufuehrung_jahr_eur) };
+  }
   return aus;
 }
 
@@ -609,6 +616,70 @@ function _kennzahlen(b) {
   return Object.keys(pick).length ? pick : e;
 }
 
+/** v7260 · alle Sonderumlagen der Dateien über die Kette der App, nacheinander auf denselben Stand von weg_su */
+function sonderumlagenVorschlag(dateien, o) {
+  const mit = (dateien || []).filter((x) => x && x.su_ext);
+  if (!mit.length) return null;
+  const K = require('./sonderumlageKette');
+  let stand = o.weg_su_alt || '', alt = null; const neu = [], hinweise = [];
+  mit.forEach((x) => {
+    const fund = 'Datei ' + x.nr + (x.art ? ' (' + x.art + ')' : '');
+    const r = K.vorschlag(Object.assign({}, o, { ext: x.su_ext, typ: x.su_ext.typ, weg_su_alt: stand, quelle: fund }));
+    if (!r || r.fehler) { hinweise.push('Sonderumlagen aus ' + fund + ' ließen sich nicht übernehmen.'); return; }
+    if (alt === null) alt = r.alt;
+    r.neu.forEach((n) => neu.push(n)); r.hinweise.forEach((h) => hinweise.push(h + ' (' + fund + ')'));
+    if (r.weg_su_neu) stand = r.weg_su_neu;
+  });
+  return { alt: alt || [], neu, hinweise, weg_su_neu: neu.length ? stand : null };
+}
+
+/** v7260 · Hausgeld aus dem jüngsten Wirtschaftsplan bzw. der jüngsten Abrechnung (wie hausgeldWahl der App: Abrechnung vor Plan).
+    WEG-Protokolle tragen nur das Hausgeld im Mittel und die Rücklage der Gemeinschaft: dafür gibt es kein Objektfeld, sie werden Hinweis. */
+function hausgeldVorschlagDateien(dateien, o) {
+  const mit = (dateien || []).filter((x) => x && x.su_ext);
+  if (!mit.length) return null;
+  const hinweise = [], schreiben = [];
+  const _e = (n) => Math.round(n).toLocaleString('de-DE');
+  mit.filter((x) => x.su_ext.typ === 'weg_protokoll').forEach((x) => {
+    const t = x.su_ext, fund = 'Datei ' + x.nr + (x.art ? ' (' + x.art + ')' : '');
+    if (t.hausgeld_monatlich_eur > 0) hinweise.push('Hausgeld laut ' + fund + ': ' + _e(t.hausgeld_monatlich_eur) + ' € im Monat. Nicht übernommen, das Protokoll teilt es nicht in umlagefähig und nicht umlagefähig auf. Maßgeblich ist der Wirtschaftsplan.');
+    if (t.ruecklage_stand_eur > 0) {
+      const mea = Number(String(o.mea || '').replace(',', '.'));
+      hinweise.push('Erhaltungsrücklage der Gemeinschaft laut ' + fund + ': ' + _e(t.ruecklage_stand_eur) + ' €'
+        + (mea > 0 ? ', Anteil dieser Wohnung nach Miteigentumsanteil rund ' + _e(t.ruecklage_stand_eur * mea / 100) + ' €' : '') + '. Dafür gibt es kein Feld im Objekt, nur als Hinweis.');
+    }
+  });
+  const plaene = mit.filter((x) => x.su_ext.typ === 'hausgeld' && (x.su_ext.gesamt || x.su_ext.einzel));
+  if (plaene.length) {
+    const abr = (x) => /abrechnung/i.test(String(x.su_ext.art || ''));
+    const pool = plaene.some(abr) ? plaene.filter(abr) : plaene;
+    const best = pool.reduce((b, x) => (!b || (Number(x.su_ext.jahr) || 0) >= (Number(b.su_ext.jahr) || 0) ? x : b), null);
+    const fund = 'Datei ' + best.nr + (best.art ? ' (' + best.art + ')' : '');
+    const K = require('./sonderumlageKette');
+    const ist = o.ist || {};
+    const r = K.hausgeldVorschlag({ ext: best.su_ext, objart: o.objart, mea: o.mea, ist: { hg_ul: ist.hg_ul, hg_nul: ist.hg_nul, weg_r: ist.weg_r } });
+    if (!r || r.fehler) hinweise.push('Hausgeld aus ' + fund + ' ließ sich nicht übernehmen.');
+    else {
+      r.hinweise.forEach((h) => hinweise.push(h + ' (' + fund + ')'));
+      /* Hausgeld-Ansatz des Quick-Checks (Euro im Monat): stimmt der Plan damit (± 1 € im Monat), gilt der Plan mit seiner Aufteilung,
+         sonst bleibt der Quick-Check-Ansatz und der Plan wird Hinweis (Marcel 09.12.2026 über den Koordinator) */
+      const qcHg = Number(o.halten) > 0 ? Number(o.halten) : null;
+      const sum = r.zeilen.filter((z) => z.feld === 'hg_ul' || z.feld === 'hg_nul').reduce((x, z) => x + (Number(z.neu) || 0), 0);
+      const immer = o.halten === 'immer';   /* quickcheck_uebernehmen schreibt seinen Ansatz selbst (nul_sonst): der Plan daneben zählte doppelt */
+      const widerspruch = immer || (qcHg != null && sum > 0 && Math.abs(sum / 12 - qcHg) > 1);
+      r.zeilen.forEach((z) => {
+        const halten = widerspruch && (z.feld === 'hg_ul' || z.feld === 'hg_nul');
+        if (z.status === 'neu' && !halten) { schreiben.push(Object.assign({}, z, { fundstelle: fund })); return; }
+        if (z.status === 'gleich') return;
+        hinweise.push(z.wort + ' laut ' + fund + ': ' + z.anzeige + '. '
+          + (halten ? (immer ? 'Nicht übernommen, es gilt der Hausgeld-Ansatz des Quick-Checks, den die Übernahme mitschreibt.'
+            : 'Nicht übernommen, es gilt der Hausgeld-Ansatz des Quick-Checks (' + _e(qcHg) + ' € im Monat, laut Unterlage ' + _e(sum / 12) + ' €).') : 'Nicht übernommen, im Objekt steht schon ' + z.ist + ' € im Jahr.'));
+      });
+    }
+  }
+  return { schreiben, hinweise };
+}
+
 async function einlesen_uebernehmen(ctx, a) {
   a = a || {};
   const d = deps(), userId = ctx.userId;
@@ -648,13 +719,27 @@ async function einlesen_uebernehmen(ctx, a) {
     if (z.status === 'abweichung') konflikte.push({ feld: z.feld, wort: z.wort, im_objekt: z.im_objekt, neu: z.werte[0].anzeige });
     if (z.status === 'strittig') uebersprungen.push({ feld: z.feld, grund: 'Dokumente widersprechen sich, wahl mit Datei-Nr. fehlt', werte: z.werte.map((x) => x.anzeige + ' (Datei ' + x.datei_nr + ')') });
   });
+  /* v7260 · Hausgeld laut Wirtschaftsplan/Abrechnung (hg_ul, hg_nul inkl. Rücklage, weg_r) über DokumentImport.abgleich der App:
+     nur in leere Felder, ein belegtes Feld (oder der Hausgeld-Ansatz des Quick-Checks, a.hausgeld_halten) bleibt, die Unterlage wird Hinweis */
+  const hgV = hausgeldVorschlagDateien(e.dateien || [], { objart: werte.objart || (ziel && ziel.d.objart) || '', mea: werte.mea || (ziel && ziel.d.mea) || '',
+    ist: ziel ? ziel.d : {}, halten: a.hausgeld_halten });
+  const hgFund = {};
+  if (hgV) hgV.schreiben.forEach((z) => { if (werte[z.feld] == null) { werte[z.feld] = z.neu; hgFund[z.feld] = z; } });
   const dateien = (e.dateien || []).filter((x) => x.datei_id && x.ablage === 'abgelegt');
-  const vorschau = { ziel: ziel ? { id: ziel.id, name: ziel.name } : 'neues Objekt', wuerde_schreiben: Object.keys(werte).map((k) => ({ feld: k, wort: nachFeld[k].wort, wert: werte[k],
-    ueberschreibt: nachFeld[k].im_objekt != null ? nachFeld[k].im_objekt : undefined })),
+  const vorschau = { ziel: ziel ? { id: ziel.id, name: ziel.name } : 'neues Objekt', wuerde_schreiben: Object.keys(werte).map((k) => hgFund[k]
+    ? { feld: k, wort: hgFund[k].wort, wert: werte[k], anzeige: hgFund[k].anzeige, fundstelle: hgFund[k].fundstelle }
+    : { feld: k, wort: nachFeld[k].wort, wert: werte[k], ueberschreibt: nachFeld[k].im_objekt != null ? nachFeld[k].im_objekt : undefined }),
     nicht_ueberschrieben: konflikte, uebersprungen: uebersprungen, ablage: dateien.map((x) => x.name + ' → Ordner ' + (x.ordner || 'Sonstiges')) };
+  /* v7260 · Sonderumlagen aus WEG-Protokoll bzw. Wirtschaftsplan über die Kette der App (sonderumlagenAus → uebernehmen → #weg_su) */
+  const su = sonderumlagenVorschlag(e.dateien || [], { objart: werte.objart || (ziel && ziel.d.objart) || '', mea: werte.mea || (ziel && ziel.d.mea) || '',
+    weg_su_alt: ziel && ziel.d.weg_su ? ziel.d.weg_su : '', kaufdat: (ziel && ziel.d.kaufdat) || '', uebergang: (ziel && ziel.d.wirtschaftlicher_uebergang) || '' });
+  if (hgV && hgV.hinweise.length) vorschau.hausgeld_hinweise = hgV.hinweise;
+  if (su) vorschau.sonderumlagen = { alt: su.alt, neu: su.neu, hinweise: su.hinweise.length ? su.hinweise : undefined,
+    feld: 'Sonderumlagen im Reiter Bewirtschaftung (Cashflow im Jahr der Fälligkeit, Steuer nur als Vorschlag)' };
   if (a.bestaetigt !== true) {
     return Object.assign({ ok: false, nicht_ausgefuehrt: true, vorschau: true }, vorschau, {
       bestaetigungsfrage: 'Soll DealPilot ' + vorschau.wuerde_schreiben.length + ' Felder ' + (ziel ? 'in ' + ziel.name : 'in ein neues Objekt') + ' übernehmen'
+        + (su && su.neu.length ? ', dazu ' + su.neu.length + ' Sonderumlage(n) mit zusammen ' + Math.round(su.neu.reduce((x, y) => x + (y.betrag || 0), 0)).toLocaleString('de-DE') + ' € Anteil' : '')
         + (dateien.length ? ' und ' + dateien.length + ' Datei(en) dort ablegen' : '') + '?',
       hinweis: 'Zeige dem Nutzer die Liste. Abweichende Felder nur mit ueberschreiben, wenn er das will. Erst nach seinem Ja mit bestaetigt:true aufrufen.' });
   }
@@ -674,6 +759,15 @@ async function einlesen_uebernehmen(ctx, a) {
     if (!r || !r.ok) return Object.assign({ ok: false, nichts_uebernommen: true }, r || {});
     geschrieben = r.geaendert || werte;
   }
+  /* v7260 · Sonderumlagen ins versteckte Feld weg_su (kein Feld der Feldführung, deshalb hier gezielt und nur dieses Feld) */
+  let suGeschrieben = null;
+  if (su && su.weg_su_neu && objektId) {
+    try {
+      await d.query("UPDATE objects SET data = COALESCE(data, '{}'::jsonb) || jsonb_build_object('weg_su', $3::text), version = version + 1, updated_at = NOW() WHERE id = $1 AND user_id = $2",
+        [objektId, userId, su.weg_su_neu]);
+      suGeschrieben = su.neu;
+    } catch (err) { suGeschrieben = { fehler: 'Sonderumlagen nicht gespeichert' }; }
+  }
   /* Originale ins Objekt */
   const abgelegt = [], ablageFehler = [];
   for (const x of dateien) {
@@ -688,6 +782,8 @@ async function einlesen_uebernehmen(ctx, a) {
   if (ctx.merkeObjekt) ctx.merkeObjekt(objektId);
   return { ok: true, objekt_id: objektId, neu_angelegt: !ziel, uebernommen: geschrieben, nicht_ueberschrieben: konflikte.length ? konflikte : undefined,
     uebersprungen: uebersprungen.length ? uebersprungen : undefined, abgelegt: abgelegt, ablage_fehler: ablageFehler.length ? ablageFehler : undefined,
+    sonderumlagen: suGeschrieben || undefined, sonderumlagen_hinweise: su && su.hinweise.length ? su.hinweise : undefined,
+    hausgeld_hinweise: hgV && hgV.hinweise.length ? hgV.hinweise : undefined,
     kennzahlen_neu: kennzahlen,
     hinweis: 'Übernommen. Die Kennzahlen oben sind mit den Kernen der App neu gerechnet (nicht gespeichert, die App rechnet beim Öffnen). '
       + 'Mietverträge je Einheit, Hausgeld-Aufteilung und Belegposten ordnet der Nutzer in DealPilot zu.' };
@@ -881,7 +977,7 @@ function fensterRouter() {
   return r;
 }
 
-module.exports = { fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
+module.exports = { sonderumlagenVorschlag, hausgeldVorschlagDateien, fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
   schreibwert, gleich, meaProzent, anweisungsVerdacht, seiteVon, artBestimmen, vorschlaegeEiner, zusammenfuehren, abgleich, dateiPruefen,
   leseEine, textAus /* v6340 · auch services/ablageVorschlag.js */, verarbeiten, uebersicht, linkAnlegen, linkLesen, linkEinloesen, tokenForm, sha,
   unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen, _setzeDeps };

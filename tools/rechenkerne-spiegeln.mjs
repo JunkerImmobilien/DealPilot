@@ -145,7 +145,10 @@ const KERNE = [
 /* v6090 · Reine DATEN neben den Kernen: die Landesverordnungen zu Kappungsgrenze und Mietpreisbremse, die der Quick-Check
    aus js/data/kappungsgrenzen.json laedt (DpMietpotenzial.kappungAus/mietpreisbremseAus bekommen sie als Parameter).
    Woertlich kopiert, mit Pruefsumme im Manifest (daten). */
-const DATEN = [{ datei: 'data/kappungsgrenzen.json', ziel: 'kappungsgrenzen.json' }];
+const DATEN = [{ datei: 'data/kappungsgrenzen.json', ziel: 'kappungsgrenzen.json' },
+  /* v7260 · Sonderumlagen-Kette für den Connector (services/mcp/sonderumlageKette.js): dieselben Module wie im Objekt-Import
+     (DokumentImport.sonderumlagenAus → DpSonderumlage.uebernehmen → #weg_su), wörtlich, in einer Sandbox wie tools/sonderumlage-pruefen.mjs */
+  { datei: 'dokument-import.js', ziel: 'dokument-import.js' }, { datei: 'sonderumlage.js', ziel: 'sonderumlage.js' }];
 
 const nurPruefen = process.argv.includes('--pruefen');
 
