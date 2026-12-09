@@ -47292,6 +47292,12 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Rest:** keiner.
 
 
+### v7260 · Connector: Sonderumlage und Hausgeld aus den Unterlagen ins Objekt (09.12.2026, nur Staging)
+- **Was:** Sonderumlagen aus WEG-Protokoll/Wirtschaftsplan über die Kette der App (`dokument-import.js` `sonderumlagenAus` → `sonderumlage.js` `uebernehmen`, wörtlich gespiegelt, `services/mcp/sonderumlageKette.js`) ins Feld `weg_su`, alt/neu mit Fundstelle in der Rückfrage von `einlesen_uebernehmen`, `akquise_anlegen`, `quickcheck_uebernehmen`. Hausgeld laut Wirtschaftsplan über `DokumentImport.abgleich` in `hg_ul`/`hg_nul`/`weg_r`, nur leere Felder, Quick-Check-Ansatz bleibt bei Widerspruch (Unterlage als Hinweis). Rücklagenstand und Hausgeld im Mittel aus dem Protokoll nur Hinweis.
+- **Commit:** b09d5ae1a, Ausrollen aus sauberem Worktree (RC 0), Backend neu gebaut, SERVER_VERSION 7260.
+- **Nachweis:** `mcp-bewertung-pruefen` 97/97 (Abschnitt K mit Gegenproben), alle `mcp-*-pruefen` grün, `sonderumlage-pruefen` 30/30, `rechenkerne-spiegeln --pruefen`, vorschau, prompt-lecks, score-ketten, flow-berechnen grün. Live `mcp-unterlagen-pruefen.live.cjs` auf Staging: Sonderumlage 14.940 € (fällig 01.03.2027) mit Fundstelle Datei 2 in beiden Rückfragen, nichts angelegt, aufgeräumt.
+- **Rest:** kein Objektfeld für den Stand der Erhaltungsrücklage (Vorschlag: Feld „Rücklage Anteil Wohnung“ im Reiter Bewirtschaftung). Abnahme Marcel, dann Prod.
+
 ### v7250 · Connector: gehaltene Werte bei der Übernahme, Stufen ohne Objekt (09.12.2026, nur Staging)
 - **Was:** `quickcheck_uebernehmen` mit `akquise_vorgang` (weitere Felder aus allen Unterlagen mit Fundstelle, Quick-Check-Eckdaten bleiben), `akquise_anlegen` wählt bei strittigen Eckdaten den Wert des Quick-Checks, Stufe 2/3 ohne Objekt nehmen genannten Kaufpreis und Miete mit.
 - **Commit:** 1417cef1a, Ausrollen aus sauberem Worktree (RC 0), Backend neu gebaut, SERVER_VERSION 7250.
