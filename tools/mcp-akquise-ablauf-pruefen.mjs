@@ -262,6 +262,14 @@ const FK = FL.concat([{ id: UID, status: 'angeschrieben', titel: 'Zweifamilienha
 const mk = P7.mailFall({ betreff: 'AW: Anfrage Exposé Zweifamilienhaus (dp-a1b2c3)', vorschau: 'gern anbei' }, FK);
 ok(mk && mk.fall && mk.fall.id === UID && mk.ueber === 'kennung' && mk.sicher === true, 'Kennung im Betreff (auch klein geschrieben) → Fall sicher, vor allen anderen Merkmalen');
 ok(/\(Kennung DP-A1B2C3\)$/.test(P7.mailFallForm(mk).text), 'Kurzform nennt die Kennung');
+/* v7190 · Dreh 09.12.2026: der Hub hatte das Exposé schon zugeordnet (Fall Geprüft), die Liste schrieb es über Ort und Objektart einem zweiten Fall zu */
+const UG = 'b2c3d4e5-0000-4000-8000-000000000002';
+const FG = [{ id: UG, status: 'geprueft', titel: 'Wohnung Leipzig', adresse: '04275 Leipzig', kaufpreis: 144500, wohnflaeche: 40.79, ereignisse: [] },
+  { id: 'g2', status: 'treffer', titel: 'Vermietete 2-Zimmer-Wohnung', adresse: '04275 Leipzig', kaufpreis: 180000, wohnflaeche: 60.11, ereignisse: [] }];
+const mg = P7.mailFall({ betreff: 'AW: Ihre Anfrage DP-B2C3D4 Wohnung Leipzig', vorschau: 'Anbei das Exposé zur Wohnung in Leipzig', art: 'expose', anhaenge: ['Expose.pdf'] }, FG);
+ok(mg && mg.fall && mg.fall.id === UG && mg.ueber === 'kennung', 'Kennung eines schon geprüften Falls: bleibt bei diesem Fall, nie über die Zahlen ein anderer');
+const mg2 = P7.mailFall({ betreff: 'Exposé Wohnung Leipzig', vorschau: 'Wohnung in Leipzig, 144.500 €, 40,79 m²', art: 'expose' }, FG);
+ok(!mg2 || (mg2.fall && mg2.fall.id === 'g2') || (mg2.rueckfrage && mg2.kandidaten.every((k) => k.fall.id !== UG)), 'Ohne Kennung zählen für die Zahlen nur wartende Fälle (Geprüft nicht)');
 const zh = P7.zahlenAus('ETW 68,5 m², 3 Zimmer, Kaufpreis 129.000 €, 32657 Lemgo, Hausgeld 290 €, Baujahr 1972');
 ok(zh.preise.join() === '129000' && zh.flaechen.join() === '68.5' && zh.zimmer.join() === '3' && zh.plz.join() === '32657', 'Zahlen aus der Mail: Preis, Fläche, Zimmer, PLZ (Hausgeld und Baujahr nicht)');
 const FZ = [{ id: 'z1', status: 'angeschrieben', titel: 'Eigentumswohnung', adresse: '32657 Lemgo', kaufpreis: 129000, wohnflaeche: 68, daten: { anzeige: { zimmer: 3 } } },
@@ -296,7 +304,7 @@ const POOL7 = []; const altQ = POOL._q;
 POOL._q = async (sql, w) => { POOL7.push({ sql: sql, w: w }); return /FROM akquise_pipeline/.test(sql) ? { rowCount: FL.length, rows: FL } : { rowCount: 0, rows: [] }; };
 const zuo = await P7.mailsZuFaellen('u-pruefer', [{ betreff: 'Ihre Anfrage: Eigentumswohnung in Lemgo', art: 'expose' }, { betreff: 'Angebot Dachrinne', anhaenge: ['Angebot.pdf'] }]);
 const sq = POOL7.find((x) => /FROM akquise_pipeline/.test(x.sql));
-ok(sq && /user_id = \$1/.test(sq.sql) && sq.w[0] === 'u-pruefer' && JSON.stringify(sq.w[1]) === JSON.stringify(['treffer', 'angeschrieben']), 'Nur eigene, wartende Fälle (treffer, angeschrieben), nie geprüfte oder entschiedene');
+ok(sq && /user_id = \$1/.test(sq.sql) && sq.w[0] === 'u-pruefer' && JSON.stringify(sq.w[1]) === JSON.stringify(['treffer', 'angeschrieben', 'expose_erhalten', 'geprueft']), 'Nur eigene offene Fälle, nie entschiedene (v7190: Exposé erhalten und Geprüft nur für die Kennung, die Zahlen nur wartende)');
 ok(zuo.length === 2 && zuo[0] && zuo[0].pipeline_id === 'p1' && zuo[1] === undefined, 'Liste: Lemgo-Mail zugeordnet, Handwerker-Angebot nicht');
 POOL._q = async () => { throw new Error('DB weg'); };
 ok(Array.isArray(await P7.mailsZuFaellen('u-pruefer', [{ betreff: 'x' }])), 'Datenbankfehler: Postfach kommt trotzdem, nur ohne Zuordnung');

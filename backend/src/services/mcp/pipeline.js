@@ -684,9 +684,14 @@ function mailFall(m, faelle) {
   const s = schl(roh);
   const art = String(m.art || '').toLowerCase();
   if (['newsletter', 'werbung', 'rechnung', 'bank', 'mieter', 'behoerde'].indexOf(art) >= 0) return null;
-  /* 1 · Kennung (auch ohne Exposé-Merkmal: die Kennung steht nur in Antworten auf unsere Anfrage) */
+  /* 1 · Kennung (auch ohne Exposé-Merkmal: die Kennung steht nur in Antworten auf unsere Anfrage).
+     v7190 · gemessen 09.12.2026 im Dreh: der Hub ordnet das Exposé sofort zu, der Fall steht dann auf Geprüft und fehlte unter den
+     wartenden. Die Mail wurde danach über die Zahlen einem ANDEREN Fall zugeschrieben. Die Kennung gilt deshalb für jeden offenen Fall,
+     Inserat, Anschrift und Zahlen nur für die wartenden (treffer, angeschrieben). */
   const ken = _kennungenIn(roh);
   if (ken.length) { const f = faelle.find((x) => ken.indexOf(kennung(x.id)) >= 0); if (f) return { fall: f, ueber: 'kennung', sicher: true }; }
+  faelle = faelle.filter((x) => !x.status || WARTEND.indexOf(x.status) >= 0);
+  if (!faelle.length) return null;
   const passtArt = art === 'expose' || anh.length > 0 || /expos|anfrage|unterlagen|objekt|wohnung|haus|immobilie/i.test(roh);
   if (!passtArt) return null;
   /* 2 · Inserat, Anschrift */
@@ -733,7 +738,8 @@ async function mailsZuFaellen(userId, mails) {
   if (!userId || !Array.isArray(mails) || !mails.length) return [];
   let faelle = [];
   try {
-    const x = await deps().query('SELECT id, status, titel, adresse, immometrica_id, inserat_link, kaufpreis, wohnflaeche, daten, ereignisse FROM akquise_pipeline WHERE user_id = $1 AND status = ANY($2) ORDER BY updated_at DESC LIMIT 300', [userId, WARTEND]);
+    /* v7190 · auch expose_erhalten und geprueft: die Kennung ordnet eine schon zugeordnete Mail ihrem Fall zu (mailFall filtert für die Zahlen) */
+    const x = await deps().query('SELECT id, status, titel, adresse, immometrica_id, inserat_link, kaufpreis, wohnflaeche, daten, ereignisse FROM akquise_pipeline WHERE user_id = $1 AND status = ANY($2) ORDER BY updated_at DESC LIMIT 300', [userId, WARTEND.concat(['expose_erhalten', 'geprueft'])]);
     faelle = x.rows || [];
   } catch (e) { return []; }
   if (!faelle.length) return [];
