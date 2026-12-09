@@ -19,7 +19,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var NUR_STAGING = true;
+  var NUR_STAGING = false;   /* landing-beispiele-2 · Marcel hat am 09.12.2026 abgenommen */
   var frei = !NUR_STAGING || /(^|\.)staging\.|^localhost$|^127\./.test(location.hostname);
   if (!frei) return;
 

@@ -53,3 +53,10 @@
 .bsp-hinweis b{color:var(--ink)}
 @media(max-width:1000px){.bsp-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bsp-haus{grid-column:1 / -1}.bsp-haus img{aspect-ratio:16/8}}
 @media(max-width:600px){.bsp-g{grid-template-columns:minmax(0,1fr)}.bsp-blatt{height:240px}.bsp-haus img{aspect-ratio:3/2}}
+
+/* landing-beispiele-2 · Marktbericht steht oben in Gruppe 03, hier nur Haus und Investment Case */
+.bsp-g.bsp-zwei{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.gruppe .bild a{display:block}
+.bild figcaption .bsp-pdf{display:inline-block;margin-top:6px;font:700 11px/1.3 var(--mono);letter-spacing:.04em;color:var(--gdi);border-bottom:1px solid var(--gd)}
+@media(max-width:1000px){.bsp-g.bsp-zwei .bsp-haus{grid-column:auto}.bsp-g.bsp-zwei .bsp-haus img{aspect-ratio:3/2}}
+@media(max-width:600px){.bsp-g.bsp-zwei{grid-template-columns:minmax(0,1fr)}}

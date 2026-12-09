@@ -71,7 +71,7 @@ ${[
 ${p.assessment.marktmiete_eur_qm != null ? `\nEingeschätzte Marktmiete: **${p.assessment.marktmiete_eur_qm} €/m²**` : ''}${p.assessment.marktfaktor != null ? `, Marktfaktor: **${p.assessment.marktfaktor}**` : ''}
 ` : ''}
 ${p.marktkontext ? `
-## D3) Marktkontext (GeoMap-Aggregate, 12 Monate, Radius ${p.marktkontext.radiusKm} km)
+## D3) Marktkontext (Angebotsdaten, 12 Monate, Radius ${p.marktkontext.radiusKm} km)
 ${p.marktkontext.segment === 'gewerbe' ? [
   `Segment: **Gewerbe / ${p.marktkontext.klasse}**`,
   p.marktkontext.kauf ? `- Kauf eigene Klasse: **${fmt(p.marktkontext.kauf.klasse_median_sqm, ' €/m²')}** (n=${p.marktkontext.kauf.klasse_n ?? 0}), gesamter Gewerbemarkt: ${fmt(p.marktkontext.kauf.markt_median_sqm, ' €/m²')} (n=${p.marktkontext.kauf.markt_n ?? 0})${p.marktkontext.kauf.abstand_pct != null ? ` — Abstand ${p.marktkontext.kauf.abstand_pct.toFixed(1)} %` : ''}` : null,
@@ -117,7 +117,7 @@ Stichprobe: ${rent.sample_size ?? 0} Objekte. Konfidenz: ${rent.confidence ?? 'n
 
 ## G) Mietentwicklung
 ${p.rent_trend_pct != null ? `Indikative Mietentwicklung: ${p.rent_trend_pct} %/Jahr.` :
-  'Keine Zeitreihe verfügbar – Mietindex-Quelle (z. B. Mietspiegel/GeoMap) erforderlich.'}
+  'Keine Zeitreihe verfügbar – Mietindex-Quelle (z. B. Mietspiegel oder Angebotsdaten) erforderlich.'}
 
 ## H) Kaufpreisentwicklung
 ${p.price_trend_pct != null ? `Indikative Kaufpreisentwicklung: ${p.price_trend_pct} %/Jahr.` :
