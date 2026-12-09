@@ -426,9 +426,12 @@ async function exposeZuordnen(ctx, args, erg) {
   const qc = erg.quickcheck || {};
   const gerechnet = qc.gerechnet === true;
   const g = erg.gesamturteil || null;
+  /* v7190 · gemessen im Dreh 09.12.: der Exposé-Quick-Check liefert die Stufe in Versalien (Pille), Fall und Verlauf führen sie
+     in Kamelschrift wie die Grobeinschätzung („Kritisch“ statt „KRITISCH“) */
+  const stufeWort = !qc.stufe ? null : String(qc.stufe).toUpperCase() === 'SEHR GUT' ? 'Sehr gut' : String(qc.stufe).charAt(0).toUpperCase() + String(qc.stufe).slice(1).toLowerCase();
   const felder = { expose_vorgang: erg.vorgang || null, vorgang_ref: args.vorgang_ref ? _t(args.vorgang_ref, 120) : undefined,
     status: gerechnet ? 'geprueft' : 'expose_erhalten',
-    score: gerechnet && qc.score != null ? Math.round(qc.score * 10) / 10 : null, stufe: gerechnet ? (qc.stufe || null) : null,
+    score: gerechnet && qc.score != null ? Math.round(qc.score * 10) / 10 : null, stufe: gerechnet ? stufeWort : null,
     urteil: g && g.urteil ? _t(g.urteil, 120) : null,
     daten: { gesamturteil: g || null, offerte: erg.offerte ? { preis: erg.offerte.preis, betreff: erg.offerte.betreff } : null,
       verhandlungsspanne: erg.verhandlungsspanne || null,
@@ -444,7 +447,7 @@ async function exposeZuordnen(ctx, args, erg) {
   if (gerechnet && qc.bruttorendite_pct != null) felder.bruttorendite = qc.bruttorendite_pct;
   else if (kp > 0 && nkm > 0) felder.bruttorendite = Math.round(nkm * 12 / kp * 10000) / 100;
   if (adresseText) { felder.adresse = adresseText; if (aSchl) felder.adresse_schluessel = aSchl; }
-  const text = (gerechnet ? 'Exposé erhalten und geprüft: Score ' + Math.round(qc.score) + (qc.stufe ? ' ' + qc.stufe : '') + (g && g.urteil ? ', ' + g.urteil : '')
+  const text = (gerechnet ? 'Exposé erhalten und geprüft: Score ' + Math.round(qc.score) + (stufeWort ? ' ' + stufeWort : '') + (g && g.urteil ? ', ' + g.urteil : '')
     : 'Exposé erhalten, für den Quick-Check fehlen Angaben') + (erg.offerte ? ', Offerte ' + euro(erg.offerte.preis) + ' vorbereitet' : '');
   let neu = false, gegen = null;
   /* v7120 · Fall aus der Grobeinschätzung: Gegenprüfung Anzeige gegen Exposé mit Score vorher und nachher und Offerte (services/mcp/grob.js) */
@@ -684,9 +687,14 @@ function mailFall(m, faelle) {
   const s = schl(roh);
   const art = String(m.art || '').toLowerCase();
   if (['newsletter', 'werbung', 'rechnung', 'bank', 'mieter', 'behoerde'].indexOf(art) >= 0) return null;
-  /* 1 · Kennung (auch ohne Exposé-Merkmal: die Kennung steht nur in Antworten auf unsere Anfrage) */
+  /* 1 · Kennung (auch ohne Exposé-Merkmal: die Kennung steht nur in Antworten auf unsere Anfrage).
+     v7190 · gemessen 09.12.2026 im Dreh: der Hub ordnet das Exposé sofort zu, der Fall steht dann auf Geprüft und fehlte unter den
+     wartenden. Die Mail wurde danach über die Zahlen einem ANDEREN Fall zugeschrieben. Die Kennung gilt deshalb für jeden offenen Fall,
+     Inserat, Anschrift und Zahlen nur für die wartenden (treffer, angeschrieben). */
   const ken = _kennungenIn(roh);
   if (ken.length) { const f = faelle.find((x) => ken.indexOf(kennung(x.id)) >= 0); if (f) return { fall: f, ueber: 'kennung', sicher: true }; }
+  faelle = faelle.filter((x) => !x.status || WARTEND.indexOf(x.status) >= 0);
+  if (!faelle.length) return null;
   const passtArt = art === 'expose' || anh.length > 0 || /expos|anfrage|unterlagen|objekt|wohnung|haus|immobilie/i.test(roh);
   if (!passtArt) return null;
   /* 2 · Inserat, Anschrift */
@@ -733,7 +741,8 @@ async function mailsZuFaellen(userId, mails) {
   if (!userId || !Array.isArray(mails) || !mails.length) return [];
   let faelle = [];
   try {
-    const x = await deps().query('SELECT id, status, titel, adresse, immometrica_id, inserat_link, kaufpreis, wohnflaeche, daten, ereignisse FROM akquise_pipeline WHERE user_id = $1 AND status = ANY($2) ORDER BY updated_at DESC LIMIT 300', [userId, WARTEND]);
+    /* v7190 · auch expose_erhalten und geprueft: die Kennung ordnet eine schon zugeordnete Mail ihrem Fall zu (mailFall filtert für die Zahlen) */
+    const x = await deps().query('SELECT id, status, titel, adresse, immometrica_id, inserat_link, kaufpreis, wohnflaeche, daten, ereignisse FROM akquise_pipeline WHERE user_id = $1 AND status = ANY($2) ORDER BY updated_at DESC LIMIT 300', [userId, WARTEND.concat(['expose_erhalten', 'geprueft'])]);
     faelle = x.rows || [];
   } catch (e) { return []; }
   if (!faelle.length) return [];
