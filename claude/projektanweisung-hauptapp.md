@@ -47291,3 +47291,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Nachweis:** Sicherungen `/root/backups/haupt-20261209-1618-landing-beispiele.sql.gz` (7,7 MB) und `mb-…` (33 MB), Kopf gelesen. Prüfer im Release-Zweig grün (buster-ebenen, landing-schema, sitemap-lastmod, wertermittlung, vorschau, saat, score-ketten), gold-audit auf Prod RC 0. Prod: claude-chatgpt.html, beide PDFs, Hausbild 200, headless 1280/390 ohne Querlauf, Film spielt auf beiden Seiten aus videos.json, neues PDF ohne „GeoMap“, Vermerk „© by RealEstatePilot“ nur im Quellenblock.
 - **Rest:** keiner.
 
+
+### v7250 · Connector: gehaltene Werte bei der Übernahme, Stufen ohne Objekt (09.12.2026, nur Staging)
+- **Was:** `quickcheck_uebernehmen` mit `akquise_vorgang` (weitere Felder aus allen Unterlagen mit Fundstelle, Quick-Check-Eckdaten bleiben), `akquise_anlegen` wählt bei strittigen Eckdaten den Wert des Quick-Checks, Stufe 2/3 ohne Objekt nehmen genannten Kaufpreis und Miete mit.
+- **Commit:** 1417cef1a, Ausrollen aus sauberem Worktree (RC 0), Backend neu gebaut, SERVER_VERSION 7250.
+- **Nachweis:** `mcp-bewertung-pruefen` 82/82, mcp-quickcheck, -akquise, -akquise-ablauf, -dokumente, -knoepfe, -integrationen, vorschau, prompt-lecks grün. Live `tools/mcp-unterlagen-pruefen.live.cjs` (Muster-WEG-Protokoll, echter Hochlade-Weg): Sonderumlage 2027 mit 14.940 € für die Wohnung erkannt, Quick-Check unverändert, Übernahme-Rückfrage mit 4 Werten und Fundstelle, nichts angelegt, aufgeräumt.
+- **Rest:** Werte nur aus WEG-Protokollen (Rücklage, Sonderumlage, Hausgeld laut Wirtschaftsplan) haben keine Objektfelder und gehen nicht ins Objekt. Abnahme Marcel, dann Prod.

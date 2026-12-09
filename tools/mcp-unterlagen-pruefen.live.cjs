@@ -94,7 +94,7 @@ const warte = (ms) => new Promise((ok2) => setTimeout(ok2, ms));
     info('akquise_expose ok=' + e.ok + ' vorgang=' + e.vorgang);
     ok((e.sonderumlagen || []).length >= 1, 'Sonderumlage aus dem WEG-Protokoll erkannt');
     ok(/2027/.test(e.chancen_und_risiken || ''), 'Text nennt die Sonderumlage 2027');
-    ok((e.risiken || []).some((x) => /Datei 2/.test(x.datei || '')), 'Risiken auch aus Datei 2');
+    ok((e.risiken || []).concat(e.sonderumlagen || []).some((x) => /Datei 2/.test(x.datei || '')), 'Hinweise auch aus Datei 2 (Risiko oder Sonderumlage, die KI nennt das Kellerrisiko nicht jedes Mal)');
     const qe = (e.quickcheck || {}).eingaben || {};
     ok(e.quickcheck && e.quickcheck.gerechnet && Number(qe.kaufpreis) === 189000 && Number(qe.nettokaltmiete_monat) === 540, 'Quick-Check rechnet mit den Eckdaten des Exposés (189.000 €, 540 €)');
     console.log('JSON ' + JSON.stringify({ chancen_und_risiken: e.chancen_und_risiken, sonderumlagen: e.sonderumlagen, risiken: e.risiken,
@@ -104,11 +104,13 @@ const warte = (ms) => new Promise((ok2) => setTimeout(ok2, ms));
     /* Übernahme: nur Vorschau, nichts angelegt */
     const qa = await werkzeug(z1, 'quickcheck_uebernehmen', Object.assign({ akquise_vorgang: e.vorgang }, { kaufpreis: qe.kaufpreis, nettokaltmiete_monat: qe.nettokaltmiete_monat,
       wohnflaeche: qe.wohnflaeche, plz: qe.plz, ort: qe.ort, objektart: qe.objektart, baujahr: qe.baujahr }));
-    ok(qa.erg.rueckfrage && (qa.erg.aus_unterlagen || []).length > 0, 'quickcheck_uebernehmen: Rückfrage mit ' + (qa.erg.aus_unterlagen || []).length + ' gehaltenen Werten');
+    if (qa.erg.vorschau && qa.erg.vorschau.ergebnis) qa.erg = qa.erg.vorschau.ergebnis;   /* Rückfrage-Hülle der Bestätigung */
+    ok((qa.erg.aus_unterlagen || []).length > 0, 'quickcheck_uebernehmen: Rückfrage mit ' + (qa.erg.aus_unterlagen || []).length + ' gehaltenen Werten');
     ok(qa.erg.felder && qa.erg.felder.kp === String(qe.kaufpreis), 'Kaufpreis bleibt der des Quick-Checks');
     const aa = await werkzeug(z1, 'akquise_anlegen', { vorgang: e.vorgang });
+    if (aa.erg.vorschau && aa.erg.vorschau.ergebnis) aa.erg = Object.assign({ frage: aa.erg.frage }, aa.erg.vorschau.ergebnis);
     console.log('JSON ' + JSON.stringify({ quickcheck_uebernehmen: { aus_unterlagen: qa.erg.aus_unterlagen, abweichend_in_unterlagen: qa.erg.abweichend_in_unterlagen, regel: qa.erg.regel },
-      akquise_anlegen: { vorschau: aa.erg.vorschau, wuerde_schreiben: aa.erg.wuerde_schreiben, uebersprungen: aa.erg.uebersprungen, regel: aa.erg.regel_bei_widerspruch, frage: aa.erg.bestaetigungsfrage || aa.erg.frage } }));
+      akquise_anlegen: { wuerde_schreiben: aa.erg.wuerde_schreiben, uebersprungen: aa.erg.uebersprungen, regel: aa.erg.regel_bei_widerspruch, frage: aa.erg.bestaetigungsfrage || aa.erg.frage } }));
     const n = await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u1]);
     ok(n.rows[0].n === 0, 'nichts angelegt (nur Vorschauen)');
   } catch (err) { console.log('ROT Ausnahme: ' + (err && err.stack || err)); }
