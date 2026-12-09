@@ -66,7 +66,10 @@ const STANDARD = {
   stufenNamen: () => require('../telegramMarktService').STUFEN,
   freiAus: (a) => require('../agentWerkzeuge')._freiAus(a),
   berichte: (uid, id) => require('../telegramMarktService').berichte(uid, id),
-  hochrechnung: () => require('./strategie').HOCHRECHNUNG
+  hochrechnung: () => require('./strategie').HOCHRECHNUNG,
+  /* v7230 · Quick-Check wie die App (mcp/quickcheck.js, js/qc-auswertung.js), nur Aufruf, keine zweite Rechnung */
+  qcPflicht: (q) => require('./quickcheck').pflichtPruefen(q),
+  quickcheck: (ctx, q) => require('./quickcheck').quickcheck_auswertung(ctx, q)
 };
 let D = Object.assign({}, STANDARD);
 function _setzeDeps(x) { D = Object.assign({}, STANDARD, x || {}); }
@@ -82,6 +85,8 @@ const r2 = (x) => (x == null || !Number.isFinite(Number(x)) ? null : Math.round(
 function median(l) { const s = l.filter((x) => Number.isFinite(x)).sort((a, b) => a - b); if (!s.length) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 const qmText = (x) => (x == null ? '' : Number(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €/m²');
 const kaufText = (x) => (x == null ? '' : Number(x).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €/m²');
+/* Durchgereichte Texte (Stufennamen, Verordnungen) ohne Gedankenstrich und Semikolon, wie jeder Kundentext */
+function sauber(t) { return t == null ? t : String(t).replace(/\s*[—–]\s*/g, ', ').replace(/\s*;\s*/g, ', '); }
 function datumDe(s) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : (s || null); }
 
 /* ── Adresse aus Argumenten bzw. Objekt: Straße mit Hausnummer, PLZ, Ort ── */
@@ -259,9 +264,87 @@ async function mieteTeil(ctx, werte, ags, wfl, bj) {
     spanne_ort: { unten_eur_qm: r2(unten), mittel_eur_qm: mitte, oben_eur_qm: r2(oben), anzahl_felder: auswahl.length,
       gilt_fuer: bj > 1000 ? 'Baujahr um ' + zeilen[0].baujahr + ', alle Wohnungsgrößen, ohne Modernisierung' : (wfl > 0 ? 'Wohnungen um ' + auswahl[0].wfl + ' m², alle Baujahre, ohne Modernisierung' : 'alle Baujahre und Wohnungsgrößen der Miettabelle, ohne Modernisierung') },
     je_baujahr: Object.keys(nachBj).map((b) => ({ baujahr: Number(b), mittel_eur_qm: r2(median(nachBj[b])) })).sort((a, b) => a.baujahr - b.baujahr),
-    herkunft: t.herkunft || null, stand: t.stand || null, genauigkeit: t.genauigkeit || null,
+    herkunft: t.herkunft ? sauber(String(t.herkunft).split(/, S\. \d/)[0]) : null, stand: t.stand || null, genauigkeit: t.genauigkeit || null,   /* ohne Seite und Zelle eines einzelnen Feldes */
     fehlt: [].concat(bj > 1000 ? [] : ['Baujahr'], wfl > 0 ? [] : ['Wohnfläche']),
     kennzeichnung: 'Spanne der ortsüblichen Vergleichsmiete je nach ' + (bj > 1000 ? 'Größe' : (wfl > 0 ? 'Baujahr' : 'Baujahr und Größe')) + '. Mit Baujahr und Wohnfläche nennt DealPilot die Vergleichsmiete der Wohnung, ihren Aufbau und den Investor-Ansatz.' };
+}
+
+/* ── v7230 · Quick-Check aus den Eckdaten (dieselbe Funktion wie quickcheck_auswertung), mit Wunschmiete ein zweiter Lauf ── */
+const QC_ZUSTAND = ['gut', 'normal', 'stark_sanierungsbeduerftig', 'keine_angabe'];
+function qcArgsAus(a, adr, ang, o) {
+  const q = { kaufpreis: zahl(a.kaufpreis), nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), wohnflaeche: ang.wfl, plz: adr.plz || null, ort: adr.ort || null,
+    strasse: adr.str || null, hausnummer: adr.hnr || null, objektart: ang.objart || null, baujahr: ang.baujahr || null,
+    hausgeld_monat: zahl(a.hausgeld_monat), nicht_umlagefaehig_prozent: zahl(a.nicht_umlagefaehig_prozent), nicht_umlagefaehig_jahr: zahl(a.nicht_umlagefaehig_jahr),
+    lageklasse: ['A', 'B', 'C'].indexOf(String(a.lageklasse || '').toUpperCase()) >= 0 ? String(a.lageklasse).toUpperCase() : null,
+    zustand: QC_ZUSTAND.indexOf(String(a.zustand || '')) >= 0 ? String(a.zustand) : null,
+    eigenkapital: zahl(a.eigenkapital), zins: zahl(a.zins), cashflow_ziel_monat: zahl(a.cashflow_ziel_monat), objekt_id: o ? o.id : null };
+  Object.keys(q).forEach((k) => { if (q[k] == null || q[k] === '') delete q[k]; });
+  return q;
+}
+function qcKurz(r) {
+  const e = r.ersteinschaetzung || {}, k = r.kennzahlen || {};
+  return { score: e.score, stufe: e.stufe ? e.stufe.versal || e.stufe.wort || null : null, ampel: e.ampel || null, ueberschrift: e.ueberschrift || null,
+    zielkaufpreis: r.zielkaufpreis || null, kaufpreis_fuer_cashflow: r.kaufpreis_fuer_cashflow || null, mietpotenzial: r.mietpotenzial || null,
+    kennzahlen: { kaufpreis: k.kaufpreis, cashflow_monat: k.cashflow_monat, bruttorendite_pct: k.bruttorendite_pct, nettorendite_pct: k.nettorendite_pct, dscr: k.dscr },
+    dafuer: (r.dafuer || []).slice(0, 4), dagegen: (r.dagegen || []).slice(0, 4) };
+}
+async function quickcheckTeil(ctx, q, wunschQm) {
+  const fehlt = D.qcPflicht(q) || [];
+  const weiter = { werkzeug: 'quickcheck_auswertung', argumente: q, zweck: 'die ganze Quick-Check-Ansicht wie in der App (Annahmen ändern, Als Objekt übernehmen)' };
+  if (fehlt.length) return { gerechnet: false, kostenlos: true, fehlt: fehlt.map((f) => ({ feld: f.feld, frage: f.frage })), naechster_schritt: weiter,
+    hinweis: 'Für den Quick-Check fehlen Angaben. Den Nutzer fragen, nie schätzen.' };
+  const r = await D.quickcheck(ctx, q);
+  if (!r || r.ok === false) return { gerechnet: false, kostenlos: true, hinweis: (r && r.hinweis) || 'Der Quick-Check ließ sich gerade nicht rechnen.', naechster_schritt: weiter };
+  const aus = Object.assign({ gerechnet: true, kostenlos: true, weg: 'derselbe Quick-Check wie in der App (quickcheck_auswertung)', eingaben: q }, qcKurz(r), { naechster_schritt: weiter });
+  if (wunschQm > 0 && q.wohnflaeche > 0) {
+    const nkm = Math.round(wunschQm * q.wohnflaeche * 100) / 100;
+    const q2 = Object.assign({}, q, { nettokaltmiete_monat: nkm });
+    const r2 = await D.quickcheck(ctx, q2);
+    if (r2 && r2.ok !== false) aus.mit_wunschmiete = Object.assign({ miete_qm: wunschQm, nettokaltmiete_monat: nkm,
+      text: 'Derselbe Quick-Check mit ' + qmText(wunschQm) + ' (' + Number(nkm).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' € im Monat), sonst unverändert.' }, qcKurz(r2));
+  }
+  return aus;
+}
+
+/* ── v7230 · Mietvergleich: ortsübliche Vergleichsmiete, Zensus, Marktdurchschnitt, Investor-Ansatz, Wunschmiete eingeordnet ── */
+function wunschEinordnen(w, m, lage) {
+  const v = m.vergleichsmiete || null, so = m.spanne_ort || null, inv = m.investor || null;
+  const unten = v ? v.unten_eur_qm : so && so.unten_eur_qm, mitte = v ? v.mittel_eur_qm : so && so.mittel_eur_qm, oben = v ? v.oben_eur_qm : so && so.oben_eur_qm;
+  if (!(w > 0) || !(mitte > 0)) return null;
+  const bremse = lage && lage.mietpreisbremse ? lage.mietpreisbremse.gilt : null;
+  const neu = inv && inv.neuvermietung_eur_qm;
+  let stufe, text;
+  if (unten > 0 && w <= unten) { stufe = 'einfach'; text = 'Liegt am unteren Rand der Vergleichsmiete. Erreichbar auch bei einfacher Ausstattung und Zustand.'; }
+  else if (w <= mitte) { stufe = 'normal'; text = 'Liegt bis zur Mitte der Vergleichsmiete. Bei normalem Zustand im Bestand erreichbar, Mieterhöhungen nur in den Schritten der Kappungsgrenze.'; }
+  else if (oben > 0 && w <= oben) { stufe = 'gut'; text = 'Liegt im oberen Teil der Spanne. Nur bei guter Ausstattung, Lage und gutem Zustand, im Bestand nur mit Begründung der Merkmale.'; }
+  else if (bremse === true && neu > 0 && w <= neu) { stufe = 'neuvermietung'; text = 'Liegt über der Spanne. Nur bei Neuvermietung erreichbar, die Mietpreisbremse erlaubt höchstens die Vergleichsmiete plus 10 %.'; }
+  else if (bremse === true) { stufe = 'ueber_grenze'; text = 'Liegt über dem, was die Mietpreisbremse bei Neuvermietung erlaubt. Möglich nur mit Ausnahme, etwa höhere Vormiete, Neubau oder umfassende Modernisierung.'; }
+  else { stufe = 'markt'; text = 'Liegt über der Spanne. Ohne Mietpreisbremse bei Neuvermietung frei vereinbar, wenn der Markt sie trägt. Die Grenze liegt bei rund 120 % der ortsüblichen Miete.'; }
+  return { miete_qm: w, stufe, text, vergleich: { unten_eur_qm: unten, mittel_eur_qm: mitte, oben_eur_qm: oben, neuvermietung_eur_qm: neu || null }, recht: 'Orientierung, keine Rechtsberatung.' };
+}
+function mietvergleichAus(m, zensus, wfl, wunsch, lage) {
+  const zeilen = [];
+  const z = (art, titel, qm, stufe) => { if (qm > 0) zeilen.push({ art, titel, eur_qm: r2(qm), eur_monat: wfl > 0 ? r2(qm * wfl) : null, stufe: stufe || null }); };
+  const v = m && m.vergleichsmiete, so = m && m.spanne_ort, inv = m && m.investor;
+  const st = (m && m.stufe_text) || null;
+  if (v) { z('vergleich', 'Ortsübliche Vergleichsmiete, unten', v.unten_eur_qm, st); z('vergleich', 'Ortsübliche Vergleichsmiete, Mitte', v.mittel_eur_qm, st); z('vergleich', 'Ortsübliche Vergleichsmiete, oben', v.oben_eur_qm, st); }
+  else if (so) { z('vergleich', 'Vergleichsmiete am Ort, unten', so.unten_eur_qm, st); z('vergleich', 'Vergleichsmiete am Ort, Median', so.mittel_eur_qm, st); z('vergleich', 'Vergleichsmiete am Ort, oben', so.oben_eur_qm, st); }
+  if (zensus && zensus.available && zensus.qm > 0) z('zensus', 'Bestandsmiete laut Zensus 2022, fortgeschrieben', zensus.qm, zensus.etikett || 'amtliche Statistik');
+  zeilen.push({ art: 'markt', titel: 'Aktueller Marktdurchschnitt (Angebote)', eur_qm: null, eur_monat: null, stufe: null,
+    hinweis: 'kommt mit der Marktpreisindikation (Stufe 1), kostet Kontingent' });
+  if (inv) { z('investor', 'Investor-Ansatz Bestand (oberer Wert)', inv.bestand_oben_eur_qm, 'DealPilot-Hochrechnung'); z('investor', 'Investor-Ansatz Neuvermietung', inv.neuvermietung_eur_qm, 'DealPilot-Hochrechnung'); }
+  if (wunsch > 0) z('wunsch', 'Deine Miete', wunsch, 'eigene Angabe');
+  const recht = [];
+  if (lage && lage.mietpreisbremse) recht.push(lage.mietpreisbremse.gilt ? 'Mietpreisbremse gilt' + (lage.mietpreisbremse.bis ? ' bis ' + lage.mietpreisbremse.bis : '') + ': bei Neuvermietung höchstens Vergleichsmiete plus 10 %.' : 'Keine Mietpreisbremse: bei Neuvermietung frei vereinbar.');
+  if (lage && lage.kappungsgrenze) recht.push('Kappungsgrenze ' + lage.kappungsgrenze.pct + ' % in drei Jahren für Mieterhöhungen im Bestand.');
+  return { zeilen, recht, wunsch: wunschEinordnen(wunsch, m || {}, lage) };
+}
+const LAGE_TITEL = { makrolage: 'Makrolage', ds2_bevoelkerung: 'Bevölkerung', ds2_mietausfall: 'Leerstand' };
+function lageMessungAus(lm) {
+  const f = (lm && lm.felder) || {};
+  const l = Object.keys(LAGE_TITEL).filter((k) => f[k]).map((k) => ({ feld: k, titel: LAGE_TITEL[k], wert: f[k].wert, einheit: f[k].einheit, wort: f[k].wort || null, ton: f[k].ton || null,
+    stand: f[k].stand ? String(typeof f[k].stand === 'object' ? Object.values(f[k].stand).filter(Boolean)[0] || '' : f[k].stand) : null, ebene: f[k].ebene || null, zusatz: f[k].zusatz || null }));
+  return { gemessen: l, mikrolage: 'Die Mikrolage (Wege, Versorgung, Umfeld an der Adresse) misst der Marktbericht ab Stufe 1.' };
 }
 
 /* ── Stufen 1 bis 3: was geht, was fehlt, welcher Aufruf als nächstes (abgerufen wird hier nie) ── */
@@ -270,7 +353,7 @@ function stufenTeil(o, d, adr, ang) {
   const out = [];
   for (const s of [1, 2, 3]) {
     const st = N[s] || {};
-    const e = { stufe: s, name: st.name || ('Stufe ' + s), was: st.was || null, kostet_kontingent: true };
+    const e = { stufe: s, name: sauber(st.name || ('Stufe ' + s)), was: sauber(st.was || null), kostet_kontingent: true };
     if (o) {
       const f = (D.fehlendeAngaben(d, s) || []).map((x) => x.name || x.id);
       e.abrufbar = !f.length; e.fehlende_angaben = f;
@@ -332,10 +415,14 @@ async function wohnung_bewerten(ctx, args) {
   setz('ms_lage', a.lage); setz('ms_ausst', a.ausstattung); setz('ms_merk', Array.isArray(a.merkmale) ? a.merkmale.join(',') : a.merkmale);
   setz('mod_punkte', a.modernisierungspunkte); setz('ds2_zustand', a.zustand);
 
-  const [ort, kauf, miete] = await Promise.all([
+  const zq = { plz: adr.plz }; if (adr.ort) zq.ort = adr.ort; if (ang.baujahr) zq.baujahr = String(ang.baujahr); if (ang.wfl) zq.wfl = String(ang.wfl);
+  const lq = { plz: adr.plz }; if (adr.ort) lq.ort = adr.ort;   /* ohne adresse: nur Datenbank, kein kostenpflichtiger Abruf (LageMessungService) */
+  const [ort, kauf, miete, zensus, lageMess] = await Promise.all([
     D.mbJson('/schnell/ort', { ags: ag.ags }).catch(() => null),
     kaufTeil(ag.ags, ang.objart, ang.baujahr, ang.wfl).catch(() => ({ gefunden: false, weg: 'Die amtlichen Kaufpreise ließen sich gerade nicht lesen.' })),
-    mieteTeil(ctx, werte, ag.ags, ang.wfl, ang.baujahr).catch((e) => ({ gefunden: false, fehler: String((e && e.message) || e).slice(0, 160) }))
+    mieteTeil(ctx, werte, ag.ags, ang.wfl, ang.baujahr).catch((e) => ({ gefunden: false, fehler: String((e && e.message) || e).slice(0, 160) })),
+    adr.plz ? D.mbJson('/zensus/fortgeschrieben', zq).catch(() => null) : Promise.resolve(null),
+    adr.plz ? D.mbJson('/lage/gemessen', lq).catch(() => null) : Promise.resolve(null)
   ]);
 
   const lat = geo && zahl(geo.lat), lon = geo && zahl(geo.lon);
@@ -348,30 +435,42 @@ async function wohnung_bewerten(ctx, args) {
     plz: adr.plz || null, ort: adr.ort || null, ags: ag.ags, punkt: lat != null ? { lat: r2(lat * 1000) / 1000, lon: r2(lon * 1000) / 1000 } : null,
     ortsteil: geo && geo.components && geo.components.district || null, karte: !!karte,
     einwohner: ort && ort.einwohner ? { wert: ort.einwohner.wert, jahr: ort.einwohner.jahr, ebene: ort.einwohner.ebene, fuenf_jahre_pct: ort.einwohner.fuenf_jahre_pct } : null,
-    mietpreisbremse: ort && ort.mietpreisbremse ? { gilt: !!ort.mietpreisbremse.gilt, bis: datumDe(ort.mietpreisbremse.bis), text: ort.mietpreisbremse.text || null } : null,
-    kappungsgrenze: ort && ort.kappung ? { pct: ort.kappung.pct, text: ort.kappung.text || null } : null };
+    mietpreisbremse: ort && ort.mietpreisbremse ? { gilt: !!ort.mietpreisbremse.gilt, bis: datumDe(ort.mietpreisbremse.bis), text: sauber(ort.mietpreisbremse.text || null) } : null,
+    kappungsgrenze: ort && ort.kappung ? { pct: ort.kappung.pct, text: sauber(ort.kappung.text || null) } : null };
   if (!lage.punkt && adr.str) lage.ohne_karte = 'Die Anschrift ließ sich nicht auf der Karte finden.';
   if (!adr.str) lage.ohne_karte = 'Ohne Straße und Hausnummer gibt es keine Karte.';
 
   if (!ang.objart) rueckfragen.push({ feld: 'objektart', warum: 'Für die Kaufpreise und die Stufen. Ohne Angabe zeigt DealPilot die Kaufpreise für Eigentumswohnungen.' });
   if (!ang.wfl) rueckfragen.push({ feld: 'wohnflaeche', warum: 'Für die Vergleichsmiete der Wohnung und jede Bewertungsstufe.' });
   if (!ang.baujahr) rueckfragen.push({ feld: 'baujahr', warum: 'Für die Vergleichsmiete der Wohnung, die passende Baujahrsklasse der Kaufpreise und jede Bewertungsstufe.' });
-  if (miete && miete.lage_moeglich) rueckfragen.push({ feld: 'lage', warum: 'Der Mietspiegel unterscheidet die Wohnlage (Auswahl unter miete.lage_moeglich).' });
-  if (miete && miete.merkmale_moeglich) rueckfragen.push({ feld: 'merkmale', warum: 'Der Mietspiegel kennt Zu- und Abschläge (Auswahl unter miete.merkmale_moeglich).' });
+  if (miete && miete.lage_moeglich) rueckfragen.push({ feld: 'lage', warum: 'Der Mietspiegel unterscheidet die Wohnlage: ' + miete.lage_moeglich.map((x) => x.label).join(', ') + '.' });
+  if (miete && miete.merkmale_moeglich) rueckfragen.push({ feld: 'merkmale', warum: 'Der Mietspiegel kennt Zu- und Abschläge, zum Beispiel ' + miete.merkmale_moeglich.slice(0, 5).map((x) => x.label).join(', ') + '.' });
 
   const stufen = stufenTeil(o, d, adr, ang);
+  /* v7230 · Mietvergleich mit Wunschmiete und Quick-Check aus den Eckdaten */
+  const wunsch = zahl(a.miete_wunsch_qm);
+  const mietvergleich = mietvergleichAus(miete, zensus, ang.wfl, wunsch > 0 && wunsch < 100 ? wunsch : null, lage);
+  lage.messung = lageMessungAus(lageMess);
+  const q = qcArgsAus(a, adr, ang, o);
+  const qcGewollt = q.kaufpreis > 0 || q.nettokaltmiete_monat > 0 || q.hausgeld_monat > 0;
+  const quickcheck = qcGewollt ? await quickcheckTeil(ctx, q, wunsch > 0 && wunsch < 100 ? wunsch : null).catch((e) => { console.error('[wohnung_bewerten] quickcheck', e && e.message); return { gerechnet: false, kostenlos: true, hinweis: 'Der Quick-Check ließ sich gerade nicht rechnen.' }; })
+    : { gerechnet: false, kostenlos: true, fehlt: (D.qcPflicht(q) || []).map((f) => ({ feld: f.feld, frage: f.frage })),
+      hinweis: 'Mit Kaufpreis, Nettokaltmiete, Hausgeld und nicht umlagefähigem Anteil rechnet DealPilot hier den Quick-Check wie in der App (kostenlos).' };
   let berichte = [];
   if (o) { try { const b = await D.berichte(uid, o.id); if (b && b.ok) berichte = (b.berichte || []).slice(-3).reverse().map((x) => ({ report_id: x.report_id, stufe: x.stufe, erstellt: datumDe(x.erstellt), wert: x.wert })); } catch (e) { berichte = []; } }
 
-  return { ok: true, art: 'bewertung', version: 'v7220', objekt_id: o ? o.id : null, objektnummer: o && d.objektnummer || null,
-    gilt_fuer: adr.text, angaben: ang, lage, kauf, miete, stufen, vorhandene_berichte: berichte.length ? berichte : undefined,
+  return { ok: true, art: 'bewertung', version: 'v7230', objekt_id: o ? o.id : null, objektnummer: o && d.objektnummer || null,
+    gilt_fuer: adr.text, angaben: ang, lage, kauf, miete, mietvergleich, quickcheck, stufen, vorhandene_berichte: berichte.length ? berichte : undefined,
     rueckfragen, kostet: 'nichts',
     kennzeichnung: 'Orientierung aus amtlichen Daten und dem Mietspiegel, keine Wertermittlung und keine Rechtsberatung.',
     hinweis: 'Zeig die Ansicht und schreib die Zahlen nicht noch einmal als Tabelle. Sag in zwei bis drei Sätzen: Kaufpreise je m² (Spanne, mit Herkunft), '
       + 'Miete je m² (Spanne, Stufe), bei vorhandenem Investor-Ansatz den Satz unter miete.investor.kennzeichnung. Nenne die Bewertungsstufen mit '
       + 'abrufbar bzw. fehlenden Angaben und frag, welche der Nutzer will und welche fehlenden Angaben er nennen kann (rueckfragen). '
       + 'Eine Stufe kostet Kontingent: erst der naechste_schritt (Preisansage), Preis nennen, Ja abwarten, dann naechster_aufruf (Regel 4). '
-      + 'Kein Marktwert in Euro aus den Durchschnittspreisen rechnen. Keine Portal- oder Anbieternamen.' };
+      + 'Kein Marktwert in Euro aus den Durchschnittspreisen rechnen. Keine Portal- oder Anbieternamen. '
+      + 'Quick-Check: ist quickcheck.gerechnet, Score, Stufe und Zielkaufpreis wörtlich nennen, sonst nach quickcheck.fehlt fragen. Fragen nach dem Kaufpreis für '
+      + 'Cashflow 0 oder einen Zielwert: wohnung_bewerten bzw. quickcheck_auswertung mit cashflow_ziel_monat, Ergebnis unter quickcheck.kaufpreis_fuer_cashflow. '
+      + 'Fragen nach dem Mietpotenzial mit einer Wunschmiete: miete_wunsch_qm, Einordnung unter mietvergleich.wunsch, Zielkaufpreis danach unter quickcheck.mit_wunschmiete.' };
 }
 
 /* ── Markdown für Clients ohne Ansicht ── */
@@ -408,6 +507,20 @@ function markdown(e) {
     L.push('**Ortsübliche Vergleichsmiete** (' + (m.stufe_text || '') + ', ' + m.spanne_ort.gilt_fuer + '): ' + qmText(m.spanne_ort.unten_eur_qm) + ' bis ' + qmText(m.spanne_ort.oben_eur_qm) + ', Median ' + qmText(m.spanne_ort.mittel_eur_qm));
     L.push('_' + m.kennzeichnung + '_');
   } else L.push('**Miete:** ' + (m.fehler || 'kein Wert'));
+  const q = e.quickcheck;
+  if (q && q.gerechnet) {
+    const kz = q.kennzahlen || {};
+    L.push('**Quick-Check** (wie in der App): ' + (q.score != null ? q.score + ' ' : '') + (q.stufe || '') + (q.ueberschrift ? ', ' + q.ueberschrift : '')
+      + '. Cashflow ' + (kz.cashflow_monat != null ? Math.round(kz.cashflow_monat) + ' € im Monat' : '·') + ', DSCR ' + (kz.dscr != null ? kz.dscr : '·') + '.');
+    if (q.zielkaufpreis && (q.zielkaufpreis.karten || []).length) L.push(tab(['Zielkaufpreis', 'Wert'], q.zielkaufpreis.karten.map((c) => [c.titel || c.art, c.wert || c.betrag])));
+    if (q.kaufpreis_fuer_cashflow && q.kaufpreis_fuer_cashflow.text) L.push(q.kaufpreis_fuer_cashflow.text);
+    if (q.mit_wunschmiete) L.push(q.mit_wunschmiete.text + ' Urteil ' + q.mit_wunschmiete.score + ' ' + (q.mit_wunschmiete.stufe || '') + '.');
+  } else if (q && (q.fehlt || []).length) L.push('Quick-Check: es fehlen ' + q.fehlt.map((f) => f.feld).join(', ') + '.');
+  const mv = e.mietvergleich;
+  if (mv && (mv.zeilen || []).length) {
+    L.push(tab(['Miete', '€/m²', '€ im Monat'], mv.zeilen.map((z) => [z.titel, z.eur_qm != null ? z.eur_qm : (z.hinweis || '·'), z.eur_monat != null ? z.eur_monat : ''])));
+    if (mv.wunsch) L.push('Deine Miete ' + mv.wunsch.miete_qm + ' €/m²: ' + mv.wunsch.text);
+  }
   L.push(tab(['Stufe', 'abrufbar', 'fehlt', 'nächster Schritt'], (e.stufen || []).map((s) => [s.stufe + ' ' + s.name, s.abrufbar ? 'ja' : 'nein', (s.fehlende_angaben || []).join(', '), s.naechster_schritt ? s.naechster_schritt.werkzeug : ''])));
   if ((e.rueckfragen || []).length) L.push('**Rückfragen:**\n' + e.rueckfragen.map((r) => '- ' + r.feld + ': ' + r.warum).join('\n'));
   L.push('_' + e.kennzeichnung + ' Kostet kein Kontingent._');
@@ -421,8 +534,11 @@ const WERKZEUGE = [
       + 'Mietpreisbremse und Kappungsgrenze, amtliche Kaufpreise je m² Wohnfläche als Spanne (je Baujahrsklasse bzw. Vergleichsfaktor), die ortsübliche '
       + 'Vergleichsmiete als Spanne (unten, Mitte, oben) mit ihrem Aufbau (Tabellenfeld, Zu- und Abschläge, Vergleichsmiete) bis zum Investor-Ansatz '
       + '(oberer Wert, Neuvermietung mit Mietpreisbremse +10 %), dazu die drei Bewertungsstufen (Marktpreisindikation, erweiterte, Wertermittlung) mit '
-      + 'abrufbar, fehlenden Angaben und dem nächsten Aufruf. Ohne Baujahr oder Wohnfläche die Mietspanne des Ortes und Rückfragen. Wann nehmen: '
-      + '„was kostet eine Wohnung in …“, „welche Miete bekomme ich in …“, „bewerte die Wohnung …“, „was ist hier der m²-Preis“, vor jeder Bewertung, '
+      + 'abrufbar, fehlenden Angaben und dem nächsten Aufruf. Ohne Baujahr oder Wohnfläche die Mietspanne des Ortes und Rückfragen. Mit Kaufpreis, '
+      + 'Miete und Hausgeld zusätzlich der Quick-Check wie in der App (Score, Stufe, Zielkaufpreis), mit cashflow_ziel_monat der Kaufpreis für diesen '
+      + 'Cashflow, mit miete_wunsch_qm die Einordnung dieser Miete (Vergleichsmiete, Zensus, Investor-Ansatz, Bremse, Kappung) und der Zielkaufpreis damit. Wann nehmen: '
+      + '„was kostet eine Wohnung in …“, „welche Miete bekomme ich in …“, „bewerte die Wohnung …“, „was ist hier der m²-Preis“, „wie hoch darf der Kaufpreis '
+      + 'für Cashflow null sein“, „wie viel Mietpotenzial steckt drin, wenn ich … €/m² bekomme“, vor jeder Bewertung, '
       + 'um zu zeigen, welche Stufe mit den Angaben geht. Wann nicht: eine Stufe abrufen (marktbericht_preis bzw. marktpreis_ohne_objekt, kostet), '
       + 'die Vergleichsmiete im Detail mit Mietspiegelauswahl (mietspiegel), einen vorhandenen Bericht zeigen (marktbericht_anzeigen).',
     parameter: { type: 'object', properties: {
@@ -438,7 +554,17 @@ const WERKZEUGE = [
       ausstattung: { type: 'string', maxLength: 40, description: 'Ausstattung laut Mietspiegel' },
       merkmale: { type: 'array', items: { type: 'string', maxLength: 40 }, maxItems: 20, description: 'Zu-/Abschlagsmerkmale laut Mietspiegel (merkmal aus miete.merkmale_moeglich)' },
       modernisierungspunkte: { type: 'number', description: 'Modernisierungspunkte nach Anlage 2 ImmoWertV (0 bis 20), nur wenn genannt' },
-      zustand: { type: 'string', maxLength: 30, description: 'Zustand wie in DealPilot, nur wenn genannt' } },
+      zustand: { type: 'string', maxLength: 30, description: 'Zustand wie in DealPilot bzw. im Quick-Check (gut, normal, stark_sanierungsbeduerftig, keine_angabe), nur wenn genannt' },
+      kaufpreis: { type: 'number', description: 'v7230 · Kaufpreis in Euro, nur wenn genannt: mit Miete und Hausgeld rechnet der Quick-Check wie in der App' },
+      nettokaltmiete_monat: { type: 'number', description: 'Nettokaltmiete im Monat in Euro (Ist oder erwartet), nur wenn genannt' },
+      hausgeld_monat: { type: 'number', description: 'Hausgeld bzw. Bewirtschaftungskosten im Monat in Euro, nur wenn genannt' },
+      nicht_umlagefaehig_prozent: { type: 'number', description: 'nicht umlagefähiger Anteil in % vom Hausgeld, nur wenn genannt' },
+      nicht_umlagefaehig_jahr: { type: 'number', description: 'alternativ nicht umlagefähige Kosten in Euro im Jahr' },
+      eigenkapital: { type: 'number', description: 'Eigenkapital in Euro, nur wenn genannt' },
+      zins: { type: 'number', description: 'Sollzins in % p.a., nur wenn genannt' },
+      lageklasse: { type: 'string', maxLength: 1, description: 'Lageklasse A, B oder C (Ziel der Bruttorendite aus dem Lageprofil)' },
+      cashflow_ziel_monat: { type: 'number', description: 'gewünschter Cashflow vor Steuern im Monat (0 = Cashflow null): DealPilot sucht den passenden Kaufpreis mit der Quick-Check-Rechnung' },
+      miete_wunsch_qm: { type: 'number', description: 'Miete je m², die der Nutzer erzielen will: wird gegen Vergleichsmiete, Bremse und Kappung eingeordnet, der Quick-Check rechnet sie zusätzlich durch' } },
       additionalProperties: false } }
 ];
 function registrieren(eigene) { WERKZEUGE.forEach((w) => { if (!eigene.some((x) => x.name === w.name)) eigene.push(w); }); }

@@ -130,7 +130,7 @@ const html = (typeof V.ressourceLesen === 'function') ? V.ressourceLesen(BW.UI_U
 const htmlText = html && (html.contents ? html.contents[0].text : (html.text || (typeof html === 'string' ? html : JSON.stringify(html))));
 ok(!!htmlText && /DealPilot Bewertung/.test(htmlText) && /dealpilot\/karte/.test(htmlText), 'visuell.js ressourceLesen liefert die Ansicht');
 const rpc = lies('backend/src/services/mcpRpc.js');
-ok(/SERVER_VERSION = '7220'/.test(rpc) && /wohnung_bewerten zeigt Kauf- und Mietpreise/.test(rpc), 'mcpRpc.js: SERVER_VERSION 7220, Anweisung nennt wohnung_bewerten');
+ok(/SERVER_VERSION = '72[2-9]\d'/.test(rpc) && /wohnung_bewerten zeigt Kauf- und Mietpreise/.test(rpc), 'mcpRpc.js: SERVER_VERSION ab 7220, Anweisung nennt wohnung_bewerten');
 
 console.log('B  nur Adresse');
 deps(); aufrufe = [];
@@ -215,6 +215,76 @@ kaputt[1].delta_eur_qm += 0.5;
 ok(!treppeStimmt(kaputt, 7.71), 'Gegenprobe: Treppe mit falscher Änderung wird erkannt');
 e = await BW.wohnung_bewerten(ctxNeu(), { strasse: 'Musterweg 1', plz: '33602', ort: 'Bielefeld', wohnflaeche: 70, baujahr: 1975 });
 ok(!m8Sauber(e), 'Gegenprobe: M8-Prüfung schlägt bei freier Antwort an');
+
+console.log('H  v7230 Quick-Check im Connector, Ziel-Cashflow, Wunschmiete, Marcels Beispiel');
+{
+  const QC = require(path.join(WURZEL, 'backend', 'src', 'services', 'mcp', 'quickcheck.js'));
+  const PROFIL = { investment: {}, lage: { klassen: { A: { ziel_bmr: 3.75 }, B: { ziel_bmr: 5 }, C: { ziel_bmr: 7 } } }, ds: {}, schwellen: {} };
+  QC._setzeDeps({ profil: async () => PROFIL, bauzins: async () => null, ags: async () => '05711000', mietspiegel: async () => null, faktorOhne: async () => null });
+  deps();
+  const EIN = { strasse: 'Musterweg 1', plz: '33602', ort: 'Bielefeld', objektart: 'ETW', wohnflaeche: 70, baujahr: 1975, kaufpreis: 189000, nettokaltmiete_monat: 540, hausgeld_monat: 260, nicht_umlagefaehig_prozent: 35, zins: 3.8 };
+  const eq = await BW.wohnung_bewerten(ctxNeu(), EIN);
+  const q = eq.quickcheck || {};
+  ok(q.gerechnet === true && q.kostenlos === true, 'mit Eckdaten rechnet der Quick-Check, kostenlos');
+  const direkt = await QC.quickcheck_auswertung(ctxNeu(), q.eingaben);
+  ok(direkt && direkt.ok && direkt.ersteinschaetzung.score === q.score && JSON.stringify(direkt.zielkaufpreis) === JSON.stringify(q.zielkaufpreis)
+    && JSON.stringify(direkt.kennzahlen.cashflow_monat) === JSON.stringify(q.kennzahlen.cashflow_monat), 'Quick-Check im Connector == quickcheck_auswertung (Score ' + q.score + ', Zielkaufpreis, Cashflow) bei denselben Eingaben');
+  ok(q.eingaben.kaufpreis === 189000 && q.eingaben.nettokaltmiete_monat === 540 && q.eingaben.plz === '33602', 'Eingaben unverändert durchgereicht');
+  const eo = await BW.wohnung_bewerten(ctxNeu(), { strasse: 'Musterweg 1', plz: '33602', ort: 'Bielefeld' });
+  ok(eo.quickcheck && eo.quickcheck.gerechnet === false && (eo.quickcheck.fehlt || []).some((f) => f.feld === 'kaufpreis'), 'nur Adresse: kein Quick-Check, fehlende Pflichtangaben als Rückfrage (nie geschätzt)');
+  /* Kaufpreis für Ziel-Cashflow: mit dem Ergebnis neu gerechnet trifft der Cashflow das Ziel */
+  const z = await QC.quickcheck_auswertung(ctxNeu(), Object.assign({}, q.eingaben, { cashflow_ziel_monat: 50 }));
+  const kc = z.kaufpreis_fuer_cashflow || {};
+  ok(kc.ziel_cashflow_monat === 50 && kc.kaufpreis > 0 && kc.kaufpreis < 189000, 'Kaufpreis für +50 € Cashflow: ' + kc.kaufpreis + ' € (unter dem Angebot)');
+  if (kc.kaufpreis > 0) {
+    const zz = await QC.quickcheck_auswertung(ctxNeu(), Object.assign({}, q.eingaben, { kaufpreis: kc.kaufpreis }));
+    ok(Math.abs(zz.kennzahlen.cashflow_monat - 50) <= 15, 'Gegenrechnung: mit ' + kc.kaufpreis + ' € liegt der Cashflow bei ' + zz.kennzahlen.cashflow_monat + ' € (Ziel 50, Rundung des Kaufpreises)');
+  }
+  const z0 = await QC.quickcheck_auswertung(ctxNeu(), q.eingaben);
+  ok(!z0.kaufpreis_fuer_cashflow && (z0.zielkaufpreis.karten || []).some((c) => /cashflow/i.test(c.titel + ' ' + c.art)), 'ohne Ziel: Cashflow-0-Grenze steht wie in der App unter den Zielkaufpreis-Karten (' + z0.zielkaufpreis.karten.map((c) => c.art).join(', ') + ')');
+  /* Wunschmiete: Einordnung und zweiter Quick-Check */
+  const ew = await BW.wohnung_bewerten(ctxNeu(), Object.assign({}, EIN, { miete_wunsch_qm: 9 }));
+  const w = ew.mietvergleich && ew.mietvergleich.wunsch;
+  ok(w && w.miete_qm === 9 && /^(einfach|normal|gut|neuvermietung|ueber_grenze|markt)$/.test(w.stufe), 'Wunschmiete 9 €/m² eingeordnet: ' + (w && w.stufe));
+  ok(ew.quickcheck.mit_wunschmiete && ew.quickcheck.mit_wunschmiete.nettokaltmiete_monat === 630, 'Quick-Check mit Wunschmiete: 9 × 70 = 630 € im Monat, sonst gleich');
+  const dw = await QC.quickcheck_auswertung(ctxNeu(), Object.assign({}, q.eingaben, { nettokaltmiete_monat: 630 }));
+  ok(dw.ersteinschaetzung.score === ew.quickcheck.mit_wunschmiete.score, 'Gegenprobe Wunschmiete == direkter Quick-Check mit 630 €');
+  const mvArten = (ew.mietvergleich.zeilen || []).map((x) => x.art);
+  ok(mvArten.includes('vergleich') && mvArten.includes('markt') && mvArten.includes('wunsch'), 'Mietvergleich: Vergleichsmiete, Marktdurchschnitt (Stufe 1), Wunsch');
+  ok(!/ImmobilienScout|Immowelt|Immonet|Kleinanzeigen/i.test(JSON.stringify(ew.mietvergleich)), 'Marktdurchschnitt ohne Quellennamen');
+  /* Marcels Beispiel am gespiegelten Kern (derselbe, den der Connector nutzt) */
+  const K = require(path.join(WURZEL, 'backend', 'src', 'services', 'rechenkerne.js')).qcKerne();
+  const zk20 = K.QcHeuristik.zielKaufpreisZweistufig({ kp: 180000, nkm: 900, nkmZul: 1080, zielBmr: 8, cfMon: 132 });
+  const zk15 = K.QcHeuristik.zielKaufpreisZweistufig({ kp: 180000, nkm: 900, nkmZul: 1035, zielBmr: 8, cfMon: 132 });
+  ok(Math.round(zk20.heute) === 135000 && Math.round(zk20.nach3) === 162000 && Math.round(zk15.nach3) === 155250, 'Marcels Beispiel 180.000 / 8 %: 135.000, 162.000 bzw. 155.250 € (gespiegelter Kern)');
+  ok(Math.round(K.QcHeuristik.zielKaufpreisZweistufig({ kp: 180000, nkm: 900, nkmZul: 1080, zielBmr: 7, cfMon: 132 }).heute) !== 135000, 'Gegenprobe: anderer Zielwert gibt anderen Zielkaufpreis');
+  /* Ansicht kennt die neuen Teile */
+  const html = fs.readFileSync(path.join(WURZEL, 'backend', 'src', 'services', 'mcp', 'ui', 'bewertung.html'), 'utf8');
+  ok(/function qcKarte/.test(html) && /function mvKarte/.test(html) && /function lageKarte/.test(html), 'Ansicht zeigt Quick-Check, Mietvergleich und gemessene Lage');
+  const md2 = BW.markdown(ew);
+  ok(/Quick-Check/.test(md2) && /Deine Miete/.test(md2) && !/[–;]/.test(md2.replace(/&[a-z]+;/g, '')), 'Markdown mit Quick-Check und Wunschmiete, ohne – und ;');
+}
+
+console.log('I  v7230 Unterlagen: Risiken und Sonderumlagen aus allen Dateien, Quick-Check unverändert');
+{
+  const AK = require(path.join(WURZEL, 'backend', 'src', 'services', 'mcp', 'akquise.js'));
+  const FELD = (feld, wert) => ({ feld, aus_dokument: [{ wert }] });
+  const EXPOSE = { nr: 1, art: 'Exposé', gelesen: true, weitere_angaben: [{ angabe: 'Hausgeld', wert: 260 }], risiken: [{ titel: 'Dach älter als 40 Jahre', schwere: 'mittel' }] };
+  const WEG = { nr: 2, art: 'WEG-Protokoll', gelesen: true, weitere_angaben: [{ angabe: 'Hausgeld', wert: 999 }, { angabe: 'Rücklage', wert: 42000 }],
+    risiken: [{ titel: 'Fassadensanierung beschlossen', schwere: 'hoch', kosten_eur: 180000, jahr: 2027 }],
+    sonderumlagen: [{ zweck: 'Fassade und Fenster', betrag_gesamt_eur: 180000, betrag_einheit_eur: 15000, jahr: 2027, status: 'beschlossen' }] };
+  const felder = [FELD('kp', 189000), FELD('nkm', 540), FELD('wfl', 70), FELD('plz', '33602'), FELD('ort', 'Bielefeld')];
+  const ue1 = { daten_aus_dokumenten: { felder, dateien: [EXPOSE] } };
+  const ue2 = { daten_aus_dokumenten: { felder, dateien: [EXPOSE, WEG] } };
+  const u1 = AK.unterlagenAuswertung(ue1.daten_aus_dokumenten.dateien), u2 = AK.unterlagenAuswertung(ue2.daten_aus_dokumenten.dateien);
+  ok(u2.sonderumlagen.length === 1 && /2027/.test(u2.text) && /15\.000 € für die Wohnung/.test(u2.text) && /Datei 2 \(WEG-Protokoll\)/.test(u2.text), 'WEG-Protokoll: Sonderumlage 2027 mit Betrag der Wohnung und Fundstelle genannt');
+  ok(u2.risiken[0].titel === 'Fassadensanierung beschlossen' && u2.risiken.length === 2, 'Risiken aus allen Dateien, hohe zuerst (bis v7220 nur aus Datei 1)');
+  ok(u2.weitere_angaben.find((w) => w.angabe === 'Hausgeld').wert === 260 && u2.weitere_angaben.some((w) => w.angabe === 'Rücklage'), 'weitere Angaben aller Dateien, erste Angabe bleibt (Hausgeld aus dem Exposé)');
+  const q1 = AK.quickcheckArgs(AK.eckdatenAus(ue1), 260), q2 = AK.quickcheckArgs(AK.eckdatenAus(ue2), 260);
+  ok(JSON.stringify(q1) === JSON.stringify(q2), 'Gegenprobe: zusätzliche PDF ändert die Quick-Check-Eingaben nicht');
+  ok(u1.sonderumlagen.length === 0 && u1.text === null, 'Gegenprobe: nur Exposé, keine Sonderumlage erfunden');
+  ok(!/[–;]/.test(u2.text), 'Text ohne – und ;');
+}
 
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
 process.exit(fehler ? 1 : 0);
