@@ -1,0 +1,6 @@
+{"nummern":false,"nachlauf":0.3,"kapitel":[
+{"id":"i1","titel":"","ton":"ton/i1.mp3","max":4,"segmente":[{"datei":"B-C-anzeigen-grob.mp4","von":0,"bis":24,"tempo":7}]},
+{"id":"i2","titel":"","ton":"ton/i2.mp3","max":6,"segmente":[{"datei":"B-C-anzeigen-grob.mp4","von":190,"bis":250,"tempo":10}]},
+{"id":"i3","titel":"","ton":"ton/i3.mp3","max":5,"segmente":[{"datei":"D-anfrage.mp4","von":40,"bis":60,"tempo":10},{"datei":"F-zuordnung-gegenpruefung.mp4","von":468,"bis":500,"tempo":10}]},
+{"id":"i4","titel":"","ton":"ton/i4.mp3","max":9,"segmente":[{"datei":"F-zuordnung-gegenpruefung.mp4","von":1036,"bis":1050,"tempo":5},{"datei":"F-zuordnung-gegenpruefung.mp4","von":1244,"bis":1266,"tempo":4}]}
+]}

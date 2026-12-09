@@ -47253,3 +47253,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** 6a1c7f92a, 9c6ee3505, e07e433b7; Prod-Merge 4f16b1b.
 - **Nachweis:** `mcp-akquise-ablauf-pruefen.mjs` 185 grün, grep im Staging- und Prod-Container, Dreh auf Prod (Fehlzuordnung H1 → L2 und Doppelfall bei Mail 3 waren die Auslöser).
 - **Rest:** Hausgeld bei `akquise_anlegen`, Energieausweis-Felder, `portfolio_lesen` erst nach App-Rechnung (Backlog). Hub: keine Aufgabe aus `zuordnung_unklar`, Roh-JSON mit Mailadresse in der Notiz (anderes Produkt).
+
+## Rollout-Journal · 09.12.2026 · landing-videothek-30 Videothek Ü4 „Akquise mit Claude“ (Prod 1.0.313)
+- **Was:** Erklärvideo Akquise (16:9, 8:58, 11 Kapitel) als Ü4 in der Videothek, Datenumfang und Messe-Schleife neu gemessen, Hilfe-Daten (frontend-konstanten) mit Ü4, Buster landing-videothek-30.
+- **Commit:** 30c5c8cc3, 47937d6f1, 91c7e3065, Merge ce49ca806 (demo-hero-3d bleiben nur auf Staging).
+- **Nachweis:** Staging und Prod: videos.json mit Ü4/11 Kapiteln, beide MP4 206, Poster 200, videothek.html lädt dp2-live.js?v=landing-videothek-30. Endprüfung Film: privat-pruefen und Adress-Prüfer ohne echten Fund.
+- **Rest:** Werbepaket wartet auf Marcels Freigabe, Hub-Szene (Kennung, Aufgabe „Exposé zuordnen“) fehlt im Film.

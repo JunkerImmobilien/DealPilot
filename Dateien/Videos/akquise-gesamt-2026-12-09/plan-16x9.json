@@ -1,0 +1,13 @@
+{"kapitel":[
+{"id":"k01","titel":"Claude anbinden","ton":"ton/k01.mp3","segmente":[{"datei":"A-anbinden.mp4","von":2,"bis":36,"tempo":2.5},{"datei":"A-anbinden.mp4","von":36,"bis":60,"tempo":1.5}]},
+{"id":"k02","titel":"Anzeigen aus offenen Tabs","ton":"ton/k02.mp3","segmente":[{"datei":"B-C-anzeigen-grob.mp4","von":0,"bis":24,"tempo":2},{"datei":"B-C-anzeigen-grob.mp4","von":49,"bis":72,"tempo":1.5}]},
+{"id":"k03","titel":"Grobeinschätzung mit Annahmen","ton":"ton/k03.mp3","segmente":[{"datei":"B-C-anzeigen-grob.mp4","von":184,"bis":261,"tempo":1.3}]},
+{"id":"k04","titel":"Anfrage mit einem Ja","ton":"ton/k04.mp3","segmente":[{"datei":"D-anfrage.mp4","von":5,"bis":34,"tempo":1.5},{"datei":"D-anfrage.mp4","von":95,"bis":134,"tempo":2}]},
+{"id":"k05","titel":"Formular ausfüllen","ton":"ton/k05.mp3","segmente":[{"datei":"D-anfrage.mp4","von":35,"bis":69,"tempo":2},{"datei":"D-anfrage.mp4","von":70,"bis":94,"tempo":1.5},{"datei":"D-anfrage.mp4","von":135,"bis":159,"tempo":1.5}]},
+{"id":"k06","titel":"Exposés im Postfach","ton":"ton/k06.mp3","segmente":[{"datei":"F-zuordnung-gegenpruefung.mp4","von":9,"bis":20,"tempo":1.5},{"datei":"F-zuordnung-gegenpruefung.mp4","von":48,"bis":80,"tempo":1.2}]},
+{"id":"k07","titel":"Zuordnung und der unklare Fall","ton":"ton/k07.mp3","segmente":[{"datei":"F-zuordnung-gegenpruefung.mp4","von":82,"bis":98,"tempo":1},{"datei":"F-zuordnung-gegenpruefung.mp4","von":438,"bis":439.9,"tempo":1,"ausschnitt":[700,530,860,484]}]},
+{"id":"k08","titel":"Gegenprüfung Anzeige gegen Exposé","ton":"ton/k08.mp3","segmente":[{"datei":"F-zuordnung-gegenpruefung.mp4","von":465,"bis":512,"tempo":1.2}]},
+{"id":"k09","titel":"Weitere Unterlagen","ton":"ton/k09.mp3","segmente":[{"datei":"F-zuordnung-gegenpruefung.mp4","von":636,"bis":728,"tempo":2},{"datei":"F-zuordnung-gegenpruefung.mp4","von":729,"bis":812,"tempo":1.6}]},
+{"id":"k10","titel":"Quick-Check und Marktpreisindikation","ton":"ton/k10.mp3","segmente":[{"datei":"F-zuordnung-gegenpruefung.mp4","von":813,"bis":868,"tempo":1.3}]},
+{"id":"k11","titel":"Übernahme, gewonnen, im Bestand","ton":"ton/k11.mp3","segmente":[{"datei":"F-zuordnung-gegenpruefung.mp4","von":869,"bis":1054,"tempo":3},{"datei":"F-zuordnung-gegenpruefung.mp4","von":1216.5,"bis":1269,"tempo":1.3}]}
+]}

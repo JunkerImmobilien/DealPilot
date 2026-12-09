@@ -1,0 +1,105 @@
+{
+ "hinweis": "Sprechtext Akquise-Gesamtvideo 09.12.2026. Für die Stimme steht Deal-Pilot, im Untertitel DealPilot.",
+ "kapitel": [
+  {
+   "id": "k01",
+   "titel": "Claude anbinden",
+   "text": "Von der offenen Anzeige bis zum Objekt im Bestand, und das alles im Chat mit Claude. Zuerst verbindest du Deal-Pilot mit Claude. Du meldest dich einmal an und bestätigst die Verbindung. In den Einstellungen entscheidest du selbst, ob Claude auch deine Belege und Unterlagen lesen darf. Ohne diese Freigabe bleiben sie zu."
+  },
+  {
+   "id": "k02",
+   "titel": "Anzeigen aus offenen Tabs",
+   "text": "Du hast ein paar Anzeigen im Browser offen. Du schreibst Claude einfach: Lies sie und schätz sie grob ein. Claude liest jede Anzeige selbst, du kopierst nichts ab."
+  },
+  {
+   "id": "k03",
+   "titel": "Grobeinschätzung mit Annahmen",
+   "text": "Mit deinen Vorgaben rechnet Deal-Pilot jede Anzeige durch. Du siehst Score, Stufe, Urteil und den Zielkaufpreis. Was in der Anzeige fehlt, steht offen als Annahme darunter. Fehlt die Straße, wird die Lage nur angenommen, und das steht auch so da."
+  },
+  {
+   "id": "k04",
+   "titel": "Sammelanfrage mit einem Ja",
+   "text": "Eine Wohnung in Dortmund willst du dir genauer ansehen. Claude bereitet die Anfrage vor und zeigt dir vorher den ganzen Text. Jede Anfrage bekommt eine eigene Kennung. Gesendet wird erst nach deinem Ja, und ein Ja reicht für die ganze Liste."
+  },
+  {
+   "id": "k05",
+   "titel": "Formular ausfüllen",
+   "text": "Auf der Seite des Anbieters füllt Claude das Kontaktformular aus. Abschicken tust du selbst. In diesem Video bleibt das Formular ungesendet."
+  },
+  {
+   "id": "k06",
+   "titel": "Exposés im Hub-Postfach",
+   "text": "Die Antworten landen im Postfach deines Hubs. An der Kennung im Betreff ordnet Deal-Pilot das Exposé sofort der richtigen Anfrage zu. Die Mail mit dem Exposé hängt dann direkt am richtigen Fall."
+  },
+  {
+   "id": "k07",
+   "titel": "Zuordnung nach Zahlen und der unklare Fall",
+   "text": "Kommt ein Exposé ohne Kennung, vergleicht Deal-Pilot Anschrift, Fläche und Preis mit deinen offenen Fällen. Passt es nicht eindeutig, rät Deal-Pilot nicht. Claude fragt dich, wohin es gehört. Und kommt dieselbe Mail noch einmal, entsteht kein zweiter Fall."
+  },
+  {
+   "id": "k08",
+   "titel": "Gegenprüfung Anzeige gegen Exposé",
+   "text": "Jetzt die Gegenprüfung. Links steht, was die Anzeige gesagt hat, rechts, was im Exposé steht. Neue Angaben und Abweichungen sind markiert, und der Score wird mit den neuen Zahlen neu gerechnet."
+  },
+  {
+   "id": "k09",
+   "titel": "Weitere Unterlagen",
+   "text": "Der Verkäufer schickt Energieausweis und Teilungserklärung hinterher. Über einen Link lädst du sie hoch, Deal-Pilot liest sie aus und legt sie am Fall ab. Die Energieklasse fließt in die Bewertung ein, Unstimmigkeiten nennt Claude dir."
+  },
+  {
+   "id": "k10",
+   "titel": "Quick-Check und Marktpreisindikation",
+   "text": "Der Quick-Check zeigt Prüfsteine, Teilscores, Zielkaufpreis und Cashflow. Auf die Frage nach einer Marktpreisindikation sagt Claude ehrlich: Hier lohnt sie sich kaum, das Urteil hängt an der Finanzierung, nicht am Preis. Gekauft wird nichts ohne dein Ja."
+  },
+  {
+   "id": "k11",
+   "titel": "Übernahme, gewonnen, im Bestand",
+   "text": "Du verhandelst und der Verkäufer sagt zu. Claude legt das Objekt in Deal-Pilot an, setzt den neuen Kaufpreis und stellt es auf gewonnen und in den Bestand. Ab jetzt steht die Wohnung in deinem Portfolio. Von der Anzeige bis zum Bestand, alles in einem Gespräch. Deal-Pilot. Mehr auf www Punkt Dealpilot Punkt immo."
+  },
+  {
+   "id": "s1",
+   "titel": "",
+   "text": "Sechs Anzeigen offen. Claude liest sie, dann schätzt Deal-Pilot jede grob ein, mit Score, Urteil und Zielkaufpreis."
+  },
+  {
+   "id": "s2",
+   "titel": "",
+   "text": "Eine gefällt dir. Claude füllt das Kontaktformular aus, mit einer Kennung für die Antwort. Abschicken tust du."
+  },
+  {
+   "id": "s3",
+   "titel": "",
+   "text": "Das Exposé landet im Postfach. Über die Kennung kommt es zum richtigen Fall, und Deal-Pilot prüft Anzeige gegen Exposé."
+  },
+  {
+   "id": "s4",
+   "titel": "",
+   "text": "Unterlagen hochladen, Quick-Check, Zielkaufpreis. Claude prüft auch, ob sich eine Marktpreisindikation lohnt."
+  },
+  {
+   "id": "s5",
+   "titel": "",
+   "text": "Der Verkäufer sagt Ja. Ein Satz, und die Wohnung steht gewonnen in deinem Bestand. Claude liest, Deal-Pilot rechnet."
+  },
+  {
+   "id": "i1",
+   "titel": "",
+   "text": "Zehn Anzeigen offen und keine Zeit, alle durchzurechnen?"
+  },
+  {
+   "id": "i2",
+   "titel": "",
+   "text": "Claude liest sie. Und Deal-Pilot rechnet jede durch und sagt dir, welche sich lohnt."
+  },
+  {
+   "id": "i3",
+   "titel": "",
+   "text": "Anfrage, Exposé, Gegenprüfung. Alles im Chat."
+  },
+  {
+   "id": "i4",
+   "titel": "",
+   "text": "Von der Anzeige bis zum Bestand. Deal-Pilot. Jetzt auf www Punkt Dealpilot Punkt immo."
+  }
+ ]
+}
