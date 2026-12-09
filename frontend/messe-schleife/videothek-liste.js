@@ -1,4 +1,4 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-09T11:07:04.211Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-09T16:17:54.267Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_VIDEOTHEK = {
  "stand": "2026-12-09",
@@ -519,51 +519,55 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Überblick",
    "titel": "Akquise mit Claude: von der Anzeige bis zum Bestand",
    "unterzeile": "Anzeigen lesen, anfragen, Exposé prüfen und kaufen, alles im Chat.",
-   "datei": "dealpilot-ueberblick-4-akquise-mit-claude-v1209.mp4",
-   "dauer": 538,
+   "datei": "dealpilot-ueberblick-4-akquise-mit-claude-v1209b.mp4",
+   "dauer": 549,
    "kapitel": [
     {
      "t": 0,
+     "titel": "Einstieg"
+    },
+    {
+     "t": 6,
      "titel": "Claude anbinden"
     },
     {
-     "t": 30,
+     "t": 36,
      "titel": "Anzeigen aus offenen Tabs"
     },
     {
-     "t": 57,
-     "titel": "Grobeinschätzung mit Annahmen"
+     "t": 63,
+     "titel": "Grobeinschätzung in Sekunden"
     },
     {
-     "t": 116,
+     "t": 121,
      "titel": "Anfrage mit einem Ja"
     },
     {
-     "t": 155,
+     "t": 160,
      "titel": "Formular ausfüllen"
     },
     {
-     "t": 204,
+     "t": 209,
      "titel": "Exposés im Postfach"
     },
     {
-     "t": 238,
+     "t": 243,
      "titel": "Zuordnung und der unklare Fall"
     },
     {
-     "t": 256,
+     "t": 261,
      "titel": "Gegenprüfung Anzeige gegen Exposé"
     },
     {
-     "t": 295,
+     "t": 300,
      "titel": "Weitere Unterlagen"
     },
     {
-     "t": 393,
+     "t": 398,
      "titel": "Quick-Check und Marktpreisindikation"
     },
     {
-     "t": 435,
+     "t": 440,
      "titel": "Übernahme, gewonnen, im Bestand"
     }
    ]
