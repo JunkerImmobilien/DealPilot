@@ -92,7 +92,7 @@ ok(NAMEN.every((x) => mein[x]), 'tools/list: alle sechs Werkzeuge (Pro)');
 ok(NAMEN.every((x) => mein[x] && mein[x].outputSchema && mein[x].outputSchema.type === 'object'), 'jedes mit outputSchema');
 ok(['objekt_steckbrief', 'objekte_vergleich', 'score_detail'].every((x) => mein[x]._meta.ui.resourceUri === V.UI_URI && mein[x]._meta['openai/outputTemplate'] === V.UI_URI), 'Ansicht verknüpft (_meta.ui.resourceUri, Alias openai/outputTemplate)');
 /* v6090 · quickcheck_auswertung hat eine eigene Ansicht (services/mcp/quickcheck.js), Gleichheit mit der App prüft tools/mcp-quickcheck-pruefen.mjs */
-ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v7130.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v7130.html', 'Quick-Check mit eigener Ansicht (v6170)');
+ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v7140.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v7140.html', 'Quick-Check mit eigener Ansicht (v6170)');
 ok(['quickcheck_uebernehmen', 'quickcheck_zuordnen'].every((x) => mein[x].annotations.readOnlyHint === false && mein[x].inputSchema.properties.bestaetigt), 'Schreibwerkzeuge: nicht readOnly, mit bestaetigt');
 ok(['objekt_steckbrief', 'score_detail'].every((x) => mein[x].annotations.readOnlyHint === true), 'Lesewerkzeuge readOnly');
 const free = (await rpc('tools/list', {}, 'u2')).result.tools.map((t) => t.name);

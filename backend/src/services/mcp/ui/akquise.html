@@ -135,8 +135,9 @@ td.leer{color:var(--tx2)}
       kn.push(knopf({ wort: 'Nicht spannend', aufruf: k.vormerken.verwerfen, nr: k.nr, titel: k.titel }));
     }
     if (stand.erledigt[k.nr] && stand.erledigt[k.nr].wahl === 'anfragen' && stand.erledigt[k.nr].pipeline_id) {
-      kn.push(knopf({ wort: 'Anfrage vorbereiten', nachricht: 'Bereite die Anfrage nach dem Exposé für ' + k.titel + ' vor (Akquise-Fall ' + stand.erledigt[k.nr].pipeline_id + ').'
-        + (k.link ? ' Anzeige: ' + k.link + '.' : '') + ' Hast du die Chrome-Erweiterung, öffne die Anzeige, zeig mir die Nachricht mit meinen Absenderdaten und schick sie erst nach meinem ausdrücklichen Ja. Danach akquise_vormerken mit angefragt true. Sonst sag mir, was ich selbst schicken soll.' }, 'p'));
+      var ken = stand.erledigt[k.nr].kennung;
+      kn.push(knopf({ wort: 'Anfrage vorbereiten', nachricht: 'Bereite die Anfrage nach dem Exposé für ' + k.titel + ' vor (Akquise-Fall ' + stand.erledigt[k.nr].pipeline_id + (ken ? ', Kennung ' + ken : '') + ').'
+        + (k.link ? ' Anzeige: ' + k.link + '.' : '') + ' Nimm den Anfragetext von DealPilot mit der Kennung. Hast du die Chrome-Erweiterung, öffne die Anzeige, füll das Formular mit meinen Absenderdaten aus, zeig mir die Nachricht und schick sie erst nach meinem ausdrücklichen Ja. Danach akquise_vormerken mit angefragt true. Sonst sag mir, was ich selbst schicken soll.' }, 'p'));
     }
     if (k.link) kn.push(knopf({ wort: 'Anzeige öffnen', link: k.link }));
     if (kn.length) h += '<div class="knoepfe">' + kn.join('') + '</div>';
@@ -147,7 +148,16 @@ td.leer{color:var(--tx2)}
     return '<div class="marke">DealPilot · Grobeinschätzung · ' + n + (n === 1 ? ' Anzeige' : ' Anzeigen') + '</div>'
       + '<h2>Grobeinschätzung</h2><p class="sub">Gerechnet mit den Angaben der ' + (n === 1 ? 'Anzeige' : 'Anzeigen') + ' und deinen Vorgaben. '
       + (g < n ? (n - g) + ' ohne Score, dort steht, was fehlt. ' : '') + 'Die Offerte kommt mit dem Exposé.</p>'
-      + '<div class="raster">' + (e.karten || []).map(grobKarte).join('') + '</div>';
+      + '<div class="raster">' + (e.karten || []).map(grobKarte).join('') + '</div>' + abschluss(e);
+  }
+  /* v7140 · Demo Akquise Schritt 2: sind alle Anzeigen entschieden, sagt die Ansicht, wie es weitergeht */
+  function abschluss(e) {
+    var k = (e.karten || []).filter(function (x) { return x.vormerken; });
+    if (!k.length || k.some(function (x) { return !stand.erledigt[x.nr]; })) return '';
+    var vor = k.filter(function (x) { return stand.erledigt[x.nr].wahl === 'anfragen'; }).length;
+    if (!vor) return '<div class="saetze">Keine Anzeige weiter verfolgt. Die verworfenen kommen nicht wieder als neu.</div>';
+    return '<div class="saetze">' + (vor === 1 ? 'Ein Fall ist' : vor + ' Fälle sind') + ' in der Pipeline vorgemerkt. Schick die Anfrage an den Anbieter selbst '
+      + 'oder über „Anfrage vorbereiten“. Kommt das Exposé in dein Postfach, ordnet DealPilot es dem Fall zu, danach folgt die Gegenprüfung.</div>';
   }
 
   /* ── Gegenprüfung ── */
@@ -219,8 +229,8 @@ td.leer{color:var(--tx2)}
             var x = ergebnis(r2) || {};
             if (x.ok && k.nr != null) {
               var verw = auf.arguments && auf.arguments.wahl === 'verwerfen';
-              stand.erledigt[k.nr] = { wahl: verw ? 'verwerfen' : 'anfragen', pipeline_id: x.pipeline_id,
-                text: verw ? 'Nicht spannend · verworfen, kommt nicht wieder als neu' : 'In der Pipeline · ' + (x.status === 'angeschrieben' ? 'angefragt' : 'vorgemerkt, Anfrage beim Anbieter noch offen') };
+              stand.erledigt[k.nr] = { wahl: verw ? 'verwerfen' : 'anfragen', pipeline_id: x.pipeline_id, kennung: x.kennung || null,
+                text: verw ? 'Nicht spannend · verworfen, kommt nicht wieder als neu' : 'In der Pipeline · ' + (x.status === 'angeschrieben' ? 'angefragt' : 'vorgemerkt, Anfrage beim Anbieter noch offen') + (x.kennung ? ' · Kennung ' + x.kennung : '') };
               zeigen(stand.e);
             }
             return x.hinweis || (x.ok ? 'Gespeichert.' : 'Nicht ausgeführt.');

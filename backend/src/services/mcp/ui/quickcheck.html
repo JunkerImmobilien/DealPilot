@@ -328,7 +328,7 @@ button:disabled{opacity:.55;cursor:default}
       + '<div style="color:var(--tx2);font-size:13px">' + esc(s.begruendung) + '</div></div>'
       + (g ? '<div class="preis"><span class="lab">Zielkaufpreis</span><div class="v">' + esc(g.wert) + '</div><div class="fuss" style="margin:0">' + esc(g.betrag < kp ? 'statt ' + eu(kp) + ', ' + g.titel : 'Kaufpreis erfüllt die Grenzen') + '</div></div>' : '')
       + '</div><div class="gruende">' + dafuerDagegen(e).replace('class="pc"', 'class="pc" style="grid-column:1/-1"') + '</div>'
-      + '<div class="knopfe"><button class="p" data-uebernehmen="1">Als Objekt übernehmen</button><button data-maske="1">Annahmen ändern</button></div></section>';
+      + '<div class="knopfe"><button class="p" data-uebernehmen="1">Als Objekt übernehmen</button><button data-unterlagen="1">Unterlagen dazu hochladen</button><button data-maske="1">Annahmen ändern</button></div></section>';
   }
 
   /* ── Großansicht ── */
@@ -454,6 +454,15 @@ button:disabled{opacity:.55;cursor:default}
     if (b.getAttribute('data-schliessen')) return zu();
     if (b.getAttribute('data-gross')) { var g = GROSS[b.getAttribute('data-gross')]; if (g) auf('<h2>' + esc(g[0]) + '</h2>' + g[1](true), true); return; }
     if (b.getAttribute('data-maske')) return maske([]);
+    /* v7140 · Demo Akquise Schritt 3 „Unterlagen dazu hochladen“: Hochlade-Link (Schwärzung auf dem Server), dann akquise_expose */
+    if (b.getAttribute('data-unterlagen')) {
+      var eu0 = (stand.e && stand.e.eingaben) || {};
+      var was = [eu0.objektart, [eu0.plz, eu0.ort].filter(Boolean).join(' ')].filter(Boolean).join(' in ');
+      b.disabled = true;
+      return nachricht('Ich habe Unterlagen zu diesem Quick-Check' + (was ? ' (' + was + ')' : '') + ', zum Beispiel Exposé, Mieterliste oder Energieausweis. '
+        + 'Gib mir den Link zum Hochladen (unterlagen_hochladen mit neu true) und lies sie danach mit akquise_expose (einlesen_vorgang) aus. '
+        + 'Gehört es zu einem Akquise-Fall, gib dessen pipeline_id mit.').catch(function () { b.disabled = false; });
+    }
     if (b.getAttribute('data-mpi') === 'ja') return mpiAbrufen(b);   /* v7130 */
     if (b.getAttribute('data-mpi') === 'nein') { var mk = document.getElementById('mpi'); if (mk) mk.parentNode.removeChild(mk); melden(); return; }
     if (b.getAttribute('data-lage')) {

@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/quickcheck-v7130.html';   /* v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
+const UI_URI = 'ui://dealpilot/quickcheck-v7140.html';   /* v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
 const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
 
 const rk = () => require('../rechenkerne');

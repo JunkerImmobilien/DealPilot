@@ -512,11 +512,14 @@ async function postfachAufruf(id, z, args, t0) {
   }
   const roh = postfach.hubDaten(r);
   if (!roh) return ende(false, postfach.hinweisErgebnis('kaputt', postfach.TEXT.kaputt));
+  /* v7140 · Zuordnung zu wartenden Akquise-Fällen auf dem Klartext, VOR der Pseudonymisierung; zurück geht nur der eigene Fall */
+  let faelle = [];
+  try { faelle = await require('./mcp/pipeline').mailsZuFaellen(z.user_id, postfach.rohMails(roh)); } catch (e) { faelle = []; }
   let sauber;
   try { sauber = await _pseudonymisieren(z, postfach.HUB_LISTE, true, roh, 'struktur'); } catch (e) { return ende(false, postfach.hinweisErgebnis('kaputt', 'Die Mailliste ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.')); }
   const schemas = {};
   x.stand.tools.forEach((w) => { if (w && w.inputSchema) schemas[w.name] = w.inputSchema; });
-  const e = postfach.aufbereiten(sauber, { filter: a.filter, werkzeuge: x.stand.tools.map((w) => w.name), schemas: schemas, produkt: x.stand.produkt && x.stand.produkt.name });
+  const e = postfach.aufbereiten(sauber, { filter: a.filter, werkzeuge: x.stand.tools.map((w) => w.name), schemas: schemas, produkt: x.stand.produkt && x.stand.produkt.name, faelle: faelle });
   return ende(true, postfach.antwort(e));
 }
 

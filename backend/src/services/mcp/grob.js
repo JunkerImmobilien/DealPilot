@@ -72,7 +72,10 @@ function art(v) { const s = String(v || '').toUpperCase().trim(); return ARTEN.i
 function ortskernSatz(a) {
   if (a && String(a.strasse || '').trim()) return null;
   const wo = String((a && a.ort) || '').trim();
-  return wo ? 'Lage angenommen: Ortskern von ' + wo + '. Grobeinschätzung, genauer mit der Anschrift.' : null;
+  if (!wo) return null;
+  /* v7140 · Marcel 09.12.2026: nennt die Anzeige ein Stadtgebiet („32049 Herford (Innenstadt)“), gilt das Stadtgebiet, sonst der Ortskern */
+  const teil = String((a && a.ortsteil) || '').trim();
+  return (teil ? 'Lage angenommen: Stadtgebiet ' + teil + ' in ' + wo : 'Lage angenommen: Ortskern von ' + wo) + '. Grobeinschätzung, genauer mit der Anschrift.';
 }
 
 /** Anzeige in eine einheitliche Form (Angaben aus Claude, Pipeline-Zeile oder ImmoMetrica-Angebot) */
@@ -88,7 +91,9 @@ function anzeigeAus(x) {
   const a = {
     titel: _t(x.titel, 160), link: /^https:\/\//.test(String(x.link || '')) ? String(x.link).slice(0, 1000) : null,
     kaufpreis: _z(x.kaufpreis), wohnflaeche: _z(x.wohnflaeche), nettokaltmiete_monat: _z(x.nettokaltmiete_monat),
-    plz: /^\d{5}$/.test(String(x.plz || '').trim()) ? String(x.plz).trim() : null, ort: _t(x.ort, 80),
+    plz: /^\d{5}$/.test(String(x.plz || '').trim()) ? String(x.plz).trim() : null, ort: _t(String(x.ort || '').replace(/\s*\([^)]*\)\s*$/, ''), 80),
+    zimmer: _z(x.zimmer),
+    ortsteil: _t(x.ortsteil, 80) || ((/\(([^)]+)\)\s*$/.exec(String(x.ort || '')) || [])[1] ? _t(/\(([^)]+)\)\s*$/.exec(String(x.ort))[1], 80) : null),
     strasse: _t(x.strasse, 120), hausnummer: _t(x.hausnummer, 12), objektart: art(x.objektart),
     baujahr: _z(x.baujahr) > 1700 ? Math.round(_z(x.baujahr)) : null, einheiten: _z(x.einheiten) > 0 ? Math.round(_z(x.einheiten)) : null,
     hausgeld_monat: _z(x.hausgeld_monat) > 0 ? _z(x.hausgeld_monat) : null,
@@ -111,7 +116,7 @@ function adresseZerlegen(s) {
   return o;
 }
 function _ausDp(dp, raw) {
-  return { kaufpreis: dp.kp, wohnflaeche: dp.wfl, nettokaltmiete_monat: dp.nkm, plz: dp.plz, ort: dp.ort, strasse: dp.str, hausnummer: dp.hnr, objektart: dp.objart,
+  return { kaufpreis: dp.kp, wohnflaeche: dp.wfl, nettokaltmiete_monat: dp.nkm, plz: dp.plz, ort: dp.ort, ortsteil: dp._ortsteil, zimmer: dp.zimmer, strasse: dp.str, hausnummer: dp.hnr, objektart: dp.objart,
     baujahr: dp.baujahr, einheiten: dp.einheiten, grundstueck_m2: dp.gsfl,
     hausgeld_monat: raw && raw.maintenance != null ? raw.maintenance : undefined };
 }
@@ -136,7 +141,7 @@ async function einschaetzen(ctx, an, g, kontext, opt) {
     qa.lageklasse = ['A', 'B', 'C'].indexOf(s) >= 0 ? s : 'B';
     annahmen.push('Lageklasse ' + qa.lageklasse + (s ? ' aus deinem Lageprofil' : ' (Vorgabe ohne eigenes Lageprofil)'));
   }
-  const ok = ortskernSatz(qa);
+  const ok = ortskernSatz(Object.assign({}, qa, { ortsteil: an.ortsteil }));   /* v7140 · Stadtgebiet aus der Anzeige */
   /* Bewirtschaftung bzw. Hausgeld und Anteil nicht umlagefähig wie die App */
   let hgGeschaetzt = false;
   if (!(qa.hausgeld_monat > 0) || qa.nicht_umlagefaehig_prozent == null) {
@@ -332,10 +337,14 @@ async function akquise_vormerken(ctx, a) {
     }
   }
   const neuStatus = z.status;
-  return { ok: true, art: 'vorgemerkt', wahl: wahl, pipeline_id: z.id, status: neuStatus, status_wort: P.STATUS_WORT[neuStatus] || neuStatus, fall: P.karte(z, ctx, false),
+  /* v7140 · Marcel 09.12.2026: Anfrage mit Kennung (DP-xxxxxx), die Antwort wird darüber zugeordnet */
+  const anfrage = wahl === 'anfragen' ? P.anfrageEntwurf(z) : null;
+  return { ok: true, art: 'vorgemerkt', wahl: wahl, pipeline_id: z.id, kennung: anfrage ? anfrage.kennung : undefined, status: neuStatus, status_wort: P.STATUS_WORT[neuStatus] || neuStatus, fall: P.karte(z, ctx, false),
+    anfrage: anfrage && !angefragt ? anfrage : undefined,
     hinweis: wahl === 'verwerfen' ? 'Verworfen und gemerkt, die Anzeige kommt nicht wieder als neu.'
-      : angefragt ? 'Steht auf Angefragt. Kommt das Exposé, ordnet DealPilot es diesem Fall zu (akquise_expose mit pipeline_id), dann folgt die Gegenprüfung.'
-        : 'Vorgemerkt. Die Anfrage beim Anbieter ist noch offen: der Nutzer schickt sie selbst, oder du mit der Chrome-Erweiterung nach seinem Ja. '
+      : angefragt ? 'Steht auf Angefragt (Kennung ' + (anfrage && anfrage.kennung) + '). Kommt das Exposé, ordnet DealPilot es über die Kennung bzw. die Zahlen diesem Fall zu, dann folgt die Gegenprüfung.'
+        : 'Vorgemerkt. Die Anfrage beim Anbieter ist noch offen: der Nutzer schickt sie selbst, oder du mit der Chrome-Erweiterung: Anzeige öffnen (anfrage.link), '
+          + 'Formular mit anfrage.text ausfüllen (Kennung ' + (anfrage && anfrage.kennung) + ' muss drinstehen), dem Nutzer zeigen, erst nach seinem ausdrücklichen Ja senden. '
           + 'Danach akquise_vormerken mit angefragt true und derselben pipeline_id.' };
 }
 
@@ -457,7 +466,7 @@ function markdown(e) {
 function art_(e) { return e && typeof e === 'object' && (e.art === 'grob' || e.art === 'gegenpruefung' || e.art === 'vorgemerkt') ? e.art : null; }
 
 /* ── Katalog ───────────────────────────────────────────────────────────── */
-const UI_URI = 'ui://dealpilot/akquise-v7120.html';
+const UI_URI = 'ui://dealpilot/akquise-v7140.html';   /* v7140 · Abschluss der Grobeinschätzung */
 const UI_DATEI = path.join(__dirname, 'ui', 'akquise.html');
 const UI_MIME = 'text/html;profile=mcp-app';
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-akquise', title: 'DealPilot Akquise', mimeType: UI_MIME,
@@ -468,7 +477,9 @@ const PID = { type: 'string', maxLength: 40, description: 'pipeline_id aus akqui
 const ANZEIGE = { type: 'object', additionalProperties: false, description: 'Angaben einer Anzeige, nur was dort steht', properties: {
   titel: { type: 'string', maxLength: 160, description: 'Titel der Anzeige' }, link: { type: 'string', maxLength: 1000, description: 'Link zur Anzeige (https)' },
   kaufpreis: { type: 'number', minimum: 0, description: 'Angebotspreis in Euro' }, wohnflaeche: { type: 'number', minimum: 0, description: 'Wohnfläche in m²' }, nettokaltmiete_monat: { type: 'number', minimum: 0, description: 'nur wenn die Anzeige sie nennt' },
-  plz: { type: 'string', maxLength: 5, description: 'Postleitzahl' }, ort: { type: 'string', maxLength: 80, description: 'Ort' }, strasse: { type: 'string', maxLength: 120, description: 'nur wenn die Anzeige sie nennt, sonst weglassen (dann Ortskern)' },
+  plz: { type: 'string', maxLength: 5, description: 'Postleitzahl' }, ort: { type: 'string', maxLength: 80, description: 'Ort' },
+  zimmer: { type: 'number', minimum: 0, maximum: 200, description: 'Zimmer laut Anzeige (hilft, das Exposé später zuzuordnen)' },
+  ortsteil: { type: 'string', maxLength: 80, description: 'Stadtgebiet bzw. Ortsteil, wenn die Anzeige nur ihn nennt (z. B. Innenstadt), sonst weglassen' }, strasse: { type: 'string', maxLength: 120, description: 'nur wenn die Anzeige sie nennt, sonst weglassen (dann Ortskern)' },
   hausnummer: { type: 'string', maxLength: 12, description: 'Hausnummer' }, objektart: { type: 'string', enum: ARTEN, description: 'Objektart' },
   baujahr: { type: 'integer', description: 'Baujahr' }, einheiten: { type: 'integer', minimum: 0, description: 'Wohnungen im Haus' },
   hausgeld_monat: { type: 'number', minimum: 0, description: 'nur wenn die Anzeige es nennt (bei Häusern: Bewirtschaftung)' },

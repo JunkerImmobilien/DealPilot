@@ -17,6 +17,9 @@
      5  Schwärzung vor dem Senden: expose_text_einlesen und leseEine (Hochlade-Weg) geben der KI nur geschwärzten Text.
         akquise_expose mit einlesen_vorgang liest erst bei Status fertig.
      6  Kein Portalname und kein „–“ bzw. „;“ in Kundentexten (Ausgaben und Ansicht akquise.html).
+     7  v7140: „Alle grob einschätzen“ aus den Angeboten (nur Speicher, höchstens 10), Exposé-Mail im Postfach dem wartenden Fall
+        zugeordnet (Klartext vor der Pseudonymisierung, nur eigener Fall zurück, lieber kein Hinweis als ein falscher),
+        „Unterlagen dazu hochladen“ im Quick-Check, Abschluss der Grobeinschätzung.
      Gegenproben: die Detektoren schlagen bei absichtlich falschen Eingaben an.
    Aufruf:  node tools/mcp-akquise-ablauf-pruefen.mjs     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
@@ -218,7 +221,115 @@ ok(regel20 && !PORTAL.test(regel20) && !/[–—]/.test(regel20), 'Regel (20) oh
 const PH = fs.readFileSync(B('services/mcp/ui/pipeline.html'), 'utf8');
 ok(/repeat\(auto-fit,minmax\(190px,1fr\)\)/.test(PH) && !/overflow-x:\s*auto/.test(PH), 'Pipeline bricht um statt waagrecht zu rollen');
 
+console.log('7 · v7140 Lücken der Demo: Alle grob einschätzen, Exposé-Mail zum Fall, Unterlagen aus dem Quick-Check, Abschluss');
+const IMO = require(B('services/mcp/immometrica.js'));
+const gA = IMO.grobAufruf('110695', [{ angebot_id: '1' }, { angebot_id: '2', in_dealpilot: true }, { angebot_id: '3' }]);
+ok(gA && gA.name === 'akquise_grobeinschaetzung' && gA.arguments.suche_id === '110695' && gA.arguments.angebot_ids.join(',') === '1,3' && gA.wort === 'Alle 2 grob einschätzen',
+  'Angebote: grob_aufruf nimmt nur Angebote, die noch nicht in DealPilot sind');
+const viele = Array.from({ length: 14 }, (_, i) => ({ angebot_id: String(i + 1) }));
+ok(IMO.grobAufruf('1', viele).arguments.angebot_ids.length === IMO.GROB_MAX && IMO.GROB_MAX === 10, 'Angebote: höchstens 10 auf einmal (Grenze der Grobeinschätzung)');
+ok(IMO.grobAufruf('1', [{ angebot_id: '9', in_dealpilot: true }]) === undefined && IMO.grobAufruf('1', []) === undefined, 'Angebote: alles schon in DealPilot bzw. leer → kein Knopf');
+const IMOJS = fs.readFileSync(B('services/mcp/immometrica.js'), 'utf8');
+ok((IMOJS.match(/ansicht: 'angebote'[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*grob_aufruf: grobAufruf/g) || []).length === 2 || (IMOJS.match(/grob_aufruf: grobAufruf\(a\.suche_id, liste\.slice\(0, max\)\)/g) || []).length === 2,
+  'Angebote: grob_aufruf an beiden Listen (aus dem Speicher und nach dem Abruf), nicht am Einzelangebot');
+const GROBJS = fs.readFileSync(B('services/mcp/grob.js'), 'utf8');
+ok(/cacheAngebot\(/.test(GROBJS) && !/getResults|immometrica_angebote'\s*,/.test(GROBJS), 'Grobeinschätzung mit suche_id liest nur den 24-Stunden-Speicher, nie einen Abruf');
+const EHTML = fs.readFileSync(B('services/mcp/ui/eingabe.html'), 'utf8');
+ok(/id="grob"/.test(EHTML) && /nachricht\('Schätz diese/.test(EHTML) && /akquise_grobeinschaetzung mit suche_id/.test(EHTML) && /Kein neuer Abruf/.test(EHTML),
+  'Ansicht Angebote: Knopf „Alle grob einschätzen“ bittet im Chat um akquise_grobeinschaetzung, kein Abruf');
+
+const P7 = require(B('services/mcp/pipeline.js'));
+const FL = [
+  { id: 'p1', status: 'angeschrieben', titel: 'Eigentumswohnung, 3 Zimmer', adresse: '32657 Lemgo', ereignisse: [{ am: '2026-12-03T10:00:00.000Z', art: 'vorgemerkt', text: 'Beim Anbieter angefragt, Exposé erbeten (Grobeinschätzung Score 63)' }] },
+  { id: 'p2', status: 'angeschrieben', titel: 'Mehrfamilienhaus mit 6 Wohnungen', adresse: 'Musterstraße 12, 32052 Herford', inserat_link: 'https://example.test/expose/998877', ereignisse: [] },
+  { id: 'p3', status: 'treffer', titel: 'Eigentumswohnung, 2 Zimmer', adresse: 'Beispielweg 7, 33602 Bielefeld', immometrica_id: '4455667', ereignisse: [] }];
+const m1 = P7.mailFall({ betreff: 'Ihre Anfrage: Eigentumswohnung in Lemgo', vorschau: 'anbei das Exposé', art: 'expose', anhaenge: [{ name: 'Expose.pdf' }] }, FL);
+ok(m1 && m1.fall && m1.fall.id === 'p1' && m1.ueber === 'zahlen' && m1.sicher === false && m1.treffer.join(',') === 'Ort,Objektart' && m1.guete === 'mittel', 'Mail „Eigentumswohnung in Lemgo“ → Fall Lemgo, vermutlich (Ort und Objektart, klar vor dem nächsten)');
+const f1 = P7.mailFallForm(m1);
+ok(f1 && /^Gehört vermutlich zu Eigentumswohnung, 3 Zimmer in Lemgo, angefragt am 03\.12\. \(gleich: Ort, Objektart\)$/.test(f1.text) && f1.angefragt_am && f1.status_wort === 'Angefragt', 'Kurzform: „Gehört vermutlich zu … in Lemgo, angefragt am 03.12. (gleich: Ort, Objektart)“ (' + (f1 && f1.text) + ')');
+ok(f1 && Object.keys(f1).every((k) => ['pipeline_id', 'titel', 'ort', 'status', 'status_wort', 'angefragt_am', 'zugeordnet_ueber', 'sicher', 'text', 'kennung', 'treffer', 'guete', 'rueckfrage', 'kandidaten'].indexOf(k) >= 0), 'Kurzform trägt nur eigene Fallangaben, nichts aus der Mail');
+const m2 = P7.mailFall({ betreff: 'Unterlagen Musterstr. 12', anhaenge: ['Expose_MFH.pdf'] }, FL);
+ok(m2 && m2.fall.id === 'p2' && m2.ueber === 'anschrift' && m2.sicher === true, 'Straße der Anschrift im Betreff → Fall Herford, sicher');
+const m3 = P7.mailFall({ betreff: 'Ihr Interesse', vorschau: 'Link: https://example.test/expose/998877', art: 'anfrage' }, FL);
+ok(m3 && m3.fall.id === 'p2' && m3.ueber === 'inserat', 'Inseratslink im Text → Fall, sicher');
+const m4 = P7.mailFall({ betreff: 'Objekt 4455667, Exposé anbei', art: 'expose' }, FL);
+ok(m4 && m4.fall.id === 'p3' && m4.ueber === 'inserat', 'Inserats-Id im Betreff → Fall (auch vorgemerkt, noch nicht angefragt)');
+const m5 = P7.mailFall({ betreff: 'Exposé zum Objekt in 33602', art: 'expose' }, FL);
+ok(m5 && m5.rueckfrage === true && m5.kandidaten.length === 1 && m5.kandidaten[0].fall.id === 'p3' && /^Gehört das zu .* Übereinstimmung nur bei PLZ\. Bitte sag/.test(P7.mailFallForm(m5).text), 'Nur die PLZ passt: Rückfrage mit dem einen Kandidaten, keine Zuordnung');
+const UID = 'a1b2c3d4-0000-4000-8000-000000000001';
+ok(P7.kennung(UID) === 'DP-A1B2C3' && P7.kennung('p1') === null, 'Kennung aus der pipeline_id: DP-A1B2C3');
+const FK = FL.concat([{ id: UID, status: 'angeschrieben', titel: 'Zweifamilienhaus mit Garten', adresse: '32423 Minden', kaufpreis: 349000, wohnflaeche: 196, ereignisse: [] }]);
+const mk = P7.mailFall({ betreff: 'AW: Anfrage Exposé Zweifamilienhaus (dp-a1b2c3)', vorschau: 'gern anbei' }, FK);
+ok(mk && mk.fall && mk.fall.id === UID && mk.ueber === 'kennung' && mk.sicher === true, 'Kennung im Betreff (auch klein geschrieben) → Fall sicher, vor allen anderen Merkmalen');
+ok(/\(Kennung DP-A1B2C3\)$/.test(P7.mailFallForm(mk).text), 'Kurzform nennt die Kennung');
+const zh = P7.zahlenAus('ETW 68,5 m², 3 Zimmer, Kaufpreis 129.000 €, 32657 Lemgo, Hausgeld 290 €, Baujahr 1972');
+ok(zh.preise.join() === '129000' && zh.flaechen.join() === '68.5' && zh.zimmer.join() === '3' && zh.plz.join() === '32657', 'Zahlen aus der Mail: Preis, Fläche, Zimmer, PLZ (Hausgeld und Baujahr nicht)');
+const FZ = [{ id: 'z1', status: 'angeschrieben', titel: 'Eigentumswohnung', adresse: '32657 Lemgo', kaufpreis: 129000, wohnflaeche: 68, daten: { anzeige: { zimmer: 3 } } },
+  { id: 'z2', status: 'angeschrieben', titel: 'Eigentumswohnung', adresse: '32657 Lemgo', kaufpreis: 189000, wohnflaeche: 90 }];
+const mz = P7.mailFall({ betreff: 'Exposé', vorschau: 'Wohnung 68 m², 3 Zimmer, Kaufpreis 129.000 €, 32657 Lemgo', art: 'expose' }, FZ);
+ok(mz && mz.fall && mz.fall.id === 'z1' && mz.ueber === 'zahlen' && mz.guete === 'hoch' && ['Kaufpreis', 'Wohnfläche', 'Zimmer', 'PLZ'].every((x) => mz.treffer.indexOf(x) >= 0), 'Zahlen: Preis, Fläche, Zimmer, PLZ → der richtige von zwei Fällen im selben Ort, Güte hoch');
+ok(!/\d+ ?%/.test(JSON.stringify(P7.mailFallForm(mz))), 'Keine erfundene Prozent-Wahrscheinlichkeit, genannt wird, was übereinstimmt');
+const AE = P7.anfrageEntwurf({ id: UID, titel: 'Zweifamilienhaus mit Garten', adresse: '32423 Minden', inserat_link: 'https://example.test/expose/1' });
+ok(AE && AE.kennung === 'DP-A1B2C3' && /DP-A1B2C3/.test(AE.betreff) && /Bitte lassen|bitte lassen Sie mir das Exposé/.test(AE.text) && /Kennung DP-A1B2C3/.test(AE.text) && AE.link && /ausdrücklichen Ja/.test(AE.senden),
+  'Anfrage-Entwurf: Betreff und Text mit Kennung, Link, Senden erst nach dem Ja');
+ok(strichSemi([AE.text, AE.betreff, AE.absender, AE.senden]).length === 0 && portale([AE.text]).length === 0 && !/@/.test(JSON.stringify(AE)), 'Anfrage-Entwurf ohne „–“, „;“, Portalnamen und ohne Mailadresse');
+ok(P7.karte({ id: UID, status: 'angeschrieben', quelle: 'manuell', daten: {}, ereignisse: [] }, null, false).kennung === 'DP-A1B2C3', 'Pipeline-Karte zeigt die Kennung');
+const GJ = fs.readFileSync(B('services/mcp/grob.js'), 'utf8');
+ok(/const anfrage = wahl === 'anfragen' \? P\.anfrageEntwurf\(z\)/.test(GJ) && /anfrage: anfrage && !angefragt/.test(GJ), 'akquise_vormerken (anfragen) liefert den Anfrage-Entwurf mit Kennung');
+ok(/Kennung ' \+ ken/.test(AHTML) && /mit der Kennung/.test(AHTML), 'Ansicht: „Anfrage vorbereiten“ trägt die Kennung in den Chat');
+const POOLK = []; const altQK = POOL._q;
+POOL._q = async (sql, w) => { POOLK.push({ sql: sql, w: w }); return { rowCount: 0, rows: [] }; };
+try { await P7.exposeZuordnen({ userId: 'u-pruefer' }, { betreff: 'AW: Exposé (DP-A1B2C3)' }, { eckdaten: {}, vorgang: null }); } catch (e) { /* nach der Kennung geht es mit anderen Abfragen weiter */ }
+const kq = POOLK.find((x) => /replace\(id::text/.test(x.sql));
+ok(kq && kq.w[1] === 'a1b2c3%' && /user_id = \$1/.test(kq.sql) && kq.w[0] === 'u-pruefer', 'Exposé-Zuordnung (akquise_expose) sucht zuerst die Kennung aus dem Betreff, nur im eigenen Konto');
+POOL._q = altQK;
+const AKJS = fs.readFileSync(B('services/mcp/akquise.js'), 'utf8');
+ok(/betreff: \{ type: 'string', maxLength: 300/.test(AKJS), 'akquise_expose nimmt den Betreff der Mail an (für die Kennung)');
+const MP = require(B('services/immometricaMapping.js'));
+const pa = MP.parseAddr({ address_raw: '32049 Herford (Innenstadt)' }), pb = MP.parseAddr({ address_raw: '32469 Petershagen (Petershagen)' });
+ok(pa.ort === 'Herford' && pa.ortsteil === 'Innenstadt' && pb.ort === 'Petershagen' && !pb.ortsteil, 'Anschrift „32049 Herford (Innenstadt)“: Ort Herford, Stadtgebiet Innenstadt (Wiederholung des Orts zählt nicht)');
+ok(MP.mapToDp({ address_raw: '32049 Herford (Innenstadt)', platforms: [] })._ortsteil === 'Innenstadt', 'Mapping reicht das Stadtgebiet als _ortsteil weiter');
+ok(GR.ortskernSatz({ ort: 'Herford', ortsteil: 'Innenstadt' }) === 'Lage angenommen: Stadtgebiet Innenstadt in Herford. Grobeinschätzung, genauer mit der Anschrift.'
+  && GR.ortskernSatz({ ort: 'Herford', ortsteil: 'Innenstadt', strasse: 'Hansastr.' }) == null, 'Stadtgebiet aus der Anzeige: „Lage angenommen: Stadtgebiet Innenstadt in Herford“, mit Straße kein Satz');
+ok(/ortskernSatz\(Object\.assign\(\{\}, qa, \{ ortsteil: an\.ortsteil \}\)\)/.test(GJ) && /ortsteil: dp\._ortsteil/.test(GJ), 'Grobeinschätzung reicht das Stadtgebiet der Anzeige bis zum Satz durch');
+const POOL7 = []; const altQ = POOL._q;
+POOL._q = async (sql, w) => { POOL7.push({ sql: sql, w: w }); return /FROM akquise_pipeline/.test(sql) ? { rowCount: FL.length, rows: FL } : { rowCount: 0, rows: [] }; };
+const zuo = await P7.mailsZuFaellen('u-pruefer', [{ betreff: 'Ihre Anfrage: Eigentumswohnung in Lemgo', art: 'expose' }, { betreff: 'Angebot Dachrinne', anhaenge: ['Angebot.pdf'] }]);
+const sq = POOL7.find((x) => /FROM akquise_pipeline/.test(x.sql));
+ok(sq && /user_id = \$1/.test(sq.sql) && sq.w[0] === 'u-pruefer' && JSON.stringify(sq.w[1]) === JSON.stringify(['treffer', 'angeschrieben']), 'Nur eigene, wartende Fälle (treffer, angeschrieben), nie geprüfte oder entschiedene');
+ok(zuo.length === 2 && zuo[0] && zuo[0].pipeline_id === 'p1' && zuo[1] === undefined, 'Liste: Lemgo-Mail zugeordnet, Handwerker-Angebot nicht');
+POOL._q = async () => { throw new Error('DB weg'); };
+ok(Array.isArray(await P7.mailsZuFaellen('u-pruefer', [{ betreff: 'x' }])), 'Datenbankfehler: Postfach kommt trotzdem, nur ohne Zuordnung');
+POOL._q = altQ;
+const PF7 = require(B('services/mcp/postfach.js'));
+const pe = PF7.aufbereiten({ mails: [{ nr: 1, betreff: 'Ihre Anfrage: Eigentumswohnung in Lemgo', von: '[Name 1]', art: 'expose', anhaenge: ['Expose.pdf'] }, { nr: 2, betreff: 'Rückfrage', von: '[Name 2]' }] },
+  { faelle: [P7.mailFallForm(m1), undefined] });
+ok(pe.mails[0].akquise_fall && pe.mails[0].akquise_fall.pipeline_id === 'p1' && !pe.mails[1].akquise_fall && pe.anzahl.zu_faellen === 1, 'Postfach: Fall an der richtigen Mail, Zählung zu_faellen');
+ok(/Eine Mail gehört vermutlich zu einem angefragten Akquise-Fall: Eigentumswohnung, 3 Zimmer in Lemgo\./.test(pe.so_sagen) && strichSemi([pe.so_sagen]).length === 0, 'Postfach so_sagen nennt den Fall (' + pe.so_sagen.slice(-80) + ')');
+ok(/Gehört vermutlich zu/.test(PF7.markdown(pe)), 'Postfach-Tabelle (ohne Ansicht) nennt den Fall');
+ok(PF7.rohMails({ mails: [null, { a: 1 }, 'x', { b: 2 }] }).length === 2, 'rohMails zählt wie aufbereiten (nur Objekte), damit Klartext und Pseudonym-Liste gleich laufen');
+const iZu = RPCJS.indexOf('mailsZuFaellen(z.user_id, postfach.rohMails(roh))'), iPs = RPCJS.indexOf("_pseudonymisieren(z, postfach.HUB_LISTE, true, roh, 'struktur')");
+ok(iZu > 0 && iPs > iZu && /faelle: faelle \}\);\s*\r?\n\s*return ende\(true, postfach\.antwort\(e\)\)/.test(RPCJS), 'mcpRpc: Zuordnung auf dem Klartext vor der Pseudonymisierung, an die Liste nur der eigene Fall');
+const PFH = fs.readFileSync(B('services/mcp/ui/postfach.html'), 'utf8');
+ok(/badge fall/.test(PFH) && /class="fallzeile"/.test(PFH) && /Exposé an DealPilot“ wird es ausgelesen und dem Fall zugeordnet/.test(PFH), 'Ansicht Postfach: Marke „Angefragter Fall“ und Zeile in der Mail');
+const QH = fs.readFileSync(B('services/mcp/ui/quickcheck.html'), 'utf8');
+ok(/data-unterlagen="1">Unterlagen dazu hochladen/.test(QH) && /unterlagen_hochladen mit neu true/.test(QH) && /akquise_expose \(einlesen_vorgang\)/.test(QH), 'Ansicht Quick-Check: „Unterlagen dazu hochladen“ → Hochlade-Link, dann akquise_expose');
+ok(/function abschluss\(e\)/.test(AHTML) && /in der Pipeline vorgemerkt/.test(AHTML) && /ordnet DealPilot es dem Fall zu/.test(AHTML), 'Ansicht Grobeinschätzung: Abschluss, wenn alle Anzeigen entschieden sind');
+const neueTexte = [EHTML.match(/'Schätz diese[^\n]*/)[0], (PFH.match(/<b>Akquise<\/b>[^\n]*/) || [''])[0], (QH.match(/'Ich habe Unterlagen[^\n]*\n[^\n]*\n[^\n]*/) || [''])[0]];
+ok(strichSemi(neueTexte).length === 0 && portale(neueTexte).length === 0, 'neue Kundentexte ohne „–“, „;“ und Portalnamen');
+const uriVon = (datei) => (fs.readFileSync(B('services/mcp/' + datei), 'utf8').match(/const UI_URI = '([^']+)'/) || [])[1];
+ok(['grob.js', 'quickcheck.js', 'eingabe.js', 'postfach.js'].every((d) => /-v7140\.html$/.test(uriVon(d) || '')), 'geänderte Ansichten tragen den neuen Namen v7140 (Akquise, Quick-Check, Eingabe, Postfach)');
+
 console.log('Gegenproben');
+const zweiL = P7.mailFall({ betreff: 'Ihre Anfrage: Eigentumswohnung in Lemgo', art: 'expose' }, FL.concat([{ id: 'p4', status: 'angeschrieben', titel: 'Eigentumswohnung mit Garten', adresse: '32657 Lemgo', ereignisse: [] }]));
+ok(zweiL && zweiL.rueckfrage === true && zweiL.kandidaten.length === 2 && !zweiL.fall, 'Gegenprobe: zwei gleich gute Fälle in Lemgo → Rückfrage mit beiden statt Raten');
+ok(P7.mailFall({ betreff: 'Immobilien-Newsletter: Neues aus Lemgo', art: 'newsletter' }, FL) === null, 'Gegenprobe: Newsletter wird nie einem Fall zugeordnet');
+ok(P7.mailFall({ betreff: 'Exposé Lemgoer Straße 4', art: 'expose' }, FL.slice(0, 1)) === null, 'Gegenprobe: „Lemgoer“ ist nicht der Ort Lemgo');
+ok(P7.mailFall({ betreff: 'Angebot Dachrinne', anhaenge: ['Angebot.pdf'] }, FL) === null, 'Gegenprobe: Mail ohne Bezug bleibt ohne Fall');
+const zweiP = P7.mailFall({ betreff: 'Exposé 33602 und 32052', art: 'expose' }, [{ id: 'a', adresse: '33602 Bielefeld' }, { id: 'b', adresse: '33602 Bielefeld' }]);
+ok(zweiP && zweiP.rueckfrage === true && !zweiP.fall, 'Gegenprobe: dieselbe PLZ bei zwei Fällen → Rückfrage, keine Zuordnung');
+ok(P7.mailFall({ betreff: 'Kaufpreis 129.000 €', art: 'expose' }, [{ id: 'a', adresse: '32657 Lemgo', kaufpreis: 150000 }]) === null, 'Gegenprobe: Preis 14 % daneben zählt nicht');
+ok(P7.mailFall({ betreff: 'Ihre Anfrage DP-FFFFFF', art: 'anfrage' }, FL) === null || P7.mailFall({ betreff: 'Ihre Anfrage DP-FFFFFF', art: 'anfrage' }, FL).ueber !== 'kennung', 'Gegenprobe: fremde Kennung ordnet nichts zu');
 ok(strichSemi(['Score fällt – bitte prüfen']).length === 1 && strichSemi(['Kaufpreis; Miete']).length === 1 && strichSemi(['Score 62, Solide.']).length === 0, 'Detektor „–“/„;“ schlägt an und schweigt bei sauberem Text');
 ok(portale(['Anzeige auf ImmoScout24']).length === 1 && portale(['Anzeige bei Kleinanzeigen']).length === 1 && portale(['Anzeige A']).length === 0, 'Detektor Portalname schlägt an');
 ok(hatSchluessel({ karten: [{ offerte: null }] }, 'offerte'), 'Detektor Offerte findet auch eine leere Offerte');

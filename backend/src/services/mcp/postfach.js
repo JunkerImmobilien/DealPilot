@@ -24,7 +24,7 @@ const path = require('path');
 
 const NAME = 'postfach';
 const HUB_LISTE = 'mails';
-const UI_URI = 'ui://dealpilot/postfach-v6400.html';   /* v6140c · Mail-Datum in Berliner Zeit, neuer Name */
+const UI_URI = 'ui://dealpilot/postfach-v7140.html';   /* v7140 · Mail eines angefragten Akquise-Falls markiert */   /* v6140c · Mail-Datum in Berliner Zeit, neuer Name */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'postfach.html');
 const MAX_STUNDEN = 336;
@@ -134,15 +134,22 @@ function zeitraumText(st) {
   return 'in den letzten ' + st + ' Stunden';
 }
 
+/** Mails der Hub-Liste in der Reihenfolge, die aufbereiten zeigt (Klartext und pseudonymisiert gleich gezählt) */
+function rohMails(r) { return (r && Array.isArray(r.mails) ? r.mails : []).filter((m) => m && typeof m === 'object').slice(0, 50); }
+
 /** Hub-Liste (schon pseudonymisiert) → Ergebnis für Text, structuredContent und Ansicht. */
 function aufbereiten(roh, opt) {
   opt = opt || {};
   const r = roh && typeof roh === 'object' ? roh : {};
   const filter = opt.filter || { stunden: 24, nur_unbeantwortet: false, postfach: null, ordner: null };
   const verfuegbar = Array.isArray(opt.werkzeuge) ? opt.werkzeuge : [];
-  const mails = (Array.isArray(r.mails) ? r.mails : []).filter((m) => m && typeof m === 'object').slice(0, 50).map(mailForm);
+  const mails = rohMails(r).map(mailForm);
+  /* v7140 · Zuordnung zu wartenden Akquise-Fällen (pipeline.mailsZuFaellen, gleiche Reihenfolge wie rohMails) */
+  const faelle = Array.isArray(opt.faelle) ? opt.faelle : [];
+  mails.forEach((m, i) => { if (faelle[i] && faelle[i].pipeline_id) m.akquise_fall = faelle[i]; });
   const anzahl = { mails: mails.length, ungelesen: mails.filter((m) => !m.gelesen).length, unbeantwortet: mails.filter((m) => m.unbeantwortet).length,
-    mit_anhang: mails.filter((m) => m.anhaenge.length).length, exposes: mails.filter((m) => m.ist_expose).length };
+    mit_anhang: mails.filter((m) => m.anhaenge.length).length, exposes: mails.filter((m) => m.ist_expose).length,
+    zu_faellen: mails.filter((m) => m.akquise_fall).length };
   const aktionen = {};
   Object.keys(AKTIONEN).forEach((k) => { if (verfuegbar.indexOf(AKTIONEN[k]) >= 0) aktionen[k] = 'hub_' + AKTIONEN[k]; });
   /* Feldnamen von entwurf_senden bzw. entwurf_aendern aus dem Schema des Hubs (die Ansicht kennt keine Schemata) */
@@ -182,6 +189,14 @@ function soSagen(e) {
     const von = []; ex.forEach((m) => { if (von.indexOf(m.von_text) < 0) von.push(m.von_text); });
     s += ' ' + (ex.length === 1 ? 'Eine' : (_zahl(ex.length).charAt(0).toUpperCase() + _zahl(ex.length).slice(1))) + ' mit Exposé von ' + _liste(von.slice(0, 3)) + (von.length > 3 ? ' und weiteren' : '') + '.';
   }
+  const zf = e.mails.filter((m) => m.akquise_fall && !m.akquise_fall.rueckfrage);
+  const rf = e.mails.filter((m) => m.akquise_fall && m.akquise_fall.rueckfrage);
+  if (rf.length) s += ' Bei ' + (rf.length === 1 ? 'einer Mail' : _zahl(rf.length) + ' Mails') + ' ist unklar, zu welchem angefragten Fall sie gehört, bitte nachfragen.';
+  if (zf.length) {
+    s += ' ' + (zf.length === 1 ? 'Eine Mail gehört' : (_zahl(zf.length).charAt(0).toUpperCase() + _zahl(zf.length).slice(1)) + ' Mails gehören')
+      + (zf.every((m) => m.akquise_fall.sicher) ? '' : ' vermutlich') + ' zu ' + (zf.length === 1 ? 'einem angefragten Akquise-Fall' : 'angefragten Akquise-Fällen') + ': '
+      + _liste(zf.slice(0, 3).map((m) => m.akquise_fall.titel + (m.akquise_fall.ort && m.akquise_fall.titel.indexOf(m.akquise_fall.ort) < 0 ? ' in ' + m.akquise_fall.ort : ''))) + '.';
+  }
   if (n >= e.hoechstens) s += ' Gezeigt werden die neuesten ' + e.hoechstens + '.';
   return s;
 }
@@ -193,7 +208,7 @@ function markdown(e) {
   let s = '**Postfach** (' + e.produkt + ', ' + e.zeitraum_text + ')\n\n' + e.so_sagen + '\n\n';
   if (e.mails.length) {
     s += '| Nr | Datum | Von | Betreff | Art | Anhänge | Stand |\n|---|---|---|---|---|---|---|\n'
-      + e.mails.map((m) => '| ' + [m.nr, m.datum_text, m.von_text, m.betreff, m.art_text, m.anhaenge.length ? m.anhaenge.map((a) => a.name).join(', ') : '',
+      + e.mails.map((m) => '| ' + [m.nr, m.datum_text, m.von_text, m.betreff, [m.art_text, m.akquise_fall ? m.akquise_fall.text : null].filter(Boolean).join(', '), m.anhaenge.length ? m.anhaenge.map((a) => a.name).join(', ') : '',
         [m.gelesen ? 'gelesen' : 'ungelesen', m.unbeantwortet ? 'unbeantwortet' : null].filter(Boolean).join(', ')].map(_zelle).join(' | ') + ' |').join('\n') + '\n\n';
   } else s += 'Keine Mails.\n\n';
   const akt = Object.keys(e.aktionen || {}).map((k) => e.aktionen[k]);
@@ -232,4 +247,4 @@ function hubDaten(r) {
 }
 
 module.exports = { NAME, HUB_LISTE, UI_URI, UI_MIME, AKTIONEN, ART_TEXT, PARAMETER, AUSGABE, RESSOURCE, TEXT, MAX_STUNDEN, eintrag, uiHtml,
-  ressourceLesen, argumente, aufbereiten, mailForm, soSagen, markdown, antwort, hinweisErgebnis, hubDaten, datumText, zeitraumText };
+  ressourceLesen, argumente, aufbereiten, rohMails, mailForm, soSagen, markdown, antwort, hinweisErgebnis, hubDaten, datumText, zeitraumText };
