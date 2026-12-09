@@ -469,7 +469,10 @@ async function exposeZuordnen(ctx, args, erg) {
   const name = r.adresse || r.titel || 'dem Objekt';
   const saetze = g && Array.isArray(g.saetze) ? g.saetze : [];
   const notiz = [saetze.join(' '), erg.offerte ? 'Offerte: ' + euro(erg.offerte.preis) + ' (Entwurf, nicht gesendet).' : '',
-    !gerechnet && Array.isArray(erg.fehlende_angaben) && erg.fehlende_angaben.length ? 'Es fehlen: ' + erg.fehlende_angaben.map((f) => f.wort || f.feld).slice(0, 6).join(', ') + '.' : '',
+    /* v7210 · gemessen im Dreh 09.12.2026: fehlende_angaben sind Wörter („Kaufpreis“), keine Objekte, die Hub-Notiz las „Es fehlen: , .“.
+       Steht es schon im Gesamturteil („fehlen Kaufpreis, PLZ“), entfällt der Satz ganz. */
+    !gerechnet && Array.isArray(erg.fehlende_angaben) && erg.fehlende_angaben.length && !/fehlen/.test(saetze.join(' '))
+      ? 'Es fehlen: ' + erg.fehlende_angaben.map((f) => (typeof f === 'string' ? f : f && (f.wort || f.feld)) || '').filter(Boolean).slice(0, 6).join(', ') + '.' : '',
     'Akquise-Fall ' + r.id + '.'].filter(Boolean).join(' ');
   /* v6150b · Hub 0.43.0: status_bei_erledigt / entscheidung_bei_erledigt bewusst WEGGELASSEN (BEI_ERLEDIGT.wie_weiter, .angaben):
      „Wie weiter mit …?“ ist die Entscheidung anlegen oder verwerfen, die trifft Marcel ausdrücklich (anlegen braucht ein Objekt mit eigener
