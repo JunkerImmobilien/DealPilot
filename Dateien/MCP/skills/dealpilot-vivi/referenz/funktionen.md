@@ -109,6 +109,7 @@ Zeig diese Liste, wenn der Nutzer fragt „was kann DealPilot?“ oder „welche
 | `marktpreis_ohne_objekt_abrufen` | kostet | Marktpreisindikation ohne Objekt abrufen |
 | `marktmiete` | lesen | Marktmiete |
 | `mietspiegel` | lesen | Mietspiegel und ortsübliche Vergleichsmiete |
+| `wohnung_bewerten` | lesen | Wohnung bewerten, auch nur mit der Adresse: Karte, Kauf- und Mietpreise je m², Vergleichsmiete mit Aufbau, Bewertungsstufen |
 | `miettabelle` | lesen | Vergleichsmiete nach Baujahr und Größe |
 | `potenzial_lesen` | lesen | Mietpotenzial eines Objekts |
 | `soll_ist_lesen` | lesen | Plan beim Kauf gegen Ist |

@@ -775,6 +775,7 @@ require('./mcp/immometrica').registrieren(EIGENE);   /* v6080 · ImmoMetrica: Su
 require('./mcp/gefuehrt').registrieren(EIGENE);   /* v6080 · geführte Eingabe der App (services/mcp/gefuehrt.js) */
 require('./mcp/mieterhoehung').registrieren(EIGENE);   /* v6240 · Mietleiter und Mieterhöhung eintragen, Kern mietpotenzial-kern (services/mcp/mieterhoehung.js) */
 require('./mcp/pipeline').registrieren(EIGENE);   /* v6150 · Akquise-Pipeline: Status setzen, verwerfen, Fall anlegen (services/mcp/pipeline.js) */
+require('./mcp/bewertung').registrieren(EIGENE);   /* v7220 · wohnung_bewerten: Lage, Kauf- und Mietpreise je m², Vergleichsmiete mit Aufbau und Investor-Ansatz, Stufen 1 bis 3, Ansicht (services/mcp/bewertung.js) */
 require('./mcp/grob').registrieren(EIGENE);   /* v7120 · Akquise: Grobeinschätzung mehrerer Anzeigen, vormerken, Gegenprüfung Anzeige gegen Exposé (services/mcp/grob.js) */
 require('./mcp/waechter').registrieren(EIGENE);   /* v6150 · ImmoMetrica-Wächter je Suchauftrag (services/mcp/waechter.js) */
 require('./mcp/linien').registrieren(EIGENE);

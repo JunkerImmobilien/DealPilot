@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   tools/mcp-bewertung-pruefen.mjs — v7220 · Claude-Connector, Werkzeug wohnung_bewerten (services/mcp/bewertung.js)
+   Ohne Datenbank und ohne Netz, an den ECHTEN Dateien: das mb-Backend und die Haupt-App-Datenbank sind nachgebaut
+   (_setzeDeps), Pflichtangaben je Stufe kommen aus dem echten telegramMarktService.fehlendeAngaben und dem echten
+   agentWerkzeuge._freiAus, Mietspiegel-Helfer (routeAnfrage, _wohnung, _mietspiegelKopf) echt.
+   Prüft:
+     A  Verdrahtung: Werkzeug registriert (eine Zeile mcpWerkzeuge.js), Ansicht in visuell.js (ANSICHT_FUER, RESSOURCEN,
+        ressourceLesen, markdown), Kartenbild nur in _meta, Server-Anweisung nennt wohnung_bewerten, SERVER_VERSION 7220.
+     B  Nur Adresse: Kauf-Spanne aus den amtlichen Durchschnittspreisen, Miet-Spanne aus der Miettabelle, Stufe 1 nicht
+        abrufbar mit den fehlenden Angaben, Stufen 2 und 3 brauchen ein Objekt (objekt_anlegen), Rückfragen.
+     C  Adresse mit Angaben: Stufe 1 abrufbar, nächster Schritt marktpreis_ohne_objekt (Preisansage, nie _abrufen),
+        Vergleichsmiete mit Treppe (jede Stufe = vorige + Änderung, Ergebnis = Vergleichsmiete der Route), Investor-Ansatz.
+     D  Objekt: Stufen aus fehlendeAngaben, nächster Schritt marktbericht_preis mit stufe, fremdes Objekt abgewiesen.
+     E  M8: gesperrter Gemeinde-Mietspiegel, kein Tabellenfeld, keine Zu-/Abschlagsbeträge, ein Wert. mb-Backend löscht
+        feld_basis/bausteine im Einzelwertfall (Quelltext).
+     F  Kontingent: kein _abrufen-Aufruf, kein merkeAngebot, keine Preiszahl. Texte ohne Gedankenstrich und Semikolon,
+        keine Portal- und Anbieternamen (Modul, Ansicht, Markdown).
+     G  Gegenproben: Treppenprüfung schlägt bei falscher Änderung an, M8-Prüfung bei freier Antwort, Kartenprüfung bei
+        einer fremden Bildadresse.
+   Aufruf:  node tools/mcp-bewertung-pruefen.mjs     RC=0 sauber
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+import fs from 'node:fs';
+import path from 'node:path';
+import Module, { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+let n = 0, fehler = 0;
+function ok(b, t) { n++; if (!b) fehler++; console.log((b ? '  ok  ' : '  ROT ') + t); return b; }
+const lies = (p) => fs.readFileSync(path.join(WURZEL, p), 'utf8');
+const POOL = { query: async () => ({ rows: [], rowCount: 0 }) };
+const origLoad = Module._load;
+Module._load = function (req) {
+  if (/[\\/]db[\\/]pool(\.js)?$/.test(req) || req === '../db/pool' || req === '../../db/pool' || req === './pool') return POOL;
+  if (!req.startsWith('.') && !req.startsWith('node:') && !Module.isBuiltin(req) && !path.isAbsolute(req)) {
+    try { return origLoad.apply(this, arguments); } catch (e) {
+      if (req === 'dotenv') return { config: () => ({ parsed: {} }) };
+      const leer = new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undefined : leer), apply: () => leer, construct: () => leer });
+      return leer;
+    }
+  }
+  return origLoad.apply(this, arguments);
+};
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'pruefer';
+const B = (p) => path.join(WURZEL, 'backend', 'src', p);
+const BW = require(B('services/mcp/bewertung.js'));
+const V = require(B('services/mcp/visuell.js'));
+
+/* ── Nachbau mb-Backend (Werte wie auf Staging gemessen, Bielefeld 09.12.2026, gerundet) ── */
+const DP_ALLE = { verfuegbar: true, stufe: 'B', gemeinde: 'Bielefeld', berichtsjahr: 2024, stichtag: '2024-12-31', quellenvermerk: 'Oberer Gutachterausschuss für Grundstückswerte im Land Nordrhein-Westfalen',
+  lizenz: 'dl-de/zero-2-0', arten: { we: { bezeichnung: 'Wohnungseigentum (Weiterverkauf)' } }, art: 'we',
+  klassen: { 1974: { anzahl: 62, wohnflaeche_qm: 72, preis_eur_qm: 1860, bezeichnung: 'Baujahr 1950 bis 1974' }, 1994: { anzahl: 54, wohnflaeche_qm: 76, preis_eur_qm: 2220, bezeichnung: 'Baujahr 1975 bis 1994' },
+    2009: { anzahl: 40, preis_eur_qm: 2750, bezeichnung: 'Baujahr 1995 bis 2009' }, neu: { anzahl: 30, preis_eur_qm: 4230, bezeichnung: 'Erstverkauf Neubau' } } };
+function freieAntwort() {
+  return { ags: '05711000', gemeinde: 'Bielefeld', art: 'qualifiziert', vorhanden: true,
+    werte: { unten: 6.6, mittel: 7.71, oben: 8.9, zelle: 'Baujahr 1961 bis 1977, 60 bis 70 m², normale Wohnlage', rechnung: 'Tabellenfeld 7,27 €/m², Balkon +0,20 €/m², Einbauküche +3 % = 7,71 €/m²',
+      feld_basis: { unten: 6.18, mittel: 7.27, oben: 8.43 }, bausteine: [{ label: 'Balkon', art: 'eur', wert: 0.2 }, { label: 'Einbauküche', art: 'pct', wert: 3 }] },
+    vergleich_wohnung: { quelle: 'mietspiegel', unten: 6.6, mittel: 7.71, oben: 8.9, etikett: 'Mietspiegel der Gemeinde', herkunft: 'Mietspiegel der Stadt, Stand 2024' },
+    ziel_maximum: { bestand_max_qm: 8.9, bestand_zulaessig_qm: 7.71, neu_max_qm: 9.79, neu_zulaessig_qm: 8.48, faktor: 1.1, bremse_gilt: true, texte: ['Bestand bis zum Oberwert.'] },
+    auswahl: { lage: [{ schluessel: 'normal', label: 'normale Wohnlage', standard: true }, { schluessel: 'gut', label: 'gute Wohnlage' }], merkmale: [{ merkmal: 'balkon', label: 'Balkon' }] } };
+}
+function einzelAntwort() {
+  const s = freieAntwort();
+  s.werte_einzelwert = true;   /* gesperrter Gemeinde-Mietspiegel (M8); feld_basis absichtlich noch drin: das Modul muss es selbst weglassen */
+  return s;
+}
+const RASTER = { quelle: 'mietspiegel', etikett: 'Mietspiegel der Gemeinde', zeilen: [
+  { baujahr: 1960, punkte: 0, werte: [{ wfl: 50, mittel: 7.1, unten: 6.2, oben: 8.0 }, { wfl: 80, mittel: 6.8, unten: 6.0, oben: 7.7 }] },
+  { baujahr: 1975, punkte: 0, werte: [{ wfl: 50, mittel: 7.6, unten: 6.6, oben: 8.6 }, { wfl: 80, mittel: 7.2, unten: 6.3, oben: 8.1 }] },
+  { baujahr: 2010, punkte: 0, werte: [{ wfl: 50, mittel: 9.5, unten: 8.4, oben: 10.6 }, { wfl: 80, mittel: 9.1, unten: 8.0, oben: 10.2 }] },
+  { baujahr: 1975, punkte: 8, werte: [{ wfl: 50, mittel: 99, unten: 99, oben: 99 }] } ] };
+const OBJ = { id: '11111111-2222-4333-8444-555555555555', d: { str: 'Musterweg', hnr: '1', plz: '33602', ort: 'Bielefeld', objart: 'ETW', wfl: '70', baujahr: '1975', objektnummer: '2026-099' } };
+let aufrufe = [], antwortMs = freieAntwort;
+function deps(extra) {
+  BW._setzeDeps(Object.assign({
+    mbJson: async (p, q) => {
+      aufrufe.push(p + '?' + new URLSearchParams(q));
+      if (p === '/geocode') return { lat: 52.0219, lon: 8.5345, components: { district: 'Mitte' } };
+      if (p === '/schnell/ort') return { einwohner: { wert: 338000, jahr: 2024, ebene: 'gemeinde', gebiet: 'Bielefeld' }, mietpreisbremse: { gilt: true, bis: '2029-12-31' }, kappung: { pct: 15 } };
+      if (p === '/register/probe' && q.kennzahl === 'durchschnittspreis') {
+        if (!q.baujahr) return { ergebnis: DP_ALLE };
+        return { ergebnis: Object.assign({}, DP_ALLE, { klasse: '1994', preis_eur_qm: 2220 }) };
+      }
+      if (p === '/register/probe') return { ergebnis: { verfuegbar: false, grund: 'kein_ausschuss_hinterlegt' } };
+      return null;
+    },
+    mbBild: async () => 'data:image/jpeg;base64,/9j/AAAA',
+    mietspiegel: async (u, qo) => { aufrufe.push('/mietspiegel?' + new URLSearchParams(qo)); return antwortMs(); },
+    raster: async (u, qo) => { aufrufe.push('/mietspiegel/raster?' + new URLSearchParams(qo)); return RASTER; },
+    objekt: async (u, id) => (id === OBJ.id ? OBJ : null),
+    ags: async () => ({ ags: '05711000', weg: 'PLZ' }),
+    faktorOhne: async () => null,
+    berichte: async () => ({ ok: true, berichte: [] })
+  }, extra || {}));
+}
+function ctxNeu() {
+  const c = { userId: 'u-pruefer', angebote: 0, uiMeta: null };
+  c.merkeAngebot = () => { c.angebote++; };
+  c.merkeObjekt = () => {};
+  return c;
+}
+/* Treppe: jede Änderungsstufe = vorige Stufe + Änderung, Ergebnis = Vergleichsmiete der Route */
+function treppeStimmt(aufbau, mitte) {
+  if (!Array.isArray(aufbau) || aufbau.length < 2) return false;
+  for (let i = 1; i < aufbau.length; i++) {
+    const s = aufbau[i], vor = aufbau[i - 1].eur_qm;
+    if (s.art === 'ergebnis') { if (Math.abs(s.eur_qm - mitte) > 0.005) return false; if (Math.abs(vor - mitte) > 0.005) return false; continue; }
+    if (s.delta_eur_qm == null || Math.abs(vor + s.delta_eur_qm - s.eur_qm) > 0.011) return false;
+  }
+  return aufbau.some((s) => s.art === 'ergebnis');
+}
+function m8Sauber(e) {
+  const a = (e.miete && e.miete.aufbau) || [];
+  return a.length >= 1 && !a.some((s) => /Tabellenfeld/.test(s.text) || s.art === 'zuschlag' || s.art === 'abschlag') && !!e.miete.einschraenkung;
+}
+const STRICH = /[–;]/;
+const PORTALE = /ImmobilienScout|Immowelt|Immonet|GeoMap|PriceHubble|Sprengnetter|Geoapify|ImmoMetrica|Kleinanzeigen/i;
+
+console.log('A  Verdrahtung');
+const w = BW.WERKZEUGE.find((x) => x.name === 'wohnung_bewerten');
+ok(!!w && w.stufe === 'lesen' && typeof w.fn === 'function', 'Werkzeug wohnung_bewerten, Stufe lesen');
+ok(w && /Wann nehmen:/.test(w.beschreibung) && /Wann nicht:/.test(w.beschreibung) && /KOSTET NICHTS/.test(w.beschreibung), 'Beschreibung mit Wann nehmen, Wann nicht, kostet nichts');
+const mw = lies('backend/src/services/mcpWerkzeuge.js');
+ok((mw.match(/require\('\.\/mcp\/bewertung'\)\.registrieren\(EIGENE\)/g) || []).length === 1, 'mcpWerkzeuge.js: genau eine Registrierungszeile');
+ok(V.ANSICHT_FUER.wohnung_bewerten === BW.UI_URI && /v7220/.test(BW.UI_URI), 'visuell.js: Ansicht für wohnung_bewerten (' + BW.UI_URI + ')');
+ok(V.RESSOURCEN.some((r) => r.uri === BW.UI_URI && r.mimeType === 'text/html;profile=mcp-app'), 'visuell.js: Ressource gelistet');
+const html = (typeof V.ressourceLesen === 'function') ? V.ressourceLesen(BW.UI_URI) : null;
+const htmlText = html && (html.contents ? html.contents[0].text : (html.text || (typeof html === 'string' ? html : JSON.stringify(html))));
+ok(!!htmlText && /DealPilot Bewertung/.test(htmlText) && /dealpilot\/karte/.test(htmlText), 'visuell.js ressourceLesen liefert die Ansicht');
+const rpc = lies('backend/src/services/mcpRpc.js');
+ok(/SERVER_VERSION = '7220'/.test(rpc) && /wohnung_bewerten zeigt Kauf- und Mietpreise/.test(rpc), 'mcpRpc.js: SERVER_VERSION 7220, Anweisung nennt wohnung_bewerten');
+
+console.log('B  nur Adresse');
+deps(); aufrufe = [];
+let c = ctxNeu();
+let e = await BW.wohnung_bewerten(c, { adresse: 'Musterweg 1, 33602 Bielefeld' });
+ok(e.ok && e.art === 'bewertung' && e.gilt_fuer === 'Musterweg 1, 33602 Bielefeld', 'Adresse gelesen: ' + e.gilt_fuer);
+ok(e.kauf.gefunden && e.kauf.art === 'durchschnittspreis' && e.kauf.spanne_eur_qm.unten === 1860 && e.kauf.spanne_eur_qm.oben === 4230 && !e.kauf.passend, 'Kauf-Spanne 1.860 bis 4.230 €/m², ohne Baujahr keine passende Klasse');
+ok(e.miete.gefunden && e.miete.art === 'ort' && e.miete.spanne_ort.unten_eur_qm === 6 && e.miete.spanne_ort.oben_eur_qm === 10.6, 'Miet-Spanne aus der Miettabelle 6,00 bis 10,60 €/m² (nur Zeilen ohne Modernisierung)');
+ok(e.miete.stufe === 'mietspiegel' && e.miete.je_baujahr.length === 3, 'Miettabelle: Stufe mietspiegel, Mitte je Baujahr (3 Zeilen)');
+ok(aufrufe.some((x) => /^\/mietspiegel\/raster\?ags=05711000/.test(x)) && !aufrufe.some((x) => /^\/mietspiegel\?/.test(x)), 'ohne Baujahr und Fläche: Raster, nicht die Wohnungsabfrage');
+ok(e.stufen.length === 3 && e.stufen[0].abrufbar === false && ['Wohnfläche', 'Baujahr'].every((f) => e.stufen[0].fehlende_angaben.join(' ').indexOf(f) >= 0), 'Stufe 1 nicht abrufbar, fehlt: ' + e.stufen[0].fehlende_angaben.join(', '));
+ok(e.stufen[1].braucht_objekt && e.stufen[2].braucht_objekt && e.stufen[1].naechster_schritt.werkzeug === 'objekt_anlegen' && e.stufen[1].naechster_schritt.argumente.felder.plz === '33602', 'Stufen 2 und 3 brauchen ein Objekt (objekt_anlegen mit der Adresse)');
+ok(['wohnflaeche', 'baujahr', 'objektart'].every((f) => e.rueckfragen.some((r) => r.feld === f)), 'Rückfragen nach Wohnfläche, Baujahr, Objektart');
+ok(e.lage.karte === true && e.lage.mietpreisbremse.gilt && e.lage.kappungsgrenze.pct === 15 && c.uiMeta && /^data:image\/jpeg/.test(c.uiMeta.karte), 'Lage: Karte, Mietpreisbremse, Kappung 15 %');
+const nurOrt = await BW.wohnung_bewerten(ctxNeu(), { ort: 'Bielefeld' });
+ok(nurOrt.ok && nurOrt.lage.karte === false && /Straße/.test(nurOrt.lage.ohne_karte), 'nur Ort: keine Karte, ehrlich gesagt');
+const leer = await BW.wohnung_bewerten(ctxNeu(), {});
+ok(leer.ok === false && leer.rueckfragen && leer.rueckfragen[0].feld === 'adresse', 'ohne Adresse: Rückfrage, nichts berechnet');
+
+console.log('C  Adresse mit Angaben');
+aufrufe = []; c = ctxNeu();
+e = await BW.wohnung_bewerten(c, { strasse: 'Musterweg 1', plz: '33602', ort: 'Bielefeld', objektart: 'ETW', wohnflaeche: 70, baujahr: 1975 });
+ok(e.stufen[0].abrufbar === true && e.stufen[0].naechster_schritt.werkzeug === 'marktpreis_ohne_objekt' && e.stufen[0].naechster_schritt.argumente.wohnflaeche === 70, 'Stufe 1 abrufbar, nächster Schritt Preisansage marktpreis_ohne_objekt');
+ok(e.kauf.passend && e.kauf.passend.eur_qm === 2220 && e.kauf.klassen.find((k) => k.passt).schluessel === '1994', 'passende Baujahrsklasse 1975 bis 1994: 2.220 €/m²');
+const vm = e.miete.vergleichsmiete;
+ok(e.miete.art === 'wohnung' && vm && vm.mittel_eur_qm === 7.71 && vm.unten_eur_qm === 6.6 && vm.oben_eur_qm === 8.9, 'Vergleichsmiete der Wohnung 6,60 / 7,71 / 8,90 €/m²');
+ok(aufrufe.some((x) => /^\/mietspiegel\?.*baujahr=1975.*wfl_objekt=70/.test(x)), 'Wohnungsabfrage mit Baujahr und Fläche (dieselbe Abfrage wie mietspiegel)');
+ok(treppeStimmt(e.miete.aufbau, 7.71), 'Treppe stimmt: ' + e.miete.aufbau.map((s) => s.art + ' ' + s.eur_qm).join(' → '));
+ok(e.miete.aufbau[0].art === 'basis' && e.miete.aufbau[0].eur_qm === 7.27 && e.miete.aufbau.filter((s) => s.art === 'zuschlag').length === 2, 'Treppe: Tabellenfeld 7,27, Balkon und Einbauküche einzeln');
+ok(e.miete.aufbau.some((s) => s.art === 'investor' && s.eur_qm === 9.79 && /Mietpreisbremse/.test(s.text)), 'Treppe endet beim Investor-Ansatz Neuvermietung 9,79 €/m² mit Bremse');
+ok(e.miete.investor && e.miete.investor.bestand_oben_eur_qm === 8.9 && /Oberwert/.test(e.miete.investor.kennzeichnung), 'Investor-Ansatz mit Kennzeichnung (strategie.HOCHRECHNUNG)');
+ok(e.rueckfragen.some((r) => r.feld === 'lage') && e.miete.lage_moeglich.length === 2, 'Mietspiegel mit Lagen: Rückfrage nach der Wohnlage');
+
+console.log('D  Objekt');
+c = ctxNeu();
+e = await BW.wohnung_bewerten(c, { id: OBJ.id });
+ok(e.ok && e.objekt_id === OBJ.id && e.gilt_fuer === 'Musterweg 1, 33602 Bielefeld', 'Objekt: Adresse aus dem Objekt');
+ok(e.stufen.every((s) => s.naechster_schritt && (s.abrufbar ? s.naechster_schritt.werkzeug === 'marktbericht_preis' && s.naechster_schritt.argumente.stufe === s.stufe : s.naechster_schritt.werkzeug === 'felder_fehlend')), 'Stufen: marktbericht_preis mit stufe bzw. felder_fehlend (' + e.stufen.map((s) => s.stufe + ':' + (s.abrufbar ? 'ja' : s.fehlende_angaben.length)).join(' ') + ')');
+ok(e.stufen[0].abrufbar === true, 'Objekt mit Adresse, Art, Fläche, Baujahr: Stufe 1 abrufbar');
+const fremd = await BW.wohnung_bewerten(ctxNeu(), { id: '99999999-2222-4333-8444-555555555555' });
+ok(fremd.ok === false && /Kein eigenes Objekt/.test(fremd.hinweis), 'fremdes Objekt abgewiesen');
+
+console.log('E  M8');
+antwortMs = einzelAntwort;
+e = await BW.wohnung_bewerten(ctxNeu(), { strasse: 'Musterweg 1', plz: '33602', ort: 'Bielefeld', wohnflaeche: 70, baujahr: 1975 });
+ok(m8Sauber(e), 'gesperrter Gemeinde-Mietspiegel: kein Tabellenfeld, keine Zu-/Abschläge, Einschränkung genannt');
+ok(e.miete.aufbau[0].art === 'basis' && /nur der Wert dieser Anfrage/.test(e.miete.aufbau[0].text) && e.miete.aufbau[0].eur_qm === 7.71, 'M8: ein Wert 7,71 €/m²');
+antwortMs = freieAntwort;
+const wq = lies('marktbericht/backend/src/lib/mietspiegel/werte.js');
+ok(/if \(aw\.einzelwert && satz\.werte\) \{ delete satz\.werte\.feld_basis; delete satz\.werte\.bausteine; \}/.test(wq), 'mb-Backend: feld_basis und bausteine im Einzelwertfall gelöscht');
+ok(/bausteine\.push\(\{ label: String\(z\.label \|\| z\.merkmal\), art: z\.art === 'pct' \? 'pct' : 'eur', wert \}\)/.test(wq), 'mb-Backend: bausteine aus derselben Schleife wie die Rechnung');
+
+console.log('F  Kontingent, Texte, Namen');
+const src = lies('backend/src/services/mcp/bewertung.js');
+ok(!/_abrufen\s*\(|abrufen\(|abrufenFrei|merkeAngebot/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), 'Modul ruft nie ab und legt kein Angebot an');
+c = ctxNeu(); e = await BW.wohnung_bewerten(c, { adresse: 'Musterweg 1, 33602 Bielefeld', objektart: 'ETW', wohnflaeche: 70, baujahr: 1975 });
+ok(c.angebote === 0 && e.kostet === 'nichts', 'kein Angebot gemerkt, kostet nichts');
+ok(!/\d+[,.]\d{2}\s*€(?!\/m²)/.test(JSON.stringify(e.stufen)), 'keine Preiszahl in den Stufen');
+const literale = (src.replace(/\/\*[\s\S]*?\*\//g, '').match(/'(?:[^'\\\n]|\\.)*'/g) || []).filter((s) => s.length > 3 && !/base64|image\\\/|profile=mcp-app/.test(s));
+const strichLit = literale.filter((s) => STRICH.test(s));
+ok(!strichLit.length, 'Modul: Texte ohne Gedankenstrich und Semikolon' + (strichLit.length ? ': ' + strichLit.slice(0, 3).join(' | ') : ''));
+const htmlSrc = lies('backend/src/services/mcp/ui/bewertung.html');
+const skript = htmlSrc.slice(htmlSrc.indexOf('<script>'));
+const htmlLit = (skript.replace(/\/\*[\s\S]*?\*\//g, '').match(/'(?:[^'\\\n]|\\.)*'/g) || []).filter((s) => s.length > 3 && /[A-Za-zÄÖÜäöü]{3,}\s/.test(s) && !/&amp;|&lt;|&#39;|base64|stop-color|font-|stroke|<svg|<line|<rect|<text|viewBox|style=|class=/.test(s));
+const strichHtml = htmlLit.filter((s) => STRICH.test(s));
+ok(!strichHtml.length, 'Ansicht: Texte ohne Gedankenstrich und Semikolon' + (strichHtml.length ? ': ' + strichHtml.slice(0, 3).join(' | ') : ''));
+const md = BW.markdown(e);
+ok(!STRICH.test(md.replace(/&[a-z]+;/g, '')), 'Markdown ohne Gedankenstrich und Semikolon');
+ok(!PORTALE.test(src) && !PORTALE.test(htmlSrc) && !PORTALE.test(md) && !PORTALE.test(JSON.stringify(e)), 'keine Portal- oder Anbieternamen (Modul, Ansicht, Markdown, Ergebnis)');
+ok(!/<script[^>]+src=|<link[^>]+href=|@import|url\(http/.test(htmlSrc), 'Ansicht ohne externe Skripte, Schriften, Bilder');
+ok(/Kein Marktwert in Euro aus den Durchschnittspreisen/.test(e.hinweis) && /Regel 4/.test(e.hinweis), 'Hinweis an Claude: kein Euro-Wert aus Gemeindemitteln, Regel 4');
+
+console.log('G  Kartenbild und Gegenproben');
+const res = V.antwort('wohnung_bewerten', e, c);
+ok(res._meta && /^data:image\/jpeg;base64,/.test(res._meta['dealpilot/karte']) && !/data:image/.test(res.content.map((x) => x.text).join(' ')) && !/data:image/.test(JSON.stringify(res.structuredContent)), 'Karte nur in _meta, nicht im Text und nicht in structuredContent');
+const res2 = V.antwort('wohnung_bewerten', e, { uiMeta: { karte: 'https://fremd.example/kachel.png' } });
+ok(!(res2._meta && res2._meta['dealpilot/karte']), 'Gegenprobe: fremde Bildadresse geht nicht in _meta');
+const res3 = V.antwort('portfolio_lesen', { ok: true, art: 'aktion' }, c);
+ok(!(res3._meta && res3._meta['dealpilot/karte']), 'Gegenprobe: andere Werkzeuge ohne Kartenbild');
+const kaputt = JSON.parse(JSON.stringify(BW.aufbauAus(freieAntwort(), {})));
+kaputt[1].delta_eur_qm += 0.5;
+ok(!treppeStimmt(kaputt, 7.71), 'Gegenprobe: Treppe mit falscher Änderung wird erkannt');
+e = await BW.wohnung_bewerten(ctxNeu(), { strasse: 'Musterweg 1', plz: '33602', ort: 'Bielefeld', wohnflaeche: 70, baujahr: 1975 });
+ok(!m8Sauber(e), 'Gegenprobe: M8-Prüfung schlägt bei freier Antwort an');
+
+console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
+process.exit(fehler ? 1 : 0);

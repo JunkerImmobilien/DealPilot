@@ -406,4 +406,4 @@ const WERKZEUGE = [
       additionalProperties: false } }
 ];
 
-module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, routeAnfrage, routeHolen, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl };   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */
+module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, routeAnfrage, routeHolen, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl, _faktorOhne };   /* v7220 · _faktorOhne auch fuer mcp/bewertung.js */   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */

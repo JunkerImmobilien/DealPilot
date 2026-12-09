@@ -470,6 +470,7 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
 
   /* Zu-/Abschläge */
   let pct = 0, eurSumme = 0; const zs = []; let modAusPunkten = null;   /* MT2 */
+  const bausteine = [];   /* v7220 */
   const lageAngabe = norm(objekt.lage);
   let lageZuschlagDa = false;
   let lageSpanne = null;   /* ms-norddeich-1207 · { z, wert, u, o }: eigene Spanne des gewählten Gebiets-Zuschlags */
@@ -523,6 +524,7 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
     }
     if (wert === null || wert === 0) continue;
     if (z.art === 'pct') pct += wert; else eurSumme += wert;
+    bausteine.push({ label: String(z.label || z.merkmal), art: z.art === 'pct' ? 'pct' : 'eur', wert });   /* v7220 · Aufbau für die Treppe im Connector, dieselben Werte wie zs */
     zs.push((z.label || z.merkmal) + (modAusPunkten && modAusPunkten.merkmal === z.merkmal ? ' (aus ' + String(modAusPunkten.punkte).replace('.', ',') + ' Modernisierungspunkten nach Anlage 2)' : '') + ' ' + (wert > 0 ? '+' : '') + (z.art === 'pct' ? zahlText(wert, 1) + ' %' : eur(wert) + ' €'));
   }
   if (lageStandardZ) hinweise.push('Lage nicht angegeben, ' + (lageStandardZ.label || lageStandardZ.merkmal.slice(5)) + ' angenommen');
@@ -547,7 +549,9 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   }
   const rechnung = 'Tabellenfeld ' + zelleText + ': ' + (zelle.stuetz_text || ([zelle.unten, zelle.mittel, zelle.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' €/m²'))
     + (zs.length ? ' · Zu-/Abschläge: ' + zs.join(', ') : '') + (spText ? ' · ' + spText : '');
-  return { unten, mittel, oben, zelle: zelleText, rechnung, hinweise, seite: zelle.seite || null, mod_aus_punkten: modAusPunkten };   /* MT2 */
+  return { unten, mittel, oben, zelle: zelleText, rechnung, hinweise, seite: zelle.seite || null, mod_aus_punkten: modAusPunkten,   /* MT2 */
+    /* v7220 · Aufbau: Tabellenfeld vor Zu-/Abschlägen und die Zu-/Abschläge einzeln (nur Ausgabe, keine neue Rechnung) */
+    feld_basis: { unten: num(zelle.unten), mittel: num(zelle.mittel), oben: num(zelle.oben) }, bausteine };
 }
 
 /* ── Regression ────────────────────────────────────────────────────────── */
@@ -899,6 +903,8 @@ export function mietspiegelMitWerten(satz, q, ordner, opts) {
     const haus = hausAnwenden(w, q.objektart, merkmale);
     satz.werte = mietspiegelWerteFuer(w, { objektart: q.objektart || null /* ms-emden-aurich-1207 · haus_tabellen */, baujahr: q.baujahr, wfl: q.wfl, lage: (lageWahl && lageWahl.lage) || q.lage || null /* v5910 */, ausstattung: q.ausstattung || null, vermieter: q.vermieter || null, merkmale, mod_punkte: q.mod_punkte != null ? q.mod_punkte : null /* MT2 */ });
     hausWerteAnwenden(satz.werte, haus, q.objektart, num(w.rundung), num(q.einheiten));   /* D7 · eine Stelle, D10 · Wohnungszahl */
+    /* v7220 · M8: aus einem gesperrten Gemeinde-Mietspiegel nur der EINE Wert, kein Tabellenfeld und keine Zu-/Abschlagsbeträge */
+    if (aw.einzelwert && satz.werte) { delete satz.werte.feld_basis; delete satz.werte.bausteine; }
     /* D9 · endet der Mietspiegel vor dem Objekt (Wohnfläche oder Baujahr), bleibt es OHNE Wert; die Antwort trägt den Weg
        dorthin (werte_ende_text). Keine Näherung (Option B, Prüfbericht D8 Befund 1). */
     if (satz.werte && !(satz.werte.mittel > 0) && satz.werte.ende) { satz.werte_ende = satz.werte.ende; satz.werte_ende_text = endeText(satz.werte.ende, q.wfl); }

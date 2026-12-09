@@ -52,7 +52,7 @@ const UI = path.join(WURZEL, 'backend', 'src', 'services', 'mcp', 'ui');
 /* ── A · ohne Browser ── */
 console.log('A  Inventur, Brücke, Rückmeldung, Strecke (ohne Browser)');
 const ANSICHTEN = fs.readdirSync(UI).filter((f) => f.endsWith('.html')).sort();
-ok(ANSICHTEN.length === 18 && ANSICHTEN.indexOf('akquise.html') >= 0 && ANSICHTEN.indexOf('partner.html') >= 0 && ANSICHTEN.indexOf('hub.html') >= 0, 'achtzehn Ansichten in services/mcp/ui (v7120 akquise.html, v6410 objektfragen.html, v6430 hilfe.html, v6450 strategie.html, v6460 mietpotenzial.html, v6520 partner.html, v6570 hub.html): ' + ANSICHTEN.join(', '));
+ok(ANSICHTEN.length === 19 && ANSICHTEN.indexOf('bewertung.html') >= 0 && ANSICHTEN.indexOf('akquise.html') >= 0 && ANSICHTEN.indexOf('partner.html') >= 0 && ANSICHTEN.indexOf('hub.html') >= 0, 'neunzehn Ansichten in services/mcp/ui (v7220 bewertung.html, v7120 akquise.html, v6410 objektfragen.html, v6430 hilfe.html, v6450 strategie.html, v6460 mietpotenzial.html, v6520 partner.html, v6570 hub.html): ' + ANSICHTEN.join(', '));
 const INVENTUR = [];
 for (const f of ANSICHTEN) {
   const t = fs.readFileSync(path.join(UI, f), 'utf8');
