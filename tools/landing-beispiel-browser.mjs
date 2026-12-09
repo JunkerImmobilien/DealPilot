@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SERVER = 'root@116.203.214.11';
 const APP = 'https://app.staging.dealpilot.immo';
-const LANDING = 'https://staging.dealpilot.immo';
+const LANDING = (process.argv.find((a) => a.startsWith('--basis=')) || '--basis=https://staging.dealpilot.immo').slice(8);   /* --basis=https://dealpilot.immo fuer den Nachweis auf Prod (nur lesen) */
 const PORT = 9683;
 const MODUS = process.argv[2] || 'messen';
 const args = Object.fromEntries(process.argv.slice(3).map((a) => { const m = a.match(/^--([^=]+)(?:=(.*))?$/); return m ? [m[1], m[2] ?? true] : [a, true]; }));

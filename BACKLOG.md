@@ -8,10 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
-## Abnahme landing-beispiele-1: Film „Akquise mit Claude“ und Beispielberichte Westerfeldstr. 146 (Marcel)
-- Auf Staging fertig (7fd4ac972): claude-chatgpt.html Kopf mit Film, Block #beispielberichte unter „Was das Objekt wert ist“, index.html #claude Film statt Bild. Bilder und veränderte Werte: `Dateien/Demos/landing-beispielberichte-2026-12-09/LIESMICH.md`.
-- **BLOCKIERT:** wartet auf Marcels Abnahme (echte Adresse, neue Optik). Danach `NUR_STAGING = false` in `landing-beispiele.js`, Buster hoch, `frontend/landing/medien/beispiele/` per scp auf Prod.
-- Befund dabei: Profi-Bericht nennt im Rechenweg der Marktpreisindikation „(GeoMap-Quartile)“ im Fließtext (Text aus dem mb-Backend), nach der Regel vom 26.11. nur im Quellenblock.
+## ✓ landing-beispiele-2 + v7230: Film „Akquise mit Claude“, Beispielberichte Westerfeldstr. 146, Herford-Ansicht ersetzt, GeoMap nur im Quellenblock · FERTIG 09.12.2026, Prod main 69e7bdf5a
+- Marcel 09.12.: abgenommen, „der Marktbericht Herford darf dann raus und gegen einen, der darunter steht, ausgetauscht werden“. Gruppe 03 auf claude-chatgpt.html zeigt den Beispielbericht statt der Herford-Ansicht (Datei assets/connector/marktbericht.webp bleibt), der Block darunter nur Haus und Investment Case.
+- Befund GeoMap: „(GeoMap-Quartile)“ kam aus ValuationService (notes) in den Fließtext des Profi-Berichts. Behoben an der Quelle und in `satz()` von marktbericht-profi-daten.js (gilt auch für gespeicherte Berichte). Release-Zweig nur mit diesen Commits (cherry-pick auf origin/main), Sicherungen `*-20261209-1618-landing-beispiele`.
 
 ## Akquise-Übernahme: Hausgeld, Energieausweis-Felder, Portfolio-Stand (Befund Dreh 09.12.2026)
 - `akquise_anlegen` übernimmt das Hausgeld aus Exposé/Quick-Check nicht, das Objekt hat danach keinen Score.
