@@ -896,6 +896,7 @@ async function _aufrufen(zugang, name, args, basis, opt) {
   const ctx = ctxAus(zugang, basis);
   let ergebnis;
   const kanal = B.kanalSchluessel(zugang);
+  ctx._kanal = kanal;   /* v7170 · Folge-Token aus einem Werkzeug (akquise_anfragen: „gesendet“ melden ohne zweite Rückfrage) */
   const pflichtig = (w.stufe === 'schreiben' || w.stufe === 'kostet') && opt.intern !== true;
 
   /* Objektgrenze des Plans: schon vor der Rückfrage (wie POST /objects) */

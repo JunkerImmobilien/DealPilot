@@ -25,6 +25,7 @@
 const path = require('path');
 const fs = require('fs');
 
+function _json(w) { if (typeof w === 'string') { try { return JSON.parse(w); } catch (e) { return null; } } return w || null; }
 const STANDARD = {
   query: (...a) => require('../../db/pool').query(...a),
   qc: () => require('./quickcheck'),
@@ -41,6 +42,8 @@ const STANDARD = {
   mapToDp: (raw) => require('../immometricaMapping').mapToDp(raw),
   pipeline: () => require('./pipeline'),
   eigeneMail: async (uid) => ((await require('../eigeneObjekte').eigeneMail(uid)) || [])[0] || null,   /* v7150 */
+  eigenerName: async (uid) => require('../eigeneObjekte').eigenerName(uid),   /* v7170 */
+  bestaetigung: () => require('./bestaetigung'),
   uuid: () => require('crypto').randomUUID(),
   jetzt: () => Date.now()
 };
@@ -123,6 +126,28 @@ function _ausDp(dp, raw) {
     hausgeld_monat: raw && raw.maintenance != null ? raw.maintenance : undefined };
 }
 
+/* ── Bewirtschaftung annehmen (wie autoHg der App) ───────────────────────
+   Fehlt das Hausgeld bzw. die Bewirtschaftung oder der Anteil nicht umlagefähig, wie der Quick-Check der App: Haus aus dem eigenen
+   Bewirtschaftungsprofil (DealPilotBwkProfil.vorschlag), ETW eigener Standard je m², sonst Hausgeld.estimate (rechenkerne
+   bewirtschaftungWieQuickCheck). Ändert qa, schreibt die Annahmen gekennzeichnet in annahmen. → true, wenn das Hausgeld geschätzt ist.
+   v7170 · dieselbe Stelle für Grobeinschätzung, Gegenprüfung und den Quick-Check des Exposés (akquise_expose), Marcel 09.12.2026 („5. ja“). */
+function bewirtschaftungAnnehmen(qa, bwk, annahmen) {
+  const d = deps();
+  let hg = false;
+  if (!(qa.hausgeld_monat > 0) || qa.nicht_umlagefaehig_prozent == null) {
+    let b = null;
+    try { b = qa.wohnflaeche > 0 ? d.bewirtschaftung({ objart: qa.objektart || '', wfl: qa.wohnflaeche, baujahr: qa.baujahr, einheiten: qa.einheiten, hg_monat: qa.hausgeld_monat }, bwk) : null; }
+    catch (e) { b = null; }
+    if (b && !(qa.hausgeld_monat > 0) && b.hg_monat > 0) { qa.hausgeld_monat = b.hg_monat; hg = true; if (b.hg_text) annahmen.push(sauber(b.hg_text)); }
+    if (b && qa.nicht_umlagefaehig_prozent == null && b.nul_pct != null) {
+      qa.nicht_umlagefaehig_prozent = b.nul_pct;
+      annahmen.push('nicht umlagefähig ' + String(b.nul_pct).replace('.', ',') + ' %' + (b.nul_text ? ': ' + sauber(b.nul_text) : ''));
+    }
+  }
+  return hg;
+}
+async function bwkProfilVon(userId) { try { return await deps().bwkProfil(userId); } catch (e) { return null; } }
+
 /* ── Rechnung je Anzeige ───────────────────────────────────────────────── */
 /**
  * Eine Anzeige einschätzen. g = gemeinsame Angaben, kontext = { profil, bwk }. opt.mitOfferte (Gegenprüfung) nimmt die Offerte mit.
@@ -145,17 +170,7 @@ async function einschaetzen(ctx, an, g, kontext, opt) {
   }
   const ok = ortskernSatz(Object.assign({}, qa, { ortsteil: an.ortsteil }));   /* v7140 · Stadtgebiet aus der Anzeige */
   /* Bewirtschaftung bzw. Hausgeld und Anteil nicht umlagefähig wie die App */
-  let hgGeschaetzt = false;
-  if (!(qa.hausgeld_monat > 0) || qa.nicht_umlagefaehig_prozent == null) {
-    let b = null;
-    try { b = qa.wohnflaeche > 0 ? d.bewirtschaftung({ objart: qa.objektart || '', wfl: qa.wohnflaeche, baujahr: qa.baujahr, einheiten: qa.einheiten, hg_monat: qa.hausgeld_monat }, kontext.bwk) : null; }
-    catch (e) { b = null; }
-    if (b && !(qa.hausgeld_monat > 0) && b.hg_monat > 0) { qa.hausgeld_monat = b.hg_monat; hgGeschaetzt = true; if (b.hg_text) annahmen.push(sauber(b.hg_text)); }
-    if (b && qa.nicht_umlagefaehig_prozent == null && b.nul_pct != null) {
-      qa.nicht_umlagefaehig_prozent = b.nul_pct;
-      annahmen.push('nicht umlagefähig ' + String(b.nul_pct).replace('.', ',') + ' %' + (b.nul_text ? ': ' + sauber(b.nul_text) : ''));
-    }
-  }
+  const hgGeschaetzt = bewirtschaftungAnnehmen(qa, kontext.bwk, annahmen);
   /* Miete: Annahme wie akquise_expose (mietannahme.js), immer gekennzeichnet */
   let mieteA = null;
   if (!(qa.nettokaltmiete_monat > 0) && d.mieteAnnehmen()) {
@@ -337,7 +352,10 @@ async function akquise_grobeinschaetzung(ctx, a) {
    Erster Aufruf: Vorschau mit allen Anfragetexten samt Kennung. Die Kennung hängt an der pipeline_id, deshalb vergibt die Vorschau
    die ids neuer Fälle schon hier (crypto.randomUUID) und legt sie in die SERVERSEITIG gespeicherte Ausführung (bestaetigung.js
    VORSCHAU, ausfuehren._ids). Der Client kann keine id setzen: _ids zählen nur aus der gespeicherten Ausführung (a._sammel, die Ausführung nimmt immer die gespeicherten Argumente).
-   Nach dem Ja: jeder Fall vorgemerkt und auf Angefragt (das Ja gibt das Senden genau dieser Texte frei), dann sendet Claude. */
+   Nach dem Ja: jeder Fall vorgemerkt (Status Treffer, Anfrage freigegeben), dann sendet Claude. v7170 · Marcel 09.12.2026 („3. ja so
+   machen“): auf Angefragt steht ein Fall erst NACH dem erfolgreichen Senden. Dafür liefert die Ausführung je Fall gesendet_melden, einen
+   Aufruf akquise_vormerken mit angefragt und gesendet true und einem vom Server ausgestellten Einmal-Token (das Ja zur Liste deckt ihn,
+   keine zweite Rückfrage). Schlägt das Senden fehl, ruft Claude ihn nicht: der Fall bleibt Treffer. */
 const MAX_SAMMEL = MAX_ANZEIGEN;
 function _sammelPosten(a) {
   const l = Array.isArray(a && a.anzeigen) ? a.anzeigen.slice(0, MAX_SAMMEL) : [];
@@ -352,6 +370,7 @@ async function akquise_anfragen(ctx, a) {
   const ids = a.bestaetigt === true && a._sammel === true && Array.isArray(a._ids) ? a._ids : posten.map(() => d.uuid());
   if (ids.length !== posten.length) return { ok: false, bestaetigbar: false, hinweis: 'Die Bestätigung passt nicht zur Liste. Bitte neu anfragen.' };
   let mail = null; try { mail = await d.eigeneMail(ctx.userId); } catch (e) { mail = null; }
+  let name = null; try { name = await d.eigenerName(ctx.userId); } catch (e) { name = null; }   /* v7170 */
   const liste = [];
   for (let i = 0; i < posten.length; i++) {
     const x = posten[i];
@@ -365,29 +384,39 @@ async function akquise_anfragen(ctx, a) {
     if (!r && !an.kaufpreis && !an.titel && !an.link) return { ok: false, bestaetigbar: false, hinweis: 'Anzeige ' + (i + 1) + ': mindestens Titel, Link oder Kaufpreis angeben.' };
     const adresse = [[an.strasse, an.hausnummer].filter(Boolean).join(' '), [an.plz, an.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     const fall = r || { id: ids[i], titel: an.titel || adresse || 'Anzeige', adresse: adresse || null, inserat_link: an.link || null };
-    const ae = P.anfrageEntwurf(fall, { mail: mail });
+    const ae = P.anfrageEntwurf(fall, { mail: mail, name: name });
     liste.push({ nr: i + 1, titel: fall.titel || fall.adresse || 'Anzeige', link: ae.link || null, kennung: ae.kennung, betreff: ae.betreff, text: ae.text,
       ohne_link: ae.link ? undefined : true, _r: r, _id: r ? r.id : ids[i], _x: x });
   }
   const sicht = liste.map((y) => ({ nr: y.nr, titel: y.titel, link: y.link, kennung: y.kennung, betreff: y.betreff, text: y.text, ohne_link: y.ohne_link }));
   const n = liste.length;
   if (a.bestaetigt !== true) {
-    return { ok: false, nicht_ausgefuehrt: true, vorschau: true, art: 'anfragen', anzahl: n, anfragen: sicht, absender_mail: mail || undefined, _ids: liste.map((y) => y._id),
+    return { ok: false, nicht_ausgefuehrt: true, vorschau: true, art: 'anfragen', anzahl: n, anfragen: sicht, absender_mail: mail || undefined, absender_name: name || undefined, _ids: liste.map((y) => y._id),
       bestaetigungsfrage: 'Sollen ' + (n === 1 ? 'diese Anzeige' : 'diese ' + n + ' Anzeigen') + ' vorgemerkt und ' + (n === 1 ? 'die Anfrage' : 'die ' + n + ' Anfragen')
-        + ' mit den Texten unten' + (mail ? ' und deiner Mailadresse' : '') + ' beim Anbieter gesendet werden? Ein Ja gilt für ' + (n === 1 ? 'diese Anfrage' : 'alle ' + n) + '.' };
+        + ' mit den Texten unten' + (mail || name ? ' und ' + (name && mail ? 'deinem Namen und deiner Mailadresse' : (mail ? 'deiner Mailadresse' : 'deinem Namen')) : '')
+        + ' beim Anbieter gesendet werden? Ein Ja gilt für ' + (n === 1 ? 'diese Anfrage' : 'alle ' + n) + '. Auf Angefragt steht ein Fall erst, wenn seine Anfrage gesendet ist.' };
   }
   const aus = [];
   for (const y of liste) {
     const c = Object.assign({}, ctx, { _sammelId: y._r ? undefined : y._id });
     const v = await akquise_vormerken(c, { wahl: 'anfragen', pipeline_id: y._r ? y._r.id : undefined, anzeige: y._r ? undefined : y._x.anzeige, grob: y._x.grob,
-      angefragt: true, bestaetigt: true });
-    aus.push({ nr: y.nr, titel: y.titel, pipeline_id: v && v.pipeline_id, kennung: y.kennung, status_wort: v && v.status_wort, link: y.link, betreff: y.betreff, text: y.text,
-      ohne_link: y.ohne_link, ok: !!(v && v.ok), hinweis: v && v.ok ? undefined : (v && v.hinweis) });
+      freigegeben: true, bestaetigt: true });
+    const pid = v && v.ok ? v.pipeline_id : null;
+    /* v7170 · „gesendet“ melden: Einmal-Token vom Server, gebunden an genau diesen Fall, 30 Minuten (mcp/bestaetigung.js) */
+    let melden;
+    if (pid && ctx._kanal) {
+      const args = { wahl: 'anfragen', pipeline_id: pid, angefragt: true, gesendet: true };
+      const t = d.bestaetigung().ausstellen({ userId: ctx.userId, kanal: ctx._kanal, name: 'akquise_vormerken', args: args });
+      melden = { name: 'akquise_vormerken', arguments: Object.assign({}, args, { bestaetigt: true, bestaetigung: t.token }), gueltig_bis: t.gueltig_bis };
+    }
+    aus.push({ nr: y.nr, titel: y.titel, pipeline_id: pid || undefined, kennung: y.kennung, status_wort: v && v.status_wort, link: y.link, betreff: y.betreff, text: y.text,
+      ohne_link: y.ohne_link, gesendet_melden: melden, ok: !!(v && v.ok), hinweis: v && v.ok ? undefined : (v && v.hinweis) });
   }
-  return { ok: aus.every((y) => y.ok), art: 'anfragen', anzahl: aus.length, anfragen: aus, absender_mail: mail || undefined,
-    hinweis: 'Der Nutzer hat mit einem Ja das Senden genau dieser ' + aus.length + ' Texte freigegeben, die Fälle stehen auf Angefragt. Mit der Chrome-Erweiterung je Anzeige den Link öffnen, '
-      + 'das Kontaktformular mit text (die Kennung muss drinstehen) und absender_mail ausfüllen und senden. Weicht ein Formular ab (Pflichtfeld, Telefon, anderer Text) oder schlägt das Senden fehl, '
-      + 'nicht raten: dem Nutzer sagen und den Fall mit akquise_status_setzen auf Treffer zurücksetzen. Ohne Erweiterung gibst du dem Nutzer die Texte zum Senden.' };
+  return { ok: aus.every((y) => y.ok), art: 'anfragen', anzahl: aus.length, anfragen: aus, absender_mail: mail || undefined, absender_name: name || undefined,
+    hinweis: 'Der Nutzer hat mit einem Ja das Senden genau dieser ' + aus.length + ' Texte freigegeben. Die Fälle sind vorgemerkt, auf Angefragt stehen sie erst nach dem Senden. '
+      + 'Mit der Chrome-Erweiterung je Anzeige den Link öffnen, das Kontaktformular mit text (die Kennung muss drinstehen), absender_name und absender_mail ausfüllen und senden. '
+      + 'Ist eine Anfrage gesendet, genau deren gesendet_melden aufrufen (ohne neue Rückfrage, das Ja deckt es). Weicht ein Formular ab (Pflichtfeld, Telefon, anderer Text) oder schlägt das Senden fehl, '
+      + 'nicht raten und gesendet_melden NICHT aufrufen: dem Nutzer sagen, der Fall bleibt Treffer. Ohne Erweiterung gibst du dem Nutzer die Texte, gemeldet wird dann nach seiner Bestätigung mit akquise_vormerken angefragt true.' };
 }
 
 /* ── Werkzeug akquise_vormerken (schreibt, Rückfrage) ─────────────────── */
@@ -403,6 +432,7 @@ async function akquise_vormerken(ctx, a) {
     angaben: _angaben(a.grob.angaben) } : null;
   if (grob && !grob.angaben) delete grob.angaben;
   const angefragt = a.angefragt === true && wahl === 'anfragen';
+  const freigegeben = a.freigegeben === true && wahl === 'anfragen' && !angefragt;   /* v7170 · aus dem Sammel-Ja, Senden steht noch aus */
   let r = null;
   if (a.pipeline_id) {
     r = await P.holen(ctx.userId, a.pipeline_id);
@@ -423,8 +453,11 @@ async function akquise_vormerken(ctx, a) {
   if (grob) daten.grob = Object.assign({ am: new Date(d.jetzt()).toISOString() }, grob);
   if (a.anzeige) daten.anzeige = an;
   if (wahl === 'verwerfen') daten.verworfen_grund = 'Nicht spannend (Grobeinschätzung)';
+  const jetztIso = new Date(d.jetzt()).toISOString();
+  if (freigegeben) daten.anfrage = { freigegeben_am: jetztIso };
+  if (angefragt) daten.anfrage = Object.assign({}, (r && _json(r.daten) && _json(r.daten).anfrage) || {}, { gesendet_am: jetztIso, gemeldet: a.gesendet === true ? 'nach_senden' : 'bestaetigt' });
   const evText = wahl === 'verwerfen' ? 'Nicht spannend, verworfen' + (grob && grob.score != null ? ' (Grobeinschätzung Score ' + grob.score + ')' : '')
-    : (angefragt ? 'Beim Anbieter angefragt, Exposé erbeten' : 'Spannend, vorgemerkt') + (grob && grob.score != null ? ' (Grobeinschätzung Score ' + grob.score + (grob.stufe ? ' ' + grob.stufe : '') + ')' : '');
+    : (angefragt ? 'Anfrage gesendet, Exposé erbeten' : (freigegeben ? 'Spannend, Anfrage freigegeben (wird gesendet)' : 'Spannend, vorgemerkt')) + (grob && grob.score != null ? ' (Grobeinschätzung Score ' + grob.score + (grob.stufe ? ' ' + grob.stufe : '') + ')' : '');
   let z;
   if (r) {
     const felder = { daten: daten };
@@ -452,8 +485,9 @@ async function akquise_vormerken(ctx, a) {
   const neuStatus = z.status;
   /* v7140 · Marcel 09.12.2026: Anfrage mit Kennung (DP-xxxxxx), die Antwort wird darüber zugeordnet */
   let mail = null;
-  if (wahl === 'anfragen') { try { mail = await d.eigeneMail(ctx.userId); } catch (e) { mail = null; } }
-  const anfrage = wahl === 'anfragen' ? P.anfrageEntwurf(z, { mail: mail }) : null;
+  let eigenName = null;
+  if (wahl === 'anfragen') { try { mail = await d.eigeneMail(ctx.userId); } catch (e) { mail = null; } try { eigenName = await d.eigenerName(ctx.userId); } catch (e) { eigenName = null; } }
+  const anfrage = wahl === 'anfragen' ? P.anfrageEntwurf(z, { mail: mail, name: eigenName }) : null;
   return { ok: true, art: 'vorgemerkt', wahl: wahl, pipeline_id: z.id, kennung: anfrage ? anfrage.kennung : undefined, status: neuStatus, status_wort: P.STATUS_WORT[neuStatus] || neuStatus, fall: P.karte(z, ctx, false),
     anfrage: anfrage && !angefragt ? anfrage : undefined,
     hinweis: wahl === 'verwerfen' ? 'Verworfen und gemerkt, die Anzeige kommt nicht wieder als neu.'
@@ -645,11 +679,12 @@ const WERKZEUGE = [
       + 'Grobeinschätzung (akquise_status_setzen), ein Exposé (akquise_expose).',
     parameter: { type: 'object', additionalProperties: false, required: ['wahl'], properties: {
       wahl: { type: 'string', enum: ['anfragen', 'verwerfen'], description: 'anfragen: in der Pipeline vormerken, verwerfen: nicht spannend' }, pipeline_id: PID, anzeige: ANZEIGE, grob: GROB,
-      angefragt: { type: 'boolean', description: 'true: die Anfrage beim Anbieter ist gesendet, Status Angefragt' } } } },
+      angefragt: { type: 'boolean', description: 'true: die Anfrage beim Anbieter ist gesendet, Status Angefragt' },
+      gesendet: { type: 'boolean', description: 'true: Meldung nach dem Senden aus gesendet_melden von akquise_anfragen (nur zusammen mit angefragt)' } } } },
   { name: 'akquise_anfragen', stufe: 'schreiben', fn: akquise_anfragen, titel: 'Akquise: mehrere Anzeigen auf einmal anfragen', annotations: SCHREIBT,
     beschreibung: 'Sammelanfrage: merkt bis zu 10 Anzeigen auf einmal vor und bereitet je Anzeige die Anfrage nach dem Exposé mit eigener Kennung (DP-xxxxxx) vor. '
-      + 'Der erste Aufruf zeigt alle Texte, EIN Ja des Nutzers gilt für alle: danach stehen die Fälle auf Angefragt, und du sendest die Texte mit der Chrome-Erweiterung '
-      + '(Kontaktformular der Anzeige, Mailadresse aus absender_mail). Wann nehmen: der Nutzer will mehrere Anzeigen aus der Grobeinschätzung anfragen. '
+      + 'Der erste Aufruf zeigt alle Texte, EIN Ja des Nutzers gilt für alle: danach sind die Fälle vorgemerkt, und du sendest die Texte mit der Chrome-Erweiterung '
+      + '(Kontaktformular der Anzeige, Name aus absender_name, Mailadresse aus absender_mail). Ist eine Anfrage gesendet, rufst du ihr gesendet_melden auf, erst dann steht der Fall auf Angefragt. Wann nehmen: der Nutzer will mehrere Anzeigen aus der Grobeinschätzung anfragen. '
       + 'Je Anzeige die Argumente aus vormerken.anfragen der Karte (anzeige, grob) bzw. pipeline_id. Wann nicht: eine einzelne Anzeige (akquise_vormerken), verwerfen (akquise_vormerken mit wahl verwerfen).',
     parameter: { type: 'object', additionalProperties: false, required: ['anzeigen'], properties: {
       anzeigen: { type: 'array', minItems: 1, maxItems: MAX_SAMMEL, description: 'die Anzeigen, je aus vormerken.anfragen einer Karte', items: { type: 'object', additionalProperties: false, properties: {
@@ -679,6 +714,6 @@ function registrieren(eigene) {
   };
 }
 
-module.exports = { WERKZEUGE, WERKZEUGE_MIT_ANSICHT, UI_URI, UI_MIME, RESSOURCE, uiHtml, registrieren, markdown, art: art_,
+module.exports = { bewirtschaftungAnnehmen, bwkProfilVon, WERKZEUGE, WERKZEUGE_MIT_ANSICHT, UI_URI, UI_MIME, RESSOURCE, uiHtml, registrieren, markdown, art: art_,
   akquise_grobeinschaetzung, akquise_vormerken, akquise_gegenpruefung, einschaetzen, gegenpruefungRechnen, vergleichZeilen, exposeWerte, anzeigeAus,
   adresseZerlegen, ortskernSatz, sauber, MAX_ANZEIGEN, akquise_anfragen, ausText, mitText, HERKUNFT_WORT, _setzeDeps };

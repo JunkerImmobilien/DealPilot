@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-09T07:07:38.001Z",
+ "erzeugt_am": "2026-12-09T08:04:21.485Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "19b0aec335cbaa76",
-  "index-html": "6fffe81478aeae28",
+  "index-html": "4cd6977ff10cbb29",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -6236,10 +6236,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 96,
+     "claude": 99,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 407,
+     "eintraege": 410,
      "rubriken": 20
     },
     "rubriken": [
@@ -6865,6 +6865,9 @@
          "c-mpi_ohne_objekt",
          "c-expose",
          "c-akquise",
+         "c-anzeigen_grob",
+         "c-anzeigen_anfragen",
+         "c-gegenpruefung",
          "c-pipeline",
          "c-waechter",
          "c-mpi_automatik",
@@ -8786,6 +8789,45 @@
       "kosten": "Eine Marktpreisindikation holt Claude nur, wenn du das eingestellt hast, sie kostet Kontingent.",
       "m": [
        "fragt"
+      ]
+     },
+     {
+      "id": "c-anzeigen_grob",
+      "r": "claude",
+      "frage": "Kann Claude mehrere Anzeigen auf einmal grob einschätzen?",
+      "a": "Ja. Gib Claude Links oder Texte von bis zu zehn Anzeigen, oder sag „lies die Anzeigen aus meinen offenen Tabs“, dann geht Claude mit der Chrome-Erweiterung deine offenen Tabs durch. Je Anzeige kommen Score, Urteil und Zielkaufpreis, kostenlos und ohne zu speichern. Fehlt die Straße, rechnet DealPilot mit dem Stadtgebiet bzw. dem Ortskern und schreibt es dazu.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "anzeigen grob einschaetzen tabs browser chrome inserat links mehrere lohnt angebote",
+      "sagen": "Lies die Anzeigen aus meinen offenen Tabs und schätz sie grob ein.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-anzeigen_anfragen",
+      "r": "claude",
+      "frage": "Kann Claude beim Anbieter das Exposé anfragen?",
+      "a": "Ja. Was du spannend findest, merkt DealPilot in der Akquise vor und schreibt je Anzeige einen Anfragetext mit einer Kennung. Mehrere Anzeigen fragst du mit einem Ja auf einmal an. Mit der Chrome-Erweiterung füllt Claude das Formular mit deiner Mailadresse aus und sendet erst nach deinem Ja. Antwortet der Anbieter, ordnet DealPilot das Exposé über die Kennung dem Fall zu.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "anfragen anfrage expose anfordern anbieter makler kennung vormerken spannend senden",
+      "sagen": "Frag die Wohnung in Lemgo und das Haus in Herford an.",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-gegenpruefung",
+      "r": "claude",
+      "frage": "Was bringt das Exposé gegenüber der Anzeige?",
+      "a": "Kommt das Exposé zu einem vorgemerkten Fall, rechnet DealPilot die Gegenprüfung: Anzeige gegen Exposé mit allem, was neu oder anders ist, Score vorher und nachher und eine Kaufpreisofferte als Entwurf. Verschickt wird nichts ohne dein Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "gegenpruefung anzeige expose vergleich vorher nachher offerte",
+      "sagen": "Was steht im Exposé für die Wohnung in Lemgo?",
+      "m": [
+       "ansicht"
       ]
      },
      {
@@ -15857,7 +15899,7 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "d5f3e3cd00ca0e01",
+  "hilfe_gesamt": "deba9446c68cde76",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",

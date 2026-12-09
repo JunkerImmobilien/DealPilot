@@ -376,8 +376,8 @@ Der Hub legt daraus seine Aufgabe „Exposé zuordnen“ an und ruft nach der An
 `so_sagen` als Nachricht bzw. Aufgabe.
 
 **Für wen:** die Zuordnung über die Zahlen und die Marke im Postfach hängen an `services/akquisePostfach.js` (Umgebung `AKQUISE_POSTFACH_MODUS`:
-`immer` mit verknüpftem Hub, `investor` nur mit Linie Investor, `merkmal` nur mit Plan-Merkmal `akquise_postfach`, `aus`). Vorgabe `immer`, die
-Paketentscheidung trifft Marcel. Die Kennung ordnet in jedem Modus zu.
+`immer` mit verknüpftem Hub, `investor` nur mit Linie Investor, `merkmal` nur mit Plan-Merkmal `akquise_postfach`, `aus`). **Vorgabe seit v7170
+`investor`** (Marcel 09.12.2026: Akquise = Investor-Linie). Die Kennung ordnet in jedem Modus zu.
 
 ## 10. Akquise-Pipeline, Wächter, Einstellung, Datei öffnen (seit v6150, 04.12.2026)
 

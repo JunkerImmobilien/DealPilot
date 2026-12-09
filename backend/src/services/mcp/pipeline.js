@@ -80,7 +80,9 @@ function karte(r, ctx, voll) {
     entwurf_id: r.hub_entwurf_id || undefined,
     kennung: kennung(r.id) || undefined,   /* v7140 · steht in der Anfrage, ordnet die Antwort zu */
     ziel: d.ziel || undefined,
-    naechster_schritt: NAECHSTER[r.status] || undefined,
+    naechster_schritt: (r.status === 'treffer' && d.anfrage && d.anfrage.freigegeben_am && !d.anfrage.gesendet_am)
+      ? 'Anfrage freigegeben, noch nicht gesendet. Nach dem Senden steht der Fall auf Angefragt' : (NAECHSTER[r.status] || undefined),
+    anfrage_offen: (r.status === 'treffer' && d.anfrage && d.anfrage.freigegeben_am && !d.anfrage.gesendet_am) ? true : undefined,   /* v7170 */
     aktualisiert: r.updated_at ? new Date(r.updated_at).toISOString() : undefined,
     ereignisse: (voll ? ev : ev.slice(-3)).map((e) => ({ am: e.am, art: e.art, text: e.text })) };
   if (ctx && r.objekt_id) k.link_objekt = deps().appLink(ctx, { zu: '1', obj: r.objekt_id, reiter: 'objekt' });
@@ -626,10 +628,13 @@ function anfrageEntwurf(r, opt) {
   return { kennung: k, link: r.inserat_link || undefined,
     betreff: 'Anfrage Exposé ' + (r.titel ? _t(r.titel, 80) : 'Ihr Angebot') + ' (' + k + ')',
     text: 'Guten Tag,\n\nbitte lassen Sie mir das Exposé zu ' + was + ' zukommen, gern mit Mieterliste und Energieausweis, soweit vorhanden. '
-      + 'Bitte nennen Sie in Ihrer Antwort die Kennung ' + k + ', dann kann ich sie dem Objekt zuordnen.\n\nVielen Dank und freundliche Grüße',
-    absender: opt.mail ? 'Mailadresse aus absender_mail (die eigene Anmeldeadresse des Nutzers). Den Namen trägt der Nutzer ein oder er steht schon im Formular.'
+      + 'Bitte nennen Sie in Ihrer Antwort die Kennung ' + k + ', dann kann ich sie dem Objekt zuordnen.\n\nVielen Dank und freundliche Grüße'
+      + (opt.name ? '\n' + _t(opt.name, 80) : ''),   /* v7170 · eigener Name unter dem Gruß */
+    absender: opt.mail || opt.name ? 'Name aus absender_name und Mailadresse aus absender_mail (die eigenen Angaben des Kontos, nicht geschwärzt).'
+      + (opt.name ? '' : ' Den Namen trägt der Nutzer ein oder er steht schon im Formular.') + (opt.mail ? '' : ' Die Mailadresse trägt der Nutzer ein.')
       : 'Name und Mailadresse des Nutzers. Ist er beim Anbieter angemeldet, stehen sie meist schon im Formular. Sonst fragt Claude ihn danach.',
     absender_mail: opt.mail || undefined,   /* v7150 · Marcel 09.12.2026: die eigene Adresse ist von der Schwärzung ausgenommen */
+    absender_name: opt.name || undefined,   /* v7170 · Marcel 09.12.2026: auch der eigene Name */
     senden: 'Erst nach dem ausdrücklichen Ja des Nutzers zu genau diesem Text, danach akquise_vormerken mit angefragt true und dieser pipeline_id.' };
 }
 const KENNUNG_RE = /\bDP-([0-9A-F]{6})\b/gi;

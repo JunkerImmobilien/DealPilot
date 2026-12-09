@@ -6,8 +6,9 @@
  * Akquise-Hub nutzen. Oder nur, wenn man das Akquise-Paket mit Maklerhub gekauft hat.“ Die Paketfrage ist offen (Geld und Paket
  * entscheidet Marcel). Technisch steht EINE Stelle bereit, umgeschaltet über die Umgebung AKQUISE_POSTFACH_MODUS:
  *
- *   immer     (Vorgabe) jedes Konto mit verknüpftem Hub (das Postfach kommt ohnehin nur aus dem Hub)
- *   investor  nur mit der Hub-Linie Investor (Akquise im Hub, Plan-Merkmal flow_linien bzw. Zusatz flow)
+ *   immer     jedes Konto mit verknüpftem Hub (das Postfach kommt ohnehin nur aus dem Hub)
+ *   investor  (Vorgabe seit v7170, Marcel 09.12.2026: „ja ich meine mit Akquise die Investor-Linie“) nur mit der Hub-Linie
+ *             Investor (Akquise im Hub, Plan-Merkmal flow_linien bzw. Zusatz flow)
  *   merkmal   nur mit dem Plan-Merkmal akquise_postfach (für ein späteres Akquise-Paket)
  *   aus       niemand
  *
@@ -25,8 +26,8 @@ const _dep = {
 function _setze(x) { Object.assign(_dep, x || {}); }
 
 function modus() {
-  const m = String(process.env.AKQUISE_POSTFACH_MODUS || 'immer').trim().toLowerCase();
-  return MODI.indexOf(m) >= 0 ? m : 'immer';
+  const m = String(process.env.AKQUISE_POSTFACH_MODUS || 'investor').trim().toLowerCase();
+  return MODI.indexOf(m) >= 0 ? m : 'investor';
 }
 
 async function frei(userId) {

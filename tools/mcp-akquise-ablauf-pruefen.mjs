@@ -275,7 +275,7 @@ ok(AE && AE.kennung === 'DP-A1B2C3' && /DP-A1B2C3/.test(AE.betreff) && /Bitte la
 ok(strichSemi([AE.text, AE.betreff, AE.absender, AE.senden]).length === 0 && portale([AE.text]).length === 0 && !/@/.test(JSON.stringify(AE)), 'Anfrage-Entwurf ohne „–“, „;“, Portalnamen und ohne Mailadresse');
 ok(P7.karte({ id: UID, status: 'angeschrieben', quelle: 'manuell', daten: {}, ereignisse: [] }, null, false).kennung === 'DP-A1B2C3', 'Pipeline-Karte zeigt die Kennung');
 const GJ = fs.readFileSync(B('services/mcp/grob.js'), 'utf8');
-ok(/const anfrage = wahl === 'anfragen' \? P\.anfrageEntwurf\(z, \{ mail: mail \}\)/.test(GJ) && /anfrage: anfrage && !angefragt/.test(GJ), 'akquise_vormerken (anfragen) liefert den Anfrage-Entwurf mit Kennung');
+ok(/const anfrage = wahl === 'anfragen' \? P\.anfrageEntwurf\(z, \{ mail: mail, name: eigenName \}\)/.test(GJ) && /anfrage: anfrage && !angefragt/.test(GJ), 'akquise_vormerken (anfragen) liefert den Anfrage-Entwurf mit Kennung');
 ok(/Kennung ' \+ ken/.test(AHTML) && /mit der Kennung/.test(AHTML), 'Ansicht: „Anfrage vorbereiten“ trägt die Kennung in den Chat');
 const POOLK = []; const altQK = POOL._q;
 POOL._q = async (sql, w) => { POOLK.push({ sql: sql, w: w }); return { rowCount: 0, rows: [] }; };
@@ -355,7 +355,7 @@ const fakeP = Object.assign(Object.create(P7), {
   aufgabe: async () => null, karte: () => ({}) });
 let uuidN = 0;
 GR._setzeDeps({ profil: async () => PROFIL, bwkProfil: async () => null, mieteAnnehmen: () => false, pipeline: () => fakeP, jetzt: () => Date.parse('2026-12-09T10:00:00Z'),
-  eigeneMail: async () => 'nutzer@example.test', uuid: () => ['a1b2c3d4-0000-4000-8000-00000000000' + (++uuidN), 'b1b2c3d4-0000-4000-8000-00000000000' + (++uuidN)][uuidN % 2] });
+  eigeneMail: async () => 'nutzer@example.test', eigenerName: async () => 'Paula Nutzerin', uuid: () => ['a1b2c3d4-0000-4000-8000-00000000000' + (++uuidN), 'b1b2c3d4-0000-4000-8000-00000000000' + (++uuidN)][uuidN % 2] });
 const SAM = { anzeigen: [
   { anzeige: { titel: 'Eigentumswohnung, 3 Zimmer', link: 'https://example.test/a', kaufpreis: 129000, plz: '32657', ort: 'Lemgo' }, grob: { score: 63, stufe: 'Solide' } },
   { anzeige: { titel: 'Mehrfamilienhaus', link: 'https://example.test/b', kaufpreis: 595000, plz: '32052', ort: 'Herford' }, grob: { score: 72, stufe: 'Gut' } }] };
@@ -371,10 +371,25 @@ ok(!('_ids' in vE) && Array.isArray(vs.ausfuehren._ids) && vs.ausfuehren._ids.le
 ok(vs.ausfuehren._ids.every((id) => !/^c0000000/.test(id)), 'Gegenprobe: vom Client mitgeschickte ids werden verworfen');
 ok(vE.anfragen.map((x) => x.kennung).join() === vs.ausfuehren._ids.map((id) => P7.kennung(id)).join(), 'Kennungen der Vorschau = Kennungen der späteren Fälle');
 ANL.length = 0;
-const ex = await WA.fn(ctx, Object.assign({}, vs.ausfuehren, { bestaetigt: true }));
+const ctxK = Object.assign({}, ctx, { _kanal: 'mcp:z-pruefer' });
+const ex = await WA.fn(ctxK, Object.assign({}, vs.ausfuehren, { bestaetigt: true }));
 ok(ex.ok === true && ex.anzahl === 2 && ANL.length === 2 && ANL.map((f) => f.id).join() === vs.ausfuehren._ids.join(), 'nach dem einen Ja: beide Fälle mit genau den ids der Vorschau angelegt');
-ok(ANL.every((f) => f.status === 'angeschrieben') && ex.anfragen.every((x) => x.status_wort === 'Angefragt' && x.text && x.kennung), 'beide stehen auf Angefragt, Texte und Kennungen kommen zum Senden zurück');
-ok(ex.absender_mail === 'nutzer@example.test' && /nicht raten/.test(ex.hinweis) && /akquise_status_setzen auf Treffer/.test(ex.hinweis), 'Ergebnis: eigene Mailadresse und Weg zurück, wenn das Senden scheitert');
+ok(ANL.every((f) => f.status === 'treffer' && f.daten && f.daten.anfrage && f.daten.anfrage.freigegeben_am && !f.daten.anfrage.gesendet_am) && ex.anfragen.every((x) => x.text && x.kennung),
+  'v7170 · nach dem Ja stehen beide NICHT auf Angefragt (Treffer, Anfrage freigegeben), Texte und Kennungen kommen zum Senden zurück');
+ok(ex.absender_mail === 'nutzer@example.test' && ex.absender_name === 'Paula Nutzerin' && /nicht raten/.test(ex.hinweis) && /gesendet_melden NICHT/.test(ex.hinweis) && /erst nach dem Senden/.test(ex.hinweis),
+  'Ergebnis: eigene Mailadresse und eigener Name, gesendet_melden erst nach dem Senden, bei Fehlschlag nicht');
+const gm = ex.anfragen.map((x) => x.gesendet_melden);
+ok(gm.every((m) => m && m.name === 'akquise_vormerken' && m.arguments.angefragt === true && m.arguments.gesendet === true && m.arguments.bestaetigt === true && /^dpb/.test(m.arguments.bestaetigung))
+  && gm.map((m) => m.arguments.pipeline_id).join() === vs.ausfuehren._ids.join(), 'je Fall gesendet_melden: akquise_vormerken mit angefragt, gesendet und Einmal-Token, an genau diesen Fall gebunden');
+const ohneB = (x) => { const o = Object.assign({}, x); delete o.bestaetigt; delete o.bestaetigung; return o; };
+ok(BE.einloesen({ userId: ctx.userId, kanal: 'mcp:z-pruefer', name: 'akquise_vormerken', args: ohneB(gm[0].arguments), token: gm[0].arguments.bestaetigung }).ok === true,
+  'Token aus gesendet_melden löst genau diesen Aufruf ein (keine zweite Rückfrage nötig)');
+ok(BE.einloesen({ userId: ctx.userId, kanal: 'mcp:z-pruefer', name: 'akquise_vormerken', args: ohneB(gm[0].arguments), token: gm[0].arguments.bestaetigung }).ok === false,
+  'Gegenprobe: der Token gilt nur einmal');
+ok(BE.einloesen({ userId: ctx.userId, kanal: 'mcp:z-pruefer', name: 'akquise_vormerken', args: Object.assign(ohneB(gm[1].arguments), { pipeline_id: gm[0].arguments.pipeline_id }), token: gm[1].arguments.bestaetigung }).ok === false,
+  'Gegenprobe: der Token des zweiten Falls meldet nicht den ersten');
+const exOhneK = await WA.fn(ctx, Object.assign({}, vs.ausfuehren, { bestaetigt: true }));
+ok(exOhneK.anfragen.every((x) => !x.gesendet_melden), 'Gegenprobe: ohne Kanal kein Token (nie ein ungebundener)');
 ANL.length = 0;
 const fremdIds = await WA.fn(ctx, Object.assign({}, SAM, { bestaetigt: true, _ids: ['c0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002'] }));
 ok(ANL.every((f) => !/^c0000000/.test(f.id)), 'Gegenprobe: ids ohne die gespeicherte Ausführung (_sammel) zählen nicht');
@@ -417,7 +432,12 @@ ok(/offenen Tabs/.test(DESC) && /Chrome-Erweiterung/.test(DESC) && /Anzeigentext
 const AP = require(B('services/akquisePostfach.js'));
 const altModus = process.env.AKQUISE_POSTFACH_MODUS;
 delete process.env.AKQUISE_POSTFACH_MODUS;
-ok(AP.modus() === 'immer' && await AP.frei('u') === true, 'Vorgabe: Zuordnung für jedes Konto mit Hub (Paketfrage offen)');
+AP._setze({ linien: async () => ({ linien: ['makler'] }) });
+ok(AP.modus() === 'investor' && await AP.frei('u') === false, 'Vorgabe seit v7170 (Marcel 09.12.): nur mit Hub-Linie Investor, ohne Linie keine Zuordnung');
+process.env.AKQUISE_POSTFACH_MODUS = 'quatsch';
+ok(AP.modus() === 'investor', 'unbekannter Modus fällt auf die Vorgabe investor');
+process.env.AKQUISE_POSTFACH_MODUS = 'immer';
+ok(await AP.frei('u') === true, 'Modus immer: jedes Konto mit Hub');
 process.env.AKQUISE_POSTFACH_MODUS = 'investor';
 AP._setze({ linien: async () => ({ linien: ['makler'] }) });
 ok(await AP.frei('u') === false, 'Modus investor: ohne Linie Investor keine Zuordnung');
@@ -466,6 +486,57 @@ const AKJ7 = fs.readFileSync(B('services/mcp/akquise.js'), 'utf8');
 ok(/neuer_fall: \{ type: 'boolean'/.test(AKJ7), 'akquise_expose nimmt neuer_fall an');
 const VERTRAG = fs.readFileSync(path.join(WURZEL, 'Dateien/Makler-Hub/Hub-nach-DealPilot.md'), 'utf8');
 ok(/### 9f\. Exposé aus dem Postfach/.test(VERTRAG) && /zuordnung_unklar/.test(VERTRAG) && /AKQUISE_POSTFACH_MODUS/.test(VERTRAG), 'Hub-Vertrag beschreibt Betreff, Rückfrage und Modus (Abschnitt 9f)');
+
+console.log('9 · v7170 Postfach nur Investor, eigener Name, Angefragt erst nach dem Senden, Exposé-Quick-Check mit Annahmen');
+/* 9a · eigener Name bleibt, fremde Namen werden geschwärzt */
+const zoNa = SW8.zuordnung('u-name-pruefer', 'z1');
+SW8.eigeneNamenSetzen(zoNa, ['Paula Nutzerin']);
+const tNa = SW8.text(zoNa, 'Viele Grüße\nPaula Nutzerin\n\nHallo Max Makler, danke.');
+ok(/Paula Nutzerin/.test(tNa) && !/Max Makler/.test(tNa) && /\[Name \d+\]/.test(tNa), 'eigener Name bleibt im Klartext, der des Maklers wird [Name n] (' + tNa.replace(/\n/g, ' ') + ')');
+const sNa = SW8.struktur(zoNa, { absender_name: 'Paula Nutzerin', ansprechpartner: 'Max Makler' }, { mieter: true, namenFelder: true });
+ok(sNa.absender_name === 'Paula Nutzerin' && /^\[Name \d+\]$/.test(sNa.ansprechpartner), 'Struktur: eigener Name bleibt, Ansprechpartner wird ersetzt');
+const zoNa2 = SW8.zuordnung('u-name-pruefer-2', 'z1');
+ok(/^\[Name \d+\]$/.test(SW8.struktur(zoNa2, { absender_name: 'Paula Nutzerin' }, { namenFelder: true }).absender_name), 'Gegenprobe: ohne gesetzten eigenen Namen wird auch er geschwärzt (je Konto getrennt)');
+SW8.eigeneNamenSetzen(zoNa2, ['Paula', 'a@b.de', '', null]);
+ok(zoNa2.eigeneNamen.size === 0, 'Gegenprobe: ein Vorname allein oder eine Mailadresse zählt nicht als eigener Name');
+ok(/eigeneNamenSetzen\(zo, \[await require\('\.\/eigeneObjekte'\)\.eigenerName\(z\.user_id\)\]\)/.test(RPCJS), 'mcpRpc setzt den eigenen Namen vor jeder Schwärzung');
+const AEn = P7.anfrageEntwurf({ id: UID, titel: 'Zweifamilienhaus mit Garten', adresse: '32423 Minden' }, { mail: 'nutzer@example.test', name: 'Paula Nutzerin' });
+ok(AEn.absender_name === 'Paula Nutzerin' && /Grüße\nPaula Nutzerin$/.test(AEn.text) && /absender_name/.test(AEn.absender), 'Anfrage-Entwurf: eigener Name unter dem Gruß und als absender_name');
+ok(!/Paula/.test(JSON.stringify(P7.anfrageEntwurf({ id: UID, titel: 'X' }))), 'Gegenprobe: ohne Name kein Name im Entwurf');
+let eoN = null;
+EO._setzeAbfrage(async (sql, w) => { eoN = { sql: sql, w: w }; return { rows: [{ name: 'Paula Nutzerin' }] }; });
+ok(await EO.eigenerName('u-eo-n') === 'Paula Nutzerin' && /SELECT name FROM users WHERE id = \$1/.test(eoN.sql) && eoN.w[0] === 'u-eo-n', 'eigenerName liest nur den Namen des eigenen Kontos');
+EO._setzeAbfrage(async () => ({ rows: [{ name: 'info@example.test' }] }));
+ok(await EO.eigenerName('u-eo-n2') === null, 'Gegenprobe: eine Mailadresse im Namensfeld ist kein Name');
+EO._setzeAbfrage(null);
+/* 9b · Angefragt erst nach dem Senden */
+const KA = P7.karte({ id: UID, status: 'treffer', quelle: 'manuell', daten: { anfrage: { freigegeben_am: '2026-12-09T10:00:00Z' } }, ereignisse: [] }, null, false);
+ok(KA.anfrage_offen === true && /noch nicht gesendet/.test(KA.naechster_schritt) && KA.status_wort === 'Treffer', 'Karte: Anfrage freigegeben, noch nicht gesendet, Status Treffer');
+const KB = P7.karte({ id: UID, status: 'angeschrieben', quelle: 'manuell', daten: { anfrage: { freigegeben_am: '2026-12-09T10:00:00Z', gesendet_am: '2026-12-09T10:05:00Z' } }, ereignisse: [] }, null, false);
+ok(!KB.anfrage_offen && KB.status_wort === 'Angefragt', 'Gegenprobe: nach dem Senden Angefragt, kein offener Hinweis');
+const AEND = [];
+const fakeP2 = Object.assign(Object.create(P7), {
+  holen: async (u, id) => ({ id: id, status: 'treffer', titel: 'ETW Lemgo', inserat_link: 'https://example.test/a', daten: { anfrage: { freigegeben_am: '2026-12-09T10:00:00Z' } }, ereignisse: [] }),
+  aendern: async (u, id, felder) => { AEND.push(felder); return { id: id, status: felder.status || 'treffer', titel: 'ETW Lemgo', daten: {}, ereignisse: [] }; },
+  aufgabe: async () => null });
+GR._setzeDeps({ pipeline: () => fakeP2, eigeneMail: async () => null, eigenerName: async () => null, jetzt: () => Date.parse('2026-12-09T10:05:00Z') });
+const WV = GR.WERKZEUGE.find((w) => w.name === 'akquise_vormerken');
+const gv = await WV.fn(ctx, { wahl: 'anfragen', pipeline_id: 'a1b2c3d4-0000-4000-8000-000000000001', angefragt: true, gesendet: true, bestaetigt: true });
+ok(gv.ok && AEND[0].status === 'angeschrieben' && AEND[0].daten.anfrage.gesendet_am && AEND[0].daten.anfrage.freigegeben_am && AEND[0].daten.anfrage.gemeldet === 'nach_senden',
+  'gesendet melden: Status Angefragt, Zeitpunkt gesendet, Freigabe bleibt erhalten');
+ok(WV.parameter.properties.gesendet && WV.parameter.properties.gesendet.type === 'boolean' && !WV.parameter.properties.freigegeben, 'Schema: gesendet ist ein Parameter, freigegeben nur intern');
+GR._setzeDeps(null);
+/* 9c · Exposé-Quick-Check rechnet mit gekennzeichneten Annahmen wie Grobeinschätzung und Gegenprüfung */
+GR._setzeDeps({ bewirtschaftung: () => ({ hg_monat: 210, hg_text: 'Hausgeld 210 € im Monat angenommen (Standard je m²)', nul_pct: 35, nul_text: 'Vorgabe' }) });
+const qa1 = { wohnflaeche: 70, objektart: 'ETW' }, an1 = [];
+ok(GR.bewirtschaftungAnnehmen(qa1, null, an1) === true && qa1.hausgeld_monat === 210 && qa1.nicht_umlagefaehig_prozent === 35 && an1.length === 2, 'fehlendes Hausgeld und Anteil: Annahme wie die App, beide gekennzeichnet');
+const qa2 = { wohnflaeche: 70, objektart: 'ETW', hausgeld_monat: 300, nicht_umlagefaehig_prozent: 40 }, an2 = [];
+ok(GR.bewirtschaftungAnnehmen(qa2, null, an2) === false && qa2.hausgeld_monat === 300 && an2.length === 0, 'Gegenprobe: Hausgeld laut Exposé bzw. eigene Angabe geht vor, keine Annahme');
+GR._setzeDeps(null);
+const AKS = fs.readFileSync(B('services/mcp/akquise.js'), 'utf8');
+ok(/G\.bewirtschaftungAnnehmen\(qa, await G\.bwkProfilVon\(ctx\.userId\), bwAnnahmen\)/.test(AKS) && AKS.indexOf('G.bewirtschaftungAnnehmen') < AKS.indexOf('let fehlt = QCM.pflichtPruefen(qa)')
+  && /if \(gerechnet && bwAnnahmen\.length\) qc\.annahmen = bwAnnahmen\.concat\(Array\.isArray\(qc\.annahmen\) \? qc\.annahmen : \[\]\)/.test(AKS) && /hausgeld_geschaetzt: hausgeldGeschaetzt/.test(AKS), 'akquise_expose: Annahme vor der Pflichtprüfung, an der Karte unter annahmen, Kennzeichen hausgeld_geschaetzt');
+ok(/hgGeschaetzt = bewirtschaftungAnnehmen\(qa, kontext\.bwk, annahmen\)/.test(GJ), 'Grobeinschätzung nutzt dieselbe Stelle');
 
 console.log('Gegenproben');
 const zweiL = P7.mailFall({ betreff: 'Ihre Anfrage: Eigentumswohnung in Lemgo', art: 'expose' }, FL.concat([{ id: 'p4', status: 'angeschrieben', titel: 'Eigentumswohnung mit Garten', adresse: '32657 Lemgo', ereignisse: [] }]));

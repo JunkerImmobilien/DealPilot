@@ -129,8 +129,8 @@ const PROMPTS = [
       + 'einmal für alle auf (höchstens 10). Nichts schätzen, DealPilot nimmt Fehlendes selbst gekennzeichnet an.\n'
       + '2. Zeig die Ansicht und frag je Anzeige: spannend oder nicht. Keine Offerte vor dem Exposé.\n'
       + '3. Spannend: akquise_vormerken mit wahl anfragen (Rückfrage, erst nach meinem Ja), mehrere auf einmal mit akquise_anfragen (ein Ja für alle). Nicht spannend: akquise_vormerken mit wahl verwerfen.\n'
-      + '4. Anfrage nach dem Exposé mit der Kennung von DealPilot: Hast du die Chrome-Erweiterung, öffne die Anzeige in meinem Browser, füll das Formular mit dem Text und meiner Mailadresse aus dem Ergebnis aus, '
-      + 'zeig mir die Texte und schick sie erst nach meinem ausdrücklichen Ja. Danach akquise_vormerken mit angefragt true (bei akquise_anfragen nicht nötig). Ohne Chrome-Erweiterung '
+      + '4. Anfrage nach dem Exposé mit der Kennung von DealPilot: Hast du die Chrome-Erweiterung, öffne die Anzeige in meinem Browser, füll das Formular mit dem Text, meinem Namen und meiner Mailadresse aus dem Ergebnis aus, '
+      + 'zeig mir die Texte und schick sie erst nach meinem ausdrücklichen Ja. Danach akquise_vormerken mit angefragt true (bei akquise_anfragen nach jeder gesendeten Anfrage die Meldung „gesendet“ aus dem Ergebnis, erst dann steht sie auf Angefragt). Ohne Chrome-Erweiterung '
       + 'sag mir, dass ich die Anfrage selbst schicke, und gib mir den Text. Nenne keinen Portalnamen.\n'
       + '5. Kommen Unterlagen: unterlagen_hochladen mit neu true (DealPilot schwärzt auf dem Server), dann akquise_expose mit der Vorgangskennung aus dem Hochladen und der Kennung des Falls, '
       + 'danach akquise_gegenpruefung zeigen (Anzeige gegen Exposé, Score vorher und nachher, Offerte als Entwurf).\n' + REGELN },
