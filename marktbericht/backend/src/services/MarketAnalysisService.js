@@ -73,7 +73,7 @@ export const MarketAnalysisService = {
       return { listing_type: listingType, source: 'keine_daten', sample_size: 0,
                median_per_sqm: null, q25_per_sqm: null, q75_per_sqm: null,
                min_per_sqm: null, max_per_sqm: null, confidence: 0, comparables: [],
-               note: 'Keine Marktdaten von GeoMap für diesen Standort/Objekttyp.' };
+               note: 'Keine Vergleichsangebote für diesen Standort und Objekttyp.' /* v7230: Partnername nur im Quellenblock */ };
     }
     // Kein GeoMap-Token konfiguriert -> Demo-/Seed-Daten nur als ausgewiesener Demo-Modus.
     const s = await this.comparables(ref, listingType);

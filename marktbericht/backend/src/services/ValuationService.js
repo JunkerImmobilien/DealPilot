@@ -594,7 +594,7 @@ export const ValuationService = {
       if (round(objAdjRaw, 3) !== round(objAdj, 3)) {
         out.notes.push(`Objektzuschlag (Zustand×Qualität×Modernisierung = ${round(objAdjRaw, 3)}) auf ${objAdj} gedeckelt (Plausibilität).`);
       }
-      out.notes.push('Objektfaktoren (Zustand, Ausstattungsqualität, Modernisierung, Energie, Etage, Ausstattung) verschieben die Punkt-Indikation; Stellplätze fließen additiv ein; die Spanne bleibt datenbasiert (GeoMap-Quartile).');
+      out.notes.push('Objektfaktoren (Zustand, Ausstattungsqualität, Modernisierung, Energie, Etage, Ausstattung) verschieben die Punkt-Indikation; Stellplätze fließen additiv ein; die Spanne bleibt datenbasiert (Quartile der Vergleichsangebote).' /* v7230: Partnername nur im Quellenblock */);
 
       const factorProduct = locationFactor * objAdj * amenityFactor * enFactor * flFactor * vacFactor;
       /* v2241: der bOM-Betrag ist Teil des Additivs — er wirkt nach den
