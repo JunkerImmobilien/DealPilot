@@ -97,6 +97,7 @@ details.fq .ant a{color:var(--gdi);border-bottom:1px solid var(--gd)}
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was ist der DealPilot-Connector?","acceptedAnswer":{"@type":"Answer","text":"Ein Zugang, über den Claude oder ChatGPT mit deinem DealPilot-Konto arbeiten. Technisch ist es ein MCP-Server mit Anmeldung über OAuth. Der Assistent ruft damit Funktionen von DealPilot auf und rechnet nichts selbst, die Zahlen kommen aus denselben Rechenkernen wie in der App."}},{"@type":"Question","name":"Ab welchem Paket kann ich DealPilot mit Claude oder ChatGPT verbinden?","acceptedAnswer":{"@type":"Answer","text":"Ab dem Paket Investor, auch in Pro und in den vier Wochen Testphase. Hilfe, Pakete und das Einrichten von Integrationen gehen auch ohne. Marktberichte und Bewertungen ziehen wie in der App vom Kontingent deines Pakets ab, und zwar erst nach deinem Ja."}},{"@type":"Question","name":"Kann der Assistent etwas ohne mich ändern?","acceptedAnswer":{"@type":"Answer","text":"Nein. Alles, was speichert, fragt vorher nach und zeigt alt und neu. Kostenpflichtige Abrufe nennen zuerst den Preis. Löschen ist über den Connector gar nicht möglich, das geht nur in DealPilot selbst."}},{"@type":"Question","name":"Geht das auch in ChatGPT?","acceptedAnswer":{"@type":"Answer","text":"Ja, es ist derselbe Connector unter derselben Adresse. Eigene MCP-Server lassen sich in ChatGPT nur im Browser am Rechner anlegen, und je nach ChatGPT-Tarif erlaubt OpenAI nur lesende Funktionen. Lesen, rechnen und Ansichten gehen dann, Anlegen und Ändern nicht."}},{"@type":"Question","name":"Wie trenne ich die Verbindung?","acceptedAnswer":{"@type":"Answer","text":"In DealPilot unter Einstellungen › Konto bei der verbundenen App auf Trennen. Alle Zugänge des Assistenten gelten danach sofort nicht mehr."}},{"@type":"Question","name":"Gibt es auch eine Schnittstelle für eigene Programme?","acceptedAnswer":{"@type":"Answer","text":"Ja. Für eigene Programme gibt es die DealPilot API mit API-Schlüssel. Dort steht auch der Connector für Entwickler beschrieben: Adresse, Anmeldung und Protokoll."}}]}
 </script>
 <!-- faq-schema:ende -->
+<link rel="stylesheet" href="landing-beispiele.css?v=landing-beispiele-1"><!-- landing-beispiele-1 · Film aus der Videothek, Beispielberichte -->
 </head><body>
 
 <div class="tb"><div class="wrap">
@@ -146,14 +147,17 @@ details.fq .ant a{color:var(--gdi);border-bottom:1px solid var(--gd)}
 <!-- landing-kopf-e2:ende -->
 
 <main>
-<div class="sk"><div class="w">
+<div class="sk"><div class="w"><div>
   <div class="kick">Connector · ab Paket Investor</div>
   <h1>DealPilot in <em>Claude und ChatGPT.</em></h1>
   <p>Frag deinen KI-Assistenten nach deinen Objekten, so wie du einen Kollegen fragst. Er liest aus deinem DealPilot,
      rechnet mit denselben Rechenkernen wie die App und zeigt die Antwort als Ansicht im DealPilot-Design.
      Was etwas speichert oder kostet, passiert erst nach deinem Ja.</p>
   <div class="chips"><span class="chip">Über 100 Funktionen</span><span class="chip">Ansichten im Chat</span><span class="chip">Nie ohne dein Ja</span><span class="chip">Löschen ausgeschlossen</span></div>
-  <div class="brot"><a href="/">DEALPILOT</a> › <a href="/leistungsumfang.html">FUNKTIONEN</a> › CLAUDE UND CHATGPT</div>
+  <div class="brot"><a href="/">DEALPILOT</a> › <a href="/leistungsumfang.html">FUNKTIONEN</a> › CLAUDE UND CHATGPT</div></div>
+  <!-- landing-beispiele-1 · Marcel 09.12.2026: hier läuft das Erklärvideo „Akquise mit Claude“. Gebaut von landing-beispiele.js
+       aus dem Eintrag der Videothek (videos.json), kein fester Dateiname. Bis zur Abnahme nur auf Staging. -->
+  <div class="sk-film" id="claude-film" data-vt-film="ueberblick-4-akquise-mit-claude" data-huelle=".w" hidden></div>
 </div></div>
 
 <section><div class="w">
@@ -230,6 +234,32 @@ details.fq .ant a{color:var(--gdi);border-bottom:1px solid var(--gd)}
       </ul></div>
     <figure class="bild"><img src="assets/connector/marktbericht.webp" width="720" height="950" loading="lazy" alt="Ansicht Marktbericht im Connector: Verkehrswert, Sachwert, Kaufpreis, Bodenrichtwert und Inhaltsverzeichnis, Beispieldaten">
       <figcaption>Vorhandener Marktbericht als Ansicht. Beispieldaten.</figcaption></figure>
+  </div>
+
+  <!-- landing-beispiele-1 · Marcel 09.12.2026: den Westerfeldstr.-Bericht als Beispiel zeigen, mit Bild des Hauses, dazu das Investment-PDF.
+       Beide PDFs mit dem ECHTEN Generator erzeugt (Profi-Bericht und Investment Case über den PDF-Dienst, Staging, eigenes Beispielkonto),
+       Eingaben verändert („so, dass das Haus gut ist“), danach nur als Beispiel gestempelt. Dateien unter medien/beispiele/ (gitignored, scp).
+       Werkzeuge: tools/landing-beispiel-konto.js, tools/landing-beispiel-browser.mjs. Bis zur Abnahme nur auf Staging (landing-beispiele.js). -->
+  <div class="bsp" id="beispielberichte" data-lb-abnahme hidden>
+    <div class="gnr">Beispiel · So sieht das Ergebnis aus</div>
+    <h3>Ein Haus, zwei Berichte</h3>
+    <p class="glead">Ein Mehrfamilienhaus in Bielefeld, durchgerechnet mit DealPilot. Der Marktbericht ermittelt den Wert nach ImmoWertV, der Investment Case zeigt Rendite, Finanzierung und Score. Beide stammen aus demselben Objekt und passen zusammen.</p>
+    <div class="bsp-g">
+      <figure class="bsp-haus"><img src="medien/beispiele/westerfeld-146-haus.webp" width="1024" height="688" loading="lazy" alt="Mehrfamilienhaus Westerfeldstraße 146 in Bielefeld, dreigeschossig mit Balkonen">
+        <figcaption><b>Westerfeldstr. 146, Bielefeld</b>Mehrfamilienhaus aus dem Jahr 1967 mit sechs Wohnungen und drei Garagen.
+          <span class="bsp-fakten"><span>390 m² Wohnfläche</span><span>1.570 m² Grundstück</span><span>6 Wohnungen</span></span></figcaption></figure>
+      <a class="bsp-k" href="medien/beispiele/beispiel-marktbericht-westerfeld-146.pdf" target="_blank" rel="noopener">
+        <span class="bsp-blatt"><img src="medien/beispiele/beispiel-marktbericht-seite-1.webp" width="909" height="1287" loading="lazy" alt="Erste Seite des Beispielberichts: Marktbericht mit Wertermittlung, Verkehrswert 735.000 Euro"></span>
+        <span class="bsp-t"><span class="bsp-art">Marktbericht · Stufe 3</span><b>Wertermittlung nach ImmoWertV</b>
+          <span class="bsp-z">Verkehrswert <strong>735.000 €</strong> aus dem Ertragswertverfahren, mit Rechenweg, Lage, Markt und Beleihungswert. 14 Seiten.</span>
+          <span class="bsp-mehr">Beispielbericht ansehen (PDF) →</span></span></a>
+      <a class="bsp-k" href="medien/beispiele/beispiel-investment-case-westerfeld-146.pdf" target="_blank" rel="noopener">
+        <span class="bsp-blatt"><img src="medien/beispiele/beispiel-investment-case-seite-1.webp" width="909" height="1287" loading="lazy" alt="Erste Seite des Beispiel-Investment-Case: Investor Deal Score 72 von 100, Stufe Gut"></span>
+        <span class="bsp-t"><span class="bsp-art">Investment Case</span><b>Rendite, Finanzierung und Score</b>
+          <span class="bsp-z">Investor Deal Score <strong>72 von 100, Gut</strong>. Cashflow, DSCR, Steuer, Belastungsprobe und Projektion über 15 Jahre. 26 Seiten.</span>
+          <span class="bsp-mehr">Investment Case ansehen (PDF) →</span></span></a>
+    </div>
+    <p class="bsp-hinweis"><b>Beispiel mit veränderten Werten.</b> Kaufpreis, Darlehen, Zins und Leerstandsannahme sind für dieses Beispiel verändert, damit es ein gutes Objekt zeigt. Gerechnet und erzeugt hat beides DealPilot, so wie du es in der App bekommst. Kein Angebot und keine Kaufempfehlung.</p>
   </div>
 
   <div class="gruppe links" id="unterlagen">
@@ -386,5 +416,7 @@ details.fq .ant a{color:var(--gdi);border-bottom:1px solid var(--gd)}
 <script src="dp2.js?v=landing-seo-7"></script>
 <script src="landing-kopf.js?v=landing-kopf-e2-3"></script>
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script>
+<script src="dp2-live.js?v=landing-videothek-30"></script><!-- landing-beispiele-1 · nur window.DpVideoQuelle (ohne #dplRoot/#vtRoot baut es nichts) -->
+<script src="landing-beispiele.js?v=landing-beispiele-1"></script><!-- landing-beispiele-1 · nach dp2-live.js -->
   <script src="assets/umgebung.js?v=v1644"></script><!-- v1644 · Landing zeigt auf DIE App, in der sie steht -->
 </body></html>
