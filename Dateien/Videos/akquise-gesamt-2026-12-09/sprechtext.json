@@ -13,8 +13,8 @@
   },
   {
    "id": "k03",
-   "titel": "Grobeinschätzung mit Annahmen",
-   "text": "Mit deinen Vorgaben rechnet Deal-Pilot jede Anzeige durch. Du siehst Score, Stufe, Urteil und den Zielkaufpreis. Was in der Anzeige fehlt, steht offen als Annahme darunter. Fehlt die Straße, wird die Lage nur angenommen, und das steht auch so da."
+   "titel": "Grobeinschätzung in Sekunden",
+   "text": "Jetzt die Grobeinschätzung, und die dauert nur Sekunden. Mit deinen Vorgaben rechnet Deal-Pilot jede Anzeige durch. Nimm die Wohnung in Lütgendortmund: Score 33, Stufe kritisch. Kaufpreis 89.900 Euro, das sind rund 1.950 Euro je Quadratmeter. 425 Euro Kaltmiete, aber nach der Finanzierung minus 115 Euro Cashflow im Monat. Damit sie sich rechnet, zeigt dir die Karte den Zielkaufpreis: 67.000 Euro. Was in der Anzeige fehlt, steht offen als Annahme darunter."
   },
   {
    "id": "k04",
@@ -59,7 +59,7 @@
   {
    "id": "s1",
    "titel": "",
-   "text": "Sechs Anzeigen offen. Claude liest sie, dann schätzt Deal-Pilot jede grob ein, mit Score, Urteil und Zielkaufpreis."
+   "text": "Sechs Anzeigen offen. Claude liest sie, und in Sekunden steht die Grobeinschätzung. Lütgendortmund: Score 33, kritisch. 89.900 Euro Kaufpreis, 425 Euro Miete, minus 115 Euro Cashflow im Monat. Zielkaufpreis: 67.000 Euro."
   },
   {
    "id": "s2",
@@ -89,7 +89,7 @@
   {
    "id": "i2",
    "titel": "",
-   "text": "Claude liest sie. Und Deal-Pilot rechnet jede durch und sagt dir, welche sich lohnt."
+   "text": "Claude liest sie. Und in Sekunden steht die Grobeinschätzung: Score, Cashflow, Zielkaufpreis."
   },
   {
    "id": "i3",
@@ -100,6 +100,16 @@
    "id": "i4",
    "titel": "",
    "text": "Von der Anzeige bis zum Bestand. Deal-Pilot. Jetzt auf www Punkt Dealpilot Punkt immo."
+  },
+  {
+   "id": "vorspann",
+   "titel": "",
+   "text": "Akquise im Chat. Von der Anzeige bis zum Bestand."
+  },
+  {
+   "id": "abspann",
+   "titel": "",
+   "text": "Erst prüfen, dann boarden. (Ton aus dem Videothek-Abspann, Modul 36)"
   }
  ]
 }

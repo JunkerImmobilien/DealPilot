@@ -1,9 +1,9 @@
-/* datenumfang-messen.mjs · erzeugt 2026-12-09T11:07:09.910Z — NICHT von Hand ändern.
+/* datenumfang-messen.mjs · erzeugt 2026-12-09T16:17:55.143Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/datenumfang-messen.mjs (statischer Rückfall; live: landing-zahlen.js) */
 window.DPS_UMFANG = {
  "stand": "2026-12-09",
- "db_gemessen": "2026-12-09T11:07:09.910Z",
- "quelle": "tools/datenumfang-messen.mjs · Endpunkt /api/v1/public/datenumfang v3930, gemessen 2026-12-09T09:42:57.478Z",
+ "db_gemessen": "2026-12-09T16:17:55.143Z",
+ "quelle": "tools/datenumfang-messen.mjs · Endpunkt /api/v1/public/datenumfang v3930, gemessen 2026-12-09T11:13:57.379Z",
  "db": {
   "indizes": 301,
   "portale": 105,
@@ -25,7 +25,7 @@ window.DPS_UMFANG = {
   "zins_werte": 2868,
   "zins_monat_werte": 60,
   "zins_seit": "2025-07-14",
-  "gemessen": "2026-12-09T11:07:09.910Z"
+  "gemessen": "2026-12-09T16:17:55.143Z"
  },
  "teile": {
   "zensus": 894880,
@@ -88,7 +88,7 @@ window.DPS_UMFANG = {
   "register_saetze": 18800,
   "laender_mit_wert": 15,
   "api_endpunkte": 625,
-  "pruefstrecken": 183,
+  "pruefstrecken": 184,
   "videos": 51,
   "video_stunden": 4.1
  },
@@ -97,7 +97,7 @@ window.DPS_UMFANG = {
   "api_endpunkte": 625,
   "api_haupt": 535,
   "api_mb": 90,
-  "pruefstrecken": 183,
+  "pruefstrecken": 184,
   "videos": 51,
   "video_stunden": 4.1
  }
