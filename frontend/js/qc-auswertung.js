@@ -392,7 +392,14 @@
         kurz: 'gemessen an deiner Lage-Vorgabe zu teuer' }
     };
     var w = WORTE[e.verdict] || WORTE.PRUEFEN;
-    if (e.finanzierung) w = { ton: 'warn', zeichen: '🔍', kopf: 'Objekt passt. Finanzierung prüfen', kurz: 'tragfähig mit mehr Eigenkapital' };   /* v3081 */
+    /* v7160 · Marcel 09.12.2026: „Objekt passt. Finanzierung prüfen“ stand neben KRITISCH (Score 25). Urteil und Score-Stufe
+       dürfen sich nie widersprechen: der Finanzierungsfall (v3081) heißt nicht mehr „passt“, Ton aus der Stufe
+       (Kritisch unter 35 rot, Schwach gelb, Schwellen wie js/score-tiers.js). Die Rechnung und das Eigenkapital bleiben. */
+    if (e.finanzierung) {
+      var _krit = !(num(daten.score) >= 35);
+      w = { ton: _krit ? 'bad' : 'warn', zeichen: _krit ? '⚠️' : '🔍', kopf: 'Finanzierung trägt nicht. Mit mehr Eigenkapital prüfen',
+        kurz: 'Lage und Preis stimmen, die Finanzierung nicht' };
+    }
     var argumente = (cons && cons.length)
       ? cons.slice(0, 2).map(function (c) { return c.replace(/<strong>/g, '„').replace(/<\/strong>/g, '“'); }).join(' · ')
       : '';

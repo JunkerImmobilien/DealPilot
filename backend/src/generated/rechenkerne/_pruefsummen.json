@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-12-08T13:26:17.659Z",
+ "erzeugt_am": "2026-12-09T06:58:02.751Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",
@@ -31,7 +31,7 @@
   "deal-kpis.js": "7de4271d585bc1d358d91c4f8a8e40f829bbdaaeb1e03b5da82a7ff06c16f7ad",
   "score-tiers.js": "840322fdd10bec5859d2854a89f7f432bbb4c203f2582d79d1bc02ca99c04bd5",
   "dealscore.js": "f1b44c828311c3164448c393debb7887ff83c6393d5b78f29b5cd50051081ed6",
-  "qc-heuristik.js": "2d3bacbd13b76d474564e25878304b2910e5bd15f058863e9826b0d09a53d8b7",
+  "qc-heuristik.js": "3eb6a7ba1b61e19db3d676a936b1546d9fdffc171036a70cdf2cf84836e1ad3d",
   "dealscore2.js": "5bab795044d9e38d2b0b08810ba7637d9df3566d86632be90094c13d04425403",
   "modernisierung-herkunft.js": "840050cf122a1e28ae7c5638ffa45609b9432f7548c89f66f5d6e7628827bf26",
   "rnd-gnd-table.js": "ed1df0eab13887a1c971f26e129924063b2665e0d33d249843c11f9cac206fb0",
@@ -42,12 +42,12 @@
   "lage-profil.js": "504efbb5b9bdbf60125e4619713c4806b96d1470432d4ddb8feab473f87da9eb",
   "qc-score-weg.js": "edd456d6775cd6226e0cea21df833d9a450d6fc7f041ff4b16e0f33b65050eed",
   "mietpotenzial-kern.js": "dd598e958a612892fb785b4ac78282066392c08b50b0ac7bf4363a30110e4b6e",
-  "qc-auswertung.js": "bf384a018b46d6519bf847cb29d5c30ef276f0cd0ab492c03888b77b86ed07e2",
+  "qc-auswertung.js": "7a508690aebfdd0e7afb10fbcd804ccbe841a46d50ab16abd1351f4ea157ef6f",
   "marktbericht-profi-daten.js": "7b6e02cb1cc674985fcbb620791d8492f3867afff115fe01dfaf2e4cf4655546",
   "ueberfuehrung-kern.js": "b1803dc3e692068006b4f95a801821ddbb04bdd13503110312696f2b592b7a23",
   "hilfe-suche-kern.js": "e3a09ac22bda38322aaed5784cc18a5e2159ba5eed942a39101109e0d3f42fc0",
   "hausgeld-engine.js": "0d43a99eb15a12cd92e3dc87726b0a4704029995e39237083e1c9640e00d01ba",
-  "bwk-profil.js": "b3b6684b814296548d0ef82813e87e73cec30bf6dedab0eb273991f954455444"
+  "bwk-profil.js": "a6c2daa93ece3f93cb81dc77804c092b287a76745199492ecb0043b5ef2d6f35"
  },
  "daten": {
   "data/kappungsgrenzen.json": "9a302cfe18d2dd6fa6e603193bc45a34352fb47fbed66a1a6b51b13ad9ef4f3e"
