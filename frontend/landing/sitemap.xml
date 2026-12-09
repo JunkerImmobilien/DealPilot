@@ -27,15 +27,15 @@
   Google nicht aus - sie stehen hier nicht mehr.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://dealpilot.immo/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://dealpilot.immo/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://dealpilot.immo/leistungsumfang.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://dealpilot.immo/claude-chatgpt.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://dealpilot.immo/preise.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://dealpilot.immo/methodik.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://dealpilot.immo/methodik.html</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://dealpilot.immo/loesungen.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://dealpilot.immo/fragen.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://dealpilot.immo/geschichten.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://dealpilot.immo/videothek.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://dealpilot.immo/videothek.html</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://dealpilot.immo/forschung.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://dealpilot.immo/prozesskarte.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://dealpilot.immo/prozesskarte-detail.html</loc><lastmod>2026-12-02</lastmod></url>
@@ -65,7 +65,7 @@
   <url><loc>https://dealpilot.immo/bankunterlagen-kapitalanlage.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://dealpilot.immo/kaufpreisaufteilung-grund-gebaeude.html</loc><lastmod>2026-12-07</lastmod></url>
   <!-- v5130 KK6 · Haus-Check für Selbstnutzer (26.11.2026) -->
-  <url><loc>https://dealpilot.immo/haus-check.html</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://dealpilot.immo/haus-check.html</loc><lastmod>2026-12-09</lastmod></url>
   <!-- landing-seo-7 · Ratgeber und Glossar (01.12.2026), lastmod setzt tools/sitemap-lastmod.mjs -->
   <url><loc>https://dealpilot.immo/mietrendite-berechnen.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://dealpilot.immo/afa-rechner-immobilie.html</loc><lastmod>2026-12-07</lastmod></url>

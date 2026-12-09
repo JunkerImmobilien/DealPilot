@@ -1,19 +1,19 @@
-/* datenumfang-messen.mjs · erzeugt 2026-11-26T11:16:00.056Z — NICHT von Hand ändern.
+/* datenumfang-messen.mjs · erzeugt 2026-12-09T11:07:09.910Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/datenumfang-messen.mjs (statischer Rückfall; live: landing-zahlen.js) */
 window.DPS_UMFANG = {
- "stand": "2026-11-26",
- "db_gemessen": "2026-11-26T11:16:00.056Z",
- "quelle": "tools/datenumfang-messen.mjs · Endpunkt /api/v1/public/datenumfang v3930, gemessen 2026-11-26T06:20:17.010Z",
+ "stand": "2026-12-09",
+ "db_gemessen": "2026-12-09T11:07:09.910Z",
+ "quelle": "tools/datenumfang-messen.mjs · Endpunkt /api/v1/public/datenumfang v3930, gemessen 2026-12-09T09:42:57.478Z",
  "db": {
-  "portale": 99,
   "indizes": 301,
-  "portale_erreichbar": 99,
+  "portale": 105,
+  "portale_erreichbar": 105,
   "portale_laender": 12,
   "indizes_reihen": 3,
   "kennzahlen_gaa": 2557,
   "akoga": 28827,
   "bau": 56128,
-  "register_db": 6135,
+  "register_db": 6517,
   "regional_gebiete": 11644,
   "regional": 108676,
   "bau_tabellen": 5,
@@ -21,21 +21,21 @@ window.DPS_UMFANG = {
   "zensus": 894880,
   "zensus_gebiete": 11186,
   "zensus_tabellen": 10,
-  "zins_tage": 1400,
-  "zins_werte": 2796,
-  "zins_monat_werte": 56,
+  "zins_tage": 1436,
+  "zins_werte": 2868,
+  "zins_monat_werte": 60,
   "zins_seit": "2025-07-14",
-  "gemessen": "2026-11-26T11:16:00.056Z"
+  "gemessen": "2026-12-09T11:07:09.910Z"
  },
  "teile": {
   "zensus": 894880,
   "regional": 108676,
   "bau": 56128,
   "akoga": 28827,
-  "register": 6135,
+  "register": 6517,
   "kennzahlen_gaa": 2557,
   "indizes": 301,
-  "zinsen": 2852
+  "zinsen": 2928
  },
  "takte": {
   "zinsen": "täglich",
@@ -60,10 +60,10 @@ window.DPS_UMFANG = {
   "BORIS-D (bundesweit)"
  ],
  "kopf": {
-  "amtlich_gesamt": 1100356,
+  "amtlich_gesamt": 1100814,
   "amtlich_rund": "über 1,1 Millionen",
   "amtlich_rund_gross": "Über 1,1 Millionen",
-  "register_werte": 6135,
+  "register_werte": 6517,
   "ausschuesse": 203,
   "zensus": 894880,
   "zensus_tabellen": 10,
@@ -77,28 +77,28 @@ window.DPS_UMFANG = {
   "kennzahlen_gaa": 2557,
   "indizes": 301,
   "indizes_reihen": 3,
-  "zins_tage": 1400,
-  "portale": 99,
+  "zins_tage": 1436,
+  "portale": 105,
   "portale_laender": 12,
   "boris_dienste": 10,
   "schnittstellen": 36,
   "statistik_tabellen": 24,
-  "nutzer": 881,
+  "nutzer": 884,
   "nutzer_rund": 880,
-  "register_saetze": 18475,
+  "register_saetze": 18800,
   "laender_mit_wert": 15,
-  "api_endpunkte": 550,
-  "pruefstrecken": 104,
-  "videos": 49,
-  "video_stunden": 3.9
+  "api_endpunkte": 625,
+  "pruefstrecken": 183,
+  "videos": 51,
+  "video_stunden": 4.1
  },
  "fakten": {
-  "nutzer": 881,
-  "api_endpunkte": 550,
-  "api_haupt": 473,
-  "api_mb": 77,
-  "pruefstrecken": 104,
-  "videos": 49,
-  "video_stunden": 3.9
+  "nutzer": 884,
+  "api_endpunkte": 625,
+  "api_haupt": 535,
+  "api_mb": 90,
+  "pruefstrecken": 183,
+  "videos": 51,
+  "video_stunden": 4.1
  }
 };
