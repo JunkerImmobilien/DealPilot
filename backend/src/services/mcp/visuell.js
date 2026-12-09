@@ -568,14 +568,21 @@ function _qcFelder(a) {
   if (a.lageklasse) f.lageklasse = String(a.lageklasse).toUpperCase().charAt(0);
   return f;
 }
-const QC_SCHREIB_PARAM = { strasse: { type: 'string' }, hausnummer: { type: 'string' } };
+const QC_SCHREIB_PARAM = { strasse: { type: 'string' }, hausnummer: { type: 'string' },
+  akquise_vorgang: { type: 'string', maxLength: 40, description: 'v7250 · vorgang aus akquise_expose: die dort aus allen Unterlagen gelesenen weiteren Werte gehen mit (ohne Neueinlesen, mit Fundstelle), die Eckdaten des Quick-Checks bleiben' } };
 
 async function quickcheck_uebernehmen(ctx, a) {
   a = a || {};
-  const felder = _qcFelder(a);
-  if (!felder.kp || !felder.nkm) return { ok: false, art: 'aktion', hinweis: 'Kaufpreis und Nettokaltmiete fehlen. Nimm die Eingaben aus quickcheck_auswertung.' };
+  const qcF = _qcFelder(a);
+  if (!qcF.kp || !qcF.nkm) return { ok: false, art: 'aktion', hinweis: 'Kaufpreis und Nettokaltmiete fehlen. Nimm die Eingaben aus quickcheck_auswertung.' };
+  /* v7250 · gehaltene Werte des Akquise-Vorgangs: weitere Felder aus den Unterlagen, die Eckdaten des Quick-Checks bleiben */
+  let g = null;
+  if (a.akquise_vorgang) { try { g = await require('./akquise').gehalteneWerte(ctx.userId, a.akquise_vorgang, qcF); } catch (e) { g = null; } }
+  const felder = Object.assign({}, g ? g.uebernehmen : {}, qcF);
+  const ausUnterlagen = g && g.liste.length ? g.liste : undefined, abweichend = g && g.abweichend.length ? g.abweichend : undefined;
   if (a.bestaetigt !== true) {
-    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder,
+    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder, aus_unterlagen: ausUnterlagen, abweichend_in_unterlagen: abweichend,
+      regel: g ? 'Eckdaten aus dem Quick-Check bleiben, weitere Felder aus den Unterlagen mit Fundstelle (alt leer, neu laut Unterlage).' : undefined,
       hinweis: 'Noch NICHTS angelegt. Frag den Nutzer, ob DealPilot mit diesen Feldern ein neues Objekt anlegen soll, und rufe erst nach seinem Ja '
         + 'quickcheck_uebernehmen mit denselben Angaben und bestaetigt:true auf. Prozentangaben zur Bewirtschaftung werden nicht übernommen.' };
   }
@@ -583,7 +590,7 @@ async function quickcheck_uebernehmen(ctx, a) {
   const r = await W.aufrufen({ user_id: ctx.userId, zustand: {} }, 'objekt_anlegen', { felder: felder, beschreibung: '', bestaetigt: true }, ctx.basis, { intern: true });   /* v6020 · eigener Aufruf ist schon bestätigt */
   const e = r.ergebnis || {};
   if (r.ctx && r.ctx.letztesObjekt) ctx.merkeObjekt(r.ctx.letztesObjekt);
-  return Object.assign({ art: 'aktion', aktion: 'angelegt' }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
+  return Object.assign({ art: 'aktion', aktion: 'angelegt', aus_unterlagen: ausUnterlagen }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
 }
 
 async function quickcheck_zuordnen(ctx, a) {

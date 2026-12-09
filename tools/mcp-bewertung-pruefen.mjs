@@ -286,5 +286,44 @@ console.log('I  v7230 Unterlagen: Risiken und Sonderumlagen aus allen Dateien, Q
   ok(!/[–;]/.test(u2.text), 'Text ohne – und ;');
 }
 
+console.log('J  v7250 gehaltene Werte bei der Übernahme, Stufen ohne Objekt');
+{
+  const AK = require(path.join(WURZEL, 'backend', 'src', 'services', 'mcp', 'akquise.js'));
+  const D1 = (wert, nr, seite, anzeige) => ({ wert, anzeige: anzeige || String(wert), datei_nr: nr, datei: 'Datei ' + nr + (nr === 1 ? ' (Exposé)' : ' (WEG-Protokoll)'), seite });
+  const FELDER = [
+    { feld: 'kp', wort: 'Kaufpreis', status: 'neu', aus_dokument: [D1('189000', 1, 1, '189.000 €')] },
+    { feld: 'hausgeld', wort: 'Hausgeld', status: 'strittig', aus_dokument: [D1('260', 1, 2, '260 €'), D1('285', 2, 4, '285 €')] },
+    { feld: 'nkm', wort: 'Nettokaltmiete', status: 'strittig', aus_dokument: [D1('540', 1, 1), D1('560', 2, 3)] },
+    { feld: 'ruecklage', wort: 'Erhaltungsrücklage', status: 'neu', aus_dokument: [D1('42000', 2, 5, '42.000 €')] },
+    { feld: 'energieklasse', wort: 'Energieklasse', status: 'neu', aus_dokument: [D1('D', 1, 3)] }];
+  const QCF = { kp: '189000', nkm: '540', wfl: '70', plz: '33602', ort: 'Bielefeld' };
+  const g = AK.gehalteneWerteAus(FELDER, QCF);
+  ok(g.uebernehmen.ruecklage === '42000' && g.uebernehmen.energieklasse === 'D' && g.uebernehmen.hausgeld === '260', 'gehaltene Werte aus Datei 1 und Datei 2 kommen an (Rücklage, Energieklasse, Hausgeld)');
+  ok(g.uebernehmen.kp === undefined && g.uebernehmen.nkm === undefined, 'Eckdaten des Quick-Checks werden nicht aus den Unterlagen überschrieben');
+  ok(g.abweichend.length === 1 && g.abweichend[0].feld === 'nkm' && g.abweichend[0].quick_check === '540' && /Datei 2/.test(g.abweichend[0].fundstelle), 'Widerspruch beim Eckdatum: Quick-Check 540 bleibt, Unterlage 560 mit Fundstelle gemeldet');
+  ok(g.liste.every((x) => /Datei \d/.test(x.fundstelle)) && g.liste.find((x) => x.feld === 'ruecklage').fundstelle === 'Datei 2 (WEG-Protokoll), S. 5', 'jede übernommene Angabe mit Fundstelle (alt/neu)');
+  ok(/285/.test(g.liste.find((x) => x.feld === 'hausgeld').strittig || ''), 'Hausgeld: andere Datei nennt 285 € (offen gezeigt)');
+  /* quickcheck_uebernehmen: Rückfrage enthält die gehaltenen Werte, Quick-Check-Felder unverändert */
+  const W = V.WERKZEUGE.find((w) => w.name === 'quickcheck_uebernehmen');
+  const altGW = AK.gehalteneWerte;
+  AK.gehalteneWerte = async (u, id, qc) => AK.gehalteneWerteAus(FELDER, qc);
+  const ARGS = { kaufpreis: 189000, nettokaltmiete_monat: 540, wohnflaeche: 70, plz: '33602', ort: 'Bielefeld' };
+  const ohne = await W.fn(ctxNeu(), Object.assign({}, ARGS));
+  const mit = await W.fn(ctxNeu(), Object.assign({ akquise_vorgang: '11111111-2222-3333-4444-555555555555' }, ARGS));
+  AK.gehalteneWerte = altGW;
+  ok(mit.rueckfrage && mit.felder.ruecklage === '42000' && (mit.aus_unterlagen || []).length === 3, 'quickcheck_uebernehmen mit akquise_vorgang: Rückfrage zeigt die gehaltenen Werte (ohne Neueinlesen)');
+  ok(['kp', 'nkm', 'wfl', 'plz', 'ort'].every((k) => mit.felder[k] === ohne.felder[k]), 'Gegenprobe: Quick-Check-Felder mit und ohne Vorgang gleich');
+  ok(!ohne.aus_unterlagen && ohne.felder.ruecklage === undefined, 'Gegenprobe: ohne Vorgang keine Werte aus Unterlagen');
+  const P = W.parameter;
+  ok(P.properties.akquise_vorgang && P.additionalProperties === false, 'Parameter akquise_vorgang im Schema');
+  /* Stufen 2 und 3 ohne Objekt */
+  deps();
+  const es = await BW.wohnung_bewerten(ctxNeu(), { strasse: 'Musterweg 1', plz: '33602', ort: 'Bielefeld', objektart: 'ETW', wohnflaeche: 70, baujahr: 1975, kaufpreis: 189000, nettokaltmiete_monat: 540, zins: 3.8 });
+  const s2 = es.stufen.find((x) => x.stufe === 2);
+  ok(!s2.fehlende_angaben.some((x) => /Kaufpreis|Nettokaltmiete/.test(x)) && (s2.wird_beim_anlegen_uebernommen || []).includes('Kaufpreis') && s2.naechster_schritt.argumente.felder.kp === '189000', 'Stufe 2 ohne Objekt: Kaufpreis und Miete nicht fehlend, sondern beim Anlegen übernommen');
+  const es0 = await BW.wohnung_bewerten(ctxNeu(), { strasse: 'Musterweg 1', plz: '33602', ort: 'Bielefeld', objektart: 'ETW', wohnflaeche: 70, baujahr: 1975 });
+  ok(es0.stufen.find((x) => x.stufe === 2).fehlende_angaben.some((x) => /Kaufpreis/.test(x)), 'Gegenprobe: ohne genannten Kaufpreis bleibt er fehlend');
+}
+
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
 process.exit(fehler ? 1 : 0);

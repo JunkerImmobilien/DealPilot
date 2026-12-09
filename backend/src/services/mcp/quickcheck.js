@@ -266,6 +266,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
   if (!(opt && opt.mieteAngenommen) && a.akquise_vorgang && _deps.akquiseMiete) {
     try { const g = await _deps.akquiseMiete(ctx.userId, a.akquise_vorgang); if (require('./mietannahme').gilt(g, a.nettokaltmiete_monat)) mieteVorgang = g; } catch (e) { mieteVorgang = null; }
   }
+  const akqVorgang = /^[0-9a-f-]{36}$/i.test(String(a.akquise_vorgang || '')) ? String(a.akquise_vorgang) : null;   /* v7250 · geht an quickcheck_uebernehmen weiter */
   delete a.akquise_vorgang;
   delete a.marktbericht_report_id;   /* v7130 · nur die Hülle (steuerung.js) liest ihn */
   /* marktvergleich-2 · Marcel 07.12.2026: ein Quick-Check zu einem bestehenden Objekt bekommt dessen gespeicherten Verkehrswert
@@ -418,7 +419,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
 
   const mieteAngenommen = opt && opt.mieteAngenommen ? opt.mieteAngenommen : mieteVorgang;   /* v6130/v6170 · akquise.js bzw. gespeichert am Akquise-Vorgang */
   if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
-  const erg0 = ergebnisBauen({ a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
+  const erg0 = ergebnisBauen({ akqVorgang, a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
     bestand: !!(opt && opt.bestand), mieteAngenommen });
   /* marktvergleich-2 · woran das Urteil den Preis misst, mit dem fertigen Satz (wörtlich übernehmen) */
   if (objektId) {
@@ -434,7 +435,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
 
 /** Ausgabe: Struktur der Karte als Text (ohne HTML), Kennzahlen, Teilscores, Annahmen, Übernahme-Argumente. */
 function ergebnisBauen(x) {
-  const { a, i, sc, B, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, annahmen, zustand, beleihung, K } = x;
+  const { a, i, sc, B, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, annahmen, zustand, beleihung, K, akqVorgang } = x;
   const links = [];
   const k = sc.kpi || {}, kern = sc.kern || {};
   const stufe = K.ScoreTier.stufe(sc.score);
@@ -481,7 +482,7 @@ function ergebnisBauen(x) {
     /* Für quickcheck_uebernehmen / quickcheck_zuordnen (Parameter von schnellcheck) */
     uebernehmen_argumente: { kaufpreis: kp, nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), wohnflaeche: zahl(a.wohnflaeche), plz: i.plz, ort: i.ort,
       objektart: i.objektart || undefined, baujahr: i.bj ? Number(i.bj) : undefined, zins: zins, tilgung: tilg,
-      bewirtschaftung_nicht_umlagefaehig_jahr: k.nulY != null ? k.nulY : undefined, lageklasse: lk || undefined,
+      bewirtschaftung_nicht_umlagefaehig_jahr: k.nulY != null ? k.nulY : undefined, lageklasse: lk || undefined, akquise_vorgang: akqVorgang || undefined,
       strasse: i.str || undefined, hausnummer: i.hnr || undefined },
     folgeaktionen: [
       { werkzeug: 'quickcheck_auswertung', text: 'Annahmen ändern und neu rechnen (alle Eingaben wie im Quick-Check)' },
