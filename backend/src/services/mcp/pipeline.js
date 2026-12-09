@@ -362,6 +362,11 @@ async function exposeZuordnen(ctx, args, erg) {
     const x = await q('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND expose_vorgang = $2 LIMIT 1', [userId, erg.vorgang]);
     if (x.rowCount) { r = x.rows[0]; ueber = 'vorgang'; }
   }
+  if (!r && args.vorgang_ref && !args.neuer_fall) {   /* v7210c · dieselbe Mail noch einmal eingelesen (neuer Einlese-Vorgang, gleiche Hub-Mail):
+       gemessen im Dreh 09.12.2026, das zweite Einlesen legte einen doppelten Fall an, weil der erste schon auf „Exposé erhalten“ stand */
+    const x = await q('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND ' + offen + ' AND vorgang_ref = $2 ORDER BY updated_at DESC LIMIT 2', [userId, _t(args.vorgang_ref, 120)]);
+    if (x.rowCount === 1) { r = x.rows[0]; ueber = 'vorgang'; }
+  }
   if (!r) {   /* v7140 · Kennung der Anfrage (DP-xxxxxx) in Betreff, Text oder vorgang_ref der Antwort */
     const ken = _kennungenIn([args.text, args.vorgang_ref, args.betreff, args.inserat].filter(Boolean).join(' '));
     for (const k of ken) {
