@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Demo · Akquise im Chat</title>
+<!-- DEMO, kein Produktcode. Akquise-Ablauf im Chat, angeglichen an den GEBAUTEN Stand v7140 (09.12.2026). Die Fassung vom 08.12. liegt
+     unverändert in ../akquise-ablauf-2026-12-08. Geändert: Grobeinschätzung ohne Offerte, Stadtgebiet aus der Anzeige, Anfrage mit Kennung
+     (Chrome-Erweiterung, Senden erst nach dem Ja), Schwärzung auf dem Server statt im Browser, Postfach ordnet über Kennung bzw. Zahlen zu
+     (Rückfrage bei Unsicherheit), Kennung in der Pipeline.
+     Ursprünglich: Akquise-Ablauf im Chat (Claude oder ChatGPT mit dem DealPilot-Connector), Marcel 08.12.2026.
+     Gestaltung aus backend/src/services/mcp/ui/ (pipeline.html, quickcheck.html, postfach.html, eingabe.html, auswertung.html),
+     gemeinsamer Kopf, Logo und Brücke aus services/mcp/ansichtStil.js (beim Bau eingesetzt). Nur Beispieldaten.
+     Adresse: demo.html?s=1..6 (Schritt), &nur=1 (nur dieser Schritt), &theme=dark, &zustand=b (Schritt nach dem Klick im Fenster). -->
+<style id="dp-stil">/*@@STIL_CSS@@*/</style>
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--rot2:#D8564C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05);
+  --chat:#f4f2ec;--blase:#ebe6da}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none;--chat:#1f1e1b;--blase:#2d2b27}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--chat);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+button{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:6px 12px;cursor:pointer;min-height:34px}
+button:hover{border-color:var(--gold)}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:var(--gold-lo)}
+button.r{color:var(--rot)}
+button:disabled{opacity:.5;cursor:default}
+
+/* ── Chat-Rahmen (schlicht, kein Nachbau eines bestimmten Chats) ── */
+.leiste{position:sticky;top:0;z-index:30;background:var(--chat);border-bottom:1px solid var(--rand)}
+.leiste .in{max-width:1040px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.leiste .titel{font:600 13px "Space Grotesk",Inter,sans-serif}
+.leiste .titel small{display:block;font:500 11px Inter,sans-serif;color:var(--tx2)}
+.punkte{display:flex;gap:4px;margin-left:auto}
+.punkte button{min-height:28px;width:28px;padding:0;border-radius:50%;font:600 12px "JetBrains Mono",monospace}
+.punkte button.an{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:var(--gold-lo)}
+.punkte button.war{border-color:var(--gold);color:var(--gold-lo)}
+.leiste .steuer{display:flex;gap:6px}
+.vermerk{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-lo);border:1px solid var(--gold);border-radius:999px;padding:1px 8px;white-space:nowrap}
+@media (max-width:600px){.punkte{margin-left:0;order:3;width:100%;justify-content:space-between}.leiste .steuer{margin-left:auto}}
+.chat{max-width:1040px;margin:0 auto;padding:12px 16px 80px}
+.schritt{padding-top:6px}
+.schritt[hidden]{display:none}
+.trenner{display:flex;align-items:center;gap:10px;margin:18px 0 8px;color:var(--tx2)}
+.trenner::before,.trenner::after{content:"";flex:1;height:1px;background:var(--rand)}
+.nutzer{display:flex;justify-content:flex-end;margin:10px 0}
+.nutzer>div{background:var(--blase);border-radius:18px 18px 4px 18px;padding:9px 14px;max-width:min(560px,86%);font-size:14.5px}
+.ki{margin:10px 0 6px}
+.ki .wer{display:flex;align-items:center;gap:7px;font:600 12px Inter,sans-serif;color:var(--tx2);margin-bottom:4px}
+.ki .wer i{width:18px;height:18px;border-radius:50%;background:var(--tx);display:inline-block;position:relative}
+.ki .wer i::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--chat)}
+.ki p{margin:4px 0;font-size:14.5px;max-width:760px}
+.werkzeug{display:inline-flex;align-items:center;gap:6px;font:500 12px Inter,sans-serif;color:var(--tx2);border:1px solid var(--rand);border-radius:8px;padding:2px 9px;margin:2px 0 6px;background:var(--fl)}
+.werkzeug::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gruen)}
+
+/* das Fenster einer Ansicht: so hoch wie sein Inhalt, wie das iframe im Chat */
+.ansicht{container-type:inline-size;border:1px solid var(--rand);border-radius:14px;overflow:hidden;background:var(--bg);margin:8px 0 6px;box-shadow:var(--schatten)}
+.ansicht::before{content:"";display:block;height:3px;background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f)}
+.ansicht .w{padding:16px;width:100%;overflow-x:hidden}
+html::before{display:none}
+
+/* ── gemeinsame Teile der Ansichten (aus den echten Fenstern übernommen) ── */
+.marke{display:flex;align-items:center;gap:8px;font:600 13px "Space Grotesk",Inter,sans-serif;color:var(--tx2);flex-wrap:wrap}
+.marke i{width:10px;height:10px;border-radius:50%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));display:inline-block}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.kopfh{margin:10px 0 6px}.kopfh h1{font-size:21px;line-height:1.25}
+.sagen{color:var(--tx2);margin:2px 0 12px;font-size:13.5px}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten);min-width:0;margin-bottom:12px}
+.karte>h2{font-size:15.5px;margin-bottom:10px}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fuss{font-size:12px;color:var(--tx2);margin:8px 0 0}
+.pill{border:1px solid var(--rand);background:var(--fl);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--tx2)}
+.pill b{color:var(--tx)}
+.zahlen{display:flex;gap:8px;flex-wrap:wrap}
+.stufe{display:inline-block;border-radius:999px;padding:1px 9px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;color:#050505;background:var(--gold);white-space:nowrap}
+.stufe.green{background:var(--gruen);color:#fff}.stufe.red{background:var(--rot);color:#fff}.stufe.top{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.badge{display:inline-flex;align-items:center;gap:4px;font:600 11px Inter,sans-serif;border-radius:6px;padding:1px 7px;border:1px solid var(--rand);color:var(--tx2);max-width:100%}
+.badge.gold{border-color:var(--gold);color:var(--gold-lo);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.badge.gruen{border-color:var(--gruen);color:var(--gruen)}
+.badge.rot{border-color:var(--rot);color:var(--rot)}
+.anfrage{margin-top:8px;border:1px solid var(--rand);border-radius:10px;padding:10px 12px;background:var(--fl2);font-size:12.5px;line-height:1.5}
+.anfrage p{margin:6px 0}
+:root[data-theme="dark"] .badge.gold{color:var(--gold-hi)}
+.meldung{border:1px solid var(--rand);background:var(--fl2);border-radius:10px;padding:9px 12px;margin-top:10px;font-size:13px}
+.meldung.gold{border-left:4px solid var(--gold)}
+
+/* ── Schritt 1: Angebote (wie eingabe.html, immometrica_angebote) ── */
+.ang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;border-top:1px solid var(--rand);padding:11px 0}
+.ang:first-of-type{border-top:0;padding-top:2px}
+.ang .t{font-weight:600;overflow-wrap:anywhere}
+.ang .r{font:700 15px "Space Grotesk",Inter,sans-serif;text-align:right;white-space:nowrap}
+.ang .r small{display:block;font:500 11.5px Inter,sans-serif;color:var(--tx2)}
+.eck{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--tx2);grid-column:1/-1}
+.eck b{color:var(--tx);font-weight:600}
+.adr{font-size:12.5px;color:var(--tx2);overflow-wrap:anywhere}
+.adr.fehlt{color:var(--gold-lo)}
+:root[data-theme="dark"] .adr.fehlt{color:var(--gold-hi)}
+
+/* ── Schritt 2: Grobeinschätzung je Anzeige ── */
+.grob{display:grid;grid-template-columns:1fr;gap:12px}
+@container (min-width:760px){.grob{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gk{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten);min-width:0;display:flex;flex-direction:column}
+.gk.weg{opacity:.55}
+.gk.vor{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.gk1{display:flex;gap:12px;align-items:flex-start}
+.gk1 .t{flex:1;min-width:0}
+.titel{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.ring{flex:0 0 auto}
+.urt{font-size:13px;border-left:3px solid var(--gold);padding:3px 9px;margin:10px 0 8px;background:var(--fl2);border-radius:0 6px 6px 0}
+.urt.gruen{border-left-color:var(--gruen)}.urt.rot{border-left-color:var(--rot)}
+.urt b{font-family:"Space Grotesk",Inter,sans-serif}
+.preise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.preise>div{border:1px solid var(--rand);border-radius:10px;padding:6px 9px;background:var(--fl2);min-width:0}
+.preise>div.greift{border-color:var(--gold);background:var(--fl);box-shadow:0 0 0 1px var(--gold) inset}
+.preise .v{font:700 15px "Space Grotesk",Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preise .u{font-size:11px;color:var(--tx2)}
+.annahme{margin:10px 0 0;padding:8px 10px;border:1px dashed var(--gold);border-radius:10px;font-size:12.5px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.annahme b{font-weight:600}
+.gk .knoepfe{margin-top:auto;padding-top:12px}
+.status{font-size:12.5px;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--fl2);border:1px solid var(--rand)}
+.status.vor{border-color:var(--gold)}
+@container (max-width:420px){.preise{grid-template-columns:1fr 1fr}.preise>div:first-child{grid-column:1/-1}}
+
+/* ── Schritt 3: Quick-Check (wie quickcheck.html) ── */
+.urteil{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;border-left:5px solid var(--gruen)}
+.urteil h1{font-size:21px;line-height:1.25;margin:3px 0 4px}
+.urteil p{margin:0;color:var(--tx2);font-size:13.5px}
+.raster{display:grid;gap:12px;grid-template-columns:1fr;margin-top:0}
+@container (min-width:640px){.raster{grid-template-columns:repeat(2,minmax(0,1fr))}.breit{grid-column:1/-1}}
+.raster>.karte{margin-bottom:0}
+.pz{display:grid;grid-template-columns:12px 1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--rand);align-items:baseline}
+.pz:first-of-type{border-top:0;padding-top:2px}
+.dot{width:11px;height:11px;border-radius:50%;border:2px solid #B5AEA3;align-self:center}
+.dot.gruen{background:var(--gruen);border:0}.dot.gelb{background:var(--gold);border:0}.dot.rot{background:var(--rot);border:0}
+.pz b{font:600 14px/1.3 "Space Grotesk",sans-serif}
+.pz .wert{font:600 14px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
+.pz .wert small{display:block;font:500 11px Inter,sans-serif;color:var(--tx2)}
+.pz .u{grid-column:2/-1;font-size:12.5px;color:var(--tx2)}
+.sp{position:relative;height:9px;margin:10px 6px 4px;border-radius:5px;background:var(--fl2)}
+.sp i{position:absolute;top:0;bottom:0;border-radius:5px;background:rgba(63,165,108,.35)}
+.sp em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--tx2)}
+.sp s{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--fl);box-shadow:0 0 0 1px rgba(0,0,0,.2);background:var(--gold)}
+.spz{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);font-variant-numeric:tabular-nums;gap:6px}
+.ziel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
+.zk{border:1px solid var(--rand);border-radius:11px;padding:9px 12px;background:var(--fl2)}
+.zk.greift{border-color:var(--gold);background:var(--fl);box-shadow:0 0 0 1px var(--gold) inset}
+.zk .v{font:700 18px "Space Grotesk",sans-serif;margin:3px 0}
+.zk .u{font-size:12px;color:var(--tx2)}
+.frage{border:1px solid var(--gold);border-radius:14px;padding:14px;background:linear-gradient(180deg,var(--fl),var(--fl2));margin-bottom:12px}
+.frage h3{font-size:16px;margin:2px 0 4px}
+.frage p{margin:0;font-size:13.5px;color:var(--tx2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.kpi{background:var(--fl2);border:1px solid var(--rand);border-radius:11px;padding:8px 11px;min-width:0}
+.kpi .v{font:600 16px "Space Grotesk",Inter,sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v.rot{color:var(--rot)}.kpi .v.gruen{color:var(--gruen)}
+
+/* ── Schritt 4: Unterlagen mit Schwärzung auf dem eigenen Rechner ── */
+.drop{border:2px dashed var(--gold);border-radius:14px;padding:22px 16px;text-align:center;background:color-mix(in srgb,var(--gold) 6%,var(--fl));transition:background .15s}
+.drop.ueber{background:color-mix(in srgb,var(--gold) 18%,var(--fl))}
+.drop h3{font-size:16px;margin-bottom:4px}
+.drop p{margin:0 0 10px;color:var(--tx2);font-size:13px}
+.lokal{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gruen);border-radius:12px;padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--gruen) 8%,var(--fl));font-size:13px}
+.lokal svg{flex:0 0 auto;margin-top:1px}
+.lokal b{font-family:"Space Grotesk",Inter,sans-serif}
+.blaetter{display:grid;grid-template-columns:1fr;gap:12px}
+@container (min-width:760px){.blaetter{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.blatt-k{min-width:0}
+.blatt-k .lab{display:flex;justify-content:space-between;gap:6px;margin-bottom:5px}
+.blatt{background:#fff;color:#2a2622;border:1px solid #ddd6c6;border-radius:6px;padding:12px 13px;font:11.5px/1.65 Inter,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.08);min-height:230px}
+.blatt h4{font:700 12.5px "Space Grotesk",Inter,sans-serif;margin:0 0 6px;color:#050505}
+.blatt .z{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #e4ddcc}
+.blatt .z span:last-child{text-align:right}
+.sw{display:inline-block;height:11px;border-radius:2px;background:#8b867d;vertical-align:-1px;position:relative}
+.sw::after{content:attr(data-art);position:absolute;left:3px;top:-1px;font:600 8px/11px "JetBrains Mono",monospace;color:#f3efe4;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;right:2px}
+.zaehl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.erkannt{display:grid;grid-template-columns:1fr;gap:10px}
+@container (min-width:760px){.erkannt{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.erkannt .karte{margin:0}
+.fz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-top:1px solid var(--rand);font-size:13px}
+.fz:first-of-type{border-top:0}
+.fz span:first-child{color:var(--tx2)}
+.fz b{font:600 13.5px "Space Grotesk",Inter,sans-serif;text-align:right}
+.fz.neu b::after{content:"neu";margin-left:6px;font:700 9.5px "JetBrains Mono",monospace;color:var(--gruen);border:1px solid var(--gruen);border-radius:5px;padding:0 4px;vertical-align:2px}
+
+/* ── Schritt 5: Postfach (wie postfach.html) und Gegenprüfung ── */
+.spalten{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:900px){.spalten{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+.spalten .karte{margin:0}
+.mail{display:grid;grid-template-columns:12px minmax(0,1fr);gap:0 8px;padding:9px 6px;margin:0 -6px;border-top:1px solid var(--rand);cursor:pointer;border-radius:8px}
+.mail:first-of-type{border-top:0}
+.mail:hover{background:var(--fl2)}
+.mail.aktiv{background:color-mix(in srgb,var(--gold) 12%,transparent);box-shadow:inset 3px 0 0 var(--gold)}
+.punkt{width:8px;height:8px;border-radius:50%;margin-top:7px;background:transparent}
+.mail.neu .punkt{background:var(--gold)}
+.z1{display:flex;gap:8px;align-items:baseline;min-width:0}
+.von{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.mail.neu .von,.mail.neu .bt{font-weight:700}
+.dat{font:500 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--tx2);white-space:nowrap}
+.vs{color:var(--tx2);font-size:12.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.kopfz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;margin:6px 0 10px}
+.kopfz dt{color:var(--tx2)}.kopfz dd{margin:0;overflow-wrap:anywhere}
+.zuord{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--gold) 8%,var(--fl));font-size:13px;margin-bottom:12px}
+.zuord b{font-family:"Space Grotesk",Inter,sans-serif}
+table.vgl{width:100%;border-collapse:collapse;font-size:13px}
+table.vgl th{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--rand)}
+table.vgl td{padding:7px 8px;border-bottom:1px solid var(--rand);vertical-align:top}
+table.vgl td:first-child{color:var(--tx2)}
+table.vgl td.alt{color:var(--tx2)}
+table.vgl td.neu{font-weight:600}
+table.vgl tr.anders td.neu{color:var(--tx)}
+table.vgl tr.anders td.neu::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:1px}
+.score2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 4px}
+.pfeil{font:700 20px "Space Grotesk",sans-serif;color:var(--tx2)}
+.score2 .sx{display:flex;align-items:center;gap:8px}
+@container (max-width:480px){table.vgl{font-size:12px}table.vgl td,table.vgl th{padding:6px 5px}}
+
+/* ── Schritt 6: Pipeline (wie pipeline.html) ── */
+.board{display:grid;grid-template-columns:1fr;gap:12px}
+@container (min-width:640px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:1080px){.board{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.spalte{background:var(--fl2);border:1px solid var(--rand);border-radius:14px;padding:10px;min-width:0}
+.spalte h3{font-size:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.spalte h3 span{font:600 11px "JetBrains Mono",monospace;color:var(--tx2);background:var(--fl);border:1px solid var(--rand);border-radius:999px;padding:0 8px}
+.schr{font-size:11.5px;color:var(--tx2);margin:0 0 8px}
+.leer{font-size:12px;color:var(--tx2);padding:10px;border:1px dashed var(--rand);border-radius:10px;text-align:center}
+.pk{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px;margin-bottom:8px;box-shadow:var(--schatten);min-width:0}
+.pk.waechter{border-left:3px solid var(--gold)}
+.pk.jetzt{box-shadow:0 0 0 2px var(--gold)}
+.pk .k1{display:flex;gap:10px;align-items:flex-start}
+.pk .k1 .t{flex:1;min-width:0}
+.werte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:8px 0 6px}
+.werte .v{font:600 13px "Space Grotesk",Inter,sans-serif;overflow-wrap:anywhere}
+.naechst{font-size:11.5px;color:var(--tx2);margin:4px 0}
+.ev{font-size:11px;color:var(--tx2);margin:4px 0 0;padding:0;list-style:none}
+.pk .knoepfe{gap:6px;margin-top:8px}
+.pk button{font-size:12px;padding:5px 9px;min-height:30px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="leiste"><div class="in">
+  <div class="titel">Chat mit dem DealPilot-Connector<small>So sieht es in Claude oder ChatGPT aus</small></div>
+  <span class="vermerk">Demo mit Beispieldaten</span>
+  <div class="punkte" id="punkte"></div>
+  <div class="steuer"><button id="thema" title="Hell oder dunkel">Dunkel</button><button id="zurueck">Zurück</button><button class="p" id="weiter">Weiter</button></div>
+</div></div>
+<main class="chat" id="chat"></main>
+<script>/*@@STIL_JS@@*/</script>
+<script>
+(function () {
+  'use strict';
+  /* ── Beispieldaten. Alles erfunden: Straßen, Anbieter, Zahlen. ── */
+  var F = {
+    A: { art: 'MFH', titel: 'Mehrfamilienhaus mit 6 Wohnungen', strasse: 'Musterstraße 12', plz: '32052', ort: 'Herford', ken: 'DP-7C21E4', fl: 412, bj: 1965, kp: 595000, miete: 2680,
+      score: 72, wort: 'Verhandeln', satz: 'Solide Rendite, der Preis liegt aber über dem Ziel für diese Lage.', ziel: 556000, offerte: 540000, seit: 'seit 2 Tagen' },
+    B: { art: 'ETW', titel: 'Eigentumswohnung, 2 Zimmer mit Balkon', strasse: 'Beispielweg 7', plz: '33602', ort: 'Bielefeld', fl: 58, bj: 1992, kp: 219000, miete: 560,
+      score: 31, wort: 'Nicht weiterverfolgen', satz: 'Rendite weit unter dem Ziel. Auch starkes Verhandeln rettet das nicht.', ziel: 158000, offerte: null, seit: 'seit heute' },
+    C: { art: 'ETW', titel: 'Eigentumswohnung, 3 Zimmer, vermietet', strasse: null, plz: '32657', ort: 'Lemgo', teil: 'Brake', ken: 'DP-3F9A1C', fl: 74, bj: 1994, kp: 129000, miete: 520,
+      score: 63, wort: 'Verhandeln', satz: 'Ordentliche Rendite. Mit etwas Nachlass trägt sich die Wohnung.', ziel: 121000, offerte: 116000, seit: 'seit 5 Tagen' },
+    D: { art: 'ZFH', titel: 'Zweifamilienhaus mit Garten', strasse: 'Am Probeweg 3', plz: '32423', ort: 'Minden', fl: 196, bj: 1958, kp: 349000, miete: 1390,
+      score: 44, wort: 'Prüfen', satz: 'Sanierung absehbar, der Cashflow bleibt negativ.', ziel: 298000, offerte: 285000, seit: 'seit 9 Tagen' }
+  };
+  var IDS = ['A', 'B', 'C', 'D'];
+  var ART = { MFH: 'Mehrfamilienhaus', ETW: 'Eigentumswohnung', ZFH: 'Zweifamilienhaus', EFH: 'Einfamilienhaus' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eu(x) { return Math.round(x).toLocaleString('de-DE') + ' €'; }
+  function zl(x, n) { return Number(x).toLocaleString('de-DE', { minimumFractionDigits: n || 0, maximumFractionDigits: n || 0 }); }
+  function brutto(f) { return f.miete * 12 / f.kp * 100; }
+  /* ScoreTier (js/score-tiers.js): 85 / 70 / 50 / 35 */
+  function stufe(s) {
+    if (s >= 85) return { versal: 'SEHR GUT', farbe: 'top' };
+    if (s >= 70) return { versal: 'GUT', farbe: 'green' };
+    if (s >= 50) return { versal: 'SOLIDE', farbe: 'gold' };
+    if (s >= 35) return { versal: 'SCHWACH', farbe: 'red' };
+    return { versal: 'KRITISCH', farbe: 'red' };
+  }
+  function pille(s) { var t = stufe(s); return '<span class="stufe ' + t.farbe + '">' + t.versal + '</span>'; }
+  function ring(score, gr) {
+    var g = gr || 54, r = g / 2 - 6, u = 2 * Math.PI * r, f = score / 100, c = g / 2;
+    var farbe = score >= 70 ? 'var(--gruen)' : score >= 50 ? 'var(--gold)' : 'var(--rot)';
+    return '<svg class="ring" width="' + g + '" height="' + g + '" viewBox="0 0 ' + g + ' ' + g + '" role="img" aria-label="Score ' + score + '">'
+      + '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="var(--rand)" stroke-width="' + (g > 60 ? 7 : 5) + '"/>'
+      + '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + farbe + '" stroke-width="' + (g > 60 ? 7 : 5) + '" stroke-linecap="round" stroke-dasharray="' + (u * f).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>'
+      + '<text x="' + c + '" y="' + (c + (g > 60 ? 7 : 5)) + '" text-anchor="middle" style="font:700 ' + (g > 60 ? 21 : 15) + 'px \'Space Grotesk\',Inter,sans-serif;fill:var(--tx)">' + score + '</text></svg>';
+  }
+  function lage(f) { return f.strasse ? f.strasse + ', ' + f.plz + ' ' + f.ort : f.plz + ' ' + f.ort + (f.teil ? ' (' + f.teil + ')' : '') + ', Straße nicht angegeben'; }
+  function annahmeLage(f) { return f.teil ? 'Stadtgebiet ' + f.teil + ' in ' + f.ort : 'Ortskern von ' + f.ort; }
+
+  /* ── Zustand ── */
+  var Q = new URLSearchParams(location.search);
+  var st = {
+    s: Math.max(1, Math.min(6, Number(Q.get('s')) || 1)),
+    nur: Q.get('nur') === '1',
+    entscheid: { A: null, B: null, C: null, D: null },
+    mpi: null, upload: 0, mail: false
+  };
+  var STANDARD = { A: 'vor', B: 'weg', C: 'vor', D: 'weg' };
+  if (Q.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  /* Vorgeschichte, wenn ein späterer Schritt direkt geöffnet wird */
+  function vorgeschichte(bis, b) {
+    if (bis > 2 || (bis === 2 && b)) IDS.forEach(function (k) { st.entscheid[k] = STANDARD[k]; });
+    if (bis > 3 || (bis === 3 && b)) st.mpi = 'ja';
+    if (bis > 4 || (bis === 4 && b)) st.upload = 3;
+    if (bis === 4 && Q.get('zustand') === 'a') st.upload = 1;
+    if (bis > 5 || (bis === 5)) st.mail = true;
+  }
+  vorgeschichte(st.s, Q.get('zustand') === 'b');
+
+  /* ── Schritt 1: Angebote ── */
+  function fenster1() {
+    return '<div class="w"><div class="marke">DealPilot · Aktuelle Angebote</div>'
+      + '<div class="kopfh"><h1>4 aktuelle Angebote aus deinen Suchaufträgen</h1></div>'
+      + '<p class="sagen">Eckdaten wie in der Anzeige. Noch nichts gerechnet und nichts gespeichert.</p>'
+      + '<div class="karte">' + IDS.map(function (k) {
+        var f = F[k];
+        return '<div class="ang"><div><div class="t">' + esc(f.titel) + '</div><div class="adr' + (f.strasse ? '' : ' fehlt') + '">' + esc(lage(f)) + '</div></div>'
+          + '<div class="r">' + eu(f.kp) + '<small>' + zl(f.kp / f.fl) + ' €/m²</small></div>'
+          + '<div class="eck"><span><b>' + esc(ART[f.art]) + '</b></span><span>Fläche <b>' + zl(f.fl) + ' m²</b></span><span>Baujahr <b>' + f.bj + '</b></span>'
+          + '<span>Kaltmiete <b>' + eu(f.miete) + '</b> im Monat</span><span>Brutto <b>' + zl(brutto(f), 1) + ' %</b></span><span>online ' + esc(f.seit) + '</span></div></div>';
+      }).join('') + '</div>'
+      + '<div class="knoepfe"><button class="p" data-akt="grob">Alle 4 grob einschätzen</button><button data-akt="nichts">Später</button></div>'
+      + '<p class="fuss">Kostenlos und ohne neuen Abruf: Score, Urteil und Zielkaufpreis je Angebot.</p></div>';
+  }
+
+  /* ── Schritt 2: Grobeinschätzung ── */
+  function grobKarte(k) {
+    var f = F[k], e = st.entscheid[k], g = f.score >= 70 ? 'gruen' : f.score < 50 ? 'rot' : '';
+    var h = '<div class="gk' + (e === 'weg' ? ' weg' : e === 'vor' ? ' vor' : '') + '"><div class="gk1"><div class="t"><div class="lab">' + esc(ART[f.art]) + ' · ' + esc(f.ort) + '</div>'
+      + '<div class="titel">' + esc(f.titel) + '</div><div class="adr' + (f.strasse ? '' : ' fehlt') + '">' + esc(lage(f)) + '</div></div>' + ring(f.score) + '</div>'
+      + '<div class="urt ' + g + '">' + pille(f.score) + ' <b>' + esc(f.wort) + '.</b> ' + esc(f.satz) + '</div>'
+      + '<div class="preise"><div><div class="lab">Kaufpreis</div><div class="v">' + eu(f.kp) + '</div><div class="u">Brutto ' + zl(brutto(f), 1) + ' %</div></div>'
+      + '<div class="greift"><div class="lab">Zielkaufpreis</div><div class="v">' + eu(f.ziel) + '</div><div class="u">' + zl((f.ziel / f.kp - 1) * 100, 0) + ' % zum Preis</div></div>'
+      + '<div><div class="lab">Offerte</div><div class="v">später</div><div class="u">kommt mit dem Exposé</div></div></div>'
+      + (f.strasse ? '' : '<div class="annahme"><b>Lage angenommen: ' + esc(annahmeLage(f)) + '.</b> Grobeinschätzung, genauer mit der Anschrift.</div>');
+    if (e === 'vor') h += '<div class="status vor"><span class="badge gold">In der Pipeline · vorgemerkt · Kennung ' + esc(f.ken || '') + '</span>'
+      + '<div class="anfrage"><div class="lab">Anfrage an den Anbieter</div><p>Guten Tag,<br>bitte lassen Sie mir das Exposé zu „' + esc(f.titel) + '“' + (f.strasse ? '' : ' in ' + esc(f.ort)) + ' zukommen, gern mit Mieterliste und Energieausweis, soweit vorhanden. '
+      + 'Bitte nennen Sie in Ihrer Antwort die Kennung ' + esc(f.ken || '') + ', dann kann ich sie dem Objekt zuordnen.<br>Vielen Dank und freundliche Grüße</p>'
+      + '<p class="fuss">Claude öffnet die Anzeige mit der Chrome-Erweiterung und füllt das Formular mit deinen Angaben aus. Gesendet wird erst nach deinem Ja. Ohne Erweiterung schickst du den Text selbst.</p>'
+      + '<div class="knoepfe"><button class="p">Ja, senden</button><button>Text ändern</button></div></div></div>';
+    else if (e === 'weg') h += '<div class="status">Nicht spannend. Nicht weiter verfolgt, bleibt 14 Tage in der Pipeline unter Entschieden.</div>';
+    else h += '<div class="knoepfe"><button class="p" data-vor="' + k + '">Spannend, anfragen</button><button data-weg="' + k + '">Nicht spannend</button></div>';
+    return h + '</div>';
+  }
+  function fenster2() {
+    var offen = IDS.filter(function (k) { return !st.entscheid[k]; }).length;
+    return '<div class="w"><div class="marke">DealPilot · Grobeinschätzung</div>'
+      + '<div class="kopfh"><h1>Grobeinschätzung der 4 Angebote</h1></div>'
+      + '<p class="sagen">Gerechnet mit den Angaben der Anzeige und deinen Vorgaben (Beleihung, Zins, Zielrendite). Kein Marktbericht abgerufen.</p>'
+      + '<div class="grob">' + IDS.map(grobKarte).join('') + '</div>'
+      + (offen ? '' : '<div class="meldung gold">' + IDS.filter(function (k) { return st.entscheid[k] === 'vor'; }).length + ' Fälle sind in der Pipeline vorgemerkt, jeder mit eigener Kennung. Kommt das Exposé in dein Postfach, ordnet DealPilot es über die Kennung dem Fall zu.</div>')
+      + '</div>';
+  }
+
+  /* ── Schritt 3: Quick-Check Herford ── */
+  function fenster3() {
+    var f = F.A, mit = st.mpi === 'ja';
+    var frage = st.mpi ? (mit ? '<div class="meldung gold">Marktpreisindikation abgerufen. 1 Abruf aus deinem Kontingent genutzt, 7 Abrufe bleiben diesen Monat.</div>' : '<div class="meldung">Ohne Marktpreisindikation. Die Marktspanne fehlt im Urteil, du kannst sie jederzeit nachholen.</div>')
+      : '<div class="frage"><span class="lab">Rückfrage von DealPilot</span><h3>Soll ich eine Marktpreisindikation abrufen?</h3><p>Das kostet 1 Abruf aus deinem Kontingent. Danach steht die Marktspanne im Urteil.</p>'
+        + '<div class="knoepfe"><button class="p" data-mpi="ja">Ja, abrufen</button><button data-mpi="nein">Nein</button></div></div>';
+    var spanne = mit ? '<div class="pz"><span class="dot gelb"></span><b>Marktspanne</b><span class="wert">+3 %<small>zur Mitte</small></span><span class="u">Der Kaufpreis liegt etwas über der Mitte der Marktspanne für vergleichbare Häuser.'
+        + '<div class="sp" role="img" aria-label="Marktspanne 520.000 bis 640.000 Euro"><i style="left:12%;right:12%"></i><em style="left:50%"></em><s style="left:57%"></s></div>'
+        + '<div class="spz"><span>520.000 €</span><span>Mitte 578.000 €</span><span>640.000 €</span></div></span></div>'
+      : '<div class="pz"><span class="dot"></span><b>Marktspanne</b><span class="wert">offen<small>nicht abgerufen</small></span><span class="u">Kommt mit der Marktpreisindikation.</span></div>';
+    var urteilSatz = mit ? 'Der Preis liegt 3 % über der Mitte der Marktspanne und über dem Ziel für diese Lage. Verhandle auf 556.000 €, steig mit 540.000 € ein.'
+      : 'Der Preis liegt über dem Ziel für diese Lage. Verhandle auf 556.000 €, steig mit 540.000 € ein.';
+    return '<div class="w"><div class="marke">DealPilot Quick-Check · MFH · 412 m² · 32052 Herford</div>' + frage
+      + '<section class="karte urteil">' + ring(f.score, 78) + '<div><span class="lab">Ersteinschätzung · GUT</span><h1>Verhandeln lohnt sich</h1><p>' + esc(urteilSatz) + '</p></div></section>'
+      + '<div class="raster">'
+      + '<section class="karte"><div class="lab" style="margin-bottom:8px">Prüfsteine</div>'
+      + '<div class="pz"><span class="dot gelb"></span><b>Bruttorendite</b><span class="wert">5,4 %<small>Ziel 5,8 %</small></span><span class="u">Knapp unter dem Ziel für Lageklasse B.</span></div>'
+      + '<div class="pz"><span class="dot rot"></span><b>Cashflow</b><span class="wert">−240 €<small>im Monat</small></span><span class="u">Bei 90 % Beleihung, 3,8 % Zins und 2 % Tilgung.</span></div>'
+      + '<div class="pz"><span class="dot gruen"></span><b>Miete</b><span class="wert">6,50 €/m²<small>laut Anzeige</small></span><span class="u">Unter der örtlichen Vergleichsmiete, Luft nach oben.</span></div>'
+      + spanne + '</section>'
+      + '<section class="karte"><div class="lab" style="margin-bottom:8px">Zielkaufpreis · was der Preis sein müsste</div><div class="ziel">'
+      + '<div class="zk greift"><span class="lab">Rendite-Ziel</span><div class="v">556.000 €</div><span class="u">greift, 5,8 % brutto</span></div>'
+      + '<div class="zk"><span class="lab">Cashflow null</span><div class="v">498.000 €</div><span class="u">bei deiner Finanzierung</span></div>'
+      + (mit ? '<div class="zk"><span class="lab">Marktwert</span><div class="v">578.000 €</div><span class="u">Mitte der Marktspanne</span></div>' : '')
+      + '</div><div class="zk" style="margin-top:8px;border-style:dashed"><span class="lab">Kaufpreisofferte</span><div class="v">540.000 €</div><span class="u">Einstieg, 9 % unter dem Angebot</span></div></section>'
+      + '<section class="karte breit"><div class="lab" style="margin-bottom:8px">Kennzahlen</div><div class="kpis">'
+      + [['Kaufpreis', '595.000 €'], ['Kaufnebenkosten', '10,5 %'], ['Kaufpreisfaktor', '18,5'], ['Bruttorendite', '5,4 %'], ['Cashflow im Monat', '−240 €', 'rot'], ['DSCR', '1,04']]
+        .map(function (x) { return '<div class="kpi"><div class="lab">' + x[0] + '</div><div class="v ' + (x[2] || '') + '">' + x[1] + '</div></div>'; }).join('')
+      + '</div></section></div>'
+      + '<div class="knoepfe"><button class="p" data-akt="unterlagen">Unterlagen dazu hochladen</button><button>Annahmen ändern</button><button>Als Objekt übernehmen</button></div></div>';
+  }
+
+  /* ── Schritt 4: Unterlagen ── */
+  function sw(art, b) { return '<span class="sw" data-art="' + art + '" style="width:' + b + 'px" title="' + art + ' geschwärzt"></span>'; }
+  function blaetter() {
+    var z = function (a, b) { return '<div class="z"><span>' + a + '</span><span>' + b + '</span></div>'; };
+    return '<div class="blaetter">'
+      + '<div class="blatt-k"><div class="lab"><span>Expose_MFH_Herford.pdf</span><span>8 Seiten</span></div><div class="blatt"><h4>Mehrfamilienhaus in Herford</h4>'
+      + z('Anschrift', 'Musterstraße 12') + z('Wohnfläche', '412 m²') + z('Wohnungen', '6') + z('Baujahr', '1965') + z('Grundstück', '780 m²') + z('Kaufpreis', '595.000 €')
+      + '<div style="margin-top:8px">Ihr Ansprechpartner: ' + sw('Name', 92) + '<br>Telefon ' + sw('Telefon', 96) + '<br>' + sw('E-Mail', 140) + '</div></div></div>'
+      + '<div class="blatt-k"><div class="lab"><span>Mieterliste.xlsx</span><span>1 Blatt</span></div><div class="blatt"><h4>Mieterliste Stand 11/2026</h4>'
+      + [['1 EG li', 64, '416 €'], ['2 EG re', 71, '448 €'], ['3 OG li', 64, '454 €'], ['4 OG re', 71, '463 €'], ['5 DG li', 69, '440 €'], ['6 DG re', 73, '459 €']]
+        .map(function (x) { return '<div class="z"><span>' + x[0] + ' ' + sw('Name', x[1]) + '</span><span>' + x[2] + '</span></div>'; }).join('')
+      + z('Stellplätze', '4 × 30 €') + z('Summe kalt', '2.680 €') + '</div></div>'
+      + '<div class="blatt-k"><div class="lab"><span>Energieausweis.jpg</span><span>Foto</span></div><div class="blatt"><h4>Energieausweis für Wohngebäude</h4>'
+      + z('Art', 'Bedarfsausweis') + z('Endenergiebedarf', '168 kWh/(m²·a)') + z('Klasse', 'F') + z('Heizung', 'Gas, Baujahr 2009') + z('Gültig bis', '03/2031')
+      + '<div style="margin-top:8px">Aussteller: ' + sw('Name', 110) + '<br>' + sw('Telefon', 90) + ' · ' + sw('E-Mail', 120) + '</div></div></div></div>'
+      + '<div class="zaehl"><span class="badge gold">8 Namen geschwärzt</span><span class="badge gold">2 Telefonnummern</span><span class="badge gold">2 E-Mail-Adressen</span></div>';
+  }
+  function fenster4() {
+    var h = '<div class="w"><div class="marke">DealPilot · Unterlagen zum Fall Herford</div>';
+    if (st.upload === 0) {
+      h += '<div class="drop" id="drop"><h3>Unterlagen hochladen</h3><p>Über deinen persönlichen Link, 30 Minuten gültig. Exposé, Mieterliste, Energieausweis. PDF, Word, Excel oder Foto.</p>'
+        + '<div class="knoepfe" style="justify-content:center"><button class="p" data-akt="beispiel">Beispielunterlagen hochladen</button><button>Dateien auswählen</button></div></div>'
+        + lokal();
+    } else if (st.upload === 1 || st.upload === 2) {
+      h += '<div class="kopfh"><h1>So liest DealPilot die Unterlagen</h1></div><p class="sagen">Geschwärzt, bevor die KI etwas liest. Ausgelesen wird nur diese Fassung.</p>'
+        + lokal() + blaetter()
+        + '<div class="knoepfe"><button class="p" data-akt="auslesen">Auslesen</button><button>Abbrechen</button></div>';
+    } else {
+      h += '<div class="kopfh"><h1>Erkannte Angaben</h1></div><p class="sagen">Aus den geschwärzten Unterlagen gelesen. Mit „neu“ markiert ist, was die Anzeige nicht hatte.</p>'
+        + '<div class="erkannt">'
+        + erk('Exposé', [['Anschrift', 'Musterstraße 12'], ['Wohnfläche', '412 m²'], ['Wohnungen', '6'], ['Baujahr', '1965'], ['Grundstück', '780 m²', 1], ['Dach erneuert', '2015', 1]])
+        + erk('Mieterliste', [['Kaltmiete Wohnungen', '2.680 € im Monat'], ['Vermietet', '6 von 6', 1], ['Miete je m²', '6,30 bis 7,10 €', 1], ['Stellplätze', '4 × 30 €', 1]])
+        + erk('Energieausweis', [['Art', 'Bedarfsausweis', 1], ['Endenergie', '168 kWh/(m²·a)', 1], ['Klasse', 'F', 1], ['Heizung', 'Gas, 2009', 1]])
+        + '</div><div class="meldung gold">Score bleibt bei 72, GUT. Die Stellplätze bringen 120 € im Monat mehr, Klasse F zieht beim Zustand ab. Ausgelesen aus der geschwärzten Fassung.</div>'
+        + '<div class="knoepfe"><button class="p" data-akt="uebernehmen">In den Fall übernehmen</button><button>Einzeln prüfen</button></div>';
+    }
+    return h + '</div>';
+  }
+  function lokal() {
+    return '<div class="lokal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gruen)" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
+      + '<div><b>Geschwärzt, bevor etwas ausgelesen wird.</b><br>DealPilot überdeckt Namen, Telefonnummern und E-Mail-Adressen auf dem Server, bevor die KI die Unterlagen liest. Die KI sieht nur die geschwärzte Fassung.</div></div>';
+  }
+  function erk(t, z) { return '<div class="karte"><div class="lab" style="margin-bottom:6px">' + t + '</div>' + z.map(function (x) { return '<div class="fz' + (x[2] ? ' neu' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>'; }
+
+  /* ── Schritt 5: Postfach und Gegenprüfung ── */
+  var KLAMMER = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
+  var MAILS = [
+    { neu: true, von: '[Name 1]', dat: 'heute 09:42', bt: 'AW: Anfrage Exposé Eigentumswohnung, 3 Zimmer (DP-3F9A1C)', vs: 'Guten Tag, anbei wie gewünscht das Exposé zur Wohnung. Für eine Besichtigung melden Sie sich gern.', b: ['Exposé', 'Anhang', 'Angefragter Fall'] },
+    { neu: true, von: '[Name 4]', dat: 'heute 08:15', bt: 'Exposé Wohnung 32657', vs: 'Anbei die Unterlagen zu unserem Angebot.', b: ['Exposé', 'Anhang', 'Fall unklar'] },
+    { neu: false, von: '[Name 2]', dat: 'gestern', bt: 'Rückfrage Nebenkostenabrechnung', vs: 'Hallo, bei der Abrechnung für 2025 ist mir aufgefallen, dass…', b: [] },
+    { neu: false, von: '[Name 3]', dat: '05.12.', bt: 'Angebot Dachrinne', vs: 'Wie besprochen erhalten Sie unser Angebot für die Reinigung.', b: ['Anhang'] }
+  ];
+  function fenster5() {
+    var liste = '<div class="karte"><h2 style="font-size:16px;margin-bottom:8px">Posteingang</h2>' + MAILS.map(function (m, i) {
+      return '<div class="mail' + (m.neu ? ' neu' : '') + (i === 0 && st.mail ? ' aktiv' : '') + '" data-mail="' + i + '"><span class="punkt"></span><div><div class="z1"><span class="von">' + esc(m.von) + '</span><span class="dat">' + esc(m.dat) + '</span></div>'
+        + '<div class="bt">' + esc(m.bt) + '</div><div class="vs">' + esc(m.vs) + '</div>'
+        + (m.b.length ? '<div class="badges">' + m.b.map(function (x) { return '<span class="badge' + (x === 'Exposé' || x === 'Angefragter Fall' ? ' gold' : x === 'Fall unklar' ? ' rot' : '') + '">' + (x === 'Anhang' ? KLAMMER : '') + x + '</span>'; }).join('') + '</div>' : '') + '</div></div>';
+    }).join('') + '</div>';
+    var detail = st.mail ? detail5() : '<div class="karte"><div class="leer">Mail anklicken, um sie zu öffnen.</div></div>';
+    return '<div class="w"><div class="marke">DealPilot · Postfach</div><div class="kopfh"><h1>Exposé zu angefragtem Fall eingegangen</h1></div>'
+      + '<p class="sagen">Namen und Adressen siehst du hier als Platzhalter. DealPilot setzt sie erst beim Senden wieder ein.</p>'
+      + '<div class="spalten">' + liste + detail + '</div></div>';
+  }
+  function detail5() {
+    var c = F.C, neu = 54;
+    var zeilen = [
+      ['Lage', 'Stadtgebiet Brake in Lemgo (angenommen)', 'Beispielweg 4, 32657 Lemgo', 1],
+      ['Wohnfläche', '74 m²', '68 m²', 1],
+      ['Kaltmiete', '520 € im Monat', '485 € im Monat', 1],
+      ['Baujahr', '1994', '1972', 1],
+      ['Hausgeld', 'angenommen 260 €', '290 €, davon 95 € nicht umlagefähig', 1],
+      ['Kaufpreis', '129.000 €', '129.000 €', 0],
+      ['Bruttorendite', '4,8 %', '4,5 %', 1],
+      ['Zielkaufpreis', '121.000 €', '112.000 €', 1],
+      ['Kaufpreisofferte', 'kommt mit dem Exposé', '106.000 €', 1]
+    ];
+    return '<div class="karte"><dl class="kopfz"><dt>Von</dt><dd>[Name 1] · [E-Mail 1]</dd><dt>Betreff</dt><dd>AW: Anfrage Exposé Eigentumswohnung, 3 Zimmer (DP-3F9A1C)</dd><dt>Anhang</dt><dd>' + KLAMMER + 'Expose_ETW_Lemgo.pdf</dd></dl>'
+      + '<div class="zuord"><span class="badge gold">zugeordnet</span><div>Gehört zu <b>Eigentumswohnung, 3 Zimmer in Lemgo</b>, angefragt am 03.12. (Kennung DP-3F9A1C). Mit „Exposé an DealPilot“ ausgelesen, Quick-Check gerechnet, Status jetzt <b>Geprüft</b>.</div></div>'
+      + '<div class="zuord"><span class="badge rot">Fall unklar</span><div>Die Mail „Exposé Wohnung 32657“ passt nur über die PLZ zu diesem Fall. DealPilot ordnet sie nicht von selbst zu und fragt dich.</div></div>'
+      + '<div class="lab" style="margin-bottom:6px">Gegenprüfung · Grobeinschätzung gegen Exposé</div>'
+      + '<table class="vgl"><thead><tr><th></th><th>Anzeige</th><th>Exposé</th></tr></thead><tbody>'
+      + zeilen.map(function (z) { return '<tr class="' + (z[3] ? 'anders' : '') + '"><td>' + z[0] + '</td><td class="alt">' + esc(z[1]) + '</td><td class="neu">' + esc(z[2]) + '</td></tr>'; }).join('')
+      + '</tbody></table>'
+      + '<div class="score2"><div class="sx">' + ring(c.score) + '<div><div class="lab">vorher</div>' + pille(c.score) + '</div></div><span class="pfeil">→</span>'
+      + '<div class="sx">' + ring(neu) + '<div><div class="lab">mit Exposé</div>' + pille(neu) + '</div></div></div>'
+      + '<p class="fuss" style="color:var(--tx)">Weniger Fläche, weniger Miete und ein älteres Haus. Bleibt SOLIDE, aber knapper. Die Offerte sinkt auf 106.000 €.</p>'
+      + '<div class="knoepfe"><button class="p" data-akt="pipeline">Offerte übernehmen</button><button>Antwort an [Name 1] entwerfen</button><button class="r">Verwerfen</button></div></div>';
+  }
+
+  /* ── Schritt 6: Pipeline ── */
+  function pkarte(p) {
+    return '<div class="pk' + (p.w ? ' waechter' : '') + (p.jetzt ? ' jetzt' : '') + '"><div class="k1"><div class="t"><div class="lab">' + esc(p.q) + '</div><div class="titel" style="font-size:13.5px">' + esc(p.t) + '</div>'
+      + '<div class="adr" style="font-size:11.5px">' + esc(p.a) + (p.ken ? ' · Kennung ' + esc(p.ken) : '') + '</div></div>' + ring(p.s, 46) + '</div>'
+      + '<div class="werte"><div><div class="lab">Preis</div><div class="v">' + eu(p.kp) + '</div></div><div><div class="lab">Offerte</div><div class="v">' + (p.o ? eu(p.o) : 'keine') + '</div></div></div>'
+      + '<div class="urt ' + (p.s >= 70 ? 'gruen' : p.s < 50 ? 'rot' : '') + '" style="margin:4px 0;font-size:12px">' + pille(p.s) + ' ' + esc(p.u) + '</div>'
+      + (p.n ? '<div class="naechst">Nächster Schritt: ' + esc(p.n) + '</div>' : '')
+      + (p.ev ? '<ul class="ev"><li>' + esc(p.ev) + '</li></ul>' : '')
+      + '<div class="knoepfe">' + (p.k || []).map(function (x, i) { return '<button class="' + (i === 0 && x !== 'Verwerfen' && x !== 'Wieder öffnen' ? 'p' : x === 'Verwerfen' ? 'r' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div></div>';
+  }
+  function fenster6() {
+    var S = [
+      { wort: 'Treffer', n: 'Grob einschätzen und entscheiden', f: [
+        { q: 'Suchauftrag', t: 'Einfamilienhaus mit Einliegerwohnung', a: 'Musterallee 21, 32105 Bad Salzuflen', s: 58, kp: 289000, o: null, u: 'Neu seit heute', w: 1, k: ['Spannend, anfragen', 'Nicht spannend'] }] },
+      { wort: 'Angefragt', n: 'Auf das Exposé warten. Kommt es im Postfach an, ordnet DealPilot es zu', f: [
+        { q: 'Suchauftrag', t: 'Eigentumswohnung, 2 Zimmer', a: 'Beispielplatz 2, 32756 Detmold', ken: 'DP-B04D77', s: 66, kp: 112000, o: null, u: 'Angefragt am 06.12.', w: 1, k: ['Exposé ist da', 'Verwerfen'] }] },
+      { wort: 'Exposé erhalten', n: 'Exposé gegenprüfen', f: [] },
+      { wort: 'Geprüft', n: 'Als Objekt anlegen oder verwerfen', f: [
+        { q: 'Exposé', t: 'Mehrfamilienhaus mit 6 Wohnungen', a: 'Musterstraße 12, 32052 Herford', ken: 'DP-7C21E4', s: 72, kp: 595000, o: 540000, u: 'Unterlagen ausgelesen, Marktspanne da', ev: 'heute · 3 Unterlagen hochgeladen, geschwärzt und ausgelesen', jetzt: 1, k: ['Als Objekt anlegen', 'Verwerfen'] },
+        { q: 'Exposé', t: 'Eigentumswohnung, 3 Zimmer', a: 'Beispielweg 4, 32657 Lemgo', ken: 'DP-3F9A1C', s: 54, kp: 129000, o: 106000, u: 'Gegenprüfung mit Exposé', ev: 'heute · Exposé über die Kennung zugeordnet', jetzt: 1, k: ['Als Objekt anlegen', 'Verwerfen'] }] },
+      { wort: 'Entschieden', n: null, f: [
+        { q: 'Verworfen', t: 'Eigentumswohnung, 2 Zimmer', a: 'Beispielweg 7, 33602 Bielefeld', s: 31, kp: 219000, o: null, u: 'Nicht spannend', k: ['Wieder öffnen'] },
+        { q: 'Verworfen', t: 'Zweifamilienhaus mit Garten', a: 'Am Probeweg 3, 32423 Minden', s: 44, kp: 349000, o: 285000, u: 'Nicht spannend', k: ['Wieder öffnen'] }] }
+    ];
+    return '<div class="w"><div class="kopf"><div class="marke"><i></i><h2>Akquise-Pipeline</h2></div><div class="zahlen"><span class="pill"><b>4</b> offen</span><span class="pill">Aufgaben im Hub</span></div></div>'
+      + '<div class="board">' + S.map(function (s) {
+        return '<div class="spalte"><h3>' + esc(s.wort) + ' <span>' + s.f.length + '</span></h3>' + (s.n ? '<p class="schr">' + esc(s.n) + '</p>' : '')
+          + (s.f.length ? s.f.map(pkarte).join('') : '<div class="leer">keine Fälle</div>') + '</div>';
+      }).join('') + '</div>'
+      + '<div class="fuss" style="margin-top:12px">Akquise-Fälle nach Status. Entschiedene bleiben 14 Tage sichtbar. Goldener Rand: Fall aus einem Suchauftrag, goldener Ring: heute bearbeitet.</div></div>';
+  }
+
+  /* ── Gesprächsverlauf je Schritt ── */
+  var SCHRITTE = [
+    { titel: 'Anzeigen ansehen', nutzer: 'Schau dir die Anzeigen an, die ich offen habe.',
+      ki: ['Ich habe in deinen Suchaufträgen 4 aktuelle Angebote gefunden. Hier die Eckdaten, so wie sie in den Anzeigen stehen.'], werkzeug: 'DealPilot · aktuelle Angebote abgerufen', f: fenster1,
+      nach: 'Soll ich alle 4 grob einschätzen? Das kostet nichts aus deinem Kontingent.' },
+    { titel: 'Grobeinschätzung', nutzer: 'Ja, schätz sie grob ein.',
+      ki: ['Hier die Grobeinschätzung je Anzeige mit Score, Urteil und Zielkaufpreis. Die Offerte kommt erst mit dem Exposé.', 'Bei der Wohnung in Lemgo fehlt in der Anzeige die Straße, genannt ist nur das Stadtgebiet Brake. Damit habe ich vorläufig gerechnet, genauer wird es mit der Anschrift.'],
+      werkzeug: 'DealPilot · 4 Angebote grob eingeschätzt', f: fenster2,
+      nach: 'Was du spannend findest, merke ich vor und bereite die Anfrage mit einer Kennung vor. Mit der Chrome-Erweiterung fülle ich das Formular aus und sende erst nach deinem Ja.' },
+    { titel: 'Quick-Check', nutzer: 'Mach einen Quick-Check für das Haus in Herford.',
+      ki: ['Hier der Quick-Check mit den Angaben aus der Anzeige.', 'Soll ich eine Marktpreisindikation abrufen? Das kostet 1 Abruf aus deinem Kontingent. Du kannst direkt im Fenster antworten.'],
+      werkzeug: 'DealPilot · Quick-Check gerechnet', f: fenster3, nach: null },
+    { titel: 'Unterlagen', nutzer: 'Der Anbieter hat mir Exposé, Mieterliste und Energieausweis geschickt.',
+      ki: ['Hier ist dein Link zum Hochladen. Namen, Telefonnummern und E-Mail-Adressen schwärzt DealPilot, bevor die KI etwas liest. Danach lese ich die Unterlagen aus und ordne sie dem Fall zu.'],
+      werkzeug: 'DealPilot · Unterlagen-Fenster geöffnet', f: fenster4, nach: null },
+    { titel: 'Postfach', nutzer: 'Ist im Postfach was Neues gekommen?',
+      ki: ['Ja. Das Exposé zur Wohnung in Lemgo ist eingegangen, die Antwort trägt die Kennung DP-3F9A1C. Ich habe es dem Fall zugeordnet und die Grobeinschätzung damit gegengeprüft. Eine zweite Mail passt nur über die PLZ, die ordne ich nicht von selbst zu: gehört sie auch zu Lemgo?', 'Jetzt mit Straße: Die Wohnung ist kleiner und älter als in der Anzeige. Der Score sinkt von 63 auf 54, die Offerte auf 106.000 €.'],
+      werkzeug: 'DealPilot · Postfach gelesen, Exposé zugeordnet', f: fenster5, nach: null },
+    { titel: 'Pipeline', nutzer: 'Zeig mir die Pipeline.',
+      ki: ['Hier alle Akquise-Fälle mit Status. Herford und Lemgo sind geprüft und warten auf deine Entscheidung.'],
+      werkzeug: 'DealPilot · Akquise-Pipeline', f: fenster6, nach: 'Willst du Herford als Objekt anlegen? Dann übernehme ich die ausgelesenen Unterlagen gleich mit.' }
+  ];
+
+  function bauen() {
+    var chat = document.getElementById('chat'), h = '';
+    SCHRITTE.forEach(function (x, i) {
+      var n = i + 1;
+      var sichtbar = n <= st.s && !(st.nur && n < st.s);
+      h += '<section class="schritt" id="s' + n + '"' + (sichtbar ? '' : ' hidden') + '><div class="trenner"><span class="lab">Schritt ' + n + ' · ' + esc(x.titel) + '</span></div>'
+        + '<div class="nutzer"><div>' + esc(x.nutzer) + '</div></div>'
+        + '<div class="ki"><div class="wer"><i></i>Assistent</div><span class="werkzeug">' + esc(x.werkzeug) + '</span>'
+        + '<p>' + esc(x.ki[0]) + '</p>'
+        + '<div class="ansicht">' + (n <= st.s ? x.f() : '') + '</div>'
+        + x.ki.slice(1).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('')
+        + (x.nach ? '<p>' + esc(x.nach) + '</p>' : '') + '</div></section>';
+    });
+    chat.innerHTML = h;
+    var p = '';
+    for (var i = 1; i <= 6; i++) p += '<button class="' + (i === st.s ? 'an' : i < st.s ? 'war' : '') + '" data-geh="' + i + '" title="' + esc(SCHRITTE[i - 1].titel) + '">' + i + '</button>';
+    document.getElementById('punkte').innerHTML = p;
+    document.getElementById('zurueck').disabled = st.s === 1;
+    document.getElementById('weiter').textContent = st.s === 6 ? 'Von vorn' : 'Weiter';
+    document.getElementById('thema').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Hell' : 'Dunkel';
+  }
+  function neu(scroll) {
+    var y = window.scrollY; bauen();
+    if (scroll) { var el = document.getElementById('s' + st.s); if (el) window.scrollTo(0, el.offsetTop - 60); } else window.scrollTo(0, y);
+  }
+  function geh(n) {
+    if (n === 7) { location.href = location.pathname; return; }
+    n = Math.max(1, Math.min(6, n));
+    if (n > st.s) {
+      if (st.s >= 2) IDS.forEach(function (k) { if (!st.entscheid[k]) st.entscheid[k] = STANDARD[k]; });
+      if (n > 3 && !st.mpi) st.mpi = 'ja';
+      if (n > 4) st.upload = 3;
+      if (n >= 5) st.mail = n > 5 || st.mail;
+    }
+    st.s = n; neu(true);
+  }
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button,[data-mail]') : null; if (!b) return;
+    var a;
+    if (b.id === 'weiter') return geh(st.s === 6 ? 7 : st.s + 1);
+    if (b.id === 'zurueck') { st.s = Math.max(1, st.s - 1); return neu(true); }
+    if (b.id === 'thema') { var d = document.documentElement.getAttribute('data-theme') === 'dark'; document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark'); return bauen(); }
+    if ((a = b.getAttribute('data-geh'))) return geh(Number(a));
+    if ((a = b.getAttribute('data-vor'))) { st.entscheid[a] = 'vor'; return neu(); }
+    if ((a = b.getAttribute('data-weg'))) { st.entscheid[a] = 'weg'; return neu(); }
+    if ((a = b.getAttribute('data-mpi'))) { st.mpi = a; return neu(); }
+    if (b.hasAttribute('data-mail')) { if (b.getAttribute('data-mail') === '0') { st.mail = true; neu(); } return; }
+    a = b.getAttribute('data-akt');
+    if (a === 'grob') return geh(2);
+    if (a === 'unterlagen') return geh(4);
+    if (a === 'beispiel') { st.upload = 1; return neu(); }
+    if (a === 'auslesen') { st.upload = 3; return neu(); }
+    if (a === 'uebernehmen') return geh(5);
+    if (a === 'pipeline') return geh(6);
+  });
+  /* echtes Hineinziehen: jede Datei zeigt die Beispielvorschau (Demo) */
+  document.addEventListener('dragover', function (ev) { var d = ev.target.closest && ev.target.closest('#drop'); if (d) { ev.preventDefault(); d.classList.add('ueber'); } });
+  document.addEventListener('dragleave', function (ev) { var d = ev.target.closest && ev.target.closest('#drop'); if (d) d.classList.remove('ueber'); });
+  document.addEventListener('drop', function (ev) { var d = ev.target.closest && ev.target.closest('#drop'); if (!d) return; ev.preventDefault(); st.upload = 1; neu(); });
+
+  bauen();
+  if (st.s > 1) { var el = document.getElementById('s' + st.s); if (el && !st.nur) window.scrollTo(0, el.offsetTop - 60); }
+})();
+</script>
+</body>
+</html>
