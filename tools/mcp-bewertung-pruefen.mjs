@@ -325,5 +325,51 @@ console.log('J  v7250 gehaltene Werte bei der Übernahme, Stufen ohne Objekt');
   ok(es0.stufen.find((x) => x.stufe === 2).fehlende_angaben.some((x) => /Kaufpreis/.test(x)), 'Gegenprobe: ohne genannten Kaufpreis bleibt er fehlend');
 }
 
+/* ── K · v7260 Sonderumlage und Hausgeld über die Kette der App ─────────── */
+console.log('K  v7260 Sonderumlage und Hausgeld aus den Unterlagen ins Objekt');
+{
+  const KE = require(B('services/mcp/sonderumlageKette.js'));
+  const DK = require(B('services/mcp/dokumente.js'));
+  const gleichDatei = (a, b) => fs.readFileSync(path.join(WURZEL, a), 'utf8') === fs.readFileSync(path.join(WURZEL, b), 'utf8');
+  ok(gleichDatei('frontend/js/dokument-import.js', 'backend/src/generated/rechenkerne/dokument-import.js') && gleichDatei('frontend/js/sonderumlage.js', 'backend/src/generated/rechenkerne/sonderumlage.js'),
+    'Kette wörtlich gespiegelt (dokument-import.js, sonderumlage.js)');
+  const PROT = { versammlungsdatum: '12.05.2026', sonderumlagen_geplant: [{ beschreibung: 'Fassade und Fenster', betrag_eur: 180000, betrag_einheit_eur: 14940, jahr: 2027, faellig: '01.03.2027', status: 'beschlossen' }] };
+  const r1 = KE.vorschlag({ ext: PROT, objart: 'ETW', quelle: 'Datei 2 (WEG-Protokoll)' });
+  ok(r1.neu.length === 1 && r1.neu[0].betrag === 14940 && r1.neu[0].jahr === 2027 && r1.neu[0].faellig === '01.03.2027' && r1.neu[0].fundstelle === 'Datei 2 (WEG-Protokoll)'
+    && JSON.parse(r1.weg_su_neu).length === 1, 'Sonderumlage: Betrag der Wohnung, Fälligkeit, Fundstelle, weg_su wie in der App');
+  const r2 = KE.vorschlag({ ext: { sonderumlagen_geplant: [{ beschreibung: 'Dach', betrag_eur: 50000, jahr: 2027, status: 'beschlossen' }] }, objart: 'ETW', mea: 8.3 });
+  ok(r2.neu.length === 1 && r2.neu[0].betrag === 4150 && /Miteigentumsanteil/.test(r2.neu[0].wie), 'Sonderumlage ohne Wohnungsbetrag: Gemeinschaft × MEA (50.000 × 8,3 % = 4.150 €)');
+  const r3 = KE.vorschlag({ ext: { sonderumlagen_geplant: [{ beschreibung: 'Dach', betrag_eur: 50000, jahr: 2027, status: 'beschlossen' }] }, objart: 'ETW' });
+  ok(!r3.neu.length && r3.weg_su_neu === null && /Miteigentumsanteil/.test(r3.hinweise[0] || ''), 'Gegenprobe: ohne MEA kein Betrag, Hinweis statt Zahl');
+  const r4 = KE.vorschlag({ ext: { sonderumlagen_geplant: [{ beschreibung: 'Aufzug', betrag_eur: 80000, betrag_einheit_eur: 6640, jahr: 2028, status: 'angekuendigt' }] }, objart: 'ETW' });
+  ok(!r4.neu.length && /nur angekündigt/.test(r4.hinweise[0] || ''), 'Gegenprobe: nur angekündigt geht nicht ins Objekt, nur Hinweis');
+  const r5 = KE.vorschlag({ ext: PROT, objart: 'ETW', weg_su_alt: r1.weg_su_neu });
+  ok(!r5.neu.length && r5.alt.length === 1 && r5.weg_su_neu === null, 'Gegenprobe: gleiche Umlage schon im Objekt (alt) wird nicht doppelt angelegt');
+  const dat = [{ nr: 1, art: 'Exposé' }, { nr: 2, art: 'WEG-Protokoll', su_ext: Object.assign({ typ: 'weg_protokoll', hausgeld_monatlich_eur: 270, ruecklage_stand_eur: 38000 }, PROT) }];
+  const sv = DK.sonderumlagenVorschlag(dat, { objart: 'ETW', mea: '8,3' });
+  ok(sv.neu.length === 1 && sv.neu[0].fundstelle === 'Datei 2 (WEG-Protokoll)' && sv.alt.length === 0, 'sonderumlagenVorschlag über alle Dateien: alt/neu und Fundstelle');
+  const hp = DK.hausgeldVorschlagDateien(dat, { objart: 'ETW', mea: '8,3' });
+  ok(!hp.schreiben.length && hp.hinweise.some((h) => /270 € im Monat/.test(h)) && hp.hinweise.some((h) => /38\.000 €.*rund 3\.154 €.*kein Feld/.test(h)),
+    'Protokoll: Hausgeld im Mittel und Rücklage nur als Hinweis (Rücklagen-Anteil nach MEA, kein Objektfeld)');
+  const WP = { nr: 3, art: 'Wirtschaftsplan', su_ext: { typ: 'hausgeld', art: 'Wirtschaftsplan', jahr: 2026, gesamt: { umlagefaehig_jahr_eur: 24000, nicht_umlagefaehig_jahr_eur: 6000, ruecklage_zufuehrung_jahr_eur: 12000 } } };
+  const h1 = DK.hausgeldVorschlagDateien([WP], { objart: 'ETW', mea: '8,3' });
+  const f1 = Object.fromEntries(h1.schreiben.map((z) => [z.feld, z.neu]));
+  ok(f1.hg_ul === '1992' && f1.hg_nul === '1494' && f1.weg_r === '996' && h1.schreiben.every((z) => z.fundstelle === 'Datei 3 (Wirtschaftsplan)'),
+    'Wirtschaftsplan × MEA: hg_ul 1.992, hg_nul 1.494 (inkl. Rücklage), weg_r 996 € im Jahr, mit Fundstelle');
+  const h2 = DK.hausgeldVorschlagDateien([WP], { objart: 'ETW', mea: '8,3', ist: { hg_ul: '1500' } });
+  ok(!h2.schreiben.some((z) => z.feld === 'hg_ul') && h2.hinweise.some((h) => /schon 1500/.test(h)), 'Gegenprobe: belegtes Feld bleibt, Unterlage als Hinweis');
+  const h3 = DK.hausgeldVorschlagDateien([WP], { objart: 'ETW', mea: '8,3', halten: 260 });
+  ok(!h3.schreiben.some((z) => z.feld === 'hg_ul' || z.feld === 'hg_nul') && h3.schreiben.some((z) => z.feld === 'weg_r') && h3.hinweise.some((h) => /Quick-Checks \(260 €/.test(h)),
+    'Hausgeld-Widerspruch: Quick-Check-Ansatz 260 € bleibt, Plan (290 €) nur Hinweis');
+  const h4 = DK.hausgeldVorschlagDateien([WP], { objart: 'ETW', mea: '8,3', halten: 290 });
+  ok(h4.schreiben.some((z) => z.feld === 'hg_ul'), 'Gegenprobe: Plan passt zum Quick-Check (290 €), dann gilt der Plan mit Aufteilung');
+  const h5 = DK.hausgeldVorschlagDateien([WP], { objart: 'ETW', mea: '8,3', halten: 'immer' });
+  ok(!h5.schreiben.some((z) => z.feld === 'hg_ul' || z.feld === 'hg_nul'), 'quickcheck_uebernehmen schreibt seinen Ansatz selbst: Plan nie daneben (keine Doppelzählung)');
+  const quelle = lies('backend/src/services/mcp/dokumente.js') + lies('backend/src/services/mcp/visuell.js');
+  ok((quelle.match(/jsonb_build_object\('weg_su'/g) || []).length === 2 && !/jsonb_build_object\('(hg_|weg_r)/.test(quelle), 'Nur weg_su direkt geschrieben, Hausgeld über die Feldführung');
+  const texte = [].concat(r3.hinweise, r4.hinweise, hp.hinweise, h2.hinweise, h3.hinweise).join(' ');
+  ok(!PORTALE.test(texte), 'Hinweise ohne Portal- oder Quellnamen');
+}
+
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
 process.exit(fehler ? 1 : 0);

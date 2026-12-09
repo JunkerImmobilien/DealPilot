@@ -109,8 +109,14 @@ const warte = (ms) => new Promise((ok2) => setTimeout(ok2, ms));
     ok(qa.erg.felder && qa.erg.felder.kp === String(qe.kaufpreis), 'Kaufpreis bleibt der des Quick-Checks');
     const aa = await werkzeug(z1, 'akquise_anlegen', { vorgang: e.vorgang });
     if (aa.erg.vorschau && aa.erg.vorschau.ergebnis) aa.erg = Object.assign({ frage: aa.erg.frage }, aa.erg.vorschau.ergebnis);
-    console.log('JSON ' + JSON.stringify({ quickcheck_uebernehmen: { aus_unterlagen: qa.erg.aus_unterlagen, abweichend_in_unterlagen: qa.erg.abweichend_in_unterlagen, regel: qa.erg.regel },
-      akquise_anlegen: { wuerde_schreiben: aa.erg.wuerde_schreiben, uebersprungen: aa.erg.uebersprungen, regel: aa.erg.regel_bei_widerspruch, frage: aa.erg.bestaetigungsfrage || aa.erg.frage } }));
+    /* v7260 · Sonderumlage über die Kette der App ins Objekt (weg_su), alt/neu mit Fundstelle */
+    const suQ = (qa.erg.sonderumlagen && qa.erg.sonderumlagen.neu) || [], suA = (aa.erg.sonderumlagen && aa.erg.sonderumlagen.neu) || [];
+    ok(suQ.some((x) => x.betrag === 14940 && x.jahr === 2027 && /Datei 2/.test(x.fundstelle || '')), 'quickcheck_uebernehmen: Sonderumlage 14.940 € (2027) mit Fundstelle Datei 2 in der Rückfrage');
+    ok(suA.some((x) => x.betrag === 14940 && x.jahr === 2027 && /Datei 2/.test(x.fundstelle || '')) && /Sonderumlage/.test(aa.erg.bestaetigungsfrage || aa.erg.frage || ''),
+      'akquise_anlegen: Sonderumlage in der Vorschau und in der Frage');
+    console.log('INFO Hausgeld-Hinweise: ' + JSON.stringify((aa.erg.hausgeld_hinweise || []).concat(qa.erg.hausgeld_hinweise || [])));
+    console.log('JSON ' + JSON.stringify({ quickcheck_uebernehmen: { aus_unterlagen: qa.erg.aus_unterlagen, abweichend_in_unterlagen: qa.erg.abweichend_in_unterlagen, regel: qa.erg.regel, sonderumlagen: qa.erg.sonderumlagen },
+      akquise_anlegen: { wuerde_schreiben: aa.erg.wuerde_schreiben, uebersprungen: aa.erg.uebersprungen, regel: aa.erg.regel_bei_widerspruch, sonderumlagen: aa.erg.sonderumlagen, frage: aa.erg.bestaetigungsfrage || aa.erg.frage } }));
     const n = await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u1]);
     ok(n.rows[0].n === 0, 'nichts angelegt (nur Vorschauen)');
   } catch (err) { console.log('ROT Ausnahme: ' + (err && err.stack || err)); }

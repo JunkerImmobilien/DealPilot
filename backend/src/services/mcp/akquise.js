@@ -225,11 +225,25 @@ function gehalteneWerteAus(felder, qc) {
   });
   return { uebernehmen, liste, abweichend };
 }
-async function gehalteneWerte(userId, vorgangId, qc) {
+async function gehalteneWerte(userId, vorgangId, qc, hausgeldQc) {
   const v = /^[0-9a-f-]{36}$/i.test(String(vorgangId || '')) ? await _akquiseVorgang(userId, vorgangId) : null;
   if (!v) return null;
   const ue = await deps().dok.uebersicht(userId, v, null);
-  return gehalteneWerteAus((ue && ue.daten_aus_dokumenten && ue.daten_aus_dokumenten.felder) || [], qc);
+  const g = gehalteneWerteAus((ue && ue.daten_aus_dokumenten && ue.daten_aus_dokumenten.felder) || [], qc);
+  /* v7260 · Sonderumlagen über die Kette der App (dieselbe Rechnung wie akquise_anlegen) */
+  try {
+    const erg = typeof v.ergebnis === 'string' ? JSON.parse(v.ergebnis) : (v.ergebnis || {});
+    g.sonderumlagen = require('./dokumente').sonderumlagenVorschlag(erg.dateien || [], { objart: (qc && qc.objart) || g.uebernehmen.objart || '', mea: g.uebernehmen.mea || '' });
+    /* v7260 · Hausgeld laut Wirtschaftsplan: nur ohne Widerspruch zum Hausgeld-Ansatz des Quick-Checks (hausgeldQc, Euro im Monat) */
+    const hg = require('./dokumente').hausgeldVorschlagDateien(erg.dateien || [], { objart: (qc && qc.objart) || g.uebernehmen.objart || '', mea: g.uebernehmen.mea || '', ist: {}, halten: hausgeldQc });
+    g.hausgeld_hinweise = hg && hg.hinweise.length ? hg.hinweise : [];
+    (hg ? hg.schreiben : []).forEach((z) => {
+      if (qc && qc[z.feld] != null) { g.hausgeld_hinweise.push(z.wort + ' laut ' + z.fundstelle + ': ' + z.anzeige + '. Nicht übernommen, der Quick-Check-Wert bleibt.'); return; }
+      g.uebernehmen[z.feld] = z.neu;
+      g.liste.push({ feld: z.feld, wort: z.wort, alt: null, neu: z.anzeige, fundstelle: z.fundstelle, strittig: false });
+    });
+  } catch (e) { g.sonderumlagen = null; }
+  return g;
 }
 function eckdatenAus(ue) {
   const o = {};
@@ -396,6 +410,11 @@ async function akquise_expose(ctx, a) {
   const bwAnnahmen = [];
   let hausgeldGeschaetzt = false;
   try { const G = require('./grob'); hausgeldGeschaetzt = G.bewirtschaftungAnnehmen(qa, await G.bwkProfilVon(ctx.userId), bwAnnahmen); } catch (e) { /* ohne Annahme wird gefragt */ }
+  /* v7260 · der Hausgeld-Ansatz, mit dem der Quick-Check rechnet (nur ein genannter, kein geschätzter): akquise_anlegen hält ihn gegen den Wirtschaftsplan */
+  if (!hausgeldGeschaetzt && _zahl(qa.hausgeld_monat) > 0) {
+    try { await d.query("UPDATE mcp_einlesen SET ergebnis = jsonb_set(ergebnis, '{akquise,hausgeld_qc}', to_jsonb($2::numeric)) WHERE id = $1 AND user_id = $3 AND ergebnis ? 'akquise'",
+      [vorgangId, _zahl(qa.hausgeld_monat), ctx.userId]); } catch (e) { /* Komfort */ }
+  }
   let fehlt = QCM.pflichtPruefen(qa);
   /* v6170 · fehlt die Kaltmiete: Annahme nach Marcels Rangfolge (mcp/mietannahme.js). Marktpreisindikation dieses Vorgangs, sonst
      ortsübliche Vergleichsmiete der Anschrift (Mietspiegel, fortgeschrieben, DealPilot-Mietmodell), sonst keine. Immer gekennzeichnet. */
@@ -655,8 +674,9 @@ async function akquise_anlegen(ctx, a) {
     });
   } catch (e) { /* ohne Vorauswahl fragt einlesen_uebernehmen nach */ }
   if (a.wahl && typeof a.wahl === 'object') Object.assign(wahl, a.wahl);
+  const hgQc = v.ergebnis && v.ergebnis.akquise && Number(v.ergebnis.akquise.hausgeld_qc) > 0 ? Number(v.ergebnis.akquise.hausgeld_qc) : undefined;
   const r = await deps().dok.einlesen_uebernehmen(ctx, { vorgang: v.id, ziel: ziel, bestaetigt: a.bestaetigt === true, gleiche_anschrift_ok: true,
-    wahl: Object.keys(wahl).length ? wahl : undefined });
+    wahl: Object.keys(wahl).length ? wahl : undefined, hausgeld_halten: hgQc });
   if (r && Object.keys(wahl).length) r.regel_bei_widerspruch = 'Widersprechen sich die Unterlagen bei einem Eckdatum des Quick-Checks, gilt der Wert, mit dem der Quick-Check rechnete (' + Object.keys(wahl).join(', ') + ').';
   if (r && r.ok && r.objekt_id) {
     r.status = ziel === 'neu' ? 'In Prüfung' : undefined;

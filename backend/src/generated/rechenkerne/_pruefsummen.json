@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-12-09T06:58:02.751Z",
+ "erzeugt_am": "2026-12-09T16:33:37.861Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",
@@ -43,13 +43,15 @@
   "qc-score-weg.js": "edd456d6775cd6226e0cea21df833d9a450d6fc7f041ff4b16e0f33b65050eed",
   "mietpotenzial-kern.js": "dd598e958a612892fb785b4ac78282066392c08b50b0ac7bf4363a30110e4b6e",
   "qc-auswertung.js": "7a508690aebfdd0e7afb10fbcd804ccbe841a46d50ab16abd1351f4ea157ef6f",
-  "marktbericht-profi-daten.js": "7b6e02cb1cc674985fcbb620791d8492f3867afff115fe01dfaf2e4cf4655546",
+  "marktbericht-profi-daten.js": "bf21f59647f4848dd2af24cb113d74e6163b49fea70409ccb655cafece6dd4d5",
   "ueberfuehrung-kern.js": "b1803dc3e692068006b4f95a801821ddbb04bdd13503110312696f2b592b7a23",
   "hilfe-suche-kern.js": "e3a09ac22bda38322aaed5784cc18a5e2159ba5eed942a39101109e0d3f42fc0",
-  "hausgeld-engine.js": "0d43a99eb15a12cd92e3dc87726b0a4704029995e39237083e1c9640e00d01ba",
+  "hausgeld-engine.js": "1cb203ccfccc49e092a6763c244675925176de84d0b93b2fbd39f3ef7c7e2018",
   "bwk-profil.js": "a6c2daa93ece3f93cb81dc77804c092b287a76745199492ecb0043b5ef2d6f35"
  },
  "daten": {
-  "data/kappungsgrenzen.json": "9a302cfe18d2dd6fa6e603193bc45a34352fb47fbed66a1a6b51b13ad9ef4f3e"
+  "data/kappungsgrenzen.json": "9a302cfe18d2dd6fa6e603193bc45a34352fb47fbed66a1a6b51b13ad9ef4f3e",
+  "dokument-import.js": "cb35e8dd59ab2e13dca61fcf76d322395032f154ce2ae2ffb2edad12a46648eb",
+  "sonderumlage.js": "c5808eafb4e95ead052d7bb775ff55b64a022c3ee2c15ed9e8dd789d7181ac0c"
  }
 }
