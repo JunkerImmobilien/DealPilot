@@ -45,7 +45,7 @@ ws.addEventListener('message', (e) => {
   if (m.method === 'Fetch.requestPaused') {
     const q = m.params.request;
     /* lesend und die reinen Rechnungen laufen durch, Speichern und Käufe werden abgewiesen */
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(q.method) && !/\/marktbericht\/(potenzial|mieten-je-wohnung)/.test(q.url)) { abgewiesen++; cdp('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' }); }
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(q.method) && !/\/marktbericht\/(potenzial|mieten-je-wohnung|wertparameter\/zinssatz)/.test(q.url)) { abgewiesen++; cdp('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' }); }
     else cdp('Fetch.continueRequest', { requestId: m.params.requestId });
   }
 });
@@ -75,7 +75,7 @@ async function appText(karte) {
   await ev(`var w = document.getElementById('qc-v17-frame').contentWindow, d = w.document, E = ${JSON.stringify(EIN)};
     Object.keys(E).forEach(function (k) { var el = d.getElementById('qc_' + k); if (!el) return; el.value = E[k]; if (k === 'str') { el.dataset.ortskern = '1'; }
       try { el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); } catch (e) {} });
-    var ms = d.getElementById('_mb_state'); if (ms) ms.value = ${JSON.stringify(karte ? JSON.stringify({ card: karte }) : '')};
+    var ms = d.getElementById('_mb_state'); if (!ms) { ms = d.createElement('input'); ms.type = 'hidden'; ms.id = '_mb_state'; d.body.appendChild(ms); } ms.value = ${JSON.stringify(karte ? JSON.stringify({ card: karte }) : '')};
     try { d.getElementById('qc_nkm').dispatchEvent(new w.Event('input', { bubbles: true })); } catch (e) {}
     return 1;`);
   let t = null;
