@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v7270 · Hausbild für die Ansicht von wohnung_bewerten (Marcel 10.12.2026, Abnahme v7220):
+ * v7280 · Hausbild für die Ansicht von wohnung_bewerten (Marcel 10.12.2026, Abnahme v7220):
  * „Liegt ein Bild vom Haus vor (Objektfoto oder Foto aus den Unterlagen bzw. dem Exposé), zeigt die Ansicht
  * das Hausbild, sonst die Lagekarte.“
  *
