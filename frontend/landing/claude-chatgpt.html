@@ -97,7 +97,7 @@ details.fq .ant a{color:var(--gdi);border-bottom:1px solid var(--gd)}
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was ist der DealPilot-Connector?","acceptedAnswer":{"@type":"Answer","text":"Ein Zugang, über den Claude oder ChatGPT mit deinem DealPilot-Konto arbeiten. Technisch ist es ein MCP-Server mit Anmeldung über OAuth. Der Assistent ruft damit Funktionen von DealPilot auf und rechnet nichts selbst, die Zahlen kommen aus denselben Rechenkernen wie in der App."}},{"@type":"Question","name":"Ab welchem Paket kann ich DealPilot mit Claude oder ChatGPT verbinden?","acceptedAnswer":{"@type":"Answer","text":"Ab dem Paket Investor, auch in Pro und in den vier Wochen Testphase. Hilfe, Pakete und das Einrichten von Integrationen gehen auch ohne. Marktberichte und Bewertungen ziehen wie in der App vom Kontingent deines Pakets ab, und zwar erst nach deinem Ja."}},{"@type":"Question","name":"Kann der Assistent etwas ohne mich ändern?","acceptedAnswer":{"@type":"Answer","text":"Nein. Alles, was speichert, fragt vorher nach und zeigt alt und neu. Kostenpflichtige Abrufe nennen zuerst den Preis. Löschen ist über den Connector gar nicht möglich, das geht nur in DealPilot selbst."}},{"@type":"Question","name":"Geht das auch in ChatGPT?","acceptedAnswer":{"@type":"Answer","text":"Ja, es ist derselbe Connector unter derselben Adresse. Eigene MCP-Server lassen sich in ChatGPT nur im Browser am Rechner anlegen, und je nach ChatGPT-Tarif erlaubt OpenAI nur lesende Funktionen. Lesen, rechnen und Ansichten gehen dann, Anlegen und Ändern nicht."}},{"@type":"Question","name":"Wie trenne ich die Verbindung?","acceptedAnswer":{"@type":"Answer","text":"In DealPilot unter Einstellungen › Konto bei der verbundenen App auf Trennen. Alle Zugänge des Assistenten gelten danach sofort nicht mehr."}},{"@type":"Question","name":"Gibt es auch eine Schnittstelle für eigene Programme?","acceptedAnswer":{"@type":"Answer","text":"Ja. Für eigene Programme gibt es die DealPilot API mit API-Schlüssel. Dort steht auch der Connector für Entwickler beschrieben: Adresse, Anmeldung und Protokoll."}}]}
 </script>
 <!-- faq-schema:ende -->
-<link rel="stylesheet" href="landing-beispiele.css?v=landing-beispiele-2"><!-- landing-beispiele-1 · Film aus der Videothek, Beispielberichte -->
+<link rel="stylesheet" href="landing-claude.css?v=landing-claude-1"><!-- landing-claude-1 · Hero mit Laufband und Film, Blätterer der Beispielberichte -->
 </head><body>
 
 <div class="tb"><div class="wrap">
@@ -147,18 +147,87 @@ details.fq .ant a{color:var(--gdi);border-bottom:1px solid var(--gd)}
 <!-- landing-kopf-e2:ende -->
 
 <main>
-<div class="sk"><div class="w"><div>
-  <div class="kick">Connector · ab Paket Investor</div>
-  <h1>DealPilot in <em>Claude und ChatGPT.</em></h1>
-  <p>Frag deinen KI-Assistenten nach deinen Objekten, so wie du einen Kollegen fragst. Er liest aus deinem DealPilot,
-     rechnet mit denselben Rechenkernen wie die App und zeigt die Antwort als Ansicht im DealPilot-Design.
-     Was etwas speichert oder kostet, passiert erst nach deinem Ja.</p>
-  <div class="chips"><span class="chip">Über 100 Funktionen</span><span class="chip">Ansichten im Chat</span><span class="chip">Nie ohne dein Ja</span><span class="chip">Löschen ausgeschlossen</span></div>
-  <div class="brot"><a href="/">DEALPILOT</a> › <a href="/leistungsumfang.html">FUNKTIONEN</a> › CLAUDE UND CHATGPT</div></div>
-  <!-- landing-beispiele-1 · Marcel 09.12.2026: hier läuft das Erklärvideo „Akquise mit Claude“. Gebaut von landing-beispiele.js
-       aus dem Eintrag der Videothek (videos.json), kein fester Dateiname. Abgenommen 09.12.2026. -->
-  <div class="sk-film" id="claude-film" data-vt-film="ueberblick-4-akquise-mit-claude" data-huelle=".w" hidden></div>
-</div></div>
+<!-- landing-claude-1 · Marcel 10.12.2026: Hero neu, animiert, mit Laufband (was man DealPilot in Claude sagen kann). Jede Frage
+     im Laufband ist eine echte Funktion des Connectors (gemessen an backend/src/services/mcp/ und mcpWerkzeuge, Stand v7260).
+     Der Film läuft direkt (stumm, Schleife, Ton-Knopf), gebaut von landing-claude.js aus dem Eintrag der Videothek (videos.json). -->
+<header class="cgh" id="claude-held">
+  <div class="cgh-glow" aria-hidden="true"></div><div class="cgh-raster" aria-hidden="true"></div>
+  <div class="w cgh-g">
+    <div>
+      <div class="kick cgh-auf">Connector · ab Paket Investor</div>
+      <h1 class="cgh-auf v2">DealPilot in <em>Claude und ChatGPT.</em></h1>
+      <p class="cgh-lead cgh-auf v3">Frag deinen KI-Assistenten nach deinen Objekten, so wie du einen Kollegen fragst. Er liest aus deinem DealPilot,
+         rechnet mit denselben Rechenkernen wie die App und zeigt die Antwort als Ansicht im DealPilot-Design.
+         Was etwas speichert oder kostet, passiert erst nach deinem Ja.</p>
+      <div class="cgh-chips cgh-auf v4"><span class="cgh-chip">Über 100 Funktionen</span><span class="cgh-chip">Ansichten im Chat</span><span class="cgh-chip">Nie ohne dein Ja</span><span class="cgh-chip">Löschen ausgeschlossen</span></div>
+      <div class="cgh-knoepfe cgh-auf v4"><a class="btn-p" href="https://app.dealpilot.immo/?register=1">Kostenlos starten →</a><a class="cgh-zweit" href="#beispielberichte">Beispielbericht durchblättern ↓</a></div>
+      <div class="brot"><a href="/">DEALPILOT</a> › <a href="/leistungsumfang.html">FUNKTIONEN</a> › CLAUDE UND CHATGPT</div>
+    </div>
+    <div class="cgh-film" id="claude-film" data-film="ueberblick-4-akquise-mit-claude" hidden></div>
+  </div>
+  <div class="cgh-band" aria-label="Beispiele für Fragen an DealPilot in Claude">
+    <p class="cgh-band-t">Das kannst du DealPilot in Claude sagen</p>
+    <div class="cgh-reihe"><div class="cgh-spur">
+      <span class="cgh-frage"><i></i>„Was bringt mir das Haus Westerallee 146?“<small>Steckbrief</small></span>
+      <span class="cgh-frage"><i></i>„Welcher Kaufpreis bringt Cashflow null?“<small>Kaufpreis für Cashflow</small></span>
+      <span class="cgh-frage"><i></i>„Was sagt der Mietspiegel, und wo liegt die Kappungsgrenze?“<small>Mietspiegel</small></span>
+      <span class="cgh-frage"><i></i>„Lies mir das WEG-Protokoll und nenn die Risiken.“<small>Unterlagen</small></span>
+      <span class="cgh-frage"><i></i>„Mach einen Quick-Check für das Exposé im Anhang.“<small>Quick-Check</small></span>
+      <span class="cgh-frage"><i></i>„Lies die offenen Anzeigen und schätz sie grob ein.“<small>Akquise</small></span>
+      <span class="cgh-frage"><i></i>„Was wäre, wenn der Zins auf 4,5 % steigt?“<small>Was wäre wenn</small></span>
+    </div></div>
+    <div class="cgh-reihe rueck"><div class="cgh-spur">
+      <span class="cgh-frage"><i></i>„Wie steht mein Portfolio?“<small>Portfolio</small></span>
+      <span class="cgh-frage"><i></i>„Welches Objekt hat den höchsten Cashflow?“<small>Rangliste</small></span>
+      <span class="cgh-frage"><i></i>„Was fehlt mir noch für die Steuer 2025?“<small>Steuer-Checkliste</small></span>
+      <span class="cgh-frage"><i></i>„Wo kann ich in einem Jahr die Miete erhöhen?“<small>Mietpotenzial</small></span>
+      <span class="cgh-frage"><i></i>„Was ist das Haus wert? Nenn mir zuerst den Preis.“<small>Marktbericht</small></span>
+      <span class="cgh-frage"><i></i>„Erstell mir den Investment Case als PDF.“<small>PDF</small></span>
+      <span class="cgh-frage"><i></i>„Wann läuft meine Zinsbindung aus?“<small>Bankübersicht</small></span>
+    </div></div>
+  </div>
+</header>
+
+<!-- landing-claude-1 · Marcel 10.12.2026: „Der Beispielbericht deutlich größer: ein richtiger Blätterer“. Seitenbilder und PDFs unter
+     medien/beispiele/ (gitignored, per scp): beispiel-marktbericht(-seite-N.webp|.pdf), beispiel-investment-case(-seite-N.webp|.pdf).
+     Erzeugt mit dem echten Generator im Beispielkonto auf Staging (tools/landing-beispiel-konto.js), gestempelt mit
+     tools/landing-beispiel-stempel.py. Anschrift für das Beispiel geändert (Westerallee statt der echten Straße), gerechnet
+     wurde aus den Koordinaten des Berichts. Innenaufnahmen sind Beispielbilder. -->
+<section class="cgb" id="beispielberichte"><div class="w">
+  <div class="kz"><div class="kick">Beispiel · So sieht das Ergebnis aus</div>
+    <h2>Ein Haus, <em>zwei Berichte.</em></h2>
+    <p>Ein Mehrfamilienhaus in Bielefeld, durchgerechnet mit DealPilot: der Marktbericht mit Wertermittlung nach ImmoWertV und der Investment Case mit Rendite, Finanzierung und Score. Beide stammen aus demselben Objekt und passen zusammen. Blätter einfach durch.</p></div>
+  <div class="cgb-kpi">
+    <div><span>Verkehrswert</span><b>735.000 €</b><small>Ertragswert, führend</small></div>
+    <div><span>Investor Deal Score</span><b>72 / 100</b><small>Gut</small></div>
+    <div><span>Cashflow vor Steuern</span><b class="gr">+844 €</b><small>im Monat nach Finanzierung</small></div>
+    <div><span>DSCR</span><b>1,52</b><small>Kaufpreis 495.000 €</small></div>
+  </div>
+  <div class="cgb-v" data-blaetterer tabindex="-1">
+    <div class="cgb-kopf">
+      <div role="tablist" aria-label="Bericht wählen" style="display:flex;gap:8px;flex:1 1 auto;flex-wrap:wrap">
+        <button type="button" class="cgb-tab" role="tab" aria-selected="true" aria-controls="cgb-buehne" data-name="Marktbericht" data-seiten="14" data-praefix="medien/beispiele/beispiel-marktbericht-seite-" data-pdf="medien/beispiele/beispiel-marktbericht.pdf">Marktbericht · 14 Seiten</button>
+        <button type="button" class="cgb-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="cgb-buehne" data-name="Investment Case" data-seiten="27" data-praefix="medien/beispiele/beispiel-investment-case-seite-" data-pdf="medien/beispiele/beispiel-investment-case.pdf">Investment Case · 27 Seiten</button>
+      </div>
+      <div class="rechts">
+        <button type="button" class="cgb-k cgb-voll" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg><span>Vollbild</span></button>
+        <a class="cgb-k cgb-pdf" href="medien/beispiele/beispiel-marktbericht.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v9.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM5 18h14v2H5z"/></svg><span>PDF öffnen</span></a>
+      </div>
+    </div>
+    <div class="cgb-buehne" id="cgb-buehne" role="tabpanel" aria-live="polite">
+      <button type="button" class="cgb-d zur" aria-label="Zurückblättern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+      <div class="cgb-blatt eins"><img src="medien/beispiele/beispiel-marktbericht-seite-1.webp" width="1200" height="1697" alt="Marktbericht, Seite 1 von 14"></div>
+      <div class="cgb-blatt zwei leer"><img src="" width="1200" height="1697" alt=""></div>
+      <button type="button" class="cgb-d vor" aria-label="Weiterblättern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></button>
+    </div>
+    <div class="cgb-fuss"><span class="cgb-zahl">Seite 1 von 14</span><div class="cgb-strip" aria-label="Seitenübersicht"></div></div>
+  </div>
+  <div class="cgb-unten">
+    <figure class="cgb-haus"><img src="medien/beispiele/beispiel-haus.webp" width="1024" height="688" loading="lazy" alt="Dreigeschossiges Mehrfamilienhaus mit Balkonen, das Beispielhaus">
+      <figcaption><b>Westerallee 146, Bielefeld</b>Mehrfamilienhaus aus dem Jahr 1967, sechs Wohnungen, 390 m² Wohnfläche, 1.570 m² Grundstück.</figcaption></figure>
+    <p class="cgb-hinweis"><b>Beispiel mit veränderten Werten.</b> Kaufpreis, Darlehen, Zins und Leerstandsannahme sind für dieses Beispiel verändert, damit es ein gutes Objekt zeigt. Die Anschrift ist geändert, die Innenaufnahmen sind Beispielbilder. Gerechnet und erzeugt hat beides DealPilot, so wie du es in der App bekommst. Kein Angebot und keine Kaufempfehlung.</p>
+  </div>
+</div></section>
 
 <section><div class="w">
   <div class="kz"><div class="kick">Einrichtung</div>
@@ -232,32 +301,10 @@ details.fq .ant a{color:var(--gdi);border-bottom:1px solid var(--gd)}
         <li><b>PDFs</b> wie in der App: Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten, Profi-Bericht, Track Record, Bankexport. Der Link gilt 15 Minuten</li>
         <li>Automatische Marktpreisindikation im Quick-Check <b>ein- oder ausschalten</b></li>
       </ul></div>
-    <!-- landing-beispiele-2 · Marcel 09.12.2026: „der Marktbericht Herford darf dann raus und gegen einen, der darunter steht,
-         ausgetauscht werden“. Statt der Ansicht Herford (assets/connector/marktbericht.webp, Datei bleibt) der Beispielbericht
-         Westerfeldstr. 146, unten im Block #beispielberichte steht er deshalb nicht noch einmal. -->
-    <figure class="bild"><a href="medien/beispiele/beispiel-marktbericht-westerfeld-146.pdf" target="_blank" rel="noopener"><img src="medien/beispiele/beispiel-marktbericht-seite-1.webp" width="909" height="1287" loading="lazy" alt="Erste Seite des Beispielberichts Westerfeldstr. 146 in Bielefeld: Marktbericht mit Wertermittlung, Verkehrswert 735.000 Euro"></a>
-      <figcaption>Beispielbericht Stufe 3, Westerfeldstr. 146 in Bielefeld: Verkehrswert <b>735.000 €</b> aus dem Ertragswertverfahren, 14 Seiten. Werte für das Beispiel verändert. <a class="bsp-pdf" href="medien/beispiele/beispiel-marktbericht-westerfeld-146.pdf" target="_blank" rel="noopener">Beispielbericht ansehen (PDF) →</a></figcaption></figure>
-  </div>
-
-  <!-- landing-beispiele-1 · Marcel 09.12.2026: den Westerfeldstr.-Bericht als Beispiel zeigen, mit Bild des Hauses, dazu das Investment-PDF.
-       Beide PDFs mit dem ECHTEN Generator erzeugt (Profi-Bericht und Investment Case über den PDF-Dienst, Staging, eigenes Beispielkonto),
-       Eingaben verändert („so, dass das Haus gut ist“), danach nur als Beispiel gestempelt. Dateien unter medien/beispiele/ (gitignored, scp).
-       Werkzeuge: tools/landing-beispiel-konto.js, tools/landing-beispiel-browser.mjs. Abgenommen von Marcel am 09.12.2026 (landing-beispiele-2). -->
-  <div class="bsp" id="beispielberichte">
-    <div class="gnr">Beispiel · So sieht das Ergebnis aus</div>
-    <h3>Dasselbe Haus als Investment Case</h3>
-    <p class="glead">Das Mehrfamilienhaus aus dem Beispielbericht oben, durchgerechnet mit DealPilot. Der Investment Case zeigt Rendite, Finanzierung und Score und nimmt den Wert aus dem Marktbericht. Beide stammen aus demselben Objekt und passen zusammen.</p>
-    <div class="bsp-g bsp-zwei">
-      <figure class="bsp-haus"><img src="medien/beispiele/westerfeld-146-haus.webp" width="1024" height="688" loading="lazy" alt="Mehrfamilienhaus Westerfeldstraße 146 in Bielefeld, dreigeschossig mit Balkonen">
-        <figcaption><b>Westerfeldstr. 146, Bielefeld</b>Mehrfamilienhaus aus dem Jahr 1967 mit sechs Wohnungen und drei Garagen.
-          <span class="bsp-fakten"><span>390 m² Wohnfläche</span><span>1.570 m² Grundstück</span><span>6 Wohnungen</span></span></figcaption></figure>
-      <a class="bsp-k" href="medien/beispiele/beispiel-investment-case-westerfeld-146.pdf" target="_blank" rel="noopener">
-        <span class="bsp-blatt"><img src="medien/beispiele/beispiel-investment-case-seite-1.webp" width="909" height="1287" loading="lazy" alt="Erste Seite des Beispiel-Investment-Case: Investor Deal Score 72 von 100, Stufe Gut"></span>
-        <span class="bsp-t"><span class="bsp-art">Investment Case</span><b>Rendite, Finanzierung und Score</b>
-          <span class="bsp-z">Investor Deal Score <strong>72 von 100, Gut</strong>. Cashflow, DSCR, Steuer, Belastungsprobe und Projektion über 15 Jahre. 26 Seiten.</span>
-          <span class="bsp-mehr">Investment Case ansehen (PDF) →</span></span></a>
-    </div>
-    <p class="bsp-hinweis"><b>Beispiel mit veränderten Werten.</b> Kaufpreis, Darlehen, Zins und Leerstandsannahme sind für dieses Beispiel verändert, damit es ein gutes Objekt zeigt. Gerechnet und erzeugt hat beides DealPilot, so wie du es in der App bekommst. Kein Angebot und keine Kaufempfehlung.</p>
+    <!-- landing-beispiele-2 · Marcel 09.12.2026: statt der Ansicht Herford (assets/connector/marktbericht.webp, Datei bleibt) der
+         Beispielbericht. landing-claude-1 (10.12.2026): neue Dateinamen ohne Anschrift, Klick führt zum Blätterer oben. -->
+    <figure class="bild"><a href="#beispielberichte"><img src="medien/beispiele/beispiel-marktbericht-seite-1.webp" width="1200" height="1697" loading="lazy" alt="Erste Seite des Beispielberichts: Marktbericht mit Wertermittlung für ein Mehrfamilienhaus in Bielefeld, Verkehrswert 735.000 Euro"></a>
+      <figcaption>Beispielbericht Stufe 3, Mehrfamilienhaus in Bielefeld: Verkehrswert <b>735.000 €</b> aus dem Ertragswertverfahren, 14 Seiten. Werte für das Beispiel verändert. <a class="bsp-pdf" href="#beispielberichte">Beispielbericht durchblättern ↑</a></figcaption></figure>
   </div>
 
   <div class="gruppe links" id="unterlagen">
@@ -415,6 +462,6 @@ details.fq .ant a{color:var(--gdi);border-bottom:1px solid var(--gd)}
 <script src="landing-kopf.js?v=landing-kopf-e2-3"></script>
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script>
 <script src="dp2-live.js?v=landing-videothek-31"></script><!-- landing-beispiele-1 · nur window.DpVideoQuelle (ohne #dplRoot/#vtRoot baut es nichts) -->
-<script src="landing-beispiele.js?v=landing-beispiele-2"></script><!-- landing-beispiele-1 · nach dp2-live.js -->
+<script src="landing-claude.js?v=landing-claude-1"></script><!-- landing-claude-1 · nach dp2-live.js (window.DpVideoQuelle) -->
   <script src="assets/umgebung.js?v=v1644"></script><!-- v1644 · Landing zeigt auf DIE App, in der sie steht -->
 </body></html>

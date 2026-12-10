@@ -32,9 +32,45 @@ const NAME = 'Beispielkonto Landing';
 /* Bestand, Pilot-Analyse, alte Berichts- und Partnerverweise fallen weg: die Kopie ist ein Ankauf mit frischer Rechnung */
 const WEG = /^(_deal_won.*|_deal_lost.*|_ankauf|_ankauf_ruhend|_jahre|_jahresstaende|_ai|_ai_.*|_thumb|_mb_state|_marktdaten|_dealpilot_score|_dp_herkunft|_ueberf_link|ueberf_.*|verkehrswert_ueberf|paket_.*|kunden_.*|_freigabe.*|partner_.*|_dok_eingang)$/;
 
+/* landing-beispiele-3 (10.12.2026) · Marcel: „echter Beispielbericht, anonymisiert“. NUR_SETZEN=1 baut die Kopie NICHT neu auf
+ * (sonst fielen _marktdaten/_mb_state und damit der Verweis auf den Stufe-3-Bericht weg), sondern setzt auf dem vorhandenen
+ * Objekt nur:
+ *   AEND   Felder wie oben (z. B. {"str":"Westerallee","_name":"Westerallee 146 Bielefeld"}). Aendert sich str, zieht der
+ *          Lage-Cache (ai_lage_cache.str/address) mit, sonst fiele die gespeicherte Web-Recherche aus der Lage weg.
+ *   FOTOS  Ordner im Container mit JPEG-Dateien, sortiert nach Namen, erstes Bild = Titelbild. Ersetzt alle Fotos.
+ * Die Rechnung haengt nicht am Strassennamen: der Marktbericht rechnet aus den Koordinaten des Berichts. */
+async function nurSetzen(aend) {
+  const u = (await query('SELECT id FROM users WHERE email = $1', [EMAIL])).rows[0];
+  const o = u && (await query(`SELECT id, data FROM objects WHERE user_id = $1 AND data->>'kuerzel' = 'BEISPIEL' ORDER BY created_at LIMIT 1`, [u.id])).rows[0];
+  if (!o) { console.error('Beispielobjekt fehlt'); process.exit(1); }
+  const d = o.data || {};
+  const altStr = d.str;
+  Object.keys(aend).forEach((k) => { d[k] = aend[k]; });
+  if (aend.str && d.ai_lage_cache && typeof d.ai_lage_cache === 'object') {
+    d.ai_lage_cache.str = aend.str;
+    if (typeof d.ai_lage_cache.address === 'string' && altStr) d.ai_lage_cache.address = d.ai_lage_cache.address.split(altStr).join(aend.str);
+  }
+  await query('UPDATE objects SET data = $2, updated_at = now() WHERE id = $1', [o.id, JSON.stringify(d)]);
+  if (process.env.FOTOS) {
+    const dir = process.env.FOTOS;
+    const liste = fs.readdirSync(dir).filter((f) => /\.jpe?g$/i.test(f)).sort()
+      .map((f) => 'data:image/jpeg;base64,' + fs.readFileSync(dir + '/' + f).toString('base64'));
+    if (!liste.length) { console.error('keine JPEG-Dateien in ' + dir); process.exit(1); }
+    const neu = await objektFotos.zumSpeichern(u.id, o.id, liste, d);
+    await query('UPDATE objects SET photos = $2, updated_at = now() WHERE id = $1', [o.id, JSON.stringify(neu)]);
+    await objektFotos.aufraeumen(u.id, o.id).catch(() => {});
+    console.log('Fotos gesetzt: ' + liste.length);
+  }
+  fs.writeFileSync('/tmp/landing-beispiel-token.json', JSON.stringify({ id: u.id, email: EMAIL, name: NAME, role: 'user',
+    objekt: o.id, t: jwt.signKurz({ userId: u.id, email: EMAIL, name: NAME }, '2h') }));
+  console.log('GESETZT OBJEKT ' + o.id + ' ' + JSON.stringify(aend));
+  process.exit(0);
+}
+
 (async () => {
   let aend = {};
   try { aend = JSON.parse(process.env.AEND || '{}'); } catch (e) { console.error('AEND ist kein JSON'); process.exit(2); }
+  if (process.env.NUR_SETZEN === '1') return nurSetzen(aend);
 
   let u = (await query('SELECT id FROM users WHERE email = $1', [EMAIL])).rows[0];
   if (!u) {
