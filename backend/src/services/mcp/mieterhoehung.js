@@ -141,7 +141,8 @@ function leiter(K, e, o) {
        Grenze bleibt der Oberwert mit Kappungspfad (Investorensicht, mietanker.js v3343). Bei eigener Vergleichsmiete entfällt sie. */
     if (vgl && vgl.quelle_art !== 'eigen' && vgl.mittel > 0 && vgl.mittel < vgl.qm - 0.004) {
       const zm = Km.zulaessig({ ist: ist, wfl: wfl, vgl_qm: vgl.mittel, kappung_pct: kapp.pct, letzte: e.letzte || null, letzte_betrag: e.letzte_betrag || null, mv_art: e.mv_art || '', heute: o.heute });
-      if (zm && zm.miete_monat != null) x.zulaessig_mittel = { monat: r2(zm.miete_monat), plus_monat: r2(Math.max(0, zm.miete_monat - ist)), vgl_qm: vgl.mittel };
+      if (zm && zm.miete_monat != null) x.zulaessig_mittel = { monat: r2(zm.miete_monat), plus_monat: r2(Math.max(0, zm.miete_monat - ist)), vgl_qm: vgl.mittel,
+        einordnung: 'Nur zum Vergleich. DealPilot rechnet als Investor mit dem Oberwert. Keine Aussage, was rechtlich durchsetzbar ist.' };   /* v7400 */
     }
   } else if (gewerbe) {
     x.zulaessig = { monat: leer ? null : r2(ist), grund: 'gewerbe', text: 'Gewerbemiete: §§ 558 und 559 BGB gelten nur für Wohnraum, Erhöhungen richten sich nach dem Vertrag.' };

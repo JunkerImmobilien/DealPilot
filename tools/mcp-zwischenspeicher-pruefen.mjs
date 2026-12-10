@@ -72,8 +72,17 @@ ok(/DealPilot wird geladen\./.test(au) && !/Auswertung wird geladen/.test(au), '
 
 console.log('3 · weiter von selbst');
 const w1 = D.weiterText('11111111-2222-4333-8444-555555555555', null, null), w2 = D.weiterText('v', { id: 'o' }, 2025);
-ok(w1.werkzeug === 'akquise_expose' && w1.arguments.einlesen_vorgang && /frag mich einmal, welche Bewertung/.test(w1.nachricht), 'ohne Objekt: weiter mit akquise_expose und der Frage nach der Bewertung');
-ok(w2.werkzeug === 'einlesen_stand' && /Jahresabschluss 2025/.test(w2.nachricht), 'mit Objekt: weiter mit einlesen_stand');
+/* v7400 · sichtbar kurz und menschlich, die Technik (Vorgang, Werkzeug, Ablauf) im Modellkontext, Rückfall mit Kennung */
+ok(w1.werkzeug === 'akquise_expose' && w1.arguments.einlesen_vorgang && w1.nachricht === 'Unterlagen sind hochgeladen. Bitte auslesen.'
+  && /akquise_expose mit einlesen_vorgang 11111111-2222-4333-8444-555555555555/.test(w1.kontext) && /einmal fragen, welche Bewertung/.test(w1.kontext)
+  && w1.rueckfall === 'Unterlagen hochgeladen (Vorgang 11111111-2222-4333-8444-555555555555). Bitte auslesen.', 'ohne Objekt: sichtbar kurz, akquise_expose und die Frage nach der Bewertung im Kontext');
+ok(!/akquise_expose|einlesen_vorgang|Vorgang|[0-9a-f]{8}-/.test(w1.nachricht) && w1.nachricht.length <= 60, 'Gegenprobe: im sichtbaren Satz keine Technik und keine Kennung (' + w1.nachricht.length + ' Zeichen)');
+ok(w2.werkzeug === 'einlesen_stand' && /Jahresabschluss 2025/.test(w2.kontext) && /einlesen_stand mit vorgang v/.test(w2.kontext) && w2.nachricht === 'Belege sind hochgeladen. Bitte auslesen.', 'mit Objekt: weiter mit einlesen_stand, Jahr im Kontext');
+{ const st = lies('backend/src/services/mcp/ansichtStil.js'), ja = lies('backend/src/services/mcp/ui/jahresabschluss.html'), qh = lies('backend/src/services/mcp/ui/quickcheck.html'), uh = lies('backend/src/services/mcp/ui/unterlagen.html');
+  ok(/ui\/update-model-context/.test(st) && /kann\.updateModelContext/.test(st) && /B\.weiter=function\(kurz,kontext,rueckfall\)/.test(st), 'Brücke: DPB.kontext über ui/update-model-context, nur wenn der Host updateModelContext meldet, DPB.weiter mit Rückfall');
+  ok(/window\.DPB\.weiter\(weiterText\(\), w\.kontext/.test(au) && /DPB\.weiter\(t\.getAttribute\('data-text'\), kx, rf\)/.test(ja) && /DPB\.weiter\(kurzQ, kxQ/.test(qh) && /DPB\.weiter\(k\.nachricht, k\.kontext, k\.rueckfall\)/.test(uh),
+    'Auswertung, Jahresabschluss, Quick-Check und Unterlagen schicken kurz und legen die Technik in den Kontext');
+  ok(!/Ich habe die Unterlagen hochgeladen|Ich habe Belege hochgeladen|Gib mir den Link zum Hochladen/.test(au + ja + qh), 'Gegenprobe: die langen Sätze mit Werkzeugnamen stehen in keiner Ansicht mehr'); }
 ok(/function weiterImChat\(\)/.test(au) && /stand\.weiterGesendet = true/.test(au) && /if \(fertig && j\.status !== 'fehler'\) weiterImChat\(\)/.test(au), 'Ansicht schickt nach „fertig“ selbst, genau einmal je Vorgang');
 ok(/stand\.weiterGesendet = false; setzen\(document\.getElementById\('dp-weiter'\), '<div class="knopfe"><button data-nachricht="1">/.test(au), 'klappt das Senden nicht: Knopf als Rückfall');
 ok(/Nach dem Hochladen schickt die Ansicht selbst die Nachricht zum Weitermachen/.test(dq) && /bitte den Nutzer also nicht, etwas zu tippen/.test(dq), 'Hinweis an Claude: nicht nach Tippen fragen');

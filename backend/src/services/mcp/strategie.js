@@ -52,7 +52,11 @@ const FEHLT = 'fehlt, in DealPilot eintragen';
 
 /** Der EINE Satz zur Investoren-Hochrechnung der Miete (Marcel 07.12.2026, Wortlaut seines Auftrags). */
 /* v7290 · Marcel 10.12.2026: kein Urteil, was rechtlich durchsetzbar ist, nur wie DealPilot rechnet */
-const HOCHRECHNUNG = 'Hochrechnung als Investor: DealPilot rechnet im Bestand mit dem Oberwert der Vergleichsmiete (Kappungsgrenze und Sperrfrist beachtet), bei Neuvermietung mit dem Oberwert, mit Mietpreisbremse mit der Vergleichsmiete plus 10 %. Die Rechnung mit dem Mittelwert steht daneben.';
+/* v7400 · Neuvermietung ohne Bremse wie die App (v7375): Marktdurchschnitt nach Abschlag, nur ohne Marktdurchschnitt die Vergleichsmiete der
+   Wohnung mal Faktor. Der Mittelwert steht als Zahl daneben, ohne Einordnung als realistischer (Marcel 10.12.2026: „hatten wir doch anders definiert“) */
+const HOCHRECHNUNG = 'Hochrechnung als Investor: DealPilot rechnet im Bestand mit dem Oberwert der Vergleichsmiete (Kappungsgrenze und Sperrfrist beachtet), bei Neuvermietung ohne Mietpreisbremse mit dem Marktdurchschnitt nach Abschlag (liegt am Ort keiner vor, mit der Vergleichsmiete der Wohnung mal Faktor), mit Mietpreisbremse mit der Vergleichsmiete plus 10 %. Der Mittelwert steht nur als Zahl daneben und ist keine Empfehlung.';
+/* v7400 · die Regel für jede Antwort zur Miethöhe (Server-Anweisungen Regel 11, Beschreibung mietspiegel, Hinweise der Mietwerkzeuge) */
+const INVESTOR_MIETE = 'DealPilot rechnet wie ein Investor (Oberwert im Bestand, Marktdurchschnitt nach Abschlag bei Neuvermietung). Keine Aussage, was rechtlich durchsetzbar ist, und den Mittelwert nicht als realistischer oder durchsetzbarer darstellen.';
 /** Abgleich mit dem Netz: nur als Vergleich, nie als Wert (Regel 11 und 17 der Anleitung). */
 const ABGLEICH_ZINS = 'Die DealPilot-Zahl ist maßgeblich. Weitere Marktzinsen aus dem Netz nur zum Vergleich nennen, gekennzeichnet als externe Quelle mit Stand.';
 const ABGLEICH_MIETE = 'Die Miete aus DealPilot (Mietspiegel bzw. DealPilot-Näherung) ist maßgeblich. Mieten aus dem Netz nur als Vergleich nennen, nie als Wert übernehmen.';
@@ -552,4 +556,4 @@ function registrieren(eigene) { WERKZEUGE.forEach((w) => { if (!eigene.some((x) 
 
 module.exports = { UI_URI, UI_MIME, RESSOURCE, WERKZEUGE_MIT_ANSICHT, WERKZEUGE, registrieren, uiHtml, art, markdown,
   marktzinsen, objekt_zielbild, objekt_steuer, zinsTabelle, anschlussAus, zielbildAus, festgelegtInMiete, grenze15Aus, jahrWahl, hochrechnungMiete, hebelListe,
-  HOCHRECHNUNG, ABGLEICH_ZINS, ABGLEICH_MIETE, METHODE, STEUER_HINWEIS, FEHLT, _setzeDeps };
+  HOCHRECHNUNG, INVESTOR_MIETE, ABGLEICH_ZINS, ABGLEICH_MIETE, METHODE, STEUER_HINWEIS, FEHLT, _setzeDeps };

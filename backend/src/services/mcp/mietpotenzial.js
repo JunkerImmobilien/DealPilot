@@ -93,8 +93,9 @@ function karte(z, mfh) {
     sperrfrist: zl.sperrfrist === true || undefined,
     zeitpunkt: pot > 0.01 && zl.zeitpunkt ? zl.zeitpunkt.text : undefined,   /* v7380 · ab sofort, ab MM/JJJJ, nach 3 Jahren ohne Datum */
     potenzial_monat: pot, potenzial_jahr: r2(pot * 12), potenzial_pct: z.ist_monat > 0 ? r2(pot / z.ist_monat * 100) : null,
-    vorsichtig: zm && zl.grund !== 'vertrag' ? { monat: zm.monat, plus_monat: zm.plus_monat, plus_jahr: r2(zm.plus_monat * 12), vgl_qm: zm.vgl_qm,
-      text: 'mit dem Mittelwert der Vergleichsmiete' } : null,
+    /* v7400 · hieß „vorsichtig“: das lud Claude zu „durchsetzbar ist eher der Mittelwert“ ein. Jetzt Name und Einordnung ohne Urteil */
+    mit_mittelwert: zm && zl.grund !== 'vertrag' ? { monat: zm.monat, plus_monat: zm.plus_monat, plus_jahr: r2(zm.plus_monat * 12), vgl_qm: zm.vgl_qm,
+      text: 'mit dem Mittelwert der Vergleichsmiete', einordnung: 'Nur zum Vergleich. DealPilot rechnet als Investor mit dem Oberwert. Keine Aussage, was rechtlich durchsetzbar ist.' } : null,
     neuvermietung: z.ziel ? { monat: z.ziel.monat, qm: z.ziel.qm, plus_monat: z.ziel.plus_monat, herkunft: ohne(z.ziel.herkunft), gilt: z.ziel.gilt,
       /* v7380 · monat ist das Zielbild (nie unter dem Soll), satz_neu_monat der Satz bei Neuvermietung selbst */
       satz_neu_monat: z.ziel.angehoben ? z.ziel.neu_monat : undefined, nicht_unter_soll: z.ziel.angehoben ? ohne(z.ziel.text) : undefined } : null,
@@ -148,7 +149,7 @@ function summe(karten) {
     ist_monat: s((k) => k.ist_monat), zulaessig_monat: s((k) => (k.zulaessig_monat != null ? k.zulaessig_monat : k.ist_monat)),
     potenzial_monat: s((k) => k.potenzial_monat), potenzial_jahr: s((k) => k.potenzial_jahr),
     jetzt_monat: s((k) => (k.jetzt_moeglich ? k.potenzial_monat : 0)),
-    vorsichtig_monat: s((k) => (k.vorsichtig ? k.vorsichtig.plus_monat : k.potenzial_monat)),
+    mit_mittelwert_monat: s((k) => (k.mit_mittelwert ? k.mit_mittelwert.plus_monat : k.potenzial_monat)),
     neuvermietung_plus_monat: s((k) => (k.neuvermietung ? k.neuvermietung.plus_monat : 0)) };
 }
 function adresse(d) { return [[d.str, d.hnr].filter(Boolean).join(' '), [d.plz, d.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ') || 'ohne Anschrift'; }
@@ -246,7 +247,7 @@ async function mietpotenzial_portfolio(ctx, a) {
     objekte_im_bestand: bestand.length, objekte_gerechnet: objekte.length, objekte_ohne_angaben: ohneDaten || undefined,
     objekte_nicht_gerechnet: bestand.length > MAX_OBJEKTE ? bestand.length - MAX_OBJEKTE : undefined,
     summe: { einheiten_mit_potenzial: zeilen.length, jetzt_moeglich: s.jetzt_moeglich, potenzial_monat: s.potenzial_monat, potenzial_jahr: s.potenzial_jahr,
-      jetzt_monat: s.jetzt_monat, vorsichtig_monat: s.vorsichtig_monat, neuvermietung_plus_monat: s.neuvermietung_plus_monat },
+      jetzt_monat: s.jetzt_monat, mit_mittelwert_monat: s.mit_mittelwert_monat, neuvermietung_plus_monat: s.neuvermietung_plus_monat },
     objekte: objekte.sort((x, y) => y.summe.potenzial_monat - x.summe.potenzial_monat), einheiten: gezeigt.slice(0, 200),
     kennzeichnung: INVESTOR, rechtlich: RECHT,
     hinweis: 'Alle Einheiten im Bestand mit Potenzial nach § 558 BGB, Zahlen aus dem Rechenkern der App. Je Einheit mietpotenzial_objekt für alle Details. '

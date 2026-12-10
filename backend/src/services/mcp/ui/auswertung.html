@@ -911,16 +911,23 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   /* v7300 · Marcel 10.12.2026: nach dem Hochladen nicht „tippe hochladen“, sondern von selbst weiter. Der Klick auf Hochladen ist die
      Handlung des Nutzers. Die Nachricht geht genau einmal je Vorgang in den Chat, wie ein Knopf der Ansicht. Hochladen und Einlesen
      schreiben nichts ins Objekt, übernommen wird weiter nur mit Ja. Klappt das Senden nicht, bleibt der Knopf. */
+  /* v7400 · sichtbar nur ein kurzer Satz, Vorgang und nächster Schritt über den Modellkontext (DPB.weiter), sonst die kürzeste Form mit Kennung */
   function weiterText() {
     var w = stand.hoch && stand.hoch.weiter;
-    return (w && w.nachricht) || ('Ich habe die Unterlagen hochgeladen' + (stand.vorgang ? ' (Vorgang ' + stand.vorgang + ')' : '') + '. Zeig mir mit einlesen_stand, was DealPilot gelesen hat.');
+    return (w && w.nachricht) || 'Unterlagen sind hochgeladen. Bitte auslesen.';
+  }
+  function weiterSenden() {
+    var w = (stand.hoch && stand.hoch.weiter) || {};
+    var rf = w.rueckfall || ('Unterlagen hochgeladen' + (stand.vorgang ? ' (Vorgang ' + stand.vorgang + ')' : '') + '. Bitte auslesen.');
+    if (window.DPB && typeof window.DPB.weiter === 'function') return window.DPB.weiter(weiterText(), w.kontext || null, rf);
+    return nachricht(w.kontext ? rf : weiterText());
   }
   function weiterImChat() {
     var z = document.getElementById('dp-weiter'); if (!z) return;
     if (stand.weiterGesendet) { setzen(z, '<div class="hinweis">Weiter im Chat.</div>'); return; }
     stand.weiterGesendet = true;
     setzen(z, '<div class="hinweis">Geht im Chat weiter …</div>'); melden();
-    Promise.resolve(nachricht(weiterText())).then(function () { setzen(document.getElementById('dp-weiter'), '<div class="hinweis">Weiter im Chat.</div>'); melden(); },
+    Promise.resolve(weiterSenden()).then(function () { setzen(document.getElementById('dp-weiter'), '<div class="hinweis">Weiter im Chat.</div>'); melden(); },
       function () { stand.weiterGesendet = false; setzen(document.getElementById('dp-weiter'), '<div class="knopfe"><button data-nachricht="1">Im Chat weitermachen</button></div>'); melden(); });
   }
   function zeigen(e, meta, eigen) {
@@ -1012,7 +1019,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
         function () { b.disabled = false; if (ersatz) nachricht(ersatz).catch(function () {}); });
     };
     if (b.getAttribute('data-datei')) return hochladen(b);
-    if (b.getAttribute('data-nachricht')) { b.disabled = true; stand.weiterGesendet = true; return nachricht(weiterText()).catch(function () { b.disabled = false; stand.weiterGesendet = false; }); }
+    if (b.getAttribute('data-nachricht')) { b.disabled = true; stand.weiterGesendet = true; return weiterSenden().catch(function () { b.disabled = false; stand.weiterGesendet = false; }); }
     if (b.getAttribute('data-nachher')) { var na = null; try { na = JSON.parse(b.getAttribute('data-nachher')); } catch (x) { na = null; }
       if (na && na.name) { stand.ziel = b.getAttribute('data-ziel') || null; return lauf(werkzeug(na.name, na.arguments || {}), 'Ja, bitte ausführen.'); } return; }
     if (b.getAttribute('data-hoch')) { stand.ziel = b.getAttribute('data-hoch'); var hj = b.getAttribute('data-jahr');

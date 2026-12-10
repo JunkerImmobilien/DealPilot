@@ -136,6 +136,14 @@ const JS_BRUECKE = 'var B=window.DPB=window.DPB||{};var nr=0,offen={},host=null,
   /* Links als <a href target=_blank> öffnen in der Sandbox nichts (kein allow-popups): auch sie über die Brücke */
   + 'document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href")||"";'
   + 'if(!/^https:\\/\\//.test(h))return;ev.preventDefault();B.link(h)},true);'
+  /* v7400 · Modellkontext (MCP Apps ui/update-model-context, Host meldet updateModelContext, gemessen bei claude.ai: „cdlmt“): Technik wie
+     Vorgang und nächstes Werkzeug geht in den Kontext des Modells statt in die sichtbare Nachricht. B.weiter(kurz, kontext, rueckfall):
+     erst der Kontext, dann der kurze Satz. Kann der Host keinen Kontext, geht der Rückfall (kurz mit Kennung) als Nachricht. */
+  + 'B.kontext=function(text){var t=String(text==null?"":text).slice(0,4000);if(!t.trim())return Promise.reject({code:"leer"});'
+  + 'if(!host||!kann||!kann.updateModelContext){rueck("kontext","nicht");return Promise.reject({code:"nicht"})}'
+  + 'return anfrage("ui/update-model-context",{content:[{type:"text",text:t}]},15000).then(function(r){if(r&&r.isError){rueck("kontext","abgelehnt");throw {code:"abgelehnt"}}rueck("kontext","ok");return r||{}},'
+  + 'function(e){rueck("kontext",e&&e.code!=null?"fehler"+e.code:"fehler");throw e})};'
+  + 'B.weiter=function(kurz,kontext,rueckfall){if(!kontext)return B.nachricht(kurz);return B.kontext(kontext).then(function(){return B.nachricht(kurz)},function(){return B.nachricht(rueckfall||(kurz+" "+kontext))})};'
   + 'B.zeige=zeige;B.rueck=rueck;';
 
 const JS = '(function(){' + JS_BRUECKE + JS_MARKE

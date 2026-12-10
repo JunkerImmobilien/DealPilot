@@ -167,7 +167,10 @@ details summary{cursor:pointer}
     if (bf && bf.optionen && bf.optionen.length) {
       h += '<section class="karte" style="margin-top:12px"><h3>Wie weiter?</h3><div class="b">' + esc(bf.frage) + '</div><div class="knoepfe">'
         + bf.optionen.filter(function (o) { return o.moeglich !== false; }).map(function (o, i) {
-          return knopf({ wort: o.wahl + (o.kosten ? ' (' + o.kosten + ')' : ''), nachricht: 'Ich möchte die ' + o.wahl + ' zu diesen Unterlagen (Vorgang ' + (e.vorgang || '') + ').' }, i === 0 ? 'p' : '');
+          /* v7400 · sichtbar kurz, der Vorgang über den Modellkontext (DPB.weiter), sonst mit Kennung */
+          return knopf({ wort: o.wahl + (o.kosten ? ' (' + o.kosten + ')' : ''), nachricht: 'Ich möchte die ' + o.wahl + ' zu diesen Unterlagen.',
+            kontext: e.vorgang ? 'DealPilot: Gewählt ist die ' + o.wahl + ' zu den Unterlagen im Vorgang ' + e.vorgang + (o.name ? ' (Werkzeug ' + o.name + ')' : '') + '.' : null,
+            rueckfall: 'Ich möchte die ' + o.wahl + ' zu diesen Unterlagen' + (e.vorgang ? ' (Vorgang ' + e.vorgang + ')' : '') + '.' }, i === 0 ? 'p' : '');
         }).join('') + '</div></section>';
     }
     h += '<div class="hinweis">' + esc(g.hinweis || '') + '</div>';
@@ -177,7 +180,8 @@ details summary{cursor:pointer}
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button[data-k]'); if (!b) return;
     var k = KN[+b.getAttribute('data-k')]; if (!k) return;
-    if (k.nachricht) nachricht(k.nachricht).catch(function () {});
+    if (k.nachricht && k.kontext && window.DPB && typeof window.DPB.weiter === 'function') { window.DPB.weiter(k.nachricht, k.kontext, k.rueckfall).catch(function () {}); return; }
+    if (k.nachricht) nachricht(k.kontext ? (k.rueckfall || k.nachricht) : k.nachricht).catch(function () {});
   });
 
   /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie akquise.html ── */

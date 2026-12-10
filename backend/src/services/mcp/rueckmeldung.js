@@ -12,7 +12,7 @@
    Das Werkzeug ist nur für Ansichten sichtbar (_meta.ui.visibility ['app']), das Modell sieht es nicht. */
 
 const NAME = 'ansicht_rueckmeldung';
-const AKTIONEN = { start: 1, nachricht: 1, link: 1 };
+const AKTIONEN = { start: 1, nachricht: 1, link: 1, kontext: 1 };   /* v7400 · kontext = ui/update-model-context */
 const GUT = /^(ok|openai|fenster)$/;
 const kurz = (x, n) => String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9.,-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, n);
 

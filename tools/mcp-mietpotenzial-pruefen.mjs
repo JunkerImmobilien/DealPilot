@@ -159,15 +159,15 @@ ok(k1.jetzt_moeglich === true && /jetzt verlangbar/.test(k1.termin_text), 'Wohnu
 
 console.log('E  Investorensicht und Mittelwert');
 const v4 = Km.zulaessig({ ist: 400, wfl: 50, vgl_qm: 8.2, kappung_pct: 15, letzte: '2023-01-01', heute: HEUTE });
-ok(k4.vorsichtig && k4.vorsichtig.monat === r2(v4.miete_monat) && k4.vorsichtig.monat === 410 && k4.vorsichtig.plus_monat === 10, 'vorsichtig: derselbe Kern mit dem Mittelwert (8,20 × 50 = 410 €), +10 €');
-ok(k4.zulaessig_monat > k4.vorsichtig.monat, 'Grenze bleibt der Oberwert mit Kappungspfad, der Mittelwert steht nur daneben');
+ok(k4.mit_mittelwert && k4.mit_mittelwert.monat === r2(v4.miete_monat) && k4.mit_mittelwert.monat === 410 && k4.mit_mittelwert.plus_monat === 10 && /Keine Aussage, was rechtlich durchsetzbar ist/.test(k4.mit_mittelwert.einordnung) && !('vorsichtig' in k4), 'v7400 mit_mittelwert (hieß vorsichtig), mit Einordnung ohne Urteil: derselbe Kern mit dem Mittelwert (8,20 × 50 = 410 €), +10 €');
+ok(k4.zulaessig_monat > k4.mit_mittelwert.monat, 'Grenze bleibt der Oberwert mit Kappungspfad, der Mittelwert steht nur daneben');
 ok(k4.neuvermietung && k4.neuvermietung.monat === r2(9.1 * 1.1 * 50) && /plus 10 %/.test(k4.neuvermietung.herkunft), 'Neuvermietung: Oberwert × 1,10 bei Mietpreisbremse (' + k4.neuvermietung.monat + ' €)');
 r = await MP.mietpotenzial_objekt(ctx(), { id: MFH });
 ok(/Investoren-Hochrechnung/.test(r.kennzeichnung) && /Mittelwert/.test(r.kennzeichnung) && r.rechtlich === 'Allgemeine Information, keine Rechtsberatung.', 'gekennzeichnet als Investoren-Hochrechnung, Hinweis keine Rechtsberatung');
 ok(/§ 558a/.test(r.offen) && /Schreiben erstellen/.test(r.offen) && /bestätigung/i.test(r.offen) && !/keinen Brief/.test(r.offen), 'v6510: das Mieterhöhungsverlangen erstellt DealPilot als PDF (mieterhoehung_schreiben, nach Bestätigung)');
 DB[ETW].data.zb_vgl_qm = '8,5';
 r = await MP.mietpotenzial_objekt(ctx(), { id: ETW });
-ok(r.einheiten[0].vergleichsmiete.eigene_angabe === true && r.einheiten[0].vorsichtig === null, 'eigene Vergleichsmiete: kein Mittelwert-Zusatz');
+ok(r.einheiten[0].vergleichsmiete.eigene_angabe === true && r.einheiten[0].mit_mittelwert === null, 'eigene Vergleichsmiete: kein Mittelwert-Zusatz');
 delete DB[ETW].data.zb_vgl_qm;
 
 console.log('F  Portfolio');
@@ -411,7 +411,10 @@ console.log('L  v7290: Ort, Vergleich mit Herkunft, Stufen je Wohnung, Leerstand
   const ohne = Object.assign({}, r, { id: null }); const d4 = dom(); d4.win.__mietpotenzialZeigen(ohne);
   ok(!/Reiter Miete in DealPilot öffnen/.test(d4.app.innerHTML), 'Gegenprobe: ohne Objekt-ID kein Knopf in die App');
   const alles = texte(r).join(' ') + ' ' + MP.markdown(r) + ' ' + h3;
-  ok(!/durchsetzbar|eher der Mittelwert|vorsichtige? Wert/i.test(alles), 'kein Urteil über Durchsetzbarkeit, nur wie DealPilot rechnet');
+  /* v7400 · erlaubt ist nur die Verneinung „Keine Aussage, was rechtlich durchsetzbar ist“ (Einordnung beim Mittelwert), nie ein Urteil */
+  const ohneVerneinung = alles.split('Keine Aussage, was rechtlich durchsetzbar ist').join(' ');
+  ok(!/durchsetzbar|eher der Mittelwert|vorsichtige? Wert|realistisch/i.test(ohneVerneinung), 'kein Urteil über Durchsetzbarkeit, nur wie DealPilot rechnet');
+  ok(/durchsetzbar|eher der Mittelwert/i.test('Durchsetzbar ist meist eher der Mittelwert'.split('Keine Aussage, was rechtlich durchsetzbar ist').join(' ')), 'Gegenprobe: ein Urteil zur Durchsetzbarkeit würde rot');
   /* echte Zusammenstellung mit festen Antworten */
   const rufe = [];
   OVm._setzeDeps({ ags: async () => ({ ags: '05758012' }), mbJson: async (pfad, q) => { rufe.push(pfad);

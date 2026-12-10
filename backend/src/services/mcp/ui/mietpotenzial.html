@@ -149,11 +149,11 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     /* v7310 · ohne Objekt: woher die Wohnungen kommen */
     if (e.herkunft_daten) h += '<p class="klein">' + esc(e.herkunft_daten) + '</p>';
     h += '<div class="karte"><div class="kacheln">' + kachel('Potenzial im Monat', '+' + eur(s.potenzial_monat), 'gruen') + kachel('Potenzial im Jahr', '+' + eur(s.potenzial_jahr), 'gruen')
-      + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Heute gesamt', eur(s.ist_monat) + ' /Monat') + kachel('Mit dem Mittelwert', '+' + eur(s.vorsichtig_monat) + ' /Monat') + '</div></div>';
+      + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Heute gesamt', eur(s.ist_monat) + ' /Monat') + kachel('Mit dem Mittelwert', '+' + eur(s.mit_mittelwert_monat) + ' /Monat') + '</div></div>';
     h += ortHtml(e);
     h += investor(e);
     h += '<div class="raster">' + ks.map(function (k, i) {
-      var v = k.vergleichsmiete || {}, n = k.neuvermietung, vo = k.vorsichtig;
+      var v = k.vergleichsmiete || {}, n = k.neuvermietung, vo = k.mit_mittelwert;
       var zeilen = [['Heute', k.status === 'leer' ? 'leer' : eur2(k.ist_monat) + (k.ist_qm ? ' · ' + qm(k.ist_qm) : '')],
         ['Vergleichsmiete', v.qm ? (v.mittel_qm ? 'Mittel ' + zahl(v.mittel_qm, 2) + ' · oben ' : '') + qm(v.oberwert_qm || v.qm) : 'nicht ermittelt'],
         ['Kappungsgrenze', k.kappung_pct != null ? k.kappung_pct + ' % in 3 Jahren' : '·'],
@@ -256,7 +256,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     if (nurJetzt) l = l.filter(function (k) { return k.jetzt_moeglich; });
     var h = kopf('Mietpotenzial im Portfolio', s.einheiten_mit_potenzial + ' Einheiten mit Potenzial in ' + (e.objekte_gerechnet || 0) + ' Objekten im Bestand, ' + s.jetzt_moeglich + ' jetzt möglich.', 'Portfolio');
     h += '<div class="karte"><div class="kacheln">' + kachel('Potenzial im Monat', '+' + eur(s.potenzial_monat), 'gruen') + kachel('Potenzial im Jahr', '+' + eur(s.potenzial_jahr), 'gruen')
-      + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Mit dem Mittelwert', '+' + eur(s.vorsichtig_monat) + ' /Monat') + '</div></div>';
+      + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Mit dem Mittelwert', '+' + eur(s.mit_mittelwert_monat) + ' /Monat') + '</div></div>';
     h += investor(e);
     h += '<div class="werkzeuge"><span class="lab">Sortieren</span><button data-s="potenzial" class="' + (sortierung === 'potenzial' ? 'an' : '') + '">nach Potenzial</button><button data-s="termin" class="' + (sortierung === 'termin' ? 'an' : '') + '">nach Termin</button>'
       + '<label><input type="checkbox" id="jetzt"' + (nurJetzt ? ' checked' : '') + '> nur jetzt möglich</label></div>';

@@ -59,7 +59,7 @@ function routeAnfrage(werte, o, K) {
   if (Number(o.wfl) > 0) Km.msFlaechePaare({ fl: Number(o.wfl), ganz: !!o.ganz, einheiten_objekt: _zahl(werte.einheiten) || 0, einheiten_erfasst: o.einheiten_erfasst || 0 }).forEach((x) => q.push(x));
   Km.msMerkmalPaare(werte).forEach((x) => q.push(x));
   if (o.faktor_ohne && Math.abs(Number(o.faktor_ohne) - 1.2) >= 0.001) q.push(['faktor_ohne', String(o.faktor_ohne)]);   /* = DpMieteRegel.query() */
-  const mq = o.markt_qm === false ? null : _marktQm(werte, o.ags, Km);   /* v7375 · = potenzial.js msMarktQuery */
+  const mq = o.markt_qm === false ? null : _marktQm(werte, o.ags, Km, o.angebot);   /* v7375 · = potenzial.js msMarktQuery · v7400 angebot ohne Objekt */
   if (mq > 0) q.push(['markt_qm', String(mq)]);
   return q;
 }
@@ -74,12 +74,62 @@ function _abschlagCfg() {
   if (_abCfg === undefined) { try { _abCfg = (require('../../generated/frontend-konstanten.json').daten || {}).miete_angebot_abschlag || null; } catch (e) { _abCfg = null; } }
   return _abCfg;
 }
-function _marktQm(werte, ags, Km) {
-  if (!Km || typeof Km.marktQmObjekt !== 'function' || !werte) return null;
+/* v7400 · Marcel 10.12.2026 („hatten wir doch anders definiert“): ohne Objekt (also ohne Marktmiete im Feld ds2_marktmiete) nannte
+   das Werkzeug Neuvermietung mit 120 % der Vergleichsmiete (8,98 €/m²), obwohl dieselbe Antwort Angebotsmieten am Ort (8,77 €/m²)
+   kannte. Jetzt geht die gemessene Angebotsmiete (Median, kostenlos, nur die Kennzahl) an die Stelle des Feldes, und es rechnet
+   DERSELBE Kern wie die App (marktQmObjekt mit abschlagObjekt). Ein Objekt mit eigener Marktmiete behält sie (sie geht vor).
+   angebot = { qm (Median), einwohner (Gemeinde, für die Stufe „entspannt“ wie _marktdaten.zensus.einwohner der App) } | null */
+function _getMarkt(werte, angebot) {
+  const eigen = _zahl(werte && werte.ds2_marktmiete) > 0;
+  const aq = angebot && _zahl(angebot.qm) > 0 ? _zahl(angebot.qm) : null;
+  return (f) => (f === 'baujahr' ? werte[f] : (f === 'ds2_marktmiete' && !eigen && aq ? aq : _zahl(werte[f])));
+}
+function _abschlagOpt(werte, ags, angebot) {
   const cfg = _abschlagCfg(); if (!cfg || !cfg.stufen) return null;
   let kapp = null; try { kapp = require('../rechenkerne').qcKerne().kappDaten || null; } catch (e) { kapp = null; }
-  const get = (f) => (f === 'baujahr' ? werte[f] : _zahl(werte[f]));
-  try { return Km.marktQmObjekt(get, { cfg: cfg, kapp_daten: kapp, ags: ags ? String(ags) : null, mfh: _json(werte._mfh), marktdaten: _json(werte._marktdaten) }); } catch (e) { return null; }
+  let md = _json(werte._marktdaten);
+  if (!md && angebot && _zahl(angebot.einwohner) > 0) md = { zensus: { einwohner: _zahl(angebot.einwohner) } };
+  return { cfg: cfg, kapp_daten: kapp, ags: ags ? String(ags) : null, mfh: _json(werte._mfh), marktdaten: md };
+}
+function _marktQm(werte, ags, Km, angebot) {
+  if (!Km || typeof Km.marktQmObjekt !== 'function' || !werte) return null;
+  const opt = _abschlagOpt(werte, ags, angebot); if (!opt) return null;
+  try { return Km.marktQmObjekt(_getMarkt(werte, angebot), opt); } catch (e) { return null; }
+}
+/** v7400 · Angaben zum Marktdurchschnitt nach Abschlag für die Antwort (dieselben Kernfunktionen, nur benannt):
+ *  → { markt_eur_qm, abschlag_pct, stufe, grund, nach_abschlag_eur_qm, herkunft } | null */
+function _marktAngaben(werte, ags, angebot, Km) {
+  Km = _Km(Km);
+  const get = _getMarkt(werte, angebot), mq = get('ds2_marktmiete');
+  if (!(mq > 0)) return null;
+  const opt = _abschlagOpt(werte, ags, angebot); if (!opt) return null;
+  let ab = null; try { ab = Km.abschlagObjekt(get, opt); } catch (e) { ab = null; }
+  const nach = _marktQm(werte, ags, Km, angebot);
+  if (!(nach > 0)) return null;
+  const eigen = _zahl(werte.ds2_marktmiete) > 0;
+  return { markt_eur_qm: _r2(mq), abschlag_pct: ab ? ab.pct : null, stufe: ab ? ab.stufe : null, grund: ab ? ab.grund : null, nach_abschlag_eur_qm: nach,
+    herkunft: eigen ? 'Marktmiete am Objekt (Reiter Miete)' : 'aktueller Marktdurchschnitt aus Angeboten am Ort (Median' + (angebot && angebot.anzahl ? ' aus ' + angebot.anzahl + ' Angeboten' : '') + ')' };
+}
+/** v7400 · Angebotsmiete am Ort ohne Objekt: derselbe kostenlose Abruf wie wohnung_bewerten (v7280, nur die Kennzahl, kein
+ *  Quellenname). Mit Straße an der Anschrift, sonst um die Ortsmitte. → { verfuegbar, median_eur_qm, q25_eur_qm, q75_eur_qm,
+ *  anzahl, umkreis_m, ortsmitte } | null */
+async function _angebotAmOrt(w, ags, mbJson) {
+  mbJson = mbJson || (async (pfad, q) => { const r = await mb().mbHolen(pfad, q); return r && r.status === 200 ? r.data : null; });
+  w = w || {};
+  const ort = [w.plz, w.ort].filter(Boolean).join(' ');
+  if (!ort) return null;
+  const mitStr = !!(w.str && String(w.str).trim());
+  let g = mitStr ? await mbJson('/geocode', { address: [String(w.str).trim() + (w.hnr ? ' ' + String(w.hnr).trim() : ''), ort].join(', ') }).catch(() => null) : null;
+  let ortsmitte = false;
+  if (!(g && _zahl(g.lat) != null && _zahl(g.lon) != null)) { g = await mbJson('/geocode', { address: ort }).catch(() => null); ortsmitte = true; }
+  if (!(g && _zahl(g.lat) != null && _zahl(g.lon) != null)) return null;
+  const art = String(w.objart || 'ETW').toLowerCase();
+  const q = { lat: String(_zahl(g.lat)), lon: String(_zahl(g.lon)), type: art === 'mfh' ? 'etw' : art };
+  if (_zahl(w.wfl) > 0) q.area = String(Math.round(_zahl(w.wfl)));
+  if (parseInt(w.baujahr, 10) > 1500) q.year = String(parseInt(w.baujahr, 10));
+  if (ags) q.ags = String(ags);
+  const a = await mbJson('/markt/angebotsmiete', q).catch(() => null);
+  return a && a.verfuegbar && _zahl(a.median_eur_qm) > 0 ? Object.assign({}, a, { ortsmitte }) : null;
 }
 /** Route mit nur freigegebenen Werten (Ausgabe verlässt DealPilot), → Antwort oder null */
 async function routeHolen(userId, paare) {
@@ -179,7 +229,9 @@ function _wohnung(s, wfl) {
   }
   if (z) {
     out.potenzielle_miete = { bestand_zulaessig_eur_qm: z.bestand_zulaessig_qm, bestand_max_eur_qm: z.bestand_max_qm,
-      neuvermietung_max_eur_qm: z.neu_max_qm, neuvermietung_ohne_oberwert_eur_qm: z.neu_zulaessig_qm, faktor_neuvermietung: z.faktor,
+      neuvermietung_max_eur_qm: z.neu_max_qm, neuvermietung_ohne_oberwert_eur_qm: z.neu_zulaessig_qm,
+      /* v7400 · rechnet die Neuvermietung mit dem Marktdurchschnitt nach Abschlag, gibt es keinen Faktor (sonst las Claude „120 %“) */
+      faktor_neuvermietung: z.grundlage_neu === 'marktmiete' ? null : z.faktor, grundlage_neuvermietung: z.grundlage_neu || null,
       mietpreisbremse_gilt: z.bremse_gilt, neubau: !!z.neubau, bedingung: z.bedingung || null, warnung: z.warnung || null,
       texte: z.texte || [], hinweis: z.hinweis || null, rechtsstand: z.stand || null,
       hochrechnung: require('./strategie').HOCHRECHNUNG };   /* v6450 · Marcel 07.12.2026: sagen, wenn als Investor hochgerechnet */
@@ -245,6 +297,29 @@ function _fehlend(s, q, angaben) {
   return f;
 }
 
+/** v7400 · EIN Satz zur Neuvermietung aus der Rechnung der Route (ziel_maximum), mit Grundlage. Keine eigene Zahl. */
+function _neuvermietung(wohnungen, werte, ags, angebot, fo) {
+  const pms = (wohnungen || []).map((w) => w.potenzielle_miete).filter((p) => p && _zahl(p.neuvermietung_max_eur_qm) > 0);
+  if (!pms.length) return null;
+  const qs = pms.map((p) => _zahl(p.neuvermietung_max_eur_qm));
+  const lo = Math.min(...qs), hi = Math.max(...qs);
+  const wert = lo === hi ? 'bis rund ' + _eur(hi) + ' €/m²' : 'je Wohnung bis rund ' + _eur(lo) + ' bis ' + _eur(hi) + ' €/m²';
+  const p0 = pms[0];
+  if (p0.mietpreisbremse_gilt !== false) {
+    return { grundlage: 'mietpreisbremse', eur_qm: hi, satz: 'Neuvermietung: ' + wert + ' (Mietpreisbremse' + (p0.mietpreisbremse_gilt == null ? ', ob sie gilt, bitte prüfen' : '') + ', Vergleichsmiete plus 10 %).' };
+  }
+  if (pms.every((p) => p.grundlage_neuvermietung === 'marktmiete')) {
+    const m = _marktAngaben(werte, ags, angebot);
+    return { grundlage: 'marktdurchschnitt_nach_abschlag', eur_qm: hi, satz: 'Neuvermietung: ' + wert + ' (Marktdurchschnitt nach Abschlag).',
+      marktdurchschnitt: m ? { eur_qm: m.markt_eur_qm, abschlag_pct: m.abschlag_pct, abschlag_stufe: m.stufe, abschlag_grund: m.grund, nach_abschlag_eur_qm: m.nach_abschlag_eur_qm, herkunft: m.herkunft,
+        anzahl_angebote: angebot && angebot.anzahl || null, umkreis_km: angebot && _zahl(angebot.umkreis_m) > 0 ? _r2(angebot.umkreis_m / 1000) : null, um_die_ortsmitte: !!(angebot && angebot.ortsmitte) } : null,
+      rechenweg: m && m.abschlag_pct != null ? 'Marktdurchschnitt ' + _eur(m.markt_eur_qm) + ' €/m² abzüglich ' + String(m.abschlag_pct).replace('.', ',') + ' % (' + m.grund + ') = ' + _eur(m.nach_abschlag_eur_qm) + ' €/m². Derselbe Rechenkern wie die App.' : null };
+  }
+  const f = _zahl(p0.faktor_neuvermietung) || fo || 1.2;
+  return { grundlage: 'vergleichsmiete_mal_faktor', eur_qm: hi, faktor: f,
+    satz: 'Neuvermietung: ' + wert + ' (ohne Mietpreisbremse, ' + String(Math.round(f * 100)) + ' % der Vergleichsmiete der Wohnung, weil am Ort kein Marktdurchschnitt aus Angeboten vorliegt).' };
+}
+
 /* ── Markdown ── */
 function _md(e) {
   const L = [];
@@ -282,6 +357,7 @@ function _md(e) {
     if (w0.tabellenende) { L.push('**Ende der Tabelle:** ' + w0.tabellenende); L.push(''); }
     if (w0.kein_wert_grund) { L.push('**Kein Wert, weil:** ' + w0.kein_wert_grund.join(' ')); L.push(''); }
   }
+  if (e.neuvermietung && e.neuvermietung.satz) { L.push('**' + e.neuvermietung.satz.replace(/^Neuvermietung: /, 'Neuvermietung:** ') + (e.neuvermietung.rechenweg ? ' ' + e.neuvermietung.rechenweg : '')); L.push(''); }   /* v7400 */
   if (e.ist_miete) { L.push('**Ist-Miete (Bestand):** ' + _eur(e.ist_miete.eur_qm) + ' €/m² (' + e.ist_miete.herkunft + ')'); L.push(''); }
   if (e.ort && e.ort.mietpreisbremse) L.push('**Mietpreisbremse:** ' + (e.ort.mietpreisbremse.text || (e.ort.mietpreisbremse.gilt ? 'gilt' : 'gilt nicht')));
   if (e.ort && e.ort.kappungsgrenze) L.push('**Kappungsgrenze:** ' + (e.ort.kappungsgrenze.text || (e.ort.kappungsgrenze.pct + ' %')));
@@ -329,8 +405,18 @@ async function mietspiegel(ctx, args) {
 
   /* Wohnungen: wie potenzial.js msWerteFuer. Mit erfassten Einheiten je Wohnungsgröße (&wfl=&einheiten=n), sonst das ganze
      Objekt (&wfl_objekt=&einheiten=), die Route teilt dann nach EINER Regel (naeherung.js wohnungQuery). */
+  /* v7400 · ohne Objekt: Angebotsmiete am Ort (kostenlos) und Einwohner der Gemeinde, damit die Neuvermietung wie in der App mit dem
+     Marktdurchschnitt nach Abschlag rechnet statt mit Vergleichsmiete × Faktor. Mit Objekt gilt nur das Feld am Objekt (wie die App). */
+  let ort = null, ortRoh = null;
+  try { const r = await mb().mbHolen('/schnell/ort', { ags: ag.ags }); if (r && r.status === 200 && r.data) { ortRoh = r.data; ort = { mietpreisbremse: r.data.mietpreisbremse || null, kappungsgrenze: r.data.kappung || null }; } } catch (e) { ort = null; }
+  let angebot = null;
+  if (!o) {
+    const am = await _angebotAmOrt(werte, ag.ags).catch(() => null);
+    if (am) angebot = Object.assign({ qm: am.median_eur_qm }, am,
+      ortRoh && ortRoh.einwohner && ortRoh.einwohner.ebene === 'gemeinde' && _zahl(ortRoh.einwohner.wert) > 0 ? { einwohner: _zahl(ortRoh.einwohner.wert) } : {});
+  }
   const anfragen = [];
-  const basis = (o2) => routeAnfrage(werte, Object.assign({ ags: ag.ags, faktor_ohne: fo }, o2));   /* v6510d · EINE Abfrage, Kern */
+  const basis = (o2) => routeAnfrage(werte, Object.assign({ ags: ag.ags, faktor_ohne: fo, angebot: angebot }, o2));   /* v6510d · EINE Abfrage, Kern */
   const eh = o && !a.wohnflaeche ? _einheiten(d) : [];
   if (eh.length) {
     const nE = _Km().msEinheitenZahl(d._mfh.einheiten);   /* wie die App: alle erfassten Wohnungen, auch ohne Fläche */
@@ -352,9 +438,7 @@ async function mietspiegel(ctx, args) {
   }
   const s0 = antworten[0].s;
 
-  /* Mietpreisbremse und Kappungsgrenze der Gemeinde (mb-Backend /schnell/ort, dieselben Dateien wie die Route) */
-  let ort = null;
-  try { const r = await mb().mbHolen('/schnell/ort', { ags: ag.ags }); if (r && r.status === 200 && r.data) ort = { mietpreisbremse: r.data.mietpreisbremse || null, kappungsgrenze: r.data.kappung || null }; } catch (e) { ort = null; }
+  /* Mietpreisbremse und Kappungsgrenze der Gemeinde (mb-Backend /schnell/ort, dieselben Dateien wie die Route): v7400 oben geholt */
 
   const wohnungen = antworten.map((x) => Object.assign(_wohnung(x.s, x.an.wfl), x.an.anzahl > 1 ? { anzahl_wohnungen: x.an.anzahl } : {},
     x.s.wohnungen > 1 ? { wohnungen_im_objekt: x.s.wohnungen } : {}));
@@ -376,11 +460,12 @@ async function mietspiegel(ctx, args) {
     ok: true,
     anfrage: { ags: ag.ags, gefunden_ueber: ag.weg, objekt_id: o ? o.id : null, baujahr: bj > 1000 ? bj : null,
       wohnflaeche: anfragen[0].wfl, objektart: angaben.objektart, lage: angaben.lage, ausstattung: angaben.ausstattung, merkmale: angaben.merkmale,
-      strasse: werte.str || null, hnr: werte.hnr || null, faktor_neuvermietung_ohne_bremse: fo || 1.2 },
+      strasse: werte.str || null, hnr: werte.hnr || null },
     mietspiegel: _mietspiegelKopf(s0),
     auswahl: _auswahl(s0, angaben),
     wohnungen,
     ist_miete: ist,
+    neuvermietung: _neuvermietung(wohnungen, werte, ag.ags, angebot, fo),
     ort,
     fehlende_angaben: fehlend,
     einschraenkungen: ein,
@@ -389,7 +474,8 @@ async function mietspiegel(ctx, args) {
     hinweis: 'Nenne Mietspiegel (Art, Stand, Gültigkeit, Link) und die ortsübliche Vergleichsmiete je m² und je Monat mit Stufe. Halte die Begriffe getrennt (begriffe): '
       + 'Vergleichsmiete, Mietspiegel, Angebotsmiete, Ist-Miete, potenzielle Miete nie vermischen. Keine Websuche als Wert und keine eigene Schätzung. '
       + 'Ist stufe naeherung_n, sag ausdrücklich, dass es kein Mietspiegelwert ist. Fehlende Angaben nennen und erfragen. Keine Datenquellen oder Portale nennen. '
-      + 'Nennst du die mögliche Miete (potenzielle_miete), sag den Satz unter hochrechnung dazu. ' + require('./strategie').ABGLEICH_MIETE
+      + 'Nennst du die mögliche Miete (potenzielle_miete), sag den Satz unter hochrechnung dazu. Für die Neuvermietung nimm den Satz unter neuvermietung.satz wörtlich. '
+      + require('./strategie').INVESTOR_MIETE + ' ' + require('./strategie').ABGLEICH_MIETE
   };
   erg._darstellung = { markdown: _md(erg) };
   return erg;
@@ -404,7 +490,8 @@ const WERKZEUGE = [
       + 'Ausstattung und Zu-/Abschläge, die Vergleichsmiete je m² und je Monat, die mögliche Miete im Bestand und bei Neuvermietung, '
       + 'Mietpreisbremse und Kappungsgrenze, fehlende Angaben. Ohne nutzbaren Mietspiegel rechnet es die DealPilot-Näherung (Stufe N) '
       + 'und sagt das. Dieselbe Rechnung wie der Reiter Miete der App. Mit Baujahr und Wohnfläche wird es genau, mit Straße und Hausnummer '
-      + 'kennt es in manchen Städten (z. B. Frankfurt) die Lage. Kostet nichts.',
+      + 'kennt es in manchen Städten (z. B. Frankfurt) die Lage. Ohne Objekt misst es den Marktdurchschnitt aus Angeboten am Ort mit (kostenlos), '
+      + 'die Neuvermietung rechnet dann wie die App mit dem Marktdurchschnitt nach Abschlag. Kostet nichts. ' + require('./strategie').INVESTOR_MIETE,
     parameter: { type: 'object', properties: {
       id: { type: 'string', description: 'Objekt-UUID aus objekte_liste: nimmt Adresse, Baujahr, Wohnfläche, Einheiten und Merkmale des Objekts' },
       ort: { type: 'string', description: 'Gemeinde wörtlich aus der Frage, z. B. Bielefeld' },
@@ -426,4 +513,4 @@ const WERKZEUGE = [
       additionalProperties: false } }
 ];
 
-module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, routeAnfrage, _marktQm, routeHolen, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl, _faktorOhne };   /* v7220 · _faktorOhne auch fuer mcp/bewertung.js */   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */
+module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, routeAnfrage, _marktQm, _marktAngaben, _angebotAmOrt, _neuvermietung, routeHolen, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl, _faktorOhne };   /* v7220 · _faktorOhne auch fuer mcp/bewertung.js */   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */

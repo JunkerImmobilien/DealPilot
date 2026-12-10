@@ -629,9 +629,12 @@ button:disabled{opacity:.55;cursor:default}
       var eu0 = (stand.e && stand.e.eingaben) || {};
       var was = [eu0.objektart, [eu0.plz, eu0.ort].filter(Boolean).join(' ')].filter(Boolean).join(' in ');
       b.disabled = true;
-      return nachricht('Ich habe Unterlagen zu diesem Quick-Check' + (was ? ' (' + was + ')' : '') + ', zum Beispiel Exposé, Mieterliste oder Energieausweis. '
-        + 'Gib mir den Link zum Hochladen (unterlagen_hochladen mit neu true) und lies sie danach mit akquise_expose (einlesen_vorgang) aus. '
-        + 'Gehört es zu einem Akquise-Fall, gib dessen pipeline_id mit.').catch(function () { b.disabled = false; });
+      /* v7400 · sichtbar kurz, der Ablauf (unterlagen_hochladen mit neu true, danach akquise_expose) über den Modellkontext */
+      var kurzQ = 'Ich möchte Unterlagen zu diesem Quick-Check hochladen' + (was ? ' (' + was + ')' : '') + '.';
+      var kxQ = 'DealPilot: Der Nutzer will Unterlagen zum Quick-Check hochladen (Exposé, Mieterliste, Energieausweis). Nächster Schritt: unterlagen_hochladen mit neu true, '
+        + 'danach akquise_expose mit einlesen_vorgang. Gehört es zu einem Akquise-Fall, dessen pipeline_id mitgeben.';
+      var pQ = (window.DPB && typeof window.DPB.weiter === 'function') ? window.DPB.weiter(kurzQ, kxQ, kurzQ + ' Bitte gib mir das Hochladen (unterlagen_hochladen mit neu true).') : nachricht(kurzQ + ' Bitte gib mir das Hochladen (unterlagen_hochladen mit neu true).');
+      return Promise.resolve(pQ).catch(function () { b.disabled = false; });
     }
     if (b.getAttribute('data-mpi') === 'ja') return mpiAbrufen(b);   /* v7130 */
     if (b.getAttribute('data-leer')) return leerAktion(b.getAttribute('data-leer'), b);   /* v7310 */

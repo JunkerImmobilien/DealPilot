@@ -945,17 +945,28 @@ async function unterlagen_hochladen(ctx, a) {
     loeschung: am ? { am: am } : undefined,
     weiter: weiterText(l.id, l.ziel, l.jahr),
     hinweis: (l.fenster ? 'Zeigt der Chat die DealPilot-Ansicht, wählt der Nutzer die Dateien direkt dort. Nach dem Hochladen schickt die Ansicht selbst die Nachricht zum Weitermachen, '
-        + 'bitte den Nutzer also nicht, etwas zu tippen. Ohne Ansicht: ' : '')
+        + 'bitte den Nutzer also nicht, etwas zu tippen. Die Nachricht ist kurz („Unterlagen sind hochgeladen. Bitte auslesen.“): dann rufe weiter.werkzeug mit weiter.arguments auf '
+        + '(ohne Objekt akquise_expose, sag was vorliegt und was fehlt, und frag einmal, welche Bewertung gewünscht ist). Ohne Ansicht: ' : '')
       + 'Gib dem Nutzer den Link. Er öffnet ihn in DealPilot (angemeldet), wählt die Dateien und kommt danach hierher zurück. '
       + 'Dann weiter wie unter weiter beschrieben. Der Link gilt 30 Minuten und nur einmal. Hochladen und Einlesen schreiben nichts in ein Objekt. '
       + 'Angehängte Dateien aus dem Chat kann DealPilot nicht direkt empfangen.' };
 }
-/* v7300 · der nächste Schritt nach dem Hochladen: zum Objekt einlesen_stand, ohne Objekt (Quick-Check, Akquise) akquise_expose */
+/* v7300 · der nächste Schritt nach dem Hochladen: zum Objekt einlesen_stand, ohne Objekt (Quick-Check, Akquise) akquise_expose
+   v7400 · Marcel 10.12.2026: die Nachricht der Ansicht las sich wie „ich muss hochladen schreiben“. Sichtbar ist jetzt nur ein kurzer Satz
+   (nachricht), die Technik (Vorgang, Werkzeug, Ablauf) geht vorher über ui/update-model-context in den Modellkontext (kontext). Kann der
+   Chat das nicht, geht die kürzeste Form mit der Kennung (rueckfall). Der Ablauf steht zusätzlich im Ergebnis von unterlagen_hochladen. */
 function weiterText(vorgang, ziel, jahr) {
+  const rueckfall = (jahr != null ? 'Belege' : 'Unterlagen') + ' hochgeladen (Vorgang ' + vorgang + '). Bitte auslesen.';
   if (ziel) return { werkzeug: 'einlesen_stand', arguments: { vorgang: vorgang },
-    nachricht: 'Ich habe die Unterlagen hochgeladen (Vorgang ' + vorgang + '). Zeig mir mit einlesen_stand, was DealPilot gelesen hat' + (jahr != null ? ', für den Jahresabschluss ' + jahr : '') + '.' };
+    nachricht: jahr != null ? 'Belege sind hochgeladen. Bitte auslesen.' : 'Unterlagen sind hochgeladen. Bitte auslesen.',
+    kontext: 'DealPilot: ' + (jahr != null ? 'Belege für den Jahresabschluss ' + jahr : 'Unterlagen zum Objekt') + ' hochgeladen, Vorgang ' + vorgang
+      + '. Nächster Schritt: einlesen_stand mit vorgang ' + vorgang + ' aufrufen und zeigen, was DealPilot gelesen hat. Nichts davon ist schon ins Objekt übernommen.',
+    rueckfall: rueckfall };
   return { werkzeug: 'akquise_expose', arguments: { einlesen_vorgang: vorgang },
-    nachricht: 'Ich habe die Unterlagen hochgeladen (Vorgang ' + vorgang + '). Lies sie mit akquise_expose (einlesen_vorgang ' + vorgang + ') aus, sag mir, was vorliegt und was fehlt, und frag mich einmal, welche Bewertung ich will.' };
+    nachricht: 'Unterlagen sind hochgeladen. Bitte auslesen.',
+    kontext: 'DealPilot: Unterlagen hochgeladen, Vorgang ' + vorgang + '. Nächster Schritt: akquise_expose mit einlesen_vorgang ' + vorgang
+      + ' aufrufen, sagen, was vorliegt und was fehlt, und einmal fragen, welche Bewertung gewünscht ist (bewertung_frage).',
+    rueckfall: rueckfall };
 }
 async function einlesen_stand(ctx, a) {
   const v = await _vorgang(ctx.userId, a && a.vorgang);

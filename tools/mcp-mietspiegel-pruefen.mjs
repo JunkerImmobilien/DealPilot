@@ -35,6 +35,12 @@ ok((mw.match(/require\('\.\/mcp\/mietspiegel'\)\.WERKZEUGE/g) || []).length === 
 const rpc = lies('backend/src/services/mcpRpc.js');
 ok(/\(11\) Mietspiegel[^']*immer zuerst das Werkzeug mietspiegel, keine Websuche als Wert/.test(rpc) && /Miete aus dem Netz nennst du höchstens als Vergleich/.test(rpc), 'mcpRpc.js: Regel (11) in den Instruktionen (v6450: Netz nie als Wert, nur als Vergleich)');
 ok(/structuredContent: roh/.test(rpc) && /_darstellung\.markdown/.test(rpc), 'mcpRpc.js: Markdown, JSON und structuredContent');
+/* v7400 · Investor-Regel: in Regel (11), in der Beschreibung und im Hinweis des Werkzeugs (Marcel 10.12.2026) */
+{ const IM = require(path.join(WURZEL, 'backend/src/services/mcp/strategie.js')).INVESTOR_MIETE;
+  ok(/Miete aus dem Netz nennst du höchstens als Vergleich[^\n]*\n\s*\+ require\('\.\/mcp\/strategie'\)\.INVESTOR_MIETE/.test(rpc), 'v7400 mcpRpc.js: INVESTOR_MIETE direkt in Regel (11)');
+  ok(w && w.beschreibung.indexOf(IM) >= 0 && /Marktdurchschnitt nach Abschlag/.test(w.beschreibung), 'v7400 Beschreibung mietspiegel: Investor-Regel und Marktdurchschnitt nach Abschlag');
+  const SG = require(path.join(WURZEL, 'backend/src/services/mcp/strategie.js'));
+  ok(!/durchsetzbar|eher der Mittelwert/i.test(SG.HOCHRECHNUNG) && /Marktdurchschnitt nach Abschlag/.test(SG.HOCHRECHNUNG) && !/Rechnung mit dem Mittelwert steht daneben/.test(SG.HOCHRECHNUNG), 'v7400 HOCHRECHNUNG: Neuvermietung mit Marktdurchschnitt nach Abschlag, Mittelwert keine Empfehlung'); }
 const aw = lies('backend/src/services/agentWerkzeuge.js');
 ok(/NICHT fuer Mietspiegel[\s\S]{0,200}Werkzeug mietspiegel/.test(aw), 'marktmiete verweist auf mietspiegel');
 const mb = lies('backend/src/routes/marktbericht.js');

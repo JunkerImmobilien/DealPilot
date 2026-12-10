@@ -315,7 +315,7 @@ if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrp
     ok(await bis(`/Fertig gelesen/.test(${D}.getElementById('ja-hoch-stand').textContent)`, 8000), 'Hochladen: 202, dann Stand bis „Fertig gelesen und im Objekt abgelegt“');
     ok(empfangen.length === 1 && empfangen[0].schluessel === 'K'.repeat(43) && empfangen[0].cookie === null && empfangen[0].namen.join() === 'hausgeld-2025.pdf,grundsteuer-2025.pdf',
       'Endpunkt bekam die zwei Dateien, Schlüssel im Kopf X-DP-Fenster, keine Anmeldedaten (Cookie)');
-    ok(/abgelegt/.test(await js(`${D}.getElementById('ja-liste').textContent`)) && await js(`!!${D}.querySelector('#ja-hoch-stand button[data-a="fuehren"]')`), 'Ablage je Datei sichtbar, Knopf „Im Chat weitermachen“');
+    ok(/abgelegt/.test(await js(`${D}.getElementById('ja-liste').textContent`)) && await js(`!!${D}.querySelector('#ja-hoch-stand button[data-a="weiter"]')`), 'Ablage je Datei sichtbar, Knopf „Im Chat weitermachen“');
     await foto('jahresabschluss-belege-fertig-hell');
     /* B7 · Portfolio-Dashboard */
     for (const thema of ['light', 'dark']) for (const br of [720, 390]) {

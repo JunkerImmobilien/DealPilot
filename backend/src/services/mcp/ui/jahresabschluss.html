@@ -307,7 +307,7 @@ ul.dl li span:last-child{color:var(--tx2);text-align:right}
       var fe = j.fortschritt || {}, fertig = j.status === 'fertig' || j.status === 'fehler', st = document.getElementById('ja-hoch-stand'), l = document.getElementById('ja-liste');
       if (l) l.innerHTML = (j.dateien || []).map(function (d) { return '<li><span>' + esc(d.name) + '</span><span>' + esc(d.dublette ? 'schon vorhanden' : (d.art || '') + (d.ordner ? ' · ' + d.ordner : '') + (d.ablage === 'abgelegt' ? ' · abgelegt' : d.grund ? ' · ' + d.grund : '')) + '</span></li>'; }).join('');
       if (st) st.innerHTML = esc(fertig ? (j.status === 'fehler' ? 'Die Auslese ist abgebrochen.' : 'Fertig gelesen und im Objekt abgelegt.') : 'Liest ' + (fe.fertig || 0) + ' von ' + (fe.gesamt || '?') + ' …')
-        + (fertig && j.status !== 'fehler' ? ' <button class="klein" type="button" data-a="fuehren" data-text="' + esc('Ich habe Belege hochgeladen' + (stand.vorgang ? ' (Vorgang ' + stand.vorgang + ')' : '') + '. Zeig mir mit einlesen_stand, was DealPilot gelesen hat.') + '">Im Chat weitermachen</button>' : '');
+        + (fertig && j.status !== 'fehler' ? ' <button class="klein" type="button" data-a="weiter" data-text="' + esc((stand.hoch && stand.hoch.weiter && stand.hoch.weiter.nachricht) || 'Belege sind hochgeladen. Bitte auslesen.') + '">Im Chat weitermachen</button>' : '');
       melden();
       if (!fertig && n < 90) setTimeout(function () { abfragen(n + 1); }, 2000);
     }, function () { if (n < 90) setTimeout(function () { abfragen(n + 1); }, 4000); });
@@ -403,6 +403,15 @@ ul.dl li span:last-child{color:var(--tx2);text-align:right}
     var a = t.getAttribute('data-a');
     if (a === 'zurueck' && stand.portfolio) { zeigen(stand.portfolio); return; }
     if (a === 'link') { oeffnen(t.getAttribute('data-url')); return; }
+    /* v7400 · nach dem Hochladen: kurzer Satz sichtbar, Vorgang und einlesen_stand über den Modellkontext (DPB.weiter) */
+    if (a === 'weiter') {
+      var hw = (stand.hoch && stand.hoch.weiter) || {}, rf = hw.rueckfall || ('Belege hochgeladen' + (stand.vorgang ? ' (Vorgang ' + stand.vorgang + ')' : '') + '. Bitte auslesen.');
+      var kx = hw.kontext || (stand.vorgang ? 'DealPilot: Belege hochgeladen, Vorgang ' + stand.vorgang + '. Nächster Schritt: einlesen_stand mit vorgang ' + stand.vorgang + ' aufrufen und zeigen, was DealPilot gelesen hat.' : null);
+      t.disabled = true;
+      var p = (window.DPB && typeof window.DPB.weiter === 'function') ? window.DPB.weiter(t.getAttribute('data-text'), kx, rf) : nachricht(kx ? rf : t.getAttribute('data-text'));
+      Promise.resolve(p).then(function () { t.disabled = false; meldung('An den Chat übergeben.'); }, function () { t.disabled = false; });
+      return;
+    }
     if (a === 'fuehren') { t.disabled = true; nachricht(t.getAttribute('data-text')).then(function () { t.disabled = false; meldung('An den Chat übergeben.'); }, function () { t.disabled = false; }); return; }
     if (a === 'schritt') { stand.sel = t.getAttribute('data-st'); var sk = document.querySelector('[data-strecke]'), O = (stand.e && stand.e.objekte && stand.e.objekte[0]);
       if (sk && O) { var tmp = document.createElement('div'); tmp.innerHTML = streckeHtml(stand.e, O); sk.parentNode.replaceChild(tmp.firstChild, sk); melden(); } return; }

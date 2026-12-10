@@ -59,6 +59,7 @@ const STANDARD = {
   ags: (a, d) => MS()._ags(a, d),
   faktorOhne: (uid) => MS()._faktorOhne(uid),
   routeAnfrage: (werte, o) => MS().routeAnfrage(werte, o),
+  marktAngaben: (werte, ags, angebot) => MS()._marktAngaben(werte, ags, angebot),   /* v7400 */
   merkmalPaare: (w) => MS()._merkmalPaare(w),
   wohnung: (s, wfl) => MS()._wohnung(s, wfl),
   kopf: (s) => MS()._mietspiegelKopf(s),
@@ -205,16 +206,19 @@ function aufbauAus(s, w) {
   if (z && zahl(z.neu_max_qm) > 0) {
     const vor = schritte[schritte.length - 1].eur_qm;
     const fk = zahl(z.faktor);
-    schritte.push({ art: 'investor', text: 'Neuvermietung' + (z.bremse_gilt ? ' mit Mietpreisbremse (+10 %)' : (fk ? ' ohne Mietpreisbremse (× ' + String(fk).replace('.', ',') + ')' : '')),
+    schritte.push({ art: 'investor', text: 'Neuvermietung' + (z.bremse_gilt ? ' mit Mietpreisbremse (+10 %)' : (z.grundlage_neu === 'marktmiete' ? ' ohne Mietpreisbremse (Marktdurchschnitt nach Abschlag)' : (fk ? ' ohne Mietpreisbremse (× ' + String(fk).replace('.', ',') + ')' : ''))),
       delta_eur_qm: r2(zahl(z.neu_max_qm) - vor), eur_qm: zahl(z.neu_max_qm) });
   }
   return schritte;
 }
 
-async function mieteTeil(ctx, werte, ags, wfl, bj) {
+/* v7400 · angebotP: ohne Objekt die gemessene Angebotsmiete am Ort (dieselbe wie in der Vergleichstabelle) mit den Einwohnern der Gemeinde.
+   Die Neuvermietung rechnet dann wie die App mit dem Marktdurchschnitt nach Abschlag (Kern marktQmObjekt), nicht mit Vergleichsmiete × 1,2. */
+async function mieteTeil(ctx, werte, ags, wfl, bj, angebotP) {
   if (wfl > 0 && bj > 1000) {
     const fo = await D.faktorOhne(ctx.userId).catch(() => null);
-    const q = D.routeAnfrage(werte, { ags, wfl, ganz: true, faktor_ohne: fo });
+    const angebot = angebotP ? await Promise.resolve(angebotP).catch(() => null) : null;
+    const q = D.routeAnfrage(werte, { ags, wfl, ganz: true, faktor_ohne: fo, angebot: angebot });
     const qo = {}; q.forEach(([k, v]) => { qo[k] = v; });
     const s = await D.mietspiegel(ctx.userId, qo);
     if (!s) return { gefunden: false, fehler: 'Der Mietspiegel-Dienst war gerade nicht erreichbar.' };
@@ -227,6 +231,9 @@ async function mieteTeil(ctx, werte, ags, wfl, bj) {
         eur_monat: v.eur_monat, eur_monat_spanne: v.eur_monat_spanne, einordnung: v.einordnung, herkunft: v.herkunft, genauigkeit: v.genauigkeit } : null,
       investor: pm ? { bestand_mittel_eur_qm: pm.bestand_zulaessig_eur_qm, bestand_oben_eur_qm: pm.bestand_max_eur_qm, neuvermietung_eur_qm: pm.neuvermietung_max_eur_qm,
         neuvermietung_ohne_oberwert_eur_qm: pm.neuvermietung_ohne_oberwert_eur_qm, faktor: pm.faktor_neuvermietung, mietpreisbremse: pm.mietpreisbremse_gilt,
+        neuvermietung_grundlage: pm.grundlage_neuvermietung === 'marktmiete' ? 'Marktdurchschnitt nach Abschlag' : (pm.mietpreisbremse_gilt === false ? 'Vergleichsmiete der Wohnung mal Faktor' : 'Vergleichsmiete plus 10 % (Mietpreisbremse)'),
+        neuvermietung_satz: 'Neuvermietung: bis rund ' + qmText(pm.neuvermietung_max_eur_qm) + ' (' + (pm.grundlage_neuvermietung === 'marktmiete' ? 'Marktdurchschnitt nach Abschlag' : (pm.mietpreisbremse_gilt === false ? Math.round((pm.faktor_neuvermietung || 1.2) * 100) + ' % der Vergleichsmiete, am Ort kein Marktdurchschnitt aus Angeboten' : 'Mietpreisbremse, Vergleichsmiete plus 10 %')) + ').',
+        marktdurchschnitt: pm.grundlage_neuvermietung === 'marktmiete' ? D.marktAngaben(werte, ags, angebot) : null,
         bedingung: pm.bedingung, texte: pm.texte, kennzeichnung: pm.hochrechnung || D.hochrechnung(), recht: pm.hinweis || 'Orientierung, keine Rechtsberatung.' } : null,
       aufbau: aufbauAus(s, w),
       rechenweg: (w.mietspiegel_feld && w.mietspiegel_feld.rechenweg) || (w.naeherung && w.naeherung.rechenweg) || null,
@@ -322,7 +329,9 @@ function wunschEinordnen(w, m, lage) {
   else if (oben > 0 && w <= oben) { stufe = 'gut'; text = 'Liegt im oberen Teil der Spanne. Nur bei guter Ausstattung, Lage und gutem Zustand, im Bestand nur mit Begründung der Merkmale.'; }
   else if (bremse === true && neu > 0 && w <= neu) { stufe = 'neuvermietung'; text = 'Liegt über der Spanne. Nur bei Neuvermietung erreichbar, die Mietpreisbremse erlaubt höchstens die Vergleichsmiete plus 10 %.'; }
   else if (bremse === true) { stufe = 'ueber_grenze'; text = 'Liegt über dem, was die Mietpreisbremse bei Neuvermietung erlaubt. Möglich nur mit Ausnahme, etwa höhere Vormiete, Neubau oder umfassende Modernisierung.'; }
-  else { stufe = 'markt'; text = 'Liegt über der Spanne. Ohne Mietpreisbremse bei Neuvermietung frei vereinbar, wenn der Markt sie trägt. Die Grenze liegt bei rund 120 % der ortsüblichen Miete.'; }
+  /* v7400 · statt „Grenze rund 120 %“ der Satz, mit dem DealPilot bei Neuvermietung rechnet (Marktdurchschnitt nach Abschlag, sonst Faktor) */
+  else if (neu > 0 && w <= neu + 0.004) { stufe = 'markt'; text = 'Liegt über der Spanne. Ohne Mietpreisbremse bei Neuvermietung frei vereinbar. DealPilot rechnet bei Neuvermietung mit bis zu ' + qmText(neu) + (inv && inv.neuvermietung_grundlage ? ' (' + inv.neuvermietung_grundlage + ')' : '') + '.'; }
+  else { stufe = 'markt'; text = 'Liegt über der Spanne. Ohne Mietpreisbremse bei Neuvermietung frei vereinbar' + (neu > 0 ? ', liegt aber über dem, womit DealPilot bei Neuvermietung rechnet (' + qmText(neu) + (inv && inv.neuvermietung_grundlage ? ', ' + inv.neuvermietung_grundlage : '') + ')' : '') + '.'; }
   return { miete_qm: w, stufe, text, vergleich: { unten_eur_qm: unten, mittel_eur_qm: mitte, oben_eur_qm: oben, neuvermietung_eur_qm: neu || null }, recht: 'Orientierung, keine Rechtsberatung.' };
 }
 function mietvergleichAus(m, zensus, wfl, wunsch, lage, angebot, nurOrt) {
@@ -438,20 +447,9 @@ async function wohnung_bewerten(ctx, args) {
 
   const zq = { plz: adr.plz }; if (adr.ort) zq.ort = adr.ort; if (ang.baujahr) zq.baujahr = String(ang.baujahr); if (ang.wfl) zq.wfl = String(ang.wfl);
   const lq = { plz: adr.plz }; if (adr.ort) lq.ort = adr.ort;   /* ohne adresse: nur Datenbank, kein kostenpflichtiger Abruf (LageMessungService) */
-  const [ort, kauf, miete, zensus, lageMess] = await Promise.all([
-    D.mbJson('/schnell/ort', { ags: ag.ags }).catch(() => null),
-    kaufTeil(ag.ags, ang.objart, ang.baujahr, ang.wfl).catch(() => ({ gefunden: false, weg: 'Die amtlichen Kaufpreise ließen sich gerade nicht lesen.' })),
-    mieteTeil(ctx, werte, ag.ags, ang.wfl, ang.baujahr).catch((e) => ({ gefunden: false, fehler: String((e && e.message) || e).slice(0, 160) })),
-    adr.plz ? D.mbJson('/zensus/fortgeschrieben', zq).catch(() => null) : Promise.resolve(null),
-    adr.plz ? D.mbJson('/lage/gemessen', lq).catch(() => null) : Promise.resolve(null)
-  ]);
-
+  /* v7400 · Angebotsmiete VOR der Miete holen: ohne Objekt (bzw. ohne Marktmiete am Objekt) rechnet die Neuvermietung mit ihr (Kern der App) */
+  const ortP = D.mbJson('/schnell/ort', { ags: ag.ags }).catch(() => null);
   const lat = geo && zahl(geo.lat), lon = geo && zahl(geo.lon);
-  /* v7280 · Marcel 10.12.2026: liegt ein Bild vom Haus vor, zeigt die Ansicht das Hausbild, sonst die Lagekarte */
-  let hausbild = null;
-  try { hausbild = o ? await D.hausbildObjekt(uid, o.id, d) : null; } catch (e) { hausbild = null; }
-  if (!hausbild && a.vorgang) { try { hausbild = await D.hausbildVorgang(uid, a.vorgang); } catch (e) { hausbild = null; } }
-  if (hausbild && hausbild.bild) ctx.uiMeta = Object.assign({}, ctx.uiMeta || {}, { hausbild: hausbild.bild });
   /* v7280 · Angebotsmieten kostenlos (Marcel 10.12.2026: der Connector steht erst ab dem Investor-Plan), nur die Kennzahl */
   let mpunkt = lat != null && lon != null ? { lat, lon } : null;
   if (!mpunkt && (adr.plz || adr.ort)) {
@@ -460,6 +458,21 @@ async function wohnung_bewerten(ctx, args) {
   }
   const angebotP = mpunkt ? D.mbJson('/markt/angebotsmiete', Object.assign({ lat: String(mpunkt.lat), lon: String(mpunkt.lon), type: (ang.objart || 'ETW').toLowerCase(), ags: ag.ags },
     ang.wfl ? { area: String(ang.wfl) } : {}, ang.baujahr ? { year: String(ang.baujahr) } : {})).catch(() => null) : Promise.resolve(null);
+  const mieteAngebotP = o ? null : Promise.all([angebotP, ortP]).then(([an, oz]) => (an && an.verfuegbar && zahl(an.median_eur_qm) > 0
+    ? Object.assign({ qm: zahl(an.median_eur_qm) }, an, oz && oz.einwohner && oz.einwohner.ebene === 'gemeinde' && zahl(oz.einwohner.wert) > 0 ? { einwohner: zahl(oz.einwohner.wert) } : {}) : null));
+  const [ort, kauf, miete, zensus, lageMess] = await Promise.all([
+    ortP,
+    kaufTeil(ag.ags, ang.objart, ang.baujahr, ang.wfl).catch(() => ({ gefunden: false, weg: 'Die amtlichen Kaufpreise ließen sich gerade nicht lesen.' })),
+    mieteTeil(ctx, werte, ag.ags, ang.wfl, ang.baujahr, mieteAngebotP).catch((e) => ({ gefunden: false, fehler: String((e && e.message) || e).slice(0, 160) })),
+    adr.plz ? D.mbJson('/zensus/fortgeschrieben', zq).catch(() => null) : Promise.resolve(null),
+    adr.plz ? D.mbJson('/lage/gemessen', lq).catch(() => null) : Promise.resolve(null)
+  ]);
+
+  /* v7280 · Marcel 10.12.2026: liegt ein Bild vom Haus vor, zeigt die Ansicht das Hausbild, sonst die Lagekarte */
+  let hausbild = null;
+  try { hausbild = o ? await D.hausbildObjekt(uid, o.id, d) : null; } catch (e) { hausbild = null; }
+  if (!hausbild && a.vorgang) { try { hausbild = await D.hausbildVorgang(uid, a.vorgang); } catch (e) { hausbild = null; } }
+  if (hausbild && hausbild.bild) ctx.uiMeta = Object.assign({}, ctx.uiMeta || {}, { hausbild: hausbild.bild });
   let karte = null;
   if (!(hausbild && hausbild.bild) && lat != null && lon != null) {
     karte = await D.mbBild('/static-map', { lat: String(lat), lon: String(lon), zoom: '15', width: '720', height: '300', style: 'dark-matter-yellow-roads' }).catch(() => null);

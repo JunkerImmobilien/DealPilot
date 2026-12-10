@@ -429,7 +429,7 @@ ok(iZu > 0 && iPs > iZu && /faelle: faelle \}\);\s*\r?\n\s*return ende\(true, po
 const PFH = fs.readFileSync(B('services/mcp/ui/postfach.html'), 'utf8');
 ok(/badge fall/.test(PFH) && /class="fallzeile"/.test(PFH) && /Exposé an DealPilot“ wird es ausgelesen und dem Fall zugeordnet/.test(PFH), 'Ansicht Postfach: Marke „Angefragter Fall“ und Zeile in der Mail');
 const QH = fs.readFileSync(B('services/mcp/ui/quickcheck.html'), 'utf8');
-ok(/data-unterlagen="1">Unterlagen dazu hochladen/.test(QH) && /unterlagen_hochladen mit neu true/.test(QH) && /akquise_expose \(einlesen_vorgang\)/.test(QH), 'Ansicht Quick-Check: „Unterlagen dazu hochladen“ → Hochlade-Link, dann akquise_expose');
+ok(/data-unterlagen="1">Unterlagen dazu hochladen/.test(QH) && /unterlagen_hochladen mit neu true/.test(QH) && /akquise_expose mit einlesen_vorgang/.test(QH) && /DPB\.weiter\(kurzQ, kxQ/.test(QH), 'Ansicht Quick-Check: „Unterlagen dazu hochladen“ → Hochlade-Link, dann akquise_expose (v7400: Ablauf im Modellkontext, sichtbar kurz)');
 ok(/function abschluss\(e\)/.test(AHTML) && /in der Pipeline vorgemerkt/.test(AHTML) && /ordnet DealPilot es dem Fall zu/.test(AHTML), 'Ansicht Grobeinschätzung: Abschluss, wenn alle Anzeigen entschieden sind');
 const neueTexte = [EHTML.match(/'Schätz diese[^\n]*/)[0], (PFH.match(/<b>Akquise<\/b>[^\n]*/) || [''])[0], (QH.match(/'Ich habe Unterlagen[^\n]*\n[^\n]*\n[^\n]*/) || [''])[0]];
 ok(strichSemi(neueTexte).length === 0 && portale(neueTexte).length === 0, 'neue Kundentexte ohne „–“, „;“ und Portalnamen');

@@ -19,6 +19,10 @@
         dieselbe Zahl, Lindenallee-ähnlich (erfunden: Herford, Musterweg, Marktmiete 8,26 → mittel 10 % → 7,43 €/m²), Punkt
         als Dezimalzeichen, ohne Marktmiete keiner. Gegenprobe: der Weg bis v7375 (Connector ohne markt_qm) ist rot.
         Seit v7375 zählt markt_qm auch in A mit (bis dahin herausgefiltert, weil nur die App ihn kannte).
+     N  v7400 · Adresse ohne Objekt mit Angebotsmieten am Ort (Bad Oeynhausen, 8,77): der Connector gibt die gemessene Angebotsmiete
+        an die Stelle der Marktmiete, derselbe Kern rechnet 7,89 €/m² wie die App mit Marktmiete 8,77. Das ganze Werkzeug mietspiegel
+        ohne Objekt mit nachgebautem mb-Backend: Satz „bis rund 7,89 €/m² (Marktdurchschnitt nach Abschlag)“, kein „120 %“.
+        Gegenproben: ohne Angebote Faktor 1,2 (8,98) mit Grund, eigene Marktmiete am Objekt geht vor, entspannt unter 20.000 Einwohnern.
    Echte Dateien: potenzial.js, mietpotenzial-kern.js (Frontend und Backend-Spiegel), mcp/mieterhoehung.js, mcp/mietspiegel.js,
    Route = die echten Funktionen des mb-Backends (verzeichnis.js, werte.js, naeherung.js wohnungQuery), ohne Datenbank und Netz.
    RC=0 sauber. */
@@ -238,6 +242,68 @@ const MSM = require(B('services/mcp/mietspiegel.js'));
   const zv0 = await ZB.zielbild_festlegen({ userId: 'u' }, { id: OIDz });
   ok(zv0.vorschau.wohnungen[0].neu.ziel_monat === 604.8, 'Gegenprobe: ohne die Begrenzung der App (Weg bis v7375) stünde 604,80 in der Rückfrage, die App zeigte 545');
   ZB._setzeDeps(null);
+}
+
+/* ── N · v7400 · Adresse ohne Objekt mit Angebotsmieten: Neuvermietung = Marktdurchschnitt nach Abschlag, gleich App ── */
+console.log('N  v7400 Adresse ohne Objekt, Angebotsmieten am Ort: Neuvermietung wie die App');
+{
+  /* Anlass 10.12.2026: ETW Bad Oeynhausen (73,31 m², Bj. 1983), das Werkzeug nannte „120 % der Vergleichsmiete, 8,98 €/m²“, obwohl die
+     Angebotsmieten am Ort im Mittel 8,77 €/m² lagen. Erfundene Anschrift, echte Gemeinde (05770004, Kappung 20 %, keine Bremse). */
+  const BO = { name: 'Bad Oeynhausen ETW (erfunden), Angebotsmiete 8,77', ags: '05770004',
+    felder: { plz: '32545', ort: 'Bad Oeynhausen', baujahr: '1983', objart: 'ETW', str: 'Musterweg', hnr: '1', wfl: '73.31', ds2_marktmiete: '8,77' } };
+  const a = await appRechnung(BO);
+  const ma = mqAus(a.rufe.map(ausUrl));
+  const ohneFeld = Object.assign({}, BO.felder, { ds2_marktmiete: '' });
+  const qc = MSM.routeAnfrage(ohneFeld, { ags: BO.ags, wfl: 73.31, ganz: true, angebot: { qm: 8.77 } });
+  const mc = (qc.find(([k]) => k === 'markt_qm') || [])[1] || '-';
+  ok(ma.length === 1 && ma[0] === mc, 'App (Objekt mit Marktmiete 8,77) markt_qm ' + ma.join(',') + ' = Connector ohne Objekt mit Angebotsmiete 8,77: ' + mc);
+  ok(mc === '7.89', 'Bad Oeynhausen: 8,77 €/m² abzüglich 10 % (mittel: Kappung 20 %, keine Bremse) = 7,89 €/m²: ' + mc);
+  ok(MSM.routeAnfrage(ohneFeld, { ags: BO.ags, wfl: 73.31, ganz: true }).every(([k]) => k !== 'markt_qm'), 'Gegenprobe: ohne Angebotsmiete kein markt_qm (Route rechnet dann mit dem Faktor)');
+  const eigen = MSM.routeAnfrage(Object.assign({}, BO.felder, { ds2_marktmiete: '8,43' }), { ags: BO.ags, wfl: 73.31, ganz: true, angebot: { qm: 8.77 } });
+  ok(((eigen.find(([k]) => k === 'markt_qm') || [])[1]) === '7.59', 'Marktmiete am Objekt (8,43) geht vor der gemessenen Angebotsmiete: 7,59');
+  const klein = MSM._marktQm({ baujahr: '1983' }, BO.ags, KB.DpMietpotenzial, { qm: 8.77, einwohner: 12000 });
+  ok(klein === 8.33, 'Gemeinde unter 20.000 Einwohnern: Stufe entspannt 5 % wie die App mit _marktdaten (8,77 → 8,33): ' + klein);
+
+  /* das ganze Werkzeug mietspiegel ohne Objekt: mb-Backend nachgebaut, Route mit dem echten zielMaximum (mietanker.js) */
+  const { zielMaximum } = await import(new URL('file:///' + path.join(WURZEL, 'marktbericht/backend/src/lib/mietanker.js').replace(/\\/g, '/')).href);
+  const mbPfad = require.resolve(B('routes/marktbericht.js'));
+  const altMb = require.cache[mbPfad];
+  const abrufe = [];
+  const baue = (mitAngebot) => {
+    require.cache[mbPfad] = { id: mbPfad, filename: mbPfad, loaded: true, exports: {
+      mbHolen: async (pfad, q) => {
+        abrufe.push(pfad);
+        if (pfad === '/ags') return { status: 200, data: { gemeinde_ags: BO.ags } };
+        if (pfad === '/schnell/ort') return { status: 200, data: { mietpreisbremse: { gilt: false }, kappung: { pct: 20 }, einwohner: { wert: 48000, ebene: 'gemeinde' } } };
+        if (pfad === '/geocode') return { status: 200, data: { lat: 52.2, lon: 8.8 } };
+        if (pfad === '/markt/angebotsmiete') return { status: 200, data: mitAngebot ? { verfuegbar: true, median_eur_qm: 8.77, q25_eur_qm: 8.1, q75_eur_qm: 9.4, anzahl: 31, umkreis_m: 2000 } : { verfuegbar: false } };
+        return { status: 404, data: null };
+      },
+      mietspiegelHolen: async (uid, q) => {
+        const v = { quelle: 'naeherung', unten: 6.4, mittel: 7.48, oben: 8.2, qm: 7.48, ca: false, herkunft: 'DealPilot-Näherung (Stufe N)' };
+        const mq = Number(q.markt_qm);
+        return { status: 200, data: { gefunden: false, art: 'keiner', ags: q.ags, wfl_wohnung: Number(q.wfl_objekt || q.wfl) || null, vergleich_wohnung: v,
+          ziel_maximum: zielMaximum(v, { gilt: false }, '', q.faktor_ohne, mq > 0 ? { qm: mq } : null) } };
+      } } };
+  };
+  try {
+    baue(true);
+    const e = await MSM.mietspiegel({ userId: 'pruefer' }, { strasse: 'Musterweg', hnr: '1', plz: '32545', ort: 'Bad Oeynhausen', baujahr: 1983, wohnflaeche: 73.31, objektart: 'ETW' });
+    const md = e._darstellung.markdown;
+    ok(e.ok && e.neuvermietung && e.neuvermietung.grundlage === 'marktdurchschnitt_nach_abschlag' && e.neuvermietung.eur_qm === 7.89,
+      'Werkzeug ohne Objekt: Neuvermietung ' + (e.neuvermietung && e.neuvermietung.eur_qm) + ' €/m², Grundlage ' + (e.neuvermietung && e.neuvermietung.grundlage));
+    ok(e.neuvermietung && e.neuvermietung.satz === 'Neuvermietung: bis rund 7,89 €/m² (Marktdurchschnitt nach Abschlag).', 'Satz: „' + (e.neuvermietung && e.neuvermietung.satz) + '“');
+    const mdn = (e.neuvermietung && e.neuvermietung.marktdurchschnitt) || {};
+    ok(mdn.eur_qm === 8.77 && mdn.abschlag_pct === 10 && mdn.nach_abschlag_eur_qm === 7.89 && /Median aus 31 Angeboten/.test(mdn.herkunft), 'Marktdurchschnitt 8,77, Abschlag 10 %, nach Abschlag 7,89, Herkunft ohne Anbieter');
+    ok(e.wohnungen[0].potenzielle_miete.faktor_neuvermietung === null && !/120 %|120 Prozent/.test(md + JSON.stringify(e.neuvermietung)) && !('faktor_neuvermietung_ohne_bremse' in e.anfrage),
+      'kein „120 %“ in Text und Antwort, kein Faktor, wenn der Marktdurchschnitt greift');
+    ok(/Neuvermietung:\*\* bis rund 7,89 €\/m² \(Marktdurchschnitt nach Abschlag\)/.test(md) && /Marktdurchschnitt 8,77 €\/m² abzüglich 10 %/.test(md), 'Text-Rückfall nennt Satz und Rechenweg');
+    ok(abrufe.indexOf('/markt/angebotsmiete') >= 0 && /Keine Aussage, was rechtlich durchsetzbar ist/.test(e.hinweis) && /neuvermietung\.satz/.test(e.hinweis), 'Angebotsmiete abgerufen, Hinweis mit Investor-Regel und Satz');
+    baue(false);
+    const e0 = await MSM.mietspiegel({ userId: 'pruefer' }, { strasse: 'Musterweg', hnr: '1', plz: '32545', ort: 'Bad Oeynhausen', baujahr: 1983, wohnflaeche: 73.31, objektart: 'ETW' });
+    ok(e0.neuvermietung && e0.neuvermietung.grundlage === 'vergleichsmiete_mal_faktor' && e0.neuvermietung.eur_qm === 8.98 && /120 % der Vergleichsmiete der Wohnung, weil am Ort kein Marktdurchschnitt/.test(e0.neuvermietung.satz),
+      'Gegenprobe: ohne Angebote am Ort bleibt Vergleichsmiete × 1,2 (8,98) und der Satz sagt warum');
+  } finally { if (altMb) require.cache[mbPfad] = altMb; else delete require.cache[mbPfad]; }
 }
 
 /* ── EINE Quelle: keine abgeschriebene Merkmal-Liste mehr ── */
