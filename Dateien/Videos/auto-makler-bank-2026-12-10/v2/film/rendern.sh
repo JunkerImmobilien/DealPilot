@@ -3,7 +3,8 @@
 PUB="G:/Meine Ablage/DealPilot/Werbung/2026-12-10 Auto-Makler-Bank/v2/arbeit/public"
 cd "$(dirname "$0")"
 K="$1"; Z="$2"; ROH="${Z%.mp4}.roh.mp4"
-npx remotion render src/index.ts "$K" "$ROH" --public-dir="$PUB" --concurrency=3 --crf=18 --audio-bitrate=192k --log=error || exit 1
+EXTRA=(); [ -n "$BROWSER" ] && EXTRA+=(--browser-executable="$BROWSER")  # BROWSER=<chrome-headless-shell.exe>, wenn der Browser-Download scheitert
+node node_modules/@remotion/cli/remotion-cli.js render src/index.ts "$K" "$ROH" --public-dir="$PUB" --concurrency=3 --crf=18 --audio-bitrate=192k --log=error "${EXTRA[@]}" || exit 1
 J=$(ffmpeg -hide_banner -nostats -threads 2 -i "$ROH" -af loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
 mi=$(echo "$J" | grep input_i | grep -o '[-0-9.]*'); mtp=$(echo "$J" | grep input_tp | grep -o '[-0-9.]*')
 mlra=$(echo "$J" | grep input_lra | grep -o '[-0-9.]*'); mth=$(echo "$J" | grep input_thresh | grep -o '[-0-9.]*'); off=$(echo "$J" | grep target_offset | grep -o '[-0-9.]*')
