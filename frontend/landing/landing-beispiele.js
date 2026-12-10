@@ -40,15 +40,14 @@
       var v = (D.videos || []).filter(function (x) { return x.id === vid && x.datei && !x.geplant; })[0];
       if (!v) return;   /* Eintrag fehlt oder ist geplant: bisherige Ansicht bleibt */
       var titel = String(v.titel || '');
-      var kap = (Q.kapitel(v) || []).filter(function (c) { return c && c.t != null; });
+      /* landing-start-3 · Marcel 10.12.2026: keine Zeitangaben am Video (vorher Dauer „x Min.“ und „n Kapitel“) */
       platz.innerHTML =
         '<div class="lbf">' +
           '<button type="button" class="lbf-start" aria-label="Video abspielen: ' + esc(titel) + '">' +
             '<img src="' + esc(Q.bild(v, D)) + '" alt="" loading="lazy" width="1280" height="720">' +
             '<span class="lbf-play" aria-hidden="true"></span>' +
-            '<span class="lbf-zeit">' + mmss(Q.dauer(v)) + ' Min.</span>' +
           '</button>' +
-          '<div class="lbf-u"><div><span class="lbf-kick">Erklärvideo' + (kap.length ? ' · ' + kap.length + ' Kapitel' : '') + '</span>' +
+          '<div class="lbf-u"><div><span class="lbf-kick">Erklärvideo</span>' +
             '<b>' + esc(titel) + '</b>' + (v.unterzeile ? '<span class="lbf-unter">' + esc(v.unterzeile) + '</span>' : '') + '</div>' +
             '<a class="lbf-thek" href="videothek.html?v=' + encodeURIComponent(v.id) + '">Mit Kapiteln in der Videothek →</a></div>' +
         '</div>';
