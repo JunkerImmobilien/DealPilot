@@ -5,6 +5,7 @@ import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame
 import { ladeSchriften, CL } from './theme';
 import { Untertitel, Hinweis } from './teile';
 import { Intro, Titel, Verbinden, Handy, Investor, Hook, Spanne, MieteEuro, Ziel, Outro } from './szenen';
+import { Startbild, START_S } from './startbild';
 import { D } from './daten';
 import PLAN from './plan.json';
 import WOERTER from './woerter.json';
@@ -50,6 +51,8 @@ const teil = (x: Eintrag, d: number): React.ReactNode => {
 
 export const liste = (fassung: 'lang' | 'anzeige') => (PLAN as unknown as Record<string, Eintrag[]>)[fassung];
 export const dauerF = (l: Eintrag[]) => l.reduce((s, x) => s + Math.round(x.s * FPS), 0);
+export const START_F = Math.round(START_S * FPS);
+export type Props = { fassung: 'lang' | 'anzeige'; musik?: boolean; startbild?: boolean };
 
 // Stimme: Intervalle [von, bis] in Bildern über den ganzen Film, für das Ducking der Musik
 const stimme = (l: Eintrag[]) => {
@@ -68,7 +71,9 @@ const Blende: React.FC<{ d: number; children: React.ReactNode }> = ({ d, childre
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
 
-export const Film: React.FC<{ fassung: 'lang' | 'anzeige' }> = ({ fassung }) => {
+// musik=false: nur Stimme, keine Musikspur. startbild=true: Logo-Startbild (DealPilot funktioniert mit Claude und ChatGPT)
+// vor dem Film, alles Übrige rückt um START_F Bilder nach hinten (Marcel 10.12.2026, Fassung ohne Musik)
+export const Film: React.FC<Props> = ({ fassung, musik = true, startbild = false }) => {
   ladeSchriften();
   const { durationInFrames } = useVideoConfig();
   const l = liste(fassung); const sv = stimme(l);
@@ -82,7 +87,9 @@ export const Film: React.FC<{ fassung: 'lang' | 'anzeige' }> = ({ fassung }) => 
   let ab = 0;
   return (
     <AbsoluteFill style={{ background: '#050505' }}>
-      <Audio src={staticFile(fassung === 'lang' ? 'musik-lang.mp3' : 'musik-kurz.mp3')} volume={musikVol} />
+      {startbild && <Sequence durationInFrames={START_F} name="startbild"><Blende d={START_F}><Startbild /></Blende></Sequence>}
+      <Sequence from={startbild ? START_F : 0} name="film">
+      {musik && <Audio src={staticFile(fassung === 'lang' ? 'musik-lang.mp3' : 'musik-kurz.mp3')} volume={musikVol} />}
       {l.map((x) => {
         const d = Math.round(x.s * FPS); const von = ab; ab += d; const a = Math.round((x.ab || 0) * FPS);
         return (
@@ -96,6 +103,7 @@ export const Film: React.FC<{ fassung: 'lang' | 'anzeige' }> = ({ fassung }) => 
           </Sequence>
         );
       })}
+      </Sequence>
     </AbsoluteFill>
   );
 };
