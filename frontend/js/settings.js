@@ -2392,11 +2392,12 @@ function _renderPlanPane() {
     if (billingCycle === 'yearly' && p.price_yearly_eur > 0) {
       subPriceLabel = '<span class="plan-price-sub">' + p.price_yearly_eur + ' € / Jahr</span>';
     }
-    /* landing-preise-3 · Regelpreis echt durchgestrichen (Vorleser: „regulär …“), gross der Preis der ersten 12 Monate */
+    /* landing-preise-3 · gross der Preis der ersten 12 Monate, darunter der Regelpreis echt durchgestrichen
+       (Vorleser: „regulär …“) und die Notiz. landing-preise-3a: in der Preiszeile selbst brach er um (gemessen 1280). */
     if (billingCycle === 'monthly' && _ejm && key === _M.PLAN && Math.abs(p.price_monthly_eur - _M.MONATSPREIS) < 0.005) {
-      priceLabel = '<del class="plan-price-alt" style="font-size:.6em;opacity:.6;margin-right:6px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">regulär </span>' +
-        DpErstjahr.eur(_M.MONATSPREIS) + ' €</del>' + DpErstjahr.eur(_M.ERSTER_PREIS) + ' €/Mo';
-      subPriceLabel = '<span class="plan-price-sub">' + _M.notiz() + '</span>';
+      priceLabel = DpErstjahr.eur(_M.ERSTER_PREIS) + ' €/Mo';
+      subPriceLabel = '<span class="plan-price-sub"><del class="plan-price-alt" style="margin-right:6px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">regulär </span>' +
+        DpErstjahr.eur(_M.MONATSPREIS) + ' €</del>' + _M.notiz() + '</span>';
     }
 
     var bestseller = p.highlight ? '<span class="plan-bestseller">Beliebtestes Paket</span>' : '';   /* landing-preise-2 */
