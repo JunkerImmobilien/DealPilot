@@ -1,0 +1,230 @@
+{
+ "_": "Zeitplan „Vom Auto bis zur Bank“: Szene, Dauer s, Sprechtakes [take, Einsatz s, Untertitel im Bild, Sprecher], Geräusch. Investor und Erzähler: Marcels Stimmklon. Maklerin und Bank: Higgsfield-Vorlagestimmen. Keine Musik (Marcel 10.12.2026).",
+ "texte": {
+  "v1": "Die Maklerin ist schon drin. Zwei Minuten habe ich noch.",
+  "v2": "Mehrfamilienhaus Westerallee 146 in Bielefeld. 495.000 Euro, 3.285 Euro Kaltmiete, sechs Wohnungen, Baujahr 1967. Trägt sich das?",
+  "v3": "Quick-Check: 71, Gut. Ein Drittel unter dem Verkehrswert.",
+  "v4": "Und dabei denkt DealPilot wie ein Investor. Im Bestand bis zum Oberwert. Bei Neuvermietung bis zur Mietpreisbremse.",
+  "v5": "Im Zielbild 3.615 Euro Miete. Zielkaufpreis 495.000 Euro. Kein Nachlass nötig.",
+  "v6": "Ich biete die 495.000 Euro. Gerechnet, nicht geschätzt. Die Finanzierung trägt, und die WEG-Protokolle sind geprüft.",
+  "m1": "Gut begründet. Dann bekommen Sie den Zuschlag.",
+  "v8": "Mit dem Investment Case zur Bank.",
+  "v9": "Im Zielbild steigt der Ertragswert auf 890.000 Euro. Wäre dann eine Nachbeleihung möglich?",
+  "b1": "Möglich. Wenn der Wert dann steht, bewerten wir neu.",
+  "v11": "Vom Auto bis zur Bank. Mit DealPilot.",
+  "a1": "Noch im Auto. Und das Haus ist schon gerechnet.",
+  "t8": "Erst prüfen, dann boarden. Mehr auf www.dealpilot.immo."
+ },
+ "lang": [
+  {
+   "id": "start",
+   "s": 2.4
+  },
+  {
+   "id": "auto",
+   "s": 3.5,
+   "toene": [
+    [
+     "v1",
+     0.5,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "handy",
+   "s": 16.8,
+   "toene": [
+    [
+     "v2",
+     0.6,
+     false
+    ],
+    [
+     "v3",
+     12.7,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "spanne",
+   "s": 7.0,
+   "toene": [
+    [
+     "v4",
+     0.3,
+     true
+    ]
+   ]
+  },
+  {
+   "id": "ziel",
+   "s": 8.5,
+   "toene": [
+    [
+     "v5",
+     0.3,
+     true
+    ]
+   ]
+  },
+  {
+   "id": "treppe",
+   "s": 2.0,
+   "sfx": "treppe"
+  },
+  {
+   "id": "angebot",
+   "s": 9.0,
+   "toene": [
+    [
+     "v6",
+     0.3,
+     true
+    ]
+   ],
+   "sfx": "wohnung"
+  },
+  {
+   "id": "zuschlag",
+   "s": 3.3,
+   "toene": [
+    [
+     "m1",
+     0.4,
+     true,
+     "MAKLERIN"
+    ]
+   ],
+   "sfx": "wohnung"
+  },
+  {
+   "id": "bankweg",
+   "s": 2.7,
+   "toene": [
+    [
+     "v8",
+     0.4,
+     true
+    ]
+   ],
+   "sfx": "strasse"
+  },
+  {
+   "id": "bank",
+   "s": 10.7,
+   "toene": [
+    [
+     "v9",
+     0.3,
+     true
+    ],
+    [
+     "b1",
+     7.1,
+     true,
+     "BANK"
+    ]
+   ],
+   "sfx": "buero"
+  },
+  {
+   "id": "schluss",
+   "s": 3.6,
+   "toene": [
+    [
+     "v11",
+     0.2,
+     false
+    ]
+   ]
+  },
+  {
+   "id": "outro",
+   "s": 5.8,
+   "toene": [
+    [
+     "t8",
+     0.7,
+     false
+    ]
+   ]
+  }
+ ],
+ "anzeige": [
+  {
+   "id": "autoHook",
+   "s": 3.0,
+   "toene": [
+    [
+     "a1",
+     0.2,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "handyKurz",
+   "s": 4.6,
+   "toene": [
+    [
+     "v3",
+     0.5,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "ziel",
+   "s": 8.5,
+   "toene": [
+    [
+     "v5",
+     0.3,
+     true
+    ]
+   ]
+  },
+  {
+   "id": "zuschlag",
+   "s": 3.3,
+   "toene": [
+    [
+     "m1",
+     0.3,
+     true,
+     "MAKLERIN"
+    ]
+   ],
+   "sfx": "wohnung"
+  },
+  {
+   "id": "bankKurz",
+   "s": 4.6,
+   "toene": [
+    [
+     "v8",
+     0.5,
+     true
+    ]
+   ],
+   "sfx": "buero"
+  },
+  {
+   "id": "outro",
+   "s": 5.9,
+   "toene": [
+    [
+     "t8",
+     0.6,
+     false
+    ]
+   ]
+  }
+ ]
+}
