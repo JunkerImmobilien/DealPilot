@@ -1944,6 +1944,24 @@ router.get('/market/location', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+/* v7270 · Marcel 10.12.2026 (Abnahme wohnung_bewerten): Angebotsmieten kostenlos in die Vergleichstabelle des Connectors,
+   ohne Marktbericht und ohne Kontingent. NUR die Kennzahl (Median, Quartile, Zahl der Angebote, Umkreis), keine Einzelangebote
+   (listings 0), kein Quellenname in der Antwort. Derselbe Weg wie der Bericht (marketLevel, Cache je Objekt-Signatur). */
+router.get('/markt/angebotsmiete', async (req, res) => {
+  const lat = parseFloat(req.query.lat), lon = parseFloat(req.query.lon);
+  if (!isFinite(lat) || !isFinite(lon)) return res.status(400).json({ error: 'lat und lon erforderlich' });
+  const ref = { lat, lon, property_type: String(req.query.type || 'etw').slice(0, 20),
+    living_area: parseFloat(req.query.area) > 0 ? parseFloat(req.query.area) : null,
+    build_year: parseInt(req.query.year, 10) > 1500 ? parseInt(req.query.year, 10) : null };
+  try {
+    const s = await MarketAnalysisService.marketLevel(ref, 'miete', { listings: 0 });
+    const ok = s && s.median_per_sqm > 0 && s.source !== 'seed_demo';
+    res.json(ok ? { verfuegbar: true, median_eur_qm: s.median_per_sqm, q25_eur_qm: s.q25_per_sqm, q75_eur_qm: s.q75_per_sqm,
+      anzahl: s.sample_size || null, umkreis_m: s.used_radius_m || null, zeitfenster_monate: s.zeitfenster_monate || null }
+      : { verfuegbar: false });
+  } catch (e) { res.json({ verfuegbar: false }); }
+});
+
 // GET /comparables/:propertyId
 router.get('/comparables/:propertyId', async (req, res) => {
   const p = await q1('SELECT * FROM mb.properties WHERE id = $1', [parseInt(req.params.propertyId, 10)]);

@@ -371,5 +371,77 @@ console.log('K  v7260 Sonderumlage und Hausgeld aus den Unterlagen ins Objekt');
   ok(!PORTALE.test(texte), 'Hinweise ohne Portal- oder Quellnamen');
 }
 
+/* ── L · v7270 Hausbild statt Karte, Angebotsmieten kostenlos ─────────── */
+{
+  console.log('L  v7270 Hausbild statt Lagekarte, Angebotsmieten kostenlos');
+  const HB = require(B('services/mcp/hausbild.js'));
+  const ANG = { verfuegbar: true, median_eur_qm: 9.4, q25_eur_qm: 8.6, q75_eur_qm: 10.3, anzahl: 46, umkreis_m: 2000 };
+  let bilder = 0, angAufrufe = [];
+  const mitAngebot = (extra) => deps(Object.assign({
+    mbBild: async () => { bilder++; return 'data:image/jpeg;base64,/9j/KARTE'; },
+    mbJson: async (p, q) => {
+      if (p === '/markt/angebotsmiete') { angAufrufe.push(q); return ANG; }
+      if (p === '/geocode') return /Musterweg/.test(q.address) ? { lat: 52.0219, lon: 8.5345 } : { lat: 52.02, lon: 8.53 };
+      if (p === '/schnell/ort') return { mietpreisbremse: { gilt: true, bis: '2029-12-31' }, kappung: { pct: 15 } };
+      return null;
+    }
+  }, extra || {}));
+  /* 1 · Objekt mit Foto: Hausbild statt Karte, Bild nur in _meta */
+  mitAngebot({ hausbildObjekt: async () => ({ bild: 'data:image/jpeg;base64,/9j/HAUS', herkunft: 'Objektfoto' }) });
+  let c = ctxNeu(); bilder = 0;
+  let e = await BW.wohnung_bewerten(c, { id: OBJ.id });
+  ok(e.lage.hausbild && e.lage.hausbild.herkunft === 'Objektfoto' && c.uiMeta.hausbild === 'data:image/jpeg;base64,/9j/HAUS' && bilder === 0 && !e.lage.karte,
+    'Objekt mit Foto: Hausbild in uiMeta, keine Karte geholt');
+  const res = V.antwort('wohnung_bewerten', e, c);
+  ok(res._meta && res._meta['dealpilot/hausbild'] && !JSON.stringify(res.structuredContent).includes('/9j/HAUS') && !res.content.map((x) => x.text).join(' ').includes('/9j/HAUS'),
+    'Hausbild nur in _meta (dealpilot/hausbild), nie im Text oder structuredContent');
+  /* 2 · Gegenprobe: ohne Bild die Lagekarte */
+  mitAngebot({ hausbildObjekt: async () => null });
+  c = ctxNeu(); bilder = 0;
+  e = await BW.wohnung_bewerten(c, { id: OBJ.id });
+  ok(!e.lage.hausbild && e.lage.karte && bilder === 1 && c.uiMeta.karte && !c.uiMeta.hausbild, 'Gegenprobe ohne Bild: Lagekarte wie bisher');
+  /* 3 · Vorgang (Foto aus dem Exposé) ohne Objekt */
+  mitAngebot({ hausbildVorgang: async (u, v) => (v === '99999999-2222-4333-8444-555555555555' ? { bild: 'data:image/jpeg;base64,/9j/EXP', herkunft: 'Foto aus dem Exposé' } : null) });
+  c = ctxNeu();
+  e = await BW.wohnung_bewerten(c, { adresse: 'Musterweg 1, 33602 Bielefeld', vorgang: '99999999-2222-4333-8444-555555555555' });
+  ok(e.lage.hausbild && e.lage.hausbild.herkunft === 'Foto aus dem Exposé' && /Foto aus dem Exposé/.test(BW.markdown(e)), 'Vorgang: Foto aus dem Exposé, im Text nur die Herkunft');
+  /* 4 · Angebotsmiete: Zeile mit Wert, ohne Kontingent, ohne Quellenname */
+  mitAngebot();
+  c = ctxNeu(); angAufrufe = [];
+  e = await BW.wohnung_bewerten(c, { adresse: 'Musterweg 1, 33602 Bielefeld', objektart: 'ETW', wohnflaeche: 70, baujahr: 1975 });
+  const mz = e.mietvergleich.zeilen.find((z) => z.art === 'markt');
+  ok(mz && mz.eur_qm === 9.4 && mz.eur_monat === 658 && mz.stufe === 'aktueller Marktdurchschnitt' && /46 Angeboten/.test(mz.hinweis) && !/Kontingent \(|kostet Kontingent/.test(mz.hinweis),
+    'Angebotsmiete 9,40 €/m², 658 € im Monat, „aktueller Marktdurchschnitt“, kostenlos');
+  ok(angAufrufe.length === 1 && angAufrufe[0].type === 'etw' && angAufrufe[0].area === '70' && angAufrufe[0].year === '1975' && c.angebote === 0, 'eine Abfrage mit Art, Fläche, Baujahr, kein Angebot gemerkt');
+  ok(!PORTALE.test(JSON.stringify(e.mietvergleich)) && !PORTALE.test(BW.markdown(e)) && !/geomap|immoscout|immowelt/i.test(JSON.stringify(e)), 'kein Quellen- oder Anbietername');
+  /* 5 · nur PLZ und Ort: Ortsmitte; Gegenprobe ohne Daten */
+  c = ctxNeu(); angAufrufe = [];
+  e = await BW.wohnung_bewerten(c, { plz: '33602', ort: 'Bielefeld' });
+  ok(angAufrufe.length === 1 && /Ortsmitte/.test(e.mietvergleich.zeilen.find((z) => z.art === 'markt').hinweis), 'nur PLZ und Ort: Marktdurchschnitt um die Ortsmitte');
+  deps(); c = ctxNeu();
+  e = await BW.wohnung_bewerten(c, { adresse: 'Musterweg 1, 33602 Bielefeld', objektart: 'ETW', wohnflaeche: 70, baujahr: 1975 });
+  const mz0 = e.mietvergleich.zeilen.find((z) => z.art === 'markt');
+  ok(mz0 && mz0.eur_qm == null && /zu wenige Angebote/.test(mz0.hinweis), 'Gegenprobe ohne Angebotsdaten: kein Wert, ehrlicher Hinweis, nichts erfunden');
+  /* 6 · mb-Route: nur Kennzahl, listings 0, kein Quellenname */
+  const api = lies('marktbericht/backend/src/routes/api.js');
+  const route = api.slice(api.indexOf("router.get('/markt/angebotsmiete'"), api.indexOf("// GET /comparables/:propertyId"));
+  ok(/marketLevel\(ref, 'miete', \{ listings: 0 \}\)/.test(route) && !/comparables|source:|quelle/i.test(route.replace(/\/\*[\s\S]*?\*\//g, '')), 'mb-Route /markt/angebotsmiete: nur Kennzahl, keine Einzelangebote, keine Quelle');
+  /* 7 · Bildkette: Hülle, größtes Bild, Reihenfolge */
+  const j = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0, 200, 1, 44, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]);
+  const mj = HB.jpegMasse(j);
+  ok(mj && mj.w === 300 && mj.h === 200 && mj.k === 3, 'JPEG-Maße aus dem SOF-Marker (300 × 200, RGB)');
+  const pdf = HB.pdfHuelle(j, 300, 200, '/DCTDecode', '/DeviceRGB').toString('latin1');
+  ok(/^%PDF-1\.4/.test(pdf) && /\/Width 300 \/Height 200/.test(pdf) && /startxref\n\d+\n%%EOF/.test(pdf), 'PDF-Hülle mit einer Seite');
+  const xml = '<page number="1"><image top="10" left="20" width="100" height="80" src="a"/><image top="300" left="30" width="500" height="320" src="b"/></page><page number="2"><image top="0" left="0" width="595" height="40" src="c"/></page>';
+  const g = HB.groesstesBild(xml);
+  ok(g && g.seite === 1 && g.w === 500 && g.h === 320, 'größtes Foto im Exposé, Logos und Bänder (zu klein, zu flach) fallen weg');
+  const r = HB.reihenfolge([{ id: 1, mime: 'application/pdf', name: 'Grundbuch.pdf', meta: { art: 'Grundbuchauszug' } }, { id: 2, mime: 'application/pdf', name: 'x.pdf', meta: { art: 'Exposé' } }, { id: 3, mime: 'image/jpeg', name: 'Haus.jpg' }]);
+  ok(r.map((x) => x.id).join() === '3,2', 'Reihenfolge: Foto, dann Exposé, nie Grundbuch');
+  const hbSrc = lies('backend/src/services/mcp/hausbild.js');
+  ok(/WHERE id = \$1 AND user_id = \$2/.test(hbSrc) && /rmSync\(dir/.test(hbSrc), 'Vorgang nur des eigenen Nutzers, Arbeitsordner wird geräumt');
+  /* Gegenprobe Kette: ein Banner gilt nicht als Hausbild */
+  ok(!HB.groesstesBild('<page number="1"><image top="0" left="0" width="595" height="60" src="x"/></page>'), 'Gegenprobe: Banner ohne Foto ergibt kein Hausbild');
+}
+
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
 process.exit(fehler ? 1 : 0);
