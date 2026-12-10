@@ -224,7 +224,7 @@
       P+" .tk-feat li.nein{color:#9a917e}"+P+" .tk-feat li.nein::before{content:'\u2013';color:#b9b19c}"+   /* landing-preise-2 */
       P+" .tk-price .pm-alt{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:#8f887a;text-decoration:line-through;text-decoration-thickness:2px;margin-right:6px;white-space:nowrap}"+   /* landing-preise-3 */
       P+" .tk-price .pm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}"+
-      P+" .tk-price{flex-wrap:wrap}"+
+      P+" .tk-price{flex-wrap:wrap}"+P+" .tk-price .pm-alt{flex-basis:100%;margin:0 0 2px}"+   /* landing-preise-3 · im schmalen Fenster der Regelpreis über dem Preis, sonst bricht „/ Monat“ um */
       P+" .tk-note .pm-erst{display:inline-block;font-weight:700;color:#1d6b42;background:rgba(63,165,108,.13);border:1px solid rgba(63,165,108,.38);border-radius:7px;padding:2px 7px;margin-bottom:3px}"+
       P+" .tk-cta{display:block;text-align:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;border-radius:11px;padding:13px 16px;border:1px solid #b8932f;color:#b8932f;cursor:pointer;transition:.16s}"+
       P+' .tk-cta:hover{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#221a06;border-color:transparent;font-weight:700}'+
