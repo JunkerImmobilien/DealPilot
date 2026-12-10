@@ -380,7 +380,7 @@ ok(/function abschluss\(e\)/.test(AHTML) && /in der Pipeline vorgemerkt/.test(AH
 const neueTexte = [EHTML.match(/'Schätz diese[^\n]*/)[0], (PFH.match(/<b>Akquise<\/b>[^\n]*/) || [''])[0], (QH.match(/'Ich habe Unterlagen[^\n]*\n[^\n]*\n[^\n]*/) || [''])[0]];
 ok(strichSemi(neueTexte).length === 0 && portale(neueTexte).length === 0, 'neue Kundentexte ohne „–“, „;“ und Portalnamen');
 const uriVon = (datei) => (fs.readFileSync(B('services/mcp/' + datei), 'utf8').match(/const UI_URI = '([^']+)'/) || [])[1];
-ok(['grob.js', 'quickcheck.js', 'eingabe.js', 'postfach.js'].every((d) => /-v7(?:1[45]0|3[1234]0a?)\.html$/.test(uriVon(d) || '')), 'geänderte Ansichten tragen den neuen Namen v7140/v7150/v7310/v7320/v7330/v7340 (Akquise, Quick-Check, Eingabe, Postfach)');
+ok(['grob.js', 'quickcheck.js', 'eingabe.js', 'postfach.js'].every((d) => /-v7(?:1[45]0|3[12347]0a?)\.html$/.test(uriVon(d) || '')), 'geänderte Ansichten tragen den neuen Namen v7140/v7150/v7310/v7320/v7330/v7340/v7370 (Akquise, Quick-Check, Eingabe, Postfach)');
 
 console.log('8 · v7150 Sammelanfrage, eigene Mailadresse, Anzeigen aus Tabs, Exposé aus dem Hub-Postfach');
 /* 8a · Schwärzung: die EIGENE Mailadresse bleibt, jede fremde wird [E-Mail n] */

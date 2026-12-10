@@ -182,7 +182,9 @@ console.log('B  objekt_zielbild');
   ok(e.stufen && e.stufen.spalten.length === 4 && e.verlauf.length === 3, 'Kennzahlen je Stufe (Ankauf, Heute, Mieterhöhung, Zielbild) und Verlauf');
   ok(e.hebel.map((h) => h.bereich).join() === 'Miete,Finanzierung,Kosten' && /DealPilot-Marktzins/.test(e.hebel[1].markt) && /am Objekt 4,00 %/.test(e.hebel[1].markt), 'Hebel Miete, Finanzierung (mit DealPilot-Marktzins), Kosten');
   ok(e.anschluss && e.anschluss.bindung_jahre === 10 && e.anschluss.zins_objekt_pct === 4, 'Anschluss im Zielbild aus derselben Matrix');
-  ok(e.knoepfe.length === 4 && e.knoepfe.some((k) => /objekt_steuer/.test(k.nachricht)) && e.knoepfe.some((k) => /marktzinsen/.test(k.nachricht)) && e.knoepfe.some((k) => /mietspiegel/.test(k.nachricht)), 'Knöpfe: Steuer, Anschluss, Mietspiegel, Mietleiter');
+  /* v7370 · ohne festgelegtes Soll/Zielbild kommt als fünfter Knopf „Zielbild festlegen“ (zielbild_festlegen) dazu, mit festgelegtem nicht */
+  const zfK = e.knoepfe.filter((k) => /zielbild_festlegen/.test(k.nachricht));
+  ok(!e.festgelegt && e.knoepfe.length === 5 && zfK.length === 1 && e.knoepfe.some((k) => /objekt_steuer/.test(k.nachricht)) && e.knoepfe.some((k) => /marktzinsen/.test(k.nachricht)) && e.knoepfe.some((k) => /mietspiegel/.test(k.nachricht)), 'Knöpfe: Steuer, Anschluss, Mietspiegel, Mietleiter und Zielbild festlegen (v7370, Testobjekt ohne festgelegtes Zielbild)');
   ok(/## Ist, Soll und Zielbild/.test(ant.content[0].text) && ant.content[0].text.indexOf(SG.HOCHRECHNUNG) >= 0 && /Halten und optimieren/.test(ant.content[0].text), 'Text-Rückfall mit Hochrechnung und Halten und optimieren');
   const { e: k } = await ruf('objekt_zielbild', { id: ID(3) });
   ok(k.ok && k.phase === 'ankauf' && k.empfehlung.text === 'Verhandeln' && k.fehlt.length === 1 && /Mieterhöhung und Zielbild/.test(k.fehlt[0].was) && k.hochrechnung === null, 'Ankauf: Empfehlung des Scores, ohne Potenzial „fehlt“ und keine Hochrechnung');

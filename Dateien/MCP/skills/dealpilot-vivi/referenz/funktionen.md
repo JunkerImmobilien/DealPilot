@@ -120,6 +120,7 @@ Zeig diese Liste, wenn der Nutzer fragt „was kann DealPilot?“ oder „welche
 | `mieterhoehung_schreiben` | schreiben | Mieterhöhungsverlangen als PDF |
 | `marktzinsen` | lesen | Bauzinsen je Bindung, Anschlussfinanzierung |
 | `objekt_zielbild` | lesen | Ist, Soll und Zielbild |
+| `zielbild_festlegen` | schreiben | Bestand als Soll, Neuvermietung als Zielbild in die Felder der App |
 
 ## Steuer, Belege und Jahresabschluss
 
