@@ -8,6 +8,11 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## landing-claude-2: claude-chatgpt.html neu (Hero mit Laufband, Film läuft direkt, Blätterer), Beispiel anonymisiert · NUR STAGING, wartet auf Marcels Abnahme
+- Staging 144311ecd. Ansehen: https://staging.dealpilot.immo/claude-chatgpt.html, Bilder `Dateien/Demos/landing-claude-seite-2026-12-10/`.
+- **Nach der Abnahme (Prod):** Commits 2981588ae und 144311ecd per cherry-pick auf origin/main (rollout-prod nimmt sonst den ganzen Zweig), dann `medien/beispiele/` per scp auf Prod: `beispiel-haus.webp`, `beispiel-marktbericht.pdf`, `beispiel-investment-case.pdf`, alle `*-seite-N.webp` (14 und 27). Die alten `*westerfeld*`-Dateien auf Prod erst nach dem Pull entfernen (die alte Seite verweist bis dahin darauf).
+- Offen zur Entscheidung: Lagekarte im Investment Case zeigt durch die geänderte Anschrift einen anderen Punkt in Bielefeld (Geocoder findet „Westerallee 146“ nicht), die Karte im Marktbericht den echten Ort ohne Straßennamen.
+
 ## ✓ landing-beispiele-2 + v7230: Film „Akquise mit Claude“, Beispielberichte Westerfeldstr. 146, Herford-Ansicht ersetzt, GeoMap nur im Quellenblock · FERTIG 09.12.2026, Prod main 69e7bdf5a
 - Marcel 09.12.: abgenommen, „der Marktbericht Herford darf dann raus und gegen einen, der darunter steht, ausgetauscht werden“. Gruppe 03 auf claude-chatgpt.html zeigt den Beispielbericht statt der Herford-Ansicht (Datei assets/connector/marktbericht.webp bleibt), der Block darunter nur Haus und Investment Case.
 - Befund GeoMap: „(GeoMap-Quartile)“ kam aus ValuationService (notes) in den Fließtext des Profi-Berichts. Behoben an der Quelle und in `satz()` von marktbericht-profi-daten.js (gilt auch für gespeicherte Berichte). Release-Zweig nur mit diesen Commits (cherry-pick auf origin/main), Sicherungen `*-20261209-1618-landing-beispiele`.
