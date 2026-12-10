@@ -564,9 +564,9 @@
       if (ein > 0 && ein > nm + 0.004) {
         r.qm = Math.round(nm * 100) / 100; r.obergrenze_qm = r.qm; r.gekappt = true; r.grenze = nmMarkt ? 'markt' : 'wistg';
         r.text = nmMarkt
-          ? 'Zielmiete auf das Maximum bei Neuvermietung begrenzt: eingetragen ' + eur2(ein).replace(/\s*€$/, '') + ' → ' + eur2(r.qm) + '/m² (aktueller Marktdurchschnitt abzüglich Abschlag, keine Mietpreisbremse)'
+          ? 'Zielmiete auf das Maximum bei Neuvermietung begrenzt: eingetragen ' + eur2(ein).replace(/\s*€$/, '') + ' → ' + eur2(r.qm) + '/m² (aktueller Marktdurchschnitt, keine Mietpreisbremse)'
           : 'Zielmiete auf die zulässige Höchstmiete bei Neuvermietung begrenzt: eingetragen ' + eur2(ein).replace(/\s*€$/, '') + ' → ' + eur2(r.qm) + '/m²'
-            + (fo > 1 ? ' (' + Math.round(fo * 100) + ' % der Vergleichsmiete der Wohnung, § 5 WiStG)' : ' (§ 5 WiStG)');
+            + (fo > 1 ? ' (' + Math.round(fo * 100) + ' % des Oberwerts)' : '');   /* v7410 */
       }
       return r;
     }
@@ -900,6 +900,75 @@
     return s && !s.ohne_abschlag && s.qm > 0 ? s.qm : null;
   }
 
+  /* ── v7410 · MIETE BEI NEUVERMIETUNG, EINE REGEL (Marcel 10.12.2026) ─────────────────────────────────────────────
+     „wir rechnen wie ein investor und nehmen das maximum“, „ja den oberen wert soll genommen werden und darauf dann die 120“,
+     „oberwert aber dadrunter auch beschreiben“.
+       ohne Mietpreisbremse  Oberwert × Faktor des Kontos (dp_miete_neu_faktor, Vorgabe 120 %). Der Marktdurchschnitt der
+                             Angebote (OHNE Abschlag) deckelt NICHT, er steht nur als Einordnung darunter.
+       mit Mietpreisbremse   Oberwert plus 10 % (§ 556d BGB), ebenso. „Ob sie gilt, bitte prüfen“ rechnet wie mit Bremse.
+       ohne Vergleichsmiete  der Marktdurchschnitt ohne Abschlag (nur ohne Bremse), sonst kein Wert.
+     Ohne Spanne (nur ein Wert) gilt dieser Wert als Oberwert. Der Angebotsabschlag gilt hier nicht mehr (er bleibt für die
+     geschätzte Vergleichsmiete, vglAusAngebot, und die Kaufpreise). Kein Urteil zur Durchsetzbarkeit.
+     Dieselbe Regel steht im mb-Backend (lib/mietanker.js neuMaximum, das Image hat kein frontend/), gehalten von
+     tools/mietpotenzial-pruefen.mjs Abschnitt NV (beide Dateien über ein Raster).
+     p = { oben_qm, mittel_qm (Rückfall, wenn kein Oberwert), bremse_gilt (true|false|null), faktor_ohne (1,1|1,15|1,2 oder %),
+           markt_qm (Marktdurchschnitt ohne Abschlag oder null), ca (bool) }
+     → { qm, grundlage 'faktor'|'bremse'|'marktmiete', faktor, oben_qm, markt_qm, satz, markt_satz } oder null */
+  var NEU_FAKTOREN_OHNE = [1.10, 1.15, 1.20];
+  function neuFaktorOhne(x) {
+    var n = (x == null || x === '') ? NaN : Number(String(x).replace(',', '.'));
+    if (!isFinite(n)) return 1.2;
+    var f = n > 3 ? n / 100 : n;
+    for (var i = 0; i < NEU_FAKTOREN_OHNE.length; i++) if (Math.abs(NEU_FAKTOREN_OHNE[i] - f) < 0.001) return NEU_FAKTOREN_OHNE[i];
+    return 1.2;
+  }
+  function neuMaximum(p) {
+    p = p || {};
+    var r2n = function (x) { return Math.round(x * 100 + 1e-9) / 100; };
+    var de = function (x) { return r2n(x).toFixed(2).replace('.', ','); };
+    var num = function (v) { if (v == null || v === '') return null; var x = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')); return isFinite(x) && x > 0 ? x : null; };
+    var fakt = function (x) {
+      var n = num(x); if (n == null) return 1.2;
+      var f = n > 3 ? n / 100 : n, L = [1.10, 1.15, 1.20];
+      for (var i = 0; i < L.length; i++) if (Math.abs(L[i] - f) < 0.001) return L[i];
+      return 1.2;
+    };
+    var WORT = { mietspiegel: 'laut Mietspiegel', gutachterausschuss: 'laut Gutachterausschuss', naeherung: 'DealPilot-Näherung' };
+    var oben = num(p.oben_qm) || num(p.mittel_qm), mittel = num(p.mittel_qm), unten = num(p.unten_qm), ca = p.ca ? 'ca. ' : '';
+    var mq = num(p.markt_qm), mv = num(p.markt_von), mb = num(p.markt_bis), an = num(p.anzahl), uk = num(p.umkreis_km);
+    var mSp = mq && mv && mb && mb >= mv ? { von: r2n(mv), bis: r2n(mb) } : null;
+    var angebote = mq ? { schnitt_qm: r2n(mq), spanne: mSp, anzahl: an ? Math.round(an) : null, umkreis_km: uk ? r2n(uk) : null } : null;
+    var angSatz = function (pre) {
+      return pre + 'Schnitt ' + de(mq) + ' €/m²' + (mSp ? ', Spanne ' + de(mSp.von) + ' bis ' + de(mSp.bis) + ' €/m²' : '')
+        + (an ? ' (' + Math.round(an) + ' Angebote' + (uk ? ', ' + String(Math.round(uk * 10) / 10).replace('.', ',') + ' km' : '') + ')' : '') + '.';
+    };
+    var mit = p.bremse_gilt !== false;
+    var r;
+    if (oben) {
+      var f = mit ? 1.1 : fakt(p.faktor_ohne), qm = r2n(oben * f);
+      var wort = WORT[p.quelle] || 'laut Vergleichsmiete';
+      var sp = unten && oben && unten < oben ? { von: r2n(unten), bis: r2n(oben) } : null;
+      r = { qm: qm, max_qm: qm, grundlage: mit ? 'bremse' : 'faktor', faktor: f, oben_qm: r2n(oben),
+        schnitt_qm: mittel ? r2n(mittel) : null, spanne: sp, herkunft: wort, angebote: angebote,
+        satz: mit ? 'Neuvermietung: ' + ca + de(qm) + ' €/m² (Oberwert plus 10 %, Mietpreisbremse § 556d BGB' + (p.bremse_gilt == null ? ', ob sie gilt, bitte prüfen' : '') + ').'
+          : 'Neuvermietung: ' + ca + de(qm) + ' €/m² (' + Math.round(f * 100) + ' % des Oberwerts).' };
+      r.einordnung = (mittel ? 'Schnitt ' + ca + de(mittel) + ' €/m²' : 'Oberwert ' + ca + de(oben) + ' €/m²') + (sp ? ', Spanne ' + ca + de(sp.von) + ' bis ' + de(sp.bis) + ' €/m²' : '') + ' ' + wort + '.';
+      r.angebote_satz = mq ? angSatz('Angebote im Umkreis: ') : null;
+    } else if (mq && !mit) {
+      r = { qm: r2n(mq), max_qm: r2n(mq), grundlage: 'marktmiete', faktor: null, oben_qm: null, schnitt_qm: r2n(mq), spanne: mSp, herkunft: 'Angebote im Umkreis', angebote: angebote,
+        satz: 'Neuvermietung: ' + de(mq) + ' €/m² (Schnitt der Angebote im Umkreis, eine Vergleichsmiete liegt nicht vor).',
+        einordnung: angSatz('Angebote im Umkreis: '), angebote_satz: null };
+    } else return null;
+    r.markt_satz = r.einordnung + (r.angebote_satz ? ' ' + r.angebote_satz : (r.grundlage !== 'marktmiete' ? ' Angebote im Umkreis liegen nicht vor.' : ''));
+    return r;
+  }
+  /* v7410 · Marktdurchschnitt am Objekt OHNE Abschlag (Feld ds2_marktmiete) für die Neuvermietung. App (potenzial.js
+     msMarktQuery) und Connector (mcp/mietspiegel.js routeAnfrage) schicken ihn als markt_qm an die Route. */
+  function marktQmNeu(get) {
+    var v = zahl(get('ds2_marktmiete'));
+    return v > 0 ? Math.round(v * 100) / 100 : null;
+  }
+
   /* ── v6310 · STAND DER NÄCHSTEN MIETERHÖHUNG JE MIETQUELLE (Objekt oder Wohnung), je Vertragsart ──────────
      Marcel 06.12.2026: „Es kann ja auch sein, dass man ohne Mieterhöhung weitermachen möchte … Dann wird es grün.
      Geht das auch für Index- und Staffelmieten?“ EINE Regel für Jahresabgleich, Reiter Miete und Connector.
@@ -1188,6 +1257,7 @@
     MS_ART: MS_ART, MS_WAHL: MS_WAHL, HW_MS: HW_MS,   /* v3246 */
     ymAus: ymAus, mietspiegelAus: mietspiegelAus, mietspiegelWert: mietspiegelWert, abschlagStufe: abschlagStufe, vglAusAngebot: vglAusAngebot,   /* v3246 */
     bremseObjekt: bremseObjekt, kappungEigen: kappungEigen, abschlagObjekt: abschlagObjekt, marktQmObjekt: marktQmObjekt,   /* v7375 · App und Connector */
+    neuMaximum: neuMaximum, neuFaktorOhne: neuFaktorOhne, marktQmNeu: marktQmNeu,   /* v7410 · Neuvermietung: Oberwert × Faktor, Markt nur Einordnung */
     MS_REG: MS_REG, mietspiegelRegister: mietspiegelRegister,   /* v3250 */
     PRAEFIX: PRAEFIX, TERMIN_REGEL: TERMIN_REGEL,
     zahl: zahl, plusMonate: plusMonate, mmjj: mmjj, deDatum: deDatum,

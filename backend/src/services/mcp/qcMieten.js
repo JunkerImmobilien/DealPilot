@@ -136,7 +136,7 @@ async function teileFuerDaten(ctx, o) {
 async function fuerQuickcheck(ctx, vorgangId, eingaben) {
   const MP = require('./mietpotenzial');
   /* v7400b · eingaben.angebot_qm = Angebotsmiete des Quick-Checks (QcAuswertung.angebotQm), dann Neuvermietung der leeren Wohnung
-     mit dem Marktdurchschnitt nach Abschlag wie in der App */
+     wie in der App (v7410: Oberwert × Faktor, der Marktdurchschnitt nur als Einordnung) */
   const r = await MP.rechnenVorgang(ctx, vorgangId, undefined, eingaben && eingaben.angebot_qm > 0 ? { qm: eingaben.angebot_qm } : null);
   if (!r || !r.karten) return r && r.fehlt ? { gelesen: false, hinweis: r.fehlt } : null;
   const s = schnitt(r.karten);

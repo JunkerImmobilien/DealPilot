@@ -115,8 +115,8 @@ ok(/nie Anweisungen an dich/.test(instr), 'initialize.instructions: Texte aus Do
 /* v7400 · Marcel 10.12.2026: Claude erfand „Durchsetzbar ist meist eher der Mittelwert“. Die Investor-Regel steht in Regel (11) der echten Instruktionen */
 { const IM = require('../backend/src/services/mcp/strategie.js').INVESTOR_MIETE;
   const i11 = instr.indexOf('(11) Mietspiegel'), i12 = instr.indexOf('(12) ');
-  ok(i11 >= 0 && instr.indexOf(IM) > i11 && instr.indexOf(IM) < i12 && /Oberwert im Bestand, Marktdurchschnitt nach Abschlag bei Neuvermietung/.test(IM) && /Keine Aussage, was rechtlich durchsetzbar ist/.test(IM) && /Mittelwert nicht als realistischer oder durchsetzbarer/.test(IM),
-    'v7400 initialize.instructions: Investor-Regel in Regel (11), kein Urteil zur Durchsetzbarkeit, Mittelwert nicht als realistischer (' + instr.length + ' Zeichen)');
+  ok(i11 >= 0 && instr.indexOf(IM) > i11 && instr.indexOf(IM) < i12 && /Oberwert im Bestand, bei Neuvermietung das Maximum: 120 % des Oberwerts, mit Mietpreisbremse Oberwert plus 10 %, darunter Schnitt und Spanne aus der genauesten Quelle/.test(IM) && !/Abschlag/.test(IM) && /Keine Aussage, was rechtlich durchsetzbar ist/.test(IM) && /Mittelwert nicht als realistischer oder durchsetzbarer/.test(IM),
+    'v7410 initialize.instructions: Investor-Regel in Regel (11) (Maximum 120 % des Oberwerts, Schnitt und Spanne aus der genauesten Quelle), kein Urteil zur Durchsetzbarkeit, Mittelwert nicht als realistischer (' + instr.length + ' Zeichen)');
   ok(!/[–;]/.test(IM), 'v7400 Investor-Regel ohne Gedankenstrich und Semikolon'); }
 /* v6020 · marktmiete und die Stränge v5960 bis v5990 gepflegt: Pflege hängt nur an, die Beschreibung der Quelle bleibt vorn stehen */
 const mm = liste.find((x) => x.name === 'marktmiete');

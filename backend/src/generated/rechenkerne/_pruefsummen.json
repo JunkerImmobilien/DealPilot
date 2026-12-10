@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-12-10T13:49:21.906Z",
+ "erzeugt_am": "2026-12-10T14:24:37.999Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",
@@ -41,8 +41,8 @@
   "schwellen.js": "fca22be953f6fb84a331ba152a75018cefeb5f9e28eda1988ddb8f4fa6c948fe",
   "lage-profil.js": "504efbb5b9bdbf60125e4619713c4806b96d1470432d4ddb8feab473f87da9eb",
   "qc-score-weg.js": "edd456d6775cd6226e0cea21df833d9a450d6fc7f041ff4b16e0f33b65050eed",
-  "mietpotenzial-kern.js": "bf7993c863eedac8cec5544c2ca55cc0b1c98c74391c7d3d141984b897cdb313",
-  "qc-auswertung.js": "f8b06465a59297328adb924f2a74686597bf3c13f9c7826d13ac5050f3f21973",
+  "mietpotenzial-kern.js": "53522487a59e0cfdf84f15644d87f6a1b90cce0ed7f280576ad6d71ad1f8be98",
+  "qc-auswertung.js": "ce97da0dd55f47789f1cb2ccdacbd62ef2ac27c8b7173c045c31e78e4cedea5a",
   "marktbericht-profi-daten.js": "249aa1e5dae2a5b70b78bee52c0752470e2bb5e55e1304e6f5c92736a1bdd556",
   "ueberfuehrung-kern.js": "b1803dc3e692068006b4f95a801821ddbb04bdd13503110312696f2b592b7a23",
   "hilfe-suche-kern.js": "e3a09ac22bda38322aaed5784cc18a5e2159ba5eed942a39101109e0d3f42fc0",

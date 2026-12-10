@@ -192,7 +192,7 @@ for (const fall of FAELLE) {
 ok(mitMerkmal >= 5, 'mindestens fünf Fälle fragen mit Merkmalen der Wohnung (Lage, Ausstattung oder Zu-/Abschläge): ' + mitMerkmal);
 
 /* ── M · v7375 · Marktdurchschnitt nach Abschlag, App = Connector ── */
-console.log('M  Marktdurchschnitt nach Abschlag (markt_qm), App = Connector');
+console.log('M  Marktdurchschnitt (markt_qm, seit v7410 ohne Abschlag, nur Einordnung), App = Connector');
 const LINDE = { name: 'Herford MFH wie Lindenallee (erfunden), Marktmiete 8,26, Kappung 20 %, keine Bremse', ags: '05758012',
   felder: { plz: '32052', ort: 'Herford', baujahr: '1972', objart: 'MFH', einheiten: '4', str: 'Musterweg', hnr: '14', ds2_marktmiete: '8,26' },
   einheiten: [E(1, 62, 380), E(2, 62, 390), E(3, 78, 470), E(4, 78, 0, { status: 'leer' })] };
@@ -203,15 +203,15 @@ const MSM = require(B('services/mcp/mietspiegel.js'));
   const ma = mqAus(a.rufe.map(ausUrl)), mc = mqAus(c.rufe);
   const ab = KB.DpMietpotenzial.abschlagObjekt((f) => LINDE.felder[f], { cfg: CFG.mieteAngebotAbschlag, kapp_daten: KAPP, ags: LINDE.ags });
   ok(ma.length === 1 && JSON.stringify(ma) === JSON.stringify(mc), LINDE.name + ': markt_qm App ' + ma.join(',') + ' = Connector ' + mc.join(',') + ' (Stufe ' + (ab && ab.stufe) + ', ' + (ab && ab.pct) + ' %)');
-  ok(ma[0] === '7.43', 'Lindenallee-Zahl: 8,26 €/m² abzüglich 10 % (mittel: Kappung 20 %, keine Bremse) = 7,43 €/m²: ' + ma[0]);
+  ok(ma[0] === '8.26', 'v7410 · Lindenallee-Zahl: 8,26 €/m² ohne Abschlag (Schnitt der Angebote, nur Einordnung): ' + ma[0]);
   const qa = [...new Set(a.rufe.map(ausUrl).filter((q) => ['62', '78'].indexOf((q.find(([k]) => k === 'wfl') || [])[1]) >= 0).map(norm))].sort();
   const qc = [...new Set(c.rufe.map(norm))].sort();
   ok(qa.length > 0 && JSON.stringify(qa) === JSON.stringify(qc), LINDE.name + ': ganze Abfragen je Wohnung gleich, mit markt_qm (' + qc.length + ')');
   /* Punkt als Dezimalzeichen: der Backend-Kern hat kein parseDe, „8.26“ darf nicht 826 werden */
   const pkt = MSM._marktQm({ ds2_marktmiete: '8.26', baujahr: '1972' }, LINDE.ags, KB.DpMietpotenzial);
-  ok(pkt === 7.43, 'Connector: Marktmiete „8.26“ (Punkt) ergibt 7,43, nicht 743: ' + pkt);
+  ok(pkt === 8.26, 'Connector: Marktmiete „8.26“ (Punkt) ergibt 8,26, nicht 826: ' + pkt);
   const num = MSM._marktQm({ ds2_marktmiete: 8.26, baujahr: '1972' }, LINDE.ags, KB.DpMietpotenzial);
-  ok(num === 7.43, 'Connector: Marktmiete als Zahl 8.26 ergibt 7,43: ' + num);
+  ok(num === 8.26, 'Connector: Marktmiete als Zahl 8.26 ergibt 8,26: ' + num);
   /* ohne Marktmiete: keiner von beiden */
   const ohne = Object.assign({}, LINDE, { name: LINDE.name + ' ohne Marktmiete', felder: Object.assign({}, LINDE.felder, { ds2_marktmiete: '' }) });
   const a0 = await appRechnung(ohne), c0 = await connectorRechnung(ohne);
@@ -260,12 +260,15 @@ console.log('N  v7400 Adresse ohne Objekt, Angebotsmieten am Ort: Neuvermietung 
   const qc = MSM.routeAnfrage(ohneFeld, { ags: BO.ags, wfl: 73.31, ganz: true, angebot: { qm: 8.77 } });
   const mc = (qc.find(([k]) => k === 'markt_qm') || [])[1] || '-';
   ok(ma.length === 1 && ma[0] === mc, 'App (Objekt mit Marktmiete 8,77) markt_qm ' + ma.join(',') + ' = Connector ohne Objekt mit Angebotsmiete 8,77: ' + mc);
-  ok(mc === '7.89', 'Bad Oeynhausen: 8,77 €/m² abzüglich 10 % (mittel: Kappung 20 %, keine Bremse) = 7,89 €/m²: ' + mc);
+  ok(mc === '8.77', 'v7410 · Bad Oeynhausen: 8,77 €/m² ohne Abschlag: ' + mc);
   ok(MSM.routeAnfrage(ohneFeld, { ags: BO.ags, wfl: 73.31, ganz: true }).every(([k]) => k !== 'markt_qm'), 'Gegenprobe: ohne Angebotsmiete kein markt_qm (Route rechnet dann mit dem Faktor)');
   const eigen = MSM.routeAnfrage(Object.assign({}, BO.felder, { ds2_marktmiete: '8,43' }), { ags: BO.ags, wfl: 73.31, ganz: true, angebot: { qm: 8.77 } });
-  ok(((eigen.find(([k]) => k === 'markt_qm') || [])[1]) === '7.59', 'Marktmiete am Objekt (8,43) geht vor der gemessenen Angebotsmiete: 7,59');
+  ok(((eigen.find(([k]) => k === 'markt_qm') || [])[1]) === '8.43', 'Marktmiete am Objekt (8,43) geht vor der gemessenen Angebotsmiete: 8,43');
+  { const sq = MSM.routeAnfrage(ohneFeld, { ags: BO.ags, wfl: 73.31, ganz: true, angebot: { qm: 8.77, q25_eur_qm: 8.1, q75_eur_qm: 9.4, anzahl: 31, umkreis_m: 2000 } });
+    const g = (k) => (sq.find(([x]) => x === k) || [])[1];
+    ok(g('markt_von') === '8.1' && g('markt_bis') === '9.4' && g('markt_anzahl') === '31' && g('markt_umkreis_km') === '2', 'v7410 · Connector schickt Spanne, Anzahl und Umkreis der Angebote mit: ' + [g('markt_von'), g('markt_bis'), g('markt_anzahl'), g('markt_umkreis_km')].join(' / ')); }
   const klein = MSM._marktQm({ baujahr: '1983' }, BO.ags, KB.DpMietpotenzial, { qm: 8.77, einwohner: 12000 });
-  ok(klein === 8.33, 'Gemeinde unter 20.000 Einwohnern: Stufe entspannt 5 % wie die App mit _marktdaten (8,77 → 8,33): ' + klein);
+  ok(klein === 8.77, 'v7410 · Gemeinde unter 20.000 Einwohnern: auch dort kein Abschlag mehr bei der Neuvermietung (8,77): ' + klein);
 
   /* das ganze Werkzeug mietspiegel ohne Objekt: mb-Backend nachgebaut, Route mit dem echten zielMaximum (mietanker.js) */
   const { zielMaximum } = await import(new URL('file:///' + path.join(WURZEL, 'marktbericht/backend/src/lib/mietanker.js').replace(/\\/g, '/')).href);
@@ -286,31 +289,33 @@ console.log('N  v7400 Adresse ohne Objekt, Angebotsmieten am Ort: Neuvermietung 
         const v = { quelle: 'naeherung', unten: 6.4, mittel: 7.48, oben: 8.2, qm: 7.48, ca: false, herkunft: 'DealPilot-Näherung (Stufe N)' };
         const mq = Number(q.markt_qm);
         return { status: 200, data: { gefunden: false, art: 'keiner', ags: q.ags, wfl_wohnung: Number(q.wfl_objekt || q.wfl) || null, vergleich_wohnung: v,
-          ziel_maximum: zielMaximum(v, { gilt: false }, '', q.faktor_ohne, mq > 0 ? { qm: mq } : null) } };
+          ziel_maximum: zielMaximum(v, { gilt: false }, '', q.faktor_ohne, mq > 0 ? { qm: mq, von: Number(q.markt_von) || null, bis: Number(q.markt_bis) || null, anzahl: Number(q.markt_anzahl) || null, umkreis_km: Number(q.markt_umkreis_km) || null } : null) } };
       } } };
   };
   try {
     baue(true);
     const e = await MSM.mietspiegel({ userId: 'pruefer' }, { strasse: 'Musterweg', hnr: '1', plz: '32545', ort: 'Bad Oeynhausen', baujahr: 1983, wohnflaeche: 73.31, objektart: 'ETW' });
     const md = e._darstellung.markdown;
-    ok(e.ok && e.neuvermietung && e.neuvermietung.grundlage === 'marktdurchschnitt_nach_abschlag' && e.neuvermietung.eur_qm === 7.89,
-      'Werkzeug ohne Objekt: Neuvermietung ' + (e.neuvermietung && e.neuvermietung.eur_qm) + ' €/m², Grundlage ' + (e.neuvermietung && e.neuvermietung.grundlage));
-    ok(e.neuvermietung && e.neuvermietung.satz === 'Neuvermietung: bis rund 7,89 €/m² (Marktdurchschnitt nach Abschlag).', 'Satz: „' + (e.neuvermietung && e.neuvermietung.satz) + '“');
-    const mdn = (e.neuvermietung && e.neuvermietung.marktdurchschnitt) || {};
-    ok(mdn.eur_qm === 8.77 && mdn.abschlag_pct === 10 && mdn.nach_abschlag_eur_qm === 7.89 && /Median aus 31 Angeboten/.test(mdn.herkunft), 'Marktdurchschnitt 8,77, Abschlag 10 %, nach Abschlag 7,89, Herkunft ohne Anbieter');
-    ok(e.wohnungen[0].potenzielle_miete.faktor_neuvermietung === null && !/120 %|120 Prozent/.test(md + JSON.stringify(e.neuvermietung)) && !('faktor_neuvermietung_ohne_bremse' in e.anfrage),
-      'kein „120 %“ in Text und Antwort, kein Faktor, wenn der Marktdurchschnitt greift');
-    ok(/Neuvermietung:\*\* bis rund 7,89 €\/m² \(Marktdurchschnitt nach Abschlag\)/.test(md) && /Marktdurchschnitt 8,77 €\/m² abzüglich 10 %/.test(md), 'Text-Rückfall nennt Satz und Rechenweg');
+    const nv = e.neuvermietung || {};
+    /* v7410 · Marcel 10.12.2026: Maximum = Oberwert × 1,2 (hier Näherung 8,20 → 9,84), Schnitt und Spanne aus derselben Quelle wie die
+       Vergleichsmiete (DealPilot-Näherung), die Angebote nachrangig als zweite Zeile */
+    ok(e.ok && nv.grundlage === 'oberwert_mal_faktor' && nv.max_qm === 9.84 && nv.schnitt_qm === 7.48 && nv.spanne && nv.spanne.von === 6.4 && nv.spanne.bis === 8.2 && nv.herkunft === 'DealPilot-Näherung',
+      'Werkzeug ohne Objekt: Maximum ' + nv.max_qm + ' €/m², Schnitt ' + nv.schnitt_qm + ', Spanne ' + JSON.stringify(nv.spanne) + ', ' + nv.herkunft);
+    ok(nv.satz === 'Neuvermietung: 9,84 €/m² (120 % des Oberwerts).', 'Satz: „' + nv.satz + '“');
+    ok(nv.angebote && nv.angebote.schnitt_qm === 8.77 && nv.angebote.anzahl === 31 && nv.angebote_satz === 'Angebote im Umkreis: Schnitt 8,77 €/m², Spanne 8,10 bis 9,40 €/m² (31 Angebote, 2 km).',
+      'Angebote nachrangig: ' + nv.angebote_satz);
+    ok(!/Abschlag|Scout|GeoMap|wucher/i.test(md + JSON.stringify(nv)) && !/[–;]/.test(nv.satz + nv.einordnung + nv.angebote_satz), 'kein Abschlag, keine Quellennamen, kein „–“ oder „;“ in Text und Antwort');
+    ok(md.indexOf(nv.einordnung) > md.indexOf('9,84') && md.indexOf(nv.angebote_satz) > md.indexOf(nv.einordnung), 'Text-Rückfall: Maximum, darunter Schnitt/Spanne, darunter die Angebote');
     ok(abrufe.indexOf('/markt/angebotsmiete') >= 0 && /Keine Aussage, was rechtlich durchsetzbar ist/.test(e.hinweis) && /neuvermietung\.satz/.test(e.hinweis), 'Angebotsmiete abgerufen, Hinweis mit Investor-Regel und Satz');
     baue(false);
     const e0 = await MSM.mietspiegel({ userId: 'pruefer' }, { strasse: 'Musterweg', hnr: '1', plz: '32545', ort: 'Bad Oeynhausen', baujahr: 1983, wohnflaeche: 73.31, objektart: 'ETW' });
-    ok(e0.neuvermietung && e0.neuvermietung.grundlage === 'vergleichsmiete_mal_faktor' && e0.neuvermietung.eur_qm === 8.98 && /120 % der Vergleichsmiete der Wohnung, weil am Ort kein Marktdurchschnitt/.test(e0.neuvermietung.satz),
-      'Gegenprobe: ohne Angebote am Ort bleibt Vergleichsmiete × 1,2 (8,98) und der Satz sagt warum');
+    ok(e0.neuvermietung && e0.neuvermietung.max_qm === 9.84 && !e0.neuvermietung.angebote && e0.neuvermietung.angebote_satz === 'Angebote im Umkreis liegen nicht vor.',
+      'Gegenprobe: ohne Angebote am Ort dasselbe Maximum 9,84 und der Satz „Angebote im Umkreis liegen nicht vor.“');
   } finally { if (altMb) require.cache[mbPfad] = altMb; else delete require.cache[mbPfad]; }
 }
 
 /* ── Q · v7400b · Quick-Check ohne Objekt mit Angebotsmiete: Neuvermietung = Marktdurchschnitt nach Abschlag, App = Connector ── */
-console.log('Q  v7400b Quick-Check ohne Objekt mit Angebotsmiete (Marktpreisindikation): Marktdurchschnitt nach Abschlag');
+console.log('Q  v7400b/v7410 Quick-Check ohne Objekt mit Angebotsmiete (Marktpreisindikation): Maximum, Schnitt, Spanne, App = Connector');
 {
   /* Dieselbe erfundene ETW in Bad Oeynhausen. Die Marktpreisindikation liefert die Marktmiete als Monat (card.mm.med), der
      Quick-Check teilt durch die Wohnfläche: 8,77 €/m² × 73,31 m². */
@@ -327,13 +332,13 @@ console.log('Q  v7400b Quick-Check ohne Objekt mit Angebotsmiete (Marktpreisindi
   const app = cA.QcAuswertung.mietpotenzial(i, optQ(cA.DpMietpotenzial, CFG.mieteAngebotAbschlag.stufen));
   const con = KB.QcAuswertung.mietpotenzial(i, optQ(KB.DpMietpotenzial, konst.stufen));
   const werkzeug = MSM._marktQm({ baujahr: '1983' }, AGS, KB.DpMietpotenzial, { qm: MQ });
-  ok(app.neu && con.neu && app.neu.basis === 'markt_abschlag' && app.neu.qm === 7.89 && con.neu.qm === 7.89 && werkzeug === 7.89,
-    'Quick-Check App ' + (app.neu && app.neu.qm) + ' = Connector ' + (con.neu && con.neu.qm) + ' = Werkzeug mietspiegel ohne Objekt ' + werkzeug + ' €/m² (8,77 abzüglich 10 %)');
-  ok(JSON.stringify(app.neu) === JSON.stringify(con.neu) && !/120 %/.test(app.neu.text), 'App und Connector: Satz bei Neuvermietung Zeichen für Zeichen gleich, ohne „120 %“: ' + app.neu.text);
-  /* Gegenprobe: ohne Marktpreisindikation bleibt der Faktor, mit Grund */
+  ok(app.neu && con.neu && app.neu.basis === 'faktor' && app.neu.qm === 9.84 && con.neu.qm === 9.84 && werkzeug === 8.77,
+    'v7410 · Quick-Check App ' + (app.neu && app.neu.qm) + ' = Connector ' + (con.neu && con.neu.qm) + ' €/m² (8,20 × 1,2), Werkzeug-Markt ' + werkzeug + ' ohne Abschlag');
+  ok(JSON.stringify(app.neu) === JSON.stringify(con.neu) && /Schnitt 7,48 €\/m² laut Mietspiegel/.test(app.neu.text) && /Angebote im Umkreis: Schnitt 8,77 €\/m², Spanne 8,10 bis 9,40 €\/m²/.test(app.neu.text),
+    'App und Connector: Satz bei Neuvermietung Zeichen für Zeichen gleich, mit Schnitt und Spanne: ' + app.neu.text);
   const ohne = KB.QcAuswertung.mietpotenzial(i, optQ(KB.DpMietpotenzial, konst.stufen, { card: null }));
-  ok(ohne.neu && ohne.neu.basis === 'faktor' && ohne.neu.qm === 8.98 && /weil keine Angebotsmieten vorliegen/.test(ohne.neu.text),
-    'Gegenprobe: ohne Angebotsmiete Vergleichsmiete × 1,2 (8,98 €/m², wie das Werkzeug ohne Angebote) und der Satz sagt warum');
+  ok(ohne.neu && ohne.neu.basis === 'faktor' && ohne.neu.qm === 9.84 && /Angebote im Umkreis liegen nicht vor/.test(ohne.neu.text),
+    'Gegenprobe: ohne Angebotsmiete dasselbe Maximum 9,84 und „Angebote im Umkreis liegen nicht vor“');
   /* Mietleiter je Wohnung (Mieterliste mit leerer Wohnung): App (/marktbericht/mieten-je-wohnung) und Connector (qcMieten) geben
      QcAuswertung.angebotQm an mieterhoehung.rechnenDaten, das schickt markt_qm wie am Objekt */
   const aq = KB.QcAuswertung.angebotQm({ card }, WFL);
@@ -351,7 +356,7 @@ console.log('Q  v7400b Quick-Check ohne Objekt mit Angebotsmiete (Marktpreisindi
     return rufe.map((p) => (p.find(([k]) => k === 'markt_qm') || [])[1] || null);
   };
   const mit = await leiter({ qm: aq }), ohneA = await leiter(undefined);
-  ok(mit.length === 2 && mit.every((x) => x === '7.89'), 'Mietleiter mit Angebotsmiete: jede Wohnung fragt die Route mit markt_qm 7.89 (wie mietspiegel ohne Objekt): ' + mit.join(','));
+  ok(mit.length === 2 && mit.every((x) => x === '8.77'), 'Mietleiter mit Angebotsmiete: jede Wohnung fragt die Route mit markt_qm 8.77 ohne Abschlag (wie mietspiegel ohne Objekt): ' + mit.join(','));
   ok(ohneA.length === 2 && ohneA.every((x) => x === null), 'Gegenprobe Mietleiter ohne Angebotsmiete: kein markt_qm (dann rechnet die Route mit dem Faktor)');
   const qcHtml = fs.readFileSync(path.join(WURZEL, 'frontend', 'quickcheck-app.html'), 'utf8');
   const mbR = fs.readFileSync(B('routes/marktbericht.js'), 'utf8'), qcB = fs.readFileSync(B('services/mcp/quickcheck.js'), 'utf8'), qmB = fs.readFileSync(B('services/mcp/qcMieten.js'), 'utf8');
@@ -366,8 +371,8 @@ const POT = fs.readFileSync(JS('potenzial.js'), 'utf8'), MSB = fs.readFileSync(B
 ok(/K\.msMerkmalPaare\(/.test(POT) && /K\.msFlaechePaare\(/.test(POT) && !/\['ausstattung', wert\('ms_ausst'\)\]/.test(POT), 'potenzial.js bildet die Abfrage über den Kern, keine eigene Liste');
 ok(/msMerkmalPaare\(/.test(MSB) && /msFlaechePaare\(/.test(MSB) && !/const MERKMAL_FELDER/.test(MSB), 'mcp/mietspiegel.js über den Kern, keine Kopie der Liste');
 ok(/routeAnfrage\(/.test(MHB) && !/mietspiegelZu\(/.test(MHB), 'mcp/mieterhoehung.js fragt über routeAnfrage, nicht mehr über den Weg des Quick-Checks');
-ok(/K\.marktQmObjekt\(/.test(POT) && /K\.abschlagObjekt\(/.test(POT) && !/K\.abschlagStufe\(cfg/.test(POT), 'v7375 · potenzial.js bildet markt_qm und den Abschlag über den Kern (marktQmObjekt, abschlagObjekt)');
-ok(/Km\.marktQmObjekt\(/.test(MSB), 'v7375 · mcp/mietspiegel.js bildet markt_qm über denselben Kern');
+ok(/K\.marktQmNeu\(/.test(POT) && /K\.abschlagObjekt\(/.test(POT) && !/K\.abschlagStufe\(cfg/.test(POT), 'v7410 · potenzial.js bildet markt_qm über den Kern (marktQmNeu), den Abschlag der Vergleichsmiete über abschlagObjekt');
+ok(/Km\.marktQmNeu\(/.test(MSB), 'v7410 · mcp/mietspiegel.js bildet markt_qm über denselben Kern (marktQmNeu)');
 ok(typeof KB.DpMietpotenzial.marktQmObjekt === 'function', 'v7375 · marktQmObjekt im Backend-Spiegel (rechenkerne-spiegeln)');
 const KF = require(JS('mietpotenzial-kern.js'));
 ok(JSON.stringify(KF.MS_MERKMAL_FELDER) === JSON.stringify(KB.DpMietpotenzial.MS_MERKMAL_FELDER), 'Kern im Backend gespiegelt (rechenkerne-spiegeln)');

@@ -632,7 +632,11 @@ function ergebnisBauen(x) {
     miete: B.miete ? { titel: B.miete.titel, text: text(B.miete.kopf), monat: B.miete.monat, wohnung_monat: B.miete.wohnung, zusatz_monat: B.miete.zusatz, wert: text(B.miete.wert),
       zeilen: B.miete.zeilen.map((z) => text(z)), potenzial_text: text(B.miete.pot), recht: B.miete.quellen.map((q) => text(q, links)),
       vergleichsmiete_qm: mp && mp.vgl_qm != null ? mp.vgl_qm : null, vergleichsmiete_herkunft: mp ? (mp.vgl_herkunft || null) : null,
-      kappung_pct: mp && mp.kapp ? mp.kapp.pct : null, mietpreisbremse: mp && mp.bremse ? mp.bremse.gilt : null } : null,
+      kappung_pct: mp && mp.kapp ? mp.kapp.pct : null, mietpreisbremse: mp && mp.bremse ? mp.bremse.gilt : null,
+      /* v7410 · Maximum bei Neuvermietung, darunter Schnitt und Spanne aus der genauesten Quelle (Kern neuMaximum, wie die Karte der App) */
+      neuvermietung: mp && mp.neu && mp.neu.qm > 0 ? { max_qm: mp.neu.qm, monat: mp.neu.monat, grundlage: mp.neu.basis || null, faktor: mp.neu.faktor || null,
+        schnitt_qm: mp.neu.schnitt_qm != null ? Math.round(mp.neu.schnitt_qm * 100) / 100 : null, spanne: mp.neu.spanne || null, herkunft: mp.neu.herkunft || null,
+        angebote: mp.neu.angebote || null, satz: mp.neu.satz || null, einordnung: mp.neu.einordnung || null, angebote_satz: mp.neu.angebote_satz || null } : null } : null,
     mietpotenzial: B.potenzial ? { titel: B.potenzial.titel, balken: B.potenzial.balken.map((b) => ({ art: b.c, titel: b.t, betrag: Math.round(b.v), wert: text(b.wert), plus: b.plus, hoehe: b.hoehe })),
       text: text(B.potenzial.text), hinweis: text(B.potenzial.fuss, links),
       teile: B.potenzial.teile ? potTeile(B.potenzial.teile) : undefined } : null,   /* v7330 */

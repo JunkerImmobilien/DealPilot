@@ -61,10 +61,10 @@ const brH = KP.mietpreisbremseFuer('05758012', new Date('2026-11-12'));
   gleich('H', 'Band unten = min(6,00 ; 6,98 × 0,8)', b.unten_qm, 5.58); gleich('H', 'Band oben = max(7,80 ; 6,98 × 1,2)', b.oben_qm, 8.38);
   ok('H', 'Herford ohne Mietpreisbremse', brH.gilt === false, brH.gilt);
   const z = MA.zielMaximum(vH, brH);
-  gleich('H', 'Bestandsmieter bis Oberwert', z.bestand_max_qm, 7.80); gleich('H', 'Neuvermietung 120 % × Vergleichsmiete der Wohnung 6,98 (M1a)', z.neu_max_qm, 8.38);
+  gleich('H', 'Bestandsmieter bis Oberwert', z.bestand_max_qm, 7.80); gleich('H', 'Neuvermietung 120 % × Oberwert 7,80 (v7410)', z.neu_max_qm, 9.36);
   gleich('H', 'konservativ Mittelwert', z.konservativ_qm, 6.98);
   ok('H', 'Bedingung genannt (Einordnung nicht belegt)', !!z.bedingung && /BGH VIII ZR 82\/18/.test(z.bedingung));
-  /* M1a · genau 120 % der Vergleichsmiete der Wohnung: keine Warnung, also kein § 5 WiStG im Text */
+  /* v7410 · gewarnt wird gegen den Oberwert: genau 120 % davon ist keine Warnung, also kein § 5 WiStG im Text */
   ok('H', 'Text ohne Warnung (genau 120 %), ohne „Mietwucher", ohne Semikolon', !/§ 5 WiStG/.test(z.texte.join(' ')) && !/wucher/i.test(z.texte.join(' ')) && !/;/.test(z.texte.join(' ') + z.bedingung));
 }
 /* E */
@@ -89,7 +89,7 @@ const brH = KP.mietpreisbremseFuer('05758012', new Date('2026-11-12'));
 {
   const z = MA.zielMaximum(vH, { gilt: true });
   /* v3356 · B1 Neubau-Ausnahme § 556f Satz 1: Bremse gilt nicht, Maximum 120 % */
-  { const zN = MA.zielMaximum(vH, { gilt: true }, '556f_neubau'); gleich('B1', 'Neubau trotz Bremse 120 % × Vergleichsmiete der Wohnung 6,98 (M1a)', zN.neu_max_qm, 8.38); ok('B1', 'Neubau-Text nennt § 556f', /556f/.test(zN.texte[1]) && zN.bremse_gilt === false); }
+  { const zN = MA.zielMaximum(vH, { gilt: true }, '556f_neubau'); gleich('B1', 'Neubau trotz Bremse 120 % × Oberwert 7,80 (v7410)', zN.neu_max_qm, 9.36); ok('B1', 'Neubau-Text nennt § 556f', /556f/.test(zN.texte[1]) && zN.bremse_gilt === false); }
   /* v3356 · B2 Kappungspfad ohne Cent-Schritte */
   { const pC = MA.kappungsPfad({ ist_qm: 8.42, vgl_qm: 8.43, rate_pct: 1.8, kappung_pct: 20, monate: 72, wfl: 70 }); ok('B2', 'kein Schritt unter 1 € je Wohnung', pC.schritte.every(function (x, i, a) { var vor = i ? a[i - 1].qm : 8.42; return (x.qm - vor) * 70 >= 0.99; }), JSON.stringify(pC.schritte.slice(0, 3))); }
   gleich('B', 'mit Bremse 110 % × 7,80', z.neu_max_qm, 8.58);
@@ -101,14 +101,15 @@ const brH = KP.mietpreisbremseFuer('05758012', new Date('2026-11-12'));
 /* v3845 · R · Neuvermietung ohne Bremse: Faktor als Parameter (Einstellung 110/115/120 %, Vorgabe 120 %) */
 {
   const ohne = { gilt: false };
-  /* M1a · Marcel 30.11.2026: ohne Bremse Vergleichsmiete DER WOHNUNG (6,98) × Faktor, nicht mehr Oberwert 7,80 × Faktor */
-  gleich('R', 'ohne Parameter Vorgabe 120 % × 6,98', MA.zielMaximum(vH, ohne).neu_max_qm, 8.38);
-  gleich('R', '1,10 → 7,68', MA.zielMaximum(vH, ohne, '', 1.1).neu_max_qm, 7.68);
-  gleich('R', '115 (Prozent) → 8,03', MA.zielMaximum(vH, ohne, '', '115').neu_max_qm, 8.03);
-  gleich('R', 'unbekannter Wert 1,3 → Vorgabe 120 %', MA.zielMaximum(vH, ohne, '', 1.3).neu_max_qm, 8.38);
+  /* v7410 · Marcel 10.12.2026: ohne Bremse OBERWERT (7,80) × Faktor („den oberen wert … und darauf dann die 120“). Bis v7410 (M1a)
+     Vergleichsmiete der Wohnung (6,98) × Faktor */
+  gleich('R', 'ohne Parameter Vorgabe 120 % × 7,80', MA.zielMaximum(vH, ohne).neu_max_qm, 9.36);
+  gleich('R', '1,10 → 8,58', MA.zielMaximum(vH, ohne, '', 1.1).neu_max_qm, 8.58);
+  gleich('R', '115 (Prozent) → 8,97', MA.zielMaximum(vH, ohne, '', '115').neu_max_qm, 8.97);
+  gleich('R', 'unbekannter Wert 1,3 → Vorgabe 120 %', MA.zielMaximum(vH, ohne, '', 1.3).neu_max_qm, 9.36);
   gleich('R', 'mit Bremse bleibt 110 % vom Oberwert, auch mit 1,20', MA.zielMaximum(vH, { gilt: true }, '', 1.2).neu_max_qm, 8.58);
-  gleich('R', 'Neubau § 556f nimmt den Faktor ohne Bremse (1,15)', MA.zielMaximum(vH, { gilt: true }, '556f_neubau', 1.15).neu_max_qm, 8.03);
-  ok('R', 'Text nennt 110 %, ohne „rechtliche Grenze" und ohne „unbedenklich" (M1)', /rechnet mit 110 %/.test(MA.zielMaximum(vH, ohne, '', 1.1).texte[1]) && !/rechtliche Grenze|unbedenklich/i.test(MA.zielMaximum(vH, ohne, '', 1.1).texte.join(' ')));
+  gleich('R', 'Neubau § 556f nimmt den Faktor ohne Bremse (1,15)', MA.zielMaximum(vH, { gilt: true }, '556f_neubau', 1.15).neu_max_qm, 8.97);
+  ok('R', 'Text nennt 110 % des Oberwerts, ohne „rechtliche Grenze" und ohne „unbedenklich" (M1)', /Maximum: 110 % des Oberwerts/.test(MA.zielMaximum(vH, ohne, '', 1.1).texte[1]) && !/rechtliche Grenze|unbedenklich/i.test(MA.zielMaximum(vH, ohne, '', 1.1).texte.join(' ')));
   /* M1 · 29.11.2026 · zulässig (BGH) neben Maximum (Investor), Warnstufen, Marktmiete ohne Bremse */
   {
     const zM = MA.zielMaximum(vH, { gilt: true });
@@ -118,23 +119,26 @@ const brH = KP.mietpreisbremseFuer('05758012', new Date('2026-11-12'));
     ok('M1', 'mit Bremse 110 % keine Warnung', zM.warnung === null && zM.neu_max_qm <= vH.oben * 1.1 + 1e-9);
     const zO = MA.zielMaximum(vH, { gilt: false });
     ok('M1', 'ohne Bremse nichts zu deckeln (zulässig null)', zO.neu_zulaessig_qm === null);
-    /* M1a · keine Dauerwarnung mehr: Vergleichsmiete der Wohnung × 1,20 (aufgerundet 8,38) ist genau die Grenze */
-    ok('M1a', 'ohne Bremse ohne Marktmiete: 6,98 × 1,2 = 8,38, keine Warnung', zO.neu_max_qm === 8.38 && zO.warnung === null && zO.grundlage_neu === 'faktor', zO.neu_max_qm + ' ' + JSON.stringify(zO.warnung));
-    const zW = MA.zielMaximum(vH, { gilt: false }, '', 1.2, { qm: 8.6 });
-    ok('M1a', 'Marktmiete 8,60 über 120 % → Warnung § 5 WiStG', !!(zW.warnung && zW.warnung.stufe === 'wistg' && /geringes Angebot/.test(zW.warnung.text)), zW.warnung && zW.warnung.quote);
-    const zMk = MA.zielMaximum(vH, { gilt: false }, '', 1.2, { qm: vH.qm * 1.6, text: 'Angebotsmiete nach Abschlag' });
-    ok('M1', 'Marktmiete über dem Faktor-Wert wird Maximum, nicht gedeckelt', zMk.grundlage_neu === 'marktmiete' && Math.abs(zMk.neu_max_qm - Math.round(vH.qm * 1.6 * 100) / 100) < 0.011, zMk.neu_max_qm);
-    ok('M1', 'über 150 % → Wucher-Hinweis', !!(zMk.warnung && zMk.warnung.stufe === 'wucher'));
+    /* v7410 · Marcel 10.12.2026: Maximum = Oberwert × Faktor, der Markt deckelt nicht und hebt nicht, er steht als Einordnung darunter */
+    ok('v7410', 'ohne Bremse ohne Marktmiete: 7,80 × 1,2 = 9,36, keine Warnung', zO.neu_max_qm === 9.36 && zO.warnung === null && zO.grundlage_neu === 'faktor', zO.neu_max_qm + ' ' + JSON.stringify(zO.warnung));
+    ok('v7410', 'ohne Markt: Einordnung Schnitt und Spanne laut Mietspiegel, Satz „Angebote im Umkreis liegen nicht vor“', zO.neuvermietung.einordnung === 'Schnitt 6,98 €/m², Spanne 6,00 bis 7,80 €/m² laut Mietspiegel.' && /liegen nicht vor/.test(zO.neuvermietung.markt_satz) && zO.neuvermietung.angebote === null, JSON.stringify(zO.neuvermietung));
+    const zW = MA.zielMaximum(vH, { gilt: false }, '', 1.2, { qm: 12.0, von: 10, bis: 14, anzahl: 12, umkreis_km: 2 });
+    ok('v7410', 'Gegenprobe Markt 12,00 über 120 % des Oberwerts: Maximum bleibt 9,36 (kein Heben), keine Warnung', zW.neu_max_qm === 9.36 && zW.warnung === null, zW.neu_max_qm);
+    ok('v7410', 'Angebote als zweite Zeile mit Schnitt, Spanne, Anzahl, Umkreis', zW.neuvermietung.angebote_satz === 'Angebote im Umkreis: Schnitt 12,00 €/m², Spanne 10,00 bis 14,00 €/m² (12 Angebote, 2 km).' && zW.texte.indexOf(zW.neuvermietung.angebote_satz) > zW.texte.indexOf(zW.neuvermietung.einordnung), zW.neuvermietung.angebote_satz);
+    const zMk = MA.zielMaximum(vH, { gilt: false }, '', 1.2, { qm: 7.5 });
+    ok('v7410', 'Gegenprobe Markt 7,50 unter dem Maximum: Maximum bleibt 9,36 (kein Deckel)', zMk.neu_max_qm === 9.36 && zMk.grundlage_neu === 'faktor', zMk.neu_max_qm);
+    ok('v7410', 'Text ohne Abschlag, ohne Quellennamen, ohne „Mietwucher“', !/Abschlag|GeoMap|Scout|wucher/i.test(zMk.texte.join(' ')), zMk.texte.join(' | '));
     const zMb = MA.zielMaximum(vH, { gilt: true }, '', 1.2, { qm: vH.qm * 1.6 });
-    ok('M1', 'Marktmiete zählt mit Bremse nicht', zMb.grundlage_neu === 'faktor' && zMb.neu_max_qm <= vH.oben * 1.1 + 1e-9);
-    /* M1a · Marcel 30.11.2026: wo es Angebotsmieten gibt, zählt der Markt, auch unter dem Faktor-Wert */
-    { const zU = MA.zielMaximum(vH, { gilt: false }, '', 1.2, { qm: 7.5 });
-      ok('M1a', 'Marktmiete 7,50 unter dem Faktor-Wert wird Maximum', zU.grundlage_neu === 'marktmiete' && zU.neu_max_qm === 7.5, zU.neu_max_qm);
-      ok('M1a', 'Text „aktueller Marktdurchschnitt abzüglich Abschlag“, keine Quelle', /aktuellen Marktdurchschnitt abzüglich Abschlag, 7,50/.test(zU.texte[1]) && !/Angebote|GeoMap|Scout/i.test(zU.texte[1]), zU.texte[1]); }
+    ok('v7410', 'mit Bremse Oberwert plus 10 % (8,58), Markt nur Einordnung', zMb.neu_max_qm === 8.58 && /Angebote im Umkreis: Schnitt 11,17/.test(zMb.texte.join(' ')), zMb.neu_max_qm);
+    /* Hölderlinstr. 1, Bad Oeynhausen (einfacher Mietspiegel 7,13 / 7,48 / 7,93), Angebote 8,88 (7,62 bis 10,00) */
+    const zHo = MA.zielMaximum({ quelle: 'mietspiegel', unten: 7.13, mittel: 7.48, oben: 7.93, qm: 7.48, ca: false }, { gilt: false }, '', 1.2, { qm: 8.88, von: 7.62, bis: 10, anzahl: 20, umkreis_km: 3 });
+    ok('v7410', 'Hölderlinstr. 1: Maximum 9,52, Schnitt 7,48 und Spanne 7,13 bis 7,93 laut Mietspiegel, darunter Angebote 8,88 (7,62 bis 10,00)',
+      zHo.neu_max_qm === 9.52 && zHo.neuvermietung.schnitt_qm === 7.48 && zHo.neuvermietung.spanne.von === 7.13 && zHo.neuvermietung.spanne.bis === 7.93
+      && zHo.neuvermietung.herkunft === 'laut Mietspiegel' && zHo.neuvermietung.angebote.schnitt_qm === 8.88 && zHo.neuvermietung.angebote.spanne.bis === 10, JSON.stringify(zHo.neuvermietung));
     ok('M1', 'Warnstufe genau 120 % → keine', MA.warnstufe(12, 10) === null);
     ok('M1', 'Warnstufe 120,1 % → wistg, 150,1 % → wucher', MA.warnstufe(12.01, 10).stufe === 'wistg' && MA.warnstufe(15.01, 10).stufe === 'wucher');
     ok('M1', 'Stand mit Rechtsstand und „kein Begründungsmittel"', /Rechtsstand 11\/2026/.test(zM.stand) && /kein Begründungsmittel/.test(zM.stand));
-    ok('M1', 'alle Texte ohne Gedankenstrich und Semikolon', ![zM, zO, zMk].some((x) => /[—–;]/.test(x.texte.join(' ') + (x.bedingung || ''))));
+    ok('M1', 'alle Texte ohne Gedankenstrich und Semikolon', ![zM, zO, zMk, zW, zHo].some((x) => /[—–;]/.test(x.texte.join(' ') + (x.bedingung || ''))));
     /* Gegenprobe: die alte Formulierung würde rot */
     ok('M1', 'Gegenprobe: Prüfregel erkennt „rechtlich unbedenklich"', /rechtliche Grenze|unbedenklich/i.test('Rechtlich unbedenklich sind bis 120 %'));
   }
@@ -158,8 +162,8 @@ const bQ = MA.bandWohnung(vQ);
   const brQ = KP.mietpreisbremseFuer('05758004', new Date('2026-11-12'));
   ok('N', 'Bünde ohne Mietpreisbremse', brQ.gilt === false, brQ.gilt);
   const zQ = MA.zielMaximum(vQ, brQ);
-  gleich('N', 'Zielbild-Maximum Neuvermietung ca. 6,04 × 1,2 (M1a, Vergleichsmiete der Wohnung)', zQ.neu_max_qm, 7.25);
-  ok('N', 'Näherung im Text als „ca."', /ca. 7,25/.test(zQ.texte[1]), zQ.texte[1]);
+  gleich('N', 'Zielbild-Maximum Neuvermietung ca. 6,86 × 1,2 (v7410, Oberwert)', zQ.neu_max_qm, 8.23);
+  ok('N', 'Näherung im Text als „ca.", Herkunft „DealPilot-Näherung“', /ca. 8,23/.test(zQ.texte[1]) && zQ.neuvermietung.herkunft === 'DealPilot-Näherung', zQ.texte[1]);
   ok('N', 'freie Wertedatei vorhanden, Tabelle endet → keine Näherung', MA.vergleichsmieteWohnung({ werte: W.werteFuer('05758012'), naeherung_param: N.naeherungParameter(), zensus_zeilen: Z.gemeinden['05758012'], baujahr: 2030 }, 70) === null);
 }
 /* F */
@@ -167,7 +171,7 @@ const bQ = MA.bandWohnung(vQ);
   gleich('F', 'Faktor 4 Jahre × 2 % = 1,02^4', MA.fortschreibung(2, 4), 1.08243216, 1e-8);
   const vF = MA.spanneFortschreiben(vH, MA.fortschreibung(2, 4));
   gleich('F', 'Oberwert Herford 2030 = 7,80 × 1,0824', vF.oben, 8.44); gleich('F', 'Mittel 2030 = 6,98 × 1,0824', vF.mittel, 7.56);
-  gleich('F', 'Maximum Neuvermietung 2030 = 7,56 × 1,2 (M1a)', MA.zielMaximum(vF, brH).neu_max_qm, 9.07);
+  gleich('F', 'Maximum Neuvermietung 2030 = 8,44 × 1,2 (v7410)', MA.zielMaximum(vF, brH).neu_max_qm, 10.13);
   const rI = MA.mietsteigerungRate(null);
   gleich('F', 'Index der Nettokaltmieten 2020–2025: (109,4/100)^(1/5) − 1', rI.pct, 1.81, 0.001);
   ok('F', 'Zeitraum 2020 bis 2025 genannt', rI.von === 2020 && rI.bis === 2025 && /2020 bis 2025/.test(rI.text), rI.text);
@@ -191,8 +195,8 @@ const bQ = MA.bandWohnung(vQ);
   const zMax = MA.zielMaximum(vQ, { gilt: false });
   const z = { wfl: 74, ist: 6240, ist_qm: 7.03, qm: 7.03, herkunft: 'ist_im_band', roh: 6240, basis: 6240, band: bQ, markt: bQ.anker_qm, ziel_max: zMax };
   const sm = (q) => PS._stufenMiete(z, { miete_jahr: { zielbild: Math.round(q * 74 * 12) } }, 'zielbild', null);
-  gleich('Z', 'Zielmiete 7,25 (Maximum) zählt voll', sm(7.25), Math.round(7.25 * 74 * 12), 1);
-  gleich('Z', 'Zielmiete 9,00 zählt bis zum Maximum 7,25', sm(9.0), 7.25 * 74 * 12, 1);
+  gleich('Z', 'Zielmiete 8,23 (Maximum, v7410) zählt voll', sm(8.23), Math.round(8.23 * 74 * 12), 1);
+  gleich('Z', 'Zielmiete 9,00 zählt bis zum Maximum 8,23', sm(9.0), 8.23 * 74 * 12, 1);
   gleich('Z', 'Zielmiete 7,20 zählt voll', sm(7.2), Math.round(7.2 * 74 * 12), 1);
   const zOhne = Object.assign({}, z, { ziel_max: null });
   const smO = PS._stufenMiete(zOhne, { miete_jahr: { zielbild: Math.round(8.36 * 74 * 12) } }, 'zielbild', null);

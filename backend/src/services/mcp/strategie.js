@@ -52,11 +52,15 @@ const FEHLT = 'fehlt, in DealPilot eintragen';
 
 /** Der EINE Satz zur Investoren-Hochrechnung der Miete (Marcel 07.12.2026, Wortlaut seines Auftrags). */
 /* v7290 · Marcel 10.12.2026: kein Urteil, was rechtlich durchsetzbar ist, nur wie DealPilot rechnet */
-/* v7400 · Neuvermietung ohne Bremse wie die App (v7375): Marktdurchschnitt nach Abschlag, nur ohne Marktdurchschnitt die Vergleichsmiete der
-   Wohnung mal Faktor. Der Mittelwert steht als Zahl daneben, ohne Einordnung als realistischer (Marcel 10.12.2026: „hatten wir doch anders definiert“) */
-const HOCHRECHNUNG = 'Hochrechnung als Investor: DealPilot rechnet im Bestand mit dem Oberwert der Vergleichsmiete (Kappungsgrenze und Sperrfrist beachtet), bei Neuvermietung ohne Mietpreisbremse mit dem Marktdurchschnitt nach Abschlag (liegt am Ort keiner vor, mit der Vergleichsmiete der Wohnung mal Faktor), mit Mietpreisbremse mit der Vergleichsmiete plus 10 %. Der Mittelwert steht nur als Zahl daneben und ist keine Empfehlung.';
+/* v7410 · Marcel 10.12.2026 („wir rechnen wie ein investor und nehmen das maximum“, „den oberen wert … und darauf dann die 120“,
+   „oberwert aber dadrunter auch beschreiben“, „es muss hervorgehen was max geht und was der schnitt und die spanne ist“):
+   Neuvermietung = Oberwert × Faktor des Kontos (Vorgabe 120 %), mit Mietpreisbremse Oberwert plus 10 %. Schnitt und Spanne der
+   Angebote stehen als Einordnung daneben, sie deckeln nicht. Bis v7410: Marktdurchschnitt nach Abschlag (v7375/v7400).
+   Marcel 10.12.2026 („wo wir ortsübliche vergleichsmieten haben die genauer sind … die sollten wir dann nehmen“): Schnitt und Spanne
+   aus der genauesten Quelle (Mietspiegel, sonst DealPilot-Näherung), die Angebote im Umkreis nur nachrangig. */
+const HOCHRECHNUNG = 'Hochrechnung als Investor: DealPilot rechnet im Bestand mit dem Oberwert der Vergleichsmiete (Kappungsgrenze und Sperrfrist beachtet), bei Neuvermietung mit dem Maximum: ohne Mietpreisbremse 120 % des Oberwerts (Einstellung des Kontos), mit Mietpreisbremse Oberwert plus 10 %. Schnitt und Spanne der Vergleichsmiete (Mietspiegel, sonst DealPilot-Näherung) stehen als Einordnung darunter, die Angebote im Umkreis nachrangig. Der Mittelwert steht nur als Zahl daneben und ist keine Empfehlung.';
 /* v7400 · die Regel für jede Antwort zur Miethöhe (Server-Anweisungen Regel 11, Beschreibung mietspiegel, Hinweise der Mietwerkzeuge) */
-const INVESTOR_MIETE = 'DealPilot rechnet wie ein Investor (Oberwert im Bestand, Marktdurchschnitt nach Abschlag bei Neuvermietung). Keine Aussage, was rechtlich durchsetzbar ist, und den Mittelwert nicht als realistischer oder durchsetzbarer darstellen.';
+const INVESTOR_MIETE = 'DealPilot rechnet wie ein Investor (Oberwert im Bestand, bei Neuvermietung das Maximum: 120 % des Oberwerts, mit Mietpreisbremse Oberwert plus 10 %, darunter Schnitt und Spanne aus der genauesten Quelle mit Herkunft, Angebote im Umkreis nur nachrangig). Keine Aussage, was rechtlich durchsetzbar ist, und den Mittelwert nicht als realistischer oder durchsetzbarer darstellen.';
 /** Abgleich mit dem Netz: nur als Vergleich, nie als Wert (Regel 11 und 17 der Anleitung). */
 const ABGLEICH_ZINS = 'Die DealPilot-Zahl ist maßgeblich. Weitere Marktzinsen aus dem Netz nur zum Vergleich nennen, gekennzeichnet als externe Quelle mit Stand.';
 const ABGLEICH_MIETE = 'Die Miete aus DealPilot (Mietspiegel bzw. DealPilot-Näherung) ist maßgeblich. Mieten aus dem Netz nur als Vergleich nennen, nie als Wert übernehmen.';

@@ -145,7 +145,9 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     if (v) ks.push(kachel('Vergleichsmiete je m²', zahl(v.unten_eur_qm, 2) + ' bis ' + qm(v.oben_eur_qm), 'Mitte ' + qm(v.mittel_eur_qm) + (v.eur_monat != null ? ' · ' + zahl(v.eur_monat, 0) + ' € im Monat' : ''), 'gold'));
     else if (so) ks.push(kachel('Miete je m² am Ort', zahl(so.unten_eur_qm, 2) + ' bis ' + qm(so.oben_eur_qm), 'Median ' + qm(so.mittel_eur_qm), 'gold'));
     else ks.push(kachel('Miete je m²', 'kein Wert', m.fehler || ''));
-    if (m.investor && m.investor.neuvermietung_eur_qm) ks.push(kachel('Investor-Ansatz', qm(m.investor.neuvermietung_eur_qm), 'Neuvermietung, Bestand bis ' + qm(m.investor.bestand_oben_eur_qm)));
+    /* v7410 · Maximum, darunter Schnitt und Spanne mit Herkunft, Angebote nachrangig (m.investor.neuvermietung) */
+    if (m.investor && m.investor.neuvermietung_eur_qm) { var nvI = m.investor.neuvermietung || {};
+      ks.push(kachel('Neuvermietung (Maximum)', qm(m.investor.neuvermietung_eur_qm), [nvI.einordnung || ('Bestand bis ' + qm(m.investor.bestand_oben_eur_qm)), nvI.angebote_satz || ''].filter(Boolean).join(' '))); }
     if (k.gefunden && v && k.passend && k.passend.eur_qm) ks.push(kachel('Miete zu Kaufpreis', zahl(v.mittel_eur_qm * 12 / k.passend.eur_qm * 100, 1) + ' %', 'Jahresmiete Mitte zu Durchschnittspreis, nur zur Einordnung'));
     h += '<div class="karte"><div class="kacheln">' + ks.join('') + '</div></div>';
     h += '<div class="zweispaltig">' + kaufKarte(k) + mieteKarte(m) + '</div>';

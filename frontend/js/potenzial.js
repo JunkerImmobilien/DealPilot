@@ -352,7 +352,7 @@
     if (zb && zb.unter_ist && zb.text) return zb.text;   /* v6210 · eigene Zielmiete unter Ist: Hinweis, Feld bleibt */
     var s = bremseStash(stash); if (!zb || !zb.gekappt || !s || s.q) return '';
     var wo = zb.grenze === 'markt' ? 'das Maximum bei Neuvermietung' : zb.grenze === 'wistg' ? 'die zulässige Höchstmiete' : 'die Obergrenze der Mietpreisbremse';   /* v5260f3 */
-    var wie = zb.grenze === 'markt' ? 'aktueller Marktdurchschnitt abzüglich Abschlag' : zb.grenze === 'wistg' ? (window.DpMieteRegel ? Math.round(DpMieteRegel.faktorOhne() * 100) : 120) + ' % der Vergleichsmiete' : 'Vergleichsmiete plus 10 %';
+    var wie = zb.grenze === 'markt' ? 'aktueller Marktdurchschnitt' : zb.grenze === 'wistg' ? (window.DpMieteRegel ? Math.round(DpMieteRegel.faktorOhne() * 100) : 120) + ' % des Oberwerts' : 'Vergleichsmiete plus 10 %';
     return 'Eingegeben ' + qmFeld(s.ein) + ' €/m², gesetzt auf ' + wo + ' ' + qmFeld(s.auf) + ' €/m² (' + wie + ').';
   }
   function zielDeckelHtml(text, attr) {
@@ -450,7 +450,9 @@
       /* M1a · Entscheidung 2 und 3: das Maximum rechnet das Backend (Marktdurchschnitt nach Abschlag, sonst Vergleichsmiete der Wohnung × Faktor) */
       var _zmN = w.art !== 'gewerbe' ? zielMaxFuer(wfl) : null, _zN = _zmN && _zmN.ziel && _zmN.ziel.bremse_gilt === false && zahl(_zmN.ziel.neu_max_qm) > 0 ? _zmN.ziel : null;
       if (_zN) _og = zahl(_zN.neu_max_qm);
-      var _ogS = _zN ? (_zN.grundlage_neu === 'marktmiete' ? 'DealPilot rechnet mit dem aktuellen Marktdurchschnitt abzüglich Abschlag.' : 'DealPilot rechnet mit ' + Math.round(_fo * 100) + ' % der Vergleichsmiete der Wohnung.') + (_zN.warnung && _zN.warnung.text ? ' ' + _zN.warnung.text : '') : null;
+      /* v7410 · Maximum = Oberwert × Faktor, darunter Schnitt und Spanne (genaueste Quelle), Angebote nachrangig, als Einordnung (Kern neuMaximum) */
+      var _nvZ = _zN && _zN.neuvermietung ? _zN.neuvermietung : null;
+      var _ogS = _zN ? ('DealPilot rechnet bei Neuvermietung mit dem Maximum, ' + Math.round(_fo * 100) + ' % des Oberwerts.' + (_nvZ && _nvZ.markt_satz ? ' ' + _nvZ.markt_satz : '')) + (_zN.warnung && _zN.warnung.text ? ' ' + _zN.warnung.text : '') : null;
       z.push({ c: 'neu', t: 'Bei Neuvermietung', v: _og > 0 ? 'frei, bis ca. ' + eur2(_og) + '/m²' : 'frei',
         u: (br.neubau ? br.text : 'keine Mietpreisbremse an dieser Adresse') + (_og > 0 ? '. ' + (_ogS || (window.DpMieteRegel ? DpMieteRegel.satz() : 'DealPilot rechnet mit 120 % der Vergleichsmiete (§ 5 WiStG).')) + ' Das gilt, wenn Ausstattung, Lage und Zustand es tragen' : ''),
         k: (_og > 0 && f.zielSetzen) ? { lbl: 'als Zielmiete', fn: function () { f.zielSetzen(_og); } } : null });
@@ -994,7 +996,7 @@
           + '<div class="dp-mr-w2">' + esc(naechst && naechst.u ? kurzSaetze(naechst.u) : '')
           + (istU ? '<br><b>Heutige Miete ' + (/Höchstmiete/.test(istU.v || '') ? 'über der zulässigen Höchstmiete von ' : 'mehr als 20 % über der Vergleichsmiete, 120 % sind ') + eur2(istU.hoechst_qm) + '/m².</b> Sie bleibt in der Rechnung, wie vereinbart. Bitte rechtlich prüfen lassen.' : '')
           + (w.ziel_qm ? '<br>Zielmiete ' + eur2(w.ziel_qm) + '/m².' + (ziel && ziel.bad ? ' <b>Sie liegt über der Mietpreisbremse.</b> Höchstens ' + eur2(d.obergrenze) + '/m², außer nach § 556e oder § 556f BGB.'
-              : ziel && ziel.gekappt ? (ziel.markt ? ' <b>Gesetzt auf das Maximum bei Neuvermietung</b> (aktueller Marktdurchschnitt abzüglich Abschlag). Eingegeben waren ' + eur2(ziel.ein) + '/m².' : ziel.wistg ? ' <b>Gesetzt auf die zulässige Höchstmiete bei Neuvermietung.</b> Eingegeben waren ' + eur2(ziel.ein) + '/m².' : ' <b>Begrenzt auf die Mietpreisbremse.</b> Eingetragen waren ' + eur2(ziel.ein) + '/m². Mehr geht nur mit einer Ausnahme nach § 556e oder § 556f BGB.')   /* v3312 */
+              : ziel && ziel.gekappt ? (ziel.markt ? ' <b>Gesetzt auf das Maximum bei Neuvermietung</b> (aktueller Marktdurchschnitt). Eingegeben waren ' + eur2(ziel.ein) + '/m².' : ziel.wistg ? ' <b>Gesetzt auf die zulässige Höchstmiete bei Neuvermietung.</b> Eingegeben waren ' + eur2(ziel.ein) + '/m².' : ' <b>Begrenzt auf die Mietpreisbremse.</b> Eingetragen waren ' + eur2(ziel.ein) + '/m². Mehr geht nur mit einer Ausnahme nach § 556e oder § 556f BGB.')   /* v3312 */
               : ziel && ziel.ueber ? ' Sie liegt über der Bremse, eine Ausnahme ist eingetragen.' : '') : '') + '</div></div>';
       }).join('');
       /* v3840 · Marcel 19.11.2026: „darunter steht eine Auflistung der Einheiten, ohne zu sagen wozu" und
@@ -1248,9 +1250,11 @@
   /* M1a · Marcel 30.11.2026: ohne Mietpreisbremse ist das Maximum der Neuvermietung die Angebotsmiete der Marktbewertung
      abzüglich des Abschlags nach Marktlage (config.js mieteAngebotAbschlag, dieselbe Stufe wie vglAusAngebot). Ohne
      Marktbewertung oder ohne bekannten Abschlag geht nichts mit, dann rechnet das Backend Vergleichsmiete der Wohnung × Faktor. */
-  function msMarktQuery() {   /* v7375 · Rechnung im Kern (marktQmObjekt), derselbe Weg wie der Connector (mcp/mietspiegel.js routeAnfrage) */
-    if (!K || !K.marktQmObjekt) return '';
-    var qm = null; try { qm = K.marktQmObjekt(wert, abschlagLage()); } catch (e) { qm = null; }
+  /* v7410 · Marcel 10.12.2026: die Marktmiete am Objekt geht OHNE Abschlag mit, nur als Einordnung unter dem Maximum
+     (Oberwert × Faktor), sie deckelt nicht mehr (Kern neuMaximum, mb-Backend mietanker.js) */
+  function msMarktQuery() {   /* v7375 · derselbe Weg wie der Connector (mcp/mietspiegel.js routeAnfrage), seit v7410 K.marktQmNeu */
+    if (!K || !K.marktQmNeu) return '';
+    var qm = null; try { qm = K.marktQmNeu(wert); } catch (e) { qm = null; }
     return qm > 0 ? '&markt_qm=' + qm : '';
   }
   /* M1a · Entscheidung 1 (Marcel 30.11.2026): im Bestand ZULÄSSIG ist die Vergleichsmiete der Wohnung (BGH), daneben das
@@ -1761,8 +1765,8 @@
     var _ms0 = String(wert('mietstg') || '').trim();
     if (_ms0 !== '' && isFinite(zahl(_ms0))) body.mietsteigerung_pct = zahl(_ms0);
     if (window.DpMieteRegel && !DpMieteRegel.istVorgabe()) body.neu_faktor_ohne = DpMieteRegel.faktorOhne();   /* v3845 · nur abweichend: Prüfwert bleibt */
-    /* v5260f3 · M1-Rest: das Zielbild im Wertkern (PotenzialService) rechnet ohne Bremse mit demselben Maximum wie die App,
-       dem Marktdurchschnitt nach Abschlag (msMarktQuery, nur als Zahl) */
+    /* v5260f3 · M1-Rest: das Zielbild im Wertkern (PotenzialService) rechnet ohne Bremse mit demselben Maximum wie die App.
+       v7410: der Marktdurchschnitt geht ohne Abschlag mit und deckelt nicht mehr (msMarktQuery, nur als Zahl) */
     try { var _mqZ = msMarktQuery(); if (_mqZ) { var _mqN = Number(_mqZ.split('=')[1]); if (_mqN > 1 && _mqN < 60) body.neu_markt_qm = _mqN; } } catch (e) {}
     return body;
   }

@@ -98,12 +98,18 @@ function karte(z, mfh) {
       text: 'mit dem Mittelwert der Vergleichsmiete', einordnung: 'Nur zum Vergleich. DealPilot rechnet als Investor mit dem Oberwert. Keine Aussage, was rechtlich durchsetzbar ist.' } : null,
     neuvermietung: z.ziel ? { monat: z.ziel.monat, qm: z.ziel.qm, plus_monat: z.ziel.plus_monat, herkunft: ohne(z.ziel.herkunft), gilt: z.ziel.gilt,
       /* v7380 · monat ist das Zielbild (nie unter dem Soll), satz_neu_monat der Satz bei Neuvermietung selbst */
-      satz_neu_monat: z.ziel.angehoben ? z.ziel.neu_monat : undefined, nicht_unter_soll: z.ziel.angehoben ? ohne(z.ziel.text) : undefined } : null,
+      satz_neu_monat: z.ziel.angehoben ? z.ziel.neu_monat : undefined, nicht_unter_soll: z.ziel.angehoben ? ohne(z.ziel.text) : undefined,
+      /* v7410 · Maximum, Schnitt und Spanne (genaueste Quelle), Angebote im Umkreis nachrangig */
+      maximum_qm: z.ziel.neuvermietung ? z.ziel.neuvermietung.max_qm : undefined, schnitt_qm: z.ziel.neuvermietung ? z.ziel.neuvermietung.schnitt_qm : undefined,
+      spanne: z.ziel.neuvermietung ? z.ziel.neuvermietung.spanne || undefined : undefined, herkunft_schnitt: z.ziel.neuvermietung ? z.ziel.neuvermietung.herkunft || undefined : undefined,
+      angebote: z.ziel.neuvermietung ? z.ziel.neuvermietung.angebote || undefined : undefined,
+      einordnung: z.ziel.neuvermietung ? z.ziel.neuvermietung.einordnung || undefined : undefined,
+      angebote_satz: z.ziel.neuvermietung ? z.ziel.neuvermietung.angebote_satz || undefined : undefined } : null,
     naechste_erhoehung: z.naechste_erhoehung || undefined,
     /* v7290 · Stufen je Wohnung fertig aus dem Kern: Ist, Mittel, Oberwert, Maximum (Investor), Grund in Worten */
     stufen: !gew && (vg.qm || z.ziel) ? { ist_qm: leer ? null : z.ist_qm, mittel_qm: vg.mittel || null, oberwert_qm: vg.oben || vg.qm || null,
       maximum_qm: z.ziel ? z.ziel.qm : (vg.oben || vg.qm || null), zulaessig_qm: leer ? null : zl.qm,
-      maximum_text: z.ziel ? 'Neuvermietung, ' + (z.mietpreisbremse && z.mietpreisbremse.gilt ? 'Vergleichsmiete plus 10 % (Mietpreisbremse)' : 'frei vereinbar, keine Mietpreisbremse am Ort') : 'Oberwert' } : null,
+      maximum_text: z.ziel ? 'Neuvermietung, ' + (z.mietpreisbremse && z.mietpreisbremse.gilt ? 'Oberwert plus 10 % (Mietpreisbremse)' : 'Oberwert mal Faktor, keine Mietpreisbremse am Ort') : 'Oberwert' } : null,
     grund_text: GRUND[leer ? 'leer' : (gew ? 'gewerbe' : (zl.grund || ''))] || null,
     hinweise: (zl.hinweise || []).slice(0, 4)
   };

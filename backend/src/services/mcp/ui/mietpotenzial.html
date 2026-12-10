@@ -168,6 +168,8 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
         + (k.annahme ? '<div class="leer-hinweis annahme"><b class="pill">ANNAHME</b> ' + esc(k.annahme.text) + '</div>' : '')
         + (k.leerstand ? '<div class="leer-hinweis">' + esc(k.leerstand.text) + (k.leerstand.frage ? ' <button data-f="' + i + '">Neu rechnen mit ' + esc(qm(k.leerstand.satz_qm)) + '</button>' : '') + '</div>' : '')
         + '<div class="zeilen">' + zeilen.map(function (z) { return '<span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span>'; }).join('') + '</div>'
+        /* v7410 · unter dem Maximum Schnitt und Spanne (genaueste Quelle), darunter die Angebote im Umkreis */
+        + (n && (n.einordnung || n.angebote_satz) ? '<div class="klein nv-ein">' + (n.maximum_qm ? 'Maximum ' + esc(qm(n.maximum_qm)) + '. ' : '') + esc(n.einordnung || '') + (n.angebote_satz ? '<br>' + esc(n.angebote_satz) : '') + '</div>' : '')
         + '<div class="klein">' + esc(v.herkunft || '') + (k.begruendung ? '. ' + esc(k.begruendung) : '') + '</div>'
         + (k.vorgemerkt ? '<div class="klein"><b>' + esc(k.vorgemerkt.text || '') + '</b></div>' : '')
         + ((k.setzen || k.schreiben) ? '<div class="knoepfe">' + (k.setzen ? '<button class="p" data-i="' + i + '">Übernehmen: ' + esc(eur2(k.setzen.auf)) + (k.setzen.datum ? ' ab ' + esc(mmjj(k.setzen.datum)) : '') + '</button>' : '')

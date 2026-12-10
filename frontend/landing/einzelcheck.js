@@ -102,7 +102,7 @@
   }
 
   /* ── Kerne nachladen (Buster wie frontend/index.html, tools/buster-ebenen-pruefen.mjs) ── */
-  var KERNE = { DpDokument: 'js/dp-dokument.js?v=v5940', DpMietpotenzial: 'js/mietpotenzial-kern.js?v=v7380', DealScore2: 'js/dealscore2.js?v=v6100',
+  var KERNE = { DpDokument: 'js/dp-dokument.js?v=v5940', DpMietpotenzial: 'js/mietpotenzial-kern.js?v=v7410', DealScore2: 'js/dealscore2.js?v=v6100',
     DpDarlehenWeitere: 'js/darlehen-weitere.js?v=v5440h5',
     pdfjsLib: 'vendor/cdn/pdf.js/3.11.174/pdf.min.js' };   /* einzelcheck-2 · Fotos aus dem Exposé (wie js/pdf-import.js) */   /* v3946 · Monatsplan der Darlehen (Restschuld, Anschluss) */
   var _geladen = {};
@@ -969,7 +969,10 @@
     var neu = marktQm ? MP.neuvermietung({ markt_qm: marktQm, wfl: wfl, vgl_qm: vglQm || '', bremse: bremse }) : null;
     var grenze = vglQm ? MP.zielmieteBremse({ ziel_qm: vglQm, vgl_qm: vglQm, bremse: bremse }) : null;
     var nv;
-    if (zi) { gilt = zi.bremse_gilt; nv = { art: zi.neubau ? 'frei_neubau' : (gilt === false ? 'frei' : (gilt === true ? 'bremse' : 'bremse_pruefen')), qm: zi.neu_max_qm, sicher_qm: zi.neu_sicher_qm, faktor: zi.faktor, investor: true }; }
+    if (zi) { gilt = zi.bremse_gilt; nv = { art: zi.neubau ? 'frei_neubau' : (gilt === false ? 'frei' : (gilt === true ? 'bremse' : 'bremse_pruefen')), qm: zi.neu_max_qm, sicher_qm: zi.neu_sicher_qm, faktor: zi.faktor, investor: true,
+      /* v7410 · Schnitt und Spanne aus derselben Quelle wie die Vergleichsmiete (Marcel 10.12.2026) */
+      schnitt_qm: vg.mittel > 0 ? vg.mittel : null, von_qm: vg.unten > 0 && vg.oben > vg.unten ? vg.unten : null, bis_qm: vg.unten > 0 && vg.oben > vg.unten ? vg.oben : null,
+      herkunft: vg.art === 'mietspiegel' ? 'laut Mietspiegel' : (vg.art === 'naeherung' ? 'DealPilot-Näherung' : 'laut Vergleichsmiete') }; }
     else if (gilt === true) nv = grenze && grenze.obergrenze_qm > 0 ? { art: 'bremse', qm: grenze.obergrenze_qm } : { art: 'bremse_ohne_vgl', qm: null };
     else if (vglQm) nv = { art: gilt === false ? 'richtwert' : 'richtwert_pruefen', qm: vglQm };
     else nv = { art: 'ohne', qm: null };
@@ -1014,12 +1017,14 @@
     var pct = dez(nv.faktor * 100, 0) + ' %';
     if (nv.art === 'bremse') s.push('In der Gemeinde gilt die Mietpreisbremse. Höchstwert bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind 110 % der Vergleichsmiete am Oberwert, wenn die Wohnung ihn trägt (§ 556d BGB). Mehr nur mit höherer Vormiete (§ 556e BGB) oder nach umfassender Modernisierung (§ 556f BGB).');
     else if (nv.art === 'bremse_pruefen') s.push('Ob in der Gemeinde die Mietpreisbremse gilt, bitte prüfen. DealPilot rechnet vorsichtig mit 110 % der Vergleichsmiete am Oberwert, ' + qmText(nv.qm, ca) + '.');
-    else if (nv.art === 'frei_neubau') s.push('Erstbezug nach dem 01.10.2014, die Mietpreisbremse gilt nicht (§ 556f BGB). Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind ' + pct + ' der Vergleichsmiete der Wohnung.' + (nv.faktor > 1.2 + 1e-9 ? ' Mehr als 20 % über der Vergleichsmiete kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).' : ''));
-    else s.push('In der Gemeinde gilt keine Mietpreisbremse. Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind ' + pct + ' der Vergleichsmiete der Wohnung. Mehr als 20 % über der Vergleichsmiete der Wohnung kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).');   /* M1 · keine „rechtliche Grenze“ */
+    else if (nv.art === 'frei_neubau') s.push('Erstbezug nach dem 01.10.2014, die Mietpreisbremse gilt nicht (§ 556f BGB). Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind ' + pct + ' des Oberwerts.' + (nv.faktor > 1.2 + 1e-9 ? ' Mehr als 20 % über der Vergleichsmiete kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).' : ''));
+    else s.push('In der Gemeinde gilt keine Mietpreisbremse. Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind ' + pct + ' des Oberwerts. Mehr als 20 % über der Vergleichsmiete der Wohnung kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).');   /* M1 · keine „rechtliche Grenze“ */
     if (nv.qm > 0) {
       if (nv.plus_monat > 0.5) s.push('Abstand zur Ist-Miete bei Neuvermietung: ' + eurS(nv.plus_monat) + ' im Monat, ' + eurS(nv.plus_jahr) + ' im Jahr.');
       else s.push('Die Ist-Miete liegt schon an oder über der Obergrenze bei Neuvermietung.' + (nv.art === 'bremse' || nv.art === 'bremse_pruefen' ? ' Eine höhere Vormiete darf weiter verlangt werden (§ 556e BGB).' : ''));
-      if (mi.markt_qm > 0 && mi.markt_qm < nv.qm - 0.004) s.push('Der aktuelle Marktdurchschnitt liegt mit ' + qmText(mi.markt_qm) + ' darunter. Ob die Obergrenze erreichbar ist, hängt von Wohnung und Lage ab.');
+      /* v7410 · unter dem Maximum Schnitt und Spanne (genaueste Quelle), darunter die Angebote, nur als Einordnung */
+      if (nv.schnitt_qm > 0) s.push('Schnitt ' + qmText(nv.schnitt_qm, ca) + (nv.von_qm ? ', Spanne ' + (ca ? 'ca. ' : '') + dez(nv.von_qm, 2) + ' bis ' + dez(nv.bis_qm, 2) + ' €/m²' : '') + ' ' + nv.herkunft + '.');
+      s.push(mi.markt_qm > 0 ? 'Angebote im Umkreis: Schnitt ' + qmText(mi.markt_qm) + '.' : 'Angebote im Umkreis liegen nicht vor.');
     }
     if (mi.bestand && mi.bestand.plus_monat > 0.5) s.push('Abstand zur Ist-Miete im Bestand: ' + eurS(mi.bestand.plus_monat) + ' im Monat, ' + eurS(mi.bestand.plus_jahr) + ' im Jahr.');
     s.push('Orientierung, keine Rechtsberatung.');

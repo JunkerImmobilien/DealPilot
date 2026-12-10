@@ -60,7 +60,17 @@ function routeAnfrage(werte, o, K) {
   Km.msMerkmalPaare(werte).forEach((x) => q.push(x));
   if (o.faktor_ohne && Math.abs(Number(o.faktor_ohne) - 1.2) >= 0.001) q.push(['faktor_ohne', String(o.faktor_ohne)]);   /* = DpMieteRegel.query() */
   const mq = o.markt_qm === false ? null : _marktQm(werte, o.ags, Km, o.angebot);   /* v7375 · = potenzial.js msMarktQuery · v7400 angebot ohne Objekt */
-  if (mq > 0) q.push(['markt_qm', String(mq)]);
+  if (mq > 0) {
+    q.push(['markt_qm', String(mq)]);
+    /* v7410 · Spanne, Zahl und Umkreis der Angebote (nur wenn der Schnitt aus den Angeboten am Ort kommt, nie neben einer
+       Marktmiete am Objekt). Nur Einordnung unter dem Maximum, keine Quellennamen. */
+    const A = o.angebot, eigen = _zahl(werte && werte.ds2_marktmiete) > 0;
+    if (A && !eigen) {
+      if (_zahl(A.q25_eur_qm) > 0 && _zahl(A.q75_eur_qm) > 0) { q.push(['markt_von', String(_r2(_zahl(A.q25_eur_qm)))]); q.push(['markt_bis', String(_r2(_zahl(A.q75_eur_qm)))]); }
+      if (_zahl(A.anzahl) > 0) q.push(['markt_anzahl', String(Math.round(_zahl(A.anzahl)))]);
+      if (_zahl(A.umkreis_m) > 0) q.push(['markt_umkreis_km', String(_r2(_zahl(A.umkreis_m) / 1000))]);
+    }
+  }
   return q;
 }
 /** v7375 · Marktdurchschnitt nach Abschlag (Neuvermietung ohne Mietpreisbremse) wie die App: derselbe Kern
@@ -91,23 +101,21 @@ function _abschlagOpt(werte, ags, angebot) {
   if (!md && angebot && _zahl(angebot.einwohner) > 0) md = { zensus: { einwohner: _zahl(angebot.einwohner) } };
   return { cfg: cfg, kapp_daten: kapp, ags: ags ? String(ags) : null, mfh: _json(werte._mfh), marktdaten: md };
 }
+/* v7410 · Marcel 10.12.2026: der Marktdurchschnitt geht OHNE Abschlag an die Route, nur als Einordnung unter dem Maximum
+   (Oberwert × Faktor, Kern neuMaximum). Derselbe Kern wie die App (potenzial.js msMarktQuery → marktQmNeu). */
 function _marktQm(werte, ags, Km, angebot) {
-  if (!Km || typeof Km.marktQmObjekt !== 'function' || !werte) return null;
-  const opt = _abschlagOpt(werte, ags, angebot); if (!opt) return null;
-  try { return Km.marktQmObjekt(_getMarkt(werte, angebot), opt); } catch (e) { return null; }
+  if (!Km || !werte) return null;
+  if (typeof Km.marktQmNeu === 'function') { try { return Km.marktQmNeu(_getMarkt(werte, angebot)); } catch (e) { return null; } }
+  return null;
 }
-/** v7400 · Angaben zum Marktdurchschnitt nach Abschlag für die Antwort (dieselben Kernfunktionen, nur benannt):
- *  → { markt_eur_qm, abschlag_pct, stufe, grund, nach_abschlag_eur_qm, herkunft } | null */
+/** v7410 · Angaben zum Marktdurchschnitt der Angebote (ohne Abschlag) für die Antwort: nur Einordnung.
+ *  → { markt_eur_qm, herkunft } | null */
 function _marktAngaben(werte, ags, angebot, Km) {
   Km = _Km(Km);
-  const get = _getMarkt(werte, angebot), mq = get('ds2_marktmiete');
+  const get = _getMarkt(werte || {}, angebot), mq = get('ds2_marktmiete');
   if (!(mq > 0)) return null;
-  const opt = _abschlagOpt(werte, ags, angebot); if (!opt) return null;
-  let ab = null; try { ab = Km.abschlagObjekt(get, opt); } catch (e) { ab = null; }
-  const nach = _marktQm(werte, ags, Km, angebot);
-  if (!(nach > 0)) return null;
-  const eigen = _zahl(werte.ds2_marktmiete) > 0;
-  return { markt_eur_qm: _r2(mq), abschlag_pct: ab ? ab.pct : null, stufe: ab ? ab.stufe : null, grund: ab ? ab.grund : null, nach_abschlag_eur_qm: nach,
+  const eigen = _zahl(werte && werte.ds2_marktmiete) > 0;
+  return { markt_eur_qm: _r2(mq),
     herkunft: eigen ? 'Marktmiete am Objekt (Reiter Miete)' : 'aktueller Marktdurchschnitt aus Angeboten am Ort (Median' + (angebot && angebot.anzahl ? ' aus ' + angebot.anzahl + ' Angeboten' : '') + ')' };
 }
 /** v7400 · Angebotsmiete am Ort ohne Objekt: derselbe kostenlose Abruf wie wohnung_bewerten (v7280, nur die Kennzahl, kein
@@ -230,8 +238,8 @@ function _wohnung(s, wfl) {
   if (z) {
     out.potenzielle_miete = { bestand_zulaessig_eur_qm: z.bestand_zulaessig_qm, bestand_max_eur_qm: z.bestand_max_qm,
       neuvermietung_max_eur_qm: z.neu_max_qm, neuvermietung_ohne_oberwert_eur_qm: z.neu_zulaessig_qm,
-      /* v7400 · rechnet die Neuvermietung mit dem Marktdurchschnitt nach Abschlag, gibt es keinen Faktor (sonst las Claude „120 %“) */
-      faktor_neuvermietung: z.grundlage_neu === 'marktmiete' ? null : z.faktor, grundlage_neuvermietung: z.grundlage_neu || null,
+      /* v7410 · Maximum = Oberwert × Faktor (mit Bremse + 10 %), Schnitt und Spanne aus der genauesten Quelle, Angebote nachrangig, nur als Einordnung */
+      faktor_neuvermietung: z.faktor, grundlage_neuvermietung: z.grundlage_neu || null, neuvermietung: z.neuvermietung || null,
       mietpreisbremse_gilt: z.bremse_gilt, neubau: !!z.neubau, bedingung: z.bedingung || null, warnung: z.warnung || null,
       texte: z.texte || [], hinweis: z.hinweis || null, rechtsstand: z.stand || null,
       hochrechnung: require('./strategie').HOCHRECHNUNG };   /* v6450 · Marcel 07.12.2026: sagen, wenn als Investor hochgerechnet */
@@ -297,27 +305,39 @@ function _fehlend(s, q, angaben) {
   return f;
 }
 
-/** v7400 · EIN Satz zur Neuvermietung aus der Rechnung der Route (ziel_maximum), mit Grundlage. Keine eigene Zahl. */
-function _neuvermietung(wohnungen, werte, ags, angebot, fo) {
+/** v7410 · Neuvermietung aus der Rechnung der Route (ziel_maximum.neuvermietung, Kern neuMaximum), keine eigene Zahl.
+ *  Marcel 10.12.2026: „es muss hervorgehen was max geht und was der schnitt und die spanne ist“ und „wo wir ortsübliche
+ *  vergleichsmieten haben die genauer sind … die sollten wir dann nehmen“. Gerechnet wird mit dem Maximum (Oberwert × Faktor,
+ *  mit Bremse Oberwert plus 10 %). Schnitt und Spanne kommen aus derselben, genauesten Quelle wie die Vergleichsmiete
+ *  (Mietspiegel, sonst DealPilot-Näherung), die Angebote im Umkreis stehen nachrangig in einer zweiten Zeile.
+ *  → { max_qm, schnitt_qm, spanne {von, bis}, herkunft, angebote {schnitt_qm, spanne, anzahl, umkreis_km}, grundlage, faktor,
+ *      satz, einordnung, angebote_satz, rechenweg } | null */
+function _neuvermietung(wohnungen, werte, ags, angebot, fo, Km) {
   const pms = (wohnungen || []).map((w) => w.potenzielle_miete).filter((p) => p && _zahl(p.neuvermietung_max_eur_qm) > 0);
-  if (!pms.length) return null;
+  const eigen = _zahl(werte && werte.ds2_marktmiete) > 0;
+  const A = !eigen && angebot ? angebot : null;
+  const mq = eigen ? _r2(_zahl(werte.ds2_marktmiete)) : (A && _zahl(A.qm) > 0 ? _r2(_zahl(A.qm)) : null);
+  const mOpt = { markt_qm: mq, markt_von: A ? A.q25_eur_qm : null, markt_bis: A ? A.q75_eur_qm : null, anzahl: A ? A.anzahl : null,
+    umkreis_km: A && _zahl(A.umkreis_m) > 0 ? _zahl(A.umkreis_m) / 1000 : null };
+  if (!pms.length) {
+    /* ohne Vergleichsmiete: der Schnitt der Angebote selbst (nur ohne Bremse, Kern neuMaximum) */
+    if (!mq) return null;
+    const nm = _Km(Km).neuMaximum(Object.assign({ bremse_gilt: false }, mOpt));
+    return nm ? { max_qm: nm.qm, schnitt_qm: nm.schnitt_qm, spanne: nm.spanne, herkunft: nm.herkunft, angebote: nm.angebote, grundlage: 'angebote_im_umkreis', faktor: null,
+      satz: nm.satz, einordnung: nm.einordnung, angebote_satz: null } : null;
+  }
   const qs = pms.map((p) => _zahl(p.neuvermietung_max_eur_qm));
   const lo = Math.min(...qs), hi = Math.max(...qs);
-  const wert = lo === hi ? 'bis rund ' + _eur(hi) + ' €/m²' : 'je Wohnung bis rund ' + _eur(lo) + ' bis ' + _eur(hi) + ' €/m²';
-  const p0 = pms[0];
-  if (p0.mietpreisbremse_gilt !== false) {
-    return { grundlage: 'mietpreisbremse', eur_qm: hi, satz: 'Neuvermietung: ' + wert + ' (Mietpreisbremse' + (p0.mietpreisbremse_gilt == null ? ', ob sie gilt, bitte prüfen' : '') + ', Vergleichsmiete plus 10 %).' };
-  }
-  if (pms.every((p) => p.grundlage_neuvermietung === 'marktmiete')) {
-    const m = _marktAngaben(werte, ags, angebot);
-    return { grundlage: 'marktdurchschnitt_nach_abschlag', eur_qm: hi, satz: 'Neuvermietung: ' + wert + ' (Marktdurchschnitt nach Abschlag).',
-      marktdurchschnitt: m ? { eur_qm: m.markt_eur_qm, abschlag_pct: m.abschlag_pct, abschlag_stufe: m.stufe, abschlag_grund: m.grund, nach_abschlag_eur_qm: m.nach_abschlag_eur_qm, herkunft: m.herkunft,
-        anzahl_angebote: angebot && angebot.anzahl || null, umkreis_km: angebot && _zahl(angebot.umkreis_m) > 0 ? _r2(angebot.umkreis_m / 1000) : null, um_die_ortsmitte: !!(angebot && angebot.ortsmitte) } : null,
-      rechenweg: m && m.abschlag_pct != null ? 'Marktdurchschnitt ' + _eur(m.markt_eur_qm) + ' €/m² abzüglich ' + String(m.abschlag_pct).replace('.', ',') + ' % (' + m.grund + ') = ' + _eur(m.nach_abschlag_eur_qm) + ' €/m². Derselbe Rechenkern wie die App.' : null };
-  }
-  const f = _zahl(p0.faktor_neuvermietung) || fo || 1.2;
-  return { grundlage: 'vergleichsmiete_mal_faktor', eur_qm: hi, faktor: f,
-    satz: 'Neuvermietung: ' + wert + ' (ohne Mietpreisbremse, ' + String(Math.round(f * 100)) + ' % der Vergleichsmiete der Wohnung, weil am Ort kein Marktdurchschnitt aus Angeboten vorliegt).' };
+  const p0 = pms[0], mit = p0.mietpreisbremse_gilt !== false, nv0 = p0.neuvermietung || {};
+  const f = mit ? 1.1 : (_zahl(p0.faktor_neuvermietung) || fo || 1.2);
+  const wert = lo === hi ? _eur(hi) + ' €/m²' : 'je Wohnung ' + _eur(lo) + ' bis ' + _eur(hi) + ' €/m²';
+  const satz = 'Neuvermietung: ' + wert + (mit ? ' (Oberwert plus 10 %, Mietpreisbremse' + (p0.mietpreisbremse_gilt == null ? ', ob sie gilt, bitte prüfen' : '') + ').'
+    : ' (' + Math.round(f * 100) + ' % des Oberwerts).');
+  return { max_qm: hi, schnitt_qm: nv0.schnitt_qm != null ? nv0.schnitt_qm : null, spanne: nv0.spanne || null, herkunft: nv0.herkunft || null, angebote: nv0.angebote || null,
+    grundlage: mit ? 'mietpreisbremse' : 'oberwert_mal_faktor', faktor: f, satz,
+    einordnung: nv0.einordnung || null, angebote_satz: nv0.angebote_satz || (mq ? null : 'Angebote im Umkreis liegen nicht vor.'),
+    rechenweg: mit ? 'Oberwert der Vergleichsmiete × 1,10 (§ 556d BGB). Derselbe Rechenkern wie die App.'
+      : 'Oberwert der Vergleichsmiete × ' + String(f).replace('.', ',') + ' (Einstellung des Kontos). Schnitt und Spanne stehen als Einordnung daneben, sie deckeln nicht. Derselbe Rechenkern wie die App.' };
 }
 
 /* ── Markdown ── */
@@ -357,7 +377,7 @@ function _md(e) {
     if (w0.tabellenende) { L.push('**Ende der Tabelle:** ' + w0.tabellenende); L.push(''); }
     if (w0.kein_wert_grund) { L.push('**Kein Wert, weil:** ' + w0.kein_wert_grund.join(' ')); L.push(''); }
   }
-  if (e.neuvermietung && e.neuvermietung.satz) { L.push('**' + e.neuvermietung.satz.replace(/^Neuvermietung: /, 'Neuvermietung:** ') + (e.neuvermietung.rechenweg ? ' ' + e.neuvermietung.rechenweg : '')); L.push(''); }   /* v7400 */
+  if (e.neuvermietung && e.neuvermietung.satz) { L.push('**' + e.neuvermietung.satz.replace(/^Neuvermietung: /, 'Neuvermietung:** ') + (e.neuvermietung.rechenweg ? ' ' + e.neuvermietung.rechenweg : '')); if (e.neuvermietung.einordnung) L.push(e.neuvermietung.einordnung); if (e.neuvermietung.angebote_satz) L.push(e.neuvermietung.angebote_satz); L.push(''); }   /* v7400 · v7410 Schnitt und Spanne darunter */
   if (e.ist_miete) { L.push('**Ist-Miete (Bestand):** ' + _eur(e.ist_miete.eur_qm) + ' €/m² (' + e.ist_miete.herkunft + ')'); L.push(''); }
   if (e.ort && e.ort.mietpreisbremse) L.push('**Mietpreisbremse:** ' + (e.ort.mietpreisbremse.text || (e.ort.mietpreisbremse.gilt ? 'gilt' : 'gilt nicht')));
   if (e.ort && e.ort.kappungsgrenze) L.push('**Kappungsgrenze:** ' + (e.ort.kappungsgrenze.text || (e.ort.kappungsgrenze.pct + ' %')));
@@ -405,8 +425,8 @@ async function mietspiegel(ctx, args) {
 
   /* Wohnungen: wie potenzial.js msWerteFuer. Mit erfassten Einheiten je Wohnungsgröße (&wfl=&einheiten=n), sonst das ganze
      Objekt (&wfl_objekt=&einheiten=), die Route teilt dann nach EINER Regel (naeherung.js wohnungQuery). */
-  /* v7400 · ohne Objekt: Angebotsmiete am Ort (kostenlos) und Einwohner der Gemeinde, damit die Neuvermietung wie in der App mit dem
-     Marktdurchschnitt nach Abschlag rechnet statt mit Vergleichsmiete × Faktor. Mit Objekt gilt nur das Feld am Objekt (wie die App). */
+  /* v7400 · ohne Objekt: Angebotsmiete am Ort (kostenlos). v7410: nur Einordnung (Schnitt, Spanne) unter dem Maximum bei
+     Neuvermietung, ohne Vergleichsmiete selbst der Wert. Mit Objekt gilt nur das Feld am Objekt (wie die App). */
   let ort = null, ortRoh = null;
   try { const r = await mb().mbHolen('/schnell/ort', { ags: ag.ags }); if (r && r.status === 200 && r.data) { ortRoh = r.data; ort = { mietpreisbremse: r.data.mietpreisbremse || null, kappungsgrenze: r.data.kappung || null }; } } catch (e) { ort = null; }
   let angebot = null;
@@ -474,7 +494,7 @@ async function mietspiegel(ctx, args) {
     hinweis: 'Nenne Mietspiegel (Art, Stand, Gültigkeit, Link) und die ortsübliche Vergleichsmiete je m² und je Monat mit Stufe. Halte die Begriffe getrennt (begriffe): '
       + 'Vergleichsmiete, Mietspiegel, Angebotsmiete, Ist-Miete, potenzielle Miete nie vermischen. Keine Websuche als Wert und keine eigene Schätzung. '
       + 'Ist stufe naeherung_n, sag ausdrücklich, dass es kein Mietspiegelwert ist. Fehlende Angaben nennen und erfragen. Keine Datenquellen oder Portale nennen. '
-      + 'Nennst du die mögliche Miete (potenzielle_miete), sag den Satz unter hochrechnung dazu. Für die Neuvermietung nimm den Satz unter neuvermietung.satz wörtlich. '
+      + 'Nennst du die mögliche Miete (potenzielle_miete), sag den Satz unter hochrechnung dazu. Für die Neuvermietung nimm den Satz unter neuvermietung.satz wörtlich und nenne darunter neuvermietung.einordnung (Schnitt und Spanne mit Herkunft) und, falls vorhanden, neuvermietung.angebote_satz. Gerechnet wird mit dem Maximum. '
       + require('./strategie').INVESTOR_MIETE + ' ' + require('./strategie').ABGLEICH_MIETE
   };
   erg._darstellung = { markdown: _md(erg) };
@@ -491,7 +511,7 @@ const WERKZEUGE = [
       + 'Mietpreisbremse und Kappungsgrenze, fehlende Angaben. Ohne nutzbaren Mietspiegel rechnet es die DealPilot-Näherung (Stufe N) '
       + 'und sagt das. Dieselbe Rechnung wie der Reiter Miete der App. Mit Baujahr und Wohnfläche wird es genau, mit Straße und Hausnummer '
       + 'kennt es in manchen Städten (z. B. Frankfurt) die Lage. Ohne Objekt misst es den Marktdurchschnitt aus Angeboten am Ort mit (kostenlos), '
-      + 'die Neuvermietung rechnet dann wie die App mit dem Marktdurchschnitt nach Abschlag. Kostet nichts. ' + require('./strategie').INVESTOR_MIETE,
+      + 'und nennt ihn mit Spanne neben dem Maximum bei Neuvermietung (Oberwert × Faktor), wie die App. Kostet nichts. ' + require('./strategie').INVESTOR_MIETE,
     parameter: { type: 'object', properties: {
       id: { type: 'string', description: 'Objekt-UUID aus objekte_liste: nimmt Adresse, Baujahr, Wohnfläche, Einheiten und Merkmale des Objekts' },
       ort: { type: 'string', description: 'Gemeinde wörtlich aus der Frage, z. B. Bielefeld' },

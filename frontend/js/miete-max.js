@@ -31,7 +31,7 @@
   var WIE = 'So ermittelt DealPilot die Miete: Im Bestand ist die Vergleichsmiete der Wohnung zulässig. Das Maximum ist der obere Wert der Spanne, '
     + 'wenn Ausstattung, Lage und Zustand ihn tragen. Beides ist begrenzt durch die Kappungsgrenze (15 oder 20 % in 3 Jahren) und die Sperrfrist (§ 558 BGB). '
     + 'Staffel- und Indexmiete folgen dem Vertrag. Bei Neuvermietung mit Mietpreisbremse höchstens Vergleichsmiete plus 10 % (§ 556d BGB). '
-    + 'Ohne Bremse rechnet DealPilot mit dem aktuellen Marktdurchschnitt abzüglich Abschlag, ohne Marktbewertung mit 120 % der Vergleichsmiete der Wohnung '
+    + 'Ohne Bremse rechnet DealPilot mit dem Maximum, 120 % des Oberwerts, der aktuelle Marktdurchschnitt steht als Einordnung daneben '
     + '(in den Einstellungen wählbar). Liegt die Miete mehr als 20 % über der Vergleichsmiete, weist DealPilot auf § 5 WiStG hin. DealPilot rechnet im Zielbild mit dem Maximum.';
 
   function modell() {
@@ -76,9 +76,9 @@
            sonst Vergleichsmiete der Wohnung × Faktor. Ohne Antwort wie bisher. */
         var zm = null; try { zm = (P.zielMaxFuer && w.art !== 'gewerbe') ? P.zielMaxFuer(wfl) : null; } catch (e) { zm = null; }
         var zz = zm && zm.ziel && zm.ziel.bremse_gilt === false && zahl(zm.ziel.neu_max_qm) > 0 ? zm.ziel : null;
-        if (zz) n = zz.grundlage_neu === 'marktmiete'
-          ? { qm: r2(zahl(zz.neu_max_qm)), regel: 'keine Mietpreisbremse, aktueller Marktdurchschnitt abzüglich Abschlag', kurz: 'Marktdurchschnitt, ohne Bremse', warnung: zz.warnung || null }
-          : { qm: r2(zahl(zz.neu_max_qm)), regel: 'keine Mietpreisbremse, ' + pct + ' % der Vergleichsmiete der Wohnung', kurz: pct + ' %, ohne Bremse', warnung: zz.warnung || null };
+        /* v7410 · Maximum = Oberwert × Faktor, Schnitt und Spanne aus der genauesten Quelle, Angebote nachrangig, nur als Einordnung (zz.neuvermietung.markt_satz) */
+        if (zz) n = { qm: r2(zahl(zz.neu_max_qm)), regel: 'keine Mietpreisbremse, ' + pct + ' % des Oberwerts', kurz: pct + ' %, ohne Bremse', warnung: zz.warnung || null,
+          markt_satz: zz.neuvermietung && zz.neuvermietung.markt_satz ? zz.neuvermietung.markt_satz : null, neuvermietung: zz.neuvermietung || null };
         else if (vgl > 0) n = { qm: r2(vgl * fo), regel: (brGilt === false ? 'keine Mietpreisbremse, ' : 'Mietpreisbremse nicht geprüft, ') + pct + ' % der Vergleichsmiete', kurz: pct + ' %, ohne Bremse' };
       }
       if (n) { n.monat = r2(n.qm * wfl); n.mehr = n.monat > Math.max(ist, b.monat) + 0.5; }
@@ -91,7 +91,7 @@
     /* 4 · EIN Satz */
     var s, ueber = null;
     if (leer) {
-      s = n ? 'Leer. Bei Neuvermietung bis ' + eur(n.monat) + ' (' + qm(n.qm) + ', ' + n.regel + ').' : 'Leer. Für die Neuvermietung fehlt die Vergleichsmiete.';
+      s = n ? 'Leer. Bei Neuvermietung bis ' + eur(n.monat) + ' (' + qm(n.qm) + ', ' + n.regel + ').' + (n.markt_satz ? ' ' + n.markt_satz : '') : 'Leer. Für die Neuvermietung fehlt die Vergleichsmiete.';
     } else {
       if (b.mehr) {
         s = (b.art === '558' ? 'Mieterhöhung auf ' : b.art === 'index' ? 'Indexanpassung auf ' : 'Nächste Stufe laut Vertrag auf ')

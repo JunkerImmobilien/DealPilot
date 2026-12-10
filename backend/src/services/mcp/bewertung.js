@@ -206,14 +206,14 @@ function aufbauAus(s, w) {
   if (z && zahl(z.neu_max_qm) > 0) {
     const vor = schritte[schritte.length - 1].eur_qm;
     const fk = zahl(z.faktor);
-    schritte.push({ art: 'investor', text: 'Neuvermietung' + (z.bremse_gilt ? ' mit Mietpreisbremse (+10 %)' : (z.grundlage_neu === 'marktmiete' ? ' ohne Mietpreisbremse (Marktdurchschnitt nach Abschlag)' : (fk ? ' ohne Mietpreisbremse (× ' + String(fk).replace('.', ',') + ')' : ''))),
+    schritte.push({ art: 'investor', text: 'Neuvermietung' + (z.bremse_gilt ? ' mit Mietpreisbremse (Oberwert +10 %)' : (fk ? ' ohne Mietpreisbremse (Oberwert × ' + String(fk).replace('.', ',') + ')' : '')),
       delta_eur_qm: r2(zahl(z.neu_max_qm) - vor), eur_qm: zahl(z.neu_max_qm) });
   }
   return schritte;
 }
 
 /* v7400 · angebotP: ohne Objekt die gemessene Angebotsmiete am Ort (dieselbe wie in der Vergleichstabelle) mit den Einwohnern der Gemeinde.
-   Die Neuvermietung rechnet dann wie die App mit dem Marktdurchschnitt nach Abschlag (Kern marktQmObjekt), nicht mit Vergleichsmiete × 1,2. */
+   v7410: Die Neuvermietung rechnet mit dem Maximum (Oberwert × Faktor), der Marktdurchschnitt steht mit Spanne als Einordnung daneben. */
 async function mieteTeil(ctx, werte, ags, wfl, bj, angebotP) {
   if (wfl > 0 && bj > 1000) {
     const fo = await D.faktorOhne(ctx.userId).catch(() => null);
@@ -231,9 +231,12 @@ async function mieteTeil(ctx, werte, ags, wfl, bj, angebotP) {
         eur_monat: v.eur_monat, eur_monat_spanne: v.eur_monat_spanne, einordnung: v.einordnung, herkunft: v.herkunft, genauigkeit: v.genauigkeit } : null,
       investor: pm ? { bestand_mittel_eur_qm: pm.bestand_zulaessig_eur_qm, bestand_oben_eur_qm: pm.bestand_max_eur_qm, neuvermietung_eur_qm: pm.neuvermietung_max_eur_qm,
         neuvermietung_ohne_oberwert_eur_qm: pm.neuvermietung_ohne_oberwert_eur_qm, faktor: pm.faktor_neuvermietung, mietpreisbremse: pm.mietpreisbremse_gilt,
-        neuvermietung_grundlage: pm.grundlage_neuvermietung === 'marktmiete' ? 'Marktdurchschnitt nach Abschlag' : (pm.mietpreisbremse_gilt === false ? 'Vergleichsmiete der Wohnung mal Faktor' : 'Vergleichsmiete plus 10 % (Mietpreisbremse)'),
-        neuvermietung_satz: 'Neuvermietung: bis rund ' + qmText(pm.neuvermietung_max_eur_qm) + ' (' + (pm.grundlage_neuvermietung === 'marktmiete' ? 'Marktdurchschnitt nach Abschlag' : (pm.mietpreisbremse_gilt === false ? Math.round((pm.faktor_neuvermietung || 1.2) * 100) + ' % der Vergleichsmiete, am Ort kein Marktdurchschnitt aus Angeboten' : 'Mietpreisbremse, Vergleichsmiete plus 10 %')) + ').',
-        marktdurchschnitt: pm.grundlage_neuvermietung === 'marktmiete' ? D.marktAngaben(werte, ags, angebot) : null,
+        /* v7410 · Maximum = Oberwert × Faktor (mit Bremse + 10 %), Schnitt und Spanne aus der genauesten Quelle, Angebote nachrangig, nur als Einordnung */
+        neuvermietung_grundlage: pm.mietpreisbremse_gilt === false ? Math.round((pm.faktor_neuvermietung || 1.2) * 100) + ' % des Oberwerts' : 'Oberwert plus 10 % (Mietpreisbremse)',
+        neuvermietung_satz: 'Neuvermietung: ' + qmText(pm.neuvermietung_max_eur_qm) + ' (' + (pm.mietpreisbremse_gilt === false ? Math.round((pm.faktor_neuvermietung || 1.2) * 100) + ' % des Oberwerts' : 'Oberwert plus 10 %, Mietpreisbremse') + ').',
+        neuvermietung: pm.neuvermietung ? { max_qm: pm.neuvermietung_max_eur_qm, schnitt_qm: pm.neuvermietung.schnitt_qm, spanne: pm.neuvermietung.spanne, herkunft: pm.neuvermietung.herkunft,
+          angebote: pm.neuvermietung.angebote || null, einordnung: pm.neuvermietung.einordnung, angebote_satz: pm.neuvermietung.angebote_satz || null } : { max_qm: pm.neuvermietung_max_eur_qm },
+        marktdurchschnitt: D.marktAngaben(werte, ags, angebot),
         bedingung: pm.bedingung, texte: pm.texte, kennzeichnung: pm.hochrechnung || D.hochrechnung(), recht: pm.hinweis || 'Orientierung, keine Rechtsberatung.' } : null,
       aufbau: aufbauAus(s, w),
       rechenweg: (w.mietspiegel_feld && w.mietspiegel_feld.rechenweg) || (w.naeherung && w.naeherung.rechenweg) || null,
@@ -329,7 +332,7 @@ function wunschEinordnen(w, m, lage) {
   else if (oben > 0 && w <= oben) { stufe = 'gut'; text = 'Liegt im oberen Teil der Spanne. Nur bei guter Ausstattung, Lage und gutem Zustand, im Bestand nur mit Begründung der Merkmale.'; }
   else if (bremse === true && neu > 0 && w <= neu) { stufe = 'neuvermietung'; text = 'Liegt über der Spanne. Nur bei Neuvermietung erreichbar, die Mietpreisbremse erlaubt höchstens die Vergleichsmiete plus 10 %.'; }
   else if (bremse === true) { stufe = 'ueber_grenze'; text = 'Liegt über dem, was die Mietpreisbremse bei Neuvermietung erlaubt. Möglich nur mit Ausnahme, etwa höhere Vormiete, Neubau oder umfassende Modernisierung.'; }
-  /* v7400 · statt „Grenze rund 120 %“ der Satz, mit dem DealPilot bei Neuvermietung rechnet (Marktdurchschnitt nach Abschlag, sonst Faktor) */
+  /* v7400 · statt „Grenze rund 120 %“ der Satz, mit dem DealPilot bei Neuvermietung rechnet (v7410: Oberwert × Faktor) */
   else if (neu > 0 && w <= neu + 0.004) { stufe = 'markt'; text = 'Liegt über der Spanne. Ohne Mietpreisbremse bei Neuvermietung frei vereinbar. DealPilot rechnet bei Neuvermietung mit bis zu ' + qmText(neu) + (inv && inv.neuvermietung_grundlage ? ' (' + inv.neuvermietung_grundlage + ')' : '') + '.'; }
   else { stufe = 'markt'; text = 'Liegt über der Spanne. Ohne Mietpreisbremse bei Neuvermietung frei vereinbar' + (neu > 0 ? ', liegt aber über dem, womit DealPilot bei Neuvermietung rechnet (' + qmText(neu) + (inv && inv.neuvermietung_grundlage ? ', ' + inv.neuvermietung_grundlage : '') + ')' : '') + '.'; }
   return { miete_qm: w, stufe, text, vergleich: { unten_eur_qm: unten, mittel_eur_qm: mitte, oben_eur_qm: oben, neuvermietung_eur_qm: neu || null }, recht: 'Orientierung, keine Rechtsberatung.' };

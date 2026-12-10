@@ -153,7 +153,7 @@ function leiter(K, e, o) {
   if (!gewerbe && wfl > 0) {
     let ziel = null;
     /* v7375 · eine eingetragene Zielmiete begrenzt der Kern wie die App (potenzial.js zielBremseFuer): ohne Bremse auf das Maximum
-       bei Neuvermietung der Route (Marktdurchschnitt nach Abschlag bzw. Vergleichsmiete × Faktor), Faktor der Einstellung, nie unter
+       bei Neuvermietung der Route (v7410: Oberwert × Faktor, Markt nur Einordnung), Faktor der Einstellung, nie unter
        der heutigen Miete. Bis v7375 fehlten neu_max_qm und faktor_ohne hier: zielbild_festlegen schrieb 8,40 €/m², die App kappte
        auf die heutige Miete (Lindenallee Whg. 1 604,80 gegen 545 €). zielbild.js liest dieselben Parameter (_zielParam). */
     const zmx = (vgl && vgl.ziel_maximum) || (o.vgl && o.vgl.ziel_maximum) || null;
@@ -185,6 +185,11 @@ function leiter(K, e, o) {
       let monat = r2(zr.ziel != null ? zr.ziel : neuRoh);
       if (zr.ziel_angehoben) { ziel.qm = r2(zr.ziel / wfl); ziel.angehoben = true; ziel.text = ohneStrich((ziel.text ? ziel.text + '. ' : '') + zr.hinweise.join(' ')); }
       x.ziel = Object.assign({ monat: monat, plus_monat: r2(monat - (leer ? 0 : ist)), gilt: leer ? 'ab der Neuvermietung' : 'bei Mieterwechsel, bis dahin gilt die zulässige Miete' }, ziel);
+      /* v7410 · Marcel 10.12.2026: „es muss hervorgehen was max geht und was der schnitt und die spanne ist“. Maximum aus der Route
+         (Oberwert × Faktor bzw. + 10 %), Schnitt und Spanne aus der genauesten Quelle, Angebote nachrangig, nur als Einordnung (Kern neuMaximum, mietanker.js) */
+      const nvR = zmx && zmx.neuvermietung ? zmx.neuvermietung : null;
+      if (nvR) x.ziel.neuvermietung = { max_qm: nvR.max_qm, schnitt_qm: nvR.schnitt_qm, spanne: nvR.spanne || null, herkunft: nvR.herkunft || null, angebote: nvR.angebote || null,
+        satz: ohneStrich(nvR.satz || ''), einordnung: nvR.einordnung ? ohneStrich(nvR.einordnung) : null, angebote_satz: nvR.angebote_satz ? ohneStrich(nvR.angebote_satz) : null };
     }
   }
   /* v6310 · Stand der nächsten Erhöhung je Vertragsart aus dem Kern (erhoehungStand), dieselbe Regel wie der Jahresabgleich der App:
@@ -233,7 +238,7 @@ async function rechnenDaten(ctx, o, nurNr) {
   const mfhRoh = _json(d._mfh);
   const nE = K.DpMietpotenzial.msEinheitenZahl(mfhRoh && Array.isArray(mfhRoh.einheiten) ? mfhRoh.einheiten : []);   /* v6510d · wie die App */
   /* v7400b · Quick-Check ohne Objekt: die Angebotsmiete, die ihm vorliegt (Marktpreisindikation, QcAuswertung.angebotQm), geht wie
-     ds2_marktmiete in den Marktdurchschnitt nach Abschlag (mietspiegel.routeAnfrage, Kern marktQmObjekt). Eine Marktmiete am
+     ds2_marktmiete als Marktdurchschnitt (v7410 ohne Abschlag, nur Einordnung; mietspiegel.routeAnfrage, Kern marktQmNeu). Eine Marktmiete am
      Objekt geht vor. o.angebot = { qm } | undefined, nie gespeichert. */
   const angebot = o.angebot && Number(o.angebot.qm) > 0 ? { qm: Number(o.angebot.qm), einwohner: o.angebot.einwohner || null } : null;
   const basisOrt = async (wfl, ganz, gewerbe) => { const v = await _vglJe(ctx, d, wfl, cache, { ganz: ganz, einheiten_erfasst: nE, faktor_ohne: faktorOhne, gewerbe: !!gewerbe, angebot: angebot }); return { v: v, ort: v && v.ags ? { ags: v.ags } : { land: null, ort: d.ort || '' } }; };

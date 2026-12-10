@@ -209,6 +209,9 @@ button:disabled{opacity:.55;cursor:default}
     var ang = m.angenommen ? '<small class="angen">' + esc(m.angenommen.hinweis) + '</small>' : '';
     return '<div class="miete"><span>' + esc(m.text) + '</span><span class="v">' + esc(m.wert) + ang + m.zeilen.map(function (z) { return '<small>' + esc(z) + '</small>'; }).join('') + '</span>'
       + (m.potenzial_text ? '<p class="fuss" style="color:var(--tx)">' + esc(m.potenzial_text) + '</p>' : '')
+      /* v7410 · Neuvermietung: Maximum, darunter Schnitt und Spanne (genaueste Quelle), Angebote im Umkreis nachrangig */
+      + (m.neuvermietung && m.neuvermietung.max_qm ? '<p class="fuss nv-ein">' + esc(m.neuvermietung.satz || '') + (m.neuvermietung.einordnung ? '<br>' + esc(m.neuvermietung.einordnung) : '')
+        + (m.neuvermietung.angebote_satz ? '<br>' + esc(m.neuvermietung.angebote_satz) : '') + '</p>' : '')
       + (m.recht.length ? '<p class="fuss">' + esc(m.recht.join(' · ')) + '.</p>' : '') + '</div>';
   }
   /* Säulen (Mietpotenzial) */

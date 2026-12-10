@@ -686,7 +686,8 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
     [m.vgl.qm, m.vgl.quelle_art, m.vgl.ms.quelle, m.vgl.ms.unten, m.vgl.ms.mittel, m.vgl.werte && m.vgl.werte.zelle], [8.93, 'mietspiegel_qualifiziert', 'register', 6.55, 7.7, 'Baujahr 1961 bis 1977 · 50 m²']);
   /* M1a · 30.11.2026: mit Marktbewertung reist die Angebotsmiete nach Abschlag mit (Maximum ohne Bremse) */
   wahr('M4 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=05770024&baujahr=1972&wfl_objekt=50&markt_qm=\d+(\.\d+)?$/.test(u)));
-  wahr('M1a Angebotsmiete 12 € abzüglich Abschlag geht als markt_qm mit (unter 12, über 9)', rufe.some((u) => { const x = /&markt_qm=([\d.]+)$/.exec(u); return x && Number(x[1]) < 12 && Number(x[1]) > 9; }));
+  /* v7410 · der Marktdurchschnitt reist OHNE Abschlag mit, er ist nur noch Einordnung (Schnitt der Angebote) */
+  wahr('M1a Angebotsmiete 12 € geht ohne Abschlag als markt_qm mit', rufe.some((u) => { const x = /&markt_qm=([\d.]+)$/.exec(u); return x && Number(x[1]) === 12; }));
   P = await lauf({ plz: '32423', baujahr: '1972', wfl: '50', ds2_marktmiete: '12', 'ms-hinweis': '' }, '05770024');
   P.modell(); await warte(); await warte();
   P.msHinweis && P.msHinweis();
@@ -883,7 +884,7 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   /* v5260f3 · M1-Rest: ohne Bremse begrenzt das Maximum aus zielMaximum (Lindenallee 14: Markt 8,25 - 10 % = 7,43) */
   r = K.zielmieteBremse({ ziel_qm: 9, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, neu_max_qm: 7.43, neu_grundlage: 'marktmiete' });
   gleich('O4e ohne Bremse, Maximum Markt 7,43: 9,00 auf 7,43 begrenzt (grenze markt)', [r.qm, r.gekappt, r.obergrenze_qm, r.grenze], [7.43, true, 7.43, 'markt']);
-  wahr('O4e Hinweis nennt Marktdurchschnitt, keine Höchstmiete, ohne Semikolon/Gedankenstrich', /Marktdurchschnitt abzüglich Abschlag/.test(r.text) && !/Höchstmiete/.test(r.text) && !/[—–;]/.test(r.text));
+  wahr('O4e Hinweis nennt Marktdurchschnitt (v7410 ohne Abschlag), keine Höchstmiete, ohne Semikolon/Gedankenstrich', /aktueller Marktdurchschnitt/.test(r.text) && !/Abschlag/.test(r.text) && !/Höchstmiete/.test(r.text) && !/[—–;]/.test(r.text));
   r = K.zielmieteBremse({ ziel_qm: 7.4, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, neu_max_qm: 7.43, neu_grundlage: 'marktmiete' });
   gleich('O4f unter dem Maximum: unverändert', [r.qm, r.gekappt], [7.4, false]);
   r = K.zielmieteBremse({ ziel_qm: 9, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, neu_max_qm: 7.76, neu_grundlage: 'faktor' });
@@ -1056,7 +1057,7 @@ async function bremseLauf(feld, mfh) {
   const w3 = P3.modell().wohnungen[0];
   gleich('AA5 Zielmiete 9,00 ohne Bremse: Feld und Rechnung beide 8,88, Merker 9|8.88', [E3('zb_ziel_qm').value, w3.ziel_qm, E3('zb_ziel_bremse').value], ['8,88', 8.88, '9|8.88']);
   const t3 = P3.zielDeckelText(w3.ziel_bremse, E3('zb_ziel_bremse').value);
-  gleich('AA6 Meldung an der Wohnung', t3, 'Eingegeben 9,00 €/m², gesetzt auf die zulässige Höchstmiete 8,88 €/m² (120 % der Vergleichsmiete).');
+  gleich('AA6 Meldung an der Wohnung', t3, 'Eingegeben 9,00 €/m², gesetzt auf die zulässige Höchstmiete 8,88 €/m² (120 % des Oberwerts).');   /* v7410 Wortlaut */
   E3('zb_ziel_bremse').value = '9|8.88|q';
   gleich('AA7 weggeklickt: keine Meldung mehr, Wert bleibt gesetzt', [P3.zielDeckelText(P3.modell().wohnungen[0].ziel_bremse, E3('zb_ziel_bremse').value), P3.modell().wohnungen[0].ziel_qm], ['', 8.88]);
   P3.zielBremseUmtragen(P3.modell(), { jetzt: true });
@@ -1229,32 +1230,46 @@ async function bremseLauf(feld, mfh) {
     const mpX = (Q, Km, ort, x) => Q.mietpotenzial(Object.assign({}, iX, (x && x.i) || {}), Object.assign({ Km: Km, kappDaten: KAPP, ort: ort, teile: {}, card: { mm: { low: 3900, med: 4280, high: 4700 } },
       avm: null, abStufen: ST, msRoh: null, faktorOhne: 1.2 }, x || {}));
     const objQm = (Km, ags, bj) => Km.marktQmObjekt((f) => ({ ds2_marktmiete: 4280 / 518, baujahr: bj || '1996' })[f], { cfg: cfgX, kapp_daten: KAPP, ags: ags });
-    /* X1 Herford ohne Bremse, ohne Kappung 15 %: mittel 10 % */
+    /* v7410 · Marcel 10.12.2026: Maximum = Oberwert × Faktor (mit Bremse + 10 %), Schnitt und Spanne aus der genauesten Quelle
+       (Mietspiegel, sonst Näherung), Angebote im Umkreis nachrangig. Der Abschlag zählt bei der Neuvermietung nicht mehr. */
+    /* X1 ohne Mietspiegel, mit Angebotsmiete: der Schnitt der Angebote selbst, ohne Abschlag */
     const x1 = mpX(QN, KmN, { ags: '05758012' });
-    gleich('X1 ohne Mietspiegel, mit Marktpreisindikation: Marktdurchschnitt nach Abschlag 10 % = marktQmObjekt (7,44 €/m²)', [x1.neu.basis, x1.neu.qm, x1.neu.abschlag_pct, x1.neu.qm === objQm(KmN, '05758012')], ['markt_abschlag', 7.44, 10, true]);
-    /* X2 mit Mietspiegel: dieselbe Zahl, der Mietspiegel ändert die Neuvermietung nicht */
+    gleich('X1 ohne Mietspiegel, mit Angebotsmiete: Schnitt der Angebote ohne Abschlag (8,26 €/m²)', [x1.neu.basis, x1.neu.qm, x1.neu.herkunft, x1.neu.qm === KmN.marktQmNeu((f) => ({ ds2_marktmiete: 4280 / 518 })[f])],
+      ['markt', 8.26, 'Angebote im Umkreis', true]);
+    /* X2 mit Mietspiegel: Oberwert 8,40 × 1,2, der Markt deckelt nicht */
     const x2 = mpX(QN, KmN, { ags: '05758012' }, { msRoh: ms(8.40, 6.95) });
-    gleich('X2 mit Mietspiegel und Marktpreisindikation: dieselbe Zahl wie X1', [x2.neu.basis, x2.neu.qm], ['markt_abschlag', 7.44]);
-    /* X3 Ahrensburg (Kappung 15 %, keine Bremse): angespannt 22 % wie am Objekt, bis v7400b 10 % */
+    gleich('X2 mit Mietspiegel: Maximum 8,40 × 1,2 = 10,08, Schnitt 6,95 laut Mietspiegel, Angebote 8,26 nachrangig', [x2.neu.basis, x2.neu.qm, x2.neu.schnitt_qm, x2.neu.herkunft, x2.neu.angebote_satz],
+      ['faktor', 10.08, 6.95, 'laut Mietspiegel', 'Angebote im Umkreis: Schnitt 8,26 €/m².']);
+    /* X3 Kappung 15 % ohne Bremse (Ahrensburg): der Abschlag ändert die Neuvermietung nicht mehr (bis v7410 22 %) */
     const x3 = mpX(QN, KmN, { ags: '01062001' }, { msRoh: ms(8.40, 6.95) });
-    gleich('X3 Kappung 15 % ohne Bremse: Abschlag 22 % wie marktQmObjekt (6,44 €/m²)', [x3.neu.abschlag_stufe, x3.neu.qm, x3.neu.qm === objQm(KmN, '01062001')], ['angespannt', 6.44, true]);
-    /* X4 ohne Angebotsmiete: Rückfall Faktor, mit Satz warum */
+    gleich('X3 Ahrensburg: dieselbe Neuvermietung wie Herford, kein Abschlag', [x3.neu.basis, x3.neu.qm], ['faktor', 10.08]);
+    /* X4 ohne Angebotsmiete: Maximum bleibt, Satz „Angebote im Umkreis liegen nicht vor“ */
     const x4 = mpX(QN, KmN, { ags: '05758012' }, { msRoh: ms(8.40, 6.95), card: null });
-    wahr('X4 ohne Marktpreisindikation: Vergleichsmiete × 1,2 als Rückfall, Satz „weil keine Angebotsmieten vorliegen“', x4.neu.basis === 'faktor' && x4.neu.faktor === 1.2 && /weil keine Angebotsmieten vorliegen/.test(x4.neu.text));
-    /* X5 Mietpreisbremse (Köln, Altbau): unverändert Vergleichsmiete plus 10 % */
+    wahr('X4 ohne Angebotsmiete: Maximum 10,08, Satz „Angebote im Umkreis liegen nicht vor“', x4.neu.basis === 'faktor' && x4.neu.qm === 10.08 && /Angebote im Umkreis liegen nicht vor/.test(x4.neu.text) && !x4.neu.angebote);
+    /* X5 Mietpreisbremse (Köln): Oberwert plus 10 % */
     const x5 = mpX(QN, KmN, { ags: '05315000' }, { msRoh: ms(8.40, 6.95) });
-    gleich('X5 Mietpreisbremse: Vergleichsmiete plus 10 % (9,24 €/m²), kein Marktdurchschnitt', [x5.neu.basis, x5.neu.qm], ['bremse', 9.24]);
-    /* X6 Satz zur Miete über dem Markt: kein „rund 120 %“ mehr, Marktdurchschnitt nach Abschlag genannt, ohne „–“ und „;“ */
+    gleich('X5 Mietpreisbremse: Oberwert plus 10 % (9,24 €/m²)', [x5.neu.basis, x5.neu.qm], ['bremse', 9.24]);
+    /* X6 Satz zur Miete über dem Markt ohne Mietspiegel: Schnitt der Angebote, kein Abschlag, kein „–“ oder „;“ */
     const iU = Object.assign({}, iX, { nkm: '5200' });
     const mU = QN.mietpotenzial(iU, { Km: KmN, kappDaten: KAPP, ort: { ags: '05758012' }, teile: {}, card: { mm: { low: 3900, med: 4280, high: 4700 } }, avm: null, abStufen: ST, msRoh: null, faktorOhne: 1.2 });
     const scU = QN.score(iU, { knkPct: 10, leerPct: 0, mp: mU, marktwert: 1000000 });
     const BU = QN.bewertung(scU, iU, null, [], [], { D: QN.urteilDaten(scU, iU, scU.kpi, { mw: 1000000, zielBmr: 5 }), mp: mU });
-    wahr('X6 Satz zur Miete: „Marktdurchschnitt nach Abschlag (10 %), also etwa 3.854 €“, kein „120 %“, kein „–“ oder „;“',
-      /Marktdurchschnitt nach Abschlag \(10 %\), also etwa 3\.854 €/.test(BU.miete.pot) && !/120 %/.test(BU.miete.pot) && !/[–;]/.test(BU.miete.pot));
-    /* X7 Karte ohne Mietspiegel: ein Balken „Neuvermietung“ mit dem Satz, nicht mehr Durchschnitt ohne Abschlag und Maximum × 1,2 */
-    const vK = voll(QN, KmN, Object.assign({}, basisI, { nkm: '3300' }), { msRoh: null, ort: { ags: '05758012' }, abStufen: ST });
+    wahr('X6 Satz zur Miete: „aktuellen Marktdurchschnitt der Angebote, also etwa 4.279 €“, kein Abschlag, kein „–“ oder „;“',
+      /aktuellen Marktdurchschnitt der Angebote, also etwa 4\.279 €/.test(BU.miete.pot) && !/Abschlag/.test(BU.miete.pot) && !/[–;]/.test(BU.miete.pot));
+    /* X7 Karte: Balken „Neuvermietung“, mit Mietspiegel der Text mit „das Maximum mit 120 % des Oberwerts“ und der Zeile Schnitt/Spanne */
+    const vK = voll(QN, KmN, Object.assign({}, basisI, { nkm: '3300' }), { ort: { ags: '05758012' }, abStufen: ST });
     const tK = vK.B.potenzial ? vK.B.potenzial.balken.map((b) => b.t).join('|') : '';
-    wahr('X7 Karte ohne Mietspiegel: Balken „Neuvermietung“ (3.854 €), Fuß nennt den Abschlag', /\|Neuvermietung$/.test(tK) && !/Maximum|Durchschnitt/.test(tK) && /abzüglich 10 % Abschlag/.test(vK.B.potenzial.fuss));
+    wahr('X7 Karte: Balken „Neuvermietung“ 5.221 € (10,08 × 518), Text mit Maximum und Zeile „Schnitt … laut Mietspiegel. Angebote im Umkreis …“',
+      /\|Neuvermietung$/.test(tK) && Math.round(vK.B.potenzial.balken[2].v) === 5221 && /das Maximum mit 120 % des Oberwerts/.test(vK.B.potenzial.text)
+      && /<span class="qc-nv-markt">Schnitt 6,95 €\/m² laut Mietspiegel\. Angebote im Umkreis: Schnitt 8,26 €\/m²\.<\/span>/.test(vK.B.potenzial.text) && !/[–;]/.test(vK.B.potenzial.fuss));
+    /* XH · Hölderlinstr. 1 (einfacher Mietspiegel 7,13 / 7,48 / 7,93, Angebote 8,88 mit Spanne 7,62 bis 10,00, gemessen) */
+    const xH = mpX(QN, KmN, { ags: '05758012' }, { msRoh: { werte: { unten: 7.13, mittel: 7.48, oben: 7.93 } }, card: { mm: { low: 7.62 * 518, med: 8.88 * 518, high: 10 * 518 } } });
+    gleich('XH Hölderlinstr. 1: Maximum 9,52, Schnitt 7,48 und Spanne 7,13 bis 7,93 laut Mietspiegel, darunter Angebote 8,88 (7,62 bis 10,00)',
+      [xH.neu.qm, xH.neu.einordnung, xH.neu.angebote_satz], [9.52, 'Schnitt 7,48 €/m², Spanne 7,13 bis 7,93 €/m² laut Mietspiegel.', 'Angebote im Umkreis: Schnitt 8,88 €/m², Spanne 7,62 bis 10,00 €/m².']);
+    /* XH2 Gegenprobe: Angebote über dem Maximum heben es nicht, darunter deckeln sie es nicht */
+    const xHo = mpX(QN, KmN, { ags: '05758012' }, { msRoh: { werte: { unten: 7.13, mittel: 7.48, oben: 7.93 } }, card: { mm: { low: 11 * 518, med: 12 * 518, high: 14 * 518 } } });
+    const xHu = mpX(QN, KmN, { ags: '05758012' }, { msRoh: { werte: { unten: 7.13, mittel: 7.48, oben: 7.93 } }, card: { mm: { low: 4 * 518, med: 5 * 518, high: 6 * 518 } } });
+    gleich('XH2 Gegenprobe: Angebote 12,00 bzw. 5,00 ändern das Maximum 9,52 nicht', [xHo.neu.qm, xHu.neu.qm], [9.52, 9.52]);
     /* X8 Score ohne Leerstand: unverändert gegen die Datei vor v7400b (Neuvermietung fließt dort nicht ein) */
     let altX = null; try { altX = (await import('node:child_process')).execSync('git show d0e3cc0e2:frontend/js/qc-auswertung.js', { cwd: WURZEL, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { altX = null; }
     if (altX) {
@@ -1266,12 +1281,13 @@ async function bremseLauf(feld, mfh) {
       /* X9 mit leerer Fläche (Hausebene): nur der Teilscore Potenzial darf sich ändern, und er tut es (Gegenprobe) */
       const [lA, mA] = sc(cA.QcAuswertung, cA.DpMietpotenzial, { leerFlaeche: 72 }), [lN, mN] = sc(QN, KmN, { leerFlaeche: 72 });
       const ohneP = (s) => JSON.stringify(Object.assign({}, s.sub, { potenzial: null }));
-      wahr('X9 mit Leerstand: Satz der leeren Fläche 7,44 → 6,44 €/m², nur Teilscore Potenzial anders, übrige Teilscores gleich',
-        mA.teile.leer.satz_qm === 7.44 && mN.teile.leer.satz_qm === 6.44 && ohneP(lA) === ohneP(lN) && mA.teile.gesamt.plus_pct !== mN.teile.gesamt.plus_pct);
+      wahr('X9 mit Leerstand: Satz der leeren Fläche 7,44 → 10,08 €/m² (Oberwert × 1,2), nur Teilscore Potenzial anders, übrige Teilscores gleich',
+        mA.teile.leer.satz_qm === 7.44 && mN.teile.leer.satz_qm === 10.08 && ohneP(lA) === ohneP(lN) && mA.teile.gesamt.plus_pct !== mN.teile.gesamt.plus_pct);
     } else { n++; fehler++; console.log('  FEHLER X8: Datei vor v7400b nicht lesbar'); }
-    /* X10 Gegenprobe: ohne Abschlagsstufen kein Marktdurchschnitt nach Abschlag (dann der alte Weg), die Prüfung fängt einen fehlenden Kern */
+    /* X10 v7410 · die Abschlagsstufen ändern die Neuvermietung nicht mehr, ohne Mietspiegel und ohne Angebote gibt es keine */
     const x10 = mpX(QN, KmN, { ags: '05758012' }, { abStufen: null });
-    wahr('X10 Gegenprobe ohne Abschlagsstufen: kein markt_abschlag', !(x10.neu && x10.neu.basis === 'markt_abschlag'));
+    const x10b = mpX(QN, KmN, { ags: '05758012' }, { msRoh: null, card: null });
+    wahr('X10 ohne Abschlagsstufen dieselbe Neuvermietung (8,26), ohne Mietspiegel und Angebote keine', x10.neu && x10.neu.qm === 8.26 && !x10b.neu);
     /* X11 App und Connector: angebotQm ist dieselbe Zahl, die mietpotenzial nimmt (Monat / Wohnfläche) */
     gleich('X11 angebotQm = Marktmiete / Wohnfläche (App und Connector geben sie an die Mietleiter)', Math.round(QN.angebotQm({ card: { mm: { med: 4280 } } }, 518) * 10000), Math.round(4280 / 518 * 10000));
   }
@@ -1358,5 +1374,42 @@ async function bremseLauf(feld, mfh) {
   wahr('R12 Backend-Spiegel enthält zielbildReihe (rechenkerne-spiegeln gelaufen)', fs.existsSync(spK) && /function zielbildReihe/.test(fs.readFileSync(spK, 'utf8')));
 }
 
-console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310, v7330, v7380, v7400b): ' + (n - fehler) + ' von ' + n + ' ok');
+/* ── NV · v7410 · Neuvermietung: EIN Kern (mietpotenzial-kern.js neuMaximum) und sein Spiegel im mb-Backend (mietanker.js neuMaximum)
+   Marcel 10.12.2026: „es muss hervorgehen was max geht und was der schnitt und die spanne ist“, „wo wir ortsübliche vergleichsmieten
+   haben die genauer sind … die sollten wir dann nehmen“. Quelltext gleich, Raster gleich, Regeln je Punkt, Gegenproben. ── */
+{
+  const fnText = (src, kopf) => { const i = src.indexOf(kopf); if (i < 0) return null; const j = src.indexOf('\n  }\n', i); return src.slice(i + kopf.length, j); };
+  const kSrc = fs.readFileSync(JS('mietpotenzial-kern.js'), 'utf8'), aSrc = fs.readFileSync(path.join(WURZEL, 'marktbericht/backend/src/lib/mietanker.js'), 'utf8');
+  const kT = fnText(kSrc, '  function neuMaximum(p) {'), aT = fnText(aSrc, 'export function neuMaximum(p) {');
+  gleich('NV1 Quelltext neuMaximum: Kern und mietanker.js gleich', !!kT && kT === aT, true);
+  const cK = fenster(); lade(cK, JS('mietpotenzial-kern.js')); const KK = cK.DpMietpotenzial;
+  const MA = await import('file://' + path.join(WURZEL, 'marktbericht/backend/src/lib/mietanker.js').replace(/\\/g, '/'));
+  let nR = 0, nAb = 0, regel = 0;
+  for (const oben of [null, 6, 7.93, 12.345]) for (const mittel of [null, 7.48]) for (const unten of [null, 7.13]) for (const quelle of [null, 'mietspiegel', 'naeherung'])
+  for (const br of [true, false, null]) for (const fo of [null, 1.1, '115', 1.3]) for (const mq of [null, 5, 8.88, 14]) for (const sp of [null, [7.62, 10]]) {
+    const p = { oben_qm: oben, mittel_qm: mittel, unten_qm: unten, quelle: quelle, bremse_gilt: br, faktor_ohne: fo, markt_qm: mq, markt_von: sp && sp[0], markt_bis: sp && sp[1], anzahl: sp ? 20 : null, umkreis_km: sp ? 3 : null, ca: quelle === 'naeherung' };
+    const a = KK.neuMaximum(p), b = MA.neuMaximum(p); nR++;
+    if (JSON.stringify(a) !== JSON.stringify(b)) nAb++;
+    const o = oben || mittel;
+    /* Regeln: mit Oberwert ist das Maximum Oberwert × Faktor (Bremse 1,10), unabhängig vom Markt. Ohne Oberwert nur ohne Bremse der Markt. */
+    const soll = o ? Math.round(o * (br !== false ? 1.1 : ({ 1.1: 1.1, '115': 1.15 }[String(fo)] || 1.2)) * 100 + 1e-9) / 100 : (mq && br === false ? mq : null);
+    const ist = a ? a.qm : null;
+    if (ist !== soll || (a && /[–;]/.test(a.satz + a.markt_satz)) || (a && /Abschlag|wucher|Scout|GeoMap/i.test(a.satz + a.markt_satz))) regel++;
+  }
+  gleich('NV2 Raster ' + nR + ' Fälle: Kern und mietanker.js Feld für Feld gleich', nAb, 0);
+  gleich('NV3 Raster: Maximum = Oberwert × Faktor (Bremse 1,10), Markt deckelt nicht und hebt nicht, ohne Oberwert nur ohne Bremse der Markt, Texte ohne „–“ „;“ Abschlag Quellennamen', regel, 0);
+  const h = KK.neuMaximum({ oben_qm: 7.93, mittel_qm: 7.48, unten_qm: 7.13, quelle: 'mietspiegel', bremse_gilt: false, faktor_ohne: 1.2, markt_qm: 8.88, markt_von: 7.62, markt_bis: 10, anzahl: 20, umkreis_km: 3 });
+  gleich('NV4 Hölderlinstr. 1: Satz, Einordnung laut Mietspiegel, Angebote nachrangig', [h.qm, h.satz, h.einordnung, h.angebote_satz],
+    [9.52, 'Neuvermietung: 9,52 €/m² (120 % des Oberwerts).', 'Schnitt 7,48 €/m², Spanne 7,13 bis 7,93 €/m² laut Mietspiegel.', 'Angebote im Umkreis: Schnitt 8,88 €/m², Spanne 7,62 bis 10,00 €/m² (20 Angebote, 3 km).']);
+  const hn = KK.neuMaximum({ oben_qm: 6.86, mittel_qm: 6.04, quelle: 'naeherung', ca: true, bremse_gilt: false });
+  wahr('NV5 Näherung: „ca.“, Herkunft „DealPilot-Näherung“, ohne Angebote der Satz „liegen nicht vor“', /ca\. 8,23/.test(hn.satz) && hn.herkunft === 'DealPilot-Näherung' && /Angebote im Umkreis liegen nicht vor/.test(hn.markt_satz));
+  const hb = KK.neuMaximum({ oben_qm: 7.93, mittel_qm: 7.48, quelle: 'mietspiegel', bremse_gilt: null, markt_qm: 8.88 });
+  wahr('NV6 Bremse „bitte prüfen“: Oberwert plus 10 % (8,72) mit Hinweis', hb.qm === 8.72 && /ob sie gilt, bitte prüfen/.test(hb.satz));
+  /* Gegenproben: ein Kern, der am Markt deckelt, oder ein Spiegel, der abweicht, würde rot */
+  const gD = (p) => { const r = KK.neuMaximum(p); return r && p.markt_qm ? Math.min(r.qm, p.markt_qm) : r && r.qm; };
+  wahr('NV7 Gegenprobe: eine Deckelung am Markt (5,00) ergäbe ein anderes Maximum, die Regelprüfung fängt sie', gD({ oben_qm: 7.93, bremse_gilt: false, markt_qm: 5 }) !== 9.52);
+  wahr('NV8 Gegenprobe: ein veränderter Spiegeltext (Faktor 1,25) fällt beim Quelltextvergleich auf', aT !== null && aT.replace('1.20]', '1.25]') !== kT);
+}
+
+console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310, v7330, v7380, v7400b, v7410): ' + (n - fehler) + ' von ' + n + ' ok');
 process.exit(fehler ? 1 : 0);

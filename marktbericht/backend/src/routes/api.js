@@ -1422,10 +1422,14 @@ async function mietspiegelAntwort(query, opts) {
         const v = vergleichsmieteWohnung(k, qn.wfl);
         if (v) {
           const br = mietpreisbremseFuer(ags);
-          /* M1a · Marcel 30.11.2026: ohne Bremse zählt der Markt. markt_qm = Angebotsmiete nach Abschlag (rechnet der
-             Aufrufer, config.js mieteAngebotAbschlag), nur als Zahl, nie ein Quellenname */
-          const _mq = Number(String(qn.markt_qm || '').replace(',', '.'));
-          const markt = (_mq > 1 && _mq < 60) ? { qm: Math.round(_mq * 100) / 100 } : null;
+          /* v7410 · Marcel 10.12.2026: markt_qm = Marktdurchschnitt der Angebote OHNE Abschlag, dazu Spanne (markt_von, markt_bis),
+             Anzahl und Umkreis. Nur Einordnung unter dem Maximum (Oberwert × Faktor), er deckelt nicht. Nur Zahlen, nie ein
+             Quellenname. Bis v7410: Angebotsmiete nach Abschlag als Maximum ohne Bremse (M1a). */
+          const _qz = (k) => { const x = Number(String(qn[k] || '').replace(',', '.')); return x > 1 && x < 60 ? Math.round(x * 100) / 100 : null; };
+          const _mq = _qz('markt_qm');
+          const markt = _mq ? { qm: _mq, von: _qz('markt_von'), bis: _qz('markt_bis'),
+            anzahl: Number(qn.markt_anzahl) > 0 ? Math.round(Number(qn.markt_anzahl)) : null,
+            umkreis_km: Number(qn.markt_umkreis_km) > 0 && Number(qn.markt_umkreis_km) < 100 ? Number(qn.markt_umkreis_km) : null } : null;
           satz.vergleich_wohnung = { quelle: v.quelle, genauigkeit: v.genauigkeit || null, unten: v.unten, mittel: v.mittel, oben: v.oben, ca: v.ca, qm: v.qm,
             einordnung: v.einordnung, etikett: v.etikett, herkunft: v.herkunft, haus: v.haus || null, haus_zuschlag_pct: v.haus_zuschlag_pct || null };   /* D7 */
           satz.ziel_maximum = zielMaximum(v, br, (qn.ausnahme || (Number(qn.baujahr) >= 2015 ? '556f_neubau' : '')), qn.faktor_ohne, markt);
@@ -1437,7 +1441,7 @@ async function mietspiegelAntwort(query, opts) {
               const vF = spanneFortschreiben(v, f);
               satz.ziel_prognose = { jahr: zj, rate, faktor: Math.round(f * 10000) / 10000, vergleich: { unten: vF.unten, mittel: vF.mittel, oben: vF.oben, ca: v.ca },
                 ziel_maximum: zielMaximum(vF, br, (qn.ausnahme || (Number(qn.baujahr) >= 2015 ? '556f_neubau' : '')), qn.faktor_ohne,
-                  markt ? { qm: Math.round(markt.qm * f * 100) / 100 } : null),   /* M1a · Marktmiete mit derselben Rate fortgeschrieben */
+                  markt ? { qm: Math.round(markt.qm * f * 100) / 100 } : null),   /* M1a · Marktmiete mit derselben Rate fortgeschrieben (v7410 nur Einordnung) */
                 pfad: Number(qn.ist_qm) > 0 ? kappungsPfad({ ist_qm: Number(qn.ist_qm), vgl_qm: v.oben, rate_pct: rate.pct, wfl: Number(qn.wfl) || 0,
                   kappung_pct: Number(qn.kappung_pct) || 20, monate: (zj - jahr) * 12, erste_ab_monat: Number(qn.erste_ab_monat) || 0 }) : null };
             }
@@ -1476,7 +1480,7 @@ const RASTER_BJ = [1915, 1935, 1955, 1970, 1980, 1990, 2000, 2010, 2020], RASTER
 router.get('/mietspiegel/raster', async (req, res) => {
   try {
     const basis = Object.assign({}, req.query || {});
-    ['baujahr', 'wfl', 'wfl_objekt', 'mod_punkte', 'zieljahr', 'ist_qm', 'markt_qm'].forEach((k) => { delete basis[k]; });
+    ['baujahr', 'wfl', 'wfl_objekt', 'mod_punkte', 'zieljahr', 'ist_qm', 'markt_qm', 'markt_von', 'markt_bis', 'markt_anzahl', 'markt_umkreis_km'].forEach((k) => { delete basis[k]; });
     const zeilen = [];
     let quelle = null, etikett = null, herkunft = null, genauigkeit = null, stand = null, gemeinde = null;
     for (const bj of RASTER_BJ) {
