@@ -458,7 +458,7 @@ async function wohnung_bewerten(ctx, args) {
     const g2 = await D.mbJson('/geocode', { address: [adr.plz, adr.ort].filter(Boolean).join(' ') }).catch(() => null);
     if (g2 && zahl(g2.lat) != null && zahl(g2.lon) != null) mpunkt = { lat: zahl(g2.lat), lon: zahl(g2.lon), ort: true };
   }
-  const angebotP = mpunkt ? D.mbJson('/markt/angebotsmiete', Object.assign({ lat: String(mpunkt.lat), lon: String(mpunkt.lon), type: (ang.objart || 'ETW').toLowerCase() },
+  const angebotP = mpunkt ? D.mbJson('/markt/angebotsmiete', Object.assign({ lat: String(mpunkt.lat), lon: String(mpunkt.lon), type: (ang.objart || 'ETW').toLowerCase(), ags: ag.ags },
     ang.wfl ? { area: String(ang.wfl) } : {}, ang.baujahr ? { year: String(ang.baujahr) } : {})).catch(() => null) : Promise.resolve(null);
   let karte = null;
   if (!(hausbild && hausbild.bild) && lat != null && lon != null) {
