@@ -2396,8 +2396,8 @@ function _renderPlanPane() {
        (Vorleser: „regulär …“) und die Notiz. landing-preise-3a: in der Preiszeile selbst brach er um (gemessen 1280). */
     if (billingCycle === 'monthly' && _ejm && key === _M.PLAN && Math.abs(p.price_monthly_eur - _M.MONATSPREIS) < 0.005) {
       priceLabel = DpErstjahr.eur(_M.ERSTER_PREIS) + ' €/Mo';
-      subPriceLabel = '<span class="plan-price-sub"><del class="plan-price-alt" style="margin-right:6px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">regulär </span>' +
-        DpErstjahr.eur(_M.MONATSPREIS) + ' €</del>' + _M.notiz() + '</span>';
+      subPriceLabel = '<span class="plan-price-sub"><del class="plan-price-alt" style="margin-right:8px;position:relative;display:inline-block;text-decoration:none;font-size:12.5px;font-weight:600"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">regulär </span>' +
+        DpErstjahr.eur(_M.MONATSPREIS) + ' €<span aria-hidden="true" style="position:absolute;left:-2px;right:-2px;top:50%;height:2.5px;margin-top:-1.25px;background:#D8564C;border-radius:2px;transform:rotate(-12deg);pointer-events:none;forced-color-adjust:none"></span></del>' + _M.notiz() + '</span>';
     }
 
     var bestseller = p.highlight ? '<span class="plan-bestseller">Beliebtestes Paket</span>' : '';   /* landing-preise-2 */
