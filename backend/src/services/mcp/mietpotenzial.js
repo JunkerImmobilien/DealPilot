@@ -95,7 +95,7 @@ function karte(z, mfh) {
     /* v7290 · Stufen je Wohnung fertig aus dem Kern: Ist, Mittel, Oberwert, Maximum (Investor), Grund in Worten */
     stufen: !gew && (vg.qm || z.ziel) ? { ist_qm: leer ? null : z.ist_qm, mittel_qm: vg.mittel || null, oberwert_qm: vg.oben || vg.qm || null,
       maximum_qm: z.ziel ? z.ziel.qm : (vg.oben || vg.qm || null), zulaessig_qm: leer ? null : zl.qm,
-      maximum_text: z.ziel ? 'Neuvermietung, ' + (z.mietpreisbremse && z.mietpreisbremse.gilt ? 'Vergleichsmiete plus 10 % (Mietpreisbremse)' : 'frei vereinbar, DealPilot rechnet mit dem Oberwert') : 'Oberwert' } : null,
+      maximum_text: z.ziel ? 'Neuvermietung, ' + (z.mietpreisbremse && z.mietpreisbremse.gilt ? 'Vergleichsmiete plus 10 % (Mietpreisbremse)' : 'frei vereinbar, keine Mietpreisbremse am Ort') : 'Oberwert' } : null,
     grund_text: GRUND[leer ? 'leer' : (gew ? 'gewerbe' : (zl.grund || ''))] || null,
     hinweise: (zl.hinweise || []).slice(0, 4)
   };
@@ -150,7 +150,7 @@ async function mietpotenzial_objekt(ctx, a) {
   const d = r.o.data;
   const karten = r.zeilen.map((z) => karte(z, r.mfh));
   let ov = null;
-  try { ov = await D.ortsvergleich({ plz: d.plz, ort: d.ort, str: d.str, hnr: d.hnr, ags: d._potenzial && String(d._potenzial.plz) === String(d.plz || '') ? d._potenzial.ags : null,
+  try { ov = await D.ortsvergleich({ userId: ctx.userId, plz: d.plz, ort: d.ort, str: d.str, hnr: d.hnr, ags: d._potenzial && String(d._potenzial.plz) === String(d.plz || '') ? d._potenzial.ags : null,
     objart: d.objart, baujahr: d.baujahr }, karten); } catch (e) { ov = null; }
   let csv = null;
   try {

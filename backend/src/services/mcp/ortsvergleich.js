@@ -13,7 +13,9 @@
 function mbr() { return require('../../routes/marktbericht'); }
 const STANDARD = {
   mbJson: async (pfad, q) => { const r = await mbr().mbHolen(pfad, q); return r && r.status === 200 ? r.data : null; },
-  ags: (a, d) => require('./mietspiegel')._ags(a, d)
+  ags: (a, d) => require('./mietspiegel')._ags(a, d),
+  /* Art, Stand und Gültigkeit des Mietspiegels: dieselbe Route wie das Werkzeug mietspiegel (nur freie Werte) */
+  mietspiegelKopf: async (userId, ags) => { const M = require('./mietspiegel'); const s = await M.routeHolen(userId, [['ags', ags]]); return s ? M._mietspiegelKopf(s) : null; }
 };
 let D = Object.assign({}, STANDARD);
 function _setzeDeps(x) { D = Object.assign({}, STANDARD, x || {}); }
@@ -49,6 +51,7 @@ async function ortsvergleich(o, karten) {
     o.plz ? D.mbJson('/zensus/fortgeschrieben', zq).catch(() => null) : Promise.resolve(null),
     adresse ? D.mbJson('/geocode', { address: adresse }).catch(() => null) : Promise.resolve(null)
   ]);
+  const kopf = ag && ag.ags && o.userId ? await D.mietspiegelKopf(o.userId, ag.ags).catch(() => null) : null;
   const lat = geo && zahl(geo.lat), lon = geo && zahl(geo.lon);
   const art = String(o.objart || 'ETW').toLowerCase();
   const markt = lat != null && lon != null ? await D.mbJson('/markt/angebotsmiete', Object.assign({ lat: String(lat), lon: String(lon), type: art === 'mfh' ? 'etw' : art },
@@ -60,9 +63,10 @@ async function ortsvergleich(o, karten) {
   const kap = schnell && schnell.kappung && schnell.kappung.pct != null ? schnell.kappung.pct : k0.kappung_pct;
   const bremseGilt = mb ? !!mb.gilt : (wohn.some((k) => k.mietpreisbremse === true) ? true : (wohn.some((k) => k.mietpreisbremse === false) ? false : null));
   const v0 = (wohn.find((k) => k.vergleichsmiete && k.vergleichsmiete.herkunft) || {}).vergleichsmiete || {};
-  const ms = mietspiegelArt(v0.herkunft);
+  let ms = mietspiegelArt(v0.herkunft);
+  if (kopf && (kopf.art === 'qualifiziert' || kopf.art === 'einfach')) ms = { art: kopf.art, text: kopf.art_text + (kopf.stand ? ', Stand ' + kopf.stand : '') + (kopf.gueltig_bis ? ', gültig bis ' + kopf.gueltig_bis : '') };
   const ort = {
-    gemeinde: (schnell && schnell.einwohner && schnell.einwohner.gebiet) || o.ort || null,
+    gemeinde: o.ort || (schnell && schnell.einwohner && schnell.einwohner.ebene === 'gemeinde' ? schnell.einwohner.gebiet : null) || null,
     kappungsgrenze: kap != null ? { pct: kap, text: 'Mieterhöhung im Bestand höchstens ' + kap + ' % in drei Jahren (§ 558 Abs. 3 BGB)' + (kap === 15 ? ', abgesenkt per Landesverordnung' : '') } : null,
     mietpreisbremse: bremseGilt == null ? null : { gilt: bremseGilt, bis: mb && mb.bis ? datumDe(mb.bis) : null,
       text: bremseGilt ? 'Mietpreisbremse gilt' + (mb && mb.bis ? ' bis ' + datumDe(mb.bis) : '') + ': bei Neuvermietung höchstens Vergleichsmiete plus 10 % (§ 556d BGB)'
@@ -76,7 +80,7 @@ async function ortsvergleich(o, karten) {
   const oben = mittelwert(wohn.map((k) => k.vergleichsmiete && zahl(k.vergleichsmiete.oberwert_qm || k.vergleichsmiete.qm)));
   if (oben) karte.push({ art: 'vergleichsmiete', titel: 'Ortsübliche Vergleichsmiete', eur_qm: mittel ? r2(mittel) : null, oben_eur_qm: r2(oben),
     wert_text: (mittel ? 'Mittel ' + de(mittel) + ' · ' : '') + 'Oberwert ' + de(oben) + ' €/m²' + (wohn.length > 1 ? ' (Durchschnitt der Wohnungen)' : ''),
-    herkunft: ms.text + (v0.herkunft && ms.art !== 'keiner' ? '. ' + v0.herkunft : '') });
+    herkunft: v0.herkunft && ms.art !== 'keiner' && String(v0.herkunft).indexOf(ms.text) !== 0 ? ms.text + '. ' + v0.herkunft : (v0.herkunft || ms.text) });
   if (zensus && zensus.available && zahl(zensus.qm) > 0) karte.push({ art: 'zensus', titel: 'Zensus 2022, fortgeschrieben', eur_qm: r2(zahl(zensus.qm)),
     wert_text: de(zensus.qm) + ' €/m²', herkunft: 'Bestandsmieten laut Zensus 2022, fortgeschrieben mit dem Mietenindex' + (zensus.etikett ? ' (' + zensus.etikett + ')' : '') });
   if (markt && markt.verfuegbar && zahl(markt.median_eur_qm) > 0) karte.push({ art: 'markt', titel: 'Aktueller Marktdurchschnitt', eur_qm: r2(markt.median_eur_qm),

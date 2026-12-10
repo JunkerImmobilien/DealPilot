@@ -419,10 +419,11 @@ console.log('L  v7290: Ort, Vergleich mit Herkunft, Stufen je Wohnung, Leerstand
     if (pfad === '/zensus/fortgeschrieben') return { available: true, qm: 6.71, etikett: 'Gemeinde' };
     if (pfad === '/geocode') return { lat: 52.11, lon: 8.67 };
     if (pfad === '/markt/angebotsmiete') return { verfuegbar: true, median_eur_qm: 7.31, q25_eur_qm: 6.5, q75_eur_qm: 8.2, anzahl: 69, umkreis_m: 2000 };
-    return null; } });
-  const ov = await OVm.ortsvergleich({ plz: '32052', ort: 'Herford', str: 'Musterallee', hnr: '1', objart: 'MFH', baujahr: 1965 }, r.einheiten);
+    return null; }, mietspiegelKopf: async () => ({ art: 'einfach', art_text: 'einfacher Mietspiegel (§ 558c BGB)', stand: '01.01.2025', gueltig_bis: '31.12.2026' }) });
+  const ov = await OVm.ortsvergleich({ userId: U1, plz: '32052', ort: 'Herford', str: 'Musterallee', hnr: '1', objart: 'MFH', baujahr: 1965 }, r.einheiten);
   const art = ov.karten.map((k) => k.art).join(',');
   ok(ov.ort.kappungsgrenze.pct === 20 && ov.ort.mietpreisbremse.gilt === false && /frei vereinbar/.test(ov.ort.mietpreisbremse.text) && ov.ort.gemeinde === 'Herford', 'Ort: Kappung 20 %, keine Bremse, frei vereinbar');
+  ok(ov.ort.mietspiegel.art === 'einfach' && /einfacher Mietspiegel \(§ 558c BGB\), Stand 01\.01\.2025, gültig bis 31\.12\.2026/.test(ov.ort.mietspiegel.text), 'Art des Mietspiegels mit Stand und Gültigkeit aus der Mietspiegel-Route');
   ok(art === 'vergleichsmiete,zensus,markt,erlaubt', 'Karten: Vergleichsmiete, Zensus, Marktdurchschnitt, was du nehmen darfst (' + art + ')');
   ok(ov.karten.every((k) => k.herkunft && k.herkunft.length > 8), 'jede Karte trägt ihre Herkunft');
   const kt = JSON.stringify(ov);
