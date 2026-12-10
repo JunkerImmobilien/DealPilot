@@ -285,7 +285,7 @@ for (const f of REF.faelle) {
   const html = RR.result && RR.result.contents && RR.result.contents[0].text;
   ok(!!html && /e\.zielrendite && e\.zielrendite\.text/.test(html) && /Zielrendite<\/div>/.test(html) && /v7\d\d0/.test(QC.UI_URI),
     'v7340 Karte „So gerechnet“ zeigt die Zielrendite mit Herkunft (' + QC.UI_URI + ')');
-  ok(!!html && /function szenarien\(z\)/.test(html) && /karte\('szen'/.test(html) && /e\.ist_beim_uebernehmen/.test(html) && QC.UI_URI.indexOf('v7370') > 0,
+  ok(!!html && /function szenarien\(z\)/.test(html) && /karte\('szen'/.test(html) && /e\.ist_beim_uebernehmen/.test(html) && /quickcheck-v7(370|420)\.html/.test(QC.UI_URI),
     'v7370 Ansicht: Karte Szenarien (Ist, Bestand, Neuvermietung) mit Herkunft je Spalte und Hinweis zum Übernehmen (' + QC.UI_URI + ')');
   QC._setzeDeps(Object.assign({}, basisDeps, { profil: async () => PROFIL }));
 }

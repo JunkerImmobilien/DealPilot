@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/quickcheck-v7370.html';   /* v7370 · Karte Szenarien (Ist, Bestand möglich, Neuvermietung denkbar) und Ist beim Übernehmen · v7340 · So gerechnet nennt die Zielrendite und ihre Herkunft · v7330 · Mietpotenzial bei Leerstand getrennt (Bestand, Neuvermietung leer, zusammen) · v7320a · So gerechnet ohne Doppelung bei den eigenen Angaben · v7320 · beides zusammen · v7300 · So gerechnet (Herkunft, Annahmen, Marktpreisindikation, Löschdatum) · v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
+const UI_URI = 'ui://dealpilot/quickcheck-v7420.html';   /* v7420 · Neu rechnen als Knopf statt Absenden (Sandbox ohne allow-forms), Vorgang geht mit, Score-Kreis in Hex · v7370 · Karte Szenarien (Ist, Bestand möglich, Neuvermietung denkbar) und Ist beim Übernehmen · v7340 · So gerechnet nennt die Zielrendite und ihre Herkunft · v7330 · Mietpotenzial bei Leerstand getrennt (Bestand, Neuvermietung leer, zusammen) · v7320a · So gerechnet ohne Doppelung bei den eigenen Angaben · v7320 · beides zusammen · v7300 · So gerechnet (Herkunft, Annahmen, Marktpreisindikation, Löschdatum) · v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
 const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
 
 const rk = () => require('../rechenkerne');
@@ -458,6 +458,12 @@ async function quickcheck_auswertung(ctx, args, opt) {
   if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
   const erg0 = ergebnisBauen({ akqVorgang, a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, zielrendite, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
     bestand: !!(opt && opt.bestand), mieteAngenommen, mietVorgang, istUebernahme: mv && mv.gelesen ? mv.ist_uebernahme : null });
+  /* v7420 · was die Ansicht beim Neurechnen („Annahmen ändern“, Lageklasse) wieder mitschickt: Angaben, die kein Feld der Maske sind.
+     Vorher fielen sie weg, und mit dem Akquise-Vorgang verschwand die Marktspanne aus dem Ergebnis. */
+  erg0.weiter_argumente = {};
+  [['akquise_vorgang', akqVorgang], ['einlesen_vorgang', mietVorgang && mietVorgang !== akqVorgang ? mietVorgang : null], ['objekt_id', objektId],
+    ['cashflow_ziel_monat', zahl(argsRoh.cashflow_ziel_monat)], ['nicht_umlagefaehig_jahr', zahl(argsRoh.nicht_umlagefaehig_jahr)]]
+    .forEach(([k, v]) => { if (v != null && v !== '') erg0.weiter_argumente[k] = v; });
   /* v7370 · zwei Szenarien neben dem Ist (Bestand möglich, Neuvermietung denkbar), dieselben Kerne mit der Miete des Szenarios */
   erg0.szenarien = szenarienAus({ QA, Q: K.QcHeuristik, i, mp, D, kp, san: zahl(a.sanierung) || 0, sc, knkPct, scoreBei, cf0Opt,
     pot: vwObj && vwObj.potenzial ? vwObj.potenzial : null, objektId: objektId, bestandObjekt: !!(opt && opt.bestand) });

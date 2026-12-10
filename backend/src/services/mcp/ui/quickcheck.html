@@ -169,13 +169,17 @@ button:disabled{opacity:.55;cursor:default}
   var FARBE = { gruen: 'var(--gruen)', gelb: 'var(--gold)', rot: 'var(--rot)' };
 
   /* ── Bausteine ── */
+  /* v7420 · Marcel 10.12.2026: „vorne ist keine farbe drin im kreis“. Der Bogen stand als stroke="var(--rot)" im SVG-Präsentationsattribut,
+     und var() gilt dort nicht in jeder Engine (Fallen CSS der Projektregeln): der Bogen blieb ohne Strich. Jetzt die Stufenfarbe aus ScoreTier als
+     Hex wie die Objektkarten (objekte.html), die Spur über style (CSS, dort wirkt var() überall). Statusfarben werden nie tokenisiert. */
+  var HEX = { gruen: '#3FA56C', gold: '#C9A84C', rot: '#B8625C', blau: '#3d6fa8', grau: '#8A8272', rand: '#e9e1cc' };
   function ring(score, stufe) {
     var r = 30, u = 2 * Math.PI * r, f = Math.max(0, Math.min(100, Number(score) || 0)) / 100;
-    var F = { top: 'var(--gruen)', green: 'var(--gruen)', gruen: 'var(--gruen)', gold: 'var(--gold)', red: 'var(--rot)', rot: 'var(--rot)' };
+    var F = { top: HEX.gruen, green: HEX.gruen, gruen: HEX.gruen, gold: HEX.gold, red: HEX.rot, rot: HEX.rot };
     var fs = stufe && stufe.farbe ? String(stufe.farbe) : '';
-    var farbe = F[fs] || (/^#[0-9a-f]{3,8}$/i.test(fs) ? fs : 'var(--gold)');
-    return '<svg width="78" height="78" viewBox="0 0 78 78" role="img" aria-label="Score ' + esc(Math.round(score)) + '"><circle cx="39" cy="39" r="' + r + '" fill="none" stroke="var(--rand)" stroke-width="7"/>'
-      + '<circle cx="39" cy="39" r="' + r + '" fill="none" stroke="' + esc(farbe) + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (u * f).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 39 39)"/>'
+    var farbe = F[fs] || (/^#[0-9a-f]{3,8}$/i.test(fs) ? fs : HEX.gold);
+    return '<svg width="78" height="78" viewBox="0 0 78 78" role="img" aria-label="Score ' + esc(Math.round(score)) + '"><circle cx="39" cy="39" r="' + r + '" fill="none" stroke="' + HEX.rand + '" style="stroke:var(--rand)" stroke-width="7"/>'
+      + '<circle class="bogen" cx="39" cy="39" r="' + r + '" fill="none" stroke="' + esc(farbe) + '" style="stroke:' + esc(farbe) + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (u * f).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 39 39)"/>'
       + '<text x="39" y="45" text-anchor="middle" style="font:700 21px \'Space Grotesk\',Inter,sans-serif;fill:var(--tx)">' + esc(Math.round(score)) + '</text></svg>';
   }
   function karte(id, titel, inhalt, klasse, ohneZoom) {
@@ -210,11 +214,11 @@ button:disabled{opacity:.55;cursor:default}
   /* Säulen (Mietpotenzial) */
   function saeulen(b, gross) {
     var W = 520, H = gross ? 300 : 200, unten = 44, oben = 28, n = b.length, bw = Math.min(110, (W - 40) / n - 24), max = Math.max.apply(null, b.map(function (x) { return x.betrag; })) || 1;
-    var farbe = { ist: '#8A8272', soll: 'var(--blau)', markt: 'var(--gruen)' };
+    var farbe = { ist: HEX.grau, soll: HEX.blau, markt: HEX.gruen };   /* v7420 · Hex statt var() im Attribut */
     var s = '<svg class="dia" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mietpotenzial">';
     b.forEach(function (x, i) {
       var cx = 20 + (W - 40) / n * (i + .5), h = (H - unten - oben) * x.betrag / max, y = H - unten - h;
-      s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="6" fill="' + (farbe[x.art] || 'var(--gold)') + '"/>'
+      s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="6" fill="' + (farbe[x.art] || HEX.gold) + '"/>'
         + '<text class="v" x="' + cx.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="middle">' + esc(x.wert) + (x.plus ? ' ' + esc(x.plus) : '') + '</text>'
         + '<text x="' + cx.toFixed(1) + '" y="' + (H - unten + 18) + '" text-anchor="middle">' + esc(x.titel) + '</text>';
     });
@@ -248,17 +252,17 @@ button:disabled{opacity:.55;cursor:default}
     var W = 520, H = gross ? 300 : 210, unten = 40, oben = 24, n = teile.length + 1, sw = (W - 40) / n, max = Math.max(c.miete || 0, Math.abs(c.cashflow || 0)) || 1;
     var y0 = function (v) { return oben + (H - unten - oben) * (1 - v / max); };
     var basis = H - unten, lauf = 0, s = '<svg class="dia" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cashflow im Jahr">';
-    s += '<line x1="10" x2="' + (W - 10) + '" y1="' + basis + '" y2="' + basis + '" stroke="var(--rand)"/>';
+    s += '<line x1="10" x2="' + (W - 10) + '" y1="' + basis + '" y2="' + basis + '" stroke="' + HEX.rand + '" style="stroke:var(--rand)"/>';
     var skala = (H - unten - oben) / max;
     teile.forEach(function (x, i) {
       var cx = 20 + sw * (i + .5), von = lauf, bis = lauf + x[1]; lauf = bis;
       var yA = basis - Math.max(von, bis) * skala, h = Math.abs(x[1]) * skala;
-      s += '<rect x="' + (cx - sw * .32).toFixed(1) + '" y="' + yA.toFixed(1) + '" width="' + (sw * .64).toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="4" fill="' + (x[1] >= 0 ? 'var(--gruen)' : 'var(--rot)') + '" opacity="' + (i === 0 ? 1 : .8) + '"/>'
+      s += '<rect x="' + (cx - sw * .32).toFixed(1) + '" y="' + yA.toFixed(1) + '" width="' + (sw * .64).toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="4" fill="' + (x[1] >= 0 ? HEX.gruen : HEX.rot) + '" opacity="' + (i === 0 ? 1 : .8) + '"/>'
         + '<text class="v" x="' + cx.toFixed(1) + '" y="' + (yA - 6).toFixed(1) + '" text-anchor="middle">' + esc((x[1] > 0 ? '' : '') + Math.round(x[1]).toLocaleString('de-DE')) + '</text>'
         + '<text x="' + cx.toFixed(1) + '" y="' + (basis + 16) + '" text-anchor="middle">' + esc(x[0]) + '</text>';
     });
     var cf = c.cashflow || 0, cx2 = 20 + sw * (n - .5), yC = cf >= 0 ? basis - cf * skala : basis, hC = Math.abs(cf) * skala;
-    s += '<rect x="' + (cx2 - sw * .32).toFixed(1) + '" y="' + yC.toFixed(1) + '" width="' + (sw * .64).toFixed(1) + '" height="' + Math.max(1, Math.min(hC, unten - 4 + (cf >= 0 ? hC : 0))).toFixed(1) + '" rx="4" fill="' + (cf >= 0 ? 'var(--gruen)' : 'var(--rot)') + '"/>'
+    s += '<rect x="' + (cx2 - sw * .32).toFixed(1) + '" y="' + yC.toFixed(1) + '" width="' + (sw * .64).toFixed(1) + '" height="' + Math.max(1, Math.min(hC, unten - 4 + (cf >= 0 ? hC : 0))).toFixed(1) + '" rx="4" fill="' + (cf >= 0 ? HEX.gruen : HEX.rot) + '"/>'
       + '<text class="v" x="' + cx2.toFixed(1) + '" y="' + (cf >= 0 ? yC - 6 : basis - 6).toFixed(1) + '" text-anchor="middle">' + esc(Math.round(cf).toLocaleString('de-DE') + ' €') + '</text>'
       + '<text x="' + cx2.toFixed(1) + '" y="' + (basis + 16) + '" text-anchor="middle" style="font-weight:600;fill:var(--tx)">Cashflow</text>';
     return s + '</svg>' + '<p class="fuss">Kosten: nicht umlagefähige Bewirtschaftung. Erstes Jahr vor Steuern, wie im Quick-Check. Ein Verlauf über die Jahre wird im Quick-Check nicht gerechnet.</p>';
@@ -537,7 +541,7 @@ button:disabled{opacity:.55;cursor:default}
       h += '<div class="mgrid">' + r[3].map(function (f) { return feldHtml(f, ein, eig, fl); }).join('') + '</div></section>';
     });
     h += '<p class="tipp">Zinsbindung, Mietsteigerung und Wertsteigerung kennt der Quick-Check nicht, sie gehen erst im Objekt ein.</p>'
-      + '<div class="mfuss"><button type="submit" class="p">Neu rechnen</button><button type="button" data-schliessen="1">Abbrechen</button></div><div id="maske-meldung"></div></form>';
+      + '<div class="mfuss"><button type="button" class="p" data-neu="1">Neu rechnen</button><button type="button" data-schliessen="1">Abbrechen</button></div><div id="maske-meldung"></div></form>';
     auf(h, false);
   }
   function reiterZeigen(name) {
@@ -562,18 +566,38 @@ button:disabled{opacity:.55;cursor:default}
     if (a.zustand === 'keine_angabe' && !(stand.e && stand.e.eigene && stand.e.eigene.indexOf('zustand') >= 0)) a.zustand = 'keine_angabe';
     return fehler.length ? null : a;
   }
-  inhalt.addEventListener('submit', function (ev) {
-    ev.preventDefault();
+  /* v7420 · Marcel 10.12.2026: „wenn ich annahmen ändere dann ändert sich das nicht“. Gemessen: „Neu rechnen“ war ein Absendeknopf, und
+     ein Formular im Sandbox-Rahmen ohne allow-forms sendet nicht ab. Das submit-Ereignis kommt dann gar nicht, kein Werkzeugaufruf, die
+     Ansicht bleibt stehen. Jetzt ein gewöhnlicher Knopf (Klick) und Enter im Feld, unabhängig vom Rahmen des Chats. Dazu gehen die
+     Vorgangsangaben des ersten Aufrufs mit (weiter_argumente: Akquise-Vorgang, Mieterliste, Objekt, Ziel-Cashflow, Marktpreisindikation),
+     sonst fiel nach dem Ändern die Marktspanne weg. */
+  inhalt.addEventListener('submit', function (ev) { ev.preventDefault(); neuRechnen(); });
+  inhalt.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target && ev.target.tagName === 'INPUT' && ev.target.closest('#maske')) { ev.preventDefault(); neuRechnen(); } });
+  function neuRechnen() {
     var a = maskeLesen(), m = document.getElementById('maske-meldung');
+    if (a) a = mitVorgang(a);
     if (!a) { var rf = inhalt.querySelector('.feld.fehlt [data-f]'), tf = rf && rf.closest('[data-tafel]'); if (tf) reiterZeigen(tf.getAttribute('data-tafel'));
       m.innerHTML = '<div class="meldung fehler">Bitte die rot markierten Felder prüfen (Grenzen wie im Quick-Check).</div>'; return; }
-    var b = inhalt.querySelector('button[type=submit]'); b.disabled = true; m.innerHTML = '<div class="meldung">Wird neu gerechnet …</div>';
+    var b = inhalt.querySelector('button[data-neu]'); if (b.disabled) return; b.disabled = true; m.innerHTML = '<div class="meldung">Wird neu gerechnet …</div>';
     Promise.resolve(werkzeug('quickcheck_auswertung', a)).then(function (r) {
       b.disabled = false; var j = ergebnis(r);
       if (j && j.art === 'quickcheck') { zu(); zeigen(j); window.scrollTo(0, 0); }
       else m.innerHTML = '<div class="meldung fehler">' + esc((j && j.hinweis) || 'Keine Antwort.') + '</div>';
-    }, function () { b.disabled = false; nachricht('Rechne den Quick-Check neu mit ' + JSON.stringify(a)).catch(function () {}); m.innerHTML = '<div class="meldung">Die Anfrage ging in den Chat.</div>'; });
-  });
+    }, function () { b.disabled = false; Promise.resolve(nachricht('Rechne den Quick-Check neu mit ' + JSON.stringify(a))).catch(function () {}); m.innerHTML = '<div class="meldung">Die Anfrage ging in den Chat.</div>'; });
+  }
+  /* v7420 · Vorgangsangaben des letzten Aufrufs: nur solange die Anschrift gleich bleibt (eine neue Anschrift hat eine andere Marktspanne) */
+  function mitVorgang(a) {
+    var e = stand.e || {}, w = e.weiter_argumente || {}, ein = e.eingaben || {};
+    var lageNeu = ['plz', 'ort', 'strasse', 'hausnummer'].some(function (k) { return a[k] != null && ein[k] != null && String(a[k]).trim().toLowerCase() !== String(ein[k]).trim().toLowerCase(); });
+    Object.keys(w).forEach(function (k) {
+      if (a[k] != null || w[k] == null || w[k] === '') return;
+      if (lageNeu && (k === 'akquise_vorgang' || k === 'marktbericht_report_id' || k === 'objekt_id')) return;
+      if (k === 'nicht_umlagefaehig_jahr' && a.nicht_umlagefaehig_prozent != null) return;
+      a[k] = w[k];
+    });
+    if (!lageNeu && a.marktbericht_report_id == null && !a.akquise_vorgang && e.marktpreisindikation && e.marktpreisindikation.report_id) a.marktbericht_report_id = e.marktpreisindikation.report_id;
+    return a;
+  }
 
   /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage) ── */
   function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
@@ -622,6 +646,7 @@ button:disabled{opacity:.55;cursor:default}
     if (b.getAttribute('data-schliessen')) return zu();
     if (b.getAttribute('data-gross')) { var g = GROSS[b.getAttribute('data-gross')]; if (g) auf('<h2>' + esc(g[0]) + '</h2>' + g[1](true), true); return; }
     if (b.getAttribute('data-maske')) return maske([]);
+    if (b.getAttribute('data-neu')) return neuRechnen();   /* v7420 */
     if (b.getAttribute('data-reiter')) return reiterZeigen(b.getAttribute('data-reiter'));   /* v7240 */
     if (b.getAttribute('data-hilfe')) { var hp = document.getElementById('hilfe-' + b.getAttribute('data-hilfe')); if (hp) { hp.hidden = !hp.hidden; b.setAttribute('aria-expanded', String(!hp.hidden)); } return; }
     /* v7140 · Demo Akquise Schritt 3 „Unterlagen dazu hochladen“: Hochlade-Link (Schwärzung auf dem Server), dann akquise_expose */
@@ -670,7 +695,7 @@ button:disabled{opacity:.55;cursor:default}
   function argumente() {
     var e = stand.e || {}, ein = e.eingaben || {}, eig = e.eigene || Object.keys(ein), a = {};
     eig.forEach(function (k) { if (ein[k] != null && ein[k] !== '') a[k] = ein[k]; });
-    return a;
+    return mitVorgang(a);   /* v7420 · Lageklasse und Marktpreisindikation behalten den Vorgang */
   }
 })();
 </script>
