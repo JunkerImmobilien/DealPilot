@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="landing-kopf.css?v=landing-kopf-e2-3">
 <link rel="stylesheet" href="dp2-teile.css?v=gold-hell-1">
 <link rel="stylesheet" href="dp2-live.css?v=landing-strecke-4">
+<link rel="stylesheet" href="landing-videoband.css?v=landing-start-1"><!-- landing-start-1 · Videoband oben -->
 <!-- landing-seo-7:schema-anfang · eine Entität (#organisation, #software, #website), erzeugt von scratchpad seo7/schema.cjs -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://dealpilot.immo/videothek.html#webseite","url":"https://dealpilot.immo/videothek.html","name":"Videothek: Erklärvideos zur Immobilienanalyse","description":"Alle DealPilot-Erklärvideos an einem Ort: der Überblick am Stück, die Basismodule und die Spezialthemen. Echte Bildschirmaufnahmen aus der App.","inLanguage":"de","isPartOf":{"@id":"https://dealpilot.immo/#website"},"about":{"@id":"https://dealpilot.immo/#software"},"publisher":{"@id":"https://dealpilot.immo/#organisation"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"DealPilot","item":"https://dealpilot.immo/"},{"@type":"ListItem","position":2,"name":"Videothek","item":"https://dealpilot.immo/videothek.html"}]}]}
@@ -99,6 +100,11 @@
       Fang mit dem Überblick an, lern die Basismodule kennen oder geh in den Spezialthemen ins Detail.</p>
     <div class="vt-zahlen" id="vtZahlen"></div>
   </div></section>
+  <!-- landing-start-1 · Marcel 10.12.2026: „oben dieselbe Slider-Leiste mit den Videos, darunter die Auflistung“. Dasselbe Band wie
+       auf der Startseite (landing-videoband.js), ein Klick öffnet das Video hier im Kino. -->
+  <section class="vb" data-videoband aria-label="Ausgewählte Videos"><div class="wrap vb-kopf">
+      <div><div class="eye">Ausgewählt · zum Einstieg</div><b class="vb-h">Die wichtigsten Videos, <span class="ac">einmal durchgeblättert.</span></b></div></div>
+    <div class="vb-bahn"></div></section>
   <div class="vt-leiste sec-dark"><div class="wrap" id="vtLeiste"></div></div>
   <section class="sec-dark" style="padding:0 0 90px"><div class="wrap" id="vtRoot">
     <p class="vt-leer">Die Videothek wird geladen …</p>
@@ -135,6 +141,7 @@
 <script src="dp2.js?v=landing-seo-7"></script>
 <script src="landing-kopf.js?v=landing-kopf-e2-3"></script>
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->
-<script src="dp2-live.js?v=landing-videothek-31"></script>
+<script src="dp2-live.js?v=landing-start-1"></script>
+<script src="landing-videoband.js?v=landing-start-1"></script><!-- landing-start-1 -->
   <script src="assets/umgebung.js?v=v1644"></script><!-- v1644 · Landing zeigt auf DIE App, in der sie steht -->
 </body></html>

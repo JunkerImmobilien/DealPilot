@@ -1,0 +1,73 @@
+/* landing-start-1 (10.12.2026) · Videoband unter dem Hero und oben in der Videothek, Vorschau im Abschnitt
+   „In Claude und ChatGPT“. Nur Tokens aus dp2.css (Whitelabel-Pflicht, kein Gold-Literal). Gebaut von landing-videoband.js. */
+
+/* ── Band ─────────────────────────────────────────────────────────────── */
+.vb{position:relative;background:linear-gradient(180deg,var(--ob0),var(--ob1));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 0 28px;overflow:hidden}
+.vb-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:18px}
+.vb-kopf .eye{margin:0 0 9px}
+.vb-h{display:block;font:600 clamp(19px,2vw,24px)/1.2 var(--disp);color:#fff;letter-spacing:-.01em}
+.vb-h .ac{color:var(--gdh)}
+.vb-alle{display:inline-flex;align-items:center;gap:8px;font:700 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gdh);border:1px solid var(--line);padding:10px 14px;white-space:nowrap;transition:border-color .2s,background .2s}
+.vb-alle:hover,.vb-alle:focus-visible{border-color:var(--gdh);background:rgba(255,255,255,.03)}
+.vb-bahn{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%)}
+.vb-bahn:active{cursor:grabbing}
+.vb-zug{display:flex;gap:20px;width:max-content;padding:6px 0 4px;will-change:transform}
+.vb:not(.bereit) .vb-bahn{min-height:236px}
+.vb-k{flex:0 0 auto;width:300px;display:flex;flex-direction:column;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;user-select:none}
+.vb-b{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--stub);border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 18px 34px -22px rgba(0,0,0,.9);transition:border-color .25s,transform .35s var(--e-weich),box-shadow .35s}
+.vb-b::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,5,5,.42));pointer-events:none}
+.vb-b img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--e-weich),filter .3s;filter:saturate(.92)}
+.vb-t{display:flex;flex-direction:column;gap:5px;padding:11px 2px 0}
+.vb-t small{display:flex;justify-content:space-between;gap:10px;font:700 9.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gdh)}
+.vb-t small span + span{color:var(--ddk);letter-spacing:.06em}
+.vb-t b{font:600 14.5px/1.3 var(--disp);color:#fff;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;transition:color .2s}
+.vb-k:hover .vb-b,.vb-k:focus-visible .vb-b{border-color:var(--gdh);transform:translateY(-4px);box-shadow:0 24px 40px -22px rgba(0,0,0,.95)}
+.vb-k:hover .vb-b img,.vb-k:focus-visible .vb-b img{transform:scale(1.04);filter:none}
+.vb-k:hover .vb-t b,.vb-k:focus-visible .vb-t b{color:var(--gdh)}
+.vb-k:focus-visible{outline:2px solid var(--gdh);outline-offset:4px}
+.vb-fuss{margin-top:16px;font:500 11px/1.5 var(--mono);color:var(--ddk);letter-spacing:.02em}
+@media(max-width:620px){
+  .vb{padding:24px 0 22px}
+  .vb-k{width:224px}
+  .vb-zug{gap:14px}
+  .vb-t b{font-size:13.5px}
+  .vb:not(.bereit) .vb-bahn{min-height:184px}
+  .vb-kopf{align-items:flex-start}
+}
+/* weniger Bewegung: von Hand schieben */
+.n6-ruhig .vb-bahn,.vb-ruhig .vb-bahn{overflow-x:auto;cursor:auto;scroll-snap-type:x mandatory;-webkit-mask-image:none;mask-image:none}
+.n6-ruhig .vb-k{scroll-snap-align:start}
+@media (prefers-reduced-motion: reduce){.vb-bahn{overflow-x:auto;cursor:auto;-webkit-mask-image:none;mask-image:none}.vb-zug{transform:none!important}}
+
+/* Videothek-Seite: das Band zwischen Kopf und Liste */
+.vt-seite .vb{border-top:0}
+
+/* ── „In Claude und ChatGPT“ auf der Startseite ───────────────────────── */
+#claude.cg-neu .cg-g{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:54px}
+#claude .cg-fenster{background:var(--ob);border:1px solid rgba(20,18,15,.18);box-shadow:0 40px 70px -40px rgba(20,18,15,.55),0 2px 0 rgba(255,255,255,.5) inset}
+#claude .cg-leiste{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--ob0);border-bottom:1px solid var(--line);font:700 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ddk)}
+#claude .cg-leiste i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16)}
+#claude .cg-leiste b{margin-left:6px;color:var(--mdk);font-weight:700}
+#claude .cg-leiste .cg-verb{margin-left:auto;display:inline-flex;align-items:center;gap:7px;color:var(--grnh)}
+#claude .cg-leiste .cg-verb::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--grnh);box-shadow:0 0 0 3px rgba(91,217,142,.18)}
+#claude .cg-fenster .lbf{border:0;box-shadow:none}
+#claude .cg-fenster .cg-b{border:0;padding:0;max-height:460px}
+#claude .cg-hinweis{margin:12px 2px 0;font:500 11px/1.5 var(--mono);color:var(--mut)}
+#claude .cg-kap{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+#claude .cg-kap a{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.04em;color:var(--inkm);border:1px solid var(--cream-line);background:#fff;padding:7px 9px;text-decoration:none;transition:border-color .2s,color .2s}
+#claude .cg-kap a:hover,#claude .cg-kap a:focus-visible{border-color:var(--gd);color:var(--ink)}
+#claude .cg-kap a span{color:var(--gdi);margin-right:6px}
+@media(max-width:900px){#claude.cg-neu .cg-g{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* Vorschau über dem Bild des Films */
+.lbf-vorschau{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease;pointer-events:none;background:#000}
+.lbf-start.spielt .lbf-vorschau{opacity:1}
+.lbf-start.spielt .lbf-play{transform:scale(.8);opacity:.0}
+.lbf-play{transition:transform .35s var(--e-weich),opacity .3s}
+.lbf-live{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:7px;font:700 9.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(5,5,5,.7);padding:6px 9px;opacity:0;transition:opacity .3s}
+.lbf-live i{width:7px;height:7px;border-radius:50%;background:var(--rd)}
+.lbf-start.spielt .lbf-live{opacity:1}
+.lbf-start.spielt .lbf-live i{animation:vbpuls 1.4s ease-in-out infinite}
+@keyframes vbpuls{50%{opacity:.25}}

@@ -1,0 +1,87 @@
+/* landing-start-1 (10.12.2026) · Startseite: Million im Hero, PDF-Schau (Hero und Ergebnis der Startbahn),
+   Berichtsseiten der Startbahn. Nur Tokens aus dp2.css (Whitelabel-Pflicht), Statusfarben bleiben fest. */
+
+/* ── Hero: amtliche Datenpunkte ───────────────────────────────────────── */
+.hero-amtlich{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:18px 0 0;padding:9px 14px;max-width:600px;
+  border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--gd) 11%,transparent),transparent);color:var(--mdk);font:500 14px/1.35 var(--body)}
+.hero-amtlich b{font:700 17px/1.2 var(--disp);color:var(--gdh);letter-spacing:-.01em}
+.hero-amtlich .ha-p{width:8px;height:8px;border-radius:50%;background:var(--grnh);box-shadow:0 0 0 4px rgba(91,217,142,.16);flex:0 0 auto}
+.hero-amtlich .ha-z{margin-left:4px;padding-left:12px;border-left:1px solid var(--line);font:600 10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ddk)}
+.hero-amtlich + .hbeleg{margin-top:16px}
+@media(max-width:1179.98px){.hero-amtlich .ha-z{flex-basis:100%;border-left:0;margin-left:0;padding-left:18px}}
+@media(max-width:620px){.hero-amtlich{font-size:13px;padding:10px 12px}.hero-amtlich b{font-size:15.5px}}
+
+/* ── PDF-Schau ────────────────────────────────────────────────────────── */
+.n6-pdf{display:flex;flex-direction:column;background:#2b2a27;border:1px solid rgba(0,0,0,.4);box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.04) inset;
+  color:#fff;text-decoration:none;overflow:hidden;cursor:pointer}
+.n6-pdf-kopf{display:flex;align-items:center;gap:11px;padding:10px 12px;background:#1b1a18;border-bottom:1px solid rgba(255,255,255,.07);flex:0 0 auto}
+.n6-pdf-ico{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:36px;background:#fff;color:#B8625C;font:800 8.5px/1 var(--mono);letter-spacing:.04em;
+  clip-path:polygon(0 0,72% 0,100% 22%,100% 100%,0 100%);box-shadow:inset 0 -9px 0 #B8625C;padding-bottom:6px}
+.n6-pdf-name{min-width:0;display:flex;flex-direction:column;gap:3px}
+.n6-pdf-name b{font:600 14px/1.2 var(--disp);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n6-pdf-name small{font:600 9.5px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.n6-pdf-seite{margin-left:auto;flex:0 0 auto;font:600 10px/1 var(--mono);letter-spacing:.06em;color:rgba(255,255,255,.62);background:rgba(255,255,255,.07);padding:6px 8px}
+.n6-pdf-seite b{color:#fff}
+.n6-pdf-fenster{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;padding:0 18px;
+  background:radial-gradient(120% 60% at 50% 0,#3b3935,#2b2a27 70%)}
+.n6-pdf-stapel{display:flex;flex-direction:column;gap:14px;padding:16px 0;will-change:transform}
+.n6-pdf-stapel img{display:block;width:100%;height:auto;background:#fff;box-shadow:0 12px 28px -12px rgba(0,0,0,.7)}
+.n6-pdf-fuss{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#1b1a18;border-top:1px solid rgba(255,255,255,.07);
+  font:600 10px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);flex:0 0 auto}
+.n6-pdf-fuss b{color:var(--gdh);font-weight:700}
+.n6-pdf:hover .n6-pdf-fuss b,.n6-pdf:focus-visible .n6-pdf-fuss b{text-decoration:underline;text-underline-offset:3px}
+.n6-pdf:focus-visible{outline:2px solid var(--gdh);outline-offset:3px}
+
+/* Hero: das PDF steht über den zwei Scores, gleiche Fläche, keine Verschiebung */
+.n6-hk .n6-pdf-hero{position:absolute;left:3%;right:3%;top:50%;height:min(560px,74vh);margin-top:calc(min(560px,74vh) / -2);z-index:14}
+.n6-hk .n6-hk-zwei{transition:filter .5s ease,opacity .5s ease}
+.n6-hk.pdf-auf .n6-hk-zwei{filter:blur(2px) saturate(.6);opacity:.35}
+@media(max-width:1179.98px){.n6-hk .n6-pdf-hero{left:0;right:0;top:0;bottom:0;height:auto;margin-top:0}}
+
+/* ── Startbahn: Blätter wie echte Berichtsseiten ──────────────────────── */
+.n6-sb .n6-ablage{height:520px}
+.n6-doc{border-radius:1px;background:linear-gradient(180deg,#fff,#fdfbf6);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 26px 50px -26px rgba(20,18,15,.55),0 2px 6px rgba(20,18,15,.08)}
+.n6-doc::after{content:"";position:absolute;right:0;top:0;width:22px;height:22px;background:linear-gradient(225deg,var(--cream2) 50%,#e6dfcf 50%);box-shadow:-2px 2px 4px rgba(20,18,15,.08)}
+.n6-doc .pp-kopf{display:flex;align-items:center;gap:9px;margin:-2px 0 11px;padding-bottom:9px;border-bottom:2px solid #1b1813}
+.n6-doc .pp-siegel{flex:0 0 auto;width:22px;height:22px;border:1.5px solid var(--gd);border-radius:50%;position:relative}
+.n6-doc .pp-siegel::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--gd);opacity:.35}
+.n6-doc .pp-amt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.n6-doc .pp-amt b{font:700 10.5px/1.15 var(--disp);letter-spacing:.02em;color:#1b1813;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n6-doc .pp-amt small{font:500 8.5px/1.2 var(--mono);letter-spacing:.04em;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n6-doc .pp-felder{margin-top:6px}
+.n6-doc .pp-fuss{display:flex;justify-content:space-between;margin-top:10px;padding-top:7px;border-top:1px solid #e6dfcf;font:500 8.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.n6-doc .pp-balken{position:relative;display:flex;align-items:flex-end;gap:6px;height:58px;margin:8px 0 18px;padding:0 2px;border-bottom:1px solid #cfc5ad}
+.n6-doc .pp-balken i{flex:1;background:#ddd3bd}
+.n6-doc .pp-balken i.h{background:var(--gd)}
+.n6-doc .pp-balken span{position:absolute;left:0;bottom:-14px;font:500 8px/1 var(--mono);color:var(--mut);letter-spacing:.03em}
+.n6-doc .pp-skala{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin:8px 0 6px}
+.n6-doc .pp-skala i{font:700 8.5px/16px var(--mono);font-style:normal;text-align:center;color:#fff}
+.n6-doc .pp-skala .s0{background:#1f8a4c}.n6-doc .pp-skala .s1{background:#3FA56C}.n6-doc .pp-skala .s2{background:#7cbf4a}
+.n6-doc .pp-skala .s3{background:#b5cf3c}.n6-doc .pp-skala .s4{background:#e8d23a;color:#1b1813}.n6-doc .pp-skala .s5{background:#f0b43a;color:#1b1813}
+.n6-doc .pp-skala .s6{background:#ec8a35}.n6-doc .pp-skala .s7{background:#D8564C}.n6-doc .pp-skala .s8{background:#B8625C}
+.n6-doc .pp-skala i.an{outline:2px solid #1b1813;outline-offset:1px;position:relative;z-index:1}
+.n6-doc .pp-tab{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:3px;margin:8px 0 6px}
+.n6-doc .pp-tab i{height:9px;background:#efe9dc}
+.n6-doc .pp-tab i:nth-child(-n+3){background:#1b1813;opacity:.8}
+.n6-doc .pp-zeilen{display:grid;gap:5px;margin:8px 0 6px}
+.n6-doc .pp-zeilen i{height:5px;background:#ece5d4}
+.n6-doc .pp-zeilen i.k{width:58%}
+@media(max-width:620px){.n6-sb .n6-ablage{height:470px}}
+
+/* ── Startbahn: Ergebnis ──────────────────────────────────────────────── */
+.n6-ergebnis{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center;max-width:1120px;margin:56px auto 0;padding-top:46px;border-top:1px solid var(--cream-line)}
+.n6-erg-text h3{font-size:clamp(23px,2.6vw,32px);line-height:1.15;margin:12px 0 12px;hyphens:manual;-webkit-hyphens:manual}
+.n6-erg-text p{color:var(--inkm);margin:0 0 14px}
+.n6-erg-liste{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
+.n6-erg-liste li{position:relative;padding-left:22px;font-size:14.5px;color:var(--inkm)}
+.n6-erg-liste li::before{content:"";position:absolute;left:2px;top:7px;width:9px;height:5px;border-left:1.6px solid #3FA56C;border-bottom:1.6px solid #3FA56C;transform:rotate(-45deg)}
+.n6-erg-stand{font:600 10.5px/1.4 var(--mono)!important;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)!important}
+.n6-erg-stand .fertig{display:none;color:#1b5e3a}
+.n6-ergebnis.an .n6-erg-stand .warte{display:none}
+.n6-ergebnis.an .n6-erg-stand .fertig{display:inline}
+.n6-erg-pdf{position:relative;height:560px}
+.n6-erg-pdf .n6-pdf{height:100%;transition:filter .6s ease,opacity .6s ease,transform .6s var(--e-weich)}
+.n6-ergebnis:not(.an) .n6-erg-pdf .n6-pdf{filter:grayscale(1) brightness(1.05);opacity:.38;transform:scale(.97);pointer-events:none}
+.n6-erg-pdf:empty{background:var(--cream2);border:1px dashed var(--cream-line)}
+@media(max-width:900px){.n6-ergebnis{grid-template-columns:minmax(0,1fr);gap:26px;margin-top:40px;padding-top:34px}.n6-erg-pdf{height:470px}}
+@media (prefers-reduced-motion: reduce){.n6-pdf-stapel{transform:none!important}.n6-pdf-fenster{overflow-y:auto}}
