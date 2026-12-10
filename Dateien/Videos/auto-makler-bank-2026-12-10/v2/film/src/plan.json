@@ -1,0 +1,48 @@
+{
+ "_": "Zeitplan „Vom Auto bis zur Bank“ v2: Szene, Dauer s, Sprechtakes [take, Einsatz s, Untertitel im Bild, Sprecher], Geräusch, Platz (KI-Clip mit Marcel; clip null = Tafel in der Vorschau). Marcel: Stimmklon, nur freigegebener Wortlaut. Maklerin und Bank: Higgsfield-Vorlagestimmen aus v1. Keine Musik.",
+ "texte": {
+  "mist": "Ach Mist, gar nicht vorbereitet. Und gleich schon der Besichtigungstermin. Mal schnell im DealPilot die Unterlagen prüfen.",
+  "sprach": "Mach mir mal schnell einen Quick-Check von dem Objekt und sag mir, welches Potenzial es hat, welchen Zielkaufpreis ich anstreben sollte und welche Argumente ich bei der Besichtigung bringen kann.",
+  "m1": "Gut begründet. Dann bekommen Sie den Zuschlag.",
+  "b1": "Möglich. Wenn der Wert dann steht, bewerten wir neu.",
+  "v11": "Vom Auto bis zur Bank. Mit DealPilot.",
+  "t8": "Erst prüfen, dann boarden. Mehr auf www.dealpilot.immo."
+ },
+ "vorschlaege": {
+  "treppe": "Fassade und Fenster kommen 2027, 63.400 Euro Sonderumlage. Die Rücklage reicht dafür nicht, dazu zwei schwere Baulasten und eine leere Wohnung. Mit dem Bestand gerechnet: 864.000 Euro.",
+  "bank": "Im Zielbild liegt der Ertragswert bei 1.035.000 Euro. Wäre dann eine Nachbeleihung möglich?"
+ },
+ "plaetze": {
+  "auto": { "clip": null, "titel": "Marcel im Auto vor dem Haus", "bild": "Fahrersitz, Blick durch die Seitenscheibe auf das MFH (Baujahr 1996, Staffelgeschoss, Flachdach), die Maklerin geht hinein. Kennzeichen nicht lesbar." },
+  "tippen": { "clip": null, "titel": "Marcel tippt aufs Handy", "bild": "Nahaufnahme im Auto, Daumen auf dem Display, Display abgewandt." },
+  "mund": { "clip": null, "titel": "Handy vor dem Mund", "bild": "Marcel hält das Handy zum Mund und tippt sichtbar auf das Mikrofon." },
+  "treppe": { "clip": null, "titel": "Treppenhaus mit der Maklerin", "bild": "Marcel und die Maklerin auf dem Treppenabsatz, er zeigt aufs Handy." },
+  "zuschlag": { "clip": null, "titel": "Zuschlag", "bild": "Handschlag mit der Maklerin in der leeren Wohnung." },
+  "bank": { "clip": null, "titel": "Bei der Bank", "bild": "Marcel am Tisch mit dem Bankberater, Investment Case aufgeschlagen." }
+ },
+ "lang": [
+  { "id": "start", "s": 2.4 },
+  { "id": "auto", "s": 8.0, "toene": [["mist", 0.4, true]], "sfx": "auto" },
+  { "id": "hochladen", "s": 5.5, "sfx": "auto" },
+  { "id": "sprach", "s": 11.4, "toene": [["sprach", 0.9, false]], "sfx": "auto" },
+  { "id": "unterlagen", "s": 10.0 },
+  { "id": "quick", "s": 8.0 },
+  { "id": "miete", "s": 6.5 },
+  { "id": "preisband", "s": 6.5 },
+  { "id": "botschaft", "s": 5.0 },
+  { "id": "treppe", "s": 11.0, "sfx": "treppe" },
+  { "id": "zuschlag", "s": 3.6, "toene": [["m1", 0.4, true, "MAKLERIN"]], "sfx": "wohnung" },
+  { "id": "bank", "s": 10.5, "toene": [["b1", 6.8, true, "BANK"]], "sfx": "buero" },
+  { "id": "schluss", "s": 3.6, "toene": [["v11", 0.2, false]] },
+  { "id": "outro", "s": 6.2, "toene": [["t8", 0.7, false]] }
+ ],
+ "anzeige": [
+  { "id": "autoHook", "s": 2.6, "toene": [["mist", 0.3, true]], "sfx": "auto" },
+  { "id": "unterlagenKurz", "s": 5.2 },
+  { "id": "quickKurz", "s": 4.2 },
+  { "id": "preisband", "s": 4.6 },
+  { "id": "zuschlag", "s": 3.6, "toene": [["m1", 0.4, true, "MAKLERIN"]], "sfx": "wohnung" },
+  { "id": "bankKurz", "s": 4.2, "sfx": "buero" },
+  { "id": "outro", "s": 5.9, "toene": [["t8", 0.7, false]] }
+ ]
+}
