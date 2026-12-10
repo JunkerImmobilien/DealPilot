@@ -1051,7 +1051,9 @@
       var n = 0;
       (function p() { if (kerneDa() || ++n > 40) fn(); else setTimeout(p, 250); })();
     }
-    sichtbar(host, function () { sobaldKerne(function () { setTimeout(neu, 200); }); }, .3);
+    /* landing-start-2 · gemessen bei 390 px: mit dem Ergebnis-PDF ist der Abschnitt so hoch, dass nie 30 % davon im Bild
+       sind, die Startbahn lief am Handy nie an. Beobachtet wird deshalb die Bühne (Unterlagen und Karte), nicht der Abschnitt. */
+    sichtbar($('.n6-sb-buehne', host) || host, function () { sobaldKerne(function () { setTimeout(neu, 200); }); }, .3);
   }
 
   /* ══ 5 · Datenbasis: Zusammensetzung und Tabelle der Quellen ═════════
