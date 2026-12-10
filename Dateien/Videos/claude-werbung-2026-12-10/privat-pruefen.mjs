@@ -15,6 +15,8 @@ const MUSTER = [
   [/herforder\s?wohnwerte|\bHWW\b|weserbogen|bergertor/i, 'Anbieter der Testunterlagen'], [/telefon|\btel\.|\+49\s?\d{2,}|\b0\d{3,4}[\s/-]?\d{4,}/i, 'Telefon'],
 ];
 const ERLAUBT = [/lindenallee\s*2?14/i]; // OCR liest „14,“ teils als „214,“
+// --erlaubt=<regex> erlaubt eine weitere Beispielanschrift (Werbefilm v2: Westerallee 146, das Beispielhaus der Landing)
+const EXTRA = process.argv.find((x) => x.startsWith('--erlaubt=')); if (EXTRA) ERLAUBT.push(new RegExp(EXTRA.slice(10), 'i'));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'priv-'));
 execFileSync('ffmpeg', ['-v', 'error', '-threads', '2', '-i', film, '-vf', `fps=${FPS},scale=iw*2:ih*2:flags=lanczos`, path.join(tmp, 'b%05d.png')]);
 const js = path.join(tmp, 'ocr.json');
