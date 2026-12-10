@@ -106,7 +106,7 @@
 
   /* ══ 5 · Vorschau im Abschnitt „In Claude und ChatGPT“ ═══════════════
      landing-beispiele.js baut dort den Film (.lbf-start mit Vorschaubild). Hier kommt ein stummes
-     Vorschauvideo darüber, das nur beim Drüberfahren bzw. im Blick läuft. Ab dem Kapitel
+     Vorschauvideo darüber, das läuft, sobald es im Blick ist (landing-start-3). Ab dem Kapitel
      „Grobeinschätzung in Sekunden“ (aus videos.json, sonst ab 0). Geladen wird erst beim ersten Start. */
   function vorschau(platz, Q, J) {
     if (ruhig || !platz) return;
@@ -135,14 +135,11 @@
         var p = vid.play(); if (p && p.catch) p.catch(function () {});
       }
       function pause() { if (vid) { try { vid.pause(); } catch (e) {} } start.classList.remove('spielt'); }
-      if (hover) {
-        start.addEventListener('mouseenter', spiel);
-        start.addEventListener('mouseleave', pause);
-        start.addEventListener('focus', spiel);
-        start.addEventListener('blur', pause);
-      } else if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) { if (es[0].intersectionRatio >= .6) spiel(); else pause(); }, { threshold: [0, .6, 1] }).observe(start);
-      }
+      /* landing-start-3 · Marcel 10.12.2026: das Video läuft SOFORT, nicht erst beim Drüberfahren. Stumm, Schleife, inline,
+         sobald es im Bild ist, auf jedem Gerät gleich (vorher Hover am Rechner, 60 % im Bild am Handy). Aus dem Bild: Pause. */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { if (es[0].isIntersecting) spiel(); else pause(); }, { threshold: .25 }).observe(start);
+      } else spiel();
       /* Klick: landing-beispiele.js ersetzt den Knopf durch das Video mit Ton, die Vorschau hört auf */
       start.addEventListener('click', function () { pause(); if (vid) vid.removeAttribute('src'); });
     })();

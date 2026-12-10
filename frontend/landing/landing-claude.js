@@ -28,7 +28,6 @@
       var vid = platz.getAttribute('data-film');
       var v = (D.videos || []).filter(function (x) { return x.id === vid && x.datei && !x.geplant; })[0];
       if (!v) { ohneFilm(); return; }
-      var kap = (Q.kapitel(v) || []).filter(function (c) { return c && c.t != null; });
       var poster = Q.bild(v, D);
       platz.innerHTML =
         '<div class="cgh-rahmen">' +
@@ -37,7 +36,8 @@
           '<button type="button" class="cgh-ton" aria-pressed="false">' + TON_AUS + '<span>Ton an</span></button>' +
           '<span class="cgh-lauf"></span>' +
         '</div>' +
-        '<div class="cgh-u"><div><span class="kap">' + (kap.length ? kap.length + ' Kapitel · ' : '') + Math.round((Q.dauer(v) || 0) / 60) + ' Min.</span><b>' + esc(v.titel) + '</b></div>' +
+        /* landing-start-3 · Marcel 10.12.2026: keine Zeitangaben unter dem Video (vorher „n Kapitel · x Min.“) */
+        '<div class="cgh-u"><div><b>' + esc(v.titel) + '</b></div>' +
           '<a href="videothek.html?v=' + encodeURIComponent(v.id) + '">Mit Kapiteln in der Videothek →</a></div>';
       platz.hidden = false;
       var video = platz.querySelector('video'), ton = platz.querySelector('.cgh-ton'), lauf = platz.querySelector('.cgh-lauf');
