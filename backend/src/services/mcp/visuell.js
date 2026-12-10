@@ -941,7 +941,7 @@ function antwort(name, erg, ctx) {
   /* v7220 · Kartenbild der Lage (data:-URI) nur in _meta für die Ansicht, nie im Text oder in structuredContent */
   const karte = ctx && ctx.uiMeta && ctx.uiMeta.karte;
   if (karte && ANSICHT_FUER[name] && /^data:image\/(jpeg|png|webp);base64,/.test(karte)) res._meta = Object.assign({}, res._meta || {}, { 'dealpilot/karte': karte });
-  /* v7270 · Hausbild (Objektfoto, Foto aus den Unterlagen, Exposé) statt Karte, ebenfalls nur in _meta */
+  /* v7280 · Hausbild (Objektfoto, Foto aus den Unterlagen, Exposé) statt Karte, ebenfalls nur in _meta */
   const hausbild = ctx && ctx.uiMeta && ctx.uiMeta.hausbild;
   if (hausbild && ANSICHT_FUER[name] && /^data:image\/(jpeg|png|webp);base64,/.test(hausbild)) res._meta = Object.assign({}, res._meta || {}, { 'dealpilot/hausbild': hausbild });
   return res;

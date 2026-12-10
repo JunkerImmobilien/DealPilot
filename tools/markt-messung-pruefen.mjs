@@ -218,7 +218,7 @@ const STELLEN = {
   'services/GeoMapImportService.js GeoMapConnector.getBalance': 'ausgenommen: Admin-Import',
   'services/GeoMapImportService.js GeoMapConnector.marketOffers': 'ausgenommen: Admin-Import (Rohangebote nur dort, nicht in den Messtabellen)',
   'routes/api.js GeoMapConnector.getBalance': 'ausgenommen: Kontostand',
-  'routes/api.js MarketAnalysisService.marketLevel': 'protokolliert (Miete): Connector wohnung_bewerten, Angebotsmiete kostenlos (v7270, Route /markt/angebotsmiete)',
+  'routes/api.js MarketAnalysisService.marketLevel': 'protokolliert (Miete): Connector wohnung_bewerten, Angebotsmiete kostenlos (v7280, Route /markt/angebotsmiete)',
   'routes/api.js GeoMapConnector.timeSeries': 'ausgenommen: Zeitreihe (Route /geomap/timeseries)',
   'routes/api.js MarketAnalysisService.comparables': 'ausgenommen: Entwicklerroute, nicht über das Haupt-Backend erreichbar',
   'routes/api.js MarketAnalysisService.rentLevel': 'ausgenommen: Entwicklerroute /rent-analysis, nicht über das Haupt-Backend erreichbar',

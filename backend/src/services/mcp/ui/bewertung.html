@@ -119,7 +119,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     if (!e || e.art !== 'bewertung') return;
     stand = e;
     if (meta && typeof meta['dealpilot/karte'] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(meta['dealpilot/karte'])) karte = meta['dealpilot/karte'];
-    /* v7270 · Hausbild (Objektfoto, Foto aus den Unterlagen, Exposé) geht vor der Lagekarte */
+    /* v7280 · Hausbild (Objektfoto, Foto aus den Unterlagen, Exposé) geht vor der Lagekarte */
     if (meta && typeof meta['dealpilot/hausbild'] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(meta['dealpilot/hausbild'])) hausbild = meta['dealpilot/hausbild'];
     var h = '<div class="marke"><i></i>DealPilot · Bewertung</div>';
     if (e.ok === false) { app.innerHTML = h + '<p class="sagen">' + esc(e.hinweis || '') + '</p>'; return; }

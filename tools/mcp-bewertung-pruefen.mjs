@@ -371,9 +371,9 @@ console.log('K  v7260 Sonderumlage und Hausgeld aus den Unterlagen ins Objekt');
   ok(!PORTALE.test(texte), 'Hinweise ohne Portal- oder Quellnamen');
 }
 
-/* ── L · v7270 Hausbild statt Karte, Angebotsmieten kostenlos ─────────── */
+/* ── L · v7280 Hausbild statt Karte, Angebotsmieten kostenlos ─────────── */
 {
-  console.log('L  v7270 Hausbild statt Lagekarte, Angebotsmieten kostenlos');
+  console.log('L  v7280 Hausbild statt Lagekarte, Angebotsmieten kostenlos');
   const HB = require(B('services/mcp/hausbild.js'));
   const ANG = { verfuegbar: true, median_eur_qm: 9.4, q25_eur_qm: 8.6, q75_eur_qm: 10.3, anzahl: 46, umkreis_m: 2000 };
   let bilder = 0, angAufrufe = [];

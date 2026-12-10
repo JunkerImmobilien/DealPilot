@@ -70,7 +70,7 @@ const STANDARD = {
   /* v7230 · Quick-Check wie die App (mcp/quickcheck.js, js/qc-auswertung.js), nur Aufruf, keine zweite Rechnung */
   qcPflicht: (q) => require('./quickcheck').pflichtPruefen(q),
   quickcheck: (ctx, q) => require('./quickcheck').quickcheck_auswertung(ctx, q),
-  /* v7270 · Hausbild (Objektfoto, Foto aus den Unterlagen, Exposé) und Angebotsmiete kostenlos */
+  /* v7280 · Hausbild (Objektfoto, Foto aus den Unterlagen, Exposé) und Angebotsmiete kostenlos */
   hausbildObjekt: (uid, id, d) => require('./hausbild').fuerObjekt(uid, id, d),
   hausbildVorgang: (uid, v) => require('./hausbild').fuerVorgang(uid, v)
 };
@@ -333,7 +333,7 @@ function mietvergleichAus(m, zensus, wfl, wunsch, lage, angebot, nurOrt) {
   if (v) { z('vergleich', 'Ortsübliche Vergleichsmiete, unten', v.unten_eur_qm, st); z('vergleich', 'Ortsübliche Vergleichsmiete, Mitte', v.mittel_eur_qm, st); z('vergleich', 'Ortsübliche Vergleichsmiete, oben', v.oben_eur_qm, st); }
   else if (so) { z('vergleich', 'Vergleichsmiete am Ort, unten', so.unten_eur_qm, st); z('vergleich', 'Vergleichsmiete am Ort, Median', so.mittel_eur_qm, st); z('vergleich', 'Vergleichsmiete am Ort, oben', so.oben_eur_qm, st); }
   if (zensus && zensus.available && zensus.qm > 0) z('zensus', 'Bestandsmiete laut Zensus 2022, fortgeschrieben', zensus.qm, zensus.etikett || 'amtliche Statistik');
-  /* v7270 · Angebotsmieten kostenlos, ohne Quellenname: „aktueller Marktdurchschnitt“ */
+  /* v7280 · Angebotsmieten kostenlos, ohne Quellenname: „aktueller Marktdurchschnitt“ */
   const ag = angebot && angebot.verfuegbar && zahl(angebot.median_eur_qm) > 0 ? angebot : null;
   if (ag) {
     const km = zahl(ag.umkreis_m) > 0 ? String(r2(ag.umkreis_m / 1000)).replace('.', ',') + ' km' : null;
@@ -447,12 +447,12 @@ async function wohnung_bewerten(ctx, args) {
   ]);
 
   const lat = geo && zahl(geo.lat), lon = geo && zahl(geo.lon);
-  /* v7270 · Marcel 10.12.2026: liegt ein Bild vom Haus vor, zeigt die Ansicht das Hausbild, sonst die Lagekarte */
+  /* v7280 · Marcel 10.12.2026: liegt ein Bild vom Haus vor, zeigt die Ansicht das Hausbild, sonst die Lagekarte */
   let hausbild = null;
   try { hausbild = o ? await D.hausbildObjekt(uid, o.id, d) : null; } catch (e) { hausbild = null; }
   if (!hausbild && a.vorgang) { try { hausbild = await D.hausbildVorgang(uid, a.vorgang); } catch (e) { hausbild = null; } }
   if (hausbild && hausbild.bild) ctx.uiMeta = Object.assign({}, ctx.uiMeta || {}, { hausbild: hausbild.bild });
-  /* v7270 · Angebotsmieten kostenlos (Marcel 10.12.2026: der Connector steht erst ab dem Investor-Plan), nur die Kennzahl */
+  /* v7280 · Angebotsmieten kostenlos (Marcel 10.12.2026: der Connector steht erst ab dem Investor-Plan), nur die Kennzahl */
   let mpunkt = lat != null && lon != null ? { lat, lon } : null;
   if (!mpunkt && (adr.plz || adr.ort)) {
     const g2 = await D.mbJson('/geocode', { address: [adr.plz, adr.ort].filter(Boolean).join(' ') }).catch(() => null);
@@ -496,7 +496,7 @@ async function wohnung_bewerten(ctx, args) {
   let berichte = [];
   if (o) { try { const b = await D.berichte(uid, o.id); if (b && b.ok) berichte = (b.berichte || []).slice(-3).reverse().map((x) => ({ report_id: x.report_id, stufe: x.stufe, erstellt: datumDe(x.erstellt), wert: x.wert })); } catch (e) { berichte = []; } }
 
-  return { ok: true, art: 'bewertung', version: 'v7270', objekt_id: o ? o.id : null, objektnummer: o && d.objektnummer || null,
+  return { ok: true, art: 'bewertung', version: 'v7280', objekt_id: o ? o.id : null, objektnummer: o && d.objektnummer || null,
     gilt_fuer: adr.text, angaben: ang, lage, kauf, miete, mietvergleich, quickcheck, stufen, vorhandene_berichte: berichte.length ? berichte : undefined,
     rueckfragen, kostet: 'nichts',
     kennzeichnung: 'Orientierung aus amtlichen Daten und dem Mietspiegel, keine Wertermittlung und keine Rechtsberatung.',
@@ -602,7 +602,7 @@ const WERKZEUGE = [
       zins: { type: 'number', description: 'Sollzins in % p.a., nur wenn genannt' },
       lageklasse: { type: 'string', maxLength: 1, description: 'Lageklasse A, B oder C (Ziel der Bruttorendite aus dem Lageprofil)' },
       cashflow_ziel_monat: { type: 'number', description: 'gewünschter Cashflow vor Steuern im Monat (0 = Cashflow null): DealPilot sucht den passenden Kaufpreis mit der Quick-Check-Rechnung' },
-      vorgang: { type: 'string', maxLength: 40, description: 'v7270 · id eines Einlese-Vorgangs aus unterlagen_hochladen: Foto aus den Unterlagen bzw. dem Exposé als Bild vom Haus' },
+      vorgang: { type: 'string', maxLength: 40, description: 'v7280 · id eines Einlese-Vorgangs aus unterlagen_hochladen: Foto aus den Unterlagen bzw. dem Exposé als Bild vom Haus' },
       miete_wunsch_qm: { type: 'number', description: 'Miete je m², die der Nutzer erzielen will: wird gegen Vergleichsmiete, Bremse und Kappung eingeordnet, der Quick-Check rechnet sie zusätzlich durch' } },
       additionalProperties: false } }
 ];
