@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- preisband-v4.html (10.12.2026) · Werbefilm v4, nach Marcels Rückmeldung zu v3b („der Strahl ist cool, aber frischer, oben das Häuschen,
+     darunter der Strahl freundlicher“). Reine Filmgrafik, nicht die App. Gleiche Zahlen wie v3b: Spanne Marktpreisindikation 685.000 bis
+     915.000 € (Mitte 765.000 €, Bericht 708), Angebot 1.090.000 €, Zielkaufpreis 852.000 € (Quick-Check, Wohnung 5 neu vermietet, Ziel 6 %),
+     Ertragswert 910.000 € (Marktbericht Stufe 3, Bericht 711). Oben das KI-Bild des Beispielhauses (haus-pb.jpg, ohne Hausnummer).
+     Liegt zum Rendern neben den Schriften im public-Ordner (relative Pfade). ?f=45 eigenes Layout 1080×1350 für die Anzeige 4:5. -->
+<html lang="de"><head><meta charset="utf-8"><style>
+@font-face{font-family:SG;src:url('SpaceGrotesk-Bold.ttf')}@font-face{font-family:IN;src:url('Inter-Medium.ttf')}@font-face{font-family:JB;src:url('JetBrainsMono-Medium.ttf')}
+html,body{margin:0;width:1080px;height:1920px;background:#FDFCFA;color:#050505;font-family:IN;overflow:hidden}
+body{position:relative}
+.q,.q body{height:1350px}
+.a{position:absolute;width:100%;text-align:center}
+.foto{position:absolute;left:0;top:0;width:1080px;object-fit:cover}
+.fade{position:absolute;left:0;width:1080px;height:260px;background:linear-gradient(180deg,rgba(253,252,250,0),#FDFCFA 92%)}
+.chip{position:absolute;left:50%;transform:translateX(-50%);background:rgba(5,5,5,.78);color:#E8CC7A;font-family:JB;font-size:22px;letter-spacing:5px;padding:12px 24px;border-radius:30px;white-space:nowrap}
+.h{font-family:SG;font-size:70px;line-height:1.04;letter-spacing:-.03em}.h span{color:#2E8F58}
+.u{font-size:28px;line-height:1.4;color:#5E574C;left:90px;right:90px;width:auto}
+.u em{font-style:normal;color:#050505}
+.el{position:absolute}
+.pill{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.pill b{display:inline-block;font-family:SG;font-size:36px;padding:10px 22px;border-radius:40px;color:#fff}
+.pill i{display:block;font-style:normal;font-family:JB;font-size:17px;letter-spacing:2.5px;color:#5E574C;margin-top:8px}
+.st{width:3px;margin:0 auto;border-radius:2px}
+.f{left:70px;right:70px;width:auto;font-size:19px;line-height:1.4;color:#7A7266}
+</style></head><body>
+<script>if(location.search.indexOf('f=45')>=0)document.documentElement.className='q';</script>
+<script>
+const Q=document.documentElement.className==='q';
+const MIN=640000,MAX=1140000,L=110,W=860,x=v=>L+(v-MIN)/(MAX-MIN)*W;
+const eu=v=>v.toLocaleString('de-DE')+' €';
+const add=(h)=>document.body.insertAdjacentHTML('beforeend',h);
+const Y=Q?{foto:360,chip:30,h:290,u:440,ax:820,f:1232}:{foto:560,chip:50,h:450,u:615,ax:990,f:1450};  /* v4: Platz für die Untertitel des Films (9:16 ab 1334 px, 4:5 ab 1127 px) */
+add(`<img class="foto" src="haus-pb.jpg" style="height:${Y.foto}px">`);
+add(`<div class="fade" style="top:${Y.foto-260}px"></div>`);
+add(`<div class="chip" style="top:${Y.chip}px">BEISPIELOBJEKT · LINDENALLEE 14</div>`);
+add(`<div class="a h" style="top:${Y.h}px">Verhandelt wird<br><span>in Richtung Ertragswert.</span></div>`);
+add(`<div class="a u" style="top:${Y.u}px">Der Kaufpreis liegt meist in der Spanne der Marktpreisindikation, <em>oft über dem Ertragswert.</em></div>`);
+const A=Y.ax;
+/* Strahl: weicher Verlauf grün über Gold nach rot (vom günstigen zum teuren Ende) */
+add(`<div class="el" style="left:${L-20}px;width:${W+40}px;top:${A}px;height:22px;border-radius:11px;background:linear-gradient(90deg,#3FA56C,#E8CC7A 55%,#D8564C);opacity:.35"></div>`);
+add(`<div class="el" style="left:${x(685000)}px;width:${x(915000)-x(685000)}px;top:${A-10}px;height:42px;border-radius:21px;background:linear-gradient(90deg,#F4E6B8,#E8CC7A);box-shadow:0 6px 18px rgba(201,168,76,.35)"></div>`);
+add(`<div class="el" style="left:${x(685000)}px;width:${x(915000)-x(685000)}px;top:${A+1}px;text-align:center;font-family:JB;font-size:17px;letter-spacing:2.5px;color:#5E4A12">SPANNE MARKTPREISINDIKATION</div>`);
+/* Randwerte der Spanne */
+add(`<div class="pill" style="left:${x(685000)}px;top:${A-66}px"><span style="font-family:SG;font-size:28px;color:#8A6E1E">${eu(685000)}</span></div>`);
+add(`<div class="pill" style="left:${x(915000)}px;top:${A-66}px"><span style="font-family:SG;font-size:28px;color:#8A6E1E">${eu(915000)}</span></div>`);
+/* Angebot rechts über dem Strahl */
+add(`<div class="pill" style="left:${x(1090000)}px;top:${A-176}px"><b style="background:#D8564C">${eu(1090000)}</b><i>ANGEBOT</i><div class="st" style="height:44px;background:#D8564C"></div></div>`);
+/* unter dem Strahl */
+const unten=(v,farbe,t,u,h)=>add(`<div class="pill" style="left:${x(v)}px;top:${A+36}px"><div class="st" style="height:${h}px;background:${farbe}"></div><b style="background:${farbe}">${eu(v)}</b><i>${t}</i>${u?`<i>${u}</i>`:''}</div>`);
+unten(765000,'#7A7266','MITTE','',28);
+unten(910000,'#2E8F58','ERTRAGSWERT','STUFE 3',28);
+unten(852000,'#C9A84C','ZIELKAUFPREIS','B-LAGE, 6 %',150);
+/* Verhandlungspfeil vom Angebot zum Zielkaufpreis, über dem Strahl */
+const ay=A-210, x1=x(1090000)-120, x2=x(852000);
+add(`<svg class="el" style="left:0;top:${ay-24}px" width="1080" height="48"><defs><marker id="m" markerWidth="14" markerHeight="14" refX="7" refY="7" orient="auto"><path d="M11,2 L3,7 L11,12" fill="none" stroke="#C9A84C" stroke-width="3"/></marker></defs><path d="M${x1},24 L${x2},24" stroke="#C9A84C" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12" marker-end="url(#m)"/></svg>`);
+add(`<div class="el" style="left:${x2}px;width:${x1-x2}px;top:${ay-58}px;text-align:center;font-family:JB;font-size:18px;letter-spacing:3px;color:#8A6E1E">VERHANDLUNG</div>`);
+add(`<div class="a f" style="top:${Y.f}px">Werte aus DealPilot für das Beispielobjekt (Lage B, Ziel 6 % brutto). Marktpreisindikation und Ertragswert indikativ, kein Gutachten. Zielkaufpreis ist ein Verhandlungsrahmen, kein Wert. Bild KI-erzeugt.</div>`);
+</script>
+</body></html>
