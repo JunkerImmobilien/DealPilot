@@ -95,6 +95,10 @@ router.get('/', async (req, res, next) => {
     /* v3642 · ohne Stripe-Abo (manuell freigeschaltet, Testkonto) gibt es kein Kundenportal - das Frontend sagt es statt still zu scheitern */
     let ueberStripe = false;
     try { const q = await require('../db/pool').query('SELECT 1 FROM subscriptions WHERE user_id = $1 AND stripe_subscription_id IS NOT NULL LIMIT 1', [req.user.id]); ueberStripe = q.rows.length > 0; } catch (e) {}
+    /* landing-preise-2 · Rabatt im ersten Jahr: nur wer noch nie ein Abo hatte (dieselbe Zeile wie ueberStripe,
+       die Zeile bleibt nach einer Kuendigung stehen). Das Preisfenster zeigt den Rabatt nur bei true. */
+    let erstjahrRabatt = false;
+    try { const ER = require('../services/erstjahrRabatt'); erstjahrRabatt = !!ER.couponId() && !ueberStripe && await ER.istNeukunde(req.user.id, { query: require('../db/pool').query }); } catch (e) {}
     res.json({
       subscription: {
         plan_id: sub.plan_id,
@@ -117,6 +121,7 @@ router.get('/', async (req, res, next) => {
         synthetic: sub.synthetic || false,
         downgraded: sub.downgraded || false,
         ueber_stripe: ueberStripe,
+        erstjahr_rabatt: erstjahrRabatt,
         limits: {
           max_objects: sub.max_objects,
           max_users: sub.max_users,
@@ -173,10 +178,12 @@ router.post('/checkout', validate({ body: checkoutSchema }), async (req, res, ne
       priceId,
       successUrl,
       cancelUrl,
-      promoCode: req.body.promo || null
+      promoCode: req.body.promo || null,
+      planId: plan.id,                              /* landing-preise-2 · Erstjahr-Rabatt */
+      billingInterval: req.body.billingInterval
     });
 
-    res.json({ url: session.url, sessionId: session.sessionId });
+    res.json({ url: session.url, sessionId: session.sessionId, erstjahr_rabatt: session.erstjahrRabatt === true });
   } catch (err) { next(err); }
 });
 

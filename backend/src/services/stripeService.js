@@ -102,6 +102,11 @@ async function getOrCreateCustomer({ userId, email, name }) {
    selbst prueft Gueltigkeit, Restplaetze und Produktbindung.
    ════════════════════════════════════════════════════════════════════ */
 async function promoCodeAufloesen(stripe, code) {
+  const pc = await promoCodeLesen(stripe, code);
+  return pc ? pc.id : null;
+}
+/* landing-preise-2 · wie oben, liefert den ganzen Code (mit coupon), damit der Erstjahr-Rabatt den Nachlass vergleichen kann */
+async function promoCodeLesen(stripe, code) {
   if (!code) return null;
   try {
     const res = await stripe.promotionCodes.list({
@@ -112,17 +117,27 @@ async function promoCodeAufloesen(stripe, code) {
     const pc = res.data[0];
     if (!pc) return null;
     if (pc.coupon && pc.coupon.valid === false) return null;
-    return pc.id;
+    return pc;
   } catch (err) {
     return null;   /* stumm: siehe FAIL-OPEN oben */
   }
 }
 
-async function createCheckoutSession({ userId, email, name, priceId, successUrl, cancelUrl, promoCode }) {
+async function createCheckoutSession({ userId, email, name, priceId, successUrl, cancelUrl, promoCode, planId, billingInterval }) {
   const stripe = getStripe();
   const customer = await getOrCreateCustomer({ userId, email, name });
 
-  const promoId = await promoCodeAufloesen(stripe, promoCode);
+  const promo = await promoCodeLesen(stripe, promoCode);
+
+  /* landing-preise-2 · Rabatt im ersten Jahr (Investor jaehrlich, nur Neukunden), services/erstjahrRabatt.js.
+     Stripe nimmt im Checkout genau EINEN Rabatt: Erstjahr-Coupon ODER Code des Kunden (der hoehere Nachlass). */
+  const ER = require('./erstjahrRabatt');
+  let rabatt = promo ? { promotion_code: promo.id } : {};
+  if (ER.couponId() && ER.giltFuer(planId, billingInterval)) {
+    const neukunde = await ER.istNeukunde(userId, { query: require('../db/pool').query, stripe, stripeCustomerId: customer.id });
+    rabatt = ER.entscheiden({ planId, intervall: billingInterval, neukunde, promo });
+  }
+  const promoId = rabatt.promotion_code || null;
 
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
@@ -131,9 +146,11 @@ async function createCheckoutSession({ userId, email, name, priceId, successUrl,
     success_url: successUrl,
     cancel_url: cancelUrl,
     /* genau EINES von beidem — siehe Kommentar oben */
-    ...(promoId
-      ? { discounts: [{ promotion_code: promoId }] }
-      : { allow_promotion_codes: true }),
+    ...(rabatt.coupon
+      ? { discounts: [{ coupon: rabatt.coupon }] }
+      : promoId
+        ? { discounts: [{ promotion_code: promoId }] }
+        : { allow_promotion_codes: true }),
     billing_address_collection: 'required',
     /* v2248 · die abgefragte Anschrift auch am KUNDEN speichern - sonst
        landet sie nur an der Zahlungsart, und die Rechnung hat keinen
@@ -144,10 +161,10 @@ async function createCheckoutSession({ userId, email, name, priceId, successUrl,
     subscription_data: {
       metadata: { userId }
     },
-    metadata: { userId, ...(promoId ? { flyer_promo: String(promoCode) } : {}) }
+    metadata: { userId, ...(promoId ? { flyer_promo: String(promoCode) } : {}), ...(rabatt.coupon ? { erstjahr_rabatt: rabatt.coupon } : {}) }
   });
 
-  return { url: session.url, sessionId: session.id };
+  return { url: session.url, sessionId: session.id, erstjahrRabatt: !!rabatt.coupon };
 }
 
 /**

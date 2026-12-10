@@ -2358,16 +2358,19 @@ function _renderPlanPane() {
             'onclick="_setBillingCycle(\'monthly\')" type="button">Monatlich</button>' +
     '<button class="plan-toggle-btn ' + (billingCycle === 'yearly' ? 'active' : '') + '" ' +
             'onclick="_setBillingCycle(\'yearly\')" type="button">' +
-      'Jährlich · <span class="plan-toggle-bonus">1 Monat gratis + Bonus</span>' +  /* v1246 */
+      'Jährlich · <span class="plan-toggle-bonus">1 Monat gratis</span>' +  /* v1246 · landing-preise-2: „+ Bonus“ raus, es gibt keinen */
     '</button>' +
   '</div>';
 
+  /* landing-preise-2 · Hier stand „2 Monate gratis · 50 Bewertungen einmalig obendrauf · Preisgarantie 24 Monate“
+     (Rueckfall auf 2 und die stillgelegten Bonus-KI-Credits aus YEARLY_BONUS). Nichts davon gibt der Server: der
+     Jahrespreis ist 11 Monatsbeitraege (config.js v1246), mehr nicht. Dazu der Rabatt im ersten Jahr fuer Investor
+     (js/erstjahr-rabatt.js), nur wenn das Backend ihn fuer dieses Konto meldet (Sub-Cache erstjahr_rabatt). */
   if (billingCycle === 'yearly') {
+    var _erst = window.DpErstjahr, _ej = !!(window.Sub && typeof Sub.erstjahrRabatt === "function" && Sub.erstjahrRabatt());
     html += '<div class="plan-yearly-bonus-banner">' +
-      '<strong>Jahres-Vorteile:</strong> ' +
-      (yearlyBonus.free_months || 2) + ' Monate gratis · ' +
-      (yearlyBonus.bonus_ai_credits || 50) + ' Bewertungen einmalig obendrauf · ' +
-      'Preisgarantie ' + (yearlyBonus.price_lock_months || 24) + ' Monate' +
+      '<strong>Jährlich:</strong> 1 Monat gratis, der Jahrespreis ist 11 Monatsbeiträge.' +
+      ((_erst && _ej) ? ' <strong>Investor:</strong> ' + _erst.text() + '.' : '') +
     '</div>';
   }
 
@@ -2383,13 +2386,13 @@ function _renderPlanPane() {
       subPriceLabel = '<span class="plan-price-sub">' + p.price_yearly_eur + ' € / Jahr</span>';
     }
 
-    var bestseller = p.highlight ? '<span class="plan-bestseller">Bestseller</span>' : '';
+    var bestseller = p.highlight ? '<span class="plan-bestseller">Beliebtestes Paket</span>' : '';   /* landing-preise-2 */
 
     html += '<div class="plan-card' + (isCurrent ? ' plan-current' : '') + (p.highlight ? ' plan-highlight' : '') + '">';
     html += bestseller;
     html += '<div class="plan-card-head">' +
               '<strong>' + p.label + '</strong>' +
-              '<div class="plan-tagline">' + (p.tagline || '') + '</div>' +
+              /* landing-preise-2 · ein Name je Paket, keine Zweitbezeichnung (tagline) mehr */
               '<div class="plan-price-row">' +
                 '<span class="plan-price">' + priceLabel + '</span>' +
                 subPriceLabel +
@@ -2402,16 +2405,10 @@ function _renderPlanPane() {
 
     // Objekte
     html += '<li><strong>' + (l.objects === -1 ? 'Unbegrenzt' : l.objects) + '</strong> Objekt' + (l.objects === 1 ? '' : 'e') + '</li>';
-    // KI-Credits
-    if (l.ai_credits === -1) {
-      html += '<li>Unbegrenzte Pilot-Analysen</li>';
-    } else if (l.ai_credits > 0) {
-      html += '<li><strong>' + (l.ai_credits * 2) + '</strong> Pilot-Anfragen / Monat</li>';
-    } else if (l.ai_credits === 0) {
-      html += '<li><em>KI nur als Credit-Paket dazubuchbar</em></li>';
-    } else {
-      html += '<li>' + l.ai_credits + ' Pilot-Analyse einmalig</li>';
-    }
+    /* landing-preise-2 · Hier stand „ai_credits × 2 Pilot-Anfragen / Monat“, ai_credits ist seit v1183 stillgelegt.
+       Jetzt die Bewertungen im Monat aus dem Kontingent, wie auf den Karten der Landing. */
+    var _k = p.kontingent || {}, _kn = (_k.mpi || 0) + (_k.mpi_plus || 0) + (_k.wev || 0);
+    if (_kn > 0) html += '<li><strong>' + _kn + '</strong> Bewertung' + (_kn === 1 ? '' : 'en') + ' im Monat' + (_k.wev ? ', davon ' + _k.wev + ' Wertermittlungen nach ImmoWertV' : '') + '</li>';
     /* v2955 · Co-Pilot-Tageslimit je Plan (config.js limits.copilot_tag) */
     if (l.copilot_tag > 0) html += '<li><strong>' + l.copilot_tag + '</strong> Co-Pilot-Fragen am Tag <small>(Spracheingabe: je angefangene 2 Minuten eine)</small></li>';
     // Wasserzeichen

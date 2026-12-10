@@ -416,6 +416,8 @@ var Sub = (function() {
       if (v === true) return 'full';
       return null;
     },
+    /* landing-preise-2 · Rabatt im ersten Jahr: true nur, wenn GET /subscription ihn fuer dieses Konto meldet (Neukunde) */
+    erstjahrRabatt: function() { return !!(_cache && _cache.erstjahr_rabatt === true); },
     clearCache: clearCache,
     invalidateCache: invalidateCache,
     listPlans: listPlans,
@@ -452,7 +454,7 @@ async function showPricingModal() {
   // V24: Toggle-Anzeige aus Config (parametrierbar)
   var payCfg = (window.DealPilotConfig && DealPilotConfig.pricing && DealPilotConfig.pricing.payment)
                ? DealPilotConfig.pricing.payment() : {};
-  var saveBadge = payCfg.yearly_discount_label || '~17% gespart';
+  var saveBadge = payCfg.yearly_discount_label || '1 Monat gratis';   /* landing-preise-2 · war „~17% gespart“, gemessen 8,5 bis 8,7 % */
   var showYearly = payCfg.show_yearly_toggle !== false;
 
   var modal = document.createElement('div');
