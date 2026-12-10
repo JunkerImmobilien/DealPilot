@@ -47292,6 +47292,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Rest:** keiner.
 
 
+### Prod-Rollout Connector v7220–v7280 und P-28 (10.12.2026)
+
+**Was:** Release-Zweig von origin/main mit cherry-pick nur der Connector-Commits v7220 bis v7280 und P-28, ohne die Landing-Pakete auf staging. · **Commit:** main f8ce0b542 (Fast-Forward von 92621e0bc), zurück in staging 420ed97a4. · **Nachweis:** alle Prüfer im Release grün, gold-audit auf Prod RC=0, Sicherungen `/root/backups/*-20261210-0639-connector-7280.sql.gz`, Prod /health 200 auf beiden Adressen, SERVER_VERSION 7280, Bewertung Hüllhorst mit Marktdurchschnitt 7,65 €/m² aus 84 Angeboten, `partner-kunden.js?v=P-28` byte-gleich. Keine Migration. · **Rest:** Bildschirmfoto der Partner-Leiste auf Prod fehlt (Anmeldung als Partner nötig).
+
 ### v7280 · Connector: Hausbild statt Lagekarte, Angebotsmieten kostenlos (10.12.2026, nur Staging)
 
 **Was:** `wohnung_bewerten` zeigt das Bild vom Haus (Objektfoto, Foto aus den Unterlagen bzw. dem Exposé, neues Modul `services/mcp/hausbild.js`), sonst die Lagekarte; Angebotsmieten kostenlos in der Vergleichstabelle (mb-Route `/markt/angebotsmiete`, protokolliert wie im Bericht). · **Commit:** fca2e86ff, 85b802689 (als v7270), 17518df4c (Umbenennung v7280), a10612304 (Frontend-Konstanten). · **Nachweis:** mcp-bewertung-pruefen 113 grün (Abschnitt L mit Gegenproben), markt-messung-pruefen 37 grün, akquise-ablauf 185, Live Staging SERVER_VERSION 7280, Habighorst Hausbild, Herford 7,31 €/m² aus 69 Angeboten. Der Server hatte fremde lokale Änderungen in `frontend/landing/` (8 Dateien): deploy-staging brach ab, ausgerollt per `git merge --ff-only` (keine Überschneidung) und `up -d --build backend mb-backend`, die fremden Änderungen blieben unberührt. · **Rest:** Exposé-Foto am echten Vorgang abnehmen, Rücklage-Anteil bewusst nicht gebaut.
