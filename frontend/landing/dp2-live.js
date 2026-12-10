@@ -642,6 +642,8 @@
       else if (b.getAttribute('data-id')) { endeZu(); oeffne(b.getAttribute('data-id')); }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && kino.classList.contains('auf')) zu(); });
+    /* landing-start-1 · das Videoband oben auf der Seite (landing-videoband.js) öffnet hier im Kino */
+    window.DpVideothekOeffne = function (id, t) { oeffne(id, false, t || 0); };
 
     /* Einstieg: ?q= fuellt die Suche, ?v=&t= (oder #id) oeffnet das Video an der Stelle */
     var P = new URLSearchParams(location.search);

@@ -68,6 +68,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 </script>
 <!-- landing-seo-7:schema-ende -->
 <link rel="stylesheet" href="landing-beispiele.css?v=landing-beispiele-2"><!-- landing-beispiele-1 · Film aus der Videothek, Beispielberichte -->
+<link rel="stylesheet" href="landing-videoband.css?v=landing-start-1"><link rel="stylesheet" href="landing-start.css?v=landing-start-1"><!-- landing-start-1 · Videoband, PDF-Schau, Million im Hero (Marcel 10.12.2026) -->
 </head><body>
 
 <svg style="display:none" aria-hidden="true">
@@ -176,6 +177,9 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       <!-- landing-kern-1 · was am Knopf zugesagt wird, steht im Code: config.js PAYMENT.trial_days 28, plan_trials läuft
            automatisch aus (subscriptionService TR7-trial), danach Free ohne Kündigung -->
       <p class="cta-haken"><span>Deal-Check ohne Anmeldung</span><span>Keine Zahlungsdaten</span><span>4 Wochen voller Pro-Umfang</span></p>
+      <!-- landing-start-1 · Marcel 10.12.2026: im Hero die Million zeigen. Zahl über data-umfang wie in #daten
+           (tools/datenumfang-messen.mjs statisch, landing-zahlen.js live), gemessen 1.100.814. -->
+      <p class="hero-amtlich"><span class="ha-p" aria-hidden="true"></span><b data-umfang="amtlich_rund_gross">Über 1,1 Millionen</b> amtliche Datenpunkte<span class="ha-z">Herkunft je Wert</span></p>
       <div class="hbeleg">
         <div><b><span data-zaehl>30</span> s</b><span>VOM EXPOSÉ ZUR BEWERTUNG</span></div>
         <div><b data-zaehl>24</b><span>KPIs HINTER JEDEM SCORE</span></div>
@@ -224,12 +228,16 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      Die Einstiegskarte (landing-einstieg-1..3, einstieg.js/.css) ist hier ausgebaut; Anmelden und Kostenlos starten
      führen wieder direkt in die App. Die Dateien bleiben liegen, js/einbettung.js wirkt nur mit ?einbettung=1. -->
 
-<!-- ══ STREIFEN · landing-faecher-1 ═══════════════════════════════════
-     Marcel 20.11.2026 (Variante 5 „Fächer“ aus design/Vorschläge/landing-neu-6): unter dem Hero laufen Ansichten aus
-     DealPilot, jedes Bild springt in die Videothek unten (#live) zum Kapitel und zur Sekunde. Auf den Bildern kein
-     Play-Zeichen und keine Zeitmarke, der Hinweis steht nur in title und aria-label. Gebaut von landing-faecher.js. -->
-<section class="n6-band" aria-label="Ansichten aus DealPilot, jede mit Absprung in die Videothek"><div id="n6st" class="rand"></div>
-  <div class="wrap n6-band-fuss"><span class="n6-bu">Ansichten und Auszüge aus DealPilot. Beispieldaten.</span></div></section>
+<!-- ══ VIDEOBAND · landing-start-1 ═══════════════════════════════════
+     Marcel 10.12.2026: „Die Slider-Leiste mit den Videos direkt unter dem Hero bleibt, aber professioneller, und prüfen,
+     ob die Videos dort aktuell sind.“ Statt der App-Ansichten mit festen Sekunden (landing-faecher-1, 9 von 15 Absprüngen
+     trafen nach den Neuaufnahmen ihr Kapitel nicht mehr) die Videos selbst, aus assets/videothek/videos.json.
+     Gebaut von landing-videoband.js, dasselbe Band steht oben in videothek.html. -->
+<section class="vb" data-videoband aria-label="Videos aus der Videothek"><div class="wrap vb-kopf">
+    <div><div class="eye">Videothek · Bordkino</div><b class="vb-h">Sieh zu, bevor du <span class="ac">einsteigst.</span></b></div>
+    <a class="vb-alle" href="/videothek.html">Alle <span data-umfang="videos">51</span> Videos · <span data-umfang="video_stunden">4,1</span> Stunden →</a></div>
+  <div class="vb-bahn"></div>
+  <div class="wrap"><p class="vb-fuss">Echte Bildschirmaufnahmen aus DealPilot. Beispieldaten.</p></div></section>
 
 <div class="laufband"><div class="laufband-t">
   <span>◆ 19 MODULE, VOM EXPOSÉ BIS ZUR BANKUNTERLAGE</span>
@@ -521,6 +529,20 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
   <p class="n6-sb-stand" aria-live="polite"></p>
   <div class="n6-sb-fuss"><span class="n6-bu">Beispieldaten. Nach jeder Unterlage rechnet der Rechenkern von DealPilot neu, der Score startet ab 70 % der 24 Kennzahlen.</span>
     <button class="n6-knopf n6-nochmal" type="button">↻ Nochmal einlesen</button></div>
+  <!-- landing-start-1 · Marcel 10.12.2026: nach dem Score das Ergebnis, das Investment-PDF des Beispiels. Seiten aus
+       medien/beispiele/beispiel-investment-case-seite-N.webp, gebaut von landing-faecher.js (startbahn, ergebnisAn). -->
+  <div class="n6-ergebnis">
+    <div class="n6-erg-text">
+      <div class="eye">Das Ergebnis</div>
+      <h3>Aus den Unterlagen wird <span class="ac">dein Investment-PDF.</span></h3>
+      <p>Score, Rendite, Finanzierung, Steuer und Wert auf wenigen Seiten, so wie Bank und Berater es lesen wollen.
+        So sieht es aus, am Beispiel eines Mehrfamilienhauses.</p>
+      <ul class="n6-erg-liste"><li>Deckblatt mit Investor Deal Score</li><li>Kennzahlen mit Ampel und Rechenweg</li><li>Finanzierung, Cashflow und Steuer je Jahr</li><li>Wert mit amtlichen Daten</li></ul>
+      <p class="n6-erg-stand"><span class="warte">Erscheint, sobald der Score steht.</span><span class="fertig">Fertig erzeugt. Zum Ansehen anklicken.</span></p>
+      <a class="btn-dark n6-erg-knopf" data-erg-pdf href="medien/beispiele/beispiel-investment-case.pdf" target="_blank" rel="noopener">Beispiel-PDF öffnen →</a>
+    </div>
+    <div class="n6-erg-pdf"></div>
+  </div>
 </div></section>
 <!-- ══ IN CLAUDE UND CHATGPT ══════════════════════════════════════════
      landing-connector-1 · Marcel 07.12.2026: „Landing page, dass wir das dort auch angeben, mit irgendwie allen Funktionen.“
@@ -535,7 +557,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 #claude .cg-b img{display:block;width:100%;height:auto}
 @media(max-width:900px){#claude .cg-g{grid-template-columns:minmax(0,1fr);gap:24px}}
 </style>
-<section class="sec sec-paper" id="claude"><div class="wrap cg-g">
+<section class="sec sec-paper cg-neu" id="claude"><div class="wrap cg-g">
   <div><div class="eye">Connector · ab Paket Investor</div>
     <h2>DealPilot <span class="ac">in Claude und ChatGPT.</span></h2>
     <p>Frag deinen KI-Assistenten nach deinen Objekten. Er rechnet mit denselben Kernen wie die App und antwortet mit Ansichten im DealPilot-Design.</p>
@@ -543,8 +565,17 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
     <a class="btn-p" href="/claude-chatgpt.html">Alle Funktionen ansehen →</a></div>
   <!-- landing-beispiele-1 · Marcel 09.12.2026: Erklärvideo „Akquise mit Claude“ aus dem Eintrag der Videothek (landing-beispiele.js),
        ersetzt dann das Bild (ohne Skript bleibt das Bild). Abgenommen 09.12.2026. -->
-  <div class="cg-film" id="claude-film-start" data-vt-film="ueberblick-4-akquise-mit-claude" data-ersetzt="#claude .cg-b" hidden></div>
-  <figure class="cg-b"><img src="assets/connector/portfolio.webp" width="720" height="1000" loading="lazy" alt="Ansicht Portfolio im DealPilot-Connector mit Beispieldaten"></figure>
+  <!-- landing-start-1 · Marcel 10.12.2026: „Video läuft beim Drüberfahren, auf dem Handy beim Sichtbarwerden, insgesamt besser
+       darstellen“. Fenster mit Leiste, stumme Vorschau ab dem Kapitel data-vorschau-kapitel (landing-videoband.js), Klick spielt
+       mit Ton (landing-beispiele.js). Die Kapitel darunter füllt landing-videoband.js aus videos.json. -->
+  <div class="cg-rechts">
+    <div class="cg-fenster">
+      <div class="cg-leiste" aria-hidden="true"><i></i><i></i><i></i><b>Chat mit Claude</b><span class="cg-verb">DealPilot verbunden</span></div>
+      <div class="cg-film" id="claude-film-start" data-vt-film="ueberblick-4-akquise-mit-claude" data-vorschau data-vorschau-kapitel="Grobeinschätzung in Sekunden" data-ersetzt="#claude .cg-b" hidden></div>
+      <figure class="cg-b"><img src="assets/connector/portfolio.webp" width="720" height="1000" loading="lazy" alt="Ansicht Portfolio im DealPilot-Connector mit Beispieldaten"></figure>
+    </div>
+    <ul class="cg-kap" data-kap-von="ueberblick-4-akquise-mit-claude" aria-label="Kapitel des Videos Akquise mit Claude"></ul>
+  </div>
 </div></section>
 
 <!-- ══ DEAL-CHECK ════════════════════════════════════════════════════
@@ -561,19 +592,8 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <!-- landing-deal-sprung-1 · der Deal-Check steht jetzt direkt nach dem ersten Bildschirm -->
 
 
-<!-- ══ DEALPILOT LIVE ════════════════════════════════════════════════
-     landing-videothek-1 · Marcel am 16.10.2026: "relativ weit oben, nicht
-     direkt am Header, vielleicht danach erst, wie es erklaert ist, und dann
-     DealPilot Live". Deshalb steht er HINTER "Was DealPilot macht".
-     landing-strecke-4 · Marcel 18.11.2026 („ja beides machen“): HINTER der Strecke und kompakt. Ohne die
-     acht Modul-Videos, die die Etappen schon verlinken, nur Überblick/Spot und die Partner-Reihe,
-     Knopf zur Videothek.
-     Gebaut von dp2-live.js aus assets/videothek/videos.json - hier steht
-     nur der Platz. Die Videos selbst liegen nicht im Git (medien/). ═══ -->
-<!-- landing-faecher-1 · Marcel 20.11.2026 (Variante 5): an dieser Stelle steht die Videothek als Slider mit Abspielfläche
-     und Kapiteln. Jeder Verweis videothek.html?v=…&t=… auf der Seite (Streifen, Etappen der Strecke) startet das Video hier
-     an der Stelle. Liste und Dateien über dp2-live.js (window.DpVideoQuelle), gebaut von landing-faecher.js. -->
-<section class="sec sec-dark" id="live"><div class="wrap"><div id="n6vt"></div></div></section>
+<!-- landing-start-1 · Marcel 10.12.2026: die Videothek-Sektion (#live, Slider mit Abspielfläche, landing-faecher-1) unten auf der
+     Startseite entfällt. Die Videos stehen im Band unter dem Hero und in videothek.html. -->
 
 <!-- ══ DATENBASIS ════════════════════════════════════════════════════
      landing-kern-1 · Marcel 11.11.2026: „Wir haben noch eine Million amtliche Daten … wie viele
@@ -590,10 +610,10 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       in eigenen Datenbanken, regelmäßig abgeglichen und mit Herkunft je Wert.</p></div>
 
   <div class="dt-zahlen rv">
-    <div><b data-umfang="amtlich_gesamt" data-zaehl>1.100.814</b><span>amtliche Datenpunkte in unseren Datenbanken</span></div>
+    <div><b data-umfang="amtlich_gesamt" data-zaehl>1.100.822</b><span>amtliche Datenpunkte in unseren Datenbanken</span></div>
     <div><b data-umfang="schnittstellen" data-zaehl>36</b><span>amtliche Dienste und Tabellen angebunden</span></div>
     <div><b data-umfang="register_werte" data-zaehl>6.517</b><span>Kennzahlen von <i data-umfang="ausschuesse">203</i> Gutachterausschüssen</span></div>
-    <div><b data-umfang="portale" data-zaehl>105</b><span>Veröffentlichungsseiten der Ausschüsse, automatisch auf neue Berichte geprüft</span></div>
+    <div><b data-umfang="portale" data-zaehl>106</b><span>Veröffentlichungsseiten der Ausschüsse, automatisch auf neue Berichte geprüft</span></div>
   </div>
   <!-- landing-strecke-3 · Marcel 18.11.2026: „Hard Facts könnten wir noch ein paar mehr angeben“. Alle vier
        zählt tools/datenumfang-messen.mjs (Code, Register, videos.json), nicht von Hand ändern.
@@ -625,15 +645,15 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       <thead><tr><th scope="col">Quelle</th><th scope="col">Was darin steht</th><th scope="col">Abgleich</th><th scope="col" class="z">Umfang</th></tr></thead>
       <tbody>
         <tr><th scope="row">Bodenrichtwerte</th><td>Bodenrichtwert und Zone aus den amtlichen Diensten der Länder und des Bundes, für alle 16 Länder.</td><td class="t"><i class="live"></i>live je Bericht</td><td class="z"><b data-umfang="boris_dienste">10</b><small>Bodenrichtwert-Dienste</small></td></tr>
-        <tr><th scope="row">Gutachterausschüsse</th><td>Liegenschaftszinssätze, Sachwertfaktoren, Vergleichsfaktoren und Umrechnungskoeffizienten. Jeder Wert mit Ausschuss, Jahrgang und Fundstelle.</td><td class="t"><i></i>Januar bis Juni wöchentlich, sonst monatlich</td><td class="z"><b data-umfang="register_werte">6.517</b><small>Werte · <span data-umfang="ausschuesse">203</span> Ausschüsse · <span data-umfang="portale">105</span> geprüfte Quellen<br>dazu <span data-umfang="kennzahlen_gaa">2.557</span> amtliche Parameter der Wertermittlung</small></td></tr>
+        <tr><th scope="row">Gutachterausschüsse</th><td>Liegenschaftszinssätze, Sachwertfaktoren, Vergleichsfaktoren und Umrechnungskoeffizienten. Jeder Wert mit Ausschuss, Jahrgang und Fundstelle.</td><td class="t"><i></i>Januar bis Juni wöchentlich, sonst monatlich</td><td class="z"><b data-umfang="register_werte">6.517</b><small>Werte · <span data-umfang="ausschuesse">203</span> Ausschüsse · <span data-umfang="portale">106</span> geprüfte Quellen<br>dazu <span data-umfang="kennzahlen_gaa">2.557</span> amtliche Parameter der Wertermittlung</small></td></tr>
         <tr><th scope="row">Gebäude- und Wohnungszählung</th><td>Wohnungen, Gebäude, Leerstand und Mieten aus der amtlichen Zählung, bis auf die Gemeinde.</td><td class="t"><i></i>Stichtag 15.05.2022</td><td class="z"><b data-umfang="zensus">894.880</b><small>Werte · <span data-umfang="zensus_gebiete">11.186</span> Gebiete</small></td></tr>
         <tr><th scope="row">Amtliche Regionalstatistik</th><td>Bevölkerung, Einkommen, Arbeitsmarkt und Wanderung je Kreis und Gemeinde, die Grundlage der Lageeinschätzung.</td><td class="t"><i></i>monatlich abgeglichen</td><td class="z"><b data-umfang="regional">108.676</b><small>Werte · <span data-umfang="regional_tabellen">6</span> Tabellen</small></td></tr>
         <tr><th scope="row">Bautätigkeit und Bauland</th><td>Baugenehmigungen, Fertigstellungen und Kaufwerte für Bauland aus der amtlichen Statistik.</td><td class="t"><i></i>monatlich abgeglichen</td><td class="z"><b data-umfang="bau">56.128</b><small>Werte · <span data-umfang="bau_tabellen">5</span> Tabellen</small></td></tr>
         <tr><th scope="row">Landesweite Marktspannen</th><td>Bundesweite Preis- und Mietspannen der amtlichen Stellen, zur Einordnung jedes Objekts.</td><td class="t"><i></i>bundesweit</td><td class="z"><b data-umfang="akoga">28.827</b><small>Werte</small></td></tr>
-        <tr><th scope="row">Amtliche Zinsdaten</th><td>Zinsstruktur und Zinsstatistik. Daraus die indikativen Bauzinsen, die in jeder Finanzierung stehen.</td><td class="t"><i class="live"></i>täglich</td><td class="z"><b data-teil="zinsen">–</b><small>Werte · <span data-umfang="zins_tage">1.436</span> Tageswerte</small></td></tr>
+        <tr><th scope="row">Amtliche Zinsdaten</th><td>Zinsstruktur und Zinsstatistik. Daraus die indikativen Bauzinsen, die in jeder Finanzierung stehen.</td><td class="t"><i class="live"></i>täglich</td><td class="z"><b data-teil="zinsen">–</b><small>Werte · <span data-umfang="zins_tage">1.440</span> Tageswerte</small></td></tr>
         <tr><th scope="row">Amtliche Preisindizes</th><td>Verbraucherpreise, Nettokaltmieten und Baupreisindex, damit jede Zahl zum richtigen Stichtag passt.</td><td class="t"><i></i>wöchentlich geprüft</td><td class="z"><b data-umfang="indizes">301</b><small>Indexwerte · <span data-umfang="indizes_reihen">3</span> Reihen</small></td></tr>
       </tbody>
-      <tfoot><tr><th scope="row">Zusammen</th><td colspan="2">amtliche Datenpunkte in unseren Datenbanken</td><td class="z"><b data-umfang="amtlich_gesamt">1.100.814</b></td></tr></tfoot>
+      <tfoot><tr><th scope="row">Zusammen</th><td colspan="2">amtliche Datenpunkte in unseren Datenbanken</td><td class="z"><b data-umfang="amtlich_gesamt">1.100.822</b></td></tr></tfoot>
     </table>
     <p class="dt-fuss">Gezählt in unseren Datenbanken. Marktdaten aus Angeboten kommen hinzu. Sie zählen hier nicht mit
       und heißen im Bericht nie amtlich. Wo eine amtliche Zahl fehlt, erfindet DealPilot keine, sondern nennt den
@@ -763,9 +783,10 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      staging.dealpilot.immo -> app.staging.dealpilot.immo, sonst app.dealpilot.immo. -->
 <script src="dealcheck-laden.js?v=v7120"></script><link rel="stylesheet" href="haus-check-landing.css?v=pp6-4"><script src="haus-check-einstieg.js?v=kk6-2"></script><!-- v5130 KK6 · Reiter „Vermieten · Selbst nutzen“, erscheint nur bei HAUSCHECK_AKTIV --><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
 <script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><link rel="stylesheet" href="dealcheck-reiter.css?v=dc-kompakt-1"><script src="dealcheck-reiter.js?v=dc-kompakt-1a"></script><link rel="stylesheet" href="dealcheck-glanz.css?v=dcbild2"><script src="dealcheck-glanz.js?v=dcbild2"></script><script src="dealcheck-link.js?v=einbettung-dc-1"></script><link rel="stylesheet" href="dealcheck-bilder.css?v=hc-buehne-1"><script src="dealcheck-bilder.js?v=hc-buehne-1"></script><!-- dc-bilder-1 · Bildwechsel hinter der Karte (Marcel 04.12.2026) --><!-- landing-checks-glanz-1 · Hochglanz und Boarding-Freigabe (Marcel 02.12.2026) --><!-- landing-reiter-1 · Reiter auf der Vorderseite, kurze Auswertung, nur Darstellung --><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
-<script src="dp2-live.js?v=landing-videothek-31"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
-<script src="landing-faecher.js?v=v6510d"></script>
+<script src="dp2-live.js?v=landing-start-1"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
+<script src="landing-faecher.js?v=landing-start-1"></script>
 <script src="landing-beispiele.js?v=landing-beispiele-2"></script><!-- landing-beispiele-1 · nach dp2-live.js -->
+<script src="landing-videoband.js?v=landing-start-1"></script><!-- landing-start-1 · Videoband und Vorschau, nach dp2-live.js und landing-beispiele.js -->
 <script src="partner.js?v=landing-strecke-5"></script><!-- landing-strecke-1 · Aufzug der Strecke --><!-- landing-videothek-1, landing-partner-1 -->
 <!-- v1588: Zwei Funktionen, die der alten Landing schon gehoerten und
      hier gefehlt haben. Beide betreffen Geld, deshalb standen sie ganz

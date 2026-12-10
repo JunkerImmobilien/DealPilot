@@ -114,7 +114,7 @@
       ['03-unterlagen.webp', null, 'Etappe 04 · Prüfen', 'Unterlagen lesen', 'modul-28-unterlagen-einlesen', 'Die Auswertung', 189],
       ['04-finanzierung.webp', null, 'Etappe 05 · Rechnen', 'Finanzierung und Cashflow', 'modul-08-finanzierung', 'Der indikative Zins', 32],
       ['04-finanzierung.webp', [190, 100, 10], 'Auszug · Etappe 05', 'Zins je Zinsbindung und Beleihung', 'modul-08-finanzierung', 'Zuschlag nach Beleihung', 54],
-      ['05-steuer.webp', null, 'Etappe 06 · Rechnen', 'Steuer, AfA und Restnutzungsdauer', 'modul-27-steuerverlauf-mit-wendepunkt', 'Steuerverlauf', 50],
+      ['05-steuer.webp', null, 'Etappe 06 · Rechnen', 'Steuer, AfA und Restnutzungsdauer', 'modul-27-steuerverlauf-mit-wendepunkt', 'Verlauf mit Steuern', 55],
       ['05-steuer.webp', [190, 0, 8], 'Auszug · Etappe 06', 'Der Zeitpunkt fürs nächste Investment', 'modul-27-steuerverlauf-mit-wendepunkt', 'Der Zeitpunkt fürs nächste Investment', 213],
       ['06-wertermittlung.webp', null, 'Etappe 07 · Bewerten', 'Wertermittlung nach ImmoWertV', 'ueberblick-3-komplettbeispiel-mehrfamilienhaus', 'Kapitel 7 · Marktbericht und Wertermittlung', 1250],
       ['06-wertermittlung.webp', [200, 50, 8], 'Auszug · Etappe 07', 'Ertragswert mit Liegenschaftszins', 'ueberblick-3-komplettbeispiel-mehrfamilienhaus', 'Der Liegenschaftszins', 1419],
@@ -336,6 +336,19 @@
     el.innerHTML = '<div class="zug">' + halb + (ruhig ? '' : halb) + '</div>';
     $$('.st', el).forEach(function (a, i) { if (i >= liste.length) { a.setAttribute('tabindex', '-1'); a.setAttribute('aria-hidden', 'true'); } });
     var zug = $('.zug', el);
+    /* landing-start-1 · gemessen 10.12.2026: nach den Neuaufnahmen trafen 9 von 15 festen Sekunden ihr Kapitel nicht
+       mehr. Die Sekunde kommt jetzt aus dem Kapitel gleichen Namens in videos.json, die Zahl in D.streifen ist nur Rückfall. */
+    var Qs = window.DpVideoQuelle;
+    if (Qs && Qs.laden) Qs.laden().then(function (J) {
+      var by = {}; ((J && J.videos) || []).forEach(function (v) { by[v.id] = v; });
+      $$('.st', el).forEach(function (a, i) {
+        var x = liste[i % liste.length], v = by[x[4]]; if (!v) return;
+        var k = (Qs.kapitel(v) || []).filter(function (c) { return c.t != null && c.titel === x[5]; })[0];
+        if (!k) return;
+        a.href = 'videothek.html?v=' + x[4] + '&t=' + k.t; a.setAttribute('data-t', k.t);
+        if (!a.hasAttribute('aria-hidden')) { var h = x[3] + ': Video ab ' + mmss(k.t) + ', Kapitel ' + x[5]; a.title = h; a.setAttribute('aria-label', h); }
+      });
+    }).catch(function () {});
     if (ruhig) return;
     var x = 0, t0 = null, sicht = true, tempo = opt.tempo || 26, k = opt.scroll == null ? .35 : opt.scroll, sy0 = scrollY, halt = false;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { sicht = es[0].isIntersecting; }).observe(el);
@@ -530,6 +543,65 @@
     e.preventDefault();
   });
 
+  /* ══ PDF-Schau · landing-start-1 (Marcel 10.12.2026) ═════════════════
+     Ein erzeugtes PDF poppt auf und scrollt langsam durch, damit man sieht, was drin steht. Hero: der
+     Beispiel-Marktbericht nach dem Riss. Startbahn: das Investment-PDF als Ergebnis unter dem Score.
+     Seitenbilder unter medien/beispiele/ (gitignored, per scp): <name>-seite-1.webp, -2 … so viele es gibt,
+     gezählt wird bis zur ersten fehlenden (der Server liefert dann index.html, das ist kein Bild).
+     ?bsp=<ordner> nimmt auf Staging und lokal einen Unterordner (Abnahme neuer Seiten vor dem Austausch). */
+  var BSP = (function () {
+    var m = /[?&]bsp=([a-z0-9_-]+)/i.exec(location.search), frei = /(^|\.)staging\.|^localhost$|^127\./.test(location.hostname);
+    return 'medien/beispiele/' + (m && frei ? m[1] + '/' : '');
+  })();
+  var BSP_DOK = {
+    marktbericht: { datei: 'beispiel-marktbericht', art: 'Marktbericht Stufe 3', titel: 'Westerallee 146 · Beispiel' },
+    investment: { datei: 'beispiel-investment-case', art: 'Investment-PDF', titel: 'Westerallee 146 · Beispiel' }
+  };
+  var seitenCache = {};
+  function seitenLaden(datei, max) {
+    if (seitenCache[datei]) return seitenCache[datei];
+    max = max || 10;
+    var urls = [];
+    seitenCache[datei] = new Promise(function (ok) {
+      (function n(i) {
+        if (i > max) return ok(urls);
+        var u = BSP + datei + '-seite-' + i + '.webp', img = new Image();
+        img.onload = function () { if (img.naturalWidth > 50) { urls.push(u); n(i + 1); } else ok(urls); };
+        img.onerror = function () { ok(urls); };
+        img.decoding = 'async'; img.src = u;
+      })(1);
+    });
+    return seitenCache[datei];
+  }
+  function pdfSchauHtml(dok, seiten, klasse) {
+    return '<a class="n6-pdf ' + (klasse || '') + '" href="' + BSP + dok.datei + '.pdf" target="_blank" rel="noopener" aria-label="' + esc(dok.art) + ', ' + esc(dok.titel) + ', als PDF öffnen">'
+      + '<span class="n6-pdf-kopf"><span class="n6-pdf-ico" aria-hidden="true">PDF</span><span class="n6-pdf-name"><b>' + esc(dok.art) + '</b><small>' + esc(dok.titel) + '</small></span>'
+      + '<span class="n6-pdf-seite" aria-hidden="true">Seite <b>1</b> / ' + seiten.length + '</span></span>'
+      + '<span class="n6-pdf-fenster"><span class="n6-pdf-stapel">' + seiten.map(function (u, i) { return '<img src="' + u + '" alt="" width="909" height="1287" decoding="async"' + (i > 1 ? ' loading="lazy"' : '') + '>'; }).join('') + '</span></span>'
+      + '<span class="n6-pdf-fuss" aria-hidden="true"><span>Erzeugt mit DealPilot</span><b>PDF öffnen →</b></span></a>';
+  }
+  /* Scrollt den Stapel einmal von oben bis unten durch (ms je Seite), zählt die Seite mit. Gibt eine Promise zurück. */
+  function pdfScroll(el, msJeSeite, lebt) {
+    var f = $('.n6-pdf-fenster', el), st = $('.n6-pdf-stapel', el), z = $('.n6-pdf-seite b', el), imgs = $$('img', st);
+    var weg = Math.max(0, st.scrollHeight - f.clientHeight);
+    if (!weg || ruhig) return Promise.resolve();
+    var dauer = clamp(imgs.length * (msJeSeite || 2100), 4000, 18000), t0 = null;
+    return new Promise(function (ok) {
+      (function s(t) {
+        if (lebt && !lebt()) return ok();
+        if (t0 == null) t0 = t;
+        var x = Math.min(1, (t - t0) / dauer), e = x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, y = e * weg;
+        st.style.transform = 'translate3d(0,' + (-y).toFixed(1) + 'px,0)';
+        if (z && imgs.length) {
+          var mitte = y + f.clientHeight * .4, nr = 1;
+          imgs.forEach(function (im, j) { if (im.offsetTop <= mitte) nr = j + 1; });
+          if (z.textContent !== String(nr)) z.textContent = nr;
+        }
+        if (x < 1) requestAnimationFrame(s); else ok();
+      })(performance.now());
+    });
+  }
+
   /* ══ 3 · Riss und Aufklappen der Hero-Karte, als Schleife ═══════════ */
   var RU = 276.5;
   function zKarte(t) {
@@ -641,7 +713,8 @@
       hk.style.minHeight = Math.max(h1, h2) + 'px';
     }
     function zurueck() {
-      lauf++; $$('.haelfte,.riss-svg,.lichtspalt,.welle,.funke', hk).forEach(function (x) { x.remove(); });
+      lauf++; $$('.haelfte,.riss-svg,.lichtspalt,.welle,.funke,.n6-pdf', hk).forEach(function (x) { x.remove(); });
+      hk.classList.remove('pdf-auf');
       zw.style.display = 'none'; card.style.display = ''; card.style.visibility = '';
     }
     if (ruhig) {
@@ -723,8 +796,28 @@
         if (imBlick && !document.hidden) fn(); else naechster(400, fn);
       }, ms);
     }
+    /* landing-start-1 · Marcel 10.12.2026: nach dem Riss poppt der erzeugte Beispiel-Marktbericht auf und scrollt
+       langsam durch, danach die Schleife wie bisher. Ohne Seitenbilder bleibt es beim alten Ablauf. */
+    var seiten = null;
+    function pdfPhase() {
+      var nr = lauf; function lebt() { return nr === lauf; }
+      var dok = BSP_DOK.marktbericht;
+      hk.insertAdjacentHTML('beforeend', pdfSchauHtml(dok, seiten, 'n6-pdf-hero'));
+      var el = $('.n6-pdf-hero', hk);
+      hk.classList.add('pdf-auf');
+      return anim(el, [{ opacity: 0, transform: 'translateY(46px) scale(.78) rotate(-1.5deg)' }, { opacity: 1, transform: 'translateY(-6px) scale(1.015)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'none' })
+        .then(function () { return lebt() && warte(700); })
+        .then(function () { return lebt() && pdfScroll(el, 2200, lebt); })
+        .then(function () { return lebt() && warte(1100); })
+        .then(function () { if (!lebt()) return; hk.classList.remove('pdf-auf'); return anim(el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(20px) scale(.94)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' }); })
+        .then(function () { if (el.parentNode) el.remove(); });
+    }
     function zyklus() {
-      reiss().then(function () { naechster(opt.halten || 10000, function () { zurueck(); naechster(opt.verzug || 1200, zyklus); }); });
+      if (!seiten) seitenLaden(BSP_DOK.marktbericht.datei, 10).then(function (s) { seiten = s; });
+      reiss().then(function () {
+        if (seiten && seiten.length) naechster(opt.zeigen || 4500, function () { pdfPhase().then(function () { zurueck(); naechster(opt.verzug || 1200, zyklus); }); });
+        else naechster(opt.halten || 10000, function () { zurueck(); naechster(opt.verzug || 1200, zyklus); });
+      });
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { imBlick = es[0].isIntersecting; }, { threshold: .25 }).observe(hk);
     var rs = null; addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(hoehe, 200); });
@@ -733,16 +826,39 @@
   }
 
   /* ══ 4 · Startbahn „Fächer“ ═════════════════════════════════════════ */
+  /* landing-start-1 · Marcel 10.12.2026: „die Zettel sollen wie echte, professionelle Berichtsseiten aussehen“.
+     Je Unterlage ein Briefkopf (Absender, Kennung), ein typisches Element der Seite und eine Fußzeile. Alles erkennbar
+     Beispiel: keine echten Ämter, Banken oder Namen, keine Zahlen, die der Rechenkern bekommt (die stehen in felder). */
+  var PAPIER = {
+    expose: { amt: 'Verkaufsexposé', ref: 'Objekt-Nr. 2026-118', seite: '1 von 6' },
+    darlehen: { amt: 'Baufinanzierung · Beispielbank', ref: 'Darlehensvertrag Nr. 4471 0926', deko: 'zeilen', seite: '2 von 9' },
+    marktbericht: { amt: 'Gutachterausschuss für Grundstückswerte', ref: 'Grundstücksmarktbericht 2026 · Kap. 5', deko: 'balken', seite: '48 von 112' },
+    energie: { amt: 'Energieausweis für Wohngebäude', ref: 'Bedarfsausweis · Beispiel', deko: 'skala', seite: '2 von 5' },
+    grundbuch: { amt: 'Amtsgericht · Grundbuchamt', ref: 'Grundbuch von Beispielstadt · Blatt 1234', seite: '3 von 7' },
+    weg: { amt: 'Wohnungseigentümergemeinschaft', ref: 'Niederschrift der Versammlung 2026', deko: 'zeilen', seite: '1 von 4' },
+    mieter: { amt: 'Hausverwaltung', ref: 'Mietaufstellung · Stand 01.11.2026', deko: 'tabelle', seite: '1 von 1' },
+    fotos: { amt: 'Objektfotos', ref: 'Aufnahmen vom Besichtigungstermin', seite: '8 Bilder' }
+  };
+  function papierDeko(art) {
+    if (art === 'balken') return '<div class="pp-balken" aria-hidden="true"><i style="height:42%"></i><i style="height:51%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:79%"></i><i class="h" style="height:88%"></i><span>Kaufpreise je m², 2021 bis 2026</span></div>';
+    if (art === 'skala') return '<div class="pp-skala" aria-hidden="true">' + ['A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(function (k, j) { return '<i class="s' + j + (k === 'D' ? ' an' : '') + '">' + k + '</i>'; }).join('') + '</div>';
+    if (art === 'tabelle') return '<div class="pp-tab" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+    if (art === 'zeilen') return '<div class="pp-zeilen" aria-hidden="true"><i></i><i></i><i class="k"></i></div>';
+    return '';
+  }
   function docHtml(u, i) {
+    var P = PAPIER[u.id] || {};
     var mitte = '';
     if (u.foto) mitte = '<div class="foto" style="background-image:url(' + u.foto + ')"></div>';
     if (u.fotos) mitte = '<div class="fotos">' + u.fotos.map(function (f) { return '<i style="background-image:url(' + f + ')"></i>'; }).join('') + '</div>';
     if (u.text) mitte = '<div class="text" aria-hidden="true"><i></i><i class="schwarz"></i><i></i><i class="schwarz"></i><i></i></div>';
     return '<div class="n6-doc" data-doc="' + i + '" role="img" aria-label="' + esc(u.art) + ', ' + u.felder.map(function (f) { return esc(f[0]) + ' ' + esc(f[1] || 'erkannt'); }).join(', ') + '"><span class="strahl" aria-hidden="true"></span>'
+      + '<div class="pp-kopf" aria-hidden="true"><span class="pp-siegel"></span><span class="pp-amt"><b>' + esc(P.amt || u.art) + '</b><small>' + esc(P.ref || '') + '</small></span></div>'
       + '<div class="kopf"><span>' + esc(u.art) + '</span><em>' + (i + 1) + ' / ' + D.unterlagen.length + '</em></div>'
-      + '<h4>' + esc(u.titel) + '</h4><div class="unter">' + esc(u.unter) + '</div>' + mitte
-      + u.felder.map(function (f) { var w = f[1] || 'erkannt ✓'; return '<div class="f" data-ziel="' + (f[2] || '') + '"><span>' + esc(f[0]) + '</span><b data-wert="' + esc(w) + '">' + esc(w) + '</b></div>'; }).join('')
-      + '<div class="rest" aria-hidden="true"></div><div class="stempel" aria-hidden="true">GELESEN</div></div>';
+      + '<h4>' + esc(u.titel) + '</h4><div class="unter">' + esc(u.unter) + '</div>' + mitte + papierDeko(P.deko)
+      + '<div class="pp-felder">' + u.felder.map(function (f) { var w = f[1] || 'erkannt ✓'; return '<div class="f" data-ziel="' + (f[2] || '') + '"><span>' + esc(f[0]) + '</span><b data-wert="' + esc(w) + '">' + esc(w) + '</b></div>'; }).join('') + '</div>'
+      + '<div class="rest" aria-hidden="true"></div><div class="pp-fuss" aria-hidden="true"><span>Beispieldokument</span><span>Seite ' + esc(P.seite || '1') + '</span></div>'
+      + '<div class="stempel" aria-hidden="true">GELESEN</div></div>';
   }
   function fliege(von, nach, html, ms, hub) {
     if (!von || !nach || ruhig) return Promise.resolve();
@@ -793,6 +909,8 @@
       st.docs.forEach(function (d) { d.style.minHeight = h + 'px'; });
     }
     hoehe(); addEventListener('resize', hoehe);
+    /* Schriften verändern die Höhe der Blätter: nach dem Laden noch einmal angleichen */
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(hoehe);
     var k = karte($('.n6-karte', host)), zl = $('.n6-zaehler', host), standEl = $('.n6-sb-stand', host), lauf = 0;
     if (zl) zl.innerHTML = D.unterlagen.map(function (u) { return '<span>' + esc(u.art) + '</span>'; }).join('');
     function markiere(i, ok) { if (zl) $$('span', zl).forEach(function (s, j) { s.classList.toggle('an', j === i && !ok); if (ok && j === i) s.classList.add('ok'); }); }
@@ -833,23 +951,57 @@
         return Promise.all([k.stand(R, 800), warte(350).then(function () { return FAECHER.raus(d); })]);
       });
     }
+    /* landing-start-1 · Marcel 10.12.2026: „nachdem der Dealscore durchgelaufen ist, darunter das Ergebnis zeigen: das
+       Investment-PDF des Beispiels“. Der Platz steht von Anfang an (keine Verschiebung), das PDF leuchtet erst auf,
+       wenn der Score steht, und scrollt einmal durch. */
+    var erg = $('.n6-ergebnis', host), ergSeiten = null;
+    function ergebnisBauen() {
+      if (!erg || ergSeiten) return Promise.resolve();
+      return seitenLaden(BSP_DOK.investment.datei, 10).then(function (s) {
+        ergSeiten = s;
+        var platz = $('.n6-erg-pdf', erg);
+        if (!s.length) { erg.hidden = true; return; }
+        platz.innerHTML = pdfSchauHtml(BSP_DOK.investment, s, 'n6-pdf-erg');
+        $$('a[data-erg-pdf]', erg).forEach(function (a) { a.href = BSP + BSP_DOK.investment.datei + '.pdf'; });
+      });
+    }
+    function ergebnisAus() {
+      if (!erg) return;
+      erg.classList.remove('an');
+      var st = $('.n6-pdf-stapel', erg); if (st) st.style.transform = '';
+      var z = $('.n6-pdf-seite b', erg); if (z) z.textContent = '1';
+    }
+    function ergebnisAn(nr) {
+      if (!erg) return Promise.resolve();
+      return ergebnisBauen().then(function () {
+        if (nr !== lauf || !ergSeiten || !ergSeiten.length) return;
+        erg.classList.add('an');
+        var el = $('.n6-pdf-erg', erg);
+        return anim(el, [{ transform: 'translateY(30px) scale(.94)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 800, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'none' })
+          .then(function () { return warte(600); })
+          .then(function () { if (nr === lauf) return pdfScroll(el, 2000, function () { return nr === lauf; }); });
+      });
+    }
+    if (erg) sichtbar(erg, function () { ergebnisBauen(); }, 0);
     function neu() {
       var nr = ++lauf, S = {};
+      ergebnisAus();
       k.leer(); FAECHER.auf(st); standText(null);
       st.docs.forEach(function (d) { $('.stempel', d).classList.remove('an'); });
       if (zl) $$('span', zl).forEach(function (s) { s.className = ''; });
-      if (!kerneDa()) { k.rueckfall(); D.unterlagen.forEach(function (u, i) { markiere(i, true); }); return Promise.resolve(); }
+      if (!kerneDa()) { k.rueckfall(); D.unterlagen.forEach(function (u, i) { markiere(i, true); }); ergebnisBauen().then(function () { if (erg) erg.classList.add('an'); }); return Promise.resolve(); }
       if (ruhig) {
         /* weniger Bewegung: gleich der Endstand, gerechnet wie sonst Schritt für Schritt */
         D.unterlagen.forEach(function (u, i) { Object.assign(S, u.daten); markiere(i, true); });
         st.docs.forEach(function (d) { $$('.f b', d).forEach(function (b) { if (b.dataset.wert.indexOf('erkannt') === 0) b.classList.add('ok'); }); });
         var kpf = D.unterlagen[0].felder[0]; k.kp(kpf[1]);
         var R = rechne(S); standText(R); k.stand(R, 0); k.abheben();
+        ergebnisBauen().then(function () { if (erg) erg.classList.add('an'); });
         return Promise.resolve();
       }
       var kette = Promise.resolve();
       D.unterlagen.forEach(function (u, i) { kette = kette.then(function () { if (nr === lauf) return lies(i, nr, S); }); });
-      return kette.then(function () { if (nr === lauf) return k.abheben(); });
+      return kette.then(function () { if (nr === lauf) return k.abheben(); }).then(function () { if (nr === lauf) return warte(500).then(function () { return ergebnisAn(nr); }); });
     }
     var b = $('.n6-nochmal', host); if (b) b.addEventListener('click', function () { neu(); });
     k.leer(); FAECHER.auf(st);

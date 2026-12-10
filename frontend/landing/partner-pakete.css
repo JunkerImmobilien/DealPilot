@@ -44,3 +44,12 @@
 /* Kanzlei: die erhoehte Karte darf am Handy nicht ueber den Rand ragen */
 @media(max-width:560px){#pricing .ppk.best,#pricing .ppk.best:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.ppk .zahl-wechsel{transition:none}}
+
+/* landing-start-1 (10.12.2026) · Ausrichtung: auf partner.html liegt die Preisreihe in #preis, nicht in #pricing.
+   Die Abrisszeile der Boarding-Pässe stand dort als Fließtext ohne Abstand ("BOARDING PASSDP-P1").
+   Gleiche Gestalt wie #pricing in dp2-teile.css, Kerbe in der Farbe des dunklen Abschnitts. */
+#preis .tk-rip{position:relative;background:#fff;border-top:2px dashed #d8d2c2;padding:9px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#8a7c60}
+#preis .tk-rip::before,#preis .tk-rip::after{content:"";position:absolute;top:-8px;width:16px;height:16px;border-radius:50%;background:#070707;z-index:2}
+#preis .tk-rip::before{left:-9px}
+#preis .tk-rip::after{right:-9px}
+#preis .tk-rip b{color:#1a1305;font-weight:700}
