@@ -813,7 +813,7 @@
         .then(function () { if (el.parentNode) el.remove(); });
     }
     function zyklus() {
-      if (!seiten) seitenLaden(BSP_DOK.marktbericht.datei, 10).then(function (s) { seiten = s; });
+      if (!seiten) seitenLaden(BSP_DOK.marktbericht.datei, 6).then(function (s) { seiten = s; });
       reiss().then(function () {
         if (seiten && seiten.length) naechster(opt.zeigen || 4500, function () { pdfPhase().then(function () { zurueck(); naechster(opt.verzug || 1200, zyklus); }); });
         else naechster(opt.halten || 10000, function () { zurueck(); naechster(opt.verzug || 1200, zyklus); });
