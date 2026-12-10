@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/quickcheck-v7140.html';   /* v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
+const UI_URI = 'ui://dealpilot/quickcheck-v7310.html';   /* v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
 const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
 
 const rk = () => require('../rechenkerne');
@@ -49,6 +49,8 @@ const STANDARD = {
     return k && k.mw ? k : null;
   },
   /* v6170 · Mietannahme, die akquise_expose am Vorgang gespeichert hat (nur eigener Vorgang) */
+  /* v7310 · Mieterliste eines Einlese-Vorgangs → Leerstand und Mieten je Wohnung (mcp/qcMieten.js, Kern wie mietpotenzial_objekt) */
+  mietenVorgang: (ctx, id, e) => require('./qcMieten').fuerQuickcheck(ctx, id, e),
   akquiseMiete: async (uid, id) => {
     if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) return null;
     const r = await require('../../db/pool').query("SELECT ergebnis->'akquise'->'miete_annahme' AS m FROM mcp_einlesen WHERE id = $1 AND user_id = $2", [id, uid]);
@@ -153,6 +155,7 @@ const PARAMETER = { type: 'object', additionalProperties: false, properties: {  
   akquise_vorgang: { type: 'string', description: 'v6130 · vorgang aus akquise_expose: nimmt die dort gespeicherte Marktpreisindikation (Marktspanne) mit, kostet nichts' },
   marktbericht_report_id: { type: ['integer', 'string'], description: 'v7130 · report_id einer eigenen Marktpreisindikation (aus marktpreis_ohne_objekt_abrufen nach dem Ja des Nutzers): die Marktspanne kommt in die Auswertung, nichts wird erneut verbraucht' },
   cashflow_ziel_monat: { type: 'number', description: 'v7230 · gewünschter Cashflow vor Steuern im Monat in Euro (z. B. 0 oder 200): DealPilot sucht den Kaufpreis, bei dem er erreicht wird, mit derselben Rechnung wie der Kaufpreis für Cashflow null' },
+  einlesen_vorgang: { type: 'string', maxLength: 40, description: 'v7310 · vorgang aus unterlagen_hochladen mit gelesener Mieterliste: DealPilot erkennt leere Wohnungen, nennt den Satz für die Neuvermietung und bietet das Neurechnen an (Mieten je Wohnung: mietpotenzial_objekt mit einlesen_vorgang). Nichts wird gespeichert' },
   objekt_id: { type: 'string', maxLength: 40, description: 'Objekt-UUID aus objekte_liste, wenn ein bestehendes Objekt geprüft wird: das Urteil (Preis über Markt, also verhandeln) misst den Kaufpreis dann an dessen gespeichertem Verkehrswert (Gutachten, Bank oder DealPilot-Bewertung), sonst am Durchschnitt der Gegend. Nichts wird gespeichert' }
 } };
 
@@ -267,6 +270,10 @@ async function quickcheck_auswertung(ctx, args, opt) {
     try { const g = await _deps.akquiseMiete(ctx.userId, a.akquise_vorgang); if (require('./mietannahme').gilt(g, a.nettokaltmiete_monat)) mieteVorgang = g; } catch (e) { mieteVorgang = null; }
   }
   const akqVorgang = /^[0-9a-f-]{36}$/i.test(String(a.akquise_vorgang || '')) ? String(a.akquise_vorgang) : null;   /* v7250 · geht an quickcheck_uebernehmen weiter */
+  /* v7310 · Mieterliste des Vorgangs (Einlese- oder Akquise-Vorgang) für Leerstand und Mieten je Wohnung */
+  const argsRoh = Object.assign({}, args || {});
+  const mietVorgang = /^[0-9a-f-]{36}$/i.test(String(a.einlesen_vorgang || '')) ? String(a.einlesen_vorgang) : akqVorgang;
+  delete a.einlesen_vorgang;
   delete a.akquise_vorgang;
   delete a.marktbericht_report_id;   /* v7130 · nur die Hülle (steuerung.js) liest ihn */
   /* marktvergleich-2 · Marcel 07.12.2026: ein Quick-Check zu einem bestehenden Objekt bekommt dessen gespeicherten Verkehrswert
@@ -420,7 +427,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
   const mieteAngenommen = opt && opt.mieteAngenommen ? opt.mieteAngenommen : mieteVorgang;   /* v6130/v6170 · akquise.js bzw. gespeichert am Akquise-Vorgang */
   if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
   const erg0 = ergebnisBauen({ akqVorgang, a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
-    bestand: !!(opt && opt.bestand), mieteAngenommen });
+    bestand: !!(opt && opt.bestand), mieteAngenommen, mietVorgang });
   /* marktvergleich-2 · woran das Urteil den Preis misst, mit dem fertigen Satz (wörtlich übernehmen) */
   if (objektId) {
     erg0.eingaben.objekt_id = objektId;
@@ -430,6 +437,21 @@ async function quickcheck_auswertung(ctx, args, opt) {
       urteil_gegen: u.kern && u.kern.urteil_basis ? u.kern.urteil_basis : null, kaufpreis_zum_verkehrswert: vgl ? vgl.satz : null };
   }
   if (kpZiel) erg0.kaufpreis_fuer_cashflow = kpZiel;   /* v7230 */
+  /* v7310 · Leerstand im Quick-Check selbst erkennen (Mieterliste des Vorgangs, Satz aus dem Kern wie mietpotenzial_objekt) */
+  if (mietVorgang && _deps.mietenVorgang) {
+    let mv = null;
+    try { mv = await _deps.mietenVorgang(ctx, mietVorgang, { nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), args: argsRoh }); } catch (e) { mv = null; }
+    if (mv && mv.gelesen) {
+      erg0.mieten_je_wohnung = mv;
+      if (mv.leerstand.length) {
+        erg0.leerstand = mv.leerstand;
+        mv.leerstand.forEach((x) => erg0.annahmen.push(x.text + (mv.neu_rechnen ? '' : ' Die leere Einheit ist in der Nettokaltmiete schon enthalten.')));
+      }
+      erg0.eingaben.einlesen_vorgang = mietVorgang;
+      erg0.hinweis += ' Leerstand: nenne leerstand[].text und stelle leerstand[].frage. Sagt der Nutzer ja, rufe genau mieten_je_wohnung.neu_rechnen auf (lesend, nichts gespeichert). '
+        + 'Auf „Welche Mieten habe ich im Schnitt?“ mietpotenzial_objekt mit einlesen_vorgang (Tabelle, Balken, CSV).';
+    } else if (mv && mv.hinweis) erg0.mieten_je_wohnung = { gelesen: false, hinweis: mv.hinweis };
+  }
   return erg0;
 }
 
@@ -483,7 +505,7 @@ function ergebnisBauen(x) {
     uebernehmen_argumente: { kaufpreis: kp, nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), wohnflaeche: zahl(a.wohnflaeche), plz: i.plz, ort: i.ort,
       objektart: i.objektart || undefined, baujahr: i.bj ? Number(i.bj) : undefined, zins: zins, tilgung: tilg,
       bewirtschaftung_nicht_umlagefaehig_jahr: k.nulY != null ? k.nulY : undefined, lageklasse: lk || undefined, akquise_vorgang: akqVorgang || undefined,
-      strasse: i.str || undefined, hausnummer: i.hnr || undefined },
+      strasse: i.str || undefined, hausnummer: i.hnr || undefined, einlesen_vorgang: x.mietVorgang && x.mietVorgang !== akqVorgang ? x.mietVorgang : undefined },
     folgeaktionen: [
       { werkzeug: 'quickcheck_auswertung', text: 'Annahmen ändern und neu rechnen (alle Eingaben wie im Quick-Check)' },
       { werkzeug: 'quickcheck_uebernehmen', text: 'Als neues Objekt anlegen (schreibend, mit Bestätigung)' },
@@ -556,6 +578,8 @@ function markdown(e) {
     + v.offerte.begruendung.map((x) => '- ' + x).join('\n') + '\n\n**Schreiben an den Makler (Entwurf, unverbindlich)**\n\n' + v.offerte.text + '\n\n';
   else if (v && v.offerte_grund) t += '**Offerte:** ' + v.offerte_grund + '\n\n';
   if (e.kaufpreis_fuer_cashflow) t += '**Kaufpreis für ' + e.kaufpreis_fuer_cashflow.ziel_cashflow_monat + ' € Cashflow im Monat:** ' + e.kaufpreis_fuer_cashflow.text + '\n\n';   /* v7230 */
+  if (e.leerstand && e.leerstand.length) t += '**Leerstand**\n' + e.leerstand.map((x) => '- ' + x.text + (x.frage ? ' ' + x.frage : '')).join('\n') + '\n\n';   /* v7310 */
+  if (e.mieten_je_wohnung && e.mieten_je_wohnung.schnitt_text) t += '**Mieten je Wohnung:** ' + e.mieten_je_wohnung.schnitt_text + ' Tabelle, Balken und CSV: mietpotenzial_objekt mit einlesen_vorgang.\n\n';
   if (e.annahmen.length) t += '**Annahmen**\n' + e.annahmen.map((x) => '- ' + x).join('\n') + '\n\n';
   if (e.entfaellt.length) t += '**Nicht in dieser Auswertung**\n' + e.entfaellt.map((x) => '- ' + x).join('\n');
   return t.trim();
@@ -575,7 +599,8 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   miete_annahme: { type: ['object', 'null'] },   /* v6170 */
   mpi_frage: { type: ['object', 'null'] },   /* v7130 · Ja/Nein-Karte zur Marktpreisindikation (steuerung.js mpiFrage) */
   verkehrswert_objekt: { type: ['object', 'null'] },   /* marktvergleich-2 */
-  kaufpreis_fuer_cashflow: { type: ['object', 'null'] }   /* v7230 */
+  kaufpreis_fuer_cashflow: { type: ['object', 'null'] },   /* v7230 */
+  leerstand: { type: ['array', 'null'] }, mieten_je_wohnung: { type: ['object', 'null'] }   /* v7310 */
 } };
 
 const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung', uri: UI_URI,

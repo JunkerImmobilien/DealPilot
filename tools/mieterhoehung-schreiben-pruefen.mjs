@@ -264,7 +264,7 @@ const kt = MP.karte(RS.zeilen[0], true);
 ok(kt.schreiben && kt.schreiben.werkzeug === 'mieterhoehung_schreiben' && kt.schreiben.einheit === '4' && kt.schreiben.stufe === 'mittel', 'Ansicht Mietpotenzial: Karte trägt den Knopf „Schreiben erstellen“');
 const UI = fs.readFileSync(B('services/mcp/ui/mietpotenzial.html'), 'utf8');
 ok(/data-w=/.test(UI) && /'mieterhoehung_schreiben'/.test(UI) && /Ja, erstellen/.test(UI) && !/mv_mieter|mieter_name/.test(UI), 'Ansicht: Knopf, Rückfrage „Ja, erstellen“, keine Mieterfelder');
-ok(MP.UI_URI === 'ui://dealpilot/mietpotenzial-v6510.html', 'neue Ansichts-Adresse (neuer Inhalt, neue Version)');
+ok(/^ui:\/\/dealpilot\/mietpotenzial-v(?:65[1-9]|6[6-9]\d|[7-9]\d\d)\d[a-z]?\.html$/.test(MP.UI_URI), 'neue Ansichts-Adresse (neuer Inhalt, neue Version)');
 
 /* ── H · v6510d · Absender: Halter des Objekts (Gesellschaft) mit Anschrift aus den Mandanten, sonst das Profil ── */
 console.log('H  Absender Halter oder Profil (Kern briefAbsender, App, Connector)');

@@ -132,7 +132,9 @@ function leiter(K, e, o) {
       grund: z.grund, text: ohneStrich(z.grund_text), vergleichsmiete_fehlt: !!z.vgl_fehlt || undefined,
       verlangbar_ab: t ? t.verlangbar_ab : null, verlangbar_sofort: t ? !!t.verlangbar_sofort : null, wirksam_ab: t ? t.wirksam_ab : null,
       termin_text: t && z.miete_monat > ist + 0.01 ? 'verlangbar ' + (t.verlangbar_sofort ? 'ab sofort' : 'ab ' + mmjj(t.verlangbar_ab)) + ', wirksam ab ' + mmjj(t.wirksam_ab) + ' (' + t.norm + ')' : null,
-      sperrfrist: z.sperrfrist === true || undefined, hinweise: (z.hinweise || []).map(ohneStrich) };
+      sperrfrist: z.sperrfrist === true || undefined, hinweise: (z.hinweise || []).map(ohneStrich),
+      /* v7310 · Datum der letzten Erhöhung fehlt: der Kern nimmt die Sperrfrist als abgelaufen an (mhTermine letzte_fehlt), das wird Annahme */
+      letzte_fehlt: t && t.letzte_fehlt === true && z.grund !== 'vertrag' ? true : undefined };
     /* v6460 · vorsichtig: dieselbe Rechnung des Kerns mit dem MITTELWERT des Mietspiegels (v7290: kein Urteil zur Durchsetzbarkeit). Nur Zusatz, die
        Grenze bleibt der Oberwert mit Kappungspfad (Investorensicht, mietanker.js v3343). Bei eigener Vergleichsmiete entfällt sie. */
     if (vgl && vgl.quelle_art !== 'eigen' && vgl.mittel > 0 && vgl.mittel < vgl.qm - 0.004) {
@@ -201,6 +203,11 @@ function _appStand(d) {
 async function rechnen(ctx, id, nurNr) {
   const o = await _objekt(ctx.userId, id);
   if (!o) return null;
+  return rechnenDaten(ctx, o, nurNr);
+}
+/** v7310 · dieselbe Mietleiter für Daten ohne gespeichertes Objekt (Quick-Check, gelesene Mieterliste, mcp/qcMieten.js).
+    o = { id, objektnummer, data } im Format eines Objekts (data._mfh.einheiten wie die App). */
+async function rechnenDaten(ctx, o, nurNr) {
   const d = o.data, K = deps().kerne(), heute = deps().heute();
   let faktorOhne = null; try { faktorOhne = await deps().qc()._deps().faktorOhne(ctx.userId); } catch (e) { faktorOhne = null; }
   const cache = {};
@@ -376,4 +383,4 @@ function registrieren(eigene) {
   };
 }
 
-module.exports = { WERKZEUGE, registrieren, mieterhoehung_berechnen, mieterhoehung_eintragen, leiter, rechnen, ARTEN, ohneStrich, _setzeDeps };
+module.exports = { rechnenDaten, WERKZEUGE, registrieren, mieterhoehung_berechnen, mieterhoehung_eintragen, leiter, rechnen, ARTEN, ohneStrich, _setzeDeps };

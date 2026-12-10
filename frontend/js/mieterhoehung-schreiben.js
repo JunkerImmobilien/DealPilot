@@ -349,7 +349,7 @@
       + '<li>Absender ist, wer im Mietvertrag Vermieter ist (alle Vermieter). Empfänger sind alle Mieter laut Vertrag.</li>'
       + '<li>Textform (§ 126b BGB): die Erklärung nennt den Erklärenden und ist lesbar auf einem dauerhaften Datenträger. Brief oder PDF per E-Mail genügen, wenn der Zugang nachweisbar ist (Bote, Einwurf-Einschreiben).</li>'
       + '<li>Fristen und Wirksamkeit hängen am Tag des Zugangs. Geht das Schreiben erst im Folgemonat zu, verschieben sie sich um einen Monat. Dann das Schreiben neu erstellen.</li>'
-      + (d.stufe === 'oben' ? '<li>Oberer Spannenwert: die Merkmale, die ihn tragen, im Schreiben eintragen.</li>' : '<li>Mittelwert gewählt: rechtlich meist durchsetzbar. Für den oberen Wert braucht es eine Begründung mit Ausstattung, Lage oder Zustand.</li>')
+      + (d.stufe === 'oben' ? '<li>Oberer Spannenwert: die Merkmale, die ihn tragen, im Schreiben eintragen.</li>' : '<li>Mittelwert gewählt. Für den oberen Wert braucht es eine Begründung mit Ausstattung, Lage oder Zustand.</li>')
       + (M ? '' : '<li>Kein Mietspiegel mit Werten: drei Vergleichswohnungen mit Anschrift, Lage, Fläche und Miete eintragen oder ein Gutachten eines öffentlich bestellten und vereidigten Sachverständigen beifügen (§ 558a Abs. 2 Nr. 3 und 4 BGB). Gibt es am Ort einen qualifizierten Mietspiegel mit Angaben für die Wohnung, sind diese zusätzlich zu nennen (§ 558a Abs. 3 BGB).</li>')
       + '<li>Betriebskosten, Staffel oder Index: dieses Schreiben ändert nur die Nettokaltmiete nach § 558 BGB.</li>'
       + '<li>Nach dem Versand die Erhöhung im Reiter Miete eintragen (Liste der Mieterhöhungen), damit Sperrfrist und Kappung beim nächsten Mal stimmen.</li></ul>'

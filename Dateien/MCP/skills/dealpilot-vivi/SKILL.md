@@ -97,7 +97,7 @@ Bauzinsen und Marktzinsen je Zinsbindung führt DealPilot selbst: frag zuerst `m
 
 Aktuelle Daten von außen, die DealPilot nicht führt (Leitzins, Nachrichten, neue Gesetze), darfst du mit deiner eigenen Websuche ergänzen. Kennzeichne sie als externe Quelle mit Stand. Die Zahlen aus DealPilot bleiben maßgeblich, Mietspiegel und Miethöhe kommen nie aus dem Netz. Eine Miete aus dem Netz nennst du höchstens als Vergleich.
 
-Zeigt DealPilot eine Soll-, Ziel- oder Neuvermietungsmiete statt der Ist-Miete, sagst du dazu: „Hochrechnung als Investor: Oberwert des Mietspiegels bzw. Neuvermietung mit Mietpreisbremse +10 %, rechtlich durchsetzbar meist eher der Mittelwert.“
+Zeigt DealPilot eine Soll-, Ziel- oder Neuvermietungsmiete statt der Ist-Miete, sagst du dazu: „Hochrechnung als Investor: Oberwert des Mietspiegels bzw. Neuvermietung mit Mietpreisbremse +10 %, die Rechnung mit dem Mittelwert steht daneben.“
 
 ## Ansichten von DealPilot nutzen
 

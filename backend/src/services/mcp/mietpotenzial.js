@@ -28,7 +28,8 @@ const fs = require('fs');
 const path = require('path');
 const MH = require('./mieterhoehung');
 
-const UI_URI = 'ui://dealpilot/mietpotenzial-v7290.html';   /* v7290 · Ort, Vergleichskarten, Balken je Wohnung, CSV, Knopf ohne Anker */
+const UI_URI = 'ui://dealpilot/mietpotenzial-v7310.html';   /* v7310 · Annahme ohne Datum der letzten Erhöhung, ohne Objekt aus der Mieterliste, Als Objekt übernehmen */
+/* vorher: 'ui://dealpilot/mietpotenzial-v7290.html' */   /* v7290 · Ort, Vergleichskarten, Balken je Wohnung, CSV, Knopf ohne Anker */
 /* vorher: 'ui://dealpilot/mietpotenzial-v6510.html' */   /* v6510 · neuer Inhalt (Knopf Schreiben erstellen), neue Adresse */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'mietpotenzial.html');
@@ -41,6 +42,9 @@ function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(
 const STANDARD = {
   query: (...a) => require('../../db/pool').query(...a),
   rechnen: (ctx, id, nr) => MH.rechnen(ctx, id, nr),
+  /* v7310 · ohne Objekt: Mieterliste eines Einlese-Vorgangs (mcp/qcMieten.js), dieselbe Mietleiter */
+  vorgang: (uid, v) => require('./qcMieten').objektAusVorgang(uid, v),
+  rechnenDaten: (ctx, o, nr) => MH.rechnenDaten(ctx, o, nr),
   appLink: (ctx, w) => require('./integrationen').appLink(ctx, w),
   /* v7290 · was am Ort gilt, Vergleichskarten mit Herkunft, CSV je Wohnung */
   ortsvergleich: (o, k) => require('./ortsvergleich').ortsvergleich(o, k),
@@ -100,6 +104,12 @@ function karte(z, mfh) {
     hinweise: (zl.hinweise || []).slice(0, 4)
   };
   k.farbe = farbe(k);
+  /* v7310 · Marcel 10.12.2026: fehlt das Datum der letzten Mieterhöhung, ist die Wohnung offen als Annahme ausgewiesen (Ansicht und Text) */
+  if (!leer && !gew && zl.letzte_fehlt === true) {
+    k.annahme = { letzte_erhoehung_fehlt: true,
+      text: 'Annahme: Das Datum der letzten Mieterhöhung fehlt. DealPilot nimmt an, dass die letzte Erhöhung mindestens 15 Monate zurückliegt und die Miete in den letzten drei Jahren nicht gestiegen ist. '
+        + 'Termin und Kappung sind deshalb offen, bis das Datum eingetragen ist.' };
+  }
   /* v7290 · Leerstand: Hinweis und Angebot, mit der Miete bei Neuvermietung zu rechnen (der Kern liefert den Satz) */
   if (leer && !gew) {
     const bremse = z.mietpreisbremse ? z.mietpreisbremse.gilt : null;
@@ -129,7 +139,8 @@ function karte(z, mfh) {
 }
 function summe(karten) {
   const s = (f) => r2(karten.reduce((a, k) => a + (f(k) || 0), 0));
-  return { einheiten: karten.length, mit_potenzial: karten.filter((k) => k.potenzial_monat > 0.01).length,
+  const ann = karten.filter((k) => k.annahme).length;
+  return { annahmen: ann || undefined, einheiten: karten.length, mit_potenzial: karten.filter((k) => k.potenzial_monat > 0.01).length,
     jetzt_moeglich: karten.filter((k) => k.jetzt_moeglich).length,
     ist_monat: s((k) => k.ist_monat), zulaessig_monat: s((k) => (k.zulaessig_monat != null ? k.zulaessig_monat : k.ist_monat)),
     potenzial_monat: s((k) => k.potenzial_monat), potenzial_jahr: s((k) => k.potenzial_jahr),
@@ -140,15 +151,34 @@ function summe(karten) {
 function adresse(d) { return [[d.str, d.hnr].filter(Boolean).join(' '), [d.plz, d.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ') || 'ohne Anschrift'; }
 
 /* ── mietpotenzial_objekt ── */
+/** v7310 · Mietleiter aus der Mieterliste eines Einlese-Vorgangs (ohne Objekt) → { o, zeilen, mfh, heute, karten, datei_nr } bzw. { fehlt } */
+async function rechnenVorgang(ctx, vorgangId, nr) {
+  const v = await D.vorgang(ctx.userId, vorgangId);
+  if (!v || !v.o) return { fehlt: (v && v.fehlt) || 'Vorgang nicht gefunden.' };
+  const r = await D.rechnenDaten(ctx, v.o, nr);
+  if (!r) return { fehlt: 'Nicht gerechnet.' };
+  r.datei_nr = v.datei_nr;
+  r.karten = r.zeilen.map((z) => karte(z, r.mfh));
+  return r;
+}
 async function mietpotenzial_objekt(ctx, a) {
   a = a || {};
-  if (!UUID.test(String(a.id || ''))) return { ok: false, art: 'mietpotenzial', hinweis: 'id ist keine Objekt-Kennung. Nimm die id aus objekte_liste.' };
-  const r = await D.rechnen(ctx, a.id, a.einheit);
-  if (!r) return { ok: false, art: 'mietpotenzial', gefunden: false, hinweis: 'Objekt nicht gefunden (nur eigene Objekte).' };
-  if (ctx.merkeObjekt) ctx.merkeObjekt(r.o.id);
+  const ohneObjekt = !a.id && a.einlesen_vorgang;
+  if (!ohneObjekt && !UUID.test(String(a.id || ''))) return { ok: false, art: 'mietpotenzial', hinweis: 'id ist keine Objekt-Kennung. Nimm die id aus objekte_liste. Ohne angelegtes Objekt (Quick-Check mit Mieterliste): einlesen_vorgang angeben.' };
+  let r;
+  if (ohneObjekt) {
+    r = await rechnenVorgang(ctx, a.einlesen_vorgang, a.einheit);
+    if (r.fehlt) return { ok: false, art: 'mietpotenzial', ohne_objekt: true, hinweis: r.fehlt };
+  } else {
+    r = await D.rechnen(ctx, a.id, a.einheit);
+    if (!r) return { ok: false, art: 'mietpotenzial', gefunden: false, hinweis: 'Objekt nicht gefunden (nur eigene Objekte).' };
+    if (ctx.merkeObjekt) ctx.merkeObjekt(r.o.id);
+  }
   if (!r.zeilen.length) return { ok: false, art: 'mietpotenzial', hinweis: 'Keine Wohnung mit der Nummer ' + a.einheit + '.' };
   const d = r.o.data;
-  const karten = r.zeilen.map((z) => karte(z, r.mfh));
+  const karten = r.karten || r.zeilen.map((z) => karte(z, r.mfh));
+  /* v7310 · ohne Objekt kein Eintragen und kein Schreiben (beides braucht ein Objekt), stattdessen „Als Objekt übernehmen“ */
+  if (ohneObjekt) karten.forEach((k) => { k.setzen = null; k.schreiben = null; });
   let ov = null;
   try { ov = await D.ortsvergleich({ userId: ctx.userId, plz: d.plz, ort: d.ort, str: d.str, hnr: d.hnr, ags: d._potenzial && String(d._potenzial.plz) === String(d.plz || '') ? d._potenzial.ags : null,
     objart: d.objart, baujahr: d.baujahr }, karten); } catch (e) { ov = null; }
@@ -158,18 +188,30 @@ async function mietpotenzial_objekt(ctx, a) {
     if (dl && dl.token && ctx.basis) csv = { link: String(ctx.basis).replace(/\/+$/, '') + '/mcp/datei/' + dl.token, gueltig_bis: dl.gueltig_bis, text: 'Tabelle je Wohnung als CSV (Excel), Link 15 Minuten gültig' };
   } catch (e) { csv = null; }
   const leer = karten.filter((k) => k.leerstand);
-  return { ok: true, art: 'mietpotenzial', ansicht: 'objekt', ort: ov ? ov.ort : null, vergleich: ov ? ov.karten : [], download: csv,
+  const sch = require('./qcMieten').schnitt(karten);
+  const annahmen = karten.filter((k) => k.annahme).map((k) => ({ einheit: k.nr, text: k.annahme.text }));
+  const extra = ohneObjekt ? {
+    ohne_objekt: true, einlesen_vorgang: a.einlesen_vorgang,
+    herkunft_daten: 'Mieterliste aus dem Quick-Check (Datei ' + (r.datei_nr || '') + ' des Vorgangs), kein angelegtes Objekt. Nichts gespeichert.',
+    als_objekt: { werkzeug: 'quickcheck_uebernehmen', text: 'Als Objekt übernehmen',
+      bitte: 'Übernimm den Quick-Check ' + adresse(d) + ' als neues Objekt in DealPilot (quickcheck_uebernehmen mit den Angaben aus dem Quick-Check). Frag mich vorher.' }
+  } : {};
+  return Object.assign({ ok: true, art: 'mietpotenzial', ansicht: 'objekt', ort: ov ? ov.ort : null, vergleich: ov ? ov.karten : [], download: csv,
     leerstand: leer.length ? leer.map((k) => ({ einheit: k.nr, text: k.leerstand.text, frage: k.leerstand.frage })) : undefined, id: r.o.id, objektnummer: r.o.objektnummer || undefined, adresse: adresse(d),
     objektart: d.objart || null, mfh: r.mfh, stand: r.heute, summe: summe(karten), einheiten: karten,
+    schnitt: sch, schnitt_text: sch.vermietet ? 'Ist im Schnitt ' + qm(sch.ist_qm) + ' über ' + sch.vermietet + ' vermietete Wohnungen' + (sch.leer ? ', ' + sch.leer + ' leer' : '') + '.' : null,
+    annahmen: annahmen.length ? annahmen : undefined,
     kennzeichnung: INVESTOR, rechtlich: RECHT,
-    offen: 'Das Mieterhöhungsverlangen nach § 558a BGB (Textform, Begründung mit dem Mietspiegel, Fristen) erstellt DealPilot je Wohnung als PDF in die Ablage: Knopf „Schreiben erstellen“, erst nach deiner Bestätigung. Musterschreiben, vor dem Versand prüfen. Den Versand machst du selbst.',
-    link: D.appLink(ctx, { zu: '1', obj: r.o.id, reiter: 'miete' }),
+    offen: ohneObjekt ? 'Eintragen und Mieterhöhungsschreiben gibt es erst mit einem angelegten Objekt: Knopf „Als Objekt übernehmen“ (mit Rückfrage).' : 'Das Mieterhöhungsverlangen nach § 558a BGB (Textform, Begründung mit dem Mietspiegel, Fristen) erstellt DealPilot je Wohnung als PDF in die Ablage: Knopf „Schreiben erstellen“, erst nach deiner Bestätigung. Musterschreiben, vor dem Versand prüfen. Den Versand machst du selbst.',
+    link: ohneObjekt ? null : D.appLink(ctx, { zu: '1', obj: r.o.id, reiter: 'miete' }),
     hinweis: 'Zahlen aus dem Rechenkern der App, Beträge wörtlich übernehmen. Zeigt die Ansicht die Karten, wiederhole sie nicht Zeile für Zeile, '
       + 'nenne Summe, die Einheiten mit dem größten Potenzial und was jetzt möglich ist. Rechne nicht selbst nach und triff kein eigenes Urteil zur Miethöhe, '
       + 'je Wohnung stehen Ist, Mittel, Oberwert, Maximum, zulässig jetzt, Termin und Grund fertig unter einheiten[].stufen und grund_text. '
       + 'Nenne zu jeder Zahl ihre Herkunft (vergleich[].herkunft, ort.mietspiegel), ohne Anbieter. Ist eine Einheit leer, nenne leerstand[].text und stelle leerstand[].frage. '
+      + 'Steht unter annahmen eine Wohnung, nenne sie als offene Annahme (Datum der letzten Erhöhung fehlt). Auf „Welche Mieten habe ich im Schnitt?“ antworte mit schnitt_text. '
+      + (ohneObjekt ? 'Ohne Objekt: Übernehmen als Objekt nur über quickcheck_uebernehmen mit Rückfrage und dem Ja des Nutzers. ' : '')
       + 'Den Download (download.link) anbieten, wenn der Nutzer die Tabelle will. Übernehmen einer Erhöhung nur mit mieterhoehung_eintragen '
-      + '(Rückfrage mit alt und neu, erst nach dem Ja des Nutzers). ' + RECHT };
+      + '(Rückfrage mit alt und neu, erst nach dem Ja des Nutzers). ' + RECHT }, extra);
 }
 
 /* ── mietpotenzial_portfolio ── */
@@ -234,14 +276,17 @@ function markdown(e) {
     + (e.einheiten.some((k) => k.stufen) ? tab(['Einheit', 'Ist €/m²', 'Mittel', 'Oberwert', 'Maximum', 'Grund'], e.einheiten.filter((k) => k.stufen).map((k) => [k.titel,
       k.stufen.ist_qm != null ? qm(k.stufen.ist_qm) : 'leer', k.stufen.mittel_qm ? qm(k.stufen.mittel_qm) : '·', k.stufen.oberwert_qm ? qm(k.stufen.oberwert_qm) : '·',
       k.stufen.maximum_qm ? qm(k.stufen.maximum_qm) : '·', k.grund_text || ''])) + '\n\n' : '')
-    + ((e.leerstand || []).length ? e.leerstand.map((x) => x.text + (x.frage ? ' ' + x.frage : '')).join('\n\n') + '\n\n' : '');
+    + ((e.leerstand || []).length ? e.leerstand.map((x) => x.text + (x.frage ? ' ' + x.frage : '')).join('\n\n') + '\n\n' : '')
+    + ((e.annahmen || []).length ? e.annahmen.map((x) => 'Wohnung ' + x.einheit + ': ' + x.text).join('\n\n') + '\n\n' : '')
+    + (e.schnitt_text ? e.schnitt_text + '\n\n' : '') + (e.herkunft_daten ? e.herkunft_daten + '\n\n' : '');
   const hinten = e.download && e.download.link ? '\n\n[Tabelle je Wohnung als CSV](' + e.download.link + ') (15 Minuten gültig)' : '';
   return '## Mietpotenzial ' + e.adresse + '\n\n' + vorn + '+' + eur(s.potenzial_monat) + ' im Monat (' + eur(s.potenzial_jahr) + ' im Jahr) nach § 558 BGB, davon jetzt möglich +' + eur(s.jetzt_monat) + '.\n\n'
     + tab(['Einheit', 'Fläche', 'Heute', 'Vergleichsmiete', 'Kappung', 'Zulässig', 'Potenzial', 'Termin'], e.einheiten.map((k) => [k.titel + (k.lage ? ' ' + k.lage : ''),
-      k.wfl_m2 ? String(k.wfl_m2).replace('.', ',') + ' m²' : '', k.status === 'leer' ? 'leer' : eur(k.ist_monat) + (k.ist_qm ? ' (' + qm(k.ist_qm) + ')' : ''),
+      k.wfl_m2 ? String(k.wfl_m2).replace('.', ',') + ' m²' : '', k.status === 'leer' ? 'leer' : eur(k.ist_monat) + (k.ist_qm ? ' (' + qm(k.ist_qm) + ')' : '') + (k.annahme ? ', Annahme' : ''),
       k.vergleichsmiete.qm ? (k.vergleichsmiete.mittel_qm ? 'Mittel ' + qm(k.vergleichsmiete.mittel_qm) + ', oben ' : '') + qm(k.vergleichsmiete.oberwert_qm || k.vergleichsmiete.qm) : 'nicht ermittelt',
       k.kappung_pct != null ? k.kappung_pct + ' %' : '', eur(k.zulaessig_monat), k.potenzial_monat > 0.01 ? '+' + eur(k.potenzial_monat) + ' (+' + eur(k.potenzial_jahr) + '/Jahr)' : '0', k.termin_text || '']))
-    + '\n\n' + e.kennzeichnung + ' ' + e.rechtlich + '\n\n' + e.offen + (e.link ? '\n\n[Reiter Miete öffnen](' + e.link + ')' : '') + hinten;
+    + '\n\n' + e.kennzeichnung + ' ' + e.rechtlich + '\n\n' + e.offen + (e.link ? '\n\n[Reiter Miete öffnen](' + e.link + ')' : '') + hinten
+    + (e.als_objekt ? '\n\nAls Objekt übernehmen: ' + e.als_objekt.werkzeug + ' (mit Rückfrage).' : '');
 }
 
 const ID = { type: 'string', description: 'Objekt-UUID aus objekte_liste' };
@@ -253,9 +298,10 @@ const WERKZEUGE = [
       + 'Miete jetzt, Potenzial im Monat und im Jahr), farbig nach Potenzial, Summe oben, bei ETW und Haus eine Einheit. Investoren-Hochrechnung (oberer '
       + 'Wert mit Kappungspfad, Neuvermietung plus 10 % bei Mietpreisbremse) gekennzeichnet, daneben der Mittelwert. Je Einheit „Übernehmen“ (über '
       + 'mieterhoehung_eintragen mit Rückfrage). Wann nehmen: „zeig mir das Mietpotenzial von Objekt 5“, „welche Wohnung kann ich erhöhen?“, '
-      + '„Mieterhöhung je Einheit“. Wann nicht: alle Objekte auf einmal (mietpotenzial_portfolio), die Mietleiter mit Ziel (mieterhoehung_berechnen).',
-    parameter: { type: 'object', properties: { id: ID, einheit: { type: 'string', maxLength: 20, description: 'Nummer der Wohnung (nr), ohne Angabe alle' } },
-      required: ['id'], additionalProperties: false } },
+      + '„Mieterhöhung je Einheit“, im Quick-Check ohne Objekt mit einlesen_vorgang: „Welche Mieten habe ich im Schnitt?“, „Mieten je Wohnung“. Wann nicht: alle Objekte auf einmal (mietpotenzial_portfolio), die Mietleiter mit Ziel (mieterhoehung_berechnen).',
+    parameter: { type: 'object', properties: { id: ID, einheit: { type: 'string', maxLength: 20, description: 'Nummer der Wohnung (nr), ohne Angabe alle' },
+      einlesen_vorgang: { type: 'string', maxLength: 40, description: 'v7310 · ohne angelegtes Objekt: vorgang aus unterlagen_hochladen bzw. akquise_expose mit gelesener Mieterliste (Quick-Check). Dann keine id' } },
+      additionalProperties: false } },
   { name: 'mietpotenzial_portfolio', stufe: 'lesen', fn: mietpotenzial_portfolio, titel: 'Mietpotenzial im Portfolio', annotations: ANNOT,
     beschreibung: 'Liste aller Einheiten aller Objekte im Bestand mit Mietpotenzial nach § 558 BGB, mit Ansicht: je Einheit heutige und zulässige Miete, '
       + 'Potenzial im Monat und Jahr, frühester Termin, sortierbar nach Potenzial oder Termin, Filter „jetzt möglich“, Summen und je Objekt die Summe. '
@@ -268,5 +314,5 @@ const WERKZEUGE = [
 ];
 function registrieren(eigene) { WERKZEUGE.forEach((w) => { if (!eigene.some((x) => x.name === w.name)) eigene.push(w); }); }
 
-module.exports = { UI_URI, UI_MIME, RESSOURCE, WERKZEUGE_MIT_ANSICHT, WERKZEUGE, registrieren, uiHtml, art, markdown, karte, farbe, summe,
+module.exports = { rechnenVorgang, UI_URI, UI_MIME, RESSOURCE, WERKZEUGE_MIT_ANSICHT, WERKZEUGE, registrieren, uiHtml, art, markdown, karte, farbe, summe,
   mietpotenzial_objekt, mietpotenzial_portfolio, INVESTOR, RECHT, _setzeDeps };

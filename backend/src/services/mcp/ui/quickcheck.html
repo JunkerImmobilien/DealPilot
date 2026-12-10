@@ -294,6 +294,7 @@ button:disabled{opacity:.55;cursor:default}
       + karte('kpi', 'Kennzahlen', GROSS.kpi[1](), 'breit')
       + karte('ann', 'Annahmen', annahmen(e), 'breit', true)
       + '</div>'
+      + leerKarte(e)
       + mpiKarte(e)
       + schluss(e)
       + '<div id="aktion"></div>';
@@ -303,6 +304,25 @@ button:disabled{opacity:.55;cursor:default}
   /* v7130 · Marcel 08.12.2026: das Fenster fragt von sich aus nach der Marktpreisindikation. Ja = Preisansage (marktpreis_ohne_objekt)
      und genau deren naechster_aufruf mit Einmal-Token, danach quickcheck_auswertung mit marktbericht_report_id. Kontingent als Zahl der
      Abrufe, nie Euro. Ohne Anschrift kein Knopf, nur der Hinweis. */
+  /* v7310 · Leerstand aus der Mieterliste des Vorgangs: Satz aus dem Kern, Neu rechnen (lesend) und Mieten je Wohnung als Bitte in den Chat */
+  function leerKarte(e) {
+    var m = e.mieten_je_wohnung; if (!m) return '';
+    if (!m.gelesen) return m.hinweis ? '<section class="karte" style="margin-top:12px"><span class="lab">Mieten je Wohnung</span><p class="fuss">' + esc(m.hinweis) + '</p></section>' : '';
+    var l = m.leerstand || [];
+    return '<section class="karte" id="leer" style="margin-top:12px"><span class="lab">' + (l.length ? 'Leerstand · ' + l.length + (l.length === 1 ? ' Wohnung leer' : ' Wohnungen leer') : 'Mieten je Wohnung') + '</span>'
+      + (m.schnitt_text ? '<p>' + esc(m.schnitt_text) + '</p>' : '')
+      + l.map(function (x) { return '<p>' + esc(x.text) + (x.frage ? ' <b>' + esc(x.frage) + '</b>' : '') + '</p>'; }).join('')
+      + (m.neu_rechnen ? '<p class="fuss">' + esc(m.neu_rechnen.text) + '</p>' : '')
+      + '<div class="knopfe">' + (m.neu_rechnen ? '<button class="p" data-leer="neu">Ja, neu rechnen</button>' : '') + '<button data-leer="mieten">Mieten je Wohnung</button></div><p class="fuss" id="leer-stand"></p></section>';
+  }
+  function leerAktion(was, knopf) {
+    var m = stand.e && stand.e.mieten_je_wohnung, st = document.getElementById('leer-stand'); if (!m) return;
+    if (was === 'mieten') { knopf.disabled = true; nachricht('Welche Mieten habe ich im Schnitt? Zeig mir die Mieten je Wohnung aus der Mieterliste (mietpotenzial_objekt mit einlesen_vorgang ' + m.vorgang + ').'); return; }
+    if (!m.neu_rechnen) return;
+    knopf.disabled = true; if (st) st.textContent = 'Wird neu gerechnet …'; melden();
+    Promise.resolve(werkzeug(m.neu_rechnen.name, m.neu_rechnen.arguments)).then(function (r) { var j = ergebnis(r); if (j) zeigen(j); else { knopf.disabled = false; if (st) st.textContent = 'Neu rechnen hat nicht geklappt.'; } },
+      function () { knopf.disabled = false; nachricht('Ja, rechne den Quick-Check mit der leeren Wohnung zum genannten Satz neu (mieten_je_wohnung.neu_rechnen).'); });
+  }
   function mpiKarte(e) {
     var f = e.mpi_frage; if (!f) return '';
     if (!f.moeglich) return '<section class="karte" id="mpi" style="margin-top:12px"><span class="lab">Marktpreisindikation</span><p class="fuss">' + esc(f.hinweis || '') + '</p></section>';
@@ -542,6 +562,7 @@ button:disabled{opacity:.55;cursor:default}
         + 'Gehört es zu einem Akquise-Fall, gib dessen pipeline_id mit.').catch(function () { b.disabled = false; });
     }
     if (b.getAttribute('data-mpi') === 'ja') return mpiAbrufen(b);   /* v7130 */
+    if (b.getAttribute('data-leer')) return leerAktion(b.getAttribute('data-leer'), b);   /* v7310 */
     if (b.getAttribute('data-mpi') === 'nein') { var mk = document.getElementById('mpi'); if (mk) mk.parentNode.removeChild(mk); melden(); return; }
     if (b.getAttribute('data-lage')) {
       var e = stand.e; if (!e || !e.eingaben) return;

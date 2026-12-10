@@ -351,9 +351,15 @@ export const EINTRAEGE = [
     sagen: 'Zeig mir die Steuer von Objekt 2026-001 mit Anlage V.', werkzeuge: ['objekt_steuer'],
     worte: 'steuer anlage v werbungskosten afa abschreibung steuerwirkung erstattung nachzahlung halter fuenfzehn prozent grenze' },
 
+  /* v7310 · Eintrag nachgetragen (der Erzeuger war ROT, Werkzeug aus backend/src/services/mcp/bewertung.js) */
+  { id: 'wohnung_bewerten', rubriken: ['ansichten', 'rechnen'], frage: 'Kann Claude eine Wohnung nur mit der Adresse einschätzen?',
+    antwort: 'Ja, und das kostet nichts. Claude zeigt das Haus bzw. die Lage, ob Mietpreisbremse und welche Kappungsgrenze gilt, amtliche Kaufpreise je m² als Spanne, die ortsübliche Vergleichsmiete von unten bis oben und den aktuellen Marktdurchschnitt. Mit Kaufpreis, Miete und Hausgeld kommt der Quick-Check dazu. Was fehlt, fragt Claude nach.',
+    sagen: 'Bewerte mir die Wohnung in der Musterstraße 1 in Musterstadt.', werkzeuge: ['wohnung_bewerten'],
+    worte: 'wohnung bewerten adresse einschaetzen kaufpreis je qm vergleichsmiete spanne mietpreisbremse kappung lage haus kostenlos' },
+
   /* v6460 · Mietpotenzial je Einheit und im Portfolio (backend/src/services/mcp/mietpotenzial.js), Marcel 07.12.2026 */
   { id: 'mietpotenzial_objekt', rubriken: ['ansichten', 'lesen'], frage: 'Zeigt Claude das Mietpotenzial je Wohnung?',
-    antwort: 'Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, den vorsichtigen Wert mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja.',
+    antwort: 'Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, die Rechnung mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja. Im Quick-Check geht das auch ohne angelegtes Objekt, aus der hochgeladenen Mieterliste.',
     sagen: 'Zeig mir das Mietpotenzial je Wohnung von Objekt 2026-001.', werkzeuge: ['mietpotenzial_objekt'],
     worte: 'mietpotenzial einheit einheiten wohnung wohnungen je wohnung mieterhoehung vergleichsmiete kappung uebernehmen vormerken mfh' },
   { id: 'mietpotenzial_portfolio', rubriken: ['ansichten', 'lesen'], frage: 'Zeigt Claude eine Liste aller Einheiten mit Mietpotenzial?',

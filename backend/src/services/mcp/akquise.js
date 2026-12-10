@@ -225,8 +225,9 @@ function gehalteneWerteAus(felder, qc) {
   });
   return { uebernehmen, liste, abweichend };
 }
-async function gehalteneWerte(userId, vorgangId, qc, hausgeldQc) {
-  const v = /^[0-9a-f-]{36}$/i.test(String(vorgangId || '')) ? await _akquiseVorgang(userId, vorgangId) : null;
+async function gehalteneWerte(userId, vorgangId, qc, hausgeldQc, opt) {
+  /* v7310 · opt.einlesen: eigener Vorgang aus unterlagen_hochladen (ohne Akquise-Teil), fertig gelesen */
+  const v = /^[0-9a-f-]{36}$/i.test(String(vorgangId || '')) ? (opt && opt.einlesen ? await _einleseVorgang(userId, vorgangId) : await _akquiseVorgang(userId, vorgangId)) : null;
   if (!v) return null;
   const ue = await deps().dok.uebersicht(userId, v, null);
   const g = gehalteneWerteAus((ue && ue.daten_aus_dokumenten && ue.daten_aus_dokumenten.felder) || [], qc);
@@ -650,6 +651,10 @@ async function _akquiseVorgang(userId, id) {
   const r = await deps().query('SELECT * FROM mcp_einlesen WHERE id = $1 AND user_id = $2', [id, userId]);
   const v = r.rowCount ? r.rows[0] : null;
   return v && v.ergebnis && v.ergebnis.akquise ? v : null;
+}
+async function _einleseVorgang(userId, id) {
+  const r = await deps().query("SELECT * FROM mcp_einlesen WHERE id = $1 AND user_id = $2 AND status IN ('fertig', 'uebernommen')", [id, userId]);
+  return r.rowCount ? r.rows[0] : null;
 }
 async function akquise_anlegen(ctx, a) {
   a = a || {};

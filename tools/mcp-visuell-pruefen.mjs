@@ -92,7 +92,7 @@ ok(NAMEN.every((x) => mein[x]), 'tools/list: alle sechs Werkzeuge (Pro)');
 ok(NAMEN.every((x) => mein[x] && mein[x].outputSchema && mein[x].outputSchema.type === 'object'), 'jedes mit outputSchema');
 ok(['objekt_steckbrief', 'objekte_vergleich', 'score_detail'].every((x) => mein[x]._meta.ui.resourceUri === V.UI_URI && mein[x]._meta['openai/outputTemplate'] === V.UI_URI), 'Ansicht verknüpft (_meta.ui.resourceUri, Alias openai/outputTemplate)');
 /* v6090 · quickcheck_auswertung hat eine eigene Ansicht (services/mcp/quickcheck.js), Gleichheit mit der App prüft tools/mcp-quickcheck-pruefen.mjs */
-ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v7140.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v7140.html', 'Quick-Check mit eigener Ansicht (v6170)');
+ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v7310.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v7310.html', 'Quick-Check mit eigener Ansicht (v6170)');
 ok(['quickcheck_uebernehmen', 'quickcheck_zuordnen'].every((x) => mein[x].annotations.readOnlyHint === false && mein[x].inputSchema.properties.bestaetigt), 'Schreibwerkzeuge: nicht readOnly, mit bestaetigt');
 ok(['objekt_steckbrief', 'score_detail'].every((x) => mein[x].annotations.readOnlyHint === true), 'Lesewerkzeuge readOnly');
 const free = (await rpc('tools/list', {}, 'u2')).result.tools.map((t) => t.name);
@@ -107,7 +107,7 @@ ok(rr && rr.contents[0].mimeType === 'text/html;profile=mcp-app' && /<!doctype h
 const hf = htmlFehler(html);
 ok(!hf.length, 'Ansicht ohne externe Skripte, Schriften, Adressen, ohne Fremdmarke' + (hf.length ? ': ' + hf.join(', ') : ''));
 ok(/ui\/initialize/.test(html) && /ui\/notifications\/tool-result/.test(html) && /tools\/call/.test(html) && /ui\/open-link/.test(html) && /size-changed/.test(html), 'Ansicht spricht ui/initialize, tool-result, tools/call, ui/open-link, size-changed');
-ok(/function esc\(/.test(html) && (html.match(/innerHTML\s*=/g) || []).length === 1 && /function setzen\(el, h\) \{[^\n]*\n\s*if \(!el\) return;\n\s*el\.innerHTML = h;/.test(html)   /* v7290 · setzen() entfernt danach Knöpfe ohne Ziel */
+ok(/function esc\(/.test(html) && (html.match(/innerHTML\s*=/g) || []).length === 1 && /function setzen\(el, h\) \{[^\n]*\n\s*if \(!el\) return;\r?\n\s*el\.innerHTML = h;/.test(html)   /* v7290 · setzen() entfernt danach Knöpfe ohne Ziel */
   && !/setzen\([^,]+,\s*e\.(hinweis|adresse|text|frage)\s*\)/.test(html) && !/setzen\([^,]+,\s*(j|x|d)\.(error|name|grund)/.test(html),
   'Ansicht setzt Texte nur maskiert ein (eine innerHTML-Stelle in setzen(), nie ein roher Text aus dem Ergebnis oder vom Server)');
 ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'unbekannte Ressource: Fehler');

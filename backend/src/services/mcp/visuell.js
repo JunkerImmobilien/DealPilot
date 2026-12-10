@@ -569,7 +569,8 @@ function _qcFelder(a) {
   return f;
 }
 const QC_SCHREIB_PARAM = { strasse: { type: 'string' }, hausnummer: { type: 'string' },
-  akquise_vorgang: { type: 'string', maxLength: 40, description: 'v7250 · vorgang aus akquise_expose: die dort aus allen Unterlagen gelesenen weiteren Werte gehen mit (ohne Neueinlesen, mit Fundstelle), die Eckdaten des Quick-Checks bleiben' } };
+  akquise_vorgang: { type: 'string', maxLength: 40, description: 'v7250 · vorgang aus akquise_expose: die dort aus allen Unterlagen gelesenen weiteren Werte gehen mit (ohne Neueinlesen, mit Fundstelle), die Eckdaten des Quick-Checks bleiben' },
+  einlesen_vorgang: { type: 'string', maxLength: 40, description: 'v7310 · vorgang aus unterlagen_hochladen (Quick-Check mit hochgeladenen Unterlagen): wie akquise_vorgang, weitere Werte und Sonderumlagen über die Kette der App' } };
 
 async function quickcheck_uebernehmen(ctx, a) {
   a = a || {};
@@ -577,7 +578,8 @@ async function quickcheck_uebernehmen(ctx, a) {
   if (!qcF.kp || !qcF.nkm) return { ok: false, art: 'aktion', hinweis: 'Kaufpreis und Nettokaltmiete fehlen. Nimm die Eingaben aus quickcheck_auswertung.' };
   /* v7250 · gehaltene Werte des Akquise-Vorgangs: weitere Felder aus den Unterlagen, die Eckdaten des Quick-Checks bleiben */
   let g = null;
-  if (a.akquise_vorgang) { try { g = await require('./akquise').gehalteneWerte(ctx.userId, a.akquise_vorgang, qcF, qcF.nul_sonst != null ? 'immer' : a.hausgeld_monat); } catch (e) { g = null; } }
+  const vg = a.akquise_vorgang || a.einlesen_vorgang;   /* v7310 · auch der Vorgang aus unterlagen_hochladen */
+  if (vg) { try { g = await require('./akquise').gehalteneWerte(ctx.userId, vg, qcF, qcF.nul_sonst != null ? 'immer' : a.hausgeld_monat, { einlesen: !a.akquise_vorgang }); } catch (e) { g = null; } }
   const felder = Object.assign({}, g ? g.uebernehmen : {}, qcF);
   const ausUnterlagen = g && g.liste.length ? g.liste : undefined, abweichend = g && g.abweichend.length ? g.abweichend : undefined;
   const su = g && g.sonderumlagen ? g.sonderumlagen : null;

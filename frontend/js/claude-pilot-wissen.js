@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 154,
- "eintraege": 99,
+ "werkzeuge": 155,
+ "eintraege": 100,
  "rubriken": [
   {
    "id": "ansichten",
@@ -1705,13 +1705,33 @@ window.DpClaudePilotWissen = {
    "worte": "steuer anlage v werbungskosten afa abschreibung steuerwirkung erstattung nachzahlung halter fuenfzehn prozent grenze"
   },
   {
+   "id": "wohnung_bewerten",
+   "rubriken": [
+    "ansichten",
+    "rechnen"
+   ],
+   "frage": "Kann Claude eine Wohnung nur mit der Adresse einschätzen?",
+   "antwort": "Ja, und das kostet nichts. Claude zeigt das Haus bzw. die Lage, ob Mietpreisbremse und welche Kappungsgrenze gilt, amtliche Kaufpreise je m² als Spanne, die ortsübliche Vergleichsmiete von unten bis oben und den aktuellen Marktdurchschnitt. Mit Kaufpreis, Miete und Hausgeld kommt der Quick-Check dazu. Was fehlt, fragt Claude nach.",
+   "sagen": "Bewerte mir die Wohnung in der Musterstraße 1 in Musterstadt.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "wohnung_bewerten"
+   ],
+   "worte": "wohnung bewerten adresse einschaetzen kaufpreis je qm vergleichsmiete spanne mietpreisbremse kappung lage haus kostenlos"
+  },
+  {
    "id": "mietpotenzial_objekt",
    "rubriken": [
     "ansichten",
     "lesen"
    ],
    "frage": "Zeigt Claude das Mietpotenzial je Wohnung?",
-   "antwort": "Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, den vorsichtigen Wert mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja.",
+   "antwort": "Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, die Rechnung mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja. Im Quick-Check geht das auch ohne angelegtes Objekt, aus der hochgeladenen Mieterliste.",
    "sagen": "Zeig mir das Mietpotenzial je Wohnung von Objekt 2026-001.",
    "kosten": "",
    "hub": false,

@@ -435,6 +435,52 @@ console.log('L  v7290: Ort, Vergleich mit Herkunft, Stufen je Wohnung, Leerstand
   ok(ov2.karten.find((k) => k.art === 'markt').eur_qm === null && !ov2.karten.some((k) => k.art === 'zensus'), 'Gegenprobe: ohne Angebote kein Marktwert, ohne Zensus keine Zensuskarte');
 }
 
+/* ── N · v7310 · Annahme ohne Datum, Mieten aus dem Einlese-Vorgang ohne Objekt, Leerstand im Quick-Check ── */
+{
+  console.log('N  v7310: Annahme ohne Datum der letzten Erhöhung, Vorgang ohne Objekt, Leerstand im Quick-Check');
+  const QM = require(B('services/mcp/qcMieten.js'));
+  const VG = '99999999-1111-4111-8111-999999999999', VG_ALT = '99999999-2222-4222-8222-999999999999', VG_FREMD = '99999999-3333-4333-8333-999999999999';
+  const liste = [
+    { nr: '1', lage: 'EG links', nutzung: 'wohnen', wfl_m2: 60, kaltmiete_eur: 420, status: 'vermietet', vertragsart: 'unbefristet', mieter: MIETER },
+    { nr: '2', lage: 'EG rechts', nutzung: 'wohnen', wfl_m2: 70, kaltmiete_eur: 0, status: 'leer' },
+    { nr: '3', lage: 'OG', nutzung: 'wohnen', wfl_m2: 70, kaltmiete_eur: 600, status: 'vermietet', vertragsart: 'staffel', letzte_erhoehung: '01.01.2025' },
+    { nr: '4', lage: 'DG', nutzung: 'wohnen', wfl_m2: 50, kaltmiete_eur: 400, status: 'vermietet', letzte_erhoehung: '01.01.2023' },
+    { nr: 'G1', lage: 'Hof', nutzung: 'garage', wfl_m2: 18, kaltmiete_eur: 50, status: 'vermietet' }];
+  const gehalten = liste.map(QM.zeileHalten).filter(Boolean);
+  ok(gehalten.length === 5 && !JSON.stringify(gehalten).includes(MIETER) && Object.keys(gehalten[0]).every((k) => QM.FELDER.includes(k)), 'Mieterliste am Vorgang: nur Wohnungsfelder, kein Mietername');
+  const felder = [['str', 'Musterweg'], ['hnr', '3'], ['plz', '33602'], ['ort', 'Bielefeld'], ['baujahr', '1965'], ['objart', 'MFH']].map(([f, w]) => ({ feld: f, werte: [{ wert: w }] }));
+  const VGDB = { [VG]: { user: U1, ergebnis: { felder, dateien: [{ nr: 2, typ: 'mietaufstellung', einheiten_liste: gehalten }] } },
+    [VG_ALT]: { user: U1, ergebnis: { felder, dateien: [{ nr: 1, typ: 'mietaufstellung' }] } },
+    [VG_FREMD]: { user: U2, ergebnis: { felder, dateien: [{ nr: 1, typ: 'mietaufstellung', einheiten_liste: gehalten }] } } };
+  QM._setzeDeps({ query: async (sql, p) => { const v = VGDB[p[0]]; return /FROM mcp_einlesen/.test(sql) && v && v.user === p[1] ? { rows: [{ id: p[0], status: 'fertig', ergebnis: JSON.stringify(v.ergebnis) }], rowCount: 1 } : { rows: [], rowCount: 0 }; } });
+  const vor = SCHREIB.length;
+  const rv = await MP.mietpotenzial_objekt(ctx(), { einlesen_vorgang: VG });
+  ok(rv.ok !== false && rv.ohne_objekt === true && rv.einheiten.length === 4 && SCHREIB.length === vor, 'ohne Objekt: vier Wohnungen aus der Mieterliste (Garage nicht), nichts gespeichert');
+  const w1 = rv.einheiten.find((k) => String(k.nr) === '1'), w2 = rv.einheiten.find((k) => String(k.nr) === '2'), w4 = rv.einheiten.find((k) => String(k.nr) === '4');
+  ok(w1.annahme && w1.annahme.letzte_erhoehung_fehlt === true && /Annahme/.test(w1.annahme.text) && !w4.annahme && !w2.annahme, 'Annahme nur bei Wohnung 1 (Datum fehlt), nicht bei Wohnung 4 (Datum da) und nicht bei leer');
+  ok(rv.summe.annahmen === 1 && /Annahme/.test(MP.markdown(rv)) && /, Annahme/.test(MP.markdown(rv)), 'Summe zählt die Annahme, Text weist sie aus');
+  ok(w2.leerstand && w2.leerstand.satz_qm > 0 && /Soll ich/.test(w2.leerstand.frage || w2.leerstand.text), 'leere Wohnung mit Satz aus dem Kern und Frage');
+  ok(rv.einheiten.every((k) => !k.setzen && !k.schreiben) && !rv.link && rv.als_objekt && rv.als_objekt.werkzeug === 'quickcheck_uebernehmen' && /Frag mich vorher/.test(rv.als_objekt.bitte), 'ohne Objekt: kein Setzen, kein App-Link, Knopf „Als Objekt übernehmen“ über quickcheck_uebernehmen mit Ja');
+  ok(/Ist im Schnitt 7,89 €\/m² über 3 vermietete Wohnungen, 1 leer/.test(rv.schnitt_text || ''), 'Schnitt nur über die vermieteten Wohnungen: 1.420 € / 180 m² = 7,89 €/m² (' + rv.schnitt_text + ')');
+  const d5 = dom(); d5.win.__mietpotenzialZeigen(rv); const h5 = d5.app.innerHTML;
+  ok(/ANNAHME/.test(h5) && /id="alsObjekt"/.test(h5) && !/Reiter Miete in DealPilot öffnen/.test(h5) && /Quick-Check/.test(h5), 'Ansicht: Annahme-Pille, Knopf „Als Objekt übernehmen“, kein App-Knopf');
+  const ra = await MP.mietpotenzial_objekt(ctx(), { einlesen_vorgang: VG_ALT });
+  ok(ra.ok === false && /vor v7310/.test(ra.hinweis), 'Gegenprobe: Mieterliste ohne gehaltene Wohnungen → Hinweis zum neuen Hochladen, keine Zahl');
+  const rf = await MP.mietpotenzial_objekt(ctx(), { einlesen_vorgang: VG_FREMD });
+  ok(rf.ok === false && /nicht gefunden/.test(rf.hinweis), 'Gegenprobe: fremder Vorgang nicht lesbar');
+  const qv = await QM.fuerQuickcheck(ctx(), VG, { nettokaltmiete_monat: 1420, args: { kaufpreis: 300000, nettokaltmiete_monat: 1420, wohnflaeche: 250 } });
+  ok(qv.gelesen && qv.leer === 1 && qv.leerstand.length === 1 && qv.neu_rechnen && qv.neu_rechnen.name === 'quickcheck_auswertung' && qv.neu_rechnen.arguments.kaufpreis === 300000
+    && Math.abs(qv.neu_rechnen.arguments.nettokaltmiete_monat - (1420 + qv.leerstand[0].monat)) < 0.02, 'Quick-Check: Leerstand erkannt, Neu rechnen = Miete + Satz der leeren Wohnung, übrige Angaben unverändert');
+  const qv2 = await QM.fuerQuickcheck(ctx(), VG, { nettokaltmiete_monat: 1420 + qv.leerstand[0].monat, args: {} });
+  ok(qv2.gelesen && !qv2.neu_rechnen, 'Gegenprobe: enthält die Miete die leere Wohnung schon, kein Neu-Rechnen-Angebot');
+  const QC = require(B('services/mcp/quickcheck.js'));
+  const qt = fs.readFileSync(B('services/mcp/ui/quickcheck.html'), 'utf8');
+  ok(/quickcheck-v7310\.html/.test(QC.UI_URI) && /function leerKarte\(e\)/.test(qt) && /data-leer="neu"/.test(qt) && /data-leer="mieten"/.test(qt), 'Quick-Check-Ansicht: Leerstandskarte mit „Ja, neu rechnen“ und „Mieten je Wohnung“, neue Ressource v7310');
+  const qsrc = fs.readFileSync(B('services/mcp/quickcheck.js'), 'utf8');
+  ok(/einlesen_vorgang: \{ type: 'string'/.test(qsrc) && /mietenVorgang/.test(qsrc), 'quickcheck_auswertung nimmt einlesen_vorgang');
+  QM._setzeDeps({});
+}
+
 /* ── M · --live NUR Staging, im Container (tools/mcp-mietpotenzial-pruefen.live.cjs per stdin), Demokonto videoreihe, Objekt 2026-039 ── */
 if (process.argv.includes('--live')) {
   const { spawnSync } = await import('node:child_process');

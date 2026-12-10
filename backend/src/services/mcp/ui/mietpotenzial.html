@@ -144,7 +144,10 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     var s = e.summe || {}, ks = e.einheiten || [], max = 0;
     ks.forEach(function (k) { [k.ist_monat, k.zulaessig_monat, k.neuvermietung && k.neuvermietung.monat].forEach(function (x) { if (x > max) max = x; }); });
     var bar = function (x, kl) { var p = max > 0 && x > 0 ? Math.max(2, Math.round(x / max * 100)) : 0; return '<div class="b"><i class="' + kl + '" style="width:' + p + '%"></i></div>'; };
-    var h = kopf((e.objektnummer ? 'Nr. ' + e.objektnummer + ' · ' : '') + (e.adresse || ''), (e.mfh ? s.einheiten + ' Einheiten, ' : '') + s.mit_potenzial + ' mit Potenzial nach § 558 BGB, ' + s.jetzt_moeglich + ' jetzt möglich.');
+    var h = kopf((e.objektnummer ? 'Nr. ' + e.objektnummer + ' · ' : '') + (e.adresse || ''), (e.mfh ? s.einheiten + ' Einheiten, ' : '') + s.mit_potenzial + ' mit Potenzial nach § 558 BGB, ' + s.jetzt_moeglich + ' jetzt möglich.'
+      + (e.schnitt_text ? ' ' + e.schnitt_text : ''), e.ohne_objekt ? 'Mietpotenzial · Quick-Check' : null);
+    /* v7310 · ohne Objekt: woher die Wohnungen kommen */
+    if (e.herkunft_daten) h += '<p class="klein">' + esc(e.herkunft_daten) + '</p>';
     h += '<div class="karte"><div class="kacheln">' + kachel('Potenzial im Monat', '+' + eur(s.potenzial_monat), 'gruen') + kachel('Potenzial im Jahr', '+' + eur(s.potenzial_jahr), 'gruen')
       + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Heute gesamt', eur(s.ist_monat) + ' /Monat') + kachel('Mit dem Mittelwert', '+' + eur(s.vorsichtig_monat) + ' /Monat') + '</div></div>';
     h += ortHtml(e);
@@ -162,6 +165,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
         + '<span class="pill ' + esc(k.farbe) + '">' + esc(FARBE[k.farbe] || '') + '</span>' + (k.jetzt_moeglich ? '<span class="pill jetzt">JETZT</span>' : '') + (k.vorgemerkt ? '<span class="pill jetzt">' + (k.vorgemerkt.auf != null ? 'VORGEMERKT' : 'OHNE ERHÖHUNG') + '</span>' : '') + '</h3>'
         + '<div class="pot"><span class="v">' + (k.potenzial_monat > 0.01 ? '+' + eur(k.potenzial_monat) : '0 €') + '</span><span class="klein">im Monat' + (k.potenzial_monat > 0.01 ? ', +' + eur(k.potenzial_jahr) + ' im Jahr' + (k.potenzial_pct != null ? ' (+' + zahl(k.potenzial_pct, 1) + ' %)' : '') : '') + '</span></div>'
         + stufenHtml(k)
+        + (k.annahme ? '<div class="leer-hinweis annahme"><b class="pill">ANNAHME</b> ' + esc(k.annahme.text) + '</div>' : '')
         + (k.leerstand ? '<div class="leer-hinweis">' + esc(k.leerstand.text) + (k.leerstand.frage ? ' <button data-f="' + i + '">Neu rechnen mit ' + esc(qm(k.leerstand.satz_qm)) + '</button>' : '') + '</div>' : '')
         + '<div class="zeilen">' + zeilen.map(function (z) { return '<span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span>'; }).join('') + '</div>'
         + '<div class="klein">' + esc(v.herkunft || '') + (k.begruendung ? '. ' + esc(k.begruendung) : '') + '</div>'
@@ -175,8 +179,12 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     var kn = [];
     if (e.download && e.download.link) kn.push('<button data-l="' + esc(e.download.link) + '">Tabelle als CSV herunterladen</button>');
     if (e.link && e.id) kn.push('<button data-l="' + esc(e.link) + '">Reiter Miete in DealPilot öffnen</button>');
+    /* v7310 · ohne Objekt statt des App-Sprungs: „Als Objekt übernehmen“, als Bitte in den Chat (quickcheck_uebernehmen fragt vorher) */
+    if (e.ohne_objekt && e.als_objekt) kn.push('<button class="p" id="alsObjekt">' + esc(e.als_objekt.text || 'Als Objekt übernehmen') + '</button>');
     if (kn.length) h += '<div class="knoepfe">' + kn.join('') + '</div>';
     app.innerHTML = h;
+    var ao = document.getElementById('alsObjekt');
+    if (ao) ao.onclick = function () { ao.disabled = true; nachricht(e.als_objekt.bitte).catch(function () { ao.disabled = false; }); };
     Array.prototype.forEach.call(app.querySelectorAll('button[data-l]'), function (bt) { bt.onclick = function () { oeffnen(bt.getAttribute('data-l')); }; });
     Array.prototype.forEach.call(app.querySelectorAll('button[data-f]'), function (bt) {
       bt.onclick = function () { var k = ks[Number(bt.getAttribute('data-f'))]; bt.disabled = true; nachricht('Ja, rechne ' + (k.titel || 'die leere Einheit') + ' mit ' + qm(k.leerstand.satz_qm) + ' bei Neuvermietung neu.'); };
@@ -234,7 +242,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
   function neu() {
     if (!stand) return;
     if (stand.ansicht === 'portfolio') werkzeug('mietpotenzial_portfolio', { sortieren: sortierung || stand.sortiert || 'potenzial' }).then(function (r) { zeigen(ergebnis(r)); }, function () {});
-    else werkzeug('mietpotenzial_objekt', { id: stand.id }).then(function (r) { zeigen(ergebnis(r)); }, function () {});
+    else werkzeug('mietpotenzial_objekt', stand.ohne_objekt ? { einlesen_vorgang: stand.einlesen_vorgang } : { id: stand.id }).then(function (r) { zeigen(ergebnis(r)); }, function () {});
   }
 
   /* ══ Portfolio: Liste aller Einheiten mit Potenzial ══ */

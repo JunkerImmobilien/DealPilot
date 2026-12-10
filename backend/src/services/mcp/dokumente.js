@@ -339,6 +339,9 @@ async function leseEine(datei) {
   aus.verworfen = (r.verworfen || []).slice(0, 10).map((v) => ({ feld: v.feld, erwartet: v.erwartet }));
   aus.fehlend = (r.fehlend || []).slice(0, 10);
   aus.jahr = _zahl(ext.jahr) || _zahl(ext.berichtsjahr) || null;
+  /* v7310 · Wohnungen der Mieterliste am Vorgang halten (ohne Namen, nur die Felder aus qcMieten.FELDER): Mieten je Wohnung und Leerstand
+     im Quick-Check ohne Objekt (mietpotenzial_objekt mit einlesen_vorgang, quickcheck_auswertung). Geht nicht an den Chat (uebersicht). */
+  if (a.typ === 'mietaufstellung' && Array.isArray(ext.einheiten)) aus.einheiten_liste = ext.einheiten.slice(0, 120).map(require('./qcMieten').zeileHalten).filter(Boolean);
   /* v7260 · Rohangaben der Sonderumlagen für die Kette der App (sonderumlageKette.js), nur WEG-Protokoll und Hausgeld/Wirtschaftsplan */
   if (a.typ === 'weg_protokoll' || a.typ === 'hausgeld') {
     aus.su_ext = { typ: a.typ, sonderumlagen_geplant: (ext.sonderumlagen_geplant || []).slice(0, 10), sonderumlagen: (ext.sonderumlagen || []).slice(0, 10),

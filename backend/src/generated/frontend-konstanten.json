@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-10T06:52:02.275Z",
+ "erzeugt_am": "2026-12-10T07:18:28.146Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "19b0aec335cbaa76",
-  "index-html": "11a9f4896e796803",
+  "index-html": "fd9b0f819622aa75",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -6236,10 +6236,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 99,
+     "claude": 100,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 410,
+     "eintraege": 411,
      "rubriken": 20
     },
     "rubriken": [
@@ -6740,6 +6740,7 @@
          "c-marktzinsen",
          "c-objekt_zielbild",
          "c-objekt_steuer",
+         "c-wohnung_bewerten",
          "c-mietpotenzial_objekt",
          "c-mietpotenzial_portfolio"
         ]
@@ -6790,7 +6791,8 @@
          "c-quickcheck_gefuehrt",
          "c-was_waere_wenn",
          "c-hebel",
-         "c-copilot"
+         "c-copilot",
+         "c-wohnung_bewerten"
         ]
        },
        {
@@ -9212,10 +9214,23 @@
       ]
      },
      {
+      "id": "c-wohnung_bewerten",
+      "r": "claude",
+      "frage": "Kann Claude eine Wohnung nur mit der Adresse einschätzen?",
+      "a": "Ja, und das kostet nichts. Claude zeigt das Haus bzw. die Lage, ob Mietpreisbremse und welche Kappungsgrenze gilt, amtliche Kaufpreise je m² als Spanne, die ortsübliche Vergleichsmiete von unten bis oben und den aktuellen Marktdurchschnitt. Mit Kaufpreis, Miete und Hausgeld kommt der Quick-Check dazu. Was fehlt, fragt Claude nach.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "wohnung bewerten adresse einschaetzen kaufpreis je qm vergleichsmiete spanne mietpreisbremse kappung lage haus kostenlos",
+      "sagen": "Bewerte mir die Wohnung in der Musterstraße 1 in Musterstadt.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
       "id": "c-mietpotenzial_objekt",
       "r": "claude",
       "frage": "Zeigt Claude das Mietpotenzial je Wohnung?",
-      "a": "Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, den vorsichtigen Wert mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja.",
+      "a": "Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, die Rechnung mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja. Im Quick-Check geht das auch ohne angelegtes Objekt, aus der hochgeladenen Mieterliste.",
       "q": "claude",
       "vorschau": "mcp",
       "worte": "mietpotenzial einheit einheiten wohnung wohnungen je wohnung mieterhoehung vergleichsmiete kappung uebernehmen vormerken mfh",
@@ -15969,7 +15984,7 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "f0238aa40e438cd4",
+  "hilfe_gesamt": "61b584743673d038",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",
