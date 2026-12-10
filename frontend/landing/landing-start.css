@@ -73,7 +73,7 @@
    am Handy Zeile 1 über der Karte). Vor dem Score unsichtbar, danach weichen die Unterlagen. Keine Höhenänderung. */
 .n6-sb .n6-ablage{grid-column:1;grid-row:1;transition:opacity .5s ease,transform .6s var(--e-weich),filter .5s ease}
 .n6-sb .n6-karte{grid-column:2;grid-row:1}
-.n6-erg-pdf{grid-column:1;grid-row:1;position:relative;align-self:stretch;min-height:0;z-index:3;opacity:0;visibility:hidden;pointer-events:none;
+.n6-erg-pdf{grid-column:1;grid-row:1;position:relative;align-self:center;height:520px;min-height:0;overflow:hidden;z-index:3;opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .6s ease,visibility 0s linear .6s}
 .n6-erg-pdf .n6-pdf{height:100%}
 .n6-sb-buehne.erg-an .n6-erg-pdf{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease,visibility 0s}
@@ -82,4 +82,6 @@
 .n6-erg-satz a{color:var(--gdi);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .n6-erg-satz a:hover,.n6-erg-satz a:focus-visible{color:var(--ink)}
 @media(max-width:980px){.n6-sb .n6-karte{grid-column:1;grid-row:2}.n6-erg-satz{max-width:640px}}
+/* Höhe fest wie .n6-sb .n6-ablage (520, am Handy 470): sonst zieht der Seitenstapel die Gitterzeile auf (gemessen 6.000 px) */
+@media(max-width:620px){.n6-erg-pdf{height:470px}}
 @media (prefers-reduced-motion: reduce){.n6-pdf-stapel{transform:none!important}.n6-pdf-fenster{overflow-y:auto}}
