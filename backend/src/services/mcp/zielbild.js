@@ -43,7 +43,7 @@ function zahl(v) {
 }
 const r2 = (x) => (x == null || !Number.isFinite(Number(x)) ? null : Math.round(Number(x) * 100) / 100);
 const deZ = (x) => String(r2(x)).replace('.', ',');
-const eur = (x) => (x == null ? 'nicht festgelegt' : Number(x).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €');
+const eur = (x) => { if (x == null) return 'nicht festgelegt'; const n = Number(x), ganz = Math.abs(n - Math.round(n)) < 0.005; return n.toLocaleString('de-DE', { minimumFractionDigits: ganz ? 0 : 2, maximumFractionDigits: ganz ? 0 : 2 }) + ' €'; };
 const qm = (x) => (x == null ? 'nicht festgelegt' : Number(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €/m²');
 function mmjj(ym) { return /^\d{4}-\d{2}/.test(ym || '') ? ym.slice(5, 7) + '/' + ym.slice(0, 4) : null; }
 function ohneStrich(t) { return String(t == null ? '' : t).replace(/\s*[–—]\s*/g, ', ').replace(/\s*;\s*/g, '. ').replace(/,\s*,/g, ','); }
@@ -163,7 +163,7 @@ async function zielbild_festlegen(ctx, a) {
     const w = aendern[0], wfl = zahl(d.wfl);
     if (w.neu.soll_monat != null) {
       if (!(wfl > 0)) return { ok: false, hinweis: 'Ohne Wohnfläche lässt sich das Soll je m² nicht speichern. Nichts gespeichert.' };
-      daten.zb_soll_qm = deZ(w.neu.soll_monat / wfl); if (w.neu.soll_ab) daten.zb_soll_ab = w.neu.soll_ab;
+      daten.zb_soll_qm = String(Math.round(w.neu.soll_monat / wfl * 10000) / 10000).replace('.', ',');   /* v7370 · vier Stellen, sonst weicht Soll × Fläche um Cent bis Euro vom Vorschlag ab */ if (w.neu.soll_ab) daten.zb_soll_ab = w.neu.soll_ab;
     }
     if (w.neu.ziel_qm != null) { daten.zb_ziel_qm = deZ(w.neu.ziel_qm); daten.zb_ziel_wann = w.neu.ziel_wann || 'bei Mieterwechsel'; }
   }
