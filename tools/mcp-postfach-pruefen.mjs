@@ -179,7 +179,7 @@ const lPf = (await rpc('u-pf', 'tools/list')).tools;
 const pw = lPf.find((t) => t.name === 'postfach');
 ok(!!pw, 'verknüpfter Hub mit mails: postfach steht in tools/list');
 ok(pw && pw.annotations.readOnlyHint === true && pw.annotations.destructiveHint === false, 'postfach ist lesend');
-ok(pw && pw._meta.ui.resourceUri === PF.UI_URI && PF.UI_URI === 'ui://dealpilot/postfach-v7140.html', 'postfach trägt die Ansicht ' + PF.UI_URI);
+ok(pw && pw._meta.ui.resourceUri === PF.UI_URI && PF.UI_URI === 'ui://dealpilot/postfach-v7430.html', 'postfach trägt die Ansicht ' + PF.UI_URI);
 ok(pw && /Wann nehmen/.test(pw.description) && /Wann nicht/.test(pw.description) && pw.inputSchema.properties.stunden.maximum === 336, 'Beschreibung Wann nehmen/nicht, stunden bis 336');
 ok(!(await rpc('u-ohne', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub ohne mails: kein postfach');
 ok(!(await rpc('u-nv', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub nicht verknüpft: kein postfach');
@@ -341,7 +341,7 @@ async function browserTeil() {
   if (!CHROME) return ok(false, 'Chrome nicht gefunden (mit --ohne-browser überspringen)');
   const HOST = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;background:#e8e4da}iframe{display:block;width:100%;border:0;height:600px}</style></head><body>
-<iframe id="f" src="/view.html"></iframe><script>
+<iframe id="f" sandbox="allow-scripts allow-same-origin" src="/view.html"></iframe><script>
 const q=new URLSearchParams(location.search);const f=document.getElementById('f');window.__aufrufe=[];window.__chat=[];window.__thema=q.get('thema')||'light';window.__u=q.get('u')||'u-pf';
 window.addEventListener('message',async(ev)=>{const m=ev.data;if(!m||m.jsonrpc!=='2.0'||ev.source!==f.contentWindow)return;
 const antw=(r)=>f.contentWindow.postMessage({jsonrpc:'2.0',id:m.id,result:r},'*');
@@ -428,7 +428,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     await klick('[data-antwort]');
     ok(await bis(() => js(`/^Hallo \\[Name \\d+\\],/.test((${V}.getElementById('f-text')||{}).value||'')`)), 'Antwortfenster mit „Hallo [Name n],“');
     await js(`(()=>{const t=${V}.getElementById('f-text');t.value=t.value+'Donnerstag um 10 Uhr passt.';})()`);
-    await klick('#dlgform button[type=submit]');
+    await klick('#dlgform button[data-ok]');
     ok(await bis(() => js(`!!${V}.querySelector('[data-senden]')`)), 'Entwurf wird angezeigt mit „Senden“');
     ok((await namen(s)) === 'postfach,hub_antwort_entwerfen' && HUBLOG.filter((h) => h.werkzeug === 'antwort_entwerfen').pop().args.text === 'Hallo Erik Beispiel,\n\nDonnerstag um 10 Uhr passt.' && HUBLOG.filter((h) => h.werkzeug === 'antwort_entwerfen').pop().ids[0] === 'm-3',
       'Entwurf: postfach, hub_antwort_entwerfen, Hub bekommt den Klarnamen für m-3');
@@ -444,7 +444,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     ok((await aufrufe()).length === s && !GESENDET.length, 'Abbrechen: kein Aufruf, nichts gesendet');
     await klick('[data-senden]');
     await bis(() => js(`/senden\\?/.test(${V}.getElementById('dlg').textContent)`));
-    await klick('#dlgform button[type=submit]');
+    await klick('#dlgform button[data-ok]');
     await bis(async () => (await namen(s)) === 'hub_entwurf_senden,hub_entwurf_senden,postfach');
     const sa = (await aufrufe()).slice(s);
     ok(sa.map((x) => x.name).join(',') === 'hub_entwurf_senden,hub_entwurf_senden,postfach' && !sa[0].arguments.bestaetigung && /^dpb[a-z]{40}$/.test(sa[1].arguments.bestaetigung || '') && sa[0].arguments.entwurf_id,

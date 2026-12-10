@@ -224,8 +224,8 @@ details.preis .aufgabe{border-top-color:var(--rand)}
   /* ── Fenster (schließen nur mit ×, Abbrechen oder Esc) ── */
   function fenster(titel, felderHtml, okText, beiOk) {
     var d = document.getElementById('dlg');
-    d.innerHTML = '<button class="x" data-zu="1" aria-label="Schließen">×</button><h2>' + esc(titel) + '</h2><form id="dlgform">' + felderHtml
-      + '<div class="fuss"><button type="button" data-zu="1">Abbrechen</button><button type="submit" class="p">' + esc(okText) + '</button></div></form>';
+    d.innerHTML = '<button class="x" data-zu="1" aria-label="Schließen">×</button><h2>' + esc(titel) + '</h2><div id="dlgform" role="group">' + felderHtml
+      + '<div class="fuss"><button type="button" data-zu="1">Abbrechen</button><button type="button" class="p" data-ok="1">' + esc(okText) + '</button></div></div>';
     stand.fenster = beiOk;
     document.getElementById('fenster').classList.add('auf');
     var erstes = d.querySelector('input,textarea'); if (erstes) try { erstes.focus(); } catch (x) {}
@@ -237,7 +237,7 @@ details.preis .aufgabe{border-top-color:var(--rand)}
       ? '<textarea id="f-' + name + '" name="' + name + '">' + esc(wert || '') + '</textarea>'
       : '<input id="f-' + name + '" name="' + name + '" type="' + typ + '" value="' + esc(wert || '') + '"' + (extra || '') + '>');
   }
-  function formWerte() { var o = {}; var f = document.getElementById('dlgform'); if (!f) return o; Array.prototype.forEach.call(f.elements, function (x) { if (x.name) o[x.name] = String(x.value || '').trim(); }); return o; }
+  function formWerte() { var o = {}; var f = document.getElementById('dlgform'); if (!f) return o; Array.prototype.forEach.call(f.querySelectorAll('[name]'), function (x) { if (x.name) o[x.name] = String(x.value || '').trim(); }); return o; }
 
   /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage) ── */
   function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
@@ -440,6 +440,7 @@ details.preis .aufgabe{border-top-color:var(--rand)}
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
     if (b.getAttribute('data-zu')) { ev.preventDefault(); return zu(); }
+    if (b.getAttribute('data-ok')) { ev.preventDefault(); return fensterOk(); }
     if (b.getAttribute('data-alle') && stand.e) return alleErledigtFenster();
     if (b.getAttribute('data-datum')) { var inp = document.getElementById('f-faellig'); if (inp) inp.value = b.getAttribute('data-datum'); return; }
     if (b.getAttribute('data-chat')) return nachricht(b.getAttribute('data-chat')).catch(function () {});
@@ -474,7 +475,10 @@ details.preis .aufgabe{border-top-color:var(--rand)}
       zu(); return ausfuehren('termin', id, 'termin_notiz', function () { return { text: w.text }; }, 'Notiz gespeichert.', 'Notiz zum Termin „' + x.titel + '“: ' + w.text);
     });
   });
-  document.addEventListener('submit', function (ev) { ev.preventDefault(); if (stand.fenster) stand.fenster(formWerte()); });
+  /* v7430 · kein <form> und kein Absendeknopf: der Rahmen der MCP-App im Chat trägt sandbox="" ohne allow-forms (gemessen v7420),
+     dort kommt submit nie an. Knopf mit Klick, Enter im Eingabefeld löst dasselbe aus. */
+  function fensterOk() { if (stand.fenster) stand.fenster(formWerte()); }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && stand.fenster && ev.target && ev.target.tagName === 'INPUT' && ev.target.closest && ev.target.closest('#dlgform')) { ev.preventDefault(); fensterOk(); } });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.getElementById('fenster').classList.contains('auf')) zu(); });
 
   /* ── Ziehen zwischen Heute, Morgen, Später = Verschieben mit Zieldatum ── */

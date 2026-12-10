@@ -4,7 +4,7 @@
 
    Marcel 08.12.2026: „das Partner Portal sollte auch im mcp abgebildet werden“.
 
-   A  Einbau: 13 Portal-Werkzeuge in mcpWerkzeuge.liste(), fünf lesen mit Ansicht ui://dealpilot/partner-v6560.html, acht schreiben
+   A  Einbau: 13 Portal-Werkzeuge in mcpWerkzeuge.liste(), fünf lesen mit Ansicht ui://dealpilot/partner-v7430.html, acht schreiben
       mit Vorschau 'fn', Wann nehmen/Wann nicht, jeder Parameter beschrieben, annotations, Anleitung (19) nennt das Portal,
       SERVER_VERSION ≥ 6560, Ressource lesbar, Bericht Dateien/MCP/BERICHT-partner-portal-mcp-2026-12-08.md vorhanden.
       Bewusst NICHT im Connector: kein Werkzeug zum Kaufen, Kündigen, Entziehen, Entfernen, Trennen, Marke ändern, Team einladen.
@@ -164,7 +164,7 @@ ok(pw.every((t) => ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWo
   'annotations: alle vier, lesen readOnly, Einladen nach außen (E-Mail)');
 ok(SCHREIBEN.every((x) => BE.VORSCHAU[x] === 'fn'), 'Vorschau fn für die acht schreibenden (Rückfrage aus dem Werkzeug, schreibt nie)');
 const mitAnsicht = V.listeErgaenzen(liste).filter((t) => PP.NAMEN.indexOf(t.name) >= 0 && t._meta && t._meta.ui && t._meta.ui.resourceUri === PA.UI_URI).map((t) => t.name);
-ok(mitAnsicht.join() === LESEN.join() && /partner-v6560\.html$/.test(PA.UI_URI), 'Ansicht ' + PA.UI_URI + ' für ' + mitAnsicht.join(', '));
+ok(mitAnsicht.join() === LESEN.join() && /partner-v7430\.html$/.test(PA.UI_URI), 'Ansicht ' + PA.UI_URI + ' für ' + mitAnsicht.join(', '));
 const res = V.ressourceLesen(PA.UI_URI, BASIS);
 ok(res && /function plaetze\(e\)/.test(res.contents[0].text) && /partner_platz_zuweisen/.test(res.contents[0].text) && /id="dp-stil"/.test(res.contents[0].text), 'Ressource lesbar, mit den Portal-Ansichten und gemeinsamem Stil');
 ok(/partner_einladungen/.test(RPC.ANLEITUNG || '') && /partner_plaetze/.test(RPC.ANLEITUNG || '') && Number(RPC.SERVER_VERSION) >= 6560, 'Anleitung (19) nennt das Portal, SERVER_VERSION ' + RPC.SERVER_VERSION);

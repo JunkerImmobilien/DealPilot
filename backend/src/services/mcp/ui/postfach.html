@@ -249,15 +249,15 @@ button.klein:hover{color:var(--tx)}
   /* ── Fenster (schließen nur mit ×, Abbrechen oder Esc) ── */
   function fenster(titel, innen, okText, beiOk) {
     var d = document.getElementById('dlg');
-    d.innerHTML = '<button class="x" data-zu="1" aria-label="Schließen">×</button><h2>' + esc(titel) + '</h2><form id="dlgform">' + innen
-      + '<div class="fuss"><button type="button" data-zu="1">Abbrechen</button><button type="submit" class="p">' + esc(okText) + '</button></div></form>';
+    d.innerHTML = '<button class="x" data-zu="1" aria-label="Schließen">×</button><h2>' + esc(titel) + '</h2><div id="dlgform" role="group">' + innen
+      + '<div class="fuss"><button type="button" data-zu="1">Abbrechen</button><button type="button" class="p" data-ok="1">' + esc(okText) + '</button></div></div>';
     stand.fenster = beiOk;
     document.getElementById('fenster').classList.add('auf');
     var erstes = d.querySelector('textarea'); if (erstes) try { erstes.focus(); erstes.setSelectionRange(erstes.value.length, erstes.value.length); } catch (x) {}
     melden();
   }
   function zu() { document.getElementById('fenster').classList.remove('auf'); document.getElementById('dlg').innerHTML = ''; stand.fenster = null; melden(); }
-  function formWerte() { var o = {}; var f = document.getElementById('dlgform'); if (!f) return o; Array.prototype.forEach.call(f.elements, function (x) { if (x.name) o[x.name] = String(x.value || '').replace(/\s+$/, ''); }); return o; }
+  function formWerte() { var o = {}; var f = document.getElementById('dlgform'); if (!f) return o; Array.prototype.forEach.call(f.querySelectorAll('[name]'), function (x) { if (x.name) o[x.name] = String(x.value || '').replace(/\s+$/, ''); }); return o; }
 
   /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage) ── */
   function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
@@ -386,6 +386,7 @@ button.klein:hover{color:var(--tx)}
     var b = ev.target.closest && ev.target.closest('button');
     if (!b) { var z = ev.target.closest && ev.target.closest('.mail[data-id]'); if (z) oeffnen(z.getAttribute('data-id')); return; }
     if (b.getAttribute('data-zu')) { ev.preventDefault(); return zu(); }
+    if (b.getAttribute('data-ok')) { ev.preventDefault(); return fensterOk(); }
     if (b.getAttribute('data-chat')) return nachricht(b.getAttribute('data-chat')).catch(function () {});
     if (b.getAttribute('data-neu')) { meldung(''); return laden().catch(function () { meldung('Neu laden geht hier nicht.', true); }); }
     if (b.getAttribute('data-stunden')) { stand.filter.stunden = parseInt(b.getAttribute('data-stunden'), 10); meldung(''); return laden().catch(function () { nachricht('Zeig mir mein Postfach der letzten ' + stand.filter.stunden + ' Stunden.').catch(function () {}); }); }
@@ -404,7 +405,10 @@ button.klein:hover{color:var(--tx)}
     if (ev.key === 'Escape' && document.getElementById('fenster').classList.contains('auf')) return zu();
     if (ev.key === 'Enter' && ev.target && ev.target.classList && ev.target.classList.contains('mail')) oeffnen(ev.target.getAttribute('data-id'));
   });
-  document.addEventListener('submit', function (ev) { ev.preventDefault(); if (stand.fenster) stand.fenster(formWerte()); });
+  /* v7430 · kein <form> und kein Absendeknopf: der Rahmen der MCP-App im Chat trägt sandbox="" ohne allow-forms (gemessen v7420),
+     dort kommt submit nie an. Knopf mit Klick, Enter im Eingabefeld löst dasselbe aus. */
+  function fensterOk() { if (stand.fenster) stand.fenster(formWerte()); }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && stand.fenster && ev.target && ev.target.tagName === 'INPUT' && ev.target.closest && ev.target.closest('#dlgform')) { ev.preventDefault(); fensterOk(); } });
 
   /* ── Host ── */
   function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }

@@ -152,7 +152,7 @@ async function browser() {
   let web;
   const CSP = (basis) => "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' " + basis + "; frame-src 'none'; object-src 'none'; base-uri 'self'";
   const HOST = (fall, thema, modus) => `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:${thema === 'dark' ? '#0b0b0a' : '#fff'}}iframe{display:block;width:100%;border:0;height:300px}</style></head><body>
-<iframe id="f" sandbox="allow-scripts allow-same-origin allow-forms" src="/view/${fall}"></iframe><script>
+<iframe id="f" sandbox="allow-scripts allow-same-origin" src="/view/${fall}"></iframe><script>
 const f=document.getElementById('f');window.__an=[];window.__fehler=[];window.__csp=[];const MODUS=${JSON.stringify(modus || 'gut')};
 f.addEventListener('load',()=>{f.contentWindow.addEventListener('securitypolicyviolation',(e)=>window.__csp.push(e.violatedDirective+' '+e.blockedURI));f.contentWindow.addEventListener('error',(e)=>window.__fehler.push(String(e.message)));});
 function antw(id,r){f.contentWindow.postMessage({jsonrpc:'2.0',id:id,result:r},'*')}function err(id,c,m){f.contentWindow.postMessage({jsonrpc:'2.0',id:id,error:{code:c,message:m}},'*')}

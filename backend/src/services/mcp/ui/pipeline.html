@@ -74,12 +74,15 @@ button:disabled{opacity:.5;cursor:wait}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function eur(n) { return n == null ? 'offen' : Math.round(n).toLocaleString('de-DE') + ' €'; }
   function pct(n) { return n == null ? 'offen' : Number(n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %'; }
-  function farbe(score) { return score == null ? 'var(--rand)' : score >= 70 ? 'var(--gruen)' : score >= 50 ? 'var(--gold)' : 'var(--rot)'; }
+  /* v7430 · var() gilt in SVG-Präsentationsattributen (stroke, fill) nicht in jeder Engine (Fallen CSS der Projektregeln, v7420 im Quick-Check):
+     Bogen in Hex wie die Objektkarten, Spur und Zahl zusätzlich über style (CSS, dort wirkt var() überall). Statusfarben nie tokenisiert. */
+  var HEX = { gruen: '#3FA56C', gold: '#C9A84C', rot: '#B8625C', rand: '#e9e1cc', tx: '#1d1b18' };
+  function farbe(score) { return score == null ? HEX.rand : score >= 70 ? HEX.gruen : score >= 50 ? HEX.gold : HEX.rot; }
   function ring(score) {
     var r = 19, u = 2 * Math.PI * r, p = score == null ? 0 : Math.max(0, Math.min(100, score)) / 100;
-    return '<svg class="ring" viewBox="0 0 46 46" aria-label="Score"><circle cx="23" cy="23" r="' + r + '" fill="none" stroke="var(--rand)" stroke-width="5"/>'
+    return '<svg class="ring" viewBox="0 0 46 46" aria-label="Score"><circle cx="23" cy="23" r="' + r + '" fill="none" stroke="' + HEX.rand + '" style="stroke:var(--rand)" stroke-width="5"/>'
       + '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="' + farbe(score) + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + (u * p).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 23 23)"/>'
-      + '<text x="23" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tx)" font-family="Space Grotesk,Inter,sans-serif">' + (score == null ? '' : Math.round(score)) + '</text></svg>';
+      + '<text x="23" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="' + HEX.tx + '" style="fill:var(--tx)" font-family="Space Grotesk,Inter,sans-serif">' + (score == null ? '' : Math.round(score)) + '</text></svg>';
   }
   var KN = [];
   function knopf(k) {

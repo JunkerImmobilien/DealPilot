@@ -8,7 +8,7 @@
  * ist mehr (frontend/js/partner-kunden.js Reiter Kunden & Plätze, Einladen, Aufgaben, Meldungen, Verwaltung, dazu
  * frontend/js/reseller-portal.js Branding und Plätze). Bestand und Abgleich: Dateien/MCP/BERICHT-partner-portal-mcp-2026-12-08.md.
  *
- * LESEN (frei, mit Ansicht ui://dealpilot/partner-v6560.html, dieselbe wie das Cockpit):
+ * LESEN (frei, mit Ansicht ui://dealpilot/partner-v7430.html, dieselbe wie das Cockpit):
  *   partner_einladungen   offene Einladungen an neue Adressen und Anfragen an bestehende Konten (Code oder E-Mail), Adresse nur maskiert
  *   partner_plaetze       Kundenplätze (gekauft, belegt, reserviert, frei, Abrechnungsweise, läuft bis), wer einen Platz hat und wer
  *                         wartet, Teamplätze und Team (Inhaber, Berater 1 …), ohne Preise. Kaufen und Kündigen nur in DealPilot.

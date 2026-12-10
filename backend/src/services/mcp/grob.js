@@ -615,7 +615,7 @@ function markdown(e) {
 function art_(e) { return e && typeof e === 'object' && (e.art === 'grob' || e.art === 'gegenpruefung' || e.art === 'vorgemerkt') ? e.art : null; }
 
 /* ── Katalog ───────────────────────────────────────────────────────────── */
-const UI_URI = 'ui://dealpilot/akquise-v7150.html';   /* v7150 · Sammelanfrage, Herkunft der Anzeige */   /* v7140 · Abschluss der Grobeinschätzung */
+const UI_URI = 'ui://dealpilot/akquise-v7430.html';   /* v7430 · Score-Kreis in Hex statt var() im SVG-Attribut */   /* v7150 · Sammelanfrage, Herkunft der Anzeige */   /* v7140 · Abschluss der Grobeinschätzung */
 const UI_DATEI = path.join(__dirname, 'ui', 'akquise.html');
 const UI_MIME = 'text/html;profile=mcp-app';
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-akquise', title: 'DealPilot Akquise', mimeType: UI_MIME,

@@ -542,7 +542,7 @@ function markdown(e) {
 
 /* ── Katalog ───────────────────────────────────────────────────────────── */
 const PID = { type: 'string', maxLength: 40, description: 'pipeline_id aus akquise_pipeline' };
-const UI_URI = 'ui://dealpilot/pipeline-v7120.html';   /* v7120 · Angefragt, alle Spalten sichtbar, Knopf Unterlagen hochladen */
+const UI_URI = 'ui://dealpilot/pipeline-v7430.html';   /* v7430 · Score-Kreis in Hex statt var() im SVG-Attribut */   /* v7120 · Angefragt, alle Spalten sichtbar, Knopf Unterlagen hochladen */
 const UI_DATEI = path.join(__dirname, 'ui', 'pipeline.html');
 const LESEN = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const SCHREIBT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };

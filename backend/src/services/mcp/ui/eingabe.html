@@ -137,7 +137,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     }
     if (e.schritt) {
       var s = e.schritt;
-      h += '<div class="karte"><div class="lab">' + esc((s.etappe_name || 'Etappe ' + s.etappe) + (s.pflicht ? ' · Pflicht' : '')) + '</div><h2 style="margin-top:4px">' + esc(s.frage || s.schritt) + '</h2><form id="frm">'
+      h += '<div class="karte"><div class="lab">' + esc((s.etappe_name || 'Etappe ' + s.etappe) + (s.pflicht ? ' · Pflicht' : '')) + '</div><h2 style="margin-top:4px">' + esc(s.frage || s.schritt) + '</h2><div id="frm" role="group">'
         + (s.fragen || []).map(function (q) {
           var id = 'f_' + q.feld, wert = q.steht_auf != null ? q.steht_auf : (gesammelt[q.feld] != null ? gesammelt[q.feld] : '');
           var platz = q.vorgabe_aus_profil != null ? 'Vorgabe ' + q.vorgabe_aus_profil : (q.vorschlag && q.vorschlag.wert != null ? 'Vorschlag ' + q.vorschlag.wert : '');
@@ -145,7 +145,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
             : '<input id="' + esc(id) + '" data-feld="' + esc(q.feld) + '" value="' + esc(wert) + '" placeholder="' + esc(platz) + '" inputmode="' + (/Euro|Prozent|m²|Anzahl|Jahr/.test(q.einheit) ? 'decimal' : 'text') + '">';
           return '<div class="feld"><label for="' + esc(id) + '">' + esc(q.bezeichnung) + '</label>' + feld + '<small>' + esc(q.einheit) + (q.hilfe ? ' · ' + q.hilfe : '') + '</small></div>';
         }).join('') + (s.nur_in_der_app ? '<p class="klein">' + esc(s.nur_in_der_app) + '</p>' : '')
-        + '<div class="knoepfe"><button class="p" type="submit">Weiter</button><button type="button" id="skip">Weiß ich nicht, überspringen</button></div></form></div>';
+        + '<div class="knoepfe"><button class="p" type="button" id="weiterknopf">Weiter</button><button type="button" id="skip">Weiß ich nicht, überspringen</button></div></div></div>';
     }
     var k = e.kennzahlen;
     if (k && k.gerechnet) {
@@ -160,12 +160,18 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     if (e.link) h += '<p class="klein"><a href="' + esc(e.link) + '" target="_blank" rel="noopener">In DealPilot öffnen</a></p>';
     app.innerHTML = h;
     var frm = document.getElementById('frm');
-    if (frm) frm.onsubmit = function (ev) {
-      ev.preventDefault();
+    /* v7430 · kein <form> und kein Absendeknopf: der Rahmen der MCP-App im Chat trägt sandbox="" ohne allow-forms (gemessen v7420),
+       dort kommt submit nie an. Knopf mit Klick, Enter im Eingabefeld löst dasselbe aus. */
+    function frmWeiter() {
       var ant = {};
       Array.prototype.forEach.call(frm.querySelectorAll('[data-feld]'), function (x) { if (String(x.value).trim() !== '') ant[x.getAttribute('data-feld')] = x.value.trim(); });
       weiter(ant, null);
-    };
+    }
+    var wk = document.getElementById('weiterknopf');
+    if (frm && wk) {
+      wk.onclick = function (ev) { ev.preventDefault(); frmWeiter(); };
+      frm.onkeydown = function (ev) { if (ev.key === 'Enter' && ev.target && ev.target.tagName === 'INPUT') { ev.preventDefault(); frmWeiter(); } };
+    }
     var sk = document.getElementById('skip');
     if (sk) sk.onclick = function () { weiter({}, e.schritt.ueberspringen_mit || e.schritt.schritt); };
     var sp = document.getElementById('speichern');

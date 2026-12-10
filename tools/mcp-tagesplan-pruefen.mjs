@@ -227,7 +227,7 @@ ok(/\| Nr \| Zeit \| Titel/.test(md) && /\| Nr \| Fällig \| Titel/.test(md) && 
 ok(JSON.parse(r1.content[1].text).art === 'tagesplan' && !r1.isError, 'JSON als zweiter Text, kein isError');
 ok(Object.keys(e1.aktionen).length === 8 && e1.aktionen.loeschen_bestaetigen === 'hub_loeschen_bestaetigen' && e1.aktionen.termin_verschieben === 'hub_termin_verschieben', 'Aktionen nur aus der Hub-Liste (8, mit termin_verschieben)');
 ok(e1.termine.find((t) => t.id === 't-201').verschiebbar === true && e1.termine.find((t) => t.id === 't-202').verschiebbar === false, 'verschiebbar nur für hub:true');
-ok(TP.UI_URI === 'ui://dealpilot/tagesplan-v6400.html' && /hub_termin_verschieben/.test(tw.description), 'Ansicht v6140c, Beschreibung nennt hub_termin_verschieben');
+ok(TP.UI_URI === 'ui://dealpilot/tagesplan-v7430.html' && /hub_termin_verschieben/.test(tw.description), 'Ansicht v6140c, Beschreibung nennt hub_termin_verschieben');
 const eOhne = TP.aufbereiten({ tag: HEUTE, termine: [], aufgaben: [] }, { heute: HEUTE });
 ok(eOhne.so_sagen === 'Heute hast du keine Termine und keine offenen Aufgaben.' && Object.keys(eOhne.aktionen).length === 0, 'leerer Tag: so_sagen und keine Knöpfe ohne Hub-Werkzeuge');
 ok(TP.aufbereiten({ tag: P(1), termine: [{ nr: 'T1', titel: 'x', start: P(1) + 'T08:00' }], aufgaben: [] }, { heute: HEUTE }).so_sagen.indexOf('Morgen hast du einen Termin') === 0, 'so_sagen für morgen, ein Termin');
@@ -330,7 +330,7 @@ const stb = lH.find((t) => t.name === 'objekt_steckbrief'), tpH = lH.find((t) =>
 const metaSchl = (t) => JSON.stringify(Object.keys((t && t._meta) || {}).sort()) + JSON.stringify(Object.keys((t && t._meta && t._meta.ui) || {}).sort()) + JSON.stringify(((t && t._meta && t._meta.ui) || {}).visibility || null);
 ok(stb && tpH && metaSchl(stb) === metaSchl(tpH), 'tools/list: tagesplan trägt dieselben _meta-Schlüssel wie objekt_steckbrief ' + metaSchl(tpH));
 ok(tpH && Object.keys(tpH).sort().join() === Object.keys(stb).sort().join(), 'tools/list: dieselben Felder wie objekt_steckbrief (' + Object.keys(tpH).sort().join(', ') + ')');
-ok(tpH && tpH._meta.ui.resourceUri === tpH._meta['openai/outputTemplate'] && /^ui:\/\/dealpilot\/tagesplan-v6400\.html$/.test(tpH._meta.ui.resourceUri), 'Ansicht mit neuem Namen ' + (tpH && tpH._meta.ui.resourceUri));
+ok(tpH && tpH._meta.ui.resourceUri === tpH._meta['openai/outputTemplate'] && /^ui:\/\/dealpilot\/tagesplan-v7430\.html$/.test(tpH._meta.ui.resourceUri), 'Ansicht mit neuem Namen ' + (tpH && tpH._meta.ui.resourceUri));
 const rlH = (await rpc('u-tp', 'resources/list')).resources;
 const resStb = rlH.find((r) => r.uri === stb._meta.ui.resourceUri), resTp = rlH.find((r) => r.uri === tpH._meta.ui.resourceUri);
 ok(resStb && resTp && resStb.mimeType === resTp.mimeType && Object.keys(resStb).sort().join() === Object.keys(resTp).sort().join(), 'resources/list: Eintrag gleich gebaut wie die Auswertung');
@@ -400,7 +400,7 @@ async function browserTeil() {
   if (!CHROME) return ok(false, 'Chrome nicht gefunden (mit --ohne-browser überspringen)');
   const HOST = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;background:#e8e4da}iframe{display:block;width:100%;border:0;height:600px}</style></head><body>
-<iframe id="f" src="/view.html"></iframe><script>
+<iframe id="f" sandbox="allow-scripts allow-same-origin" src="/view.html"></iframe><script>
 const f=document.getElementById('f');window.__aufrufe=[];window.__chat=[];window.__thema=new URLSearchParams(location.search).get('thema')||'light';
 window.addEventListener('message',async(ev)=>{const m=ev.data;if(!m||m.jsonrpc!=='2.0'||ev.source!==f.contentWindow)return;
 const antw=(r)=>f.contentWindow.postMessage({jsonrpc:'2.0',id:m.id,result:r},'*');
@@ -491,14 +491,14 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     await klick('[data-id="a-101"] [data-akt="a-verschieben"]');
     ok(await bis(() => js(`${V}.getElementById('fenster').classList.contains('auf') && !!${V}.getElementById('f-faellig')`)), 'Verschieben öffnet das Fenster mit Datum und Grund');
     await setze('#f-faellig', P(3)); await setze('#f-grund', 'Interessent im Urlaub');
-    await klick('#dlgform button[type=submit]');
+    await klick('#dlgform button[data-ok]');
     const va = await aktionPruefen('Verschieben', s, 'aufgabe_verschieben', 'a-101');
     ok(va && va.faellig === P(3) && va.grund === 'Interessent im Urlaub', 'Verschieben mit Datum und Grund');
 
     s = (await aufrufe()).length;
     await klick('[data-id="t-201"] [data-akt="t-nicht"]');
     await bis(() => js(`!!${V}.getElementById('f-grund')`));
-    await setze('#f-grund', 'Käufer abgesagt'); await klick('#dlgform button[type=submit]');
+    await setze('#f-grund', 'Käufer abgesagt'); await klick('#dlgform button[data-ok]');
     const ta = await aktionPruefen('Termin nicht stattgefunden', s, 'termin_status', 't-201');
     ok(ta && ta.status === 'nicht' && ta.grund === 'Käufer abgesagt', 'Terminstatus nicht mit Grund');
     ok(await bis(() => js(`${V}.querySelectorAll('.badge.ueber').length===0`)), 'abgesagter Termin zählt nicht mehr als Überschneidung');
@@ -506,7 +506,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     s = (await aufrufe()).length;
     await klick('[data-id="t-203"] [data-akt="t-notiz"]');
     await bis(() => js(`!!${V}.getElementById('f-text')`));
-    await setze('#f-text', 'Personalausweis mitnehmen'); await klick('#dlgform button[type=submit]');
+    await setze('#f-text', 'Personalausweis mitnehmen'); await klick('#dlgform button[data-ok]');
     const tn = await aktionPruefen('Terminnotiz', s, 'termin_notiz', 't-203');
     ok(tn && tn.text === 'Personalausweis mitnehmen', 'Notiz am Termin');
 
@@ -517,14 +517,14 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     await klick('[data-id="t-203"] [data-akt="t-zeit"]');
     ok(await bis(() => js(`!!${V}.getElementById('f-von') && ${V}.getElementById('f-von').value==='14:00' && ${V}.getElementById('f-bis').value==='15:30'`)), 'Verschieben öffnet Datum, Beginn 14:00, Ende 15:30');
     await setze('#f-datum', HEUTE); await setze('#f-von', '09:30'); await setze('#f-bis', '10:00'); await setze('#f-grund', 'Notar verlegt');
-    await klick('#dlgform button[type=submit]');
+    await klick('#dlgform button[data-ok]');
     ok(await bis(() => js(`/überschneidet sich/.test(${V}.getElementById('dlg').textContent)`)), 'Überschneidung: Rückfrage in der Ansicht');
     let av = (await aufrufe()).slice(s);
     const dlgText = await js(`${V}.getElementById('dlg').textContent`);
     ok(av.map((x) => x.name).join(',') === 'tagesplan,hub_termin_verschieben' && !av[1].arguments.trotzdem && av[1].arguments.start === HEUTE + 'T09:30' && av[1].arguments.ende === HEUTE + 'T10:00' && av[1].arguments.grund === 'Notar verlegt'
       && BESTAND.termine.find((t) => t.id === 't-203').start === HEUTE + 'T14:00', 'bis zur Rückfrage: tagesplan, hub_termin_verschieben ohne trotzdem, nichts verschoben');
     ok(/\[Name \d+\]/.test(dlgText) && !/Paula Muster/.test(dlgText) && /Trotzdem verschieben/.test(dlgText), 'Rückfrage nennt den Konflikt pseudonymisiert und bietet „Trotzdem verschieben“');
-    await klick('#dlgform button[type=submit]');
+    await klick('#dlgform button[data-ok]');
     await bis(async () => { const a = await aufrufe(); return a.length >= s + 5 && a[a.length - 1].name === 'tagesplan'; });
     av = (await aufrufe()).slice(s);
     ok(av.map((x) => x.name).join(',') === 'tagesplan,hub_termin_verschieben,tagesplan,hub_termin_verschieben,tagesplan' && av[3].arguments.trotzdem === true
@@ -534,7 +534,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     await klick('[data-id="t-202"] [data-akt="t-verschoben"]');
     await bis(() => js(`!!${V}.getElementById('f-grund')`));
     ok(/als verschoben vermerken/.test(await js(`${V}.getElementById('dlg').textContent`)), 'hub:false: Fenster „Termin als verschoben vermerken“');
-    await setze('#f-grund', 'Rückruf später'); await klick('#dlgform button[type=submit]');
+    await setze('#f-grund', 'Rückruf später'); await klick('#dlgform button[data-ok]');
     const tv = await aktionPruefen('Verschoben vermerken', s, 'termin_status', 't-202');
     ok(tv && tv.status === 'verschoben', 'hub:false: hub_termin_status verschoben');
 
@@ -542,7 +542,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     await klick('[data-id="a-102"] [data-akt="a-aendern"]');
     await bis(() => js(`!!${V}.getElementById('f-titel')`));
     const titelAlt = await js(`${V}.getElementById('f-titel').value`);
-    await setze('#f-titel', titelAlt + ' (dringend)'); await klick('#dlgform button[type=submit]');
+    await setze('#f-titel', titelAlt + ' (dringend)'); await klick('#dlgform button[data-ok]');
     const aa = await aktionPruefen('Ändern', s, 'aufgabe_aendern', 'a-102');
     ok(aa && /\[Name \d+\]/.test(aa.titel) && !aa.faellig && BESTAND.aufgaben.find((a) => a.id === 'a-102').titel === 'Rückruf Herr Erik Beispiel wegen Besichtigung (dringend)',
       'Ändern: Ansicht sendet den Platzhalter, Hub speichert den Klartext, nur geänderte Felder');
@@ -568,7 +568,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     s = (await aufrufe()).length;
     await klick('[data-id="a-104"] [data-akt="a-loeschen"]');
     await bis(() => js(`/löschen\\?/.test(${V}.getElementById('dlg').textContent)`));
-    await klick('#dlgform button[type=submit]');
+    await klick('#dlgform button[data-ok]');
     await bis(async () => { const a = await aufrufe(); return a.length >= s + 5 && a[a.length - 1].name === 'tagesplan'; });
     a2 = (await aufrufe()).slice(s);
     const zweites = a2.filter((x) => x.name === 'hub_loeschen_bestaetigen');
@@ -623,7 +623,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     /* Ja hakt jede Preissenkung ab, sonst nichts */
     sP = (await aufrufe()).length;
     await klick('[data-alle="preis"]'); await bis(() => js(`!!${V}.getElementById('dlgform')`));
-    await klick('#dlgform button[type=submit]');
+    await klick('#dlgform button[data-ok]');
     await bis(async () => { const a = await aufrufe(); return a.length >= sP + 21 && a[a.length - 1].name === 'tagesplan'; }, 20000);
     const aP = (await aufrufe()).slice(sP);
     const erlIds = HUBLOG.slice(hubVor).filter((h) => h.werkzeug === 'aufgabe_erledigt').map((h) => h.ids[0]).sort();

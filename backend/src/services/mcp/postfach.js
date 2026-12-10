@@ -24,7 +24,7 @@ const path = require('path');
 
 const NAME = 'postfach';
 const HUB_LISTE = 'mails';
-const UI_URI = 'ui://dealpilot/postfach-v7140.html';   /* v7140 · Mail eines angefragten Akquise-Falls markiert */   /* v6140c · Mail-Datum in Berliner Zeit, neuer Name */
+const UI_URI = 'ui://dealpilot/postfach-v7430.html';   /* v7430 · Fenster-Knopf statt Absenden (Sandbox ohne allow-forms) */   /* v7140 · Mail eines angefragten Akquise-Falls markiert */   /* v6140c · Mail-Datum in Berliner Zeit, neuer Name */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'postfach.html');
 const MAX_STUNDEN = 336;

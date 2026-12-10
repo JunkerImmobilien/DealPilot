@@ -40,7 +40,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/partner-v6560.html';   /* v6560 · neue Ansicht mit Portal-Teilen (Einladungen, Plätze, Marke, Aufgaben, Meldungen) */
+const UI_URI = 'ui://dealpilot/partner-v7430.html';   /* v7430 · Score-Kreis in Hex statt var() im SVG-Attribut */   /* v6560 · neue Ansicht mit Portal-Teilen (Einladungen, Plätze, Marke, Aufgaben, Meldungen) */
 const PP = require('./partnerPortal');   /* v6560 · Partner-Portal im Connector (services/mcp/partnerPortal.js), lädt partner.js nur verzögert */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'partner.html');
