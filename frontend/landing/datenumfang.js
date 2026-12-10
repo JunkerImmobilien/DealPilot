@@ -1,13 +1,13 @@
-/* datenumfang-messen.mjs · erzeugt 2026-12-09T16:17:55.143Z — NICHT von Hand ändern.
+/* datenumfang-messen.mjs · erzeugt 2026-12-10T06:31:13.898Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/datenumfang-messen.mjs (statischer Rückfall; live: landing-zahlen.js) */
 window.DPS_UMFANG = {
- "stand": "2026-12-09",
- "db_gemessen": "2026-12-09T16:17:55.143Z",
- "quelle": "tools/datenumfang-messen.mjs · Endpunkt /api/v1/public/datenumfang v3930, gemessen 2026-12-09T11:13:57.379Z",
+ "stand": "2026-12-10",
+ "db_gemessen": "2026-12-10T06:31:13.898Z",
+ "quelle": "tools/datenumfang-messen.mjs · Endpunkt /api/v1/public/datenumfang v3930, gemessen 2026-12-10T05:57:01.681Z",
  "db": {
+  "portale": 106,
   "indizes": 301,
-  "portale": 105,
-  "portale_erreichbar": 105,
+  "portale_erreichbar": 106,
   "portale_laender": 12,
   "indizes_reihen": 3,
   "kennzahlen_gaa": 2557,
@@ -21,11 +21,11 @@ window.DPS_UMFANG = {
   "zensus": 894880,
   "zensus_gebiete": 11186,
   "zensus_tabellen": 10,
-  "zins_tage": 1436,
-  "zins_werte": 2868,
+  "zins_tage": 1440,
+  "zins_werte": 2876,
   "zins_monat_werte": 60,
   "zins_seit": "2025-07-14",
-  "gemessen": "2026-12-09T16:17:55.143Z"
+  "gemessen": "2026-12-10T06:31:13.898Z"
  },
  "teile": {
   "zensus": 894880,
@@ -35,7 +35,7 @@ window.DPS_UMFANG = {
   "register": 6517,
   "kennzahlen_gaa": 2557,
   "indizes": 301,
-  "zinsen": 2928
+  "zinsen": 2936
  },
  "takte": {
   "zinsen": "täglich",
@@ -60,7 +60,7 @@ window.DPS_UMFANG = {
   "BORIS-D (bundesweit)"
  ],
  "kopf": {
-  "amtlich_gesamt": 1100814,
+  "amtlich_gesamt": 1100822,
   "amtlich_rund": "über 1,1 Millionen",
   "amtlich_rund_gross": "Über 1,1 Millionen",
   "register_werte": 6517,
@@ -77,8 +77,8 @@ window.DPS_UMFANG = {
   "kennzahlen_gaa": 2557,
   "indizes": 301,
   "indizes_reihen": 3,
-  "zins_tage": 1436,
-  "portale": 105,
+  "zins_tage": 1440,
+  "portale": 106,
   "portale_laender": 12,
   "boris_dienste": 10,
   "schnittstellen": 36,
