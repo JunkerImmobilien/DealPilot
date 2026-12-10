@@ -5,7 +5,8 @@
       (echte Route) für den erfundenen MFH-Fall aus v7400b mit und ohne Karte und die vier Fälle aus tools/mcp-quickcheck/app-referenz.json.
    2. headless Chrome mit Kurz-Token des Testkontos: Quick-Check der App mit denselben Eingaben, #qcb-host gegen den Connector.
       Straße bleibt leer (Ortskern), damit keine Marktpreisindikation läuft. Schreibende API-Aufrufe werden abgewiesen.
-   3. --referenz schreibt die gemessenen App-Texte und die gelesenen Mietspiegel-Werte (unten) in app-referenz.json (nur wenn alles gleich).
+   3. --referenz ersetzt in app-referenz.json nur den Abschnitt Miete bis Mietpotenzial durch die Messung und ergänzt unten der Spanne
+      (nur wenn alles gleich). Score und Zielkaufpreis hängen am Profil des Kontos und bleiben eingefroren.
    4. --anschrift="Straße|Nr|PLZ|Ort|Baujahr|Fläche|Art" ruft zusätzlich das Werkzeug mietspiegel im Container (Anschrift nicht im Repo).
    Testkonto danach gelöscht. Aufruf: node tools/v7410-mess-browser.mjs [--referenz] [--anschrift=…] [--behalten]. RC=0 gleich. */
 import fs from 'node:fs';
@@ -121,9 +122,11 @@ for (let k = 0; k < REF.faelle.length; k++) {
     { app: sa.slice(Math.max(0, p - 60), p + 120), con: sc.slice(Math.max(0, p - 60), p + 120) });
 }
 if (process.argv.includes('--referenz') && !rot) {
-  REF.faelle.forEach((f, k) => { f.text = neueTexte[k]; });
+  /* nur der Abschnitt „Angesetzte Miete“ bis vor „Dafür“: Score, Zielkaufpreis und Urteil hängen am Profil des Kontos und bleiben eingefroren */
+  const seg = (t) => { const l = t.toLowerCase(), a = l.indexOf('angesetzte miete'); return [a, l.indexOf('dafür', a)]; };
+  REF.faelle.forEach((f, k) => { const [a, b] = seg(f.text), [c, d] = seg(neueTexte[k]); if (a >= 0 && b > a && c >= 0 && d > c) f.text = f.text.slice(0, a) + neueTexte[k].slice(c, d) + f.text.slice(b); });
   Object.keys(C.mietspiegel || {}).forEach((ags) => { const w = REF.mietspiegel[ags] && REF.mietspiegel[ags].werte; if (w && C.mietspiegel[ags].unten > 0) w.unten = C.mietspiegel[ags].unten; });
-  REF.nachgezogen = 'v7410 10.12.2026: Neuvermietung Oberwert × 1,2 mit Schnitt und Spanne, alle vier Texte im Browser auf Staging neu gemessen (tools/v7410-mess-browser.mjs --referenz), unten der Spanne ergänzt';
+  REF.nachgezogen = 'v7410 10.12.2026: Abschnitt Angesetzte Miete bis Mietpotenzial im Browser auf Staging neu gemessen (tools/v7410-mess-browser.mjs --referenz), unten der Spanne ergänzt. Davor: ' + REF.nachgezogen;
   fs.writeFileSync(REF_PFAD, JSON.stringify(REF, null, 1) + '\n');
   console.log('app-referenz.json neu geschrieben (' + REF.faelle.length + ' Texte, Mietspiegel: ' + JSON.stringify(C.mietspiegel) + ')');
 }
