@@ -58,6 +58,13 @@ function ym(v) {
 function _adresse(d) { return [[d.str, d.hnr].filter(Boolean).join(' '), [d.plz, d.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ') || 'ohne Anschrift'; }
 
 /** Festgelegtes Soll und Zielbild aus den Feldern (rein). Gibt null, wenn nichts festgelegt ist. */
+/* v7380 · Ist ≤ Soll ≤ Zielbild aus dem Kern (mietpotenzial-kern.js zielbildReihe), wie potenzial.js modell. Ohne Kern (Prüfer mit
+   eigenen Abhängigkeiten) bleibt der Satz bei Neuvermietung stehen. */
+function _reihe(ist, leer, soll, neu) {
+  let K = null; try { K = D.kern(); } catch (e) { K = null; }
+  if (!K || !K.zielbildReihe) return null;
+  return K.zielbildReihe({ ist: ist, leer: leer, soll: soll, neu: neu });
+}
 function festgelegtAus(d) {
   d = d || {};
   const m = _json(d._mfh);
@@ -67,15 +74,20 @@ function festgelegtAus(d) {
     zeilen = liste.map((e, i) => {
       const wfl = zahl(e.wfl), leer = e.status === 'leer';
       const zq = zahl(e.ziel_qm) > 0 ? zahl(e.ziel_qm) : null;
-      return { nr: e.nr || String(i + 1), wfl_m2: wfl, status: leer ? 'leer' : 'vermietet', ist_monat: leer ? 0 : r2(zahl(e.ist) || 0),
-        soll_monat: zahl(e.soll) > 0 ? r2(zahl(e.soll)) : null, soll_ab: ym(e.soll_ab),
-        ziel_qm: zq, ziel_monat: zq && wfl > 0 ? r2(Math.max(zq * wfl, leer ? 0 : zahl(e.ist) || 0)) : null, ziel_wann: e.ziel_wann || null };   /* v7375 · nie unter der heutigen Miete, wie die App (zielmieteBremse ist_qm) */
+      const istW = leer ? 0 : zahl(e.ist) || 0, sollW = !leer && zahl(e.soll) > 0 ? zahl(e.soll) : null;
+      const zr = zq && wfl > 0 ? _reihe(istW, leer, sollW, zq * wfl) : null;
+      return { nr: e.nr || String(i + 1), wfl_m2: wfl, status: leer ? 'leer' : 'vermietet', ist_monat: r2(istW),
+        soll_monat: sollW != null ? r2(zr && zr.soll_angehoben ? istW : sollW) : null, soll_ab: ym(e.soll_ab),
+        ziel_qm: zq, ziel_monat: zq && wfl > 0 ? r2(zr && zr.ziel != null ? zr.ziel : Math.max(zq * wfl, istW)) : null, ziel_wann: e.ziel_wann || null,
+        ziel_nicht_unter_soll: zr && zr.ziel_angehoben ? ohneStrich(zr.hinweise.join(' ')) : undefined };   /* v7380 · Ist ≤ Soll ≤ Zielbild wie die App */
     });
   } else {
-    const wfl = zahl(d.wfl), sq = zahl(d.zb_soll_qm), zq = zahl(d.zb_ziel_qm);
-    zeilen = [{ nr: null, wfl_m2: wfl, status: zahl(d.nkm) > 0 ? 'vermietet' : 'leer', ist_monat: r2(zahl(d.nkm) || 0),
-      soll_monat: sq > 0 && wfl > 0 ? r2(sq * wfl) : null, soll_ab: ym(d.zb_soll_ab),
-      ziel_qm: zq > 0 ? zq : null, ziel_monat: zq > 0 && wfl > 0 ? r2(Math.max(zq * wfl, zahl(d.nkm) || 0)) : null, ziel_wann: d.zb_ziel_wann || null }];   /* v7375 · nie unter Ist */
+    const wfl = zahl(d.wfl), sq = zahl(d.zb_soll_qm), zq = zahl(d.zb_ziel_qm), istO = zahl(d.nkm) || 0;
+    const zr = zq > 0 && wfl > 0 ? _reihe(istO, !(istO > 0), sq > 0 ? sq * wfl : null, zq * wfl) : null;
+    zeilen = [{ nr: null, wfl_m2: wfl, status: istO > 0 ? 'vermietet' : 'leer', ist_monat: r2(istO),
+      soll_monat: sq > 0 && wfl > 0 ? r2(zr && zr.soll_angehoben ? istO : sq * wfl) : null, soll_ab: ym(d.zb_soll_ab),
+      ziel_qm: zq > 0 ? zq : null, ziel_monat: zq > 0 && wfl > 0 ? r2(zr && zr.ziel != null ? zr.ziel : Math.max(zq * wfl, istO)) : null, ziel_wann: d.zb_ziel_wann || null,
+      ziel_nicht_unter_soll: zr && zr.ziel_angehoben ? ohneStrich(zr.hinweise.join(' ')) : undefined }];   /* v7380 */
   }
   const mit = zeilen.filter((z) => z.soll_monat != null || z.ziel_qm != null);
   if (!mit.length) return null;
@@ -86,14 +98,28 @@ function festgelegtAus(d) {
     herkunft: 'festgelegt im Objekt (Reiter Miete, Soll und Zielbild je Wohnung)' };
 }
 
+/** v7380 · Sanierungspotenzial als Hinweis mit Herkunft (Kern sanierungsHinweis): Baujahr, Energieklasse, WEG-Beschlüsse aus der Auswertung
+ *  der Unterlagen. Keine Kosten und keine Miete nach Sanierung, das rechnet ein eigenes Paket. null ohne Kern bzw. ohne Anlass. */
+function sanierungAus(d) {
+  d = d || {};
+  let K = null; try { K = D.kern(); } catch (e) { K = null; }
+  if (!K || !K.sanierungsHinweis) return null;
+  const aus = _json(d._dok_auswertung) || {};
+  const weg = aus.auswertung && aus.auswertung.weg && Array.isArray(aus.auswertung.weg.sanierungen) ? aus.auswertung.weg.sanierungen : [];
+  const h = K.sanierungsHinweis({ baujahr: d.baujahr, energieklasse: d.ds2_energie || d.energieklasse, weg_sanierungen: weg });
+  return h && h.moeglich ? { text: h.text, gruende: h.gruende.map((g) => ({ text: ohneStrich(g.text), herkunft: g.herkunft })), hinweis: h.hinweis } : null;
+}
+
 /** Vorschlag je Zeile der Mietleiter (rein): Soll = zulässig § 558, Zielbild = Satz bei Neuvermietung. */
 function vorschlagAus(z) {
   const leer = z.status === 'leer', gew = z.art === 'gewerbe', zl = z.zulaessig || {};
   if (gew) return { soll: null, ziel_qm: null, grund: 'Gewerbe: kein Soll und kein Zielbild aus dem Mietspiegel.' };
   const sollOk = !leer && zl.monat != null && zl.grund !== 'vertrag' && zl.grund !== 'gewerbe' && zl.monat > (z.ist_monat || 0) + 0.01;
-  const zq = z.ziel && z.ziel.qm > 0 ? r2(z.ziel.qm) : null;
+  /* v7380 · ins Feld kommt der Satz bei Neuvermietung (neu_qm). Das Zielbild = max(Soll, Neuvermietung) rechnet die App daraus selbst. */
+  const zq = z.ziel && (z.ziel.neu_qm > 0 || z.ziel.qm > 0) ? r2(z.ziel.neu_qm > 0 ? z.ziel.neu_qm : z.ziel.qm) : null;
   return {
     soll: sollOk ? r2(zl.monat) : null, soll_ab: sollOk ? (zl.wirksam_ab || null) : null,
+    soll_zeitpunkt: sollOk && zl.zeitpunkt ? zl.zeitpunkt.text : null,
     soll_herkunft: sollOk ? 'zulässig nach § 558 BGB aus der Mietleiter' + (zl.wirksam_ab ? ', wirksam ab ' + mmjj(zl.wirksam_ab) : '') : null,
     soll_grund: sollOk ? null : (leer ? 'leer, kein Soll' : (zl.grund === 'vertrag' ? ohneStrich(zl.text || 'Staffel oder Index: der Vertrag bestimmt die Erhöhung') : 'keine Erhöhung nach § 558 möglich')),
     ziel_qm: zq, ziel_wann: zq ? 'bei Mieterwechsel' : null,
@@ -138,9 +164,16 @@ async function zielbild_festlegen(ctx, a) {
         zielQmWirksam = zbA.qm;
       }
     }
+    /* v7380 · Zielbild = max(Soll, Neuvermietung) aus dem Kern, genau wie die App aus den geschriebenen Feldern rechnet */
+    const istZ = z.status === 'leer' ? 0 : (z.ist_monat || 0);
+    const zr = zielQmWirksam && wfl > 0 ? _reihe(istZ, z.status === 'leer', neu.soll_monat, zielQmWirksam * wfl) : null;
+    if (zr && zr.ziel_angehoben) her.ziel = (her.ziel ? her.ziel + ', ' : '') + 'Zielbild nicht unter dem Soll (' + ohneStrich(zr.hinweise.join(' ')) + ')';
+    if (v.soll_zeitpunkt && neu.soll_monat === v.soll) her.soll_zeitpunkt = v.soll_zeitpunkt;
     return { index: z.index, nr: z.nr, wo: r.mfh ? 'Wohnung ' + z.nr : 'Objekt', status: z.status, wfl_m2: wfl, ist_monat: z.status === 'leer' ? 0 : r2(z.ist_monat || 0),
       alt: { soll_monat: a0.soll_monat != null ? a0.soll_monat : null, soll_ab: a0.soll_ab || null, ziel_qm: a0.ziel_qm != null ? a0.ziel_qm : null, ziel_wann: a0.ziel_wann || null },
-      neu: Object.assign(neu, { ziel_monat: zielQmWirksam && wfl > 0 ? r2(zielQmWirksam * wfl) : null }), herkunft: her, ohne_soll: v.soll_grund || undefined };
+      neu: Object.assign(neu, { ziel_monat: zielQmWirksam && wfl > 0 ? r2(zr && zr.ziel != null ? zr.ziel : zielQmWirksam * wfl) : null,
+        soll_zeitpunkt: neu.soll_monat != null ? (her.soll_zeitpunkt || (her.soll === 'eigene Angabe' ? 'eigene Angabe' : null)) : undefined }),
+      herkunft: her, ohne_soll: v.soll_grund || undefined };
   });
   if (fehler.length) return { ok: false, art: 'zielbild_festlegen', bestaetigbar: false, hinweis: fehler.join(' ') + ' Nichts gespeichert.' };
   const aendern = zeilen.filter((w) => w.neu.soll_monat != null || w.neu.ziel_qm != null);
@@ -152,8 +185,9 @@ async function zielbild_festlegen(ctx, a) {
     ziel_monat: s((w) => (w.neu.ziel_monat != null ? w.neu.ziel_monat : (w.neu.soll_monat != null ? w.neu.soll_monat : w.ist_monat))) };
   const vorschau = { version: r.o.version, objekt: _adresse(d), objektnummer: r.o.objektnummer || undefined, wohnungen: zeilen, summe: summe,
     felder: r.mfh ? 'je Wohnung soll, soll_ab, ziel_qm, ziel_wann (Reiter Miete, Einheiten)' : 'zb_soll_qm, zb_soll_ab, zb_ziel_qm, zb_ziel_wann (Reiter Miete)',
-    regel: 'Soll ist die zulässige Miete mit den heutigen Mietern (§ 558 BGB), Zielbild der Satz bei Neuvermietung. Das Ist bleibt unverändert.',
-    hochrechnung: require('./strategie').HOCHRECHNUNG };
+    regel: 'Soll ist die zulässige Miete mit den heutigen Mietern (§ 558 BGB), nie unter der heutigen Miete. Zielbild ist der Satz bei Neuvermietung, nie unter dem Soll. Das Ist bleibt unverändert.',
+    hochrechnung: require('./strategie').HOCHRECHNUNG,
+    sanierung: sanierungAus(d) || undefined };   /* v7380 · nur Hinweis, nicht gerechnet */
   if (a.bestaetigt !== true) {
     return { ok: false, art: 'zielbild_festlegen', vorschau: vorschau, nicht_ausgefuehrt: true,
       bestaetigungsfrage: 'Soll DealPilot für ' + vorschau.objekt + ' Soll und Zielbild festlegen: Miete heute ' + eur(summe.ist_monat) + ', Soll ' + eur(summe.soll_monat)
@@ -221,4 +255,4 @@ function registrieren(eigene) {
   };
 }
 
-module.exports = { WERKZEUGE, registrieren, zielbild_festlegen, festgelegtAus, vorschlagAus, istYm: ym, _setzeDeps };
+module.exports = { WERKZEUGE, registrieren, zielbild_festlegen, festgelegtAus, vorschlagAus, sanierungAus, istYm: ym, _setzeDeps };

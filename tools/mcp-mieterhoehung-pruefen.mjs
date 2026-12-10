@@ -105,8 +105,11 @@ ok(r.spaeter_verlangbar.length === 1 && !r.jetzt_verlangbar.length, 'jetzt nicht
 console.log('C  Ziel: eigene Zielmiete und Vorschlag');
 DB[ETW].data.zb_ziel_qm = '7';
 r = await M.mieterhoehung_berechnen(ctx(), { id: ETW });
-ok(r.wohnungen[0].ziel.herkunft === 'eigene Zielmiete' && r.wohnungen[0].ziel.monat === 600 && r.wohnungen[0].ziel.unter_ist === true && /unter der heutigen Miete/.test(r.wohnungen[0].ziel.text),
-  'eigene Zielmiete 7 €/m² unter Ist (8 €/m²): es zählt die heutige Miete (Kern zielmieteBremse mit ist_qm, v6210)');
+/* v7380 · gewollt geändert (Marcel 10.12.2026, Ist ≤ Soll ≤ Zielbild): die eigene Zielmiete hebt der Kern nicht nur auf die heutige Miete
+   (zielmieteBremse, v6210), sondern das Zielbild auf das Soll (zielbildReihe): 682,50 € statt 600 €, der Satz bei Neuvermietung bleibt 600 €. */
+ok(r.wohnungen[0].ziel.herkunft === 'eigene Zielmiete' && r.wohnungen[0].ziel.monat === 682.5 && r.wohnungen[0].ziel.neu_monat === 600 && r.wohnungen[0].ziel.unter_ist === true
+  && r.wohnungen[0].ziel.angehoben === true && /Mieterhöhung im Bestand bringt mehr/.test(r.wohnungen[0].ziel.text) && !/[;–]/.test(r.wohnungen[0].ziel.text),
+  'eigene Zielmiete 7 €/m² unter Ist (8 €/m²): Neuvermietung zählt mit der heutigen Miete (v6210), das Zielbild nie unter dem Soll 682,50 € (v7380)');
 DB[ETW].data.zb_ziel_qm = '12';
 r = await M.mieterhoehung_berechnen(ctx(), { id: ETW });
 ok(r.wohnungen[0].ziel.herkunft === 'eigene Zielmiete' && r.wohnungen[0].ziel.qm === 10.01 && r.wohnungen[0].ziel.gekappt === true, 'eigene Zielmiete 12 €/m² über der Bremse: auf 10,01 €/m² begrenzt (Vergleichsmiete × 1,10)');
@@ -215,9 +218,13 @@ ok(r.wohnungen[0].zulaessig.monat === 999, 'Gegenprobe: ein anderer Kern ändert
 KERNE = () => K;
 const kAlt = Km.zielmieteBremse;
 DB[ETW].data.zb_ziel_qm = '7';
-KERNE = () => Object.assign({}, K, { DpMietpotenzial: Object.assign({}, Km, { zielmieteBremse: (p) => kAlt(Object.assign({}, p, { ist_qm: null })) }) });
+const ohneReihe = (p) => ({ ziel: p.neu > 0 ? p.neu : null, soll: p.soll, ziel_angehoben: false, hinweise: [] });   /* v7380 · Regel aus */
+KERNE = () => Object.assign({}, K, { DpMietpotenzial: Object.assign({}, Km, { zielmieteBremse: (p) => kAlt(Object.assign({}, p, { ist_qm: null })), zielbildReihe: ohneReihe }) });
 r = await M.mieterhoehung_berechnen(ctx(), { id: ETW });
-ok(r.wohnungen[0].ziel.monat < 600, 'Gegenprobe: ohne ist_qm (vor v6210) läge die eigene Zielmiete unter der heutigen Miete');
+ok(r.wohnungen[0].ziel.monat < 600, 'Gegenprobe: ohne ist_qm (vor v6210) und ohne zielbildReihe läge die eigene Zielmiete unter der heutigen Miete');
+KERNE = () => Object.assign({}, K, { DpMietpotenzial: Object.assign({}, Km, { zielbildReihe: ohneReihe }) });
+r = await M.mieterhoehung_berechnen(ctx(), { id: ETW });
+ok(r.wohnungen[0].ziel.monat === 600 && r.wohnungen[0].ziel.monat < r.wohnungen[0].zulaessig.monat, 'Gegenprobe v7380: ohne zielbildReihe läge das Zielbild (600 €) unter dem Soll (682,50 €)');
 KERNE = () => K; delete DB[ETW].data.zb_ziel_qm;
 
 /* ── L · --live NUR Staging, im Container (tools/mcp-eingabe-pruefen.live.cjs per stdin), --imo-live: ImmoMetrica echt, höchstens 3 Abrufe ── */

@@ -229,8 +229,10 @@ const MSM = require(B('services/mcp/mietspiegel.js'));
   ZB._setzeDeps({ rechnen: async () => ({ o: { id: OIDz, version: 1, data: DATAz }, mfh: true, zeilen: [zeile('1', 0, 72, 545, 604.8, 8.4), zeile('5', 1, 72, 0, null, 7.43)] }), kern: () => Kz });
   const zv = await ZB.zielbild_festlegen({ userId: 'u' }, { id: OIDz });
   const w1 = zv.vorschau.wohnungen[0].neu, w5 = zv.vorschau.wohnungen[1].neu;
-  const appW1 = Kz.zielmieteBremse(Object.assign(par(545, 72), { ziel_qm: w1.ziel_qm })).qm * 72;
-  ok(w1.ziel_qm === 7.43 && w1.ziel_monat === 545 && Math.abs(appW1 - 545) < 0.005 && w5.ziel_qm === 7.43 && w5.ziel_monat === 534.96,
+  /* v7380 · gewollt geändert (Marcel 10.12.2026, Ist ≤ Soll ≤ Zielbild): die App rechnet aus Feld und Soll das Zielbild = max(Soll, Neuvermietung),
+     Whg. 1 also 604,80 statt 545 (geschrieben bleibt der Satz bei Neuvermietung 7,43). Dieselbe Kette wie potenzial.js modell. */
+  const appW1 = Kz.zielbildReihe({ ist: 545, soll: w1.soll_monat, neu: Kz.zielmieteBremse(Object.assign(par(545, 72), { ziel_qm: w1.ziel_qm })).qm * 72 }).ziel;
+  ok(w1.ziel_qm === 7.43 && w1.ziel_monat === 604.8 && Math.abs(appW1 - 604.8) < 0.005 && w5.ziel_qm === 7.43 && w5.ziel_monat === 534.96,
     'zielbild_festlegen: Whg. 1 geschrieben ' + w1.ziel_qm + ' €/m², Zielbild ' + w1.ziel_monat + ' = App ' + appW1.toFixed(2) + ', leere Whg. ' + w5.ziel_qm + ' / ' + w5.ziel_monat);
   ZB._setzeDeps({ rechnen: async () => ({ o: { id: OIDz, version: 1, data: DATAz }, mfh: true, zeilen: [zeile('1', 0, 72, 545, 604.8, 8.4)] }), kern: null });
   const zv0 = await ZB.zielbild_festlegen({ userId: 'u' }, { id: OIDz });

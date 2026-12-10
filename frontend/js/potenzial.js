@@ -419,11 +419,11 @@
       var sz = !eigenS && w.soll_zul ? w.soll_zul : null, zulM = sz && sz.miete != null ? zahl(sz.miete) : null;
       var zulT = sz ? (zulM != null && zulM >= ist + 1 ? 'zulässig auf ' + eur(zulM) + '/Monat' + qm(zulM) : 'zulässig kein Spielraum') + ' · Maximum ' + eur(so.miete) + '/Monat' : null;
       z.push({ c: 'soll', t: 'Mieterhöhung', v: zulT || ('auf ' + eur(so.miete) + '/Monat' + qm(so.miete)),
-        u: (so.termine ? so.termine.text : '') + (so.grenze ? ' · Grenze ' + so.grenze : '')
+        u: (w.soll_zeitpunkt && w.soll_zeitpunkt.art === 'drei_jahre' ? w.soll_zeitpunkt.text : (so.termine ? so.termine.text : '')) + (so.grenze ? ' · Grenze ' + so.grenze : '')   /* v7380 · Zeitpunkt aus dem Kern */
           + (so.vgl_qm > 0 && !eigenS ? ' · Vergleichsmiete ' + eur2(so.vgl_qm) + '/m²' + (vglKurz(so) ? ' (' + vglKurz(so) + ')' : '') : '')   /* v3246 */
           + (so.ueber_kappung > 0 ? ' · eigene Soll ' + eur(so.eigen_soll) + ' über der Kappungsgrenze — ' + eur(so.ueber_kappung) + '/Monat sind keine Erhöhung nach § 558' : '')   /* v3246 */
           + (so.umlage559 && so.umlage559.monat > 0 ? ' · darin Umlage § 559 ' + eur(so.umlage559.monat) : '')
-          + (so.termine && so.termine.letzte_fehlt ? ' · letzte Erhöhung nicht eingetragen' : '')
+          + (so.termine && so.termine.letzte_fehlt && !w.soll_zeitpunkt ? ' · letzte Erhöhung nicht eingetragen' : '')
           + (sz ? ' · Zulässig ist die Vergleichsmiete der Wohnung, ' + eur2(sz.evm_qm) + '/m². Das Maximum ' + eur(so.miete) + '/Monat gilt, wenn Ausstattung, Lage und Zustand den Oberwert tragen (BGH VIII ZR 82/18). DealPilot rechnet im Zielbild mit dem Maximum.' : ''),   /* M1a */
         tag: eigenS ? 'eigene Angabe' : 'DealPilot rechnet vor',
         k: (eigenS || !f.sollSetzen) ? null : { lbl: sz ? 'Maximum übernehmen' : 'übernehmen', fn: function () { f.sollSetzen(so.miete, wirk); } },
@@ -464,10 +464,12 @@
       k: f.zielSetzen && Math.abs(zahl(f.ziel_qm) - zv.qm) > 0.004 ? { lbl: 'übernehmen', fn: function () { f.zielSetzen(zv.qm); } } : null });
     else if (zv && zv.fehlt) z.push({ c: 'ziel', t: 'Vorschlag nach Sanierung', v: 'noch keine Marktmiete', u: VORSCHLAG_FEHLT });
     /* v3312 · Zielmiete aus dem Modell: über der Bremse ist sie dort schon auf die Obergrenze begrenzt (w.ziel_bremse) */
-    var zb = w.ziel_bremse || {}, zq = zahl(w.ziel_qm), bad = !!(og && br && br.gilt === true && zq > og + 0.004 && !zb.ausnahme);
+    var zb = w.ziel_bremse || {}, zq = zahl(w.ziel_qm), zr = w.ziel_reihe && w.ziel_reihe.ziel_angehoben ? w.ziel_reihe : null;   /* v7380 */
+    var bad = !zr && !!(og && br && br.gilt === true && zq > og + 0.004 && !zb.ausnahme);
     z.push({ c: 'ziel', t: 'Zielbild', v: zq > 0 ? eur2(zq) + '/m²' + (wfl ? ' · ' + eur(zq * wfl) + '/Monat' : '') : 'noch keine Zielmiete', bad: bad,
-      tag: zb.unter_ist ? 'heutige Miete gilt' : zb.gekappt ? (zb.grenze === 'markt' ? 'auf das Maximum bei Neuvermietung begrenzt' : zb.grenze === 'wistg' ? 'auf die Höchstmiete bei Neuvermietung begrenzt' : 'auf die Mietpreisbremse begrenzt') : zb.ueber ? 'Ausnahme § ' + zb.ausnahme + ' BGB' : '', warn: !!(zb.gekappt || zb.unter_ist),
-      u: bad ? 'über der Mietpreisbremse, nur mit höherer Vormiete (§ 556e) oder nach umfassender Modernisierung (§ 556f)'
+      tag: zr ? (zr.quelle === 'soll' ? 'nie unter der Mieterhöhung' : 'heutige Miete gilt') : zb.unter_ist ? 'heutige Miete gilt' : zb.gekappt ? (zb.grenze === 'markt' ? 'auf das Maximum bei Neuvermietung begrenzt' : zb.grenze === 'wistg' ? 'auf die Höchstmiete bei Neuvermietung begrenzt' : 'auf die Mietpreisbremse begrenzt') : zb.ueber ? 'Ausnahme § ' + zb.ausnahme + ' BGB' : '', warn: !!(zb.gekappt || zb.unter_ist),
+      u: zr ? zr.hinweise.join(' ') + (f.ziel_wann ? ' · ' + String(f.ziel_wann) : '')
+        : bad ? 'über der Mietpreisbremse, nur mit höherer Vormiete (§ 556e) oder nach umfassender Modernisierung (§ 556f)'
         : zb.text ? zb.text + (f.ziel_wann ? ' · ' + String(f.ziel_wann) : '')
         : (f.ziel_wann ? String(f.ziel_wann) : 'Zielmiete und Maßnahmen darunter eintragen') });
     z._kapp = d.kapp && d.kapp.text;
@@ -1514,6 +1516,13 @@
         var zb = zielBremseFuer(e.ziel_qm, e.ziel_bremse, e.bremse_ausnahme, s.vgl_qm || vg.qm, e.art, wfl, ist);   /* v6210: ist */
         var zielQm = zb.qm || 0;
         var zielM = zielQm > 0 && wfl > 0 ? zielQm * wfl : 0;
+        /* v7380 · Ist ≤ Soll ≤ Zielbild (Kern zielbildReihe): das Zielbild liegt nie unter der Stufe Mieterhöhung. Gemessen
+           Lindenallee Whg. 1 (Zielmiete 7,43 €/m² = 545 € gegen Soll 604,80 €) und Whg. 4 (455 gegen 458,20 €). */
+        var zr = null;
+        if (zielM > 0) {
+          zr = K.zielbildReihe({ ist: ist, leer: e.status === 'leer', soll: s.miete, neu: zielM });
+          if (zr.ziel_angehoben) { zielM = zr.ziel; zielQm = Math.round(zielM / wfl * 100) / 100; }
+        }
         var kAlle = ml.reduce(function (a, m) { return a + zahl(m.k); }, 0);
         var kBew = ml.filter(function (m) { return m.bewohnt; }).reduce(function (a, m) { return a + zahl(m.k); }, 0);
         flSum += wfl;
@@ -1521,6 +1530,7 @@
         if (zielM > 0 || ml.length) out.hat_ziel = true;
         return { i: i, nr: e.nr || String(i + 1), lage: e.lage || '', art: e.art || 'wohnen', wfl: wfl, zimmer: zahl(e.zimmer) || null,
           status: e.status || 'vermietet', ist: ist, soll: s, soll_zul: sZ, ziel: zielM || null, ziel_qm: zielQm || null, ziel_wann: e.ziel_wann || '', ziel_bremse: zb,   /* v3312 */
+          ziel_reihe: zr, soll_zeitpunkt: s.miete != null && s.miete >= ist + 1 && s.termine ? K.sollZeitpunkt(s.termine) : null,   /* v7380 */
           massnahmen: mlEigen, kosten: kAlle, kosten_bewohnt: kBew, mea: zahl(e.mea_anteil) || null,
           kosten_haus: ml.filter(function (m) { return m.haus; }).reduce(function (a, m) { return a + m.k; }, 0),   /* v2966 */
           plus_soll: Math.min(20, punkteGewinn(ml, e, geb, true)), plus_ziel: Math.min(20, punkteGewinn(ml, e, geb, false)),
@@ -1546,10 +1556,16 @@
       var sOZ = null; try { sOZ = sollZulFuer(eO, ctx, sO, wflO); } catch (x) { sOZ = null; }   /* M1a */
       var zbO = zielBremseFuer(wert('zb_ziel_qm'), wert('zb_ziel_bremse'), wert('zb_bremse_ausnahme'), sO.vgl_qm || vg.qm, 'wohnen', wflO, istO);   /* v3312, v6210: istO */
       var zQ = zbO.qm || 0;
+      var zrO = null;   /* v7380 · Ist ≤ Soll ≤ Zielbild */
+      if (zQ > 0 && wflO > 0) {
+        zrO = K.zielbildReihe({ ist: istO, leer: !(istO > 0), soll: sO.miete, neu: zQ * wflO });
+        if (zrO.ziel_angehoben) zQ = Math.round(zrO.ziel / wflO * 10000) / 10000;
+      }
       var mlO = eO.massnahmen;
       out.wfl = wflO;
       out.wohnungen = [{ i: 0, nr: '', lage: '', art: 'wohnen', wfl: wflO, status: eO.status, ist: istO, soll: sO, soll_zul: sOZ,
-        ziel: zQ > 0 && wflO > 0 ? zQ * wflO : null, ziel_qm: zQ || null, ziel_wann: wert('zb_ziel_wann'), ziel_bremse: zbO,   /* v3312 */
+        ziel: zrO && zrO.ziel_angehoben ? zrO.ziel : (zQ > 0 && wflO > 0 ? zQ * wflO : null), ziel_qm: zQ || null, ziel_wann: wert('zb_ziel_wann'), ziel_bremse: zbO,   /* v3312 */
+        ziel_reihe: zrO, soll_zeitpunkt: sO.miete != null && sO.miete >= istO + 1 && sO.termine ? K.sollZeitpunkt(sO.termine) : null,   /* v7380 */
         massnahmen: mlO, kosten: mlO.reduce(function (a, m) { return a + zahl(m.k); }, 0),
         kosten_bewohnt: mlO.filter(function (m) { return m.bewohnt; }).reduce(function (a, m) { return a + zahl(m.k); }, 0),
         plus_soll: Math.min(20, punkteGewinn(mlO, null, null, true)), plus_ziel: Math.min(20, punkteGewinn(mlO, null, null, false)),
@@ -1568,7 +1584,9 @@
       if (!v || !(v.qm > 0) || !v.spanne) return;
       /* v3750 · nie unter der Stufe Mieterhöhung: gemessen Bismarckstr. Whg. 3 (Staffel, eigene Soll 1.120 €) -
          der Vorschlag 7,20 €/m² lag unter der Ist-Miete, das Zielbild stand mit 1.020 € unter der Mieterhöhung */
-      var zM = Math.max(w.ist || 0, (w.soll && w.soll.miete > (w.ist || 0)) ? w.soll.miete : 0, v.qm * w.wfl);
+      /* v7380 · dieselbe Regel wie die eigene Zielmiete, aus dem Kern (zielbildReihe) */
+      var zr = K.zielbildReihe({ ist: w.ist || 0, leer: w.status === 'leer', soll: w.soll ? w.soll.miete : null, neu: v.qm * w.wfl });
+      var zM = zr.ziel; w.ziel_reihe = zr;
       w.ziel = zM; w.ziel_qm = Math.round(zM / w.wfl * 100) / 100; w.ziel_auto = true; w.ziel_vorschlag = v;
       if (!w.ziel_wann) w.ziel_wann = 'bei Mieterwechsel';
       out.hat_ziel = true;
@@ -2008,6 +2026,20 @@
       + z.map(function (x) { return '<div style="margin:2px 0">' + x + '</div>'; }).join('')
       + (opts.ohneKnopf || !(H.summe > 0 || modell().aktiv) ? '' : '<button type="button" class="btn btn-sm" data-dp-zb-leeren="1" style="margin-top:6px">Zielbild leeren</button>')
       + '</div>';
+  }
+  /* v7380 · Sanierungspotenzial im Zielbild, nur als Hinweis mit Herkunft (Kern sanierungsHinweis). Keine Kosten, keine Miete
+     nach Sanierung: das rechnet erst das nächste Paket. Quellen: Baujahr, Energieklasse, WEG-Beschlüsse aus den Unterlagen. */
+  function sanierungDaten() {
+    var aus = null; try { var f = wert('_dok_auswertung'); aus = f ? JSON.parse(f) : null; } catch (e) { aus = null; }
+    var weg = aus && aus.auswertung && aus.auswertung.weg && Array.isArray(aus.auswertung.weg.sanierungen) ? aus.auswertung.weg.sanierungen : [];
+    return K.sanierungsHinweis ? K.sanierungsHinweis({ baujahr: wert('baujahr'), energieklasse: wert('ds2_energie'), weg_sanierungen: weg }) : null;
+  }
+  function sanierungHtml() {
+    var h = null; try { h = sanierungDaten(); } catch (e) { h = null; }
+    if (!h || !h.moeglich) return '';
+    return '<div class="dp-zb-herkunft dp-zb-san" style="font-size:12px;line-height:1.5;margin:8px 0;padding:8px 10px;border-left:3px solid var(--wl-c9a84c, #C9A84C);background:rgba(127,127,127,.06)">'
+      + '<div style="margin:2px 0"><b>' + esc(h.text) + ':</b> ' + esc(h.gruende.map(function (g) { return g.text + ' (' + g.herkunft + ')'; }).join(', ')) + '.</div>'
+      + '<div style="margin:2px 0">' + esc(h.hinweis) + '</div></div>';
   }
   /** Leert Maßnahmen, Soll- und Zielmieten (Objekt und Einheiten) - nur nach Rückfrage.
       Nichts in der Datenbank direkt: die Felder werden geleert und das Objekt wie bei
@@ -3440,6 +3472,7 @@
           + (m.stufen.zielbild ? ' · Zielbild <b class="c-ziel">' + eur(m.stufen.zielbild.miete_m) + '</b>/Monat · Maßnahmen ' + eur(m.stufen.zielbild.kosten) : '')
           + (m.aktiv ? '' : ' · noch keine Soll-Miete oder kein Zielbild eingetragen') + '</div>'
           + herkunftHtml()   /* v2988 */
+          + sanierungHtml()   /* v7380 */
           + indexmieteHtml(m);   /* v3026 */
       }
       try { feshBinden(); } catch (e) {}   /* v3064 */
@@ -3499,7 +3532,7 @@
         + (m.stufen.mieterhoehung ? ' · Mieterhöhung <b class="c-soll">' + eur(m.stufen.mieterhoehung.miete_m) + '</b>/Monat' + (m.stufen.mieterhoehung.vertrag_m > 0 ? ' (darin nach Vertrag, Staffel oder Index, nicht § 558: ' + eur(m.stufen.mieterhoehung.vertrag_m) + ')' : '') : '')
         + (m.stufen.zielbild ? ' · Zielbild <b class="c-ziel">' + eur(m.stufen.zielbild.miete_m) + '</b>/Monat' + (m.stufen.zielbild.kosten ? ' · Maßnahmen ' + eur(m.stufen.zielbild.kosten) : '') + (m.stufen.zielbild.plus ? ' · +' + dez(m.stufen.zielbild.plus, 1).replace(',0', '') + ' Modernisierungspunkte' : '') : '')
         + '<br>' + esc(m.kappung.text) + ' Die Ertragswerte stehen in der Pilot-Analyse (Reiter „Ankauf · Bestand · Zielbild") und in beiden PDFs.';
-    if (m.aktiv) host.innerHTML += herkunftHtml();   /* v2988 */
+    if (m.aktiv) host.innerHTML += herkunftHtml() + sanierungHtml();   /* v2988, v7380 */
     var ih = indexmieteHtml(m);   /* v3026 */
     if (ih) host.innerHTML = (m.aktiv ? host.innerHTML : '') + ih;
     host.innerHTML += standardhebungHtml(objektMassnahmen());   /* v3064 */

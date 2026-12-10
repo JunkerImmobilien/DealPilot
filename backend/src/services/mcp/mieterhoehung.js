@@ -135,6 +135,8 @@ function leiter(K, e, o) {
       sperrfrist: z.sperrfrist === true || undefined, hinweise: (z.hinweise || []).map(ohneStrich),
       /* v7310 · Datum der letzten Erhöhung fehlt: der Kern nimmt die Sperrfrist als abgelaufen an (mhTermine letzte_fehlt), das wird Annahme */
       letzte_fehlt: t && t.letzte_fehlt === true && z.grund !== 'vertrag' ? true : undefined };
+    /* v7380 · Zeitpunkt des Soll in Worten aus dem Kern: ab sofort, ab MM/JJJJ, oder nach 3 Jahren ohne Datum der letzten Erhöhung */
+    if (t && z.miete_monat > ist + 0.01 && Km.sollZeitpunkt) x.zulaessig.zeitpunkt = Km.sollZeitpunkt(t, o.heute);
     /* v6460 · vorsichtig: dieselbe Rechnung des Kerns mit dem MITTELWERT des Mietspiegels (v7290: kein Urteil zur Durchsetzbarkeit). Nur Zusatz, die
        Grenze bleibt der Oberwert mit Kappungspfad (Investorensicht, mietanker.js v3343). Bei eigener Vergleichsmiete entfällt sie. */
     if (vgl && vgl.quelle_art !== 'eigen' && vgl.mittel > 0 && vgl.mittel < vgl.qm - 0.004) {
@@ -172,12 +174,15 @@ function leiter(K, e, o) {
       ziel = { qm: r2(vgl.qm * f), herkunft: bremse && bremse.gilt === true ? 'Neuvermietung: Vergleichsmiete plus 10 % (§ 556d BGB)' : 'Neuvermietung: Vergleichsmiete × ' + String(f).replace('.', ',') + ' (Einstellung)', text: '' };
     }
     if (ziel) {
-      /* Vorschlag: nie unter der heutigen Miete und nie unter der Stufe Mieterhöhung (potenzial.js v3343/v3750). Eigene Zielmiete: nur nie unter
-         der heutigen Miete, das rechnet der Kern selbst (zielmieteBremse mit ist_qm, v6210), wie potenzial.js zielBremseFuer. */
-      const eigen = ziel.herkunft === 'eigene Zielmiete';
-      const unten = eigen ? 0 : Math.max(leer ? 0 : ist, x.zulaessig && x.zulaessig.monat > 0 ? x.zulaessig.monat : 0);
-      let monat = r2((ziel._qmRoh > 0 ? ziel._qmRoh : ziel.qm) * wfl);
-      if (monat < unten - 0.004) { monat = r2(unten); ziel.qm = r2(unten / wfl); ziel.angehoben = true; ziel.text = (ziel.text ? ziel.text + '. ' : '') + 'Angehoben auf die heutige bzw. zulässige Miete, das Ziel liegt nie darunter.'; }
+      /* v7380 · Ist ≤ Soll ≤ Zielbild aus dem Kern (zielbildReihe), für Vorschlag UND eigene Zielmiete, wie potenzial.js modell. Soll ist
+         die eigene Soll-Angabe der Wohnung, sonst die zulässige Miete. neu_qm bleibt der Satz bei Neuvermietung (den schreibt zielbild_festlegen
+         ins Feld, die App rechnet daraus dasselbe Zielbild). */
+      const neuRoh = (ziel._qmRoh > 0 ? ziel._qmRoh : ziel.qm) * wfl;
+      const sollW = !leer && zahl(e.soll) > 0 ? zahl(e.soll) : (x.zulaessig && x.zulaessig.monat > 0 ? x.zulaessig.monat : null);
+      const zr = Km.zielbildReihe({ ist: ist, leer: leer, soll: sollW, neu: neuRoh });
+      ziel.neu_qm = ziel.qm; ziel.neu_monat = r2(neuRoh);
+      let monat = r2(zr.ziel != null ? zr.ziel : neuRoh);
+      if (zr.ziel_angehoben) { ziel.qm = r2(zr.ziel / wfl); ziel.angehoben = true; ziel.text = ohneStrich((ziel.text ? ziel.text + '. ' : '') + zr.hinweise.join(' ')); }
       x.ziel = Object.assign({ monat: monat, plus_monat: r2(monat - (leer ? 0 : ist)), gilt: leer ? 'ab der Neuvermietung' : 'bei Mieterwechsel, bis dahin gilt die zulässige Miete' }, ziel);
     }
   }
@@ -234,6 +239,7 @@ async function rechnenDaten(ctx, o, nurNr) {
       const b = await basisOrt(zahl(e.wfl), false, e.art === 'gewerbe');
       zeilen.push(Object.assign(leiter(K, { nr: nr, lage: e.lage || null, art: e.art, wfl: e.wfl, ist: e.ist, status: e.status, mv_art: e.mv_art, letzte: e.mv_letzte_erhoehung,
         letzte_betrag: e.mv_letzte_erhoehung_betrag, vgl_eigen: zahl(e.vgl_qm), ziel_qm: e.ziel_qm, ausnahme: e.bremse_ausnahme,
+        soll: e.soll,   /* v7380 · eigene Soll-Angabe der Wohnung für Ist ≤ Soll ≤ Zielbild */
         vertrag: _vertrag(e, e.erhoehungen, verz[String(nr)], heute) },
         { vgl: b.v, ort: b.ort, heute: heute, baujahr: d.baujahr, faktorOhne: faktorOhne }), { index: i }));
     }
@@ -242,6 +248,7 @@ async function rechnenDaten(ctx, o, nurNr) {
     const b = await basisOrt(zahl(d.wfl), true);
     zeilen.push(Object.assign(leiter(K, { nr: null, art: 'wohnen', wfl: d.wfl, ist: ist, status: ist > 0 ? 'vermietet' : 'leer', mv_art: d.mv_art, letzte: d.mv_letzte_erhoehung,
       letzte_betrag: d.mv_letzte_erhoehung_betrag, vgl_eigen: zahl(d.zb_vgl_qm), ziel_qm: d.zb_ziel_qm, ausnahme: d.zb_bremse_ausnahme,
+      soll: zahl(d.zb_soll_qm) > 0 && zahl(d.wfl) > 0 ? zahl(d.zb_soll_qm) * zahl(d.wfl) : null,   /* v7380 */
       vertrag: _vertrag(d, d._erhoehungen, verz[''], heute) },
       { vgl: b.v, ort: b.ort, heute: heute, baujahr: d.baujahr, faktorOhne: faktorOhne }), { index: null }));
   }

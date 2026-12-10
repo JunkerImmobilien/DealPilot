@@ -202,8 +202,13 @@ const SUMME = crypto.createHash('sha256').update(JSON.stringify(neu)).digest('he
    hinweise, eigen_soll, ueber_kappung (208) und umlage559 (48, wo Maßnahmen bewohnt umgelegt werden).
    E0 baut v3244 und v3246 zurück und trifft weiter die Summe v3075-v3241. */
 const SUMME_V3075 = '852a5a0654d9af4af90892e410605866cf92a32fcd135ea2cea455d2c7496a1f';   /* 5796 Fälle, ohne Liste, Stand v3075-v3241 */
-const SUMME_SOLL = '6895c24aa427c5cffa20918b7f2f5ff31360386b52bd0ee9508b6cd88bd202e7';   /* 5796 Fälle, ohne Liste, seit v3246 (v3244-v3245: a9db170e…) */
-gleich('E Raster ' + neu.length + ' Fälle: Prüfsumme seit v3246 (bei Abweichung: --alt=<alte potenzial.js> --alt-kern=<alter Kern>)', SUMME, SUMME_SOLL);
+/* v7380 (10.12.2026) · GEWOLLT GEÄNDERT (Marcel: „Weniger kann es nicht werden“, Soll nie unter Ist): eine eigene Soll-Angabe unter der
+   heutigen Miete zählt als heutige Miete. Gemessen mit --alt=<potenzial.js v7375> --alt-kern=<Kern v7375>: 960 von 5.812 Fällen anders =
+   Ist 820 × eigene Soll 640 × alle übrigen Achsen (4 Vergleichsmieten · 2 Kappungen · 5 letzte · 2 Beträge · 3 Vertragsarten · 4 Maßnahmen),
+   JEDER nur in miete, herkunft, hinweise, eigen_soll, unter_ist und (640 Fälle Staffel/Index) vertrag_monat. Ist 500 × Soll 640 liegt über
+   Ist und bleibt unverändert. zurueck7380 baut genau das zurück, E0 trifft danach weiter die Summe v3075-v3241. */
+const SUMME_SOLL = 'c0b5418ef3c7aaf12cdcad406970db4385aad8a0132c9afc12a61792cf6fc1ac';   /* 5796 Fälle, ohne Liste, seit v7380 (v3246-v7375: 6895c24a…, v3244-v3245: a9db170e…) */
+gleich('E Raster ' + neu.length + ' Fälle: Prüfsumme seit v7380 (bei Abweichung: --alt=<alte potenzial.js> --alt-kern=<alter Kern>)', SUMME, SUMME_SOLL);
 /* v3246 · eigene Soll über der Kappungsgrenze wird begrenzt: miete = Kappungsgrenze, dazu eigen_soll, ueber_kappung,
    grenze, (umlage559) und ein neuer Hinweistext. zurueck3246 baut genau das auf den Stand v3245 zurück. */
 const zurueck3246 = (x) => {
@@ -220,7 +225,17 @@ const zurueck3244 = (x) => {
   if (/^eigene Angabe \(/.test(y.herkunft || '')) y.herkunft = 'eigene Angabe';
   return y;
 };
-const zurueck = (x) => zurueck3244(zurueck3246(x));
+/* v7380 · eigene Soll unter Ist → heutige Miete: miete = Ist, eigen_soll, unter_ist, Herkunft-Zusatz und ein Hinweis mehr. Rückbau auf v7375. */
+const zurueck7380 = (x) => {
+  if (!x || typeof x !== 'object' || x.unter_ist !== true) return x;
+  const y = Object.assign({}, x);
+  y.miete = y.eigen_soll; if (y.vertrag_monat != null) y.vertrag_monat = y.eigen_soll;
+  y.herkunft = String(y.herkunft || '').replace(/, unter der heutigen Miete, gerechnet mit der heutigen Miete$/, '');
+  y.hinweise = (y.hinweise || []).filter((h) => !/^eigene Soll-Miete .* liegt unter der heutigen Miete/.test(h));
+  delete y.eigen_soll; delete y.unter_ist;
+  return y;
+};
+const zurueck = (x) => zurueck3244(zurueck3246(zurueck7380(x)));
 const SUMME_ZURUECK = crypto.createHash('sha256').update(JSON.stringify(neu.map(zurueck))).digest('hex');
 gleich('E0 Gegenprobe: ohne die v3244- und v3246-Felder (zurückgebaut) dieselbe Summe wie v3075-v3241 (sonst hat sich mehr bewegt)', SUMME_ZURUECK, SUMME_V3075);
 if (ARG.summe) console.log('Prüfsumme Raster: ' + SUMME + ' (' + neu.length + ' Fälle), zurückgebaut ' + SUMME_ZURUECK);
@@ -238,7 +253,7 @@ if (typeof ARG.alt === 'string') {
     if (JSON.stringify(zurueck(x)) !== JSON.stringify(zurueck(y))) { fremd++; if (fremd <= 5) console.log('  ABWEICHUNG Fall ' + i + ':\n    alt ' + JSON.stringify(x) + '\n    neu ' + JSON.stringify(y)); }
   });
   console.log('  --alt: ' + ab + ' von ' + alt.length + ' Fällen anders, Felder: ' + JSON.stringify(felder));
-  gleich('E --alt: ' + alt.length + ' Fälle gleich bis auf die v3244- und v3246-Felder', fremd, 0);
+  gleich('E --alt: ' + alt.length + ' Fälle gleich bis auf die v3244-, v3246- und v7380-Felder', fremd, 0);
 }
 for (const ags of AGS) {
   gleich('E kappung(' + (ags || 'leer') + ') = Kern', P.kappung(ags), JSON.parse(JSON.stringify(K.kappungAus(KAPP, { ags }))));
@@ -1200,5 +1215,86 @@ async function bremseLauf(feld, mfh) {
   wahr('W20 Backend-Spiegel enthält teileLeerstand (rechenkerne-spiegeln gelaufen)', fs.existsSync(sp) && /function teileLeerstand/.test(fs.readFileSync(sp, 'utf8')));
 }
 
-console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310, v7330): ' + (n - fehler) + ' von ' + n + ' ok');
+/* ── R · v7380 · Ist ≤ Soll ≤ Zielbild je Wohnung, Zeitpunkt des Soll, Sanierungshinweis (Marcel 10.12.2026) ───────────────────── */
+{
+  const KS = fs.readFileSync(JS('mietpotenzial-kern.js'), 'utf8');
+  /* R1 · Kern über ein Raster: Soll nie unter Ist, Zielbild nie unter Soll, Zielbild nie unter der Neuvermietung */
+  let r1 = 0, r1f = 0;
+  for (const leer of [false, true]) for (const ist of [0, 300, 545, 820]) for (const soll of [null, 0, 300, 360, 458.2, 604.8, 640]) for (const nv of [null, 0, 300, 455, 545, 582, 700, 900]) {
+    const r = K.zielbildReihe({ ist, leer, soll, neu: nv }); r1++;
+    const istE = leer ? 0 : ist;
+    const ok = r.soll >= istE - 1e-9 && (r.ziel == null ? !(nv > 0) : (r.ziel >= r.soll - 1e-9 && r.ziel >= nv - 1e-9 && (r.ziel === r.soll || r.ziel === nv)));
+    if (!ok) { r1f++; if (r1f <= 3) console.log('  R1 ' + JSON.stringify({ ist, leer, soll, nv, r })); }
+  }
+  gleich('R1 Kern zielbildReihe über ' + r1 + ' Fälle: Ist ≤ Soll ≤ Zielbild, Zielbild = max(Soll, Neuvermietung)', r1f, 0);
+  /* R2 · Marcels Beispiel: 5 €/m², +20 % in 3 Jahren = 6 €, Neuvermietung 9,70 → Zielbild 9,70 */
+  const zl = K.zulaessig({ ist: 300, wfl: 60, vgl_qm: 9.7, kappung_pct: 20, letzte: '', heute: HEUTE });
+  const nvM = K.neuvermietung({ markt_qm: 9.7, wfl: 60, vgl_qm: 9.7, bremse: { gilt: false } });
+  const r2 = K.zielbildReihe({ ist: 300, soll: zl.miete_monat, neu: nvM.monat });
+  gleich('R2 Marcel: Ist 5,00 €/m², Soll 6,00 €/m² (+20 % in 3 J.), Zielbild 9,70 €/m²', [zl.miete_monat / 60, r2.soll / 60, r2.ziel / 60, r2.quelle], [5 * 1.2, 6, 9.7, 'neuvermietung']);
+  /* R3 · Befund v7375 Lindenallee: Whg. 1 Zielmiete 545 € unter Soll 604,80 €, Whg. 4 455 € unter 458,20 € → Zielbild = Soll */
+  const l1 = K.zielbildReihe({ ist: 504, soll: 604.8, neu: 545 }), l4 = K.zielbildReihe({ ist: 410, soll: 458.2, neu: 455 });
+  gleich('R3 Lindenallee Whg. 1 und 4: Zielbild = Soll, mit Hinweis', [l1.ziel, l1.ziel_angehoben, l4.ziel, l4.ziel_angehoben, /Mieterhöhung im Bestand bringt mehr/.test(l1.hinweise[0])], [604.8, true, 458.2, true, true]);
+  /* R4 · Übervermietet setzen wir nicht an: eigene Soll unter Ist = Ist, mit Hinweis (Kern sollFuer und zielbildReihe) */
+  const sU = K.sollFuer({ ist: 820, wfl: 60, status: 'vermietet', soll: 640 }, { kapp: { pct: 20 }, vgl_qm: 10, heute: HEUTE });
+  const sV = K.sollFuer({ ist: 820, wfl: 60, status: 'vermietet', soll: 640, mv_art: 'staffel' }, { kapp: { pct: 20 }, vgl_qm: 10, heute: HEUTE });
+  gleich('R4 eigene Soll 640 unter Ist 820: Soll = 820 (auch Staffel), Hinweis', [sU.miete, sU.unter_ist, sV.miete, sV.vertrag_monat, /unter der heutigen Miete/.test(sU.hinweise.join(' '))], [820, true, 820, 820, true]);
+  /* R5 · Zeitpunkt: Datum bekannt und Sperrfrist um = ab sofort, Sperrfrist läuft = ab MM/JJJJ, ohne Datum = nach 3 Jahren */
+  const zp = (letzte) => K.sollZeitpunkt(K.zulaessig({ ist: 300, wfl: 60, vgl_qm: 9.7, kappung_pct: 20, letzte, heute: '2026-12' }).termine, '2026-12');
+  gleich('R5 Zeitpunkt des Soll', [zp('2024-06').text, zp('2026-06').text, zp('').text, zp('').art, zp('').bis], ['ab sofort', 'ab 06/2027', 'nach 3 Jahren, Datum der letzten Erhöhung fehlt', 'drei_jahre', '2029-12']);
+  /* R6 · Sanierungshinweis nur aus Objekt und Unterlagen, keine Kosten, keine Miete */
+  const sh = K.sanierungsHinweis({ baujahr: 1962, energieklasse: 'F', weg_sanierungen: [{ massnahme: 'Fassade dämmen', status: 'beschlossen', jahr: 2027 }, { massnahme: 'Dach', status: 'erledigt' }] });
+  const shN = K.sanierungsHinweis({ baujahr: 2016, energieklasse: 'B', weg_sanierungen: [{ massnahme: 'Dach', status: 'abgeschlossen' }] });
+  gleich('R6 Sanierungshinweis: drei Gründe mit Herkunft, Erledigtes nicht, neues Haus ohne Hinweis, keine Zahl in Euro',
+    [sh.moeglich, sh.gruende.map((g) => g.art), sh.gruende.every((g) => g.herkunft), shN.moeglich, /€/.test(JSON.stringify(sh)), /[;–]/.test(JSON.stringify(sh))],
+    [true, ['energie', 'baujahr', 'weg'], true, false, false, false]);
+  /* R7 · App (potenzial.js modell) über alle Wohnungen eines Rasters: Ist ≤ Soll ≤ Zielbild, mit eingetragener Zielmiete und mit Vorschlag */
+  const appLauf = async (kernQuelle) => {
+    const c = fenster({ plz: '52062' });
+    c.document.getElementById = (id) => (id === 'plz' ? { value: '52062', addEventListener() {}, dispatchEvent() {} } : null);
+    c._dpPotenzial = { ags: '05334002', plz: '52062' };
+    vm.runInContext(kernQuelle, c, { filename: 'mietpotenzial-kern.js' }); lade(c, JS('potenzial.js'));
+    await c.DpPotenzial.kappungLaden();
+    const E = [];
+    for (const ist of ['', '300', '500', '820']) for (const soll of ['', '360', '600', '640']) for (const zq of ['', '6', '7', '9', '12']) for (const letzte of ['', '2024-01-01'])
+      E.push({ nr: String(E.length + 1), wfl: '60', ist, status: ist ? 'vermietet' : 'leer', soll: ist ? soll : '', ziel_qm: zq, mv_letzte_erhoehung: letzte, vgl_qm: '9' });
+    const m = c.DpPotenzial.modell({ einheiten: E });
+    let bad = 0, mitZiel = 0, gehoben = 0;
+    m.wohnungen.forEach((w) => {
+      const ist = w.ist || 0, so = w.soll && w.soll.miete != null ? Math.max(ist, w.soll.miete) : ist;
+      if (w.ziel != null) { mitZiel++; if (w.ziel < so - 0.005 || w.ziel < ist - 0.005) bad++; }
+      if (w.ziel_reihe && w.ziel_reihe.ziel_angehoben) gehoben++;
+    });
+    return { n: m.wohnungen.length, bad, mitZiel, gehoben, summe: m.stufen };
+  };
+  const a7 = await appLauf(KS);
+  gleich('R7 App modell: ' + a7.n + ' Wohnungen, ' + a7.mitZiel + ' mit Zielbild, keine unter Soll bzw. Ist (' + a7.gehoben + ' angehoben)', [a7.bad, a7.mitZiel > 50, a7.gehoben > 0], [0, true, true]);
+  wahr('R8 App Summen: Ist ≤ Mieterhöhung ≤ Zielbild', a7.summe.bestand.miete_m <= (a7.summe.mieterhoehung ? a7.summe.mieterhoehung.miete_m : a7.summe.bestand.miete_m) + 0.005
+    && (a7.summe.mieterhoehung ? a7.summe.mieterhoehung.miete_m : a7.summe.bestand.miete_m) <= a7.summe.zielbild.miete_m + 0.005);
+  /* R9 · Gegenprobe: Regel aus dem Kern genommen (Zielbild = Neuvermietung) → das Raster findet Wohnungen unter dem Soll */
+  const KSaus = KS.replace('if (nE < r.soll - 0.004) {', 'if (false) {');
+  wahr('R9 Gegenprobe: Regel im Kern entfernt', KSaus !== KS);
+  const a9 = await appLauf(KSaus);
+  wahr('R9 Gegenprobe: ohne Regel liegen ' + a9.bad + ' Zielbilder unter dem Soll (rot)', a9.bad > 0);
+  /* R10 · Connector (mieterhoehung.js leiter) mit demselben Kern: Zielbild nie unter der zulässigen Miete, eigene Zielmiete eingeschlossen */
+  const req = (await import('node:module')).createRequire(import.meta.url);
+  const MH = req(path.join(WURZEL, 'backend/src/services/mcp/mieterhoehung.js'));
+  const KK = { DpMietpotenzial: K, kappDaten: KAPP };
+  let r10 = 0, r10n = 0;
+  for (const ist of [300, 500, 820]) for (const zq of [null, 6, 7, 9]) for (const soll of [null, 600]) {
+    const x = MH.leiter(KK, { nr: '1', art: 'wohnen', wfl: 60, ist, status: 'vermietet', ziel_qm: zq, soll, letzte: '' },
+      { vgl: { qm: 9, herkunft: 'Prüfer' }, ort: { ags: '05334002' }, heute: HEUTE, baujahr: 1960, faktorOhne: 1.2 });
+    if (!x.ziel) continue; r10n++;
+    const so = Math.max(ist, soll || 0, x.zulaessig && x.zulaessig.monat || 0);
+    if (x.ziel.monat < so - 0.005) { r10++; if (r10 <= 3) console.log('  R10 ' + JSON.stringify({ ist, zq, soll, ziel: x.ziel, zul: x.zulaessig.monat })); }
+  }
+  gleich('R10 Connector leiter: ' + r10n + ' Zielbilder, keins unter dem Soll', r10, 0);
+  const xz = MH.leiter(KK, { nr: '1', art: 'wohnen', wfl: 60, ist: 300, status: 'vermietet', letzte: '' }, { vgl: { qm: 9, herkunft: 'Prüfer' }, ort: { ags: '05334002' }, heute: HEUTE, baujahr: 1960, faktorOhne: 1.2 });
+  gleich('R11 Connector: Zeitpunkt des Soll ohne Datum der letzten Erhöhung', xz.zulaessig.zeitpunkt && xz.zulaessig.zeitpunkt.text, 'nach 3 Jahren, Datum der letzten Erhöhung fehlt');
+  /* R12 · der gespiegelte Kern im Backend ist dieselbe Datei */
+  const spK = path.join(WURZEL, 'backend/src/generated/rechenkerne/mietpotenzial-kern.js');
+  wahr('R12 Backend-Spiegel enthält zielbildReihe (rechenkerne-spiegeln gelaufen)', fs.existsSync(spK) && /function zielbildReihe/.test(fs.readFileSync(spK, 'utf8')));
+}
+
+console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310, v7330, v7380): ' + (n - fehler) + ' von ' + n + ' ok');
 process.exit(fehler ? 1 : 0);

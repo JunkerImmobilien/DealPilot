@@ -302,6 +302,31 @@ function zielbildAus(z, sb, m, opt) {
       + 'Bei Soll- und Zielmieten den Satz unter hochrechnung dazu sagen. Zeigt die Ansicht die Zahlen, nicht noch einmal als Tabelle schreiben.'
   };
 }
+/* v7380 · Befund Videodreh 10.12.2026 (Lindenallee 14, 2026-044): nach zielbild_festlegen (3.723 € und 4.382,80 €) zeigte objekt_zielbild
+   Soll und Zielbild „nicht hinterlegt“, weil miete nur den gespeicherten Stand der Potenzialanalyse (_potenzial) las, und „zulässig heute
+   3.600 €“ unter dem Ist von 3.660 €. Jetzt: die Felder, die zielbild_festlegen schreibt und die App liest (festgelegtAus, Ist ≤ Soll ≤
+   Zielbild aus dem Kern), gehen vor. „Zulässig heute“ liegt nie unter dem Ist (Kern zielbildReihe, Soll nie unter Ist). */
+function festgelegtInMiete(out, d) {
+  const mi = out && out.miete; if (!mi) return out;
+  const f = out.festgelegt;
+  if (f && f.summe) {
+    if (f.summe.soll_monat != null) mi.soll_monat = r2(f.summe.soll_monat);
+    if (f.summe.ziel_monat != null) mi.zielbild_monat = r2(f.summe.ziel_monat);
+    const ab = f.wohnungen.map((w) => w.soll_ab).filter(Boolean).sort()[0] || null;
+    if (ab) mi.soll_ab = ab.slice(5, 7) + '/' + ab.slice(0, 4);
+    mi.quelle = 'festgelegt im Objekt (Soll und Zielbild je Wohnung)';
+    if (!out.hochrechnung) out.hochrechnung = hochrechnungMiete(d);
+    if (Array.isArray(out.fehlt)) out.fehlt = out.fehlt.filter((x) => x.was !== 'Mieterhöhung und Zielbild');
+  }
+  if (mi.zulaessig_heute_monat != null && mi.ist_monat > 0 && mi.zulaessig_heute_monat < mi.ist_monat - 0.004) {
+    let K = null; try { K = require('../rechenkerne').qcKerne().DpMietpotenzial; } catch (e) { K = null; }
+    const rh = K && K.zielbildReihe ? K.zielbildReihe({ ist: mi.ist_monat, soll: mi.zulaessig_heute_monat }) : null;
+    mi.zulaessig_rechnerisch_monat = mi.zulaessig_heute_monat;
+    mi.zulaessig_heute_monat = r2(rh ? rh.soll : mi.ist_monat);
+    mi.zulaessig_hinweis = 'Die heutige Miete liegt schon über der Vergleichsmiete (rechnerisch ' + eur(mi.zulaessig_rechnerisch_monat) + '). Eine Senkung setzt DealPilot nicht an, es gilt die heutige Miete.';
+  }
+  return out;
+}
 async function objekt_zielbild(ctx, a) {
   const z = await objekt(ctx.userId, (a || {}).id);
   if (!z) return { ok: false, art: 'zielbild', gefunden: false, hinweis: 'Objekt nicht gefunden. Nimm die id aus objekte_liste.' };
@@ -314,6 +339,9 @@ async function objekt_zielbild(ctx, a) {
   /* v7370 · das festgelegte Soll und Zielbild direkt aus den Feldern (zielbild_festlegen bzw. Reiter Miete). Der gespeicherte Stand der
      Potenzialanalyse (_potenzial) kann älter sein, bis die App das Objekt neu rechnet. */
   try { const f = require('./zielbild').festgelegtAus(z.data || {}); if (f) out.festgelegt = f; } catch (e) { /* nur Auskunft */ }
+  /* v7380 · Sanierungspotenzial im Zielbild, nur Hinweis mit Herkunft (keine Kosten, keine Miete nach Sanierung) */
+  try { const sa = require('./zielbild').sanierungAus(z.data || {}); if (sa) out.sanierung = sa; } catch (e) { /* nur Auskunft */ }
+  festgelegtInMiete(out, z.data || {});   /* v7380 */
   if (out.festgelegt) out.hinweis += ' Unter festgelegt steht das im Objekt festgelegte Soll und Zielbild je Wohnung (direkt aus den Feldern), wörtlich nennen.';
   else if (out.knoepfe) out.knoepfe.push({ titel: 'Zielbild festlegen', nachricht: 'Leg für Objekt ' + (out.objektnummer || z.id) + ' Soll und Zielbild fest (zielbild_festlegen, id ' + z.id + ').' });
   return out;
@@ -435,7 +463,8 @@ function zielbildMd(e) {
     + (e.score ? ' · ' + e.score.name + ' ' + e.score.punkte + (e.score.stufe ? ' ' + e.score.stufe.wort : '') : ''));
   const m = e.miete;
   t.push(tab(['Miete im Monat', 'Wert'], [['Ist', m.ist_monat != null ? eur(m.ist_monat) : FEHLT], ['Soll (Mieterhöhung)', m.soll_monat != null ? eur(m.soll_monat) + (m.soll_ab ? ' ab ' + m.soll_ab : '') : 'nicht hinterlegt'],
-    ['Zielbild', m.zielbild_monat != null ? eur(m.zielbild_monat) : 'nicht hinterlegt'], ['Zulässig heute (§ 558 BGB)', m.zulaessig_heute_monat != null ? eur(m.zulaessig_heute_monat) : 'mit mietspiegel ermitteln']]));
+    ['Zielbild', m.zielbild_monat != null ? eur(m.zielbild_monat) : 'nicht hinterlegt'], ['Zulässig heute (§ 558 BGB)', m.zulaessig_heute_monat != null ? eur(m.zulaessig_heute_monat) + (m.zulaessig_hinweis ? ' (nie unter dem Ist)' : '') : 'mit mietspiegel ermitteln']]));
+  if (m.zulaessig_hinweis) t.push(m.zulaessig_hinweis);
   if (e.hochrechnung) t.push('_' + e.hochrechnung + '_');
   const st = e.stufen;
   if (st && st.zeilen && st.zeilen.length) {
@@ -451,9 +480,10 @@ function zielbildMd(e) {
   if (e.festgelegt) {   /* v7370 */
     const f = e.festgelegt, eu = (x) => (x == null ? '' : eur(x));
     t.push('**Festgelegt im Objekt** (' + f.herkunft + ')\n\n' + tab(['Wohnung', 'Ist', 'Soll', 'ab', 'Zielbild', 'wann'], f.wohnungen.map((w) => [w.nr || 'Objekt', w.status === 'leer' ? 'leer' : eu(w.ist_monat),
-      eu(w.soll_monat), w.soll_ab ? w.soll_ab.slice(5, 7) + '/' + w.soll_ab.slice(0, 4) : '', w.ziel_monat != null ? eu(w.ziel_monat) + ' (' + String(w.ziel_qm).replace('.', ',') + ' €/m²)' : '', w.ziel_wann || ''])
+      eu(w.soll_monat), w.soll_ab ? w.soll_ab.slice(5, 7) + '/' + w.soll_ab.slice(0, 4) : '', w.ziel_monat != null ? eu(w.ziel_monat) + (w.ziel_nicht_unter_soll ? ' (nicht unter dem Soll)' : ' (' + String(w.ziel_qm).replace('.', ',') + ' €/m²)') : '', w.ziel_wann || ''])
       .concat([['Summe', eu(f.summe.ist_monat), eu(f.summe.soll_monat), '', eu(f.summe.ziel_monat), '']])));
   }
+  if (e.sanierung) t.push('**' + e.sanierung.text + '**\n' + e.sanierung.gruende.map((g) => '- ' + g.text + ' (' + g.herkunft + ')').join('\n') + '\n\n' + e.sanierung.hinweis);   /* v7380 */
   const fm = fehltMd(e); if (fm) t.push(fm);
   if (e.link) t.push('[Reiter Miete öffnen](' + e.link + ')');
   return t.join('\n\n');
@@ -521,5 +551,5 @@ const WERKZEUGE = [
 function registrieren(eigene) { WERKZEUGE.forEach((w) => { if (!eigene.some((x) => x.name === w.name)) eigene.push(w); }); }
 
 module.exports = { UI_URI, UI_MIME, RESSOURCE, WERKZEUGE_MIT_ANSICHT, WERKZEUGE, registrieren, uiHtml, art, markdown,
-  marktzinsen, objekt_zielbild, objekt_steuer, zinsTabelle, anschlussAus, zielbildAus, grenze15Aus, jahrWahl, hochrechnungMiete, hebelListe,
+  marktzinsen, objekt_zielbild, objekt_steuer, zinsTabelle, anschlussAus, zielbildAus, festgelegtInMiete, grenze15Aus, jahrWahl, hochrechnungMiete, hebelListe,
   HOCHRECHNUNG, ABGLEICH_ZINS, ABGLEICH_MIETE, METHODE, STEUER_HINWEIS, FEHLT, _setzeDeps };

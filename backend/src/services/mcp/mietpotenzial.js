@@ -91,10 +91,13 @@ function karte(z, mfh) {
     verlangbar_ab: zl.verlangbar_ab || null, wirksam_ab: zl.wirksam_ab || null, jetzt_moeglich: jetzt,
     termin_text: pot > 0.01 ? (zl.verlangbar_sofort ? 'jetzt verlangbar' : 'verlangbar ab ' + mmjj(zl.verlangbar_ab)) + (zl.wirksam_ab ? ', wirksam ab ' + mmjj(zl.wirksam_ab) : '') : null,
     sperrfrist: zl.sperrfrist === true || undefined,
+    zeitpunkt: pot > 0.01 && zl.zeitpunkt ? zl.zeitpunkt.text : undefined,   /* v7380 · ab sofort, ab MM/JJJJ, nach 3 Jahren ohne Datum */
     potenzial_monat: pot, potenzial_jahr: r2(pot * 12), potenzial_pct: z.ist_monat > 0 ? r2(pot / z.ist_monat * 100) : null,
     vorsichtig: zm && zl.grund !== 'vertrag' ? { monat: zm.monat, plus_monat: zm.plus_monat, plus_jahr: r2(zm.plus_monat * 12), vgl_qm: zm.vgl_qm,
       text: 'mit dem Mittelwert der Vergleichsmiete' } : null,
-    neuvermietung: z.ziel ? { monat: z.ziel.monat, qm: z.ziel.qm, plus_monat: z.ziel.plus_monat, herkunft: ohne(z.ziel.herkunft), gilt: z.ziel.gilt } : null,
+    neuvermietung: z.ziel ? { monat: z.ziel.monat, qm: z.ziel.qm, plus_monat: z.ziel.plus_monat, herkunft: ohne(z.ziel.herkunft), gilt: z.ziel.gilt,
+      /* v7380 · monat ist das Zielbild (nie unter dem Soll), satz_neu_monat der Satz bei Neuvermietung selbst */
+      satz_neu_monat: z.ziel.angehoben ? z.ziel.neu_monat : undefined, nicht_unter_soll: z.ziel.angehoben ? ohne(z.ziel.text) : undefined } : null,
     naechste_erhoehung: z.naechste_erhoehung || undefined,
     /* v7290 · Stufen je Wohnung fertig aus dem Kern: Ist, Mittel, Oberwert, Maximum (Investor), Grund in Worten */
     stufen: !gew && (vg.qm || z.ziel) ? { ist_qm: leer ? null : z.ist_qm, mittel_qm: vg.mittel || null, oberwert_qm: vg.oben || vg.qm || null,

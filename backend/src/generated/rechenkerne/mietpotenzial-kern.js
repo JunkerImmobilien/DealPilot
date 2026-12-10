@@ -253,8 +253,19 @@
       /* v3244 · die eigene Soll-Angabe ist hier die VERTRAGLICHE Erhöhung (Staffel, Index, Gewerbe),
          keine nach § 558 BGB. miete bleibt die Gesamt-Soll-Miete (Zielbild, Summen); der § 558-Anteil
          ist Ist. teil558() und teilVertrag() trennen beides an EINER Stelle für alle Aufrufer. */
-      if (eig > 0) { r.miete = eig; r.herkunft = 'eigene Angabe (' + (VERTRAG_NORM[vg.art] || 'Vertrag') + ')'; r.vertrag = vg.art; r.vertrag_monat = eig; r.vertrag_text = vg.text; return r; }
+      if (eig > 0) { r.miete = eig; r.herkunft = 'eigene Angabe (' + (VERTRAG_NORM[vg.art] || 'Vertrag') + ')'; r.vertrag = vg.art; r.vertrag_monat = eig; r.vertrag_text = vg.text;
+        if (eig < ist - 0.004) unterIst(eig);   /* v7380 */
+        return r; }
       r.grund = vg.text; r.vertrag = vg.art; return r;
+    }
+    /* v7380 · SOLL NIE UNTER IST (Marcel 10.12.2026: „Weniger kann es nicht werden, außer ich habe ein Haus, wo ich extrem
+       übervermietet habe schon. Aber das nehmen wir erstmal nicht an.“) Eine eigene Soll-Angabe unter der heutigen Miete
+       zählt als heutige Miete, mit Hinweis. Gerechnete Werte lagen nie darunter (zulaessig, m558 = max(ist, …)). */
+    function unterIst(eig) {
+      r.eigen_soll = eig; r.unter_ist = true; r.miete = ist;
+      if (r.vertrag_monat != null) r.vertrag_monat = ist;
+      r.herkunft = (r.herkunft || 'eigene Angabe') + ', unter der heutigen Miete, gerechnet mit der heutigen Miete';
+      r.hinweise.push('eigene Soll-Miete ' + eur2(eig) + ' liegt unter der heutigen Miete (' + eur2(ist) + '), gerechnet wird mit der heutigen Miete');
     }
     var letzte = String(e.mv_letzte_erhoehung || '');
     var eigAb = /^\d{4}-\d{2}/.test(e.soll_ab || '') ? String(e.soll_ab).slice(0, 7) : null;
@@ -282,6 +293,7 @@
     var eigen = zahl(e.soll);
     if (eigen > 0) {
       r.miete = eigen; r.herkunft = 'eigene Angabe';
+      if (eigen < ist - 0.004) { unterIst(eigen); return r; }   /* v7380 */
       var kc = ctx.kapp && ctx.kapp.pct ? basisK * (1 + ctx.kapp.pct / 100) + u.monat : null;
       /* v3246 · Marcel 09.11.2026: die eigene Soll-Miete bei normalem Vertrag ist als § 558-Wert auf die
          Kappungsgrenze BEGRENZT (bis v3245 nur ein Hinweis, gerechnet wurde mit der vollen Angabe).
@@ -578,6 +590,72 @@
     r.text = 'Zielmiete auf die Mietpreisbremse begrenzt: eingetragen ' + eur2(ein).replace(/\s*€$/, '') + ' → ' + eur2(og) + '/m²'
       + ' (Vergleichsmiete ' + eur2(vgl) + '/m² + 10 %, § 556d BGB; höher nur mit höherer Vormiete § 556e oder nach umfassender Modernisierung § 556f — dann die Ausnahme eintragen)';
     return r;
+  }
+
+  /* ══ v7380 · REIHENFOLGE IST ≤ SOLL ≤ ZIELBILD JE WOHNUNG (Marcel 10.12.2026) ══════════════════════════════
+     „im Bestand kann das nach der Mieterhöhung irgendwann mehr werden … Weniger kann es nicht werden … Und zum Zielbild,
+     da rechne ich dann noch ein, was kann ich denn überhaupt nehmen bei Neuvermietung?“ EINE Stelle für App (potenzial.js
+     modell), Connector (mieterhoehung.js leiter, zielbild.js) und Quick-Check-Szenarien.
+     p: { ist: €/Monat (heute), leer: bool, soll: €/Monat (Stufe Mieterhöhung, null = keine), neu: €/Monat (Miete bei
+          Neuvermietung, schon gedeckelt durch Bremse bzw. Marktdurchschnitt nach Abschlag, null = keine) }
+     Soll   = max(Ist, Soll). Übervermietung setzen wir nicht an: liegt ein Soll unter der heutigen Miete, gilt die heutige.
+     Zielbild = max(Soll, Neuvermietung). Ohne Neuvermietung kein Zielbild (null), der Aufrufer bleibt beim Soll.
+     Rundet nicht (die Aufrufer runden wie bisher). */
+  function zielbildReihe(p) {
+    p = p || {};
+    var leer = p.leer === true, ist = leer ? 0 : Math.max(0, zahl(p.ist) || 0);
+    var sE = p.soll == null || p.soll === '' ? null : zahl(p.soll), nE = p.neu == null || p.neu === '' ? null : zahl(p.neu);
+    var r = { ist: ist, soll: ist, ziel: null, neu: nE > 0 ? nE : null, soll_angehoben: false, ziel_angehoben: false, quelle: null, hinweise: [] };
+    if (!leer && sE > 0) {
+      if (sE < ist - 0.004) { r.soll_angehoben = true; r.soll_eingetragen = sE; r.hinweise.push('Soll lag unter der heutigen Miete, gerechnet wird mit der heutigen Miete (' + eur2(ist) + ').'); }
+      else r.soll = sE;
+    }
+    if (!(nE > 0)) return r;
+    if (nE < r.soll - 0.004) {
+      r.ziel = r.soll; r.ziel_angehoben = true; r.quelle = r.soll > ist + 0.004 ? 'soll' : 'ist';
+      r.hinweise.push('Bei Neuvermietung wären es ' + eur2(nE) + ', ' + (r.quelle === 'soll' ? 'die Mieterhöhung im Bestand' : 'die heutige Miete') + ' bringt mehr. Das Zielbild liegt nie darunter.');
+    } else { r.ziel = nE; r.quelle = 'neuvermietung'; }
+    return r;
+  }
+
+  /* v7380 · ZEITPUNKT DES SOLL je Wohnung (Marcel 10.12.2026: „was ich nach drei Jahren umsetzen kann, wenn ich die Daten nicht
+     habe, wann die letzten Mieterhöhungen gewesen sind. Wenn ich die habe, kann ich das natürlich direkt umrechnen.“)
+     t: Ergebnis mhTermine() (sollFuer().termine bzw. zulaessig().termine). Rechnet nichts neu, sagt es nur in Worten:
+       Datum der letzten Erhöhung bekannt, Sperrfrist um  → „ab sofort“
+       Datum bekannt, Sperrfrist läuft                     → „ab MM/JJJJ“ (verlangbar ab)
+       Datum fehlt                                         → „nach 3 Jahren, Datum der letzten Erhöhung fehlt“ */
+  function sollZeitpunkt(t, heute) {
+    if (!t || typeof t !== 'object') return null;
+    var h = /^\d{4}-\d{2}/.test(heute || '') ? String(heute).slice(0, 7) : heuteYm();
+    if (t.letzte_fehlt) return { art: 'drei_jahre', bis: plusMonate(h, 36), verlangbar_ab: t.verlangbar_ab || null, wirksam_ab: t.wirksam_ab || null,
+      text: 'nach 3 Jahren, Datum der letzten Erhöhung fehlt' };
+    if (t.verlangbar_sofort) return { art: 'sofort', verlangbar_ab: t.verlangbar_ab || h, wirksam_ab: t.wirksam_ab || null, text: 'ab sofort' };
+    return { art: 'datum', verlangbar_ab: t.verlangbar_ab || null, wirksam_ab: t.wirksam_ab || null, text: 'ab ' + mmjj(t.verlangbar_ab) };
+  }
+
+  /* v7380 · SANIERUNGSPOTENZIAL IM ZIELBILD, NUR ALS HINWEIS (Marcel 10.12.2026: „gegebenenfalls auch Sanierungspotenziale auch
+     gleich mitnehmen“). Keine Kosten, keine Miete nach Sanierung: die Rechnung ist ein eigenes Paket. Nur, was Objekt oder
+     Unterlagen zeigen, je Grund mit Herkunft.
+     p: { baujahr, energieklasse ('A+'..'H'), weg_sanierungen: [{ massnahme, status, jahr }] (Auswertung der Unterlagen),
+          mod_punkte (Modernisierungspunkte Anlage 2, optional) } */
+  var SAN_KLASSEN = { E: 1, F: 1, G: 1, H: 1 };
+  function sanierungsHinweis(p) {
+    p = p || {};
+    var gr = [];
+    var kl = String(p.energieklasse || '').trim().toUpperCase();
+    if (SAN_KLASSEN[kl]) gr.push({ art: 'energie', text: 'Energieklasse ' + kl, herkunft: p.energie_herkunft || 'Energieklasse im Objekt bzw. Energieausweis' });
+    var bj = parseInt(p.baujahr, 10), mp = zahl(p.mod_punkte);
+    if (bj > 1800 && bj < 1979 && !(mp >= 8)) gr.push({ art: 'baujahr', text: 'Baujahr ' + bj + ', vor der ersten Wärmeschutzverordnung' + (mp > 0 ? ' (Modernisierung ' + String(mp).replace('.', ',') + ' Punkte)' : ''), herkunft: 'Baujahr im Objekt' });
+    (Array.isArray(p.weg_sanierungen) ? p.weg_sanierungen : []).forEach(function (s) {
+      if (!s || !s.massnahme) return;
+      var st = String(s.status || '').toLowerCase();
+      if (/erledigt|abgeschlossen|abgenommen|fertig/.test(st)) return;
+      gr.push({ art: 'weg', text: String(s.massnahme).replace(/\s*[–—]\s*/g, ', ').replace(/\s*;\s*/g, ', ').slice(0, 120) + (s.jahr ? ' (' + s.jahr + ')' : '') + (st ? ', ' + st : ''),
+        herkunft: 'Beschluss bzw. Planung der Eigentümergemeinschaft laut Unterlagen' });
+    });
+    if (!gr.length) return { moeglich: false, gruende: [] };
+    return { moeglich: true, text: 'Sanierungspotenzial möglich', gruende: gr.slice(0, 6),
+      hinweis: 'Kosten und Miete nach einer Sanierung rechnet DealPilot hier noch nicht. Dafür braucht es Angebote oder eigene Angaben.' };
   }
 
   /* ══ v3246 · MIETSPIEGEL UND SCHÄTZUNG DER VERGLEICHSMIETE (Marcel 09.11.2026, § 558 BGB) ══════════
@@ -1119,7 +1197,8 @@
     teil558: teil558, teilVertrag: teilVertrag,   /* v3244 */
     zielmieteVorschlag: zielmieteVorschlag,   /* v3130 · N115 */
     BREMSE_AUSNAHME: BREMSE_AUSNAHME, zielmieteBremse: zielmieteBremse,   /* v3312 */
-    erhoehungStand: erhoehungStand, verzichtVorschlag: verzichtVorschlag, staffelMiete: staffelMiete   /* v6310 */
+    erhoehungStand: erhoehungStand, verzichtVorschlag: verzichtVorschlag, staffelMiete: staffelMiete,   /* v6310 */
+    zielbildReihe: zielbildReihe, sollZeitpunkt: sollZeitpunkt, sanierungsHinweis: sanierungsHinweis   /* v7380 */
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = g.DpMietpotenzial;
 })(typeof window !== 'undefined' ? window : globalThis);

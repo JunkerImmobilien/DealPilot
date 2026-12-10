@@ -421,6 +421,31 @@ text:d.body.innerText,bg:getComputedStyle(d.body).backgroundColor,hoehe:Math.cei
     }
   } finally { ansicht = res.text; ws.close(); ch.kill(); web.close(); }
 }
+/* v7380 · Befund Videodreh 10.12.2026 (Lindenallee 14): objekt_zielbild zeigte Soll und Zielbild „nicht hinterlegt“, obwohl zielbild_festlegen sie
+   geschrieben hatte, und „zulässig heute 3.600 €“ unter dem Ist von 3.660 €. Felder wie die App, Ist ≤ Soll ≤ Zielbild, zulässig nie unter Ist. */
+{
+  const ZB = require(B('services/mcp/zielbild.js'));
+  const mfh = { einheiten: [
+    { nr: '1', wfl: '72', ist: '545', status: 'vermietet', soll: '604,8', soll_ab: '2027-03', ziel_qm: '7,43', ziel_wann: 'bei Mieterwechsel' },
+    { nr: '2', wfl: '60', ist: '470', status: 'vermietet', ziel_qm: '8,46' },
+    { nr: '5', wfl: '72', ist: '', status: 'leer', ziel_qm: '7,43' }] };
+  const d = { _mfh: JSON.stringify(mfh), zb_aktiv: true };
+  const mk = () => ({ miete: { ist_monat: 1015, soll_monat: null, soll_ab: null, zielbild_monat: null, zulaessig_heute_monat: 1000.1 }, fehlt: [{ was: 'Mieterhöhung und Zielbild' }], hochrechnung: null,
+    festgelegt: ZB.festgelegtAus(d) });
+  const o = SG.festgelegtInMiete(mk(), d), mi = o.miete, w = o.festgelegt.wohnungen;
+  ok(w[0].ziel_monat === 604.8 && w[0].ziel_nicht_unter_soll, 'v7380 festgelegtAus: Whg. 1 Zielbild 604,80 statt 534,96 (7,43 × 72), nie unter dem Soll');
+  ok(w[1].ziel_monat === 507.6 && w[2].ziel_monat === 534.96, 'v7380 festgelegtAus: Whg. 2 Zielbild Neuvermietung 507,60, leere Whg. 5 534,96');
+  ok(mi.soll_monat === 1074.8 && mi.zielbild_monat === 1647.36 && mi.soll_ab === '03/2027', 'v7380 objekt_zielbild: Soll ' + mi.soll_monat + ' und Zielbild ' + mi.zielbild_monat + ' aus den Feldern, nicht „nicht hinterlegt“');
+  ok(mi.ist_monat <= mi.soll_monat && mi.soll_monat <= mi.zielbild_monat, 'v7380 objekt_zielbild: Ist ≤ Soll ≤ Zielbild');
+  ok(mi.zulaessig_heute_monat === 1015 && mi.zulaessig_rechnerisch_monat === 1000.1 && /nicht an/.test(mi.zulaessig_hinweis) && !/[;–]/.test(mi.zulaessig_hinweis), 'v7380 zulässig heute nie unter Ist (1.000,10 → 1.015), mit Hinweis');
+  ok(!o.fehlt.length && !!o.hochrechnung, 'v7380 kein „fehlt Mieterhöhung und Zielbild“ mehr, Hochrechnung gesetzt');
+  /* Gegenproben: ohne Übernahme bliebe es „nicht hinterlegt“, und ohne Regel stünde zulässig unter Ist */
+  const roh = mk();
+  ok(roh.miete.soll_monat == null && roh.miete.zulaessig_heute_monat < roh.miete.ist_monat, 'Gegenprobe: der Stand vor festgelegtInMiete ist der Befund (Soll null, zulässig unter Ist)');
+  const o2 = SG.festgelegtInMiete({ miete: { ist_monat: 900, zulaessig_heute_monat: 950 }, festgelegt: null }, {});
+  ok(o2.miete.zulaessig_heute_monat === 950 && !o2.miete.zulaessig_hinweis, 'Gegenprobe: zulässig über Ist bleibt unverändert');
+}
+
 if (!process.argv.includes('--ohne-browser')) await browser();
 
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
