@@ -1171,10 +1171,25 @@
     return dsT + kt;
   }
   /* Lagekarte mit Haus-Pin (lagekarte.js pin:haus, wie Portfolio-Cockpit und Deal-Check), unabhängig vom Foto */
-  function pinKarte(adresse) {
+  /* v7270 · erst die gespeicherten Koordinaten aus dem eigenen Marktbericht des Objekts (payload.ref.lat/lon, dort einmal
+     geokodiert und mit dem Bericht gespeichert), aber nur, wenn dessen Anschrift noch die des Objekts ist. Sonst wie bisher
+     die Anschrift suchen. Das Objekt selbst führt keine Koordinaten. Grund: die Karte soll denselben Ort zeigen wie der
+     Bericht, auf den sich der Investment Case stützt (Beispielbericht der Landing: die Suche fand die geänderte Anschrift
+     an einem anderen Ort). Nur Anzeige, keine Rechnung. */
+  function _adrGleich(a, b) {
+    var n = function (s) { return String(s || '').toLowerCase().replace(/stra(ß|ss)e\b/g, 'str').replace(/[^a-z0-9äöü]/g, ''); };
+    return !!n(a) && n(a) === n(b);
+  }
+  function pinKarte(adresse, berichtP) {
     if (!adresse || !window.DpLagekarte) return Promise.resolve(null);
-    return api('/marktbericht/geocode?address=' + encodeURIComponent(adresse)).then(function (g) {
-      return DpLagekarte.bild(g && g.lat, g && g.lon, { breite: 760, hoehe: 427, pin: 'haus' }).then(function (lk) { return lk ? lk.src : null; });
+    var bild = function (lat, lon) { return DpLagekarte.bild(lat, lon, { breite: 760, hoehe: 427, pin: 'haus' }).then(function (lk) { return lk ? lk.src : null; }); };
+    var suchen = function () { return api('/marktbericht/geocode?address=' + encodeURIComponent(adresse)).then(function (g) { return bild(g && g.lat, g && g.lon); }); };
+    return Promise.resolve(berichtP).catch(function () { return null; }).then(function (p) {
+      var r = p && p.ref;
+      if (r && isFinite(Number(r.lat)) && isFinite(Number(r.lon)) && r.lat !== null && r.lon !== null && _adrGleich(r.address, adresse)) {
+        return bild(Number(r.lat), Number(r.lon)).then(function (s) { return s || suchen(); });
+      }
+      return suchen();
     }).catch(function () { return null; });
   }
   /* Kurze Gesamtbewertung für Fassung A und C: Gesamturteil, je bis zu drei Stärken und Schwächen, Lage und Markt in zwei Punkten.
@@ -1251,7 +1266,8 @@
   async function bankEigen() {
     var B = D(), o = objektKopf(), key = window._currentObjKey;
     var name = 'Finanzierungsunterlage · selbst genutzt';
-    var z = await Promise.all([basis('Bankfassung · selbst genutzt'), objektInfo(key, o.adresse), stufe3Bericht(), pinKarte(o.adresse)]);
+    var P3p = stufe3Bericht();   /* v7270 · einmal holen, die Lagekarte nimmt seine Koordinaten */
+    var z = await Promise.all([basis('Bankfassung · selbst genutzt'), objektInfo(key, o.adresse), P3p, pinKarte(o.adresse, P3p)]);
     var c = z[0], info = z[1], fotos = info.fotos, P3 = z[2]; if (z[3]) info.karte = z[3]; c.zeile = o.adresse; o.seq = info.seq || o.seq;
     var BW = await belwLaden(P3 && P3._report_id);
     var VW = eigenWert(B, P3);
@@ -1362,7 +1378,8 @@
     var SC = scoreDaten(K);
     /* v4860 · am Score steht die Stufe wie in der App („69 Solide“), nicht die Empfehlung des Investor-Profils („Verhandeln“) */
     try { if (SC && SC.score != null && window.ScoreTier && ScoreTier.stufe) SC.label = ScoreTier.stufe(SC.score).wort; } catch (eT) {}
-    var z = await Promise.all([basis(name), objektInfo(key, o.adresse), stufe3Bericht(), pinKarte(o.adresse)]);
+    var P3p = stufe3Bericht();   /* v7270 · einmal holen, die Lagekarte nimmt seine Koordinaten */
+    var z = await Promise.all([basis(name), objektInfo(key, o.adresse), P3p, pinKarte(o.adresse, P3p)]);
     var c = z[0], info = z[1], fotos = info.fotos, P3 = z[2]; if (z[3]) info.karte = z[3]; c.zeile = o.adresse; o.seq = info.seq || o.seq;
     var PD = null, WZ = null, PZ = window.DpPotenzial;
     try { if (PZ && PZ.modell && PZ.modell().aktiv) PD = PZ.pdfDaten(); } catch (e) { PD = null; }
