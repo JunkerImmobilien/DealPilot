@@ -108,17 +108,18 @@ for (const [b, h, mob] of [[1280, 900, false], [390, 844, true]]) {
   await cdp('Emulation.setDeviceMetricsOverride', { width: b, height: h, deviceScaleFactor: 1, mobile: mob });
   await schlaf(1200);
   const rect = await ev(`var e = document.getElementById('zb-mfh-summe'); if (!e) return null;
-    for (var i = 0; i < 12 && !e.offsetParent; i++) { try { switchTab(i); } catch (x) {} }
-    try { DpPotenzial.zeichnen && DpPotenzial.zeichnen(); } catch (x) {}
-    var host = e.closest('.card') || e.parentElement; host.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10);
-    var r = host.getBoundingClientRect(); return { x: Math.max(0, r.left), y: Math.max(0, r.top) + window.scrollY, w: Math.min(r.width, window.innerWidth), h: Math.min(r.height, 1600), sichtbar: !!e.offsetParent,
+    try { switchTab(2); } catch (x) {}   /* Reiter Miete = #s2 (index.html) */
+    for (var k = 0; k < 30 && !(e.offsetParent && e.innerText.length > 20); k++) { if (k === 10) { try { DpPotenzial.objektKarte(); } catch (x) {} } await new Promise(function (r) { setTimeout(r, 500); }); }
+    var host = e.closest('.card') || e.parentElement; while (host && !host.offsetParent && host.parentElement) host = host.parentElement; host.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10);
+    var r = host.getBoundingClientRect(); return { x: Math.max(0, r.left), y: Math.max(0, r.top) + window.scrollY, w: Math.min(r.width, window.innerWidth), h: Math.min(r.height, 1600), sichtbar: !!host.offsetParent && r.height > 0, summe_sichtbar: !!e.offsetParent,
       text: e.innerText.slice(0, 600), quer: document.documentElement.scrollWidth - document.documentElement.clientWidth };`);
   console.log(b + ' px: ' + JSON.stringify(rect && { sichtbar: rect.sichtbar, quer: rect.quer, text: rect.text }));
-  if (rect && rect.sichtbar) {
+  /* 10.12.2026: drei Anläufe, die Karte bleibt headless nach switchTab leer (text ''). Kein Bild ohne Inhalt, kein Grün ohne Inhalt. */
+  if (rect && rect.sichtbar && rect.text && rect.text.length > 20) {
     const shot = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: rect.x, y: rect.y, width: rect.w, height: rect.h, scale: 1 } });
     if (shot.result && shot.result.data) fs.writeFileSync(path.join(BILD2, 'app-linden-zielbild-' + b + '.png'), Buffer.from(shot.result.data, 'base64'));
-    ok(b + ' px: Karte Zielbild sichtbar, ohne Querlauf, mit Sanierungshinweis bzw. ohne Anlass', rect.quer <= 0, rect.quer);
-  }
+    ok(b + ' px: Karte Zielbild sichtbar, ohne Querlauf', rect.quer <= 0, rect.quer);
+  } else console.log(b + ' px: Bild NICHT erreicht (Karte headless leer), offen');
 }
 fs.writeFileSync(path.join(BILD2, 'messung.json'), JSON.stringify({ app: L, connector: C.linde }, null, 1));
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
