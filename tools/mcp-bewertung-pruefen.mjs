@@ -130,7 +130,7 @@ const html = (typeof V.ressourceLesen === 'function') ? V.ressourceLesen(BW.UI_U
 const htmlText = html && (html.contents ? html.contents[0].text : (html.text || (typeof html === 'string' ? html : JSON.stringify(html))));
 ok(!!htmlText && /DealPilot Bewertung/.test(htmlText) && /dealpilot\/karte/.test(htmlText), 'visuell.js ressourceLesen liefert die Ansicht');
 const rpc = lies('backend/src/services/mcpRpc.js');
-ok(/SERVER_VERSION = '72[2-9]\d'/.test(rpc) && /wohnung_bewerten zeigt Kauf- und Mietpreise/.test(rpc), 'mcpRpc.js: SERVER_VERSION ab 7220, Anweisung nennt wohnung_bewerten');
+ok(Number((/SERVER_VERSION = '(\d+)'/.exec(rpc) || [])[1]) >= 7220 && /wohnung_bewerten zeigt Kauf- und Mietpreise/.test(rpc), 'mcpRpc.js: SERVER_VERSION ab 7220, Anweisung nennt wohnung_bewerten');
 
 console.log('B  nur Adresse');
 deps(); aufrufe = [];

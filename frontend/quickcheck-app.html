@@ -4069,7 +4069,7 @@ button[onclick="QcApp.openQc6Settings()"] { display:none !important; }
   </div>
 </div>
 
-<script src="js/qc-auswertung.js?v=v7350"></script><!-- v6090 · Auswertung ohne DOM: Kaufnebenkosten, Mietkette, Score-Weg, Dafür/Dagegen, Urteil, Bewertungskarte (auch im Claude-Connector) -->
+<script src="js/qc-auswertung.js?v=v7400b"></script><!-- v6090 · Auswertung ohne DOM: Kaufnebenkosten, Mietkette, Score-Weg, Dafür/Dagegen, Urteil, Bewertungskarte (auch im Claude-Connector) -->
 <script>
 /* ══ v2254 · KAUFNEBENKOSTEN WIE IM OBJEKT ══════════════════════════════
    Gemessen 15.10.2026 (Sachsenstr. 18, Herford): das Quick Boarding rechnete
@@ -8481,16 +8481,17 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     var _R = (_par() && _par().DpMieteRegel) || window.DpMieteRegel, fo = (_R && _R.faktorOhne) ? _R.faktorOhne() : 1.2;
     /* v7330 · Mieterliste aus dem Import mit leerer Wohnung: Bestand je Wohnung und Neuvermietung der leeren Einheiten aus der
        Mietleiter im Backend (dieselbe Rechnung wie der Claude-Connector). Bis die Antwort da ist, Hausebene über die vermietete Fläche. */
-    var _w = _qcWohnungen(i), _lf = 0;
+    var _w = _qcWohnungen(i, QcAuswertung.angebotQm ? QcAuswertung.angebotQm({ card:card, avm:avm }, n(i.wfl)) : null), _lf = 0;   /* v7400b · Angebotsmiete wie im Connector */
     if (!_w) { try { (window._qcEinheiten || []).forEach(function (e) { if (String(e.status || '') === 'leer' && String(e.art || '') !== 'gewerbe') _lf += n(e.wfl); }); } catch (e) {} }
     return QcAuswertung.mietpotenzial(i, { Km:Km, kappDaten:D, ort:ort, teile:teile, card:card, avm:avm, abStufen:abSt, msRoh:msRoh, faktorOhne:fo,
       wohnungen: _w, leerFlaeche: _lf > 0 ? _lf : null });
   };
   var _qcWo = {}, _qcWoLauf = {};
-  function _qcWohnungen(i) {
+  function _qcWohnungen(i, angebotQm) {
     var L = window._qcEinheiten;
     if (!Array.isArray(L) || !L.length || !L.some(function (e) { return String(e.status || '') === 'leer'; })) return null;
     var body = { str: i.str || '', hnr: i.hnr || '', plz: i.plz || '', ort: i.ort || '', baujahr: i.bj || '', objart: i.objektart || 'MFH', einheiten: L };
+    if (angebotQm > 0) body.angebot_qm = angebotQm;   /* v7400b · Marktdurchschnitt nach Abschlag für die leeren Wohnungen */
     var k = JSON.stringify(body);
     if (_qcWo[k] !== undefined) return _qcWo[k];
     if (_qcWoLauf[k]) return null;

@@ -84,7 +84,7 @@ function _einheiten(d) {
    (msMerkmalPaare, msFlaechePaare) die Abfrage für App und Connector. o = { ganz, einheiten_erfasst, faktor_ohne } */
 async function _vglJe(ctx, d, wfl, cache, o) {
   o = o || {};
-  const schl = Math.round((Number(wfl) || 0) * 100) / 100 + (o.ganz ? '|o' : '|e' + (o.einheiten_erfasst || 0)) + (o.gewerbe ? '|g' : '');
+  const schl = Math.round((Number(wfl) || 0) * 100) / 100 + (o.ganz ? '|o' : '|e' + (o.einheiten_erfasst || 0)) + (o.gewerbe ? '|g' : '') + (o.angebot && o.angebot.qm > 0 ? '|a' + o.angebot.qm : '');
   if (cache[schl] !== undefined) return cache[schl];
   let out = null;
   try {
@@ -94,7 +94,7 @@ async function _vglJe(ctx, d, wfl, cache, o) {
     const ags = /^\d{5}$/.test(String(d.plz || '').trim()) ? await deps().ags(d) : null;
     if (ags && o.gewerbe) out = { qm: null, ags: ags };   /* Gewerbe: kein Mietspiegel, die App fragt die Route dafür nicht (nur die Gemeinde zählt) */
     else if (ags && bj > 1000 && wfl > 0) {
-      const paare = require('./mietspiegel').routeAnfrage(d, { ags: ags, wfl: wfl, ganz: !!o.ganz, einheiten_erfasst: o.einheiten_erfasst || 0, faktor_ohne: o.faktor_ohne }, K.DpMietpotenzial);
+      const paare = require('./mietspiegel').routeAnfrage(d, { ags: ags, wfl: wfl, ganz: !!o.ganz, einheiten_erfasst: o.einheiten_erfasst || 0, faktor_ohne: o.faktor_ohne, angebot: o.angebot || null }, K.DpMietpotenzial);   /* v7400b · Angebotsmiete ohne Objekt */
       const z = { ags: ags, msRoh: await deps().msRoute(ctx.userId, paare) };
       const v = QA.vglAusMs(z.msRoh);
       if (v && v.qm > 0) {
@@ -232,7 +232,11 @@ async function rechnenDaten(ctx, o, nurNr) {
   const verz = d._mh_verzicht && typeof d._mh_verzicht === 'object' ? d._mh_verzicht : {};   /* v6310 */
   const mfhRoh = _json(d._mfh);
   const nE = K.DpMietpotenzial.msEinheitenZahl(mfhRoh && Array.isArray(mfhRoh.einheiten) ? mfhRoh.einheiten : []);   /* v6510d · wie die App */
-  const basisOrt = async (wfl, ganz, gewerbe) => { const v = await _vglJe(ctx, d, wfl, cache, { ganz: ganz, einheiten_erfasst: nE, faktor_ohne: faktorOhne, gewerbe: !!gewerbe }); return { v: v, ort: v && v.ags ? { ags: v.ags } : { land: null, ort: d.ort || '' } }; };
+  /* v7400b · Quick-Check ohne Objekt: die Angebotsmiete, die ihm vorliegt (Marktpreisindikation, QcAuswertung.angebotQm), geht wie
+     ds2_marktmiete in den Marktdurchschnitt nach Abschlag (mietspiegel.routeAnfrage, Kern marktQmObjekt). Eine Marktmiete am
+     Objekt geht vor. o.angebot = { qm } | undefined, nie gespeichert. */
+  const angebot = o.angebot && Number(o.angebot.qm) > 0 ? { qm: Number(o.angebot.qm), einwohner: o.angebot.einwohner || null } : null;
+  const basisOrt = async (wfl, ganz, gewerbe) => { const v = await _vglJe(ctx, d, wfl, cache, { ganz: ganz, einheiten_erfasst: nE, faktor_ohne: faktorOhne, gewerbe: !!gewerbe, angebot: angebot }); return { v: v, ort: v && v.ags ? { ags: v.ags } : { land: null, ort: d.ort || '' } }; };
   if (liste.length) {
     for (let i = 0; i < liste.length; i++) {
       const e = liste[i], nr = e.nr || String(i + 1);

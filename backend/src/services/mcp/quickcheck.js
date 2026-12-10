@@ -400,7 +400,8 @@ async function quickcheck_auswertung(ctx, args, opt) {
      kommen aus der Mietleiter (mieterhoehung.rechnenDaten) in QcAuswertung.mietpotenzial. Ohne leere Wohnung bleibt alles wie bisher. */
   let mv = null, wohnungen = null;
   if (mietVorgang && _deps.mietenVorgang) {
-    try { mv = await _deps.mietenVorgang(ctx, mietVorgang, { nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), args: argsRoh }); } catch (e) { mv = null; }
+    try { mv = await _deps.mietenVorgang(ctx, mietVorgang, { nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), args: argsRoh,
+      angebot_qm: QA.angebotQm ? QA.angebotQm({ card: card, avm: null }, zahl(wfl)) : null }); } catch (e) { mv = null; }   /* v7400b */
     if (mv && mv.gelesen && mv.teile) wohnungen = mv.teile;
   }
   if (!wohnungen && objektId && _deps.mietenObjekt) { try { wohnungen = await _deps.mietenObjekt(ctx, objektId); } catch (e) { wohnungen = null; } }

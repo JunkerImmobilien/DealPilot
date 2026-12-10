@@ -1166,11 +1166,16 @@ async function bremseLauf(feld, mfh) {
     const cA = kontext(altQuelle);
     faelle.forEach(([i, x], j) => {
       const a = voll(cA.QcAuswertung, cA.DpMietpotenzial, i, x), b = voll(QN, KmN, i, x);
-      gleich('W' + (j + 1) + ' ohne Leerstand Byte für Byte wie vorher (Mietkette, Score, Karte, HTML)', JSON.stringify([b.mp, b.sc, b.B, b.html]), JSON.stringify([a.mp, a.sc, a.B, a.html]));
+      /* v7400b · Satz bei Neuvermietung (neu, grenze_monat) und seine Texte (Karte Mietpotenzial, Satz zur Miete, HTML) ändern sich
+         gewollt (Abschnitt X). Alles andere bleibt Byte für Byte, der Score ohne Leerstand auch. */
+      const ohneNeu = (r) => JSON.stringify([r.mp, r.sc, Object.assign({}, r.B, { potenzial: null, miete: r.B.miete ? Object.assign({}, r.B.miete, { pot: null }) : null })],
+        (k, v) => (k === 'neu' || k === 'grenze_monat' ? null : v));   /* auch sc.kpi.mietpot trägt die Mietkette */
+      gleich('W' + (j + 1) + ' ohne Leerstand Byte für Byte wie vorher (Mietkette ohne Neuvermietung, Score, Karte ohne Mietpotenzial)', ohneNeu(b), ohneNeu(a));
     });
     /* W7 · auch eine Mieterliste OHNE leere Wohnung ändert nichts (der Aufrufer gibt dann keine wohnungen, teileAus liefert null) */
     const a7 = voll(cA.QcAuswertung, cA.DpMietpotenzial, basisI, {}), b7 = voll(QN, KmN, basisI, { wohnungen: null, leerFlaeche: null });
-    gleich('W7 wohnungen null und leerFlaeche null: wie vorher', JSON.stringify([b7.sc, b7.html]), JSON.stringify([a7.sc, a7.html]));
+    const scOhneNeu = (x) => JSON.stringify(x, (k, v) => (k === 'neu' || k === 'grenze_monat' ? null : v));
+    gleich('W7 wohnungen null und leerFlaeche null: Score wie vorher', scOhneNeu(b7.sc), scOhneNeu(a7.sc));
   } else { n++; fehler++; console.log('  FEHLER W1: alte qc-auswertung.js nicht lesbar (--alt=<Datei>)'); }
 
   /* W8–W14 · Lindenallee mit Mieterliste (Werte der Mietleiter, B.5): Bestand +63 €, Whg. 5 8,34 €/m² = 600,48 € */
@@ -1213,6 +1218,63 @@ async function bremseLauf(feld, mfh) {
   /* W20 · der gespiegelte Kern im Backend ist dieselbe Datei */
   const sp = path.join(WURZEL, 'backend/src/generated/rechenkerne/qc-auswertung.js');
   wahr('W20 Backend-Spiegel enthält teileLeerstand (rechenkerne-spiegeln gelaufen)', fs.existsSync(sp) && /function teileLeerstand/.test(fs.readFileSync(sp, 'utf8')));
+
+  /* ── X · v7400b · Neuvermietung im Quick-Check nach Marcels Investor-Regel (Marktdurchschnitt nach Abschlag, sobald eine
+     Angebotsmiete vorliegt, Faktor nur als Rückfall mit Satz). EIN Kern: dieselbe Zahl wie DpMietpotenzial.marktQmObjekt am Objekt
+     und im Connector (mcp/mietspiegel.js routeAnfrage). ── */
+  {
+    const ST = { angespannt: 22, mittel: 10, entspannt: 5 };
+    const cfgX = { stufen: ST, entspannt_unter_einwohner: 20000 };
+    const iX = Object.assign({}, basisI, { nkm: '3000' });
+    const mpX = (Q, Km, ort, x) => Q.mietpotenzial(Object.assign({}, iX, (x && x.i) || {}), Object.assign({ Km: Km, kappDaten: KAPP, ort: ort, teile: {}, card: { mm: { low: 3900, med: 4280, high: 4700 } },
+      avm: null, abStufen: ST, msRoh: null, faktorOhne: 1.2 }, x || {}));
+    const objQm = (Km, ags, bj) => Km.marktQmObjekt((f) => ({ ds2_marktmiete: 4280 / 518, baujahr: bj || '1996' })[f], { cfg: cfgX, kapp_daten: KAPP, ags: ags });
+    /* X1 Herford ohne Bremse, ohne Kappung 15 %: mittel 10 % */
+    const x1 = mpX(QN, KmN, { ags: '05758012' });
+    gleich('X1 ohne Mietspiegel, mit Marktpreisindikation: Marktdurchschnitt nach Abschlag 10 % = marktQmObjekt (7,44 €/m²)', [x1.neu.basis, x1.neu.qm, x1.neu.abschlag_pct, x1.neu.qm === objQm(KmN, '05758012')], ['markt_abschlag', 7.44, 10, true]);
+    /* X2 mit Mietspiegel: dieselbe Zahl, der Mietspiegel ändert die Neuvermietung nicht */
+    const x2 = mpX(QN, KmN, { ags: '05758012' }, { msRoh: ms(8.40, 6.95) });
+    gleich('X2 mit Mietspiegel und Marktpreisindikation: dieselbe Zahl wie X1', [x2.neu.basis, x2.neu.qm], ['markt_abschlag', 7.44]);
+    /* X3 Ahrensburg (Kappung 15 %, keine Bremse): angespannt 22 % wie am Objekt, bis v7400b 10 % */
+    const x3 = mpX(QN, KmN, { ags: '01062001' }, { msRoh: ms(8.40, 6.95) });
+    gleich('X3 Kappung 15 % ohne Bremse: Abschlag 22 % wie marktQmObjekt (6,44 €/m²)', [x3.neu.abschlag_stufe, x3.neu.qm, x3.neu.qm === objQm(KmN, '01062001')], ['angespannt', 6.44, true]);
+    /* X4 ohne Angebotsmiete: Rückfall Faktor, mit Satz warum */
+    const x4 = mpX(QN, KmN, { ags: '05758012' }, { msRoh: ms(8.40, 6.95), card: null });
+    wahr('X4 ohne Marktpreisindikation: Vergleichsmiete × 1,2 als Rückfall, Satz „weil keine Angebotsmieten vorliegen“', x4.neu.basis === 'faktor' && x4.neu.faktor === 1.2 && /weil keine Angebotsmieten vorliegen/.test(x4.neu.text));
+    /* X5 Mietpreisbremse (Köln, Altbau): unverändert Vergleichsmiete plus 10 % */
+    const x5 = mpX(QN, KmN, { ags: '05315000' }, { msRoh: ms(8.40, 6.95) });
+    gleich('X5 Mietpreisbremse: Vergleichsmiete plus 10 % (9,24 €/m²), kein Marktdurchschnitt', [x5.neu.basis, x5.neu.qm], ['bremse', 9.24]);
+    /* X6 Satz zur Miete über dem Markt: kein „rund 120 %“ mehr, Marktdurchschnitt nach Abschlag genannt, ohne „–“ und „;“ */
+    const iU = Object.assign({}, iX, { nkm: '5200' });
+    const mU = QN.mietpotenzial(iU, { Km: KmN, kappDaten: KAPP, ort: { ags: '05758012' }, teile: {}, card: { mm: { low: 3900, med: 4280, high: 4700 } }, avm: null, abStufen: ST, msRoh: null, faktorOhne: 1.2 });
+    const scU = QN.score(iU, { knkPct: 10, leerPct: 0, mp: mU, marktwert: 1000000 });
+    const BU = QN.bewertung(scU, iU, null, [], [], { D: QN.urteilDaten(scU, iU, scU.kpi, { mw: 1000000, zielBmr: 5 }), mp: mU });
+    wahr('X6 Satz zur Miete: „Marktdurchschnitt nach Abschlag (10 %), also etwa 3.854 €“, kein „120 %“, kein „–“ oder „;“',
+      /Marktdurchschnitt nach Abschlag \(10 %\), also etwa 3\.854 €/.test(BU.miete.pot) && !/120 %/.test(BU.miete.pot) && !/[–;]/.test(BU.miete.pot));
+    /* X7 Karte ohne Mietspiegel: ein Balken „Neuvermietung“ mit dem Satz, nicht mehr Durchschnitt ohne Abschlag und Maximum × 1,2 */
+    const vK = voll(QN, KmN, Object.assign({}, basisI, { nkm: '3300' }), { msRoh: null, ort: { ags: '05758012' }, abStufen: ST });
+    const tK = vK.B.potenzial ? vK.B.potenzial.balken.map((b) => b.t).join('|') : '';
+    wahr('X7 Karte ohne Mietspiegel: Balken „Neuvermietung“ (3.854 €), Fuß nennt den Abschlag', /\|Neuvermietung$/.test(tK) && !/Maximum|Durchschnitt/.test(tK) && /abzüglich 10 % Abschlag/.test(vK.B.potenzial.fuss));
+    /* X8 Score ohne Leerstand: unverändert gegen die Datei vor v7400b (Neuvermietung fließt dort nicht ein) */
+    let altX = null; try { altX = (await import('node:child_process')).execSync('git show d0e3cc0e2:frontend/js/qc-auswertung.js', { cwd: WURZEL, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { altX = null; }
+    if (altX) {
+      const cA = kontext(altX);
+      const sc = (Q, Km, x) => { const i = Object.assign({}, iX, x.i || {}); const m = Q.mietpotenzial(i, Object.assign({ Km: Km, kappDaten: KAPP, ort: { ags: '01062001' }, teile: {}, card: { mm: { low: 3900, med: 4280, high: 4700 } }, avm: null, abStufen: ST, msRoh: ms(8.40, 6.95), faktorOhne: 1.2 }, x));
+        return [Q.score(i, { knkPct: 10, leerPct: 0, mp: m, marktwert: 1000000 }), m]; };
+      const [sA] = sc(cA.QcAuswertung, cA.DpMietpotenzial, {}), [sN] = sc(QN, KmN, {});
+      gleich('X8 ohne Leerstand: Score und Teilscores wie vor v7400b (Ahrensburg, Abschlag 10 → 22 %)', JSON.stringify([sN.score, sN.sub]), JSON.stringify([sA.score, sA.sub]));
+      /* X9 mit leerer Fläche (Hausebene): nur der Teilscore Potenzial darf sich ändern, und er tut es (Gegenprobe) */
+      const [lA, mA] = sc(cA.QcAuswertung, cA.DpMietpotenzial, { leerFlaeche: 72 }), [lN, mN] = sc(QN, KmN, { leerFlaeche: 72 });
+      const ohneP = (s) => JSON.stringify(Object.assign({}, s.sub, { potenzial: null }));
+      wahr('X9 mit Leerstand: Satz der leeren Fläche 7,44 → 6,44 €/m², nur Teilscore Potenzial anders, übrige Teilscores gleich',
+        mA.teile.leer.satz_qm === 7.44 && mN.teile.leer.satz_qm === 6.44 && ohneP(lA) === ohneP(lN) && mA.teile.gesamt.plus_pct !== mN.teile.gesamt.plus_pct);
+    } else { n++; fehler++; console.log('  FEHLER X8: Datei vor v7400b nicht lesbar'); }
+    /* X10 Gegenprobe: ohne Abschlagsstufen kein Marktdurchschnitt nach Abschlag (dann der alte Weg), die Prüfung fängt einen fehlenden Kern */
+    const x10 = mpX(QN, KmN, { ags: '05758012' }, { abStufen: null });
+    wahr('X10 Gegenprobe ohne Abschlagsstufen: kein markt_abschlag', !(x10.neu && x10.neu.basis === 'markt_abschlag'));
+    /* X11 App und Connector: angebotQm ist dieselbe Zahl, die mietpotenzial nimmt (Monat / Wohnfläche) */
+    gleich('X11 angebotQm = Marktmiete / Wohnfläche (App und Connector geben sie an die Mietleiter)', Math.round(QN.angebotQm({ card: { mm: { med: 4280 } } }, 518) * 10000), Math.round(4280 / 518 * 10000));
+  }
 }
 
 /* ── R · v7380 · Ist ≤ Soll ≤ Zielbild je Wohnung, Zeitpunkt des Soll, Sanierungshinweis (Marcel 10.12.2026) ───────────────────── */
@@ -1296,5 +1358,5 @@ async function bremseLauf(feld, mfh) {
   wahr('R12 Backend-Spiegel enthält zielbildReihe (rechenkerne-spiegeln gelaufen)', fs.existsSync(spK) && /function zielbildReihe/.test(fs.readFileSync(spK, 'utf8')));
 }
 
-console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310, v7330, v7380): ' + (n - fehler) + ' von ' + n + ' ok');
+console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310, v7330, v7380, v7400b): ' + (n - fehler) + ' von ' + n + ' ok');
 process.exit(fehler ? 1 : 0);

@@ -156,9 +156,10 @@ function adresse(d) { return [[d.str, d.hnr].filter(Boolean).join(' '), [d.plz, 
 
 /* ── mietpotenzial_objekt ── */
 /** v7310 · Mietleiter aus der Mieterliste eines Einlese-Vorgangs (ohne Objekt) → { o, zeilen, mfh, heute, karten, datei_nr } bzw. { fehlt } */
-async function rechnenVorgang(ctx, vorgangId, nr) {
+async function rechnenVorgang(ctx, vorgangId, nr, angebot) {
   const v = await D.vorgang(ctx.userId, vorgangId);
   if (!v || !v.o) return { fehlt: (v && v.fehlt) || 'Vorgang nicht gefunden.' };
+  if (angebot && Number(angebot.qm) > 0) v.o.angebot = { qm: Number(angebot.qm) };   /* v7400b · Angebotsmiete des Quick-Checks (Marktpreisindikation) */
   const r = await D.rechnenDaten(ctx, v.o, nr);
   if (!r) return { fehlt: 'Nicht gerechnet.' };
   r.datei_nr = v.datei_nr;

@@ -23,6 +23,9 @@
         an die Stelle der Marktmiete, derselbe Kern rechnet 7,89 €/m² wie die App mit Marktmiete 8,77. Das ganze Werkzeug mietspiegel
         ohne Objekt mit nachgebautem mb-Backend: Satz „bis rund 7,89 €/m² (Marktdurchschnitt nach Abschlag)“, kein „120 %“.
         Gegenproben: ohne Angebote Faktor 1,2 (8,98) mit Grund, eigene Marktmiete am Objekt geht vor, entspannt unter 20.000 Einwohnern.
+     Q  v7400b · Quick-Check ohne Objekt mit Angebotsmiete aus der Marktpreisindikation: qc-auswertung.js der App und der Backend-Spiegel
+        des Connectors rechnen 7,89 €/m² wie das Werkzeug mietspiegel ohne Objekt, Satz Zeichen für Zeichen gleich. Mietleiter je Wohnung
+        (Mieterliste mit leerer Wohnung) fragt die Route mit markt_qm. Gegenproben: ohne Angebotsmiete Faktor mit Grund, kein markt_qm.
    Echte Dateien: potenzial.js, mietpotenzial-kern.js (Frontend und Backend-Spiegel), mcp/mieterhoehung.js, mcp/mietspiegel.js,
    Route = die echten Funktionen des mb-Backends (verzeichnis.js, werte.js, naeherung.js wohnungQuery), ohne Datenbank und Netz.
    RC=0 sauber. */
@@ -304,6 +307,57 @@ console.log('N  v7400 Adresse ohne Objekt, Angebotsmieten am Ort: Neuvermietung 
     ok(e0.neuvermietung && e0.neuvermietung.grundlage === 'vergleichsmiete_mal_faktor' && e0.neuvermietung.eur_qm === 8.98 && /120 % der Vergleichsmiete der Wohnung, weil am Ort kein Marktdurchschnitt/.test(e0.neuvermietung.satz),
       'Gegenprobe: ohne Angebote am Ort bleibt Vergleichsmiete × 1,2 (8,98) und der Satz sagt warum');
   } finally { if (altMb) require.cache[mbPfad] = altMb; else delete require.cache[mbPfad]; }
+}
+
+/* ── Q · v7400b · Quick-Check ohne Objekt mit Angebotsmiete: Neuvermietung = Marktdurchschnitt nach Abschlag, App = Connector ── */
+console.log('Q  v7400b Quick-Check ohne Objekt mit Angebotsmiete (Marktpreisindikation): Marktdurchschnitt nach Abschlag');
+{
+  /* Dieselbe erfundene ETW in Bad Oeynhausen. Die Marktpreisindikation liefert die Marktmiete als Monat (card.mm.med), der
+     Quick-Check teilt durch die Wohnfläche: 8,77 €/m² × 73,31 m². */
+  const AGS = '05770004', WFL = 73.31, MQ = 8.77;
+  const card = { mm: { low: Math.round(8.1 * WFL), med: MQ * WFL, high: Math.round(9.4 * WFL) } };
+  const i = { plz: '32545', ort: 'Bad Oeynhausen', objektart: 'ETW', wfl: '73,31', bj: '1983', kp: '160000', nkm: '560', hg: '250', hg_split: '22', ek: '20000', zins: '3,8', tilg: '1,5' };
+  const msQ = { werte: { oben: 8.2, mittel: 7.48 } };
+  const konst = JSON.parse(fs.readFileSync(B('generated/frontend-konstanten.json'), 'utf8')).daten.miete_angebot_abschlag;
+  ok(JSON.stringify(konst.stufen) === JSON.stringify(CFG.mieteAngebotAbschlag.stufen), 'Abschlagsstufen App (config.js) = Connector (frontend-konstanten.json): ' + JSON.stringify(konst.stufen));
+  /* App: qc-auswertung.js aus frontend/js im vm, Stufen aus config.js. Connector: der gespiegelte Kern im Backend, Stufen aus den Konstanten. */
+  const cA = fenster({});
+  for (const f of ['mietpotenzial-kern.js', 'qc-auswertung.js']) vm.runInContext(fs.readFileSync(JS(f), 'utf8'), cA, { filename: f });
+  const optQ = (Km, st, x) => Object.assign({ Km, kappDaten: KAPP, ort: { ags: AGS }, teile: {}, card, avm: null, abStufen: st, msRoh: msQ, faktorOhne: 1.2 }, x || {});
+  const app = cA.QcAuswertung.mietpotenzial(i, optQ(cA.DpMietpotenzial, CFG.mieteAngebotAbschlag.stufen));
+  const con = KB.QcAuswertung.mietpotenzial(i, optQ(KB.DpMietpotenzial, konst.stufen));
+  const werkzeug = MSM._marktQm({ baujahr: '1983' }, AGS, KB.DpMietpotenzial, { qm: MQ });
+  ok(app.neu && con.neu && app.neu.basis === 'markt_abschlag' && app.neu.qm === 7.89 && con.neu.qm === 7.89 && werkzeug === 7.89,
+    'Quick-Check App ' + (app.neu && app.neu.qm) + ' = Connector ' + (con.neu && con.neu.qm) + ' = Werkzeug mietspiegel ohne Objekt ' + werkzeug + ' €/m² (8,77 abzüglich 10 %)');
+  ok(JSON.stringify(app.neu) === JSON.stringify(con.neu) && !/120 %/.test(app.neu.text), 'App und Connector: Satz bei Neuvermietung Zeichen für Zeichen gleich, ohne „120 %“: ' + app.neu.text);
+  /* Gegenprobe: ohne Marktpreisindikation bleibt der Faktor, mit Grund */
+  const ohne = KB.QcAuswertung.mietpotenzial(i, optQ(KB.DpMietpotenzial, konst.stufen, { card: null }));
+  ok(ohne.neu && ohne.neu.basis === 'faktor' && ohne.neu.qm === 8.98 && /weil keine Angebotsmieten vorliegen/.test(ohne.neu.text),
+    'Gegenprobe: ohne Angebotsmiete Vergleichsmiete × 1,2 (8,98 €/m², wie das Werkzeug ohne Angebote) und der Satz sagt warum');
+  /* Mietleiter je Wohnung (Mieterliste mit leerer Wohnung): App (/marktbericht/mieten-je-wohnung) und Connector (qcMieten) geben
+     QcAuswertung.angebotQm an mieterhoehung.rechnenDaten, das schickt markt_qm wie am Objekt */
+  const aq = KB.QcAuswertung.angebotQm({ card }, WFL);
+  ok(Math.abs(aq - MQ) < 1e-9 && cA.QcAuswertung.angebotQm({ card }, WFL) === aq, 'angebotQm App = Connector = 8,77 €/m²');
+  const leiter = async (angebot) => {
+    const rufe = [];
+    MH._setzeDeps({ query: async () => ({ rowCount: 0, rows: [] }), qc: () => ({ _deps: () => ({ faktorOhne: async () => null }) }),
+      kerne: () => KB, heute: () => '2026-10-28', ags: async () => AGS,
+      msRoute: async (uid, paare) => { rufe.push(paare); return route(Object.fromEntries(paare)); } });
+    try {
+      await MH.rechnenDaten({ userId: 'u-q' }, { id: null, objektnummer: null, angebot: angebot,
+        data: { str: 'Musterweg', hnr: '1', plz: '32545', ort: 'Bad Oeynhausen', baujahr: '1983', objart: 'MFH',
+          _mfh: { einheiten: [{ nr: '1', wfl: '73,31', ist: '560', status: 'vermietet' }, { nr: '2', wfl: '68,5', status: 'leer' }] } } });
+    } finally { MH._setzeDeps(null); }
+    return rufe.map((p) => (p.find(([k]) => k === 'markt_qm') || [])[1] || null);
+  };
+  const mit = await leiter({ qm: aq }), ohneA = await leiter(undefined);
+  ok(mit.length === 2 && mit.every((x) => x === '7.89'), 'Mietleiter mit Angebotsmiete: jede Wohnung fragt die Route mit markt_qm 7.89 (wie mietspiegel ohne Objekt): ' + mit.join(','));
+  ok(ohneA.length === 2 && ohneA.every((x) => x === null), 'Gegenprobe Mietleiter ohne Angebotsmiete: kein markt_qm (dann rechnet die Route mit dem Faktor)');
+  const qcHtml = fs.readFileSync(path.join(WURZEL, 'frontend', 'quickcheck-app.html'), 'utf8');
+  const mbR = fs.readFileSync(B('routes/marktbericht.js'), 'utf8'), qcB = fs.readFileSync(B('services/mcp/quickcheck.js'), 'utf8'), qmB = fs.readFileSync(B('services/mcp/qcMieten.js'), 'utf8');
+  ok(/_qcWohnungen\(i, QcAuswertung\.angebotQm \? QcAuswertung\.angebotQm\(\{ card:card, avm:avm \}/.test(qcHtml) && /body\.angebot_qm = angebotQm/.test(qcHtml)
+    && /angebot: aq > 0 && aq < 200 \? \{ qm: aq \}/.test(mbR) && /angebot_qm: QA\.angebotQm \? QA\.angebotQm\(\{ card: card, avm: null \}/.test(qcB) && /eingaben\.angebot_qm > 0/.test(qmB),
+    'Wege: App schickt angebot_qm an /marktbericht/mieten-je-wohnung, Connector an qcMieten.fuerQuickcheck, beide aus QcAuswertung.angebotQm');
 }
 
 /* ── EINE Quelle: keine abgeschriebene Merkmal-Liste mehr ── */

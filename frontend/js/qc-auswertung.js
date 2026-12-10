@@ -132,6 +132,22 @@
     return { ags: o.ags, bj: bj, wfl: Math.round(wflObj * 100) / 100, objart: _art, mod_punkte: mp, einheiten: eh };
   }
 
+  /* v7400b · Angebotsmiete, die dem Quick-Check vorliegt: Marktmiete der DealPilot-Marktbewertung (Mitte der Spanne, card.mm),
+     sonst die eines Bewertungspartners (avm). EINE Stelle für die Hausebene (mietpotenzial) und die Mietleiter je Wohnung
+     (angebotQm, App /marktbericht/mieten-je-wohnung und Connector qcMieten). */
+  function marktMonat(o) {
+    o = o || {};
+    var mm = 0, sp = null;
+    try { var _c = o.card; if (_c && _c.mm) { sp = _c.mm; mm = Number(_c.mm.med) || 0; } } catch (e) {}
+    if (!(mm > 0)) { try { mm = Number(o.avm && (o.avm.marktmiete || o.avm.marktmieteCold)) || 0; } catch (e) {} }
+    return { mm: mm, spanne: sp };
+  }
+  /* €/m² wie mietpotenzial (Monat / Wohnfläche des Quick-Checks) oder null */
+  function angebotQm(o, wfl) {
+    var mm = marktMonat(o).mm, w = Number(wfl);
+    return (mm > 0 && w > 0) ? mm / w : null;
+  }
+
   /* ── Mietpotenzial (bis v6089 window._qcMietpotenzial) ───────────────
      o = { Km (DpMietpotenzial), kappDaten, ort ({ags} oder {land, ort}), teile ({nkm_grund, nkm_stp, nkm_garage, nkm_kueche,
            nkm_sonst}), card (Schnappschuss der Marktbewertung oder null), avm, abStufen (config mieteAngebotAbschlag.stufen),
@@ -153,9 +169,7 @@
     var bremse = Km.mietpreisbremseAus(D, ort);
     /* v3081d · Vergleichsgroesse ist die Marktmiete der DealPilot-Bewertung (Mitte der Spanne), sonst die eines
        Bewertungspartners. Eine Wohnung ohne Ist-Miete (die Miete im Feld IST die Marktmiete) gilt als frei. */
-    var mm = 0, mmSpanne = null;
-    try { var _c = o.card; if (_c && _c.mm) { mmSpanne = _c.mm; mm = Number(_c.mm.med) || 0; } } catch (e) {}
-    if (!(mm > 0)) { try { mm = Number(o.avm && (o.avm.marktmiete || o.avm.marktmieteCold)) || 0; } catch (e) {} }
+    var _mmA = marktMonat(o), mm = _mmA.mm, mmSpanne = _mmA.spanne;
     var leer = !!(mmSpanne && ['low', 'med', 'high'].some(function (x) { return Math.abs(Number(mmSpanne[x] || 0) - grund) < 1; }));   /* v3670: die Wohnung, nicht die Gesamtmiete */
     /* v3356 · Prüfung 13.11.2026 B1: Erstbezug nach dem 01.10.2014 - Bremse gilt nicht (§ 556f BGB) */
     var bjQ = parseInt(i.bj, 10);
@@ -172,21 +186,37 @@
     var vglQm = msV ? msV.qm : (vglA ? vglA.qm : ((mm > 0 && wfl > 0) ? Math.round(mm / wfl * 100) / 100 : null));
     var zul = leer ? null : Km.zulaessig({ ist: grund, wfl: wfl, vgl_qm: vglQm, kappung_pct: kapp.pct, letzte: null });
     var neu = (mm > 0 && wfl > 0) ? Km.neuvermietung({ markt_qm: mm / wfl, wfl: wfl, vgl_qm: null, bremse: bremse }) : null;
-    /* v5140 · Investorenlogik wie in der App: Neuvermietung = Vergleichsmiete x 1,10 mit Mietpreisbremse, sonst x Faktor
-       der Einstellung (Vorgabe 1,20, DpMieteRegel). */
-    if (msV && wfl > 0) {
+    /* v7400b · Marcel 10.12.2026 (Investor-Regel): Neuvermietung ohne Mietpreisbremse = Marktdurchschnitt nach Abschlag, sobald dem
+       Quick-Check eine Angebotsmiete vorliegt (Marktpreisindikation: card.mm, sonst Marktmiete eines Bewertungspartners). DIESELBE
+       Rechnung wie marktQmObjekt am Objekt und im Connector (abschlagStufe mit Mietpreisbremse, Kappung 15 %, Einwohnern, dann
+       vglAusAngebot). Bis v7400b galt hier nur „mittel“, ohne Mietspiegel sogar der Marktdurchschnitt ohne Abschlag. */
+    var _mit = !!(bremse && bremse.gilt === true);
+    var mdN = null;
+    if (!_mit && mm > 0 && wfl > 0 && Km.abschlagStufe && Km.vglAusAngebot) {
+      var _cfgN = (o.abCfg && o.abCfg.stufen) ? o.abCfg : (o.abStufen ? { stufen: o.abStufen } : null);
+      var _abN = null;
+      try { _abN = _cfgN ? Km.abschlagStufe(_cfgN, { bremse_gilt: bremse ? bremse.gilt : null, kapp_pct: kapp ? kapp.pct : null, ags: ort.ags || null, einwohner: o.einwohner != null ? o.einwohner : null }) : null; } catch (e) { _abN = null; }
+      var _vaN = _abN ? Km.vglAusAngebot(mm / wfl, _abN) : null;
+      if (_vaN && !_vaN.ohne_abschlag && _vaN.qm > 0) mdN = _vaN;
+    }
+    var _txtOhne = (bremse && bremse.gilt === false) ? 'Keine Mietpreisbremse' : 'Mietpreisbremse nicht geprüft';
+    if (mdN) {
+      neu = { qm: mdN.qm, markt_qm: mdN.qm, faktor: null, basis: 'markt_abschlag', markt_roh_qm: Math.round(mdN.markt_qm * 100) / 100, abschlag_pct: mdN.pct, abschlag_stufe: mdN.stufe,
+        bremse_gilt: bremse ? bremse.gilt : null, monat: Math.round(mdN.qm * wfl * 100) / 100, jahr: Math.round(mdN.qm * wfl * 12 * 100) / 100,
+        text: _txtOhne + ', DealPilot rechnet mit dem aktuellen Marktdurchschnitt abzüglich ' + String(mdN.pct).replace('.', ',') + ' % Abschlag (' + String(mdN.qm.toFixed(2)).replace('.', ',') + ' €/m²)' };
+    } else if (msV && wfl > 0) {
+      /* v5140 · Investorenlogik wie in der App: mit Mietpreisbremse Vergleichsmiete x 1,10. Ohne Bremse und OHNE Angebotsmiete
+         (keine Marktpreisindikation) bleibt als Rückfall die Vergleichsmiete x Faktor der Einstellung (Vorgabe 1,20, DpMieteRegel). */
       var _fo = (o.faktorOhne > 0) ? o.faktorOhne : 1.2;
-      var _mit = !!(bremse && bremse.gilt === true), _f = _mit ? 1.1 : _fo, _nq = Math.round(msV.qm * _f * 100) / 100;
+      var _f = _mit ? 1.1 : _fo, _nq = Math.round(msV.qm * _f * 100) / 100;
       var _txtN = null;
       if (!_mit) {
-        var _va = (mm > 0 && wfl > 0 && Km.vglAusAngebot && abS) ? Km.vglAusAngebot(mm / wfl, abS) : null;
-        if (_va && !_va.ohne_abschlag && _va.qm > 0) { _nq = _va.qm; _txtN = 'Keine Mietpreisbremse, DealPilot rechnet mit dem aktuellen Marktdurchschnitt abzüglich Abschlag'; }
-        else {
-          var _evm = (msV.ziel && Number(msV.ziel.bestand_zulaessig_qm) > 0) ? Number(msV.ziel.bestand_zulaessig_qm) : (Number(msV.mittel) > 0 ? Number(msV.mittel) : msV.qm);
-          _nq = Math.round(_evm * _f * 100) / 100; _txtN = 'Keine Mietpreisbremse, DealPilot rechnet mit der Vergleichsmiete der Wohnung × ' + String(_f).replace('.', ',');
-        }
+        var _evm = (msV.ziel && Number(msV.ziel.bestand_zulaessig_qm) > 0) ? Number(msV.ziel.bestand_zulaessig_qm) : (Number(msV.mittel) > 0 ? Number(msV.mittel) : msV.qm);
+        _nq = Math.round(_evm * _f * 100) / 100;
+        _txtN = _txtOhne + ', DealPilot rechnet mit der Vergleichsmiete der Wohnung × ' + String(_f).replace('.', ',')
+          + ', weil keine Angebotsmieten vorliegen. Mit der Marktpreisindikation rechnet DealPilot mit dem Marktdurchschnitt nach Abschlag';
       }
-      neu = { qm: _nq, markt_qm: _nq, faktor: _f, bremse_gilt: bremse ? bremse.gilt : null, monat: Math.round(_nq * wfl * 100) / 100, jahr: Math.round(_nq * wfl * 12 * 100) / 100,
+      neu = { qm: _nq, markt_qm: _nq, faktor: _f, basis: _mit ? 'bremse' : 'faktor', bremse_gilt: bremse ? bremse.gilt : null, monat: Math.round(_nq * wfl * 100) / 100, jahr: Math.round(_nq * wfl * 12 * 100) / 100,
         text: _mit ? 'Mietpreisbremse: höchstens Vergleichsmiete plus 10 % (§ 556d BGB)' : _txtN };
     }
     var teile = leer ? null : teileLeerstand(Km, { grund: grund, wfl: wfl, vglQm: vglQm, kapp: kapp, bremse: bremse, neu: neu, W: o.wohnungen || null, leerFlaeche: o.leerFlaeche });
@@ -195,7 +225,7 @@
       markt_oben: (mmSpanne && Number(mmSpanne.high) > 0 && Number(mmSpanne.med) > 0 && Math.abs(Number(mmSpanne.high) / Number(mmSpanne.med) - 1.1) > 0.005 ? Number(mmSpanne.high) : null),
       vgl_abschlag: abS, vgl_text: vglA ? ((_msEnde ? 'Ersatz: ' : '') + vglA.text + (_msEnde ? ', ' + String(_msEnde).split('.')[0] : '')) : null,
       vgl_ende: _msEnde,
-      grenze_monat: (msV && neu && neu.monat > 0) ? Math.round(neu.monat) : ((vglQm > 0 && wfl > 0) ? Math.round(vglQm * wfl * ((bremse && bremse.gilt === false) ? 1.2 : 1.1)) : null),   /* M1a */
+      grenze_monat: ((msV || mdN) && neu && neu.monat > 0) ? Math.round(neu.monat) : ((vglQm > 0 && wfl > 0) ? Math.round(vglQm * wfl * ((bremse && bremse.gilt === false) ? 1.2 : 1.1)) : null),   /* M1a */
       vgl_quelle: (msV ? msV.quelle_art : (vglQm ? 'marktbewertung' : null)), vgl_herkunft: (msV ? msV.herkunft : null), vgl_genauigkeit: (msV ? msV.genauigkeit : null), vgl_mittel: (msV ? msV.mittel : null),
       nkm_heute: nkm, nkm_3j: (zul && zul.miete_monat > 0 ? zul.miete_monat : grund) + zusatz };
     /* v7330 · nur mit Leerstand: Bestand und Neuvermietung getrennt, Summe in drei Jahren (Zielkaufpreis Stufe 2, Teilscore Potenzial).
@@ -473,6 +503,14 @@
      o = { D (urteilDaten), span (card.mw der Marktbewertung oder null), modernisierung (DpModernisierung.bestimmen(...) oder
            null, wenn kein Zustand und keine Ableitung je Gewerk vorliegt: dann entfällt die Zeile, qc-fix-1), rnd (card.rnd),
            zielBmr (Ziel der Lageklasse), S (Schwellen), mp (mietpotenzial()) } */
+  /* v7400b · Satz zur Neuvermietung nach Marcels Investor-Regel: Marktdurchschnitt nach Abschlag, wo eine Angebotsmiete vorliegt.
+     Den Faktor nennt er nur als Rückfall und sagt warum. Bis v7400b stand hier immer „Die Grenze liegt bei rund 120 %“. */
+  function neuSatz(mp, betrag) {
+    var nb = mp && mp.neu ? mp.neu.basis : null;
+    if (nb === 'markt_abschlag') return 'DealPilot rechnet bei Neuvermietung mit dem aktuellen Marktdurchschnitt nach Abschlag (' + String(mp.neu.abschlag_pct).replace('.', ',') + ' %), also etwa ' + betrag + '.';
+    if (nb === 'faktor') return 'DealPilot rechnet bei Neuvermietung mit der Vergleichsmiete × ' + String(mp.neu.faktor).replace('.', ',') + ', also etwa ' + betrag + ', weil keine Angebotsmieten vorliegen.';
+    return 'DealPilot rechnet bei Neuvermietung mit rund 120 % der ortsüblichen Miete, also etwa ' + betrag + ', weil kein Marktdurchschnitt nach Abschlag vorliegt.';
+  }
   function bewertung(sc, inputs, u, pros, cons, o) {
     o = o || {}; inputs = inputs || {};
     var Q = root.QcHeuristik;
@@ -585,7 +623,7 @@
           var pctUeber = Math.round((wohn / mp.markt_monat - 1) * 100);
           var oben = mp.markt_oben > 0 ? mp.markt_oben : null, grenze = mp.grenze_monat || Math.round(mp.markt_monat * 1.2);
           var sp = 'Die Ist-Miete liegt ' + pctUeber + ' % über dem Mittel der Marktbewertung' + (oben ? ' (obere Spanne ' + e0(oben) + ', ' + qm(oben) + ')' : '') + '. ';
-          if (mp.bremse && mp.bremse.gilt === false) pot = sp + 'Ohne Mietpreisbremse ist die Miete bei Neuvermietung frei vereinbar, ein rechtliches Risiko beim Mieterwechsel gibt es nicht. Die Grenze liegt bei rund 120 % der ortsüblichen Miete, also etwa ' + e0(grenze) + ' (' + qm(grenze) + '), wenn Ausstattung, Lage und Zustand das tragen. ' + (nkm < grenze - 0.5 ? 'Bis dahin ist noch Luft.' : 'Die Ist-Miete liegt darüber. Ein Bußgeld nach § 5 WiStG kommt nur in Frage, wenn ein knappes Wohnungsangebot ausgenutzt wird, in Gemeinden ohne Mietpreisbremse ist das in der Regel nicht der Fall.');
+          if (mp.bremse && mp.bremse.gilt === false) pot = sp + 'Ohne Mietpreisbremse ist die Miete bei Neuvermietung frei vereinbar, ein rechtliches Risiko beim Mieterwechsel gibt es nicht. ' + neuSatz(mp, e0(grenze) + ' (' + qm(grenze) + ')') + ' ' + (nkm < grenze - 0.5 ? 'Bis dahin ist noch Luft.' : 'Die Ist-Miete liegt darüber. Ein Bußgeld nach § 5 WiStG kommt nur in Frage, wenn ein knappes Wohnungsangebot ausgenutzt wird, in Gemeinden ohne Mietpreisbremse ist das in der Regel nicht der Fall.');
           else if (mp.bremse && mp.bremse.gilt === true) pot = sp + 'Bei Neuvermietung darfst du die bisherige Miete weiter verlangen (Vormiete, § 556e BGB), auch wenn sie über der Mietpreisbremse liegt. Ob der Markt sie trägt, hängt an Ausstattung, Lage und Zustand.';
           else pot = sp + 'Ob die Mietpreisbremse an dieser Adresse gilt, bitte prüfen. Ohne Bremse ist die Miete bei Neuvermietung frei vereinbar, mit Bremse darf die Vormiete weiter verlangt werden (§ 556e BGB).';
         }
@@ -595,7 +633,7 @@
         pot: pot, quellen: q };
 
       /* Mietpotenzial: drei Balken (Ist, in drei Jahren zulässig, Neuvermietung), nur wenn die Ist-Miete darunter liegt */
-      var kette = !!(mp && mp.vgl_herkunft && mp.neu && mp.neu.monat > 0);
+      var kette = !!(mp && mp.neu && mp.neu.monat > 0 && (mp.vgl_herkunft || mp.neu.basis === 'markt_abschlag'));   /* v7400b · auch ohne Mietspiegel mit Marktdurchschnitt nach Abschlag */
       var neuMon = kette ? mp.neu.monat : (mp ? mp.markt_monat : 0);
       if (!leer && mp && mp.teile) B.potenzial = potenzialTeile(mp, wohn, zus, kette, neuMon);
       else if (!leer && mp && Math.max(neuMon || 0, kette ? 0 : (mp.grenze_monat || 0)) >= wohn + 1) {
@@ -612,11 +650,13 @@
         bal.forEach(function (b) { b.wert = e0(b.v); b.plus = b.c !== 'ist' ? '+' + Math.round((b.v / wohn - 1) * 100) + ' %' : ''; b.hoehe = Math.max(10, Math.round(b.v / max * 90)); });
         B.potenzial = { titel: 'Mietpotenzial', balken: bal,
           text: (z3 != null && z3 > wohn + 0.5
-              ? 'Im laufenden Mietverhältnis: bis <b>' + e0(z3) + '</b> in drei Jahren (+' + jahr(z3 - wohn) + ' im Jahr), begrenzt durch ' + (mp.zul.grund === 'kappung' ? 'die Kappungsgrenze von ' + mp.kapp.pct + ' %' : (kette ? 'die Vergleichsmiete' : 'die Marktmiete')) + '. '
+              ? 'Im laufenden Mietverhältnis: bis <b>' + e0(z3) + '</b> in drei Jahren (+' + jahr(z3 - wohn) + ' im Jahr), begrenzt durch ' + (mp.zul.grund === 'kappung' ? 'die Kappungsgrenze von ' + mp.kapp.pct + ' %' : (kette && mp.vgl_herkunft ? 'die Vergleichsmiete' : 'die Marktmiete')) + '. '
               : '')
             + (neuMon >= wohn + 1 ? 'Bei einem Mieterwechsel: <b>' + e0(neuMon) + '</b> (+' + jahr(neuMon - wohn) + ' im Jahr).' : '')
             + (zus > 0 ? ' Alle Beträge für die Wohnung, ohne Stellplatz, Küche und Sonstiges (' + e0(zus) + ' im Monat).' : ''),
-          fuss: (kette
+          fuss: (kette && !mp.vgl_herkunft
+              ? 'Vergleichsgröße ist die Marktmiete der DealPilot-Bewertung als Annahme für die ortsübliche Miete. ' + esc(mp.neu.text) + '. '
+              : kette
               ? 'Vergleichsmiete ' + String(mp.vgl_qm.toFixed(2)).replace('.', ',') + ' €/m²: ' + esc(mp.vgl_herkunft) + (mp.vgl_genauigkeit ? ' (' + esc(mp.vgl_genauigkeit) + ')' : '') + '. ' + esc(mp.neu.text) + '. '
               : 'Vergleichsgröße ist die Marktmiete der DealPilot-Bewertung als Annahme für die ortsübliche Miete. ') + 'Wann die letzte Erhöhung war, sehen wir nicht, vor einer Erhöhung prüfen (§ 558 Abs. 1 BGB: frühestens 15 Monate nach der letzten).' };
       }
@@ -647,7 +687,7 @@
       ? (Bs.wohnungen ? Bs.wohnungen + ' vermietete Einheiten' : 'vermietete Einheiten') + (Bs.flaeche_m2 > 0 ? ', ' + m2(Bs.flaeche_m2) : '')
       : 'vermietete Fläche ' + m2(Bs.flaeche_m2);
     var grundB = Bs.quelle === 'wohnungen' ? 'je Wohnung nach Kappungsgrenze, Sperrfrist, Staffel und Index und Oberwert'
-      : (Bs.grund === 'kappung' ? 'begrenzt durch die Kappungsgrenze von ' + mp.kapp.pct + ' %' : (kette ? 'begrenzt durch die Vergleichsmiete' : 'begrenzt durch die Marktmiete'));
+      : (Bs.grund === 'kappung' ? 'begrenzt durch die Kappungsgrenze von ' + mp.kapp.pct + ' %' : (kette && mp.vgl_herkunft ? 'begrenzt durch die Vergleichsmiete' : 'begrenzt durch die Marktmiete'));
     var leerWo = L.einheiten.length ? L.einheiten.map(function (x) { return 'Wohnung ' + (x.nr || '') + (x.wfl_m2 ? ' (' + m2(x.wfl_m2) + ')' : ''); }).join(' und ') : 'leere Fläche ' + m2(L.flaeche_m2);
     var br = L.bremse_gilt === true ? 'Mietpreisbremse, höchstens Vergleichsmiete plus 10 %' : L.bremse_gilt === false ? 'frei vereinbar, am Ort gilt keine Mietpreisbremse' : 'Mietpreisbremse bitte prüfen';
     var text = 'Bestand (' + wo + '): ' + (Bs.plus_monat > 0.5 ? 'bis <b>' + e0(bestand3) + '</b> in drei Jahren (+' + e0(Bs.plus_monat) + ' im Monat), ' + grundB + '. '
@@ -659,7 +699,7 @@
     var fuss = (Bs.quelle === 'wohnungen'
         ? 'Je Wohnung aus der Mieterliste mit der Mietleiter von DealPilot gerechnet, die leeren Einheiten mit dem Satz bei Neuvermietung. '
         : 'Bestand nur auf die vermietete Fläche gerechnet, die leere Fläche als Neuvermietung. '
-          + (kette ? 'Vergleichsmiete ' + String(mp.vgl_qm.toFixed(2)).replace('.', ',') + ' €/m²: ' + esc(mp.vgl_herkunft) + '. ' : '')
+          + (kette && mp.vgl_herkunft ? 'Vergleichsmiete ' + String(mp.vgl_qm.toFixed(2)).replace('.', ',') + ' €/m²: ' + esc(mp.vgl_herkunft) + '. ' : '')
           + 'Wann die letzte Erhöhung war, sehen wir nicht, vor einer Erhöhung prüfen (§ 558 Abs. 1 BGB: frühestens 15 Monate nach der letzten). ')
       + 'Zielkaufpreis Stufe 2 und Teilscore Potenzial rechnen mit der Summe.';
     return { titel: 'Mietpotenzial', balken: bal, text: text, fuss: fuss,
@@ -725,7 +765,7 @@
     return h + '</div>';
   }
 
-  var api = { version: 'v7330', teileLeerstand: teileLeerstand, knkSaetze: knkSaetze, ekAuto: ekAuto, vglAusMs: vglAusMs, modPunkte: modPunkte, mietspiegelAnfrage: mietspiegelAnfrage, mietpotenzial: mietpotenzial,
+  var api = { version: 'v7400b', teileLeerstand: teileLeerstand, angebotQm: angebotQm, knkSaetze: knkSaetze, ekAuto: ekAuto, vglAusMs: vglAusMs, modPunkte: modPunkte, mietspiegelAnfrage: mietspiegelAnfrage, mietpotenzial: mietpotenzial,
     score: score, kpCf0: kpCf0, prosCons: prosCons, urteilDaten: urteilDaten, urteil: urteil, bewertung: bewertung, bewertungHtml: bewertungHtml };
   root.QcAuswertung = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -617,7 +617,10 @@ router.post('/mieten-je-wohnung', authenticate, async function (req, res) {
     }).filter(Boolean);
     if (!einh.length) return res.status(400).json({ ok: false, error: 'einheiten_fehlen' });
     const data = { str: t(b.str, 120), hnr: t(b.hnr, 12), plz: t(b.plz, 5), ort: t(b.ort, 80), baujahr: t(b.baujahr, 4), objart: t(b.objart, 10) || 'MFH', _mfh: { einheiten: einh } };
-    const r = await require('../services/mcp/qcMieten').teileFuerDaten({ userId: req.user.id }, { id: null, objektnummer: null, data: data });
+    /* v7400b · Angebotsmiete des Quick-Checks (QcAuswertung.angebotQm aus der Marktpreisindikation), dieselbe wie im Connector */
+    const aq = Number(b.angebot_qm);
+    const r = await require('../services/mcp/qcMieten').teileFuerDaten({ userId: req.user.id }, { id: null, objektnummer: null, data: data,
+      angebot: aq > 0 && aq < 200 ? { qm: aq } : undefined });
     res.json({ ok: true, teile: r ? r.teile : null, einheiten: r ? r.karten.length : 0 });
   } catch (e) {
     res.status(500).json({ ok: false, error: 'mieten_je_wohnung', message: e.message });

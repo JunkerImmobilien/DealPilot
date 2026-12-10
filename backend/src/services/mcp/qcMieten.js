@@ -135,7 +135,9 @@ async function teileFuerDaten(ctx, o) {
  *  mietpotenzial_objekt) und dem fertigen Neu-Rechnen-Aufruf (nettokaltmiete_monat plus Miete der leeren Einheiten). Nichts gespeichert. */
 async function fuerQuickcheck(ctx, vorgangId, eingaben) {
   const MP = require('./mietpotenzial');
-  const r = await MP.rechnenVorgang(ctx, vorgangId);
+  /* v7400b · eingaben.angebot_qm = Angebotsmiete des Quick-Checks (QcAuswertung.angebotQm), dann Neuvermietung der leeren Wohnung
+     mit dem Marktdurchschnitt nach Abschlag wie in der App */
+  const r = await MP.rechnenVorgang(ctx, vorgangId, undefined, eingaben && eingaben.angebot_qm > 0 ? { qm: eingaben.angebot_qm } : null);
   if (!r || !r.karten) return r && r.fehlt ? { gelesen: false, hinweis: r.fehlt } : null;
   const s = schnitt(r.karten);
   const leer = r.karten.filter((k) => k.leerstand);
