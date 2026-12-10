@@ -179,7 +179,7 @@ function _euro(n) { return n == null ? null : Math.round(n).toLocaleString('de-D
 /* v7230 · Marcel 09.12.: „die übrigen Unterlagen auf Risiken und Chancen analysieren, z. B. ein WEG-Protokoll mit hohen Kosten 2027“.
    Sammelt Risiken, Sonderumlagen und weitere Angaben aus ALLEN gelesenen Dateien (bis v7220 nur aus der ersten). Rein lesend: nichts
    davon geht in die Eckdaten oder den Quick-Check, die Werte bleiben am Vorgang (mcp_einlesen.ergebnis) bis zur Übernahme. */
-function unterlagenAuswertung(dateien) {
+function unterlagenAuswertung(dateien, opt) {
   const risiken = [], sonderumlagen = [], weitere = [], gesehen = {};
   (dateien || []).forEach((x, i) => {
     const von = 'Datei ' + (x.nr || i + 1) + (x.art ? ' (' + x.art + ')' : '');
@@ -190,9 +190,22 @@ function unterlagenAuswertung(dateien) {
   const rang = { hoch: 0, mittel: 1, niedrig: 2 };
   risiken.sort((a, b) => (rang[a.schwere] - rang[b.schwere]) || ((b.kosten_eur || 0) - (a.kosten_eur || 0)));
   const eur = (v) => Math.round(v).toLocaleString('de-DE') + ' €';
+  /* v7350 · Befund beim Dreh (Lindenallee 14): die Sonderumlage Flachdach 42.000 €, fällig 01.03.2026 (Protokoll 2025, Wirtschaftsplan 2026),
+     stand als offene Umlage im Text, obwohl sie vor heute fällig war (laut Protokoll 2026 eingegangen, Dach abgenommen). Die Auslese je Datei
+     stimmt, die Sammlung ordnete nicht nach Zeit. Jetzt: Fälligkeit (oder ohne Datum das Jahr) vor heute → vergangen, eigener Satz, nicht als
+     kommende Umlage. */
+  const heute = (opt && opt.heute) || new Date();
+  const heuteIso = heute.toISOString().slice(0, 10);
+  const iso = (s) => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(s || '').trim()); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : null; };
+  sonderumlagen.forEach((u) => {
+    const f = iso(u.faellig);
+    u.vergangen = f ? f < heuteIso : (u.jahr ? Number(u.jahr) < heute.getFullYear() : false);
+    if (!u.vergangen) delete u.vergangen;
+  });
   const saetze = sonderumlagen.map((u) => 'Sonderumlage' + (u.jahr ? ' ' + u.jahr : '') + ': ' + u.zweck
     + (u.betrag_einheit_eur ? ', ' + eur(u.betrag_einheit_eur) + ' für die Wohnung' : (u.betrag_gesamt_eur ? ', ' + eur(u.betrag_gesamt_eur) + ' für die ganze Gemeinschaft' : ''))
-    + (u.status ? ' (' + u.status + ')' : '') + ', laut ' + u.datei + '.');
+    + (u.status ? ' (' + u.status + ')' : '')
+    + (u.vergangen ? ', war ' + (u.faellig ? 'am ' + u.faellig + ' ' : '') + 'fällig, liegt vor heute und ist keine kommende Belastung' : '') + ', laut ' + u.datei + '.');
   risiken.filter((r) => r.schwere === 'hoch').slice(0, 4).forEach((r) => saetze.push('Risiko: ' + r.titel + (r.kosten_eur ? ', rund ' + eur(r.kosten_eur) : '') + (r.jahr ? ' (' + r.jahr + ')' : '') + ', laut ' + r.datei + '.'));
   return { risiken: risiken.slice(0, 16), sonderumlagen, weitere_angaben: weitere.slice(0, 30), text: saetze.length ? saetze.join(' ') : null };
 }

@@ -213,13 +213,28 @@ function _istBeleg(text, name) {
   const n = String(name || '').toLowerCase(), t = String(text || '').toLowerCase();
   return (/rechnung|quittung|beleg/.test(n) || /rechnung|quittung/.test(t.slice(0, 1500))) && /(brutto|mwst|umsatzsteuer|ust\.?|rechnungsbetrag)/.test(t);
 }
+/* v7350 · Befund beim Dreh 10.12.2026: die Mietaufstellung der Testunterlagen trägt im Kopf „Anlage zum Exposé …“. Die Exposé-Kopf-Regel
+   ging vor dem Klassifizierer, die Datei wurde als Exposé gelesen und die Mieterliste nie. Jetzt geht ein SICHERER Treffer einer Art, die
+   ein Exposé nie ist, vor dem Exposé-Wort im TEXT. Das Exposé-Wort im DATEINAMEN bleibt stärker.
+   Gemessen an den 15 Testunterlagen (Lindenallee 14, Text wie pdftotext im Image): mit ihrem Dateinamen erreicht jede Unterlage
+   Sicherheit 1 (Mietaufstellung 14 Punkte), unter dem Namen „Scan.pdf“ die Mietaufstellung 0,89 (8 Punkte). Das Exposé erreicht für
+   die Arten der Liste höchstens 0,67 (mietaufstellung und weg_protokoll je 6 Punkte), sein bester Treffer ist energieausweis
+   (Sicherheit 1). Deshalb Schwelle 0,85 (8 Punkte) UND eine feste Liste: energieausweis, kataster, grundriss,
+   wohnflaechenberechnung, modernisierungsliste und marktbericht sind Themen jedes Exposés und stehen bewusst nicht darin. */
+const KEIN_EXPOSE_ARTEN = ['mietaufstellung', 'weg_protokoll', 'hausgeld', 'baulasten', 'grundbuch', 'teilungserklaerung', 'mietvertrag',
+  'kaufvertrag', 'betriebskosten', 'grundsteuerbescheid', 'darlehensvertrag', 'mieterhoehung'];
+const KEIN_EXPOSE_SICHER = 0.85;
 function artBestimmen(text, name) {
   const d = deps();
   const erk = d.dokumentSchemas.klassifiziere(text, name) || {};
   const ec = d.einzelcheck;
-  const exKopf = /expos[eé]/i.test(String(name || '')) || /expos[eé]/i.test(String(text || '').slice(0, 1500));
+  const exName = /expos[eé]/i.test(String(name || ''));
+  const exKopf = exName || /expos[eé]/i.test(String(text || '').slice(0, 1500));
   if (erk.typ === 'mieter_unterlagen') return { typ: 'mieter_unterlagen', sicherheit: erk.sicherheit || 0 };
   if (ec.istWertbericht(text, name, erk) && erk.typ) return { typ: erk.typ, sicherheit: erk.sicherheit || 0 };
+  if (exKopf && !exName && erk.typ && KEIN_EXPOSE_ARTEN.indexOf(erk.typ) >= 0 && (erk.sicherheit || 0) >= KEIN_EXPOSE_SICHER) {
+    return { typ: erk.typ, sicherheit: erk.sicherheit || 0 };
+  }
   if (exKopf) return { typ: 'expose', sicherheit: 1 };
   if (erk.typ) return { typ: erk.typ, sicherheit: erk.sicherheit || 0 };
   if (ec.istExpose(text, name)) return { typ: 'expose', sicherheit: 0.6 };
@@ -369,7 +384,49 @@ async function leseEine(datei) {
       einheit: ext.einheit || null, gesamt: ext.gesamt || null, einzel: ext.einzel || null, positionen: Array.isArray(ext.positionen) ? ext.positionen.slice(0, 60) : null,
       hausgeld_monatlich_eur: _zahl(ext.hausgeld_monatlich_eur), ruecklage_stand_eur: _zahl(ext.ruecklage_stand_eur), ruecklage_zufuehrung_jahr_eur: _zahl(ext.ruecklage_zufuehrung_jahr_eur) };
   }
+  /* v7350 · Baulasten als Risiko bzw. Hinweis (vorher gelesen, aber in keiner Antwort vor der Übernahme) */
+  if (a.typ === 'baulasten') {
+    const bl = baulastenAus(ext);
+    aus.baulasten = bl.liste;
+    aus.risiken = aus.risiken.concat(bl.risiken).slice(0, 12);
+    if (bl.keine) aus.weitere = aus.weitere.concat([{ angabe: 'Baulasten', wert: 'keine eingetragen (laut Baulastenauskunft)' }]);
+  }
   return aus;
+}
+
+/* v7350 · Baulasten aus der Baulastenauskunft (Schema baulasten in dokumentSchemas.js). Marcel, Quick-Check Runde 2: „Baulast schwer“
+   soll erkannt werden. SCHWER (schwere hoch, schwer: true) ist eine Baulast, die DIESES Grundstück belastet und die Nutzung oder Bebauung
+   dauerhaft einschränkt: Zufahrt, Wege- und Gehrecht, Überfahrt, Leitung, Vereinigung, Anbau, Erschließung, oder deren Inhalt Stellplätze
+   aufgibt, Anbau, Aufstockung oder Dachausbau ausschließt. Andere belastende Baulasten (Abstandsfläche, Stellplatz auf diesem Grundstück)
+   sind mittel, begünstigende (ein Recht für dieses Grundstück) ein Hinweis (niedrig). Namen Dritter kommen geschwärzt an (schwaerzen vor
+   der KI, Platzhalter bleiben unverändert). Herkunft je Eintrag „aus der Baulastenauskunft“. */
+const BAULAST_SCHWER_ART = /zufahrt|wege|geh-|gehrecht|gehweg|\bgeh\b|[uü]berfahrt|leitung|vereinigung|anbau|erschlie/i;
+const BAULAST_SCHWER_INHALT = /nicht genehmigungsf|aufstockung|dachausbau|anbauten|stellpl[aä]tze?[^.]{0,80}aufzugeben|feuerwehrzufahrt/i;
+function baulastSchwere(b) {
+  const rolle = String(b && b.rolle || '').toLowerCase();
+  if (/beg(?:ue|ü|u)nstigt/.test(rolle)) return 'niedrig';
+  return BAULAST_SCHWER_ART.test(String(b.art || '')) || BAULAST_SCHWER_INHALT.test(String(b.inhalt || '')) ? 'hoch' : 'mittel';
+}
+function baulastenAus(ext) {
+  const roh = ext && Array.isArray(ext.baulasten) ? ext.baulasten.filter((b) => b && (b.art || b.inhalt)).slice(0, 12) : [];
+  const liste = roh.map((b) => {
+    const schwere = baulastSchwere(b);
+    const rolle = /beg(?:ue|ü|u)nstigt/i.test(String(b.rolle || '')) ? 'beguenstigt' : /belastet/i.test(String(b.rolle || '')) ? 'belastet' : null;
+    const blatt = [b.blatt, b.lfd_nr].filter((x) => x != null && String(x).trim() !== '').map((x) => _text(x, 12)).join('/');
+    return { art: _text(b.art || 'Baulast', 80), blatt: blatt || undefined, rolle: rolle,
+      flurstueck_belastet: b.flurstueck_belastet ? _text(b.flurstueck_belastet, 40) : undefined,
+      flurstueck_beguenstigt: b.flurstueck_beguenstigt ? _text(b.flurstueck_beguenstigt, 40) : undefined,
+      inhalt: b.inhalt ? _text(b.inhalt, 240) : undefined, eingetragen_am: b.eingetragen_am ? _text(b.eingetragen_am, 12) : undefined,
+      schwere: schwere, schwer: schwere === 'hoch', herkunft: 'aus der Baulastenauskunft' };
+  });
+  const risiken = liste.map((b) => ({
+    titel: _text((b.schwer ? 'Baulast schwer: ' : 'Baulast: ') + b.art + (b.blatt ? ' (Blatt ' + b.blatt + ')' : '')
+      + (b.rolle === 'beguenstigt' ? ', zugunsten dieses Grundstücks' : b.rolle === 'belastet' ? ', belastet dieses Grundstück' : ''), 100),
+    schwere: b.schwere, baulast: true, herkunft: b.herkunft,
+    beschreibung: _text([b.inhalt, b.flurstueck_belastet ? 'Belastet: Flurstück ' + b.flurstueck_belastet + '.' : '',
+      b.flurstueck_beguenstigt ? 'Begünstigt: Flurstück ' + b.flurstueck_beguenstigt + '.' : '', 'Herkunft: aus der Baulastenauskunft.'].filter(Boolean).join(' '), 240)
+  }));
+  return { liste, risiken, keine: !liste.length && ext && ext.keine_baulasten === true };
 }
 
 /** Vorschläge aller Dateien je Feld zusammenführen, Widersprüche zwischen Dokumenten markieren. */
@@ -456,6 +513,19 @@ async function vorgangDateien(userId, vorgangId) {
   if (!v || v.status === 'uebernommen') return [];
   const e = typeof v.ergebnis === 'string' ? JSON.parse(v.ergebnis) : (v.ergebnis || {});
   return (e.dateien || []).filter((x) => x.datei_id && (x.ablage === 'zwischengespeichert' || x.ablage === 'abgelegt'));
+}
+/* v7350 · Baulasten eines Vorgangs (für quickcheck_auswertung mit einlesen_vorgang): je Datei der Art baulasten die Liste aus leseEine.
+   Ältere Vorgänge ohne Liste (vor v7350 gelesen) → null mit Hinweis „noch einmal hochladen“. */
+async function baulastenVorgang(userId, vorgangId) {
+  const v = await _vorgang(userId, vorgangId);
+  if (!v) return null;
+  const e = typeof v.ergebnis === 'string' ? JSON.parse(v.ergebnis) : (v.ergebnis || {});
+  const bl = (e.dateien || []).filter((x) => x && x.typ === 'baulasten' && x.gelesen);
+  if (!bl.length) return null;
+  const liste = [];
+  bl.forEach((x) => (Array.isArray(x.baulasten) ? x.baulasten : []).forEach((b) => liste.push(Object.assign({}, b, { datei: 'Datei ' + x.nr + ' (' + (x.art || 'Baulastenauskunft') + ')' }))));
+  if (!liste.length && bl.some((x) => !Array.isArray(x.baulasten))) return { liste: [], hinweis: 'Die Baulastenauskunft wurde vor v7350 gelesen. Für die Baulasten bitte noch einmal hochladen.' };
+  return { liste, schwer: liste.filter((b) => b.schwer).length };
 }
 async function vorgangUebernommen(userId, vorgangId, objektId) {
   await deps().query("UPDATE mcp_einlesen SET status = 'uebernommen', uebernommen_am = NOW(), uebernommen_objekt = $3, updated_at = NOW() WHERE id = $1 AND user_id = $2 AND status <> 'uebernommen'",
@@ -1082,6 +1152,6 @@ function fensterRouter() {
 }
 
 module.exports = { mieteAusListe, vorgangDateien, vorgangUebernommen, zwischenAufraeumen, loeschung, dateienInsObjekt, weiterText, VORGANG_TAGE, sonderumlagenVorschlag, hausgeldVorschlagDateien, fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
-  schreibwert, gleich, meaProzent, anweisungsVerdacht, seiteVon, artBestimmen, vorschlaegeEiner, zusammenfuehren, abgleich, dateiPruefen,
+  schreibwert, gleich, meaProzent, anweisungsVerdacht, seiteVon, artBestimmen, KEIN_EXPOSE_ARTEN, KEIN_EXPOSE_SICHER, baulastenAus, baulastSchwere, baulastenVorgang, vorschlaegeEiner, zusammenfuehren, abgleich, dateiPruefen,
   leseEine, textAus /* v6340 · auch services/ablageVorschlag.js */, verarbeiten, uebersicht, linkAnlegen, linkLesen, linkEinloesen, tokenForm, sha,
   unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen, _setzeDeps };

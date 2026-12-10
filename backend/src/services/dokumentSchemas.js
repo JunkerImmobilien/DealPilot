@@ -614,7 +614,7 @@ const SCHEMATA = {
       '  "auskunft_datum": string DD.MM.JJJJ,',
       '  "behoerde": string (untere Bauaufsicht / Stadt / Kreis),',
       '  "keine_baulasten": boolean (true, wenn die Auskunft ausdruecklich sagt, dass keine Baulasten eingetragen sind),',
-      '  "baulasten": [{"blatt": string, "lfd_nr": string, "art": string (z. B. Abstandsflaechenbaulast, Stellplatzbaulast, Zufahrts-/Wegebaulast, Vereinigungsbaulast, Leitungsbaulast, Anbaubaulast), "rolle": "belastet"|"beguenstigt"|null (ist DIESES Grundstueck belastet oder beguenstigt), "inhalt": string (1-2 Saetze Klartext: was darf/muss auf welcher Flaeche), "eingetragen_am": string|null}]',
+      '  "baulasten": [{"blatt": string, "lfd_nr": string, "art": string (z. B. Abstandsflaechenbaulast, Stellplatzbaulast, Zufahrts-/Wegebaulast, Vereinigungsbaulast, Leitungsbaulast, Anbaubaulast), "rolle": "belastet"|"beguenstigt"|null (ist DIESES Grundstueck belastet oder beguenstigt), "inhalt": string (1-2 Saetze Klartext: was darf/muss auf welcher Flaeche), "eingetragen_am": string|null, "flurstueck_belastet": string|null (Nummer des belasteten Flurstuecks), "flurstueck_beguenstigt": string|null (Nummer des beguenstigten Flurstuecks, v7350)}]',
       '}'
     ]
   },

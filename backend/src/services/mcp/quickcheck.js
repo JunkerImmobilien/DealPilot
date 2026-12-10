@@ -51,6 +51,8 @@ const STANDARD = {
   /* v6170 · Mietannahme, die akquise_expose am Vorgang gespeichert hat (nur eigener Vorgang) */
   /* v7310 · Mieterliste eines Einlese-Vorgangs → Leerstand und Mieten je Wohnung (mcp/qcMieten.js, Kern wie mietpotenzial_objekt) */
   mietenVorgang: (ctx, id, e) => require('./qcMieten').fuerQuickcheck(ctx, id, e),
+  /* v7350 · Baulasten des Einlese-Vorgangs (Baulastenauskunft), als Hinweis bzw. Risiko vor der Übernahme */
+  baulastenVorgang: (ctx, id) => require('./dokumente').baulastenVorgang(ctx.userId, id),
   /* v7330 · Mieterliste eines eigenen gespeicherten Objekts (objekt_id) → Bestand und Neuvermietung getrennt, nur bei Leerstand */
   mietenObjekt: async (ctx, id) => {
     const r = await require('./mieterhoehung').rechnen(ctx, id);
@@ -478,6 +480,19 @@ async function quickcheck_auswertung(ctx, args, opt) {
         + 'Auf „Welche Mieten habe ich im Schnitt?“ mietpotenzial_objekt mit einlesen_vorgang (Tabelle, Balken, CSV).';
     } else if (mv && mv.hinweis) erg0.mieten_je_wohnung = { gelesen: false, hinweis: mv.hinweis };
   }
+  /* v7350 · Baulasten aus der Baulastenauskunft des Vorgangs: rechnen nicht mit (Dafür/Dagegen bleiben die der App), stehen als Hinweis
+     bzw. Risiko daneben, schwere zuerst. Herkunft je Eintrag „aus der Baulastenauskunft“. */
+  if (mietVorgang && _deps.baulastenVorgang) {
+    let bl = null;
+    try { bl = await _deps.baulastenVorgang(ctx, mietVorgang); } catch (e) { bl = null; }
+    if (bl && bl.liste && bl.liste.length) {
+      const rang = { hoch: 0, mittel: 1, niedrig: 2 };
+      erg0.baulasten = bl.liste.slice().sort((p, q) => (rang[p.schwere] != null ? rang[p.schwere] : 1) - (rang[q.schwere] != null ? rang[q.schwere] : 1)).map((b) => ({ art: b.art, blatt: b.blatt, rolle: b.rolle,
+        schwere: b.schwere, schwer: !!b.schwer, flurstueck_belastet: b.flurstueck_belastet, flurstueck_beguenstigt: b.flurstueck_beguenstigt, inhalt: b.inhalt,
+        herkunft: 'aus der Baulastenauskunft, ' + b.datei }));
+      erg0.hinweis += ' Baulasten: nenne baulasten[] (schwere zuerst, „Baulast schwer“ wörtlich) mit Herkunft. Sie rechnen nicht mit.';
+    } else if (bl && bl.hinweis) erg0.baulasten_hinweis = bl.hinweis;
+  }
   return erg0;
 }
 
@@ -499,7 +514,8 @@ function potTeile(T) {
   const B = T.bestand, L = T.leer, G = T.gesamt;
   return {
     bestand: { gerechnet: B.quelle === 'wohnungen' ? 'je Wohnung aus der Mieterliste (Mietleiter)' : 'Hausebene, nur die vermietete Fläche',
-      ist_monat: B.ist_monat, in_drei_jahren_monat: Math.round((G.heute_monat + B.plus_monat) * 100) / 100, plus_monat: B.plus_monat,
+      /* v7350 · Bestand heute plus Erhöhung (vorher Miete heute plus Erhöhung: nach „Neu rechnen“ mit der leeren Wohnung 4.323 statt 3.723 €) */
+      ist_monat: B.ist_monat, in_drei_jahren_monat: Math.round((B.ist_monat + B.plus_monat) * 100) / 100, plus_monat: B.plus_monat,
       flaeche_m2: B.flaeche_m2, einheiten: B.wohnungen || undefined },
     neuvermietung_leer: { einheiten: L.einheiten.length ? L.einheiten : undefined, flaeche_m2: L.flaeche_m2, satz_qm: L.satz_qm, monat: L.ziel_monat,
       schon_in_der_miete_monat: L.heute_monat > 0 ? L.heute_monat : undefined, plus_monat: L.plus_monat, mietpreisbremse: L.bremse_gilt },
@@ -639,6 +655,9 @@ function markdown(e) {
   if (e.kaufpreis_fuer_cashflow) t += '**Kaufpreis für ' + e.kaufpreis_fuer_cashflow.ziel_cashflow_monat + ' € Cashflow im Monat:** ' + e.kaufpreis_fuer_cashflow.text + '\n\n';   /* v7230 */
   if (e.leerstand && e.leerstand.length) t += '**Leerstand**\n' + e.leerstand.map((x) => '- ' + x.text + (x.frage ? ' ' + x.frage : '')).join('\n') + '\n\n';   /* v7310 */
   if (e.mieten_je_wohnung && e.mieten_je_wohnung.schnitt_text) t += '**Mieten je Wohnung:** ' + e.mieten_je_wohnung.schnitt_text + ' Tabelle, Balken und CSV: mietpotenzial_objekt mit einlesen_vorgang.\n\n';
+  if (e.baulasten && e.baulasten.length) t += '**Baulasten (aus der Baulastenauskunft)**\n' + e.baulasten.map((b) => '- ' + (b.schwer ? 'Baulast schwer: ' : 'Baulast: ') + b.art
+    + (b.blatt ? ' (Blatt ' + b.blatt + ')' : '') + (b.rolle === 'beguenstigt' ? ', zugunsten dieses Grundstücks' : b.rolle === 'belastet' ? ', belastet dieses Grundstück' : '')
+    + (b.inhalt ? '. ' + b.inhalt : '') + ' (' + b.herkunft + ')').join('\n') + '\n\n';   /* v7350 */
   if (e.annahmen.length) t += '**Annahmen**\n' + e.annahmen.map((x) => '- ' + x).join('\n') + '\n\n';
   if (e.entfaellt.length) t += '**Nicht in dieser Auswertung**\n' + e.entfaellt.map((x) => '- ' + x).join('\n');
   return t.trim();
@@ -660,7 +679,8 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   verkehrswert_objekt: { type: ['object', 'null'] },   /* marktvergleich-2 */
   zielrendite: { type: ['object', 'null'], properties: { pct: N, lageklasse: S, lageklasse_herkunft: S, ziel_herkunft: S, text: S } },   /* v7340 */
   kaufpreis_fuer_cashflow: { type: ['object', 'null'] },   /* v7230 */
-  leerstand: { type: ['array', 'null'] }, mieten_je_wohnung: { type: ['object', 'null'] }   /* v7310 */
+  leerstand: { type: ['array', 'null'] }, mieten_je_wohnung: { type: ['object', 'null'] },   /* v7310 */
+  baulasten: { type: ['array', 'null'] }, baulasten_hinweis: S   /* v7350 */
 } };
 
 const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung', uri: UI_URI,

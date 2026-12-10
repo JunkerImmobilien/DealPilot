@@ -1186,6 +1186,15 @@ async function bremseLauf(feld, mfh) {
   wahr('W18 Gegenprobe: ohne Leerstand kein teile, mit Leerstand andere Stufe 2 als vorher', !v0.mp.teile && v1.mp.nkm_3j !== v0.mp.nkm_3j && v3.mp.nkm_3j !== v0.mp.nkm_3j);
   /* W19 · Gegenprobe gegen die alte Datei: sie kennt wohnungen nicht, rechnet weiter 4.351 € */
   if (altQuelle) { const cA = kontext(altQuelle); const a = voll(cA.QcAuswertung, cA.DpMietpotenzial, basisI, { wohnungen: W }); gleich('W19 Gegenprobe: alte Datei ignoriert die Mieterliste (4.351 €)', Math.round(a.mp.nkm_3j), 4351); }
+  /* W21 · v7350 · Befund beim Dreh: nach „Neu rechnen“ (Miete heute 4.260,48 mit der leeren Wohnung) zeigte „Bestand in 3 Jahren“ 4.323 statt
+     3.723 €, weil die Zeile Miete heute plus Erhöhung rechnete. Jetzt Bestand heute plus Erhöhung, vor und nach dem Neurechnen gleich. */
+  const bB = (v) => v.B.potenzial.balken.filter((b) => b.t === 'Bestand in 3 Jahren')[0];
+  gleich('W21 v7350 Bestand in 3 Jahren vor und nach „Neu rechnen“ 3.723 €, mit leer 4.323 €', [Math.round(bB(v1).v), Math.round(bB(v2).v), Math.round(v2.mp.teile.gesamt.ziel_monat), Math.round(v2.mp.teile.leer.ziel_monat)],
+    [3723, 3723, 4323, 600]);
+  wahr('W22 v7350 Text nach „Neu rechnen“: Bestand bis 3.723 €, zusammen 4.323 €, Plus des Balkens gegen den Bestand (+2 %)',
+    /Bestand \(7 vermietete Einheiten[^)]*\): bis <b>3\.723 €<\/b>/.test(v2.B.potenzial.text) && /Zusammen: <b>4\.323 €/.test(v2.B.potenzial.text) && bB(v2).plus === '+2 %');
+  wahr('W23 v7350 Gegenprobe: die alte Zeile (Miete heute plus Erhöhung) ergäbe nach dem Neurechnen 4.323 €, also ein anderes Ergebnis',
+    Math.round(4260.48 + v2.mp.teile.bestand.plus_monat) === 4323 && Math.round(bB(v2).v) !== 4323);
   /* W20 · der gespiegelte Kern im Backend ist dieselbe Datei */
   const sp = path.join(WURZEL, 'backend/src/generated/rechenkerne/qc-auswertung.js');
   wahr('W20 Backend-Spiegel enthält teileLeerstand (rechenkerne-spiegeln gelaufen)', fs.existsSync(sp) && /function teileLeerstand/.test(fs.readFileSync(sp, 'utf8')));

@@ -634,12 +634,15 @@
     var de2 = function (x) { return Number(x).toFixed(2).replace('.', ','); };
     var m2 = function (x) { return String(Math.round(x * 100) / 100).replace('.', ',') + ' m²'; };
     var jahr = function (x) { return e0(x * 12); };
-    var bal = [{ c: 'ist', t: 'Ist heute', v: wohn }, { c: 'soll', t: 'Bestand in 3 Jahren', v: wohn + Bs.plus_monat },
+    /* v7350 · Bestand in 3 Jahren = Bestand heute plus Erhöhung, NIE die Miete heute plus Erhöhung: nach „Neu rechnen“ trägt die Miete
+       heute die leere Wohnung schon (Lindenallee 14: 3.660 + 600 = 4.260), und die Zeile zeigte 4.323 statt 3.723. */
+    var bestand3 = Math.round((Bs.ist_monat + Bs.plus_monat) * 100) / 100;
+    var bal = [{ c: 'ist', t: 'Ist heute', v: wohn }, { c: 'soll', t: 'Bestand in 3 Jahren', v: bestand3, basis: Bs.ist_monat },
       { c: 'markt', t: 'mit Neuvermietung leer', v: G.ziel_monat }];
     var alle = T.alle_neu_monat != null ? T.alle_neu_monat : (kette ? neuMon : null);
     if (alle != null && alle > G.ziel_monat + 1) bal.push({ c: 'markt', t: 'Neuvermietung aller Einheiten', v: alle });
     var max = Math.max.apply(null, bal.map(function (b) { return b.v; }));
-    bal.forEach(function (b) { b.wert = e0(b.v); b.plus = b.c !== 'ist' ? '+' + Math.round((b.v / wohn - 1) * 100) + ' %' : ''; b.hoehe = Math.max(10, Math.round(b.v / max * 90)); });
+    bal.forEach(function (b) { b.wert = e0(b.v); b.plus = b.c !== 'ist' ? '+' + Math.round((b.v / (b.basis > 0 ? b.basis : wohn) - 1) * 100) + ' %' : ''; b.hoehe = Math.max(10, Math.round(b.v / max * 90)); });
     var wo = Bs.quelle === 'wohnungen'
       ? (Bs.wohnungen ? Bs.wohnungen + ' vermietete Einheiten' : 'vermietete Einheiten') + (Bs.flaeche_m2 > 0 ? ', ' + m2(Bs.flaeche_m2) : '')
       : 'vermietete Fläche ' + m2(Bs.flaeche_m2);
@@ -647,7 +650,7 @@
       : (Bs.grund === 'kappung' ? 'begrenzt durch die Kappungsgrenze von ' + mp.kapp.pct + ' %' : (kette ? 'begrenzt durch die Vergleichsmiete' : 'begrenzt durch die Marktmiete'));
     var leerWo = L.einheiten.length ? L.einheiten.map(function (x) { return 'Wohnung ' + (x.nr || '') + (x.wfl_m2 ? ' (' + m2(x.wfl_m2) + ')' : ''); }).join(' und ') : 'leere Fläche ' + m2(L.flaeche_m2);
     var br = L.bremse_gilt === true ? 'Mietpreisbremse, höchstens Vergleichsmiete plus 10 %' : L.bremse_gilt === false ? 'frei vereinbar, am Ort gilt keine Mietpreisbremse' : 'Mietpreisbremse bitte prüfen';
-    var text = 'Bestand (' + wo + '): ' + (Bs.plus_monat > 0.5 ? 'bis <b>' + e0(wohn + Bs.plus_monat) + '</b> in drei Jahren (+' + e0(Bs.plus_monat) + ' im Monat), ' + grundB + '. '
+    var text = 'Bestand (' + wo + '): ' + (Bs.plus_monat > 0.5 ? 'bis <b>' + e0(bestand3) + '</b> in drei Jahren (+' + e0(Bs.plus_monat) + ' im Monat), ' + grundB + '. '
         : 'keine Erhöhung in drei Jahren, ' + grundB + '. ')
       + 'Leer (' + leerWo + '): Neuvermietung ' + (L.satz_qm ? 'zu ' + de2(L.satz_qm) + ' €/m² ' : '') + '= <b>' + e0(L.ziel_monat) + '</b> im Monat (' + br + ')'
       + (L.heute_monat > 0.5 ? ', davon ' + e0(L.heute_monat) + ' schon in deiner Miete' : '') + '. '

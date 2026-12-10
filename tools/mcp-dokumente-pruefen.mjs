@@ -239,6 +239,73 @@ ok(/vorschau\.sperre\('mcp'\)/.test(lies('backend/src/services/mcp/dokumente.js'
     'v7330a Mietvertrag unverändert, Exposé zieht keine Liste heran');
 }
 
+/* ── v7350 · Befunde beim Dreh „Quick-Check mit Unterlagen in Claude“ (erfundene Musterdaten) ── */
+{
+  D._setzeDeps(null);
+  /* 1 · Mietaufstellung mit „Anlage zum Exposé“ im Kopf */
+  const MIETAUFST = 'Musterverwaltung\nMietaufstellung\nMehrfamilienhaus Musterweg 3, 32052 Herford · 6 Wohneinheiten · Stand: 01.10.2026\n'
+    + 'Anlage zum Exposé MU-2026-1\nWE Lage Fläche m² Zi. Mieter Kaltmiete Mietbeginn letzte Mieterhöhung\n'
+    + '1 EG links 64 2 vermietet 512,00 01.04.2019 01.05.2024\n2 EG rechts 70 3 vermietet 560,00 01.07.2020 —\n3 OG links 64 2 leer seit 09/2026\n'
+    + 'Summe Nettokaltmiete Ist-Miete Mieterliste Mietrückstände keine\n';
+  const EXPO = 'Exposé · Objekt-Nr. MU-2026-1\nKapitalanlage Mehrfamilienhaus Musterweg 3, 32052 Herford\nKaufpreis 690.000 €\nWohnfläche 412 m²\n'
+    + 'Ist-Miete p. a. 28.400 €, Mieterliste und Mietaufstellung auf Anfrage\nEnergieausweis: Verbrauchsausweis, Endenergie 128 kWh, Klasse D, Erdgas\n'
+    + 'Eigentümerversammlung 2026 ohne Sonderumlage, Protokolle liegen vor\n';
+  const erkM = require(B('services/dokumentSchemas.js')).klassifiziere(MIETAUFST, 'Scan.pdf');
+  ok(erkM.typ === 'mietaufstellung' && erkM.sicherheit >= D.KEIN_EXPOSE_SICHER && /expos/i.test(MIETAUFST.slice(0, 1500)),
+    'v7350 Muster-Mietaufstellung: Klassifizierer sicher (' + erkM.sicherheit + ' ≥ ' + D.KEIN_EXPOSE_SICHER + '), Exposé-Wort im Kopf');
+  ok(D.artBestimmen(MIETAUFST, 'Scan.pdf').typ === 'mietaufstellung' && D.artBestimmen(MIETAUFST, 'Mietaufstellung Musterweg 3.pdf').typ === 'mietaufstellung',
+    'v7350 Mietaufstellung mit „Anlage zum Exposé“ im Kopf wird als Mietaufstellung gelesen (neutraler und sprechender Name)');
+  ok(D.artBestimmen(EXPO, 'Scan.pdf').typ === 'expose' && D.artBestimmen(EXPO, 'Expose Musterweg 3.pdf').typ === 'expose', 'v7350 Gegenprobe: das Exposé bleibt Exposé');
+  ok(D.artBestimmen(MIETAUFST, 'Expose Anlage.pdf').typ === 'expose', 'v7350 Gegenprobe: „Exposé“ im Dateinamen bleibt stärker');
+  ok(D.KEIN_EXPOSE_ARTEN.indexOf('energieausweis') < 0 && D.KEIN_EXPOSE_ARTEN.indexOf('mietaufstellung') >= 0 && D.KEIN_EXPOSE_SICHER === 0.85,
+    'v7350 Liste ohne Exposé-Themen (energieausweis), Schwelle 0,85 (gemessen: Mietaufstellung ohne Namen 0,89, Exposé höchstens 0,67)');
+  /* Testunterlagen (nur, wenn auf diesem Rechner vorhanden): die echte Datei über pdftotext wie im Image */
+  const TU = 'G:/Meine Ablage/DealPilot/Testunterlagen/Lindenallee-14-Herford';
+  if (fs.existsSync(TU)) {
+    const txt = (f) => { const r = spawnSync('pdftotext', ['-q', '-enc', 'UTF-8', '-l', '40', path.join(TU, f), '-']); return r.status === 0 ? String(r.stdout) : ''; };
+    const m = txt('02 Mietaufstellung Lindenallee 14.pdf'), e = txt('01 Expose Lindenallee 14.pdf');
+    if (m && e) ok(D.artBestimmen(m, 'Scan.pdf').typ === 'mietaufstellung' && D.artBestimmen(m, '02 Mietaufstellung Lindenallee 14.pdf').typ === 'mietaufstellung'
+      && D.artBestimmen(e, 'Scan.pdf').typ === 'expose' && D.artBestimmen(e, '01 Expose Lindenallee 14.pdf').typ === 'expose', 'v7350 Testunterlagen Lindenallee 14: Mietaufstellung und Exposé richtig erkannt');
+  }
+  /* 2 · Baulasten */
+  const EXT = { keine_baulasten: false, baulasten: [
+    { blatt: '11', lfd_nr: '1', art: 'Abstandsflächenbaulast', rolle: 'belastet', inhalt: 'Streifen von 2 m an der Ostgrenze ist freizuhalten.', flurstueck_belastet: '100', flurstueck_beguenstigt: '101' },
+    { blatt: '12', lfd_nr: '1', art: 'Stellplatzbaulast', rolle: 'beguenstigt', inhalt: 'Zwei Stellplätze auf Flurstück 102 für dieses Gebäude.' },
+    { blatt: '13', lfd_nr: '1', art: 'Zufahrts-, Geh- und Leitungsbaulast', rolle: 'belastet', inhalt: 'Zufahrt zugunsten [Name 1] quer über das Grundstück, Stellplätze S1 bis S2 sind aufzugeben.', flurstueck_belastet: '100', flurstueck_beguenstigt: '103' },
+    { blatt: '14', lfd_nr: '1', art: 'Vereinigungsbaulast', rolle: 'belastet', inhalt: 'Anbauten und Aufstockung sind nicht genehmigungsfähig.' }] };
+  const bl = D.baulastenAus(EXT);
+  ok(bl.liste.map((b) => b.schwere).join(',') === 'mittel,niedrig,hoch,hoch' && bl.liste.filter((b) => b.schwer).length === 2,
+    'v7350 Baulast schwer erkannt: Zufahrt/Geh/Leitung und Vereinigung hoch, Abstandsfläche mittel, begünstigende Stellplatzbaulast Hinweis');
+  ok(bl.risiken.every((r) => /aus der Baulastenauskunft/.test(r.beschreibung) && r.herkunft === 'aus der Baulastenauskunft')
+    && /^Baulast schwer: Zufahrts-, Geh- und Leitungsbaulast \(Blatt 13\/1\), belastet dieses Grundstück$/.test(bl.risiken[2].titel)
+    && /Belastet: Flurstück 100\. Begünstigt: Flurstück 103\./.test(bl.risiken[2].beschreibung) && /\[Name 1\]/.test(bl.risiken[2].beschreibung),
+    'v7350 Risiko je Baulast: Art, Blatt, Rolle, belastetes und begünstigtes Flurstück, Platzhalter unverändert, Herkunft');
+  ok(D.baulastSchwere({ art: 'Zufahrtsbaulast', rolle: 'beguenstigt' }) === 'niedrig' && D.baulastSchwere({ art: 'Abstandsflächenbaulast', rolle: 'belastet' }) === 'mittel',
+    'v7350 Gegenprobe: Zufahrt zugunsten dieses Grundstücks ist nicht schwer, Abstandsfläche allein nicht schwer');
+  ok(D.baulastenAus({ keine_baulasten: true, baulasten: [] }).keine === true && D.baulastenAus({}).risiken.length === 0, 'v7350 Gegenprobe: keine Baulasten, kein Risiko erfunden');
+  let kiArt = null;
+  D._setzeDeps({ pdfText: async () => 'Auskunft aus dem Baulastenverzeichnis\nBaulastenblatt Baulast Baulastenverzeichnis Untere Bauaufsichtsbehörde\n' + 'x'.repeat(80),
+    ocrPdf: async () => ({ roh: '' }), ki: { mitKontext: (c, fn) => fn() },
+    openai: { extractExpose: async () => ({ success: true, extracted: {} }), extractDokument: async (t, typ) => { kiArt = typ; return { success: true, extracted: EXT }; } } });
+  const rb = await D.leseEine({ name: 'Baulastenauskunft.pdf', mime: 'application/pdf', puffer: Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(200, 32)]) });
+  D._setzeDeps(null);
+  ok(kiArt === 'baulasten' && rb.gelesen && rb.baulasten.length === 4 && rb.risiken.filter((r) => /^Baulast schwer/.test(r.titel)).length === 2,
+    'v7350 leseEine: Baulastenauskunft trägt baulasten und Risiken (vorher gelesen, aber ohne Risiko)');
+  const AK = require(B('services/mcp/akquise.js'));
+  const u = AK.unterlagenAuswertung([Object.assign({ nr: 9, art: 'Baulastenauskunft', gelesen: true }, { risiken: rb.risiken })]);
+  ok(/Risiko: Baulast schwer: Zufahrts-, Geh- und Leitungsbaulast \(Blatt 13\/1\), belastet dieses Grundstück, laut Datei 9 \(Baulastenauskunft\)\./.test(u.text) && u.risiken[0].schwere === 'hoch',
+    'v7350 akquise_expose (chancen_und_risiken): schwere Baulast mit Fundstelle vor der Übernahme');
+  /* 3 · Sonderumlage vor heute ist keine kommende Belastung (Befund Flachdach 42.000 €, fällig 01.03.2026) */
+  const su = (f, j) => ({ nr: 7, art: 'WEG-Protokoll', gelesen: true, sonderumlagen: [{ zweck: 'Flachdach', betrag_gesamt_eur: 42000, jahr: j, faellig: f, status: 'beschlossen' }] });
+  const heute = new Date('2026-12-10T12:00:00Z');
+  const u1 = AK.unterlagenAuswertung([su('01.03.2026', 2026)], { heute }), u2 = AK.unterlagenAuswertung([su('01.03.2027', 2027)], { heute });
+  ok(u1.sonderumlagen[0].vergangen === true && /war am 01\.03\.2026 fällig, liegt vor heute und ist keine kommende Belastung/.test(u1.text),
+    'v7350 Sonderumlage fällig vor heute als vergangen markiert');
+  ok(!u2.sonderumlagen[0].vergangen && !/vor heute/.test(u2.text) && !AK.unterlagenAuswertung([su(null, 2026)], { heute }).sonderumlagen[0].vergangen,
+    'v7350 Gegenprobe: Fälligkeit 2027 und laufendes Jahr ohne Datum bleiben kommend');
+  ok(!/[–;]/.test(u.text + u1.text + bl.risiken.map((r) => r.titel + r.beschreibung).join(' ')), 'v7350 Texte ohne – und ;');
+}
+
 /* ── B · --live ── */
 if (process.argv.includes('--live')) {
   const server = 'root@116.203.214.11';

@@ -184,6 +184,28 @@ for (const f of REF.faelle) {
   ok(!!t && t.bestand.plus_monat === 63 && t.neuvermietung_leer.monat === 600.48 && t.gesamt.plus_monat > 600, 'v7330 mit leerer Wohnung: teile Bestand +63, leer 600,48, zusammen ' + (t && t.gesamt.plus_monat));
   ok(!!mit && schemaFehler(eintrag.outputSchema, mit).length === 0 && /\| Neuvermietung leer \|/.test(r.content[0].text), 'v7330 passt zum outputSchema, Tabelle Bestand, Neuvermietung leer, zusammen im Text');
   ok(!ref.mietpotenzial || !ref.mietpotenzial.teile, 'v7330 Gegenprobe: ohne Mieterliste kein teile');
+  /* v7350 · nach „Neu rechnen“ (Nettokaltmiete mit der leeren Wohnung, 3.660 + 600,48) zeigte die Zeile Bestand · in 3 Jahren 4.323 statt 3.723 € */
+  QC._setzeDeps(Object.assign({}, basisDeps, { mietenObjekt: async () => W }));
+  const rN = await ruf('quickcheck_auswertung', Object.assign({}, a, { nettokaltmiete_monat: 4260.48 })), tN = rN.structuredContent.mietpotenzial && rN.structuredContent.mietpotenzial.teile;
+  ok(!!tN && Math.round(tN.bestand.in_drei_jahren_monat) === 3723 && Math.round(tN.neuvermietung_leer.monat) === 600 && Math.round(tN.gesamt.in_drei_jahren_monat) === 4323
+    && Math.round(t.bestand.in_drei_jahren_monat) === 3723, 'v7350 Tabelle vor und nach „Neu rechnen“: Bestand 3.723, leer 600, zusammen 4.323 € ' + (tN && [tN.bestand.in_drei_jahren_monat, tN.gesamt.in_drei_jahren_monat]));
+  ok(/\| Bestand \| 3\.660 € \| 3\.723 € \| \+63 € \|/.test(rN.content[0].text) && /\| Zusammen \| 4\.260 € \| 4\.323 € \|/.test(rN.content[0].text), 'v7350 Text-Tabelle: Bestand 3.660 → 3.723, zusammen 4.260 → 4.323');
+  ok(!!tN && Math.round(tN.gesamt.heute_monat + tN.bestand.plus_monat) === 4323 && Math.round(tN.bestand.in_drei_jahren_monat) !== 4323, 'v7350 Gegenprobe: die alte Formel (Miete heute plus Erhöhung) ergäbe 4.323 €');
+  /* v7350 · Baulasten aus der Baulastenauskunft des Vorgangs (erfundene Musterdaten) */
+  const BL = [{ art: 'Abstandsflächenbaulast', blatt: '11/1', rolle: 'belastet', schwere: 'mittel', schwer: false, inhalt: 'Streifen an der Ostgrenze freihalten.', datei: 'Datei 9 (Baulastenauskunft)' },
+    { art: 'Zufahrtsbaulast', blatt: '22/1', rolle: 'belastet', schwere: 'hoch', schwer: true, flurstueck_belastet: '100', flurstueck_beguenstigt: '101', inhalt: 'Zufahrt für [Name 1] quer über das Grundstück.', datei: 'Datei 9 (Baulastenauskunft)' }];
+  const aV = Object.assign(argumente(REF.faelle[0].inputs), { einlesen_vorgang: '11111111-2222-4333-8444-555555555555' });
+  QC._setzeDeps(Object.assign({}, basisDeps, { mietenVorgang: async () => null, baulastenVorgang: async () => ({ liste: BL, schwer: 1 }) }));
+  const rB = await ruf('quickcheck_auswertung', aV), eB = rB.structuredContent;
+  QC._setzeDeps(Object.assign({}, basisDeps, { mietenVorgang: async () => null, baulastenVorgang: async () => null }));
+  const eO = (await ruf('quickcheck_auswertung', aV)).structuredContent;
+  QC._setzeDeps(Object.assign({}, basisDeps));
+  ok(!!eB.baulasten && eB.baulasten.length === 2 && eB.baulasten[0].schwer === true && /aus der Baulastenauskunft, Datei 9/.test(eB.baulasten[0].herkunft)
+    && /Baulast schwer: Zufahrtsbaulast \(Blatt 22\/1\), belastet dieses Grundstück/.test(rB.content[0].text) && /\[Name 1\]/.test(rB.content[0].text),
+    'v7350 Baulasten im Quick-Check: schwere zuerst, „Baulast schwer“, Herkunft aus der Baulastenauskunft, Platzhalter unverändert') || console.log('        ' + JSON.stringify(eB.baulasten).slice(0, 300) + ' | ' + (rB.content[0].text.match(/Baulasten[^]*?\n\n/) || [''])[0].slice(0, 300));
+  ok(schemaFehler(eintrag.outputSchema, eB).length === 0 && JSON.stringify([eB.ersteinschaetzung.score, eB.dagegen, eB.zielkaufpreis]) === JSON.stringify([eO.ersteinschaetzung.score, eO.dagegen, eO.zielkaufpreis]),
+    'v7350 Baulasten rechnen nicht mit (Score, Dagegen, Zielkaufpreis gleich), outputSchema passt');
+  ok(!eO.baulasten && !/Baulast/.test((await ruf('quickcheck_auswertung', argumente(REF.faelle[0].inputs))).content[0].text), 'v7350 Gegenprobe: ohne Baulastenauskunft keine Baulast im Ergebnis');
 }
 
 /* ── 6 · v7340 · Connector-Zielkaufpreis == App-Zielkaufpreis am selben Eingabesatz ──

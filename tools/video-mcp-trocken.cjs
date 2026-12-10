@@ -58,12 +58,9 @@ const pool = P.pool || P.default || null;
   const DOK = require('./src/services/mcp/dokumente');
   let ablageN = 0;
   const echteAblage = require('./src/services/dateiAblage');
-  /* FIX_MIETAUFSTELLUNG=1 (nur im Speicher, nur dieser Lauf): Befund 10.12.2026 — die Mietaufstellung der Testunterlagen trägt im Kopf
-     „Anlage zum Exposé …“, artBestimmen() nimmt dann „expose“ VOR dem Klassifizierer (mietaufstellung, Sicherheit 1), die Mieterliste
-     wird nie gelesen. Mit dem Schalter gilt ein sicherer Klassifizierer-Treffer mietaufstellung vor dem Exposé-Kopf. Ohne Schalter: Staging-Code. */
-  const fix = process.env.FIX_MIETAUFSTELLUNG === '1' ? { einzelcheck: Object.assign(Object.create(require('./src/services/einzelcheck')), {
-    istWertbericht: function (text, name, erk) { if (erk && erk.typ === 'mietaufstellung' && erk.sicherheit >= 0.9) return true; return require('./src/services/einzelcheck').istWertbericht(text, name, erk); } }) } : {};
-  DOK._setzeDeps(Object.assign(fix, { ablage: { ablegen: async (uid, o) => ({ id: 'trocken-' + (++ablageN), ordner: echteAblage.ordnerAus ? echteAblage.ordnerAus(o && o.meta && o.meta.art || '') : null, doppelt: false }),
+  /* v7350 · die Umgehung FIX_MIETAUFSTELLUNG (Dreh 10.12.2026) ist entfallen: artBestimmen() nimmt einen sicheren Treffer der
+     Mietaufstellung jetzt selbst vor dem Exposé-Wort im Text. */
+  DOK._setzeDeps(Object.assign({}, { ablage: { ablegen: async (uid, o) => ({ id: 'trocken-' + (++ablageN), ordner: echteAblage.ordnerAus ? echteAblage.ordnerAus(o && o.meta && o.meta.art || '') : null, doppelt: false }),
     ordnerAus: echteAblage.ordnerAus, aendern: async () => null } }));
   const AKQ = require('./src/services/mcp/akquise');
   if (AKQ._setzeDeps) AKQ._setzeDeps({ einstellung: async () => false });
