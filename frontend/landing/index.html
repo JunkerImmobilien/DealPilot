@@ -68,7 +68,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 </script>
 <!-- landing-seo-7:schema-ende -->
 <link rel="stylesheet" href="landing-beispiele.css?v=landing-beispiele-2"><!-- landing-beispiele-1 · Film aus der Videothek, Beispielberichte -->
-<link rel="stylesheet" href="landing-videoband.css?v=landing-start-1"><link rel="stylesheet" href="landing-start.css?v=landing-start-1"><!-- landing-start-1 · Videoband, PDF-Schau, Million im Hero (Marcel 10.12.2026) -->
+<link rel="stylesheet" href="landing-videoband.css?v=landing-start-1"><link rel="stylesheet" href="landing-start.css?v=landing-start-3"><!-- landing-start-1 · Videoband, PDF-Schau, Million im Hero (Marcel 10.12.2026) -->
 </head><body>
 
 <svg style="display:none" aria-hidden="true">
@@ -185,8 +185,10 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
         <div><b data-zaehl>24</b><span>KPIs HINTER JEDEM SCORE</span></div>
         <div><b><span data-zaehl data-modulzahl>19</span></b><span>MODULE AN BORD</span></div>
         <div><b><i class="gr">&gt;</i><span data-zaehl data-nutzer data-umfang="nutzer_rund">880</span></b><span>REGISTRIERTE NUTZER</span></div>
-        <!-- landing-zahlen-1 · Registerstand, zieht sich aus register-stand.js nach (tools/messe-schleife-daten.mjs) -->
-        <div><b><span data-zaehl data-reg="werte_gesamt">6.517</span></b><span>AMTLICHE WERTE IM REGISTER</span></div>
+        <!-- landing-start-3 · Marcel 10.12.2026: „die 1,1 millionen datenpunkte sollen für 6517 amtliche werte im register stehen.
+             das wirkt nach mehr.“ Zahl über data-umfang (datenumfang-messen.mjs statisch, landing-zahlen.js live), nicht von Hand.
+             Die Registerzahl steht weiter als Detail in #daten und auf methodik.html. -->
+        <div><b><span data-zaehl data-umfang="amtlich_gesamt">1.100.822</span></b><span>AMTLICHE DATENPUNKTE</span></div>
         <div><b><span data-zaehl data-reg="ausschuesse">203</span></b><span>GUTACHTERAUSSCHÜSSE MIT WERTEN</span></div>
       </div>
     </div>
@@ -519,30 +521,21 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      zurück. Bei jeder Unterlage rechnet der echte Kern (DealKpis + DealScore2, geladen von dealcheck-laden.js) neu,
      der Score startet erst ab der Schwelle der App (70 % KPI-Vollständigkeit, dealscore2-ui.js _dpDs2Schwelle).
      Daten, Reihenfolge und Messung im Kopf von landing-faecher.js. -->
+<!-- landing-start-3 · Marcel 10.12.2026: „Der Schreibtisch / Leg alles hin“ mit „Das Ergebnis / Aus den Unterlagen wird dein
+     Investment-PDF“ kombinieren, „einfach dadrunter ein satz mit dem link zum Beispiel pdf“. EIN Abschnittskopf. Die Startbahn
+     endet in derselben Bühne: nach dem Abheben weichen die Unterlagen links, an ihrer Stelle läuft das Investment-PDF
+     (.n6-erg-pdf, gleiche Gitterzelle wie .n6-ablage, keine Verschiebung). Gebaut von landing-faecher.js (startbahn, ergebnisAn). -->
 <section class="sec n6-sb n6-hell" id="einlesen"><div class="wrap">
   <div class="head ctr rv"><div class="eye ctr">Der Schreibtisch · alles, was du hast</div>
-    <h2>Leg alles hin. <span class="ac">DealPilot liest jede Seite.</span></h2>
+    <h2>Leg alles hin. <span class="ac">DealPilot liest jede Seite und macht daraus dein Investment-PDF.</span></h2>
     <p>Exposé, Darlehensvertrag, Marktbericht, Energieausweis, Grundbuch, Wirtschaftsplan, Mieterliste und Objektfotos.
-      DealPilot liest alles aus, setzt jeden Wert an seine Stelle und rechnet den Score, sobald genug Kennzahlen da sind.</p></div>
+      DealPilot liest alles aus, setzt jeden Wert an seine Stelle, rechnet den Score und legt dir am Ende das Investment-PDF hin.</p></div>
   <div class="n6-zaehler" aria-hidden="true"></div>
-  <div class="n6-sb-buehne"><div class="n6-ablage"></div><div class="n6-karte"></div></div>
+  <div class="n6-sb-buehne"><div class="n6-ablage"></div><div class="n6-erg-pdf"></div><div class="n6-karte"></div></div>
   <p class="n6-sb-stand" aria-live="polite"></p>
-  <div class="n6-sb-fuss"><span class="n6-bu">Beispiel: das Mehrfamilienhaus aus dem Investment-PDF unten, mit veränderten Werten. Nach jeder Unterlage rechnet der Rechenkern von DealPilot neu, der Score startet ab 70 % der 24 Kennzahlen. Gewichtung nach dem Profil Lage-Fokus.</span>
+  <p class="n6-erg-satz">Score, Rendite, Finanzierung, Steuer und Wert auf wenigen Seiten: <a data-erg-pdf href="medien/beispiele/beispiel-investment-case.pdf" target="_blank" rel="noopener">das ganze Beispiel als PDF ansehen →</a></p>
+  <div class="n6-sb-fuss"><span class="n6-bu">Beispiel: das Mehrfamilienhaus aus dem Investment-PDF, mit veränderten Werten. Nach jeder Unterlage rechnet der Rechenkern von DealPilot neu, der Score startet ab 70 % der 24 Kennzahlen. Gewichtung nach dem Profil Lage-Fokus.</span>
     <button class="n6-knopf n6-nochmal" type="button">↻ Nochmal einlesen</button></div>
-  <!-- landing-start-1 · Marcel 10.12.2026: nach dem Score das Ergebnis, das Investment-PDF des Beispiels. Seiten aus
-       medien/beispiele/beispiel-investment-case-seite-N.webp, gebaut von landing-faecher.js (startbahn, ergebnisAn). -->
-  <div class="n6-ergebnis">
-    <div class="n6-erg-text">
-      <div class="eye">Das Ergebnis</div>
-      <h3>Aus den Unterlagen wird <span class="ac">dein Investment-PDF.</span></h3>
-      <p>Score, Rendite, Finanzierung, Steuer und Wert auf wenigen Seiten, so wie Bank und Berater es lesen wollen.
-        So sieht es aus, für dasselbe Mehrfamilienhaus wie oben.</p>
-      <ul class="n6-erg-liste"><li>Deckblatt mit Investor Deal Score</li><li>Kennzahlen mit Ampel und Rechenweg</li><li>Finanzierung, Cashflow und Steuer je Jahr</li><li>Wert mit amtlichen Daten</li></ul>
-      <p class="n6-erg-stand"><span class="warte">Erscheint, sobald der Score steht.</span><span class="fertig">Fertig erzeugt. Zum Ansehen anklicken.</span></p>
-      <a class="btn-dark n6-erg-knopf" data-erg-pdf href="medien/beispiele/beispiel-investment-case.pdf" target="_blank" rel="noopener">Beispiel-PDF öffnen →</a>
-    </div>
-    <div class="n6-erg-pdf"></div>
-  </div>
 </div></section>
 <!-- ══ IN CLAUDE UND CHATGPT ══════════════════════════════════════════
      landing-connector-1 · Marcel 07.12.2026: „Landing page, dass wir das dort auch angeben, mit irgendwie allen Funktionen.“
@@ -574,7 +567,8 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       <div class="cg-film" id="claude-film-start" data-vt-film="ueberblick-4-akquise-mit-claude" data-vorschau data-vorschau-kapitel="Grobeinschätzung in Sekunden" data-ersetzt="#claude .cg-b" hidden></div>
       <figure class="cg-b"><img src="assets/connector/portfolio.webp" width="720" height="1000" loading="lazy" alt="Ansicht Portfolio im DealPilot-Connector mit Beispieldaten"></figure>
     </div>
-    <ul class="cg-kap" data-kap-von="ueberblick-4-akquise-mit-claude" aria-label="Kapitel des Videos Akquise mit Claude"></ul>
+    <!-- landing-start-3 · Marcel 10.12.2026: Video läuft sofort, sobald es im Bild ist (auch am Handy), die Kapitel mit
+         Zeitmarken darunter sind raus (vorher ul.cg-kap data-kap-von, gefüllt von landing-videoband.js). -->
   </div>
 </div></section>
 
@@ -785,9 +779,9 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><link rel="stylesheet" href="dealcheck-reiter.css?v=dc-kompakt-1"><script src="dealcheck-reiter.js?v=dc-kompakt-1a"></script><link rel="stylesheet" href="dealcheck-glanz.css?v=dcbild2"><script src="dealcheck-glanz.js?v=dcbild2"></script><script src="dealcheck-link.js?v=einbettung-dc-1"></script><link rel="stylesheet" href="dealcheck-bilder.css?v=hc-buehne-1"><script src="dealcheck-bilder.js?v=hc-buehne-1"></script><!-- dc-bilder-1 · Bildwechsel hinter der Karte (Marcel 04.12.2026) --><!-- landing-checks-glanz-1 · Hochglanz und Boarding-Freigabe (Marcel 02.12.2026) --><!-- landing-reiter-1 · Reiter auf der Vorderseite, kurze Auswertung, nur Darstellung --><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
 <script src="dp2-live.js?v=landing-start-1"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
 <script src="landing-startbahn-beispiel.js?v=landing-start-2"></script><!-- landing-start-2 · Beispielobjekt der Startbahn, erzeugt von tools/landing-startbahn-daten.mjs -->
-<script src="landing-faecher.js?v=landing-start-2a"></script>
+<script src="landing-faecher.js?v=landing-start-3"></script>
 <script src="landing-beispiele.js?v=landing-beispiele-2"></script><!-- landing-beispiele-1 · nach dp2-live.js -->
-<script src="landing-videoband.js?v=landing-start-1"></script><!-- landing-start-1 · Videoband und Vorschau, nach dp2-live.js und landing-beispiele.js -->
+<script src="landing-videoband.js?v=landing-start-3"></script><!-- landing-start-1 · Videoband und Vorschau, nach dp2-live.js und landing-beispiele.js -->
 <script src="partner.js?v=landing-strecke-5"></script><!-- landing-strecke-1 · Aufzug der Strecke --><!-- landing-videothek-1, landing-partner-1 -->
 <!-- v1588: Zwei Funktionen, die der alten Landing schon gehoerten und
      hier gefehlt haben. Beide betreffen Geld, deshalb standen sie ganz

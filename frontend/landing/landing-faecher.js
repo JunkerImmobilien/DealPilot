@@ -993,51 +993,54 @@
       });
     }
     /* landing-start-1 · Marcel 10.12.2026: „nachdem der Dealscore durchgelaufen ist, darunter das Ergebnis zeigen: das
-       Investment-PDF des Beispiels“. Der Platz steht von Anfang an (keine Verschiebung), das PDF leuchtet erst auf,
-       wenn der Score steht, und scrollt einmal durch. */
-    var erg = $('.n6-ergebnis', host), ergSeiten = null;
+       Investment-PDF des Beispiels“.
+       landing-start-3 · Marcel 10.12.2026: beide Abschnitte kombinieren. Das PDF steht jetzt IN der Bühne, in derselben
+       Gitterzelle wie die Unterlagen (.n6-erg-pdf, CSS landing-start.css). Nach dem Abheben weichen die Unterlagen, das PDF
+       erscheint an ihrer Stelle neben der Karte und scrollt einmal durch. Die Bühne behält ihre Höhe (keine Verschiebung),
+       „Nochmal einlesen“ holt die Unterlagen zurück. Ohne Seitenbilder bleibt es bei den Unterlagen. */
+    var buehne = $('.n6-sb-buehne', host), ergPlatz = $('.n6-erg-pdf', host), ergSeiten = null, ergLaden = null;
     function ergebnisBauen() {
-      if (!erg || ergSeiten) return Promise.resolve();
-      return seitenLaden(BSP_DOK.investment.datei, 10).then(function (s) {
+      if (!ergPlatz) return Promise.resolve();
+      if (!ergLaden) ergLaden = seitenLaden(BSP_DOK.investment.datei, 10).then(function (s) {
         ergSeiten = s;
-        var platz = $('.n6-erg-pdf', erg);
-        if (!s.length) { erg.hidden = true; return; }
-        platz.innerHTML = pdfSchauHtml(BSP_DOK.investment, s, 'n6-pdf-erg');
-        $$('a[data-erg-pdf]', erg).forEach(function (a) { a.href = BSP + BSP_DOK.investment.datei + '.pdf'; });
+        if (!s.length) { ergPlatz.hidden = true; return; }
+        ergPlatz.innerHTML = pdfSchauHtml(BSP_DOK.investment, s, 'n6-pdf-erg');
+        $$('a[data-erg-pdf]', host).forEach(function (a) { a.href = BSP + BSP_DOK.investment.datei + '.pdf'; });
       });
+      return ergLaden;
     }
+    function ergebnisZeigen(an) { if (buehne && ergSeiten && ergSeiten.length) buehne.classList.toggle('erg-an', !!an); }
     function ergebnisAus() {
-      if (!erg) return;
-      erg.classList.remove('an');
-      var st = $('.n6-pdf-stapel', erg); if (st) st.style.transform = '';
-      var z = $('.n6-pdf-seite b', erg); if (z) z.textContent = '1';
+      if (buehne) buehne.classList.remove('erg-an');
+      var st = $('.n6-pdf-stapel', host); if (st) st.style.transform = '';
+      var z = $('.n6-pdf-seite b', host); if (z) z.textContent = '1';
     }
     function ergebnisAn(nr) {
-      if (!erg) return Promise.resolve();
+      if (!ergPlatz) return Promise.resolve();
       return ergebnisBauen().then(function () {
         if (nr !== lauf || !ergSeiten || !ergSeiten.length) return;
-        erg.classList.add('an');
-        var el = $('.n6-pdf-erg', erg);
-        return anim(el, [{ transform: 'translateY(30px) scale(.94)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 800, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'none' })
+        ergebnisZeigen(true);
+        var el = $('.n6-pdf-erg', ergPlatz);
+        return anim(el, [{ transform: 'translateY(24px) scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 800, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'none' })
           .then(function () { return warte(600); })
           .then(function () { if (nr === lauf) return pdfScroll(el, 2000, function () { return nr === lauf; }); });
       });
     }
-    if (erg) sichtbar(erg, function () { ergebnisBauen(); }, 0);
+    if (buehne) sichtbar(buehne, function () { ergebnisBauen(); }, 0);
     function neu() {
       var nr = ++lauf, S = {};
       ergebnisAus();
       k.leer(); FAECHER.auf(st); standText(null);
       st.docs.forEach(function (d) { $('.stempel', d).classList.remove('an'); });
       if (zl) $$('span', zl).forEach(function (s) { s.className = ''; });
-      if (!kerneDa() || !DealScore2.getPresetConfig) { k.rueckfall(); D.unterlagen.forEach(function (u, i) { markiere(i, true); }); ergebnisBauen().then(function () { if (erg) erg.classList.add('an'); }); return Promise.resolve(); }
+      if (!kerneDa() || !DealScore2.getPresetConfig) { k.rueckfall(); D.unterlagen.forEach(function (u, i) { markiere(i, true); }); ergebnisBauen().then(function () { ergebnisZeigen(true); }); return Promise.resolve(); }
       if (ruhig) {
         /* weniger Bewegung: gleich der Endstand, gerechnet wie sonst Schritt für Schritt */
         D.unterlagen.forEach(function (u, i) { u.kpi.forEach(function (x) { S[x] = 1; }); markiere(i, true); });
         st.docs.forEach(function (d) { $$('.f b', d).forEach(function (b) { if (b.dataset.wert.indexOf('erkannt') === 0) b.classList.add('ok'); }); });
         var kpf = D.unterlagen[0].felder[0]; k.kp(kpf[1]);
         var R = rechneBeispiel(S); standText(R); k.stand(R, 0); k.abheben();
-        ergebnisBauen().then(function () { if (erg) erg.classList.add('an'); });
+        ergebnisBauen().then(function () { ergebnisZeigen(true); });
         return Promise.resolve();
       }
       var kette = Promise.resolve();
