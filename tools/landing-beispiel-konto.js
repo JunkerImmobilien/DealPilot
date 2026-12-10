@@ -51,6 +51,9 @@ async function nurSetzen(aend) {
     if (typeof d.ai_lage_cache.address === 'string' && altStr) d.ai_lage_cache.address = d.ai_lage_cache.address.split(altStr).join(aend.str);
   }
   await query('UPDATE objects SET data = $2, updated_at = now() WHERE id = $1', [o.id, JSON.stringify(d)]);
+  /* Objektnummer: Spalte seq_no und data._obj_seq gehoeren zusammen (objectService), eindeutig je Konto.
+     Das Beispielkonto hat nur dieses Objekt (10.12.2026: 2026-0001 statt der Nummer des Demo-Objekts). */
+  if (aend._obj_seq) await query('UPDATE objects SET seq_no = $2 WHERE id = $1', [o.id, String(aend._obj_seq)]);
   if (process.env.FOTOS) {
     const dir = process.env.FOTOS;
     const liste = fs.readdirSync(dir).filter((f) => /\.jpe?g$/i.test(f)).sort()
