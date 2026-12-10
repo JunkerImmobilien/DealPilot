@@ -69,7 +69,10 @@ const STANDARD = {
   hochrechnung: () => require('./strategie').HOCHRECHNUNG,
   /* v7230 · Quick-Check wie die App (mcp/quickcheck.js, js/qc-auswertung.js), nur Aufruf, keine zweite Rechnung */
   qcPflicht: (q) => require('./quickcheck').pflichtPruefen(q),
-  quickcheck: (ctx, q) => require('./quickcheck').quickcheck_auswertung(ctx, q)
+  quickcheck: (ctx, q) => require('./quickcheck').quickcheck_auswertung(ctx, q),
+  /* v7270 · Hausbild (Objektfoto, Foto aus den Unterlagen, Exposé) und Angebotsmiete kostenlos */
+  hausbildObjekt: (uid, id, d) => require('./hausbild').fuerObjekt(uid, id, d),
+  hausbildVorgang: (uid, v) => require('./hausbild').fuerVorgang(uid, v)
 };
 let D = Object.assign({}, STANDARD);
 function _setzeDeps(x) { D = Object.assign({}, STANDARD, x || {}); }
@@ -322,7 +325,7 @@ function wunschEinordnen(w, m, lage) {
   else { stufe = 'markt'; text = 'Liegt über der Spanne. Ohne Mietpreisbremse bei Neuvermietung frei vereinbar, wenn der Markt sie trägt. Die Grenze liegt bei rund 120 % der ortsüblichen Miete.'; }
   return { miete_qm: w, stufe, text, vergleich: { unten_eur_qm: unten, mittel_eur_qm: mitte, oben_eur_qm: oben, neuvermietung_eur_qm: neu || null }, recht: 'Orientierung, keine Rechtsberatung.' };
 }
-function mietvergleichAus(m, zensus, wfl, wunsch, lage) {
+function mietvergleichAus(m, zensus, wfl, wunsch, lage, angebot, nurOrt) {
   const zeilen = [];
   const z = (art, titel, qm, stufe) => { if (qm > 0) zeilen.push({ art, titel, eur_qm: r2(qm), eur_monat: wfl > 0 ? r2(qm * wfl) : null, stufe: stufe || null }); };
   const v = m && m.vergleichsmiete, so = m && m.spanne_ort, inv = m && m.investor;
@@ -330,8 +333,19 @@ function mietvergleichAus(m, zensus, wfl, wunsch, lage) {
   if (v) { z('vergleich', 'Ortsübliche Vergleichsmiete, unten', v.unten_eur_qm, st); z('vergleich', 'Ortsübliche Vergleichsmiete, Mitte', v.mittel_eur_qm, st); z('vergleich', 'Ortsübliche Vergleichsmiete, oben', v.oben_eur_qm, st); }
   else if (so) { z('vergleich', 'Vergleichsmiete am Ort, unten', so.unten_eur_qm, st); z('vergleich', 'Vergleichsmiete am Ort, Median', so.mittel_eur_qm, st); z('vergleich', 'Vergleichsmiete am Ort, oben', so.oben_eur_qm, st); }
   if (zensus && zensus.available && zensus.qm > 0) z('zensus', 'Bestandsmiete laut Zensus 2022, fortgeschrieben', zensus.qm, zensus.etikett || 'amtliche Statistik');
-  zeilen.push({ art: 'markt', titel: 'Aktueller Marktdurchschnitt (Angebote)', eur_qm: null, eur_monat: null, stufe: null,
-    hinweis: 'kommt mit der Marktpreisindikation (Stufe 1), kostet Kontingent' });
+  /* v7270 · Angebotsmieten kostenlos, ohne Quellenname: „aktueller Marktdurchschnitt“ */
+  const ag = angebot && angebot.verfuegbar && zahl(angebot.median_eur_qm) > 0 ? angebot : null;
+  if (ag) {
+    const km = zahl(ag.umkreis_m) > 0 ? String(r2(ag.umkreis_m / 1000)).replace('.', ',') + ' km' : null;
+    const sp = zahl(ag.q25_eur_qm) > 0 && zahl(ag.q75_eur_qm) > 0 ? 'mittlere Hälfte ' + String(r2(ag.q25_eur_qm)).replace('.', ',') + ' bis ' + String(r2(ag.q75_eur_qm)).replace('.', ',') + ' €/m²' : null;
+    zeilen.push({ art: 'markt', titel: 'Aktueller Marktdurchschnitt (Angebotsmieten)', eur_qm: r2(ag.median_eur_qm), eur_monat: wfl > 0 ? r2(ag.median_eur_qm * wfl) : null,
+      stufe: 'aktueller Marktdurchschnitt', spanne: sp ? { unten_eur_qm: r2(ag.q25_eur_qm), oben_eur_qm: r2(ag.q75_eur_qm) } : null,
+      hinweis: ['Median aus ' + (ag.anzahl || 'mehreren') + ' Angeboten' + (km ? ' im Umkreis von ' + km : '') + (nurOrt ? ' um die Ortsmitte' : ''), sp,
+        'Angebotsmieten sind Wunschmieten bei Neuvermietung und liegen meist über den Bestandsmieten. Kostenlos, ohne Kontingent'].filter(Boolean).join('. ') + '.' });
+  } else {
+    zeilen.push({ art: 'markt', titel: 'Aktueller Marktdurchschnitt (Angebotsmieten)', eur_qm: null, eur_monat: null, stufe: null,
+      hinweis: angebot === null && !nurOrt && !(lage && lage.punkt) ? 'Ohne Anschrift oder Ort lässt sich der Marktdurchschnitt nicht messen.' : 'Für diese Lage und Wohnung gibt es gerade zu wenige Angebote für einen belastbaren Durchschnitt.' });
+  }
   if (inv) { z('investor', 'Investor-Ansatz Bestand (oberer Wert)', inv.bestand_oben_eur_qm, 'DealPilot-Hochrechnung'); z('investor', 'Investor-Ansatz Neuvermietung', inv.neuvermietung_eur_qm, 'DealPilot-Hochrechnung'); }
   if (wunsch > 0) z('wunsch', 'Deine Miete', wunsch, 'eigene Angabe');
   const recht = [];
@@ -433,19 +447,34 @@ async function wohnung_bewerten(ctx, args) {
   ]);
 
   const lat = geo && zahl(geo.lat), lon = geo && zahl(geo.lon);
+  /* v7270 · Marcel 10.12.2026: liegt ein Bild vom Haus vor, zeigt die Ansicht das Hausbild, sonst die Lagekarte */
+  let hausbild = null;
+  try { hausbild = o ? await D.hausbildObjekt(uid, o.id, d) : null; } catch (e) { hausbild = null; }
+  if (!hausbild && a.vorgang) { try { hausbild = await D.hausbildVorgang(uid, a.vorgang); } catch (e) { hausbild = null; } }
+  if (hausbild && hausbild.bild) ctx.uiMeta = Object.assign({}, ctx.uiMeta || {}, { hausbild: hausbild.bild });
+  /* v7270 · Angebotsmieten kostenlos (Marcel 10.12.2026: der Connector steht erst ab dem Investor-Plan), nur die Kennzahl */
+  let mpunkt = lat != null && lon != null ? { lat, lon } : null;
+  if (!mpunkt && (adr.plz || adr.ort)) {
+    const g2 = await D.mbJson('/geocode', { address: [adr.plz, adr.ort].filter(Boolean).join(' ') }).catch(() => null);
+    if (g2 && zahl(g2.lat) != null && zahl(g2.lon) != null) mpunkt = { lat: zahl(g2.lat), lon: zahl(g2.lon), ort: true };
+  }
+  const angebotP = mpunkt ? D.mbJson('/markt/angebotsmiete', Object.assign({ lat: String(mpunkt.lat), lon: String(mpunkt.lon), type: (ang.objart || 'ETW').toLowerCase() },
+    ang.wfl ? { area: String(ang.wfl) } : {}, ang.baujahr ? { year: String(ang.baujahr) } : {})).catch(() => null) : Promise.resolve(null);
   let karte = null;
-  if (lat != null && lon != null) {
+  if (!(hausbild && hausbild.bild) && lat != null && lon != null) {
     karte = await D.mbBild('/static-map', { lat: String(lat), lon: String(lon), zoom: '15', width: '720', height: '300', style: 'dark-matter-yellow-roads' }).catch(() => null);
     if (karte) ctx.uiMeta = Object.assign({}, ctx.uiMeta || {}, { karte });
   }
   const lage = { gemeinde: (kauf && kauf.gemeinde) || (ort && ort.einwohner && ort.einwohner.gebiet) || adr.ort || null,
     plz: adr.plz || null, ort: adr.ort || null, ags: ag.ags, punkt: lat != null ? { lat: r2(lat * 1000) / 1000, lon: r2(lon * 1000) / 1000 } : null,
     ortsteil: geo && geo.components && geo.components.district || null, karte: !!karte,
+    hausbild: hausbild && hausbild.bild ? { herkunft: hausbild.herkunft } : null,
     einwohner: ort && ort.einwohner ? { wert: ort.einwohner.wert, jahr: ort.einwohner.jahr, ebene: ort.einwohner.ebene, fuenf_jahre_pct: ort.einwohner.fuenf_jahre_pct } : null,
     mietpreisbremse: ort && ort.mietpreisbremse ? { gilt: !!ort.mietpreisbremse.gilt, bis: datumDe(ort.mietpreisbremse.bis), text: sauber(ort.mietpreisbremse.text || null) } : null,
     kappungsgrenze: ort && ort.kappung ? { pct: ort.kappung.pct, text: sauber(ort.kappung.text || null) } : null };
-  if (!lage.punkt && adr.str) lage.ohne_karte = 'Die Anschrift ließ sich nicht auf der Karte finden.';
-  if (!adr.str) lage.ohne_karte = 'Ohne Straße und Hausnummer gibt es keine Karte.';
+  if (lage.hausbild) { /* Hausbild statt Karte */ }
+  else if (!lage.punkt && adr.str) lage.ohne_karte = 'Die Anschrift ließ sich nicht auf der Karte finden.';
+  else if (!adr.str) lage.ohne_karte = 'Ohne Straße und Hausnummer gibt es keine Karte.';
 
   if (!ang.objart) rueckfragen.push({ feld: 'objektart', warum: 'Für die Kaufpreise und die Stufen. Ohne Angabe zeigt DealPilot die Kaufpreise für Eigentumswohnungen.' });
   if (!ang.wfl) rueckfragen.push({ feld: 'wohnflaeche', warum: 'Für die Vergleichsmiete der Wohnung und jede Bewertungsstufe.' });
@@ -456,7 +485,8 @@ async function wohnung_bewerten(ctx, args) {
   const stufen = stufenTeil(o, d, adr, ang, a);
   /* v7230 · Mietvergleich mit Wunschmiete und Quick-Check aus den Eckdaten */
   const wunsch = zahl(a.miete_wunsch_qm);
-  const mietvergleich = mietvergleichAus(miete, zensus, ang.wfl, wunsch > 0 && wunsch < 100 ? wunsch : null, lage);
+  const angebot = await angebotP;
+  const mietvergleich = mietvergleichAus(miete, zensus, ang.wfl, wunsch > 0 && wunsch < 100 ? wunsch : null, lage, angebot, mpunkt && mpunkt.ort);
   lage.messung = lageMessungAus(lageMess);
   const q = qcArgsAus(a, adr, ang, o);
   const qcGewollt = q.kaufpreis > 0 || q.nettokaltmiete_monat > 0 || q.hausgeld_monat > 0;
@@ -466,7 +496,7 @@ async function wohnung_bewerten(ctx, args) {
   let berichte = [];
   if (o) { try { const b = await D.berichte(uid, o.id); if (b && b.ok) berichte = (b.berichte || []).slice(-3).reverse().map((x) => ({ report_id: x.report_id, stufe: x.stufe, erstellt: datumDe(x.erstellt), wert: x.wert })); } catch (e) { berichte = []; } }
 
-  return { ok: true, art: 'bewertung', version: 'v7230', objekt_id: o ? o.id : null, objektnummer: o && d.objektnummer || null,
+  return { ok: true, art: 'bewertung', version: 'v7270', objekt_id: o ? o.id : null, objektnummer: o && d.objektnummer || null,
     gilt_fuer: adr.text, angaben: ang, lage, kauf, miete, mietvergleich, quickcheck, stufen, vorhandene_berichte: berichte.length ? berichte : undefined,
     rueckfragen, kostet: 'nichts',
     kennzeichnung: 'Orientierung aus amtlichen Daten und dem Mietspiegel, keine Wertermittlung und keine Rechtsberatung.',
@@ -492,6 +522,7 @@ function markdown(e) {
   if (l.einwohner) lz.push(['Einwohner', Number(l.einwohner.wert).toLocaleString('de-DE') + ' (' + l.einwohner.jahr + (l.einwohner.ebene === 'kreis' ? ', Kreis' : '') + ')']);
   if (l.mietpreisbremse) lz.push(['Mietpreisbremse', l.mietpreisbremse.gilt ? 'gilt' + (l.mietpreisbremse.bis ? ' bis ' + l.mietpreisbremse.bis : '') : 'gilt nicht']);
   if (l.kappungsgrenze) lz.push(['Kappungsgrenze', l.kappungsgrenze.pct + ' % in 3 Jahren']);
+  if (l.hausbild) lz.push(['Bild', l.hausbild.herkunft + ' (in der Ansicht)']);
   if (lz.length) L.push(tab(['Lage', ''], lz));
   const k = e.kauf || {};
   if (k.gefunden && k.art === 'durchschnittspreis') {
@@ -537,10 +568,10 @@ function markdown(e) {
 const ANNOT = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const WERKZEUGE = [
   { name: 'wohnung_bewerten', stufe: 'lesen', fn: wohnung_bewerten, titel: 'Wohnung bewerten', annotations: ANNOT,
-    beschreibung: 'Bewertung einer Wohnung für eine Adresse (auch NUR mit der Adresse) oder ein eigenes Objekt (id), mit Ansicht, KOSTET NICHTS: Karte der Lage, '
+    beschreibung: 'Bewertung einer Wohnung für eine Adresse (auch NUR mit der Adresse) oder ein eigenes Objekt (id), mit Ansicht, KOSTET NICHTS: Bild vom Haus (Objektfoto, Foto aus den Unterlagen oder dem Exposé) bzw. Karte der Lage, '
       + 'Mietpreisbremse und Kappungsgrenze, amtliche Kaufpreise je m² Wohnfläche als Spanne (je Baujahrsklasse bzw. Vergleichsfaktor), die ortsübliche '
       + 'Vergleichsmiete als Spanne (unten, Mitte, oben) mit ihrem Aufbau (Tabellenfeld, Zu- und Abschläge, Vergleichsmiete) bis zum Investor-Ansatz '
-      + '(oberer Wert, Neuvermietung mit Mietpreisbremse +10 %), dazu die drei Bewertungsstufen (Marktpreisindikation, erweiterte, Wertermittlung) mit '
+      + '(oberer Wert, Neuvermietung mit Mietpreisbremse +10 %), den aktuellen Marktdurchschnitt der Angebotsmieten (kostenlos), dazu die drei Bewertungsstufen (Marktpreisindikation, erweiterte, Wertermittlung) mit '
       + 'abrufbar, fehlenden Angaben und dem nächsten Aufruf. Ohne Baujahr oder Wohnfläche die Mietspanne des Ortes und Rückfragen. Mit Kaufpreis, '
       + 'Miete und Hausgeld zusätzlich der Quick-Check wie in der App (Score, Stufe, Zielkaufpreis), mit cashflow_ziel_monat der Kaufpreis für diesen '
       + 'Cashflow, mit miete_wunsch_qm die Einordnung dieser Miete (Vergleichsmiete, Zensus, Investor-Ansatz, Bremse, Kappung) und der Zielkaufpreis damit. Wann nehmen: '
@@ -571,6 +602,7 @@ const WERKZEUGE = [
       zins: { type: 'number', description: 'Sollzins in % p.a., nur wenn genannt' },
       lageklasse: { type: 'string', maxLength: 1, description: 'Lageklasse A, B oder C (Ziel der Bruttorendite aus dem Lageprofil)' },
       cashflow_ziel_monat: { type: 'number', description: 'gewünschter Cashflow vor Steuern im Monat (0 = Cashflow null): DealPilot sucht den passenden Kaufpreis mit der Quick-Check-Rechnung' },
+      vorgang: { type: 'string', maxLength: 40, description: 'v7270 · id eines Einlese-Vorgangs aus unterlagen_hochladen: Foto aus den Unterlagen bzw. dem Exposé als Bild vom Haus' },
       miete_wunsch_qm: { type: 'number', description: 'Miete je m², die der Nutzer erzielen will: wird gegen Vergleichsmiete, Bremse und Kappung eingeordnet, der Quick-Check rechnet sie zusätzlich durch' } },
       additionalProperties: false } }
 ];

@@ -27,6 +27,8 @@ h2{font-size:16px;margin-bottom:8px}
 .karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten);min-width:0;margin-bottom:12px}
 .lagebild{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--gold-lo);background:#050505;margin-bottom:12px;min-height:120px}
 .lagebild img{display:block;width:100%;height:auto;max-height:300px;object-fit:cover}
+.lagebild img.haus{height:300px}
+.lagebild .herk{position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:999px;background:rgba(5,5,5,.72);border:1px solid var(--gold-lo);color:#E8CC7A;font:600 10px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
 .lagebild .ohne{display:flex;align-items:center;justify-content:center;min-height:140px;color:#E8CC7A;font:600 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-align:center;padding:16px;
   background:radial-gradient(circle at 50% 55%,rgba(201,168,76,.28),transparent 45%),repeating-linear-gradient(0deg,transparent 0 22px,rgba(201,168,76,.08) 22px 23px),repeating-linear-gradient(90deg,transparent 0 22px,rgba(201,168,76,.08) 22px 23px)}
 .lagebild .band{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(transparent,rgba(5,5,5,.82))}
@@ -89,7 +91,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
 .zkz span,.mvz span{min-width:0;overflow-wrap:anywhere}.zkz b,.mvz b{white-space:nowrap;text-align:right}
 .zkz small,.mvz small{display:block;font-size:11px;color:var(--tx2);font-weight:400}
 .zkz.an{border-color:var(--gold);background:var(--fl2)}
-.mvz.investor{border-left:3px solid var(--gruen)}.mvz.wunsch{border-left:3px solid var(--gold)}.mvz.markt{opacity:.75}
+.mvz.investor{border-left:3px solid var(--gruen)}.mvz.wunsch{border-left:3px solid var(--gold)}.mvz.markt{border-left:3px solid var(--gold-hi)}.mvz.leer{opacity:.75}
 .einord{margin-top:10px;padding:9px 11px;border-radius:10px;border-left:3px solid var(--gold);background:var(--fl2);font-size:13px}
 .einord.ueber_grenze{border-left-color:var(--rot)}.einord.einfach,.einord.normal{border-left-color:var(--gruen)}
 .einord p{margin:4px 0 0}
@@ -104,7 +106,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
 (function () {
   'use strict';
   var host = { id: 0, offen: {}, bereit: false };
-  var stand = null, karte = null;
+  var stand = null, karte = null, hausbild = null;
   var app = document.getElementById('app');
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function zahl(x, st) { if (x == null || !isFinite(Number(x))) return ''; return Number(x).toLocaleString('de-DE', { minimumFractionDigits: st || 0, maximumFractionDigits: st == null ? 2 : st }); }
@@ -117,6 +119,8 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     if (!e || e.art !== 'bewertung') return;
     stand = e;
     if (meta && typeof meta['dealpilot/karte'] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(meta['dealpilot/karte'])) karte = meta['dealpilot/karte'];
+    /* v7270 · Hausbild (Objektfoto, Foto aus den Unterlagen, Exposé) geht vor der Lagekarte */
+    if (meta && typeof meta['dealpilot/hausbild'] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(meta['dealpilot/hausbild'])) hausbild = meta['dealpilot/hausbild'];
     var h = '<div class="marke"><i></i>DealPilot · Bewertung</div>';
     if (e.ok === false) { app.innerHTML = h + '<p class="sagen">' + esc(e.hinweis || '') + '</p>'; return; }
     var l = e.lage || {}, k = e.kauf || {}, m = e.miete || {}, a = e.angaben || {};
@@ -129,7 +133,9 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     if (l.einwohner) chips.push('<span class="chip">' + esc(zahl(l.einwohner.wert) + ' Einwohner' + (l.einwohner.ebene === 'kreis' ? ' im Kreis' : '')) + '</span>');
     if (l.mietpreisbremse) chips.push('<span class="chip ' + (l.mietpreisbremse.gilt ? 'an' : '') + '">' + esc(l.mietpreisbremse.gilt ? 'Mietpreisbremse' + (l.mietpreisbremse.bis ? ' bis ' + l.mietpreisbremse.bis : '') : 'keine Mietpreisbremse') + '</span>');
     if (l.kappungsgrenze) chips.push('<span class="chip">' + esc('Kappung ' + l.kappungsgrenze.pct + ' %') + '</span>');
-    h += '<div class="lagebild">' + (karte ? '<img alt="Karte der Lage" src="' + esc(karte) + '">' : '<div class="ohne">' + esc(l.ohne_karte || 'Karte der Lage') + '</div>') + (chips.length ? '<div class="band">' + chips.join('') + '</div>' : '') + '</div>';
+    var hb = hausbild && l.hausbild ? hausbild : null;
+    h += '<div class="lagebild">' + (hb ? '<img class="haus" alt="Bild vom Haus" src="' + esc(hb) + '"><span class="herk">' + esc(l.hausbild.herkunft || 'Bild vom Haus') + '</span>'
+      : karte ? '<img alt="Karte der Lage" src="' + esc(karte) + '">' : '<div class="ohne">' + esc(l.ohne_karte || 'Karte der Lage') + '</div>') + (chips.length ? '<div class="band">' + chips.join('') + '</div>' : '') + '</div>';
     /* Kacheln */
     var ks = [];
     if (k.gefunden && k.spanne_eur_qm) ks.push(kachel('Kaufpreis je m²', k.spanne_eur_qm.unten === k.spanne_eur_qm.oben ? kqm(k.spanne_eur_qm.unten) : zahl(k.spanne_eur_qm.unten, 0) + ' bis ' + kqm(k.spanne_eur_qm.oben),
@@ -259,7 +265,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     var zl = (v.zeilen || []), w = v.wunsch;
     var h = '<div class="karte"><h2>Mieten im Vergleich</h2><div class="mvt">';
     zl.forEach(function (z) {
-      h += '<div class="mvz ' + esc(z.art) + '"><span>' + esc(z.titel) + (z.stufe ? '<small>' + esc(z.stufe) + '</small>' : '') + (z.hinweis ? '<small>' + esc(z.hinweis) + '</small>' : '') + '</span><b>'
+      h += '<div class="mvz ' + esc(z.art) + (z.eur_qm == null ? ' leer' : '') + '"><span>' + esc(z.titel) + (z.stufe ? '<small>' + esc(z.stufe) + '</small>' : '') + (z.hinweis ? '<small>' + esc(z.hinweis) + '</small>' : '') + '</span><b>'
         + esc(z.eur_qm != null ? qm(z.eur_qm) : '·') + (z.eur_monat != null ? '<small>' + esc(zahl(z.eur_monat, 0)) + ' € im Monat</small>' : '') + '</b></div>';
     });
     h += '</div>';
