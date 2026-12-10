@@ -1,0 +1,38 @@
+{
+  "_": "Zeitplan Quick-Check mit Unterlagen v2: Szene, Dauer s, Sprechtake, Einsatz s, Untertitel im Bild (ub). Takes: Marcels Stimmklon (Higgsfield text2speech_v2 elevenlabs), Wortlaut per Transkription geprüft. t8 aus dem Werbefilm v3.",
+  "texte": {
+    "q0": "Quick-Check mit Unterlagen. Direkt im Chat mit Claude.",
+    "q1": "Ein Mehrfamilienhaus in Herford, acht Wohnungen, fünfzehn Unterlagen. Claude legt dir einen Hochlade-Link an, und du lädst alles auf einmal hoch.",
+    "q2": "Jede Datei wird gelesen und zugeordnet. Exposé, Mieterliste, Grundbuch, Protokolle, Wirtschaftspläne, Baulasten. Die Risiken stehen gleich dabei, mit der Datei, aus der sie kommen.",
+    "q3": "Dann der Quick-Check. Kaufpreis 1.090.000 Euro, Hausgeld 504 Euro im Monat, nichts davon umlagefähig. Das Ergebnis ist deutlich. Score 23, kritisch. Voll finanziert fehlen jeden Monat rund 2.500 Euro.",
+    "q4": "Die Mieterliste ist gelesen. Im Schnitt 8,21 Euro je Quadratmeter, über sieben vermietete Wohnungen. Eine Wohnung steht leer. Wo das Datum der letzten Erhöhung fehlt, steht die Annahme offen dabei.",
+    "q5": "Du sagst Ja, und DealPilot rechnet mit der leeren Wohnung neu. Die Miete steigt auf 4.260 Euro, der Score auf 25. Gespeichert wird dabei nichts.",
+    "q6": "Das Potenzial wird sauber getrennt. Im Bestand sind es in drei Jahren 63 Euro mehr im Monat. Die leere Wohnung bringt bei Neuvermietung 600 Euro. Zusammen 4.323 Euro.",
+    "q7": "Aus den Protokollen der Eigentümer: Die Sonderumlage für das Flachdach war im März 2026 fällig und liegt hinter dir. Danach blieben 5.060 Euro Rücklage. Neu beschlossen ist die Sonderumlage für Fassade und Fenster, 63.400 Euro, in zwei Raten im März und September 2027.",
+    "q8": "Und die Baulasten. Eine Zufahrts- und Leitungsbaulast und eine Vereinigungsbaulast belasten das Grundstück. DealPilot stuft beide als schwer ein. Die Abstandsfläche ist mittel, die Stellplatzbaulast nur ein Hinweis.",
+    "q9": "Zum Schluss: Übernimm den Quick-Check als Objekt. Claude fragt erst nach und zeigt dir, was aus den Unterlagen mitkommt. Erst nach deinem Ja legt DealPilot das Objekt an.",
+    "k1": "Fünfzehn Unterlagen, ein Chat. Und Claude prüft dir das ganze Haus mit DealPilot.",
+    "t8": "Erst prüfen, dann boarden. Mehr auf www.dealpilot.immo."
+  },
+  "lang": [
+    { "id": "intro", "s": 2.8 },
+    { "id": "titel", "s": 4.2, "ton": "q0", "ab": 0.5, "ub": false },
+    { "id": "upload", "s": 9.6, "ton": "q1", "ab": 0.4, "ub": true },
+    { "id": "inhalt", "s": 12.4, "ton": "q2", "ab": 0.4, "ub": true },
+    { "id": "quickcheck", "s": 16.8, "ton": "q3", "ab": 0.4, "ub": true },
+    { "id": "mieten", "s": 13.2, "ton": "q4", "ab": 0.4, "ub": true },
+    { "id": "neu", "s": 12.6, "ton": "q5", "ab": 0.4, "ub": true },
+    { "id": "potenzial", "s": 14.2, "ton": "q6", "ab": 0.4, "ub": true },
+    { "id": "protokoll", "s": 21.0, "ton": "q7", "ab": 0.4, "ub": true },
+    { "id": "baulast", "s": 14.4, "ton": "q8", "ab": 0.4, "ub": true },
+    { "id": "uebernahme", "s": 11.4, "ton": "q9", "ab": 0.4, "ub": true },
+    { "id": "outro", "s": 7.0, "ton": "t8", "ab": 1.4, "ub": false }
+  ],
+  "kurz": [
+    { "id": "introKurz", "s": 1.7 },
+    { "id": "hook", "s": 6.2, "ton": "k1", "ab": 0.3, "ub": true },
+    { "id": "quickcheck", "s": 16.6, "ton": "q3", "ab": 0.4, "ub": true },
+    { "id": "baulast", "s": 13.8, "ton": "q8", "ab": 0.4, "ub": true },
+    { "id": "outro", "s": 6.4, "ton": "t8", "ab": 1.2, "ub": false }
+  ]
+}

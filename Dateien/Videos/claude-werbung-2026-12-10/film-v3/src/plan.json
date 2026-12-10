@@ -1,0 +1,33 @@
+{
+  "_": "Zeitplan Werbefilm v3: Szene, Dauer s, Sprechtake, Einsatz s, Untertitel im Bild (ub), Text für Untertitel und .srt. Takes: Marcels Stimmklon (Higgsfield text2speech_v2 elevenlabs), Wortlaut per Transkription geprüft.",
+  "texte": {
+    "t0": "Ankauf, neu gedacht.",
+    "t1": "Claude verbindest du in einer Minute mit DealPilot. ChatGPT genauso.",
+    "t2": "Du bist unterwegs, öffnest die App und sprichst die Adresse ein. Sekunden später sagt dir der Quick-Check, ob sich das Objekt trägt.",
+    "n1": "Und zwar so, wie ein Investor denkt.",
+    "n2": "Viele rechnen mit dem Mittelwert des Mietspiegels. DealPilot rechnet mit dem, was wirklich geht. Im Bestand bis zum Oberwert. Bei Neuvermietung bis zur Grenze der Mietpreisbremse.",
+    "n3": "Mit dem Mittelwert hätte dieses Haus kein Potenzial. Mit DealPilot sind es 103 Euro mehr im Monat, schon im Bestand. Und bei Neuvermietung 3.615 Euro Miete. Das ist dein Zielbild.",
+    "n4": "Den Zielkaufpreis bekommst du mit DealPilot gleich dazu. Hier passt der Preis. Kein Nachlass nötig.",
+    "a1": "Rechnest du noch mit dem Mittelwert des Mietspiegels?",
+    "a2": "Denk wie ein Investor. Im Bestand bis zum Oberwert. Bei Neuvermietung bis zur Mietpreisbremse.",
+    "t8": "Erst prüfen, dann boarden. Mehr auf www.dealpilot.immo."
+  },
+  "lang": [
+    { "id": "intro", "s": 2.8 },
+    { "id": "titel", "s": 3.4, "ton": "t0", "ab": 0.4, "ub": false, "srt": [[0, 1.92, "Wir revolutionieren den Ankauf."]] },
+    { "id": "verbinden", "s": 5.0, "ton": "t1", "ab": 0.3, "ub": true },
+    { "id": "handy", "s": 9.4, "ton": "t2", "ab": 0.4, "ub": true },
+    { "id": "investor", "s": 3.4, "ton": "n1", "ab": 0.3, "ub": true },
+    { "id": "spanne", "s": 11.6, "ton": "n2", "ab": 0.3, "ub": true },
+    { "id": "miete", "s": 13.4, "ton": "n3", "ab": 0.3, "ub": true },
+    { "id": "ziel", "s": 6.6, "ton": "n4", "ab": 0.3, "ub": true },
+    { "id": "outro", "s": 7.4, "ton": "t8", "ab": 1.4, "ub": false }
+  ],
+  "anzeige": [
+    { "id": "introKurz", "s": 1.7 },
+    { "id": "hook", "s": 3.4, "ton": "a1", "ab": 0.3, "ub": true },
+    { "id": "spanneKurz", "s": 8.2, "ton": "a2", "ab": 0.3, "ub": true },
+    { "id": "handy", "s": 9.0, "ton": "t2", "ab": 0.3, "ub": true },
+    { "id": "outro", "s": 6.4, "ton": "t8", "ab": 1.2, "ub": false }
+  ]
+}
