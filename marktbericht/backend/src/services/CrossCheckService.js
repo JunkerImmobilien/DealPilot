@@ -2241,7 +2241,8 @@ export const CrossCheckService = {
           rnd_jahre: kern.nutzungsdauer ? kern.nutzungsdauer.rnd : rnd,
           flaeche_qm: wfl,
         }, { ausschuss: p.lzs_ausschuss || null, berichtsjahr: p.lzs_berichtsjahr || null, zweig: p.lzs_zweig || null,
-             amtliche_miete_fuehrt: !!_amtFuehrt });
+             amtliche_miete_fuehrt: !!_amtFuehrt,
+             rnd_anpassung: (kern.lzs && kern.lzs.anpassung) || null });   /* v7440 */
         const _mk = mieteModellkonform(_mp);
         kern.belastbarkeit = ErtragswertService.belastbarkeitMitModell(kern.belastbarkeit, _mp);
         out.ertragswert = {

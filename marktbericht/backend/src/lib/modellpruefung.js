@@ -12,7 +12,8 @@
 // weil die Ist-Miete im Band lag. Das Band prüft die MARKTÜBLICHKEIT der Miete,
 // nicht ob der Zins zu ihr passt; beides sind verschiedene Fragen.
 //
-// Diese Prüfung ÄNDERT KEINEN WERT. Sie stellt Satz und Ansatz nebeneinander,
+// Diese Prüfung ÄNDERT KEINEN WERT. (v7440: den Zins an die RND passt lib/lzs_rnd_anpassung.js an,
+// Stufe N, vor dem Ertragswert; die Prüfung nennt diese Anpassung dann nur.) Sie stellt Satz und Ansatz nebeneinander,
 // beziffert die Abweichung und meldet sie (Belastbarkeit, Bericht, Pilot-Tafel).
 //
 // Feldnamen gemessen am 21.10.2026 über alle Registerdateien (3.661 Sätze
@@ -91,7 +92,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
 /**
  * @param {object|null} ma      modellansaetze des VERWENDETEN Liegenschaftszins-Satzes
  * @param {object} ansatz       { miete_qm, rnd_jahre, flaeche_qm } — was der Ertragswert tatsächlich ansetzt
- * @param {object} [meta]       { ausschuss, berichtsjahr, zweig, amtliche_miete_fuehrt }
+ * @param {object} [meta]       { ausschuss, berichtsjahr, zweig, amtliche_miete_fuehrt, rnd_anpassung (v7440) }
  * @returns {object} { geprueft, merkmale:{miete,rnd,flaeche}, abweichend[], unbekannt[], texte[], kurz, … }
  */
 export function pruefeModell(ma, ansatz = {}, meta = {}) {
@@ -131,6 +132,11 @@ export function pruefeModell(ma, ansatz = {}, meta = {}) {
       m.abweichung_pct = r1((a / satz - 1) * 100);
       m.status = Math.abs(a - satz) <= S.rnd_jahre ? 'im_modell' : 'abweichend';
     }
+    /* v7440 · der Zins ist an die Restnutzungsdauer angepasst (lib/lzs_rnd_anpassung.js, Stufe N) */
+    const _ra = meta.rnd_anpassung;
+    if (m.status === 'abweichend' && _ra && _ra.angepasst && _ra.art === 'rnd_dealpilot') {
+      m.angepasst = { amtlich_pct: _ra.basis_pct, zins_pct: _ra.zins_pct, delta_pp: _ra.delta_pp };
+    }
     merk.rnd = m;
   }
   /* Objektgröße (Wohnfläche des ganzen Objekts) */
@@ -150,6 +156,7 @@ export function pruefeModell(ma, ansatz = {}, meta = {}) {
 
   /* Kundentexte ohne Fachjargon, je abweichendem Merkmal ein Satz */
   const texte = [];
+  let _anpText = null;   /* v7440 */
   const quelle = 'aus der der Gutachterausschuss den Liegenschaftszins abgeleitet hat';
   if (merk.miete.status === 'abweichend') {
     const m = merk.miete, ueber = m.abweichung_pct > 0;
@@ -160,6 +167,10 @@ export function pruefeModell(ma, ansatz = {}, meta = {}) {
     const m = merk.rnd, laenger = m.abweichung_jahre > 0;
     texte.push('Die Restnutzungsdauer dieses Objekts (' + Math.round(m.ansatz) + ' Jahre) liegt ' + Math.abs(m.abweichung_jahre)
       + ' Jahre ' + (laenger ? 'über' : 'unter') + ' dem Durchschnitt der Kauffälle, ' + quelle.replace('aus der', 'aus denen') + ' (' + Math.round(m.satz) + ' Jahre).');
+    if (m.angepasst) {
+      _anpText = ('DealPilot hat den Zins deshalb an die Restnutzungsdauer angepasst: ' + de(m.angepasst.amtlich_pct) + ' % amtlich, '
+        + de(m.angepasst.zins_pct) + ' % angesetzt (DealPilot-Anpassung, § 33 ImmoWertV). Eine eigene Angabe ist genauer.');
+    }
   }
   if (merk.flaeche.status === 'abweichend') {
     const m = merk.flaeche;
@@ -168,6 +179,7 @@ export function pruefeModell(ma, ansatz = {}, meta = {}) {
       + ' die durchschnittliche Objektgröße der Kauffälle (' + Math.round(m.satz).toLocaleString('de-DE') + ' m²).');
   }
   if (texte.length) texte.push('Der Zins passt deshalb nur eingeschränkt zu diesem Objekt.');
+  if (_anpText) texte.push(_anpText);
   if (unbekannt.length) {
     texte.push('Nicht prüfbar, weil der Gutachterausschuss es zu diesem Zins nicht angibt: '
       + unbekannt.map((k) => (k === 'flaeche' ? 'Objektgröße' : NAME[k])).join(', ') + '.');
@@ -177,7 +189,8 @@ export function pruefeModell(ma, ansatz = {}, meta = {}) {
     ? 'Zins passt nur eingeschränkt: ' + abweichend.map((k) => {
         const m = merk[k];
         if (k === 'miete') return 'Miete ' + (m.abweichung_pct > 0 ? '+' : '−') + Math.round(Math.abs(m.abweichung_pct)) + ' % gegen Ø ' + de(m.satz) + ' €/m²';
-        if (k === 'rnd') return 'Restnutzungsdauer ' + Math.round(m.ansatz) + ' gegen Ø ' + Math.round(m.satz) + ' J.';
+        if (k === 'rnd') return 'Restnutzungsdauer ' + Math.round(m.ansatz) + ' gegen Ø ' + Math.round(m.satz) + ' J.'
+          + (m.angepasst ? ', Zins angepasst ' + de(m.angepasst.amtlich_pct) + ' → ' + de(m.angepasst.zins_pct) + ' %' : '');
         return 'Wohnfläche ' + Math.round(m.ansatz).toLocaleString('de-DE') + ' gegen Ø ' + Math.round(m.satz).toLocaleString('de-DE') + ' m²';
       }).join(' · ')
     : (unbekannt.length === 3 ? 'Modelldaten des Zinses nicht angegeben — nicht prüfbar'
@@ -185,6 +198,7 @@ export function pruefeModell(ma, ansatz = {}, meta = {}) {
 
   return {
     geprueft: true,
+    rnd_angepasst: !!(merk.rnd && merk.rnd.angepasst),   /* v7440 */
     ausschuss: meta.ausschuss || null, berichtsjahr: meta.berichtsjahr || null, zweig: meta.zweig || null,
     merkmale: merk, abweichend, unbekannt,
     rohertrag_definition: D.rohertrag_definition,

@@ -290,9 +290,10 @@ seine Datei (gegen git, nicht gegen die Dateizeit). RC=0 ist sauber.
 | `prompt-lecks-pruefen.mjs` | 88 Felder kommen im Prompt an |
 | `gold-audit.py` | Whitelabel, gegen Basislinie (nur auf dem Server) |
 | `saat-pruefen.mjs --basislinie` | Register-Pflichtfelder (Quelle, Stichtag, Seite, Lizenz; SWF: GND + Baupreisindex als Zahl) gegen `tools/saat-basislinie.json`; seit v2287 auch die NOT-NULL-Spalten von `mb.param_modell`: `modellversion`, `quelle_parser`, `modellansaetze` — läuft in `deploy-staging.ps1` mit, der Deckel darf nur sinken |
+| `lzs-rnd-anpassung-pruefen.mjs` | RND-Anpassung des Liegenschaftszinses (v7440, Stufe N, `lib/lzs_rnd_anpassung.js`): Herford MFH 52,6 J. angepasst, gedeckelt, Ertragswert sinkt; unter 20 J. Abstand, Satz mit eigener RND-Funktion, RND-Band oder Umrechnung, EFH, ETW, unter 3 WE, eigener Zins unverändert; Kette WertParameterService → Ertragswert → Belastbarkeit (−25, kein zweiter RND-Abzug) → Modellprüfung nennt die Anpassung; Gegenproben (aus, Richtung, ohne Ø RND, genau 20 J., Deckel, Lernbereich). Steigung und Gegenprobe aus `tools/lzs-rnd-anpassung-ableiten.mjs` (Schritt `lzsrnd` in `formeln-nachlernen.mjs`) |
 | `uk-flaeche-pruefen.mjs` | jeden Umrechnungskoeffizienten (Grundstücksgröße) gegen das amtliche Anwendungsbeispiel mit der echten Funktion; Tabellen 1,00 an der Normgröße, fallend; **Sperre ohne rechenbare Formel** |
 | `uk-naeherung-ableiten.mjs` | leitet die DealPilot-Formel (Näherung) aus allen amtlichen Flächentabellen ab, nach jeder Ernte neu laufen lassen |
-| `formeln-nachlernen.mjs` | **nach jeder Ernte** alle DealPilot-Formeln der Stufe N in Reihenfolge neu lernen: LZS → UK-Fläche → WGFZ → SWF (nur Messung, Schwelle 25 %, Einsatzdeckung je Land) → Mietnäherung → Mietmodell regional → Form; behält eine neue JSON nur, wenn jede Kreuzvalidierungs-Kennzahl gleich gut oder besser ist (Toleranz 1 %), sonst Byte für Byte die alte; `--trocken`, `--nur=lzs,uk`; Mietschritte ohne lokale Raster übersprungen. Schlussschritt der Agenten `register-ernte` und `nachernte-pdf` (06.12.2026). Die Ableiter UK/WGFZ lesen seit 06.12. alle `SAATDATEIEN` nach Kennzahl, nicht nur `uk-*`-Dateien |
+| `formeln-nachlernen.mjs` | **nach jeder Ernte** alle DealPilot-Formeln der Stufe N in Reihenfolge neu lernen: LZS → LZS-RND-Anpassung (v7440) → UK-Fläche → WGFZ → SWF (nur Messung, Schwelle 25 %, Einsatzdeckung je Land) → Mietnäherung → Mietmodell regional → Form; behält eine neue JSON nur, wenn jede Kreuzvalidierungs-Kennzahl gleich gut oder besser ist (Toleranz 1 %), sonst Byte für Byte die alte; `--trocken`, `--nur=lzs,uk`; Mietschritte ohne lokale Raster übersprungen. Schlussschritt der Agenten `register-ernte` und `nachernte-pdf` (06.12.2026). Die Ableiter UK/WGFZ lesen seit 06.12. alle `SAATDATEIEN` nach Kennzahl, nicht nur `uk-*`-Dateien |
 | `uk-wgfz-pruefen.mjs` | jeden Umrechnungskoeffizienten WGFZ (`uk-wgfz-*.json`) gegen sein amtliches Beispiel, 1,00 an der Norm, steigend; Sperre ohne Formel |
 | `wertermittlung-pruefen.mjs` | Ertrags-/Sachwert am echten Kern (ErtragswertService, CrossCheckService, immowertv, nhk2010, nrw_modell) ohne DB/Netz: **A** amtliche Anwendungsbeispiele (EW-RL Anl. 3, VW-RL Anl. 5, ImmoWertA), **B** Prompt-Testfälle 1–11 (bewusste Abweichungen als „Entscheidung offen"), **C** eingefrorene Demo-Objekte (`wertermittlung-faelle.json`, Uhr fest auf 21.10.2026); läuft in `deploy-staging.ps1` mit. Nach jeder Änderung am Wertkern laufen lassen; Ebene C nur bewusst neu einfrieren (`--einfrieren=`) |
 | `irw-pruefen.mjs` | Umrechnungstabellen der Immobilienrichtwerte NRW (`uk-irw-nw-*.json`) gegen ihre amtlichen Anwendungsbeispiele, Verfahrenswahl mit IRW (v2620/v2680) |
@@ -653,6 +654,20 @@ eine selbst ausgerechnete Zahl.
   wo es per Leave-one-Ausschuss-out genauer ist als § 256 und die Formel;
   dieselben Sperren wie die Formel, im Bericht „DealPilot-Landesmittel aus n
   amtlichen Zinssätzen (Land, Objektart, Jahrgänge)". Für SWF/UK nie.
+  **Dritter Weg in N, nur LZS: die RND-Anpassung (v7440, Marcel 10.12.2026: „recherchier das mal ob das
+  richtig ist wenn wir das machen. wenn das so ist ja“, Recherche `Dateien/Konzepte/LZS-Anpassung-Modellabweichung-2026-12-10.md`)**
+  — § 33 ImmoWertV verlangt die Anpassung des Satzes an das Objekt. `lib/lzs_rnd_anpassung.js`: nur
+  Mehrfamilienhäuser (Zweig `mfh*`/`dreifh*`, Objekt ab 3 WE), nur wo der Satz KEINE RND-Funktion, kein
+  RND-Band und keine Umrechnung führt (sonst rechnet `lzs_anpassung.js`, nichts doppelt), nur mit Ø RND der
+  Stichprobe, nur bei Abstand über 20 Jahre. LZS + s × (RND im Lernbereich − Ø RND), s aus den amtlichen
+  MFH-Sätzen innerhalb Land × Jahrgang × Teilmarkt (`tools/lzs-rnd-anpassung-ableiten.mjs` →
+  `lib/data/lzs-rnd-anpassung.json`, 10.12.: 0,025 pp/Jahr, Lernbereich 15–51 J.), gedeckelt auf ±0,5 pp bzw.
+  die halbe Streuung des Satzes. Eingeschaltet je Richtung nur, wenn Leave-one-Ausschuss-out am
+  Vergleichswert der Kauffälle genauer (10.12.: beide Richtungen), sonst Variante B (Wert bleibt amtlich).
+  Miete wird nicht zusätzlich angepasst (Doppelberücksichtigung, nur Hinweis). Amtlicher Satz bleibt sichtbar
+  („3,30 % (amtlich 2,80 %, DealPilot-Anpassung an die Restnutzungsdauer …)“), Stufe des Satzes bleibt,
+  Belastbarkeit wie N (−25, kein zweiter RND-Abzug der Modellprüfung), eigener Zins schlägt sie.
+  Herford MFH 52,6 J.: 2,80 → 3,30 %, Ertragswert 940.000 → 845.000 €.
 - **Mietmodell, Speicherverbot (M4, 01.12.2026, Marcel „ja mach das“):** aus Gemeinde-Mietspiegeln mit Speicherverbot nur EIN Quotient je Gemeinde (`naeherung-speicherverbot.json`), nie Tabellenzellen; eigener Faktor der Gemeinde, nach außen nur „DealPilot-Näherung, abgeglichen an …“. Prüfer `mietmodell-pruefen` H.
 - **Stufe M · Vergleichswert aus Angebotspreisen (seit v3242, Marcel 09.11.2026)** — nur
   typisches Wohnungseigentum ohne amtliche Kaufpreisbasis (IRW, Vergleichsfaktor): dann FÜHRT der

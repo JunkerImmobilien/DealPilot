@@ -9,6 +9,8 @@
 
    REIHENFOLGE
      1 lzs       tools/lzs-naeherung-ableiten.mjs        -> lib/lzs-naeherung.json        (LOLO Median/P90, LOAO Median)
+     1b lzsrnd   tools/lzs-rnd-anpassung-ableiten.mjs     -> lib/data/lzs-rnd-anpassung.json (v7440, RND-Anpassung MFH:
+                 LOAO am Vergleichswert der Kauffaelle, Median/Mittel je Richtung; die Datei sagt selbst, ob A oder B)
      2 uk        tools/uk-naeherung-ableiten.mjs         -> lib/uk-naeherung.json         (LOTO/LOLO Median/P95, genau 2,5)
      3 wgfz      tools/uk-wgfz-naeherung-ableiten.mjs    -> lib/uk-wgfz-naeherung.json    (LOTO/LOLO Median/P80)
      4 swf       tools/swf-naeherung-ableiten.mjs --trocken  NUR MESSUNG (Sachwertfaktor-Naeherung nicht verdrahtet,
@@ -30,7 +32,7 @@
             node tools/formeln-nachlernen.mjs --trocken       alles messen, NICHTS behalten
             node tools/formeln-nachlernen.mjs --nur=lzs,uk    nur diese Schritte
    RC 0 immer, wenn jeder Schritt lief (auch „behalten"); RC 1, wenn ein Werkzeug abbrach.
-   Danach: wertermittlung-pruefen, uk-flaeche-pruefen, uk-wgfz-pruefen, irw-pruefen, mietmodell-pruefen. */
+   Danach: wertermittlung-pruefen, lzs-rnd-anpassung-pruefen, uk-flaeche-pruefen, uk-wgfz-pruefen, irw-pruefen, mietmodell-pruefen. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -58,6 +60,10 @@ const SCHRITTE = [
   { id: 'lzs', werkzeug: 'lzs-naeherung-ableiten.mjs', ziel: path.join(LIB, 'lzs-naeherung.json'),
     mass: (j) => ({ 'LOLO Median PP': g(j, 'pruefung.lolo.median_pp'), 'LOLO P90 PP': g(j, 'pruefung.lolo.p90_pp'), 'LOAO Median PP': g(j, 'pruefung.loao.median_pp') }),
     info: (j) => (j ? (g(j, 'daten.saetze') || g(j, 'daten.n') || '') + ' Saetze' : '') },
+  { id: 'lzsrnd', werkzeug: 'lzs-rnd-anpassung-ableiten.mjs', ziel: path.join(LIB, 'data/lzs-rnd-anpassung.json'),
+    mass: (j) => ({ 'oben VW Median %': g(j, 'pruefung.oben.vergleichswert.angepasst_median_pct'), 'oben VW Mittel %': g(j, 'pruefung.oben.vergleichswert.angepasst_mittel_pct'),
+      'unten VW Median %': g(j, 'pruefung.unten.vergleichswert.angepasst_median_pct') }),
+    info: (j) => (j ? 's ' + j.steigung_pp_je_jahr + ' pp/J., ' + g(j, 'daten.saetze') + ' Saetze, Variante ' + j.variante : '') },
   { id: 'uk', werkzeug: 'uk-naeherung-ableiten.mjs', ziel: path.join(LIB, 'uk-naeherung.json'),
     mass: (j) => ({ 'LOTO Median %': g(j, 'alle.pruefung.loto.median_pct'), 'LOTO P80 %': g(j, 'alle.pruefung.loto.p80_pct'), 'LOTO P95 %': g(j, 'alle.pruefung.loto.p95_pct'), 'LOLO Median %': g(j, 'alle.pruefung.lolo.median_pct'), 'genau 2,5 Median %': g(j, 'pruefung_genau.bei_2_5.naeherung_median_pct') }),
     info: (j) => (j ? g(j, 'alle.tabellen') + ' Tabellen, b ' + g(j, 'alle.b') : '') },
@@ -135,5 +141,5 @@ for (const t of tabelle) {
   for (const z of t.zeilen.filter(Boolean)) console.log(' '.repeat(9) + z);
 }
 if (!TROCKEN && tabelle.some((t) => /^UEBERNOMMEN/.test(t.ergebnis)))
-  console.log('Danach: node tools/wertermittlung-pruefen.mjs · uk-flaeche-pruefen · uk-wgfz-pruefen · irw-pruefen · mietmodell-pruefen, dann die geaenderten JSON einzeln stagen.');
+  console.log('Danach: node tools/wertermittlung-pruefen.mjs · lzs-rnd-anpassung-pruefen · uk-flaeche-pruefen · uk-wgfz-pruefen · irw-pruefen · mietmodell-pruefen, dann die geaenderten JSON einzeln stagen.');
 process.exit(abbruch ? 1 : 0);

@@ -220,7 +220,10 @@ function voll(p, md, meta) {
     bodenwert: (istZahl(lv.value_sqm) || istZahl(bw.wert)) ? { bodenrichtwert_qm: num(lv.value_sqm), stichtag: lv.stichtag || null, nutzung: lv.nutzung || null,
       bodenwert: num(bw.wert), quelle: lv.source || null } : null,
     liegenschaftszins: istZahl(ew.liegenschaftszins_pct) ? { pct: num(ew.liegenschaftszins_pct), stufe: ew.liegenschaftszins_stufe || null,
-      herkunft: p.wertermittlung_herkunft ? txt(p.wertermittlung_herkunft.kurz, 160) : null } : null,
+      herkunft: p.wertermittlung_herkunft ? txt(p.wertermittlung_herkunft.kurz, 160) : null,
+      /* v7440 · RND-Anpassung (Stufe N): amtlicher Satz bleibt sichtbar, Text wie Web und Profi-Bericht */
+      ...(ew.liegenschaftszins_anpassung && ew.liegenschaftszins_anpassung.angepasst && ew.liegenschaftszins_anpassung.art === 'rnd_dealpilot'
+        ? { amtlich_pct: num(ew.liegenschaftszins_anpassung.basis_pct), anpassung: txt(ew.liegenschaftszins_anpassung.kurz, 400) } : {}) } : null,
     mieten: mieten,
     lage: { mikro_punkte: num(micro.score), mikrolage: as.mikrolage ? gross(as.mikrolage) : null, makrolage: as.makrolage ? gross(as.makrolage) : null,
       teilnoten: teilnoten, bewertung: BEW.filter((b) => as[b[0]]).map((b) => ({ name: b[1], wert: gross(as[b[0]]) })) },

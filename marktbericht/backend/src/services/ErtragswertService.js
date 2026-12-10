@@ -683,7 +683,22 @@ export const ErtragswertService = {
        bereits der angepasste Satz (WertParameterService, lib/lzs_anpassung.js) und geht unten in
        Bodenwertverzinsung und Barwertfaktor. Die Zeile zeigt, woraus er wurde. */
     const _anp = ein.lzs_anpassung || null;
-    if (_anp && _anp.angepasst && Math.abs(Number(_anp.zins_pct) - lzs) < 1e-9) {
+    if (_anp && _anp.angepasst && _anp.art === 'rnd_dealpilot' && Math.abs(Number(_anp.zins_pct) - lzs) < 1e-9) {
+      /* v7440 · RND-Anpassung (Stufe N, lib/lzs_rnd_anpassung.js): amtlicher Satz bleibt sichtbar, Belastbarkeit wie N */
+      out.lzs.anpassung = _anp;
+      out.lzs.etikett = _anp.etikett;
+      out.lzs.amtlich_pct = _anp.basis_pct;
+      out.staffel.push({
+        pos: `Liegenschaftszinssatz des Gutachterausschusses ${deZahl(_anp.basis_pct)} % → an die Restnutzungsdauer angepasst ${deZahl(lzs)} % (${_anp.etikett})`,
+        detail: _anp.text + ' Der angepasste Satz gilt für Bodenwertverzinsung und Barwertfaktor (§ 34 Abs. 1 ImmoWertV).',
+        wert: null,
+      });
+      const _rndE = pos(ein.rnd_jahre);
+      if (_rndE && Math.abs(Number(_anp.rnd_objekt) - _rndE) > 0.05) {
+        out.warnungen.push('Die Anpassung des Liegenschaftszinssatzes rechnet mit ' + deZahl(_anp.rnd_objekt) + ' Jahren Restnutzungsdauer, '
+          + 'der Ertragswert mit ' + deZahl(_rndE) + ' Jahren. Bitte prüfen (eine Restnutzungsdauer für alle Verfahren).');
+      }
+    } else if (_anp && _anp.angepasst && Math.abs(Number(_anp.zins_pct) - lzs) < 1e-9) {
       out.lzs.anpassung = _anp;
       out.lzs.etikett = 'A, angepasst';
       out.staffel.push({
@@ -879,6 +894,8 @@ export const ErtragswertService = {
          angekommen ist; sonst rechnet dieser Kern mit § 256 selbst. */
       lzsHerkunft: pos(ein.lzs_pct) ? (ein.lzs_herkunft || null) : null,
       lzsNEtikett: ein.lzs_n_etikett || null,
+      /* v7440 · RND-Anpassung (Stufe N): Belastbarkeit wie Stufe N */
+      lzsRndAnpassung: !!(out.lzs && out.lzs.anpassung && out.lzs.anpassung.art === 'rnd_dealpilot' && out.lzs.anpassung.angepasst),
       bodenwertQuelle: bodenwertErgebnis?.quelle?.herkunft,
       hatWohnflaeche: !!pos(ein.wohnflaeche_qm),
       hatRnd: !!R,
@@ -910,11 +927,13 @@ function rundeSinnvoll(v) {
   return Math.round(v / step) * step;
 }
 
-function belastbarkeit({ lzsStufe, lzsGrund = null, lzsHerkunft = null, lzsNEtikett = null, bwkGeprueft, bodenwertQuelle,
+function belastbarkeit({ lzsStufe, lzsGrund = null, lzsHerkunft = null, lzsNEtikett = null, lzsRndAnpassung = false, bwkGeprueft, bodenwertQuelle,
                         hatWohnflaeche, hatRnd, warnungen }) {
   let p = 100;
   const abzuege = [];
-  const stufe = String(lzsStufe || 'D').toUpperCase();
+  /* v7440 · der an die Restnutzungsdauer angepasste Zins zaehlt wie Stufe N (−25), auch wenn der Ausgangssatz A/B/C ist */
+  const stufe = lzsRndAnpassung ? 'N' : String(lzsStufe || 'D').toUpperCase();
+  if (lzsRndAnpassung) lzsNEtikett = 'RND-Anpassung';
   /* v1083b-WTXT-1 · Der Text war falsch beschriftet. Stufe B entsteht in den
    * meisten Faellen NICHT, weil der Wert regional waere — er ist kreisscharf
    * und amtlich —, sondern weil seine Streuung ueber dem Massstab liegt.
@@ -947,7 +966,7 @@ function belastbarkeit({ lzsStufe, lzsGrund = null, lzsHerkunft = null, lzsNEtik
    * (typ. Abweichung 0,6 gegen 0,8 Prozentpunkte), aber nie amtlich und nicht
    * fuer diesen Ort ermittelt - deshalb zwischen C (−20) und D (−40). */
   /* v2600 · Stufe N als DealPilot-Landesmittel (v2611) traegt ihren eigenen Namen */
-  if (stufe === 'N') { p -= 25; abzuege.push('Liegenschaftszinssatz ' + (lzsNEtikett && /Landesmittel/.test(lzsNEtikett) ? 'als ' + lzsNEtikett : 'abgeleitet aus der DealPilot-Formel') + ', nicht amtlich (−25)'); }
+  if (stufe === 'N') { p -= 25; abzuege.push('Liegenschaftszinssatz ' + (lzsNEtikett === 'RND-Anpassung' ? 'an die Restnutzungsdauer angepasst (DealPilot-Anpassung)' : lzsNEtikett && /Landesmittel/.test(lzsNEtikett) ? 'als ' + lzsNEtikett : 'abgeleitet aus der DealPilot-Formel') + ', nicht amtlich (−25)'); }
   if (stufe === 'D') { p -= 40; abzuege.push('Liegenschaftszinssatz nur gesetzlicher Auffangwert (−40)'); }
   if (stufe === 'E') { p -= 10; abzuege.push('Liegenschaftszinssatz vom Nutzer gesetzt (−10)'); }
   if (!bwkGeprueft) { p -= 8; abzuege.push('Bewirtschaftungskosten-Tabelle ungeprüft (−8)'); }
@@ -987,6 +1006,8 @@ function belastbarkeitMitModell(bel, mp) {
   for (const k of ['miete', 'rnd', 'flaeche']) {
     const m = mp.merkmale[k];
     if (!m) continue;
+    /* v7440 · RND an den Zins angepasst: der Abzug der Stufe N steht schon da, kein zweiter */
+    if (k === 'rnd' && m.angepasst) continue;
     if (m.status === 'abweichend') {
       p -= _MP_ABZUG.abweichend;
       neu.abzuege.push(name[k] + ' außerhalb des Modells des Liegenschaftszinses ('

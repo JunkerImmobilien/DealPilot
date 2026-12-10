@@ -31,12 +31,20 @@ function _lzsAnpassungFuer(reg, ags, brwSqm, objekt, stichtag = null) {
   try {
     const satz = mitRegisterStichtag(stichtag, () => regFindeZweig('liegenschaftszinssatz', String(ags), reg.zweig, reg.lage || null));   /* v3010: derselbe Jahrgang */
     const o = objekt || {};
-    return lzsAnpassung({ satz, wert_pct: reg.wert_pct, roh: reg.roh || null, eingabe: {
+    const a = lzsAnpassung({ satz, wert_pct: reg.wert_pct, roh: reg.roh || null, eingabe: {
       restnutzungsdauer: o.restnutzungsdauer ?? null, bodenrichtwert: brwSqm ?? null,
       miete_qm: o.miete_qm ?? null, gewerbeanteil_pct: o.gewerbeanteil_pct ?? null,
       nutzflaechenanteil_pct: o.nutzflaechenanteil_pct ?? null, gemeinde: o.gemeinde || null } });
+    /* v7440 · Fuehrt der Satz keine Funktion und keine Koeffizienten, kann die RND-Anpassung (Stufe N,
+       lib/lzs_rnd_anpassung.js) greifen: nur MFH, nur mit Ø RND des Satzes, nur ueber 20 Jahre Abstand. */
+    if (a && a.art === 'keine_funktion') {
+      const r = lzsRndAnpassung({ satz, wert_pct: reg.wert_pct, rnd: o.restnutzungsdauer ?? null, einheiten: o.einheiten ?? null });
+      if (r && r.angepasst) return r;
+    }
+    return a;
   } catch (e) { return null; }
 }
+import { lzsRndAnpassung } from '../lib/lzs_rnd_anpassung.js';   /* v7440 · RND-Anpassung, Stufe N */
 import { lzsNach256, MODELL } from '../lib/immowertv.js';
 import { stufeNachStreuung } from '../lib/nrw_modell.js';   /* v1048-WSTR-1 */
 /* v2401 · Stufe N - die DealPilot-Formel fuer den Liegenschaftszins */
@@ -1030,7 +1038,11 @@ export function zinsHerkunft(a) {
     ? { pct_von: Number(a.pct_von), pct_bis: Number(a.pct_bis),
         spanne_deckung: Number.isFinite(Number(a.spanne_deckung)) ? Number(a.spanne_deckung) : null } : null;
   /* v3009 · W3 · objektspezifisch angepasst (§ 33): „A, angepasst", nie „Stufe C" */
-  if (a.anpassung && a.anpassung.angepasst && !unterA) {
+  /* v7440 · RND-Anpassung (Stufe N): der amtliche Satz bleibt genannt, die Anpassung steht daneben */
+  if (a.anpassung && a.anpassung.angepasst && a.anpassung.art === 'rnd_dealpilot' && !unterA) {
+    etikett = etikett + ' ' + Number(a.anpassung.basis_pct).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' % · an die Restnutzungsdauer angepasst (N, DealPilot-Anpassung, § 33 ImmoWertV)';
+    klartext = (klartext ? klartext + '. ' : '') + a.anpassung.text;
+  } else if (a.anpassung && a.anpassung.angepasst && !unterA) {
     etikett = etikett + ' · A, angepasst (§ 33 ImmoWertV)';
     klartext = (klartext ? klartext + ' ' : '') + 'Objektspezifisch angepasst mit '
       + (a.anpassung.art === 'funktion' ? 'der Funktion' : 'den Umrechnungskoeffizienten') + ' desselben Gutachterausschusses.';

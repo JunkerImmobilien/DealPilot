@@ -389,10 +389,13 @@
   function lzsTexte(e) {
     var t = [];
     if (istZahl(e.liegenschaftszins_pct)) t.push({ fett: 'Liegenschaftszinssatz ' + zahl(e.liegenschaftszins_pct, 2) + ' %', text: e.liegenschaftszins_quelle ? ', ' + e.liegenschaftszins_quelle : '' });
+    /* v7440 · RND-Anpassung (Stufe N): amtlicher Satz und Anpassung nebeneinander, wie Web und Connector */
+    var ra = e.liegenschaftszins_anpassung;
+    if (ra && ra.angepasst && ra.art === 'rnd_dealpilot' && ra.kurz) t.push({ fett: 'An die Restnutzungsdauer angepasst.', text: ' ' + ra.kurz + (ra.herleitung ? ' ' + ra.herleitung : '') });
     if (e.belastbarkeit && istZahl(e.belastbarkeit.pct)) t.push({ fett: '', text: 'Belastbarkeit ' + zahl(e.belastbarkeit.pct, 0) + ' %' + (e.belastbarkeit.label ? ' (' + e.belastbarkeit.label + ')' : '')
       + (Array.isArray(e.belastbarkeit.abzuege) && e.belastbarkeit.abzuege.length ? ': ' + e.belastbarkeit.abzuege.join(', ') : '') });
     var mp = e.modellpruefung;
-    if (mp && mp.geprueft && Array.isArray(mp.abweichend) && mp.abweichend.length && mp.text) t.push({ fett: 'Modellprüfung des Liegenschaftszinses.', text: ' ' + mp.text + ' Der Ertragswert ist unverändert.' });
+    if (mp && mp.geprueft && Array.isArray(mp.abweichend) && mp.abweichend.length && mp.text) t.push({ fett: 'Modellprüfung des Liegenschaftszinses.', text: ' ' + mp.text + (mp.rnd_angepasst ? ' Der Ertragswert rechnet mit dem angepassten Zins.' : ' Der Ertragswert ist unverändert.') });   /* v7440 */
     var sv = e.sensitivitaet && e.sensitivitaet.lzs_plus_05;
     if (sv && istZahl(sv.wert)) t.push({ fett: '', text: 'Ein halber Zinspunkt mehr (' + zahl(sv.lzs_pct, 2) + ' %) ergibt ' + eur(sv.wert) + (istZahl(sv.abweichung_pct) ? ', das sind ' + zahl(sv.abweichung_pct, 1) + ' %' : '') + '.' });
     return t;

@@ -1,0 +1,91 @@
+{
+  "stand": "2026-12-10",
+  "version": "v7440",
+  "bezeichnung": "RND-Anpassung des Liegenschaftszinses",
+  "stufe": "N",
+  "kennzeichnung": "DealPilot-Anpassung an die Restnutzungsdauer (nie amtlich), § 33 ImmoWertV",
+  "form": "LZS_angepasst = LZS_amtlich + s * (RND_Objekt (im Lernbereich) - RND_Ø Satz), gedeckelt",
+  "rechtsgrundlage": "§ 33 ImmoWertV i. V. m. § 9 Abs. 1 Satz 3 („in anderer geeigneter Weise\") und Abs. 3 (Dokumentation), ImmoWertA 9.(1) geeignete statistische Methoden, keine Doppelberuecksichtigung (Miete nur Hinweis)",
+  "eingeschaltet": true,
+  "variante": "A",
+  "richtung": {
+    "nach_oben": true,
+    "nach_unten": true
+  },
+  "steigung_pp_je_jahr": 0.0251,
+  "steigung_se": 0.0054,
+  "steigung_je_teilmarkt": {
+    "mfh": 0.0235,
+    "dreifh": 0.0268
+  },
+  "steigung_je_land": {
+    "NW": {
+      "s": 0.0244,
+      "n": 369
+    },
+    "HE": {
+      "s": 0.0845,
+      "n": 16
+    }
+  },
+  "lernbereich": {
+    "rnd_min": 15,
+    "rnd_max": 51
+  },
+  "ausloeser_jahre": 20,
+  "deckel_pp": 0.5,
+  "deckel_streuung_anteil": 0.5,
+  "gilt_fuer": "Mehrfamilienhaeuser (Zweige mfh*, dreifh*; Objekt mit mindestens 3 Wohneinheiten), Satz form konstante ohne Korrekturen und ohne RND-Band, mit Ø RND der Stichprobe",
+  "daten": {
+    "saetze": 393,
+    "ausschuesse": 83,
+    "gruppen_land_jahr_teilmarkt": 8,
+    "n_fit": 385,
+    "methode": "kleinste Quadrate innerhalb Land x Berichtsjahr x Teilmarkt (Drei-, Mehrfamilienhaus; Gruppen mit mindestens 3 Saetzen), je Ausschuss, Zweig, Jahrgang ein Satz"
+  },
+  "pruefung": {
+    "methode": "Leave-one-Ausschuss-out, Paare desselben Landes, Jahrgangs und Zweigs mit |ΔRND| > Ausloeser; Massstab Vergleichswert (Ø Kaufpreis der Kauffaelle, modellkonform mit Bodenwertanteil des Satzes) und Zins der Stichprobe",
+    "oben": {
+      "paare": 164,
+      "paare_mit_kaufpreis": 153,
+      "vergleichswert": {
+        "unangepasst_median_pct": 14.86,
+        "angepasst_median_pct": 11.28,
+        "unangepasst_mittel_pct": 18.83,
+        "angepasst_mittel_pct": 13.79,
+        "anteil_besser_pct": 64.7
+      },
+      "zins": {
+        "unangepasst_median_pp": 0.6,
+        "angepasst_median_pp": 0.5,
+        "unangepasst_mittel_pp": 0.7866,
+        "angepasst_mittel_pp": 0.6549
+      }
+    },
+    "unten": {
+      "paare": 164,
+      "paare_mit_kaufpreis": 162,
+      "vergleichswert": {
+        "unangepasst_median_pct": 8.03,
+        "angepasst_median_pct": 7.75,
+        "unangepasst_mittel_pct": 9.93,
+        "angepasst_mittel_pct": 8.87,
+        "anteil_besser_pct": 65.4
+      },
+      "zins": {
+        "unangepasst_median_pp": 0.6,
+        "angepasst_median_pp": 0.6,
+        "unangepasst_mittel_pp": 0.7866,
+        "angepasst_mittel_pp": 0.6747
+      }
+    },
+    "regel": "eingeschaltet je Richtung nur, wenn am Vergleichswert Median UND Mittel besser und am Zins nicht schlechter (mindestens 20 Paare)"
+  },
+  "amtliche_funktionen_kontrolle": [
+    "NI-Landesmodell MFH: Median Faktor 1,094 fuer 31 -> 52,6 Jahre (≈ +0,012 pp/Jahr bei 2,8 %)",
+    "Wiesbaden MFH: 20-29 J. 2,5 %, ab 30 J. 3,0 %",
+    "Dresden offene Bauweise: 21-35 J. 1,39 %, 36-55 J. 2,78 %",
+    "Leipzig Altbau: 25-34 J. 1,4 %, ab 35 J. 2,4 %",
+    "Sachsen-Anhalt MFH (Regression 1/RND): 2,77 % bei 31 J., 4,37 % bei 49 J."
+  ]
+}

@@ -248,6 +248,10 @@ export function fuehrendesVerfahren({ objektart, wohneinheiten = null, nutzung =
  * (ImmoWertA zu § 33). Marcel 27.10.2026: streichen.
  * Einziger Aufrufer war CrossCheckService (out.zins_anpassung), einziger Leser
  * der PDF-Block in frontend/marktbericht-app/app.js - beide entfernt.
+ * v7440 · Ausnahme Restnutzungsdauer bei Mehrfamilienhaeusern (Marcel 10.12.2026 nach Recherche, § 9 Abs. 1
+ * S. 3 „in anderer geeigneter Weise", ImmoWertA 9.(1) statistische Methoden): KEIN gesetztes Gewicht, sondern
+ * eine aus den amtlichen Saetzen GEMESSENE Steigung, nur eingeschaltet nach Gegenprobe, Stufe N
+ * (lib/lzs_rnd_anpassung.js).
  * ════════════════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════════════════
