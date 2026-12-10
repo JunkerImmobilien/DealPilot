@@ -1,0 +1,182 @@
+{
+  "_hinweis": "Eigener Text je Video (Hook in der ersten Zeile, dann 1 bis 2 Sätze) für den Beschreibungs-Rahmen. Quelle: videos.json (unterzeile, nutzen, story, kapitel) und POSTEN.md des Claude-Films. Erzeugt wird mit beschreibungen-bauen.mjs. Kein Gedankenstrich, kein Semikolon, keine Preise, keine Datenquellen.",
+  "zusatz": {
+    "short-claude-chatgpt": {
+      "youtube_id": "LDgrFbUVxws",
+      "titel": "DealPilot denkt wie ein Investor",
+      "kategorie": "short"
+    }
+  },
+  "texte": {
+    "spot-das-haus-hab-ich": {
+      "hook": "Freitag kommt ein Exposé für acht Wohnungen. Am Ende steht: Das Haus hab ich.",
+      "text": "In 90 Sekunden der ganze Weg eines Ankaufs mit DealPilot: Unterlagen einlesen, Score und Finanzierung, Bewertung, durchrechnen, Investment-PDF für deine Bank und Kaufpreisaufteilung. Danach geht es im Bestand mit Steuer und Plan gegen Ist weiter.",
+      "hashtags": ["DealPilot", "Immobilien", "Kapitalanlage", "Mehrfamilienhaus"],
+      "bewertung": true
+    },
+    "spot-das-haus-hab-ich-bestand": {
+      "hook": "Nach dem Kauf fängt die Rechnung erst richtig an.",
+      "text": "Eine Maßnahme für das ganze Haus planen, sehen, was sie kostet und was sie im Zielbild bringt, und den Wendepunkt in der Steuer erkennen. So begleitet DealPilot dein Haus im Bestand, Jahr für Jahr.",
+      "hashtags": ["DealPilot", "Immobilien", "Bestandsimmobilie", "Modernisierung"],
+      "bewertung": true
+    },
+    "ueberblick-0-einrichten": {
+      "hook": "In wenigen Minuten eingerichtet, damit jedes Objekt mit deinen Werten rechnet.",
+      "text": "Anlegerprofil, Finanzierungsannahmen, Steuer und Kaufnebenkosten einmal hinterlegen, dann das erste Objekt anlegen. Dazu die Verbindungen, zum Beispiel zu Claude oder ChatGPT, und die Hilfe mit F1.",
+      "hashtags": ["DealPilot", "Immobilien", "Kapitalanlage", "ErsteSchritte"]
+    },
+    "ueberblick-1-quick-boarding": {
+      "hook": "Ist dieses Exposé deine Zeit wert? Das weißt du in wenigen Minuten.",
+      "text": "Der Quick-Check nimmt die Daten auf, zeigt Marktpreisindikation und Miete und gibt dir sofort eine Einschätzung. Dann drehst du an Eigenkapital und Lage, siehst, wann das Urteil kippt, und speicherst das Angebot als Objekt.",
+      "hashtags": ["DealPilot", "Immobilien", "Kapitalanlage", "Exposé"],
+      "bewertung": true
+    },
+    "ueberblick-2-objekt-bis-investment-pdf": {
+      "hook": "Vom ersten Eintrag zum fertigen Investment-PDF, in fünf Minuten.",
+      "text": "Ein Mehrfamilienhaus mit sechs Wohnungen am Stück: anlegen, bewerten, Investition, Miete, Finanzierung, Bewirtschaftung und Steuer. Am Ende stehen Kennzahlen mit Ampel, das Urteil und das PDF für deine Bank, ohne ein einziges Mal Daten abzutippen.",
+      "hashtags": ["DealPilot", "Immobilien", "Mehrfamilienhaus", "Kapitalanlage"],
+      "bewertung": true
+    },
+    "ueberblick-3-komplettbeispiel-mehrfamilienhaus": {
+      "hook": "Ein Mehrfamilienhaus, zehn Kapitel, jede Zahl gerechnet.",
+      "text": "Vom leeren Objekt bis zum PDF für die Bank, jedes Feld von Hand eingegeben. Danach weißt du, welche Angabe welche Zahl bewegt: Einheiten, Miete, Finanzierung, Steuer, Wertermittlung, Zielbild und Unterlagen.",
+      "hashtags": ["DealPilot", "Immobilien", "Mehrfamilienhaus", "Wertermittlung"],
+      "bewertung": true
+    },
+    "modul-02-quick-boarding-zum-objekt": {
+      "hook": "Der Quick-Check war gut. Jetzt wird daraus ein echtes Objekt.",
+      "text": "Zwei Wege ins Portfolio, und was dabei mitwandert: Marktwert, Marktmiete und deine gesetzten Werte landen direkt in den Reitern. Du erfasst nichts doppelt.",
+      "hashtags": ["DealPilot", "Immobilien", "Kapitalanlage"]
+    },
+    "modul-03-datenaufnahme-vier-wege": {
+      "hook": "Vier Wege, ein Objekt an Bord zu holen. Einer reicht für den Start.",
+      "text": "Exposé hochladen, das Objekt einfach erzählen, ein Inserat aus ImmoMetrica übernehmen oder Schritt für Schritt geführt eingeben. Du wählst den Weg, der zu deinem Material passt.",
+      "hashtags": ["DealPilot", "Immobilien", "Exposé", "Kapitalanlage"]
+    },
+    "modul-30-marktbewertung-im-reiter-objekt": {
+      "hook": "Indikation oder Verkehrswert? Im Feld steht immer, was es ist.",
+      "text": "Die Marktbewertung im Reiter Objekt in Stufen: Stufe 1 mit wenigen Angaben und dem Abschlag auf Angebotspreise, Stufe 2 mit Kaufpreis, Miete und Zustand, nach den Regeln der ImmoWertV. Danach das PDF in der Deal-Aktion.",
+      "hashtags": ["DealPilot", "Immobilienbewertung", "ImmoWertV", "Immobilien"],
+      "bewertung": true
+    },
+    "modul-05-sprache-und-stufe-2": {
+      "hook": "Fünf Sätze zum Objekt erzählt, und die Bewertung steht.",
+      "text": "Du sprichst, DealPilot schreibt mit, erkennt die Angaben und zeigt den ersten Score. Du übernimmst, und die Marktbewertung in Stufe 2 ordnet das Objekt ein. Ganz ohne Formular.",
+      "hashtags": ["DealPilot", "Immobilien", "Spracheingabe"],
+      "bewertung": true
+    },
+    "modul-06-investition": {
+      "hook": "Bevor du über Rendite sprichst, muss die Gesamtinvestition stimmen.",
+      "text": "Kaufpreis, Makler, Grunderwerbsteuer nach Bundesland, Sanierung und Inventar, vorbelegt aus deinen Standardwerten. Du siehst, woher jeder Wert kommt und was eine Sanierung bewirkt.",
+      "hashtags": ["DealPilot", "Immobilien", "Kaufnebenkosten", "Kapitalanlage"]
+    },
+    "modul-07-miete-und-mietvertrag": {
+      "hook": "Trägt die Miete, heute und in zehn Jahren?",
+      "text": "Ist-Miete, Marktmiete und Leerstand vor Ort, dann Vertragsart, Mietrecht an der Adresse, die nächste zulässige Erhöhung und eine Prognose, die du selbst einstellst.",
+      "hashtags": ["DealPilot", "Immobilien", "Miete", "Kapitalanlage"]
+    },
+    "modul-08-finanzierung": {
+      "hook": "Dein Zins ist kein Bauchwert. So entsteht er.",
+      "text": "DealPilot zeigt, woraus der indikative Zins besteht und wie der Zuschlag nach Beleihung wirkt. Dazu jedes Darlehen als Karte, Tilgungsplan, Werte aus dem Bank-PDF und deine Standardwerte. Eine Finanzierung, die du deiner Bank erklären kannst.",
+      "hashtags": ["DealPilot", "Immobilienfinanzierung", "Baufinanzierung", "Immobilien"]
+    },
+    "modul-09-bewirtschaftung": {
+      "hook": "Laufende Kosten ehrlich gerechnet, nicht geschätzt.",
+      "text": "Hausgeld, Rücklage und Mietausfall in zwei Rechenwegen, umlagefähig und nicht umlagefähig getrennt, wahlweise in Euro oder Prozent. Am Ende steht, was wirklich bei dir bleibt.",
+      "hashtags": ["DealPilot", "Immobilien", "Hausgeld", "Kapitalanlage"]
+    },
+    "modul-10a-steuer-afa-restnutzungsdauer": {
+      "hook": "Was bringt dir ein Mehrfamilienhaus steuerlich? Und wann lohnt ein Gutachten?",
+      "text": "Persönliche Steuer, Steuerzeiträume, Abschreibung und eigener Satz. Mit dem Restnutzungsdauer-Rechner siehst du vorher, ob sich ein Gutachten für dich rechnet, über 15 Jahre gedacht.",
+      "hashtags": ["DealPilot", "AfA", "Restnutzungsdauer", "Immobilien"]
+    },
+    "modul-10b-bmf-kaufpreisaufteilung": {
+      "hook": "Mehr Gebäudeanteil heißt mehr Abschreibung. Sauber begründet.",
+      "text": "Die Kaufpreisaufteilung nach der amtlichen Arbeitshilfe, Schritt für Schritt: Anschaffungskosten, Aufteilung in Gebäude und Boden, Varianten, Bodenabschlag und Notarklausel. Dazu, wie die 15-%-Grenze mitzieht.",
+      "hashtags": ["DealPilot", "Kaufpreisaufteilung", "AfA", "Immobilien"]
+    },
+    "modul-10c-restnutzungsdauer-rechner": {
+      "hook": "Lohnt sich ein Restnutzungsdauer-Gutachten für dich? In Minuten weißt du es.",
+      "text": "Der Rechner nach Anlage 2 ImmoWertV führt dich durch acht Schritte, zeigt ganze Jahre und eine Spanne und übernimmt das Ergebnis in den Reiter Steuer. Indikativ und kein Gutachten, aber eine klare Ersteinschätzung.",
+      "hashtags": ["DealPilot", "Restnutzungsdauer", "AfA", "ImmoWertV"],
+      "bewertung": true
+    },
+    "modul-11-pilot-analyse": {
+      "hook": "Eine zweite Meinung mit Begründung. Die Entscheidung bleibt bei dir.",
+      "text": "Die Pilot-Analyse Reiter für Reiter: Urteil und Zahlen, Lage und Markt, Stärken und Risiken, drei Szenarien, Verhandlungsempfehlung und Kaufpreis-Offerte. Und was der Pilot bewusst nicht tut.",
+      "hashtags": ["DealPilot", "Immobilien", "Kapitalanlage", "KI"],
+      "bewertung": true
+    },
+    "modul-12-bewertung-und-kpis": {
+      "hook": "Was steckt hinter dem Score? Jede Kennzahl, offen gerechnet.",
+      "text": "Das Gesamturteil aus zwei Teil-Scores, Investment und Finanzierung, mit allen Kennzahlen, Zielwerten und Formeln. Du siehst, was trägt und was drückt, und setzt deine eigenen Grenzen.",
+      "hashtags": ["DealPilot", "Immobilien", "Kennzahlen", "Kapitalanlage"]
+    },
+    "modul-13-deal-aktion": {
+      "hook": "Guter Score. Und jetzt? Der nächste Schritt heißt Bank.",
+      "text": "Die Deal-Aktion zeigt, was für die Bank noch fehlt, friert beim Gewinnen den Soll-Stand ein und bündelt Investment-PDF, Marktberichte, Unterlagen und Datenraum. Dazu dein Netzwerk aus Sachverständigen und Beratung.",
+      "hashtags": ["DealPilot", "Immobilienfinanzierung", "Bankunterlagen", "Immobilien"]
+    },
+    "modul-14-ankauf-in-den-bestand": {
+      "hook": "Hält dein Objekt, was der Ankauf versprochen hat?",
+      "text": "Auf gewonnen gestellt, friert DealPilot den Ankauf-Stand ein und stellt ihn neben heute: Miete, Kapitaldienstdeckung, Cashflow und Score, Kennzahl für Kennzahl. Im Bestand geht es mit dem Jahresabgleich weiter.",
+      "hashtags": ["DealPilot", "Immobilien", "Bestandsimmobilie"]
+    },
+    "modul-15-steuer-im-bestand": {
+      "hook": "Die Anlage V vorbereitet, statt Belege zu sortieren.",
+      "text": "Halter und Eigentum, AfA, das Steuerformular pro Jahr und der Verlauf mit Steuern im Objekt-Cockpit. Dazu die Belege je Jahr, sauber zugeordnet.",
+      "hashtags": ["DealPilot", "AnlageV", "Vermietung", "Immobilien"]
+    },
+    "modul-17-objekt-uebertragen": {
+      "hook": "Ein Objekt weitergeben, ohne etwas abzutippen.",
+      "text": "Die DealPilot-Sicherung packt ein Objekt oder alle in eine Datei, mit allen Eingaben. Du siehst, was mitgeht, was in deinem Konto bleibt und wie der Empfänger importiert.",
+      "hashtags": ["DealPilot", "Immobilien", "Portfolio"]
+    },
+    "modul-19-das-bank-pdf": {
+      "hook": "Ein Investment Case, den deine Bank nicht erst übersetzen muss.",
+      "text": "Das Bank-PDF in deiner Marke: Objekt und Finanzierung, Kennzahlen, der Weg von der Warmmiete zum Cashflow, Zinsbindung und Anschluss, Exit, Belastungsprobe und Annahmen.",
+      "hashtags": ["DealPilot", "Immobilienfinanzierung", "Bankunterlagen", "Immobilien"]
+    },
+    "modul-20-bankexport-portfolio": {
+      "hook": "Deine Bank will den ganzen Bestand sehen, nicht jedes Objekt einzeln.",
+      "text": "Der Bankexport fasst alle Objekte mit Darlehen in einer Tabelle zusammen, je Darlehen eine Zeile. Deine Selbstauskunft zum Bestand, ohne eine Tabelle von Hand zu pflegen.",
+      "hashtags": ["DealPilot", "Immobilienportfolio", "Immobilienfinanzierung"]
+    },
+    "modul-21-portfolio-cockpit-und-pilot": {
+      "hook": "Führ deinen Bestand als Ganzes, nicht Objekt für Objekt.",
+      "text": "Das Portfolio-Cockpit zeigt alle Objekte auf einer Seite: den Score aus zwei Teilen, Bestand und Zielbild, deine Kennzahlen und jedes Objekt als Karte mit Rückseite. Sortieren und Ansicht anpassen gehören dazu.",
+      "hashtags": ["DealPilot", "Immobilienportfolio", "Immobilien", "Kapitalanlage"]
+    },
+    "modul-22-telegram-bot": {
+      "hook": "Dein Portfolio im Chat, auch ohne App.",
+      "text": "Der DealPilot-Bot in Telegram beantwortet Fragen aus deinem Portfolio, vergleicht Soll gegen Ist und legt per Satz ein Objekt an. Nachgestellt, mit echten Antworten.",
+      "hashtags": ["DealPilot", "Immobilienportfolio", "Immobilien"]
+    },
+    "modul-23-die-15-prozent-grenze": {
+      "hook": "Sanierst du kurz nach dem Kauf, kann die Steuer kippen.",
+      "text": "Die 15-%-Grenze für anschaffungsnahe Herstellungskosten: Schwelle, netto gerechnet, drei Jahre, und wie die Kaufpreisaufteilung sie verschiebt. So planst du die Sanierung, bevor sie steuerlich teuer wird.",
+      "hashtags": ["DealPilot", "Sanierung", "AfA", "Immobilien"]
+    },
+    "modul-27-steuerverlauf-mit-wendepunkt": {
+      "hook": "Ab wann kostet dein Objekt Steuern? Das ist der Wendepunkt.",
+      "text": "Der Steuerverlauf zeigt das Ergebnis aus Vermietung Jahr für Jahr, erst Erstattung, dann Steuer. Du siehst, wann ein weiteres Investment oder eine geplante Maßnahme die Last ausgleichen kann.",
+      "hashtags": ["DealPilot", "Vermietung", "Immobilien", "Kapitalanlage"]
+    },
+    "modul-28-unterlagen-einlesen": {
+      "hook": "13 Dateien auf einmal hochladen. Jeder Wert mit Quelle.",
+      "text": "Mietverträge, Protokolle und Wirtschaftsplan in einem Durchgang: DealPilot erkennt die Art jeder Datei, schwärzt Personendaten, zeigt Risiken und übernimmt nur, was dasteht. Nichts wird ungefragt überschrieben.",
+      "hashtags": ["DealPilot", "Immobilien", "DueDiligence", "Kapitalanlage"]
+    },
+    "modul-32-jahresabgleich": {
+      "hook": "Ein Jahr abgeschlossen, das nächste vorbereitet.",
+      "text": "Der Jahresabgleich in vier Schritten: Miete, Wert, Haus und Steuer. Plan gegen Ist und die nächste Mieterhöhung, vorbereitet aus dem Zeitstrahl.",
+      "hashtags": ["DealPilot", "Bestandsimmobilie", "Mieterhöhung", "Immobilien"]
+    },
+    "short-claude-chatgpt": {
+      "hook": "Trägt sich das Haus? Sprich die Adresse ein.",
+      "text": "Verbinde Claude oder ChatGPT mit DealPilot. Eine Adresse reicht für die Schnelleinschätzung, mit Exposé und Unterlagen rechnet die Bewertung direkt mit deinen Unterlagen. Dazu ortsübliche Miete, Mietpotenzial und Zielkaufpreis, bevor du besichtigst. Beispiel mit Testunterlagen, Handy-Oberfläche nachgebaut.",
+      "hashtags": ["DealPilot", "Immobilien", "Kapitalanlage", "Claude", "ChatGPT"],
+      "bewertung": true
+    }
+  }
+}

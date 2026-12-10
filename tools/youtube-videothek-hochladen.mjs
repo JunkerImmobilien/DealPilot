@@ -25,6 +25,15 @@
 //       neue schreiben. NIE löschen. Im Stand steht danach die neue ID, die alte unter `ersetzt`.
 //       --ersetzen=auto nimmt alle hochgeladenen, deren Datei im Stand (`datei`) nicht mehr die aus
 //       videos.json ist. Ersetzungen laufen vor neuen Uploads; --max zählt beide zusammen.
+//   node tools/youtube-videothek-hochladen.mjs --beschreibungen=<json> [--echt]   (yt-beschreibung-1, 10.12.2026)
+//       Beschreibungen aus einer Datei wie Dateien/Social-Media/YouTube/beschreibungen-2026-12-10.json
+//       ({ videos: { <youtube_id>: { slug, titel, beschreibung } } }) einspielen. Liest vorher videos.list und
+//       zeigt je Video den Unterschied. OHNE --echt ist es immer ein Trockenlauf (schreibt nichts, braucht aber die
+//       Anmeldung zum Lesen). Mit --echt: videos.update part=snippet, dabei bleiben Titel, Tags, Kategorie und
+//       Sprache genau so, wie YouTube sie liefert, nur snippet.description wird ersetzt. 50 Einheiten je Video.
+//       --ist=<json> (nur Test): die IST-Beschreibungen aus einer Datei statt von YouTube, keine Anmeldung, nie echt.
+//       Gleiche Beschreibung = übersprungen. Neue Uploads und --ersetzen nehmen den Text aus BESCHREIBUNGEN_DATEI,
+//       wenn dort einer für den slug steht (sonst wie bisher aus videos.json).
 // Stand (welches Video welche YouTube-ID hat): Dateien/Social-Media/YouTube/upload-stand.json — doppelt
 // hochladen ist damit ausgeschlossen, ein abgebrochener Lauf setzt beim nächsten Video fort.
 // Bricht die Token-Erneuerung ab (Testmodus: Refresh-Token gilt etwa 7 Tage), öffnet das Werkzeug die
@@ -50,6 +59,8 @@ const SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.g
 const TERMIN_TAGE = [1, 3, 5];       // Mo, Mi, Fr
 const TERMIN_STUNDE = 17;            // 17:00 Europe/Berlin
 const KAT_STATUS = { ueberblick: 'public', basis: 'public', spezial: 'termin', partner: 'unlisted' };
+// Freigegebener Beschreibungs-Rahmen (yt-beschreibung-1): neue Uploads und Ersetzungen nehmen ihn je slug
+const BESCHREIBUNGEN_DATEI = path.join(REPO, 'Dateien/Social-Media/YouTube/beschreibungen-2026-12-10.json');
 
 const arg = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
 const TROCKEN = !!arg.trocken;
@@ -59,6 +70,10 @@ const vt = JSON.parse(fs.readFileSync(VIDEOS_JSON, 'utf8'));
 const katName = Object.fromEntries(vt.kategorien.map(k => [k.id, k.name]));
 const stand = fs.existsSync(STAND) ? JSON.parse(fs.readFileSync(STAND, 'utf8')) : { videos: {}, playlists: {} };
 const speichern = () => { fs.mkdirSync(path.dirname(STAND), { recursive: true }); fs.writeFileSync(STAND, JSON.stringify(stand, null, 2) + '\n'); };
+
+const rahmenNachSlug = fs.existsSync(BESCHREIBUNGEN_DATEI)
+  ? Object.fromEntries(Object.values(JSON.parse(fs.readFileSync(BESCHREIBUNGEN_DATEI, 'utf8')).videos || {}).filter(x => x.slug && x.beschreibung).map(x => [x.slug, x.beschreibung]))
+  : {};
 
 const zeit = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 
@@ -87,7 +102,7 @@ function metadaten(v) {
     'Alle Videos mit Kapiteln: ' + SITE + '/videothek.html',
     'DealPilot ist eine Software von Junker Solution. Impressum: ' + SITE + '/impressum.html',
   ].filter(Boolean);
-  let beschreibung = teile.join('\n\n').replace(/[<>]/g, '');   // < > lehnt die API ab
+  let beschreibung = (rahmenNachSlug[v.id] || teile.join('\n\n')).replace(/[<>]/g, '');   // < > lehnt die API ab
   if (beschreibung.length > 4900) beschreibung = beschreibung.slice(0, 4900);
   const tags = ((v.youtube && v.youtube.tags) || ['DealPilot', 'Immobilien', 'Kapitalanlage']).slice(0, 15);
   return { titel, beschreibung, tags, datei: v.datei_ton || v.datei, poster: v.poster };
@@ -140,6 +155,86 @@ const plan = [...ersetzPlan, ...offen.map(v => {
   const publishAt = modus === 'termin' ? terminListe[spezialOffen.indexOf(v)].toISOString() : null;
   return { v, m: metadaten(v), modus, publishAt };
 })].slice(0, arg.max ? +arg.max : undefined);
+
+// ---------- --beschreibungen=<json> (yt-beschreibung-1) ----------
+// Zeilen-Unterschied (LCS), kurz genug für Beschreibungen mit < 100 Zeilen
+function zeilenDiff(alt, neu) {
+  const a = alt.split('\n'), b = neu.split('\n');
+  const L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) out.push('  - ' + a[i++]); else out.push('  + ' + b[j++]);
+  }
+  while (i < a.length) out.push('  - ' + a[i++]);
+  while (j < b.length) out.push('  + ' + b[j++]);
+  return out;
+}
+
+async function beschreibungenLauf() {
+  const quelle = path.resolve(REPO, String(arg.beschreibungen));
+  if (!fs.existsSync(quelle)) { console.error('Datei fehlt: ' + quelle); return 2; }
+  const soll = JSON.parse(fs.readFileSync(quelle, 'utf8')).videos || {};
+  const ECHT = !!arg.echt && !arg.trocken && !arg.ist;
+  const ids = Object.keys(soll);
+  // Prüfen, bevor irgendetwas gelesen wird: YouTube nimmt höchstens 5000 Bytes und kein < >
+  const kaputt = ids.filter(id => typeof soll[id].beschreibung !== 'string' || !soll[id].beschreibung.trim() || Buffer.byteLength(soll[id].beschreibung, 'utf8') > 5000 || /[<>]/.test(soll[id].beschreibung));
+  if (kaputt.length) { console.error('Unbrauchbare Beschreibung (leer, über 5000 Bytes oder < >): ' + kaputt.join(', ')); return 2; }
+  console.log(`Beschreibungen aus ${path.relative(REPO, quelle)}: ${ids.length} Videos · ${ECHT ? 'ECHT, schreibt auf YouTube' : 'Trockenlauf, schreibt nichts'}`);
+
+  // IST lesen: Testdatei oder videos.list (je 50 IDs ein Aufruf, 1 Einheit)
+  let ist = {}, apiB = null;
+  if (arg.ist) {
+    const roh = JSON.parse(fs.readFileSync(path.resolve(REPO, String(arg.ist)), 'utf8'));
+    for (const it of roh.items || []) ist[it.id] = it;
+    console.log('IST aus Testdatei ' + arg.ist + ' (keine Anmeldung, nichts wird geschrieben)');
+  } else {
+    const c = clientLaden();
+    let t = await tokenHolen(c);
+    apiB = async (url, opt = {}) => {
+      if (t.expires_at < Date.now() + 60000) t = await tokenHolen(c);
+      const r = await fetch(url, { ...opt, headers: { authorization: 'Bearer ' + t.access_token, ...(opt.headers || {}) } });
+      if (!r.ok) throw new Error(`${opt.method || 'GET'} ${url.split('?')[0]} → ${r.status} ${(await r.text()).slice(0, 400)}`);
+      return r.status === 204 ? null : r.json();
+    };
+    const kn = (await apiB('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true')).items?.[0];
+    console.log('Angemeldet auf Kanal: ' + (kn ? kn.snippet.title + ' (' + (kn.snippet.customUrl || kn.id) + ')' : '—'));
+    if (!kn || !/dealpilot/i.test(kn.snippet.title)) { console.error('Das ist nicht der Kanal DealPilot. Abbruch, nichts geändert.'); return 3; }
+    for (let i = 0; i < ids.length; i += 50) {
+      const r = await apiB('https://www.googleapis.com/youtube/v3/videos?part=snippet&id=' + ids.slice(i, i + 50).join(','));
+      for (const it of r.items || []) ist[it.id] = it;
+    }
+  }
+
+  let gleich = 0, neu = 0, fehlt = 0, geschrieben = 0, fehler = 0;
+  for (const id of ids) {
+    const s = soll[id], it = ist[id];
+    console.log(`\n=== ${id} · ${s.slug || ''} · ${it?.snippet?.title || s.titel || ''}`);
+    if (!it) { fehlt++; console.log('  nicht gefunden (falsche ID oder nicht auf diesem Kanal), übersprungen'); continue; }
+    const sn = it.snippet;
+    if (s.titel && s.titel !== sn.title) console.log('  Hinweis: Titel auf YouTube weicht von der Datei ab, bleibt unverändert: ' + sn.title);
+    if ((sn.description || '') === s.beschreibung) { gleich++; console.log('  gleich, nichts zu tun'); continue; }
+    neu++;
+    for (const z of zeilenDiff(sn.description || '', s.beschreibung)) console.log(z);
+    if (!ECHT) continue;
+    // Nur die Beschreibung tauschen. videos.update ersetzt das ganze snippet: alles andere so zurückschicken,
+    // wie YouTube es geliefert hat, sonst gehen Tags oder Sprache verloren.
+    const body = { id, snippet: { title: sn.title, description: s.beschreibung, categoryId: sn.categoryId } };
+    for (const k of ['tags', 'defaultLanguage', 'defaultAudioLanguage']) if (sn[k] !== undefined) body.snippet[k] = sn[k];
+    try {
+      await apiB('https://www.googleapis.com/youtube/v3/videos?part=snippet', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      geschrieben++; console.log('  geschrieben');
+      const eintrag = Object.values(stand.videos).find(x => x.youtube_id === id);
+      if (eintrag) { eintrag.beschreibung_am = new Date().toISOString(); eintrag.beschreibung_aus = path.relative(REPO, quelle).replace(/\\/g, '/'); speichern(); }
+    } catch (e) {
+      fehler++; console.error('  FEHLER: ' + e.message);
+      if (/quota|rateLimit/i.test(e.message)) { console.error('Tageslimit erreicht. Morgen erneut starten, gleiche Beschreibungen werden übersprungen.'); break; }
+    }
+  }
+  console.log(`\n${ids.length} Videos · gleich ${gleich} · zu ändern ${neu} · nicht gefunden ${fehlt}` + (ECHT ? ` · geschrieben ${geschrieben}${fehler ? ' · Fehler ' + fehler : ''}` : '\nTrockenlauf: nichts geändert. Echt mit --echt.'));
+  return fehler ? 1 : 0;
+}
+if (arg.beschreibungen) process.exit(await beschreibungenLauf());
 
 console.log(`Videothek: ${alle.length} Videos · schon auf YouTube: ${alle.filter(v => stand.videos[v.id]?.youtube_id).length} · zu ersetzen: ${ersetzPlan.length} · dieser Lauf: ${plan.length}`);
 for (const p of plan) {
