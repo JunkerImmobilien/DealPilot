@@ -25,6 +25,14 @@
      Notiz der Investor-Karte.
    · „Monatlich kündbar“ in der Vertrauensleiste ([data-pr1-nur-monat]) nur
      bei „monatlich“.
+
+   landing-preise-3 (Marcel 10.12.2026, Variante A): Investor MONATLICH in
+     den ersten 12 Monaten 24,99 € statt 34,99 €. Bei „monatlich“ zeigt die
+     Investor-Karte den Regelpreis echt durchgestrichen (<del>, Vorleser
+     hören „regulär 34,99 €“), groß 24,99 € und darunter „in den ersten
+     12 Monaten, danach 34,99 €“. Der Satz [data-erstjahr-monat] unter den
+     Karten nur bei „monatlich“. „Jährlich“ bleibt wie landing-preise-2.
+     Zahlen aus DpErstjahr.MONAT, Rückfall aus data-* am Satz.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -33,7 +41,7 @@
 
   var h = location.hostname, app = /(^|\.)staging\.dealpilot\.immo$/.test(h) ? 'https://app.staging.dealpilot.immo/' : 'https://app.dealpilot.immo/';
   if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^app\./.test(h)) app = '/';
-  var QUELLE = 'js/erstjahr-rabatt.js?v=landing-preise-2';
+  var QUELLE = 'js/erstjahr-rabatt.js?v=landing-preise-3';
 
   function eur(n) {
     return (Math.round(n * 100) / 100).toFixed(2).replace('.', ',').replace(/,00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -65,12 +73,47 @@
     return Math.abs(w.y - E.JAHRESPREIS) < 0.005 ? E : null;
   }
 
+  /* landing-preise-3 · Monatsrabatt: Quelle DpErstjahr.MONAT, Rückfall aus data-* am Satz [data-erstjahr-monat] */
+  function rueckfallMonat() {
+    var el = document.querySelector('[data-erstjahr-monat][data-plan][data-monatspreis][data-erster-preis][data-monate]');
+    if (!el) return null;
+    var m = parseFloat(el.getAttribute('data-monatspreis')), e = parseFloat(el.getAttribute('data-erster-preis')), n = parseInt(el.getAttribute('data-monate'), 10);
+    if (!(e > 0) || !(m > e) || !(n > 0)) return null;
+    return { PLAN: el.getAttribute('data-plan'), MONATSPREIS: m, ERSTER_PREIS: e, MONATE: n,
+      notiz: function () { return 'in den ersten ' + n + ' Monaten, danach ' + eur(m) + ' €'; },
+      regulaer: function () { return 'regulär ' + eur(m) + ' €'; } };
+  }
+  function erstmonat(k, w) {
+    var M = (window.DpErstjahr && window.DpErstjahr.MONAT) || rueckfallMonat();
+    if (!M || !w || k.getAttribute('data-plan') !== M.PLAN) return null;
+    return Math.abs(w.m - M.MONATSPREIS) < 0.005 ? M : null;
+  }
+  function preisSetzen(pr, alt, neu, per) {
+    pr.innerHTML = '';
+    if (alt != null) {
+      var d = document.createElement('del');
+      d.className = 'pr1-alt';
+      var sr = document.createElement('span');
+      sr.className = 'pr1-sr';
+      sr.textContent = 'regulär ';
+      d.appendChild(sr);
+      d.appendChild(document.createTextNode(eur(alt) + ' €'));
+      pr.appendChild(d);
+    }
+    var b = document.createElement('b'); b.textContent = eur(neu); pr.appendChild(b);
+    var c = document.createElement('span'); c.className = 'cur'; c.textContent = '€'; pr.appendChild(c);
+    var p = document.createElement('span'); p.className = 'per'; p.textContent = '/ ' + per; pr.appendChild(p);
+  }
+
   function malen() {
     var z = zeit();
     box.querySelectorAll('.tk').forEach(function (k) {
       var note = k.querySelector('.pr1-note'), w = zahlen(k);
       if (!note) return;
       if (!w) { note.textContent = ''; return; }
+      var pr = k.querySelector('.tk-price[data-m][data-y]'), M = erstmonat(k, w);
+      if (M) preisSetzen(pr, z === 'm' ? M.MONATSPREIS : null, z === 'm' ? M.ERSTER_PREIS : w.y, z === 'm' ? 'Monat' : 'Jahr');
+      if (z === 'm' && M) { note.textContent = M.notiz(); return; }
       if (z === 'm') { note.textContent = 'oder ' + eur(w.y) + ' € im Jahr'; return; }
       note.innerHTML = '';
       var E = erstjahr(k, w);
@@ -99,6 +142,13 @@
         if (t) t.textContent = window.DpErstjahr.text();
       }
       el.hidden = z !== 'j';
+    });
+    document.querySelectorAll('[data-erstjahr-monat]').forEach(function (el) {
+      if (window.DpErstjahr && window.DpErstjahr.MONAT) {
+        var t = el.querySelector('[data-erstjahr-monat-text]');
+        if (t) t.textContent = window.DpErstjahr.MONAT.text();
+      }
+      el.hidden = z !== 'm';
     });
     document.querySelectorAll('[data-pr1-nur-monat]').forEach(function (el) { el.hidden = z !== 'm'; });
   }
@@ -142,6 +192,7 @@
       var on = document.querySelector('#segArt button.on'), sub = document.getElementById('segSub');
       var art = on && on.getAttribute('data-art');
       if (sub && SUB[art]) sub.textContent = SUB[art];
+      malen();   /* landing-preise-3 · artSetzen() ruft preise() und schreibt die Preise neu */
     }, 0);
   });
   etikett();

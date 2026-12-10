@@ -418,6 +418,8 @@ var Sub = (function() {
     },
     /* landing-preise-2 · Rabatt im ersten Jahr: true nur, wenn GET /subscription ihn fuer dieses Konto meldet (Neukunde) */
     erstjahrRabatt: function() { return !!(_cache && _cache.erstjahr_rabatt === true); },
+    /* landing-preise-3 · Investor monatlich 12 Monate 24,99 statt 34,99, ebenfalls nur fuer Neukunden */
+    erstjahrRabattMonat: function() { return !!(_cache && _cache.erstjahr_rabatt_monat === true); },
     clearCache: clearCache,
     invalidateCache: invalidateCache,
     listPlans: listPlans,

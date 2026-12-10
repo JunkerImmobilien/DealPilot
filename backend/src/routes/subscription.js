@@ -97,8 +97,13 @@ router.get('/', async (req, res, next) => {
     try { const q = await require('../db/pool').query('SELECT 1 FROM subscriptions WHERE user_id = $1 AND stripe_subscription_id IS NOT NULL LIMIT 1', [req.user.id]); ueberStripe = q.rows.length > 0; } catch (e) {}
     /* landing-preise-2 · Rabatt im ersten Jahr: nur wer noch nie ein Abo hatte (dieselbe Zeile wie ueberStripe,
        die Zeile bleibt nach einer Kuendigung stehen). Das Preisfenster zeigt den Rabatt nur bei true. */
-    let erstjahrRabatt = false;
-    try { const ER = require('../services/erstjahrRabatt'); erstjahrRabatt = !!ER.couponId() && !ueberStripe && await ER.istNeukunde(req.user.id, { query: require('../db/pool').query }); } catch (e) {}
+    let erstjahrRabatt = false, erstjahrRabattMonat = false;
+    try {
+      const ER = require('../services/erstjahrRabatt');
+      const neu = !ueberStripe && (ER.couponId('yearly') || ER.couponId('monthly')) && await ER.istNeukunde(req.user.id, { query: require('../db/pool').query });
+      erstjahrRabatt = !!(neu && ER.couponId('yearly'));
+      erstjahrRabattMonat = !!(neu && ER.couponId('monthly'));   /* landing-preise-3 · Investor monatlich 24,99 in den ersten 12 Monaten */
+    } catch (e) {}
     res.json({
       subscription: {
         plan_id: sub.plan_id,
@@ -122,6 +127,7 @@ router.get('/', async (req, res, next) => {
         downgraded: sub.downgraded || false,
         ueber_stripe: ueberStripe,
         erstjahr_rabatt: erstjahrRabatt,
+        erstjahr_rabatt_monat: erstjahrRabattMonat,
         limits: {
           max_objects: sub.max_objects,
           max_users: sub.max_users,

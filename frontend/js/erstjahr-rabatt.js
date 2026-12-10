@@ -1,13 +1,19 @@
 /* erstjahr-rabatt.js · landing-preise-2 — DIE EINE QUELLE des Rabatts im ersten Jahr (Marcel 10.12.2026)
  *
  * Marcel 10.12.2026: „die paket demo kannst du einbauen mit dem rabatt für das jahr unter den paketen“.
- * Regel: NUR Paket Investor, NUR jährliche Zahlung, NUR Neukunden (noch nie ein Abo über Stripe).
- *   Erstes Jahr 299 € statt 384 € (Nachlass 85 €, entspricht 24,92 € im Monat), ab dem zweiten Jahr 384 €.
- *   Monatlich gibt es keinen Rabatt. Keine Frist (keine erfunden).
+ * Regel: NUR Paket Investor, NUR Neukunden (noch nie ein Abo über Stripe). Keine Frist (keine erfunden).
+ *   Jährlich: erstes Jahr 299 € statt 384 € (Nachlass 85 €, entspricht 24,92 € im Monat), ab dem zweiten Jahr 384 €.
+ *   Monatlich (landing-preise-3, Marcel 10.12.2026, Variante A): in den ersten 12 Monaten 24,99 € statt 34,99 €,
+ *     danach 34,99 €. Der Preis bleibt, der Nachlass läuft über einen eigenen Coupon (amount_off 1000 EUR,
+ *     duration repeating, duration_in_months 12). Bei „jährlich“ bleibt die Darstellung wie in landing-preise-2
+ *     (Marcel: „dann aber jahres preis auch so lassen“), kein durchgestrichener Monatswert beim Jahrespreis.
+ *   Pro Kauf gilt EIN Rabatt (Stripe nimmt nur einen), mit Flyer-/Anrechnungscode der, der mehr spart.
  *
- * Umsetzung in Stripe: Coupon amount_off 8500 EUR, duration once (gilt für die erste Rechnung des Jahresabos,
- * danach verlängert das Abo zum normalen Jahrespreis). Die Coupon-ID kommt im Backend aus der Umgebung
- * (STRIPE_COUPON_ERSTJAHR, Vorgabe in backend/src/config.js), angelegt von tools/stripe-erstjahr-coupon-anlegen.mjs.
+ * Umsetzung in Stripe: Jahr = Coupon amount_off 8500 EUR, duration once (gilt für die erste Rechnung des Jahresabos,
+ * danach verlängert das Abo zum normalen Jahrespreis). Monat = Coupon amount_off 1000 EUR, duration repeating,
+ * duration_in_months 12. Die Coupon-IDs kommen im Backend aus der Umgebung (STRIPE_COUPON_ERSTJAHR bzw.
+ * STRIPE_COUPON_ERSTJAHR_MONAT, Vorgaben in backend/src/config.js, „aus“ schaltet ab), angelegt von
+ * tools/stripe-erstjahr-coupon-anlegen.mjs.
  *
  * Wer liest diese Datei:
  *   frontend/index.html                   Preisfenster (pricing-modal.js) und Einstellungen › Plan (settings.js)
@@ -25,11 +31,15 @@
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
 
-  var VERSION = 'landing-preise-2';
+  var VERSION = 'landing-preise-3';
   var PLAN = 'investor';
   var INTERVALL = 'yearly';
   var JAHRESPREIS = 384;      /* = config.js PRICING.investor.price_yearly_eur, der Prüfer hält es fest */
   var ERSTES_JAHR = 299;
+  /* landing-preise-3 · Monat: 24,99 € statt 34,99 € in den ersten 12 Monaten */
+  var MONATSPREIS = 34.99;    /* = config.js PRICING.investor.price_monthly_eur, der Prüfer hält es fest */
+  var MONAT_ERST = 24.99;
+  var MONATE = 12;
 
   function eur(n) {
     var r = Math.round(Number(n) * 100) / 100;
@@ -42,8 +52,37 @@
     return plan === PLAN && (intervall === INTERVALL || intervall === 'j' || intervall === 'year');
   }
 
+  /** Gilt der Monatsrabatt für dieses Paket und Intervall? (Neukunde prüft das Backend) */
+  function giltMonat(plan, intervall) {
+    return plan === PLAN && (intervall === 'monthly' || intervall === 'm' || intervall === 'month');
+  }
+
+  var MONAT = {
+    PLAN: PLAN,
+    INTERVALL: 'monthly',
+    MONATSPREIS: MONATSPREIS,
+    ERSTER_PREIS: MONAT_ERST,
+    MONATE: MONATE,
+    NACHLASS: Math.round((MONATSPREIS - MONAT_ERST) * 100) / 100,   /* 10 € je Monat */
+    NACHLASS_CENT: Math.round((MONATSPREIS - MONAT_ERST) * 100),    /* 1000, Betrag des Stripe-Coupons */
+    gilt: giltMonat,
+    /** Der Satz unter den Karten bei „monatlich“. */
+    text: function () {
+      return 'In den ersten ' + MONATE + ' Monaten ' + eur(MONAT_ERST) + ' € statt ' + eur(MONATSPREIS) + ' € · danach ' + eur(MONATSPREIS) + ' € im Monat';
+    },
+    /** Die Zeile unter dem Preis der Investor-Karte bei „monatlich“. */
+    notiz: function () {
+      return 'in den ersten ' + MONATE + ' Monaten, danach ' + eur(MONATSPREIS) + ' €';
+    },
+    /** Text für Vorleser am durchgestrichenen Preis. */
+    regulaer: function () {
+      return 'regulär ' + eur(MONATSPREIS) + ' €';
+    }
+  };
+
   return {
     VERSION: VERSION,
+    MONAT: MONAT,
     PLAN: PLAN,
     INTERVALL: INTERVALL,
     JAHRESPREIS: JAHRESPREIS,

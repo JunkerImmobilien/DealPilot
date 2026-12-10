@@ -60,7 +60,9 @@ const config = {
     webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
     /* landing-preise-2 · Rabatt im ersten Jahr (Investor jaehrlich, Neukunden), services/erstjahrRabatt.js.
        Coupon angelegt von tools/stripe-erstjahr-coupon-anlegen.mjs (je Stripe-Konto). 'aus' schaltet ihn ab. */
-    couponErstjahr: process.env.STRIPE_COUPON_ERSTJAHR || 'dp_investor_erstjahr_85'
+    couponErstjahr: process.env.STRIPE_COUPON_ERSTJAHR || 'dp_investor_erstjahr_85',
+    /* landing-preise-3 · Investor monatlich: 12 Monate 24,99 statt 34,99 (amount_off 1000, repeating 12). 'aus' schaltet ab. */
+    couponErstjahrMonat: process.env.STRIPE_COUPON_ERSTJAHR_MONAT || 'dp_investor_erstjahr_monat_10'
   },
 
   // OpenAI (optional - server-side proxy for KI-Analyse with web search)
