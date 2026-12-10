@@ -522,12 +522,12 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <section class="sec n6-sb n6-hell" id="einlesen"><div class="wrap">
   <div class="head ctr rv"><div class="eye ctr">Der Schreibtisch · alles, was du hast</div>
     <h2>Leg alles hin. <span class="ac">DealPilot liest jede Seite.</span></h2>
-    <p>Exposé, Darlehensvertrag, Marktbericht, Energieausweis, Grundbuch, WEG-Protokoll, Mieterliste und Objektfotos.
+    <p>Exposé, Darlehensvertrag, Marktbericht, Energieausweis, Grundbuch, Wirtschaftsplan, Mieterliste und Objektfotos.
       DealPilot liest alles aus, setzt jeden Wert an seine Stelle und rechnet den Score, sobald genug Kennzahlen da sind.</p></div>
   <div class="n6-zaehler" aria-hidden="true"></div>
   <div class="n6-sb-buehne"><div class="n6-ablage"></div><div class="n6-karte"></div></div>
   <p class="n6-sb-stand" aria-live="polite"></p>
-  <div class="n6-sb-fuss"><span class="n6-bu">Beispieldaten. Nach jeder Unterlage rechnet der Rechenkern von DealPilot neu, der Score startet ab 70 % der 24 Kennzahlen.</span>
+  <div class="n6-sb-fuss"><span class="n6-bu">Beispiel: das Mehrfamilienhaus aus dem Investment-PDF unten, mit veränderten Werten. Nach jeder Unterlage rechnet der Rechenkern von DealPilot neu, der Score startet ab 70 % der 24 Kennzahlen. Gewichtung nach dem Profil Lage-Fokus.</span>
     <button class="n6-knopf n6-nochmal" type="button">↻ Nochmal einlesen</button></div>
   <!-- landing-start-1 · Marcel 10.12.2026: nach dem Score das Ergebnis, das Investment-PDF des Beispiels. Seiten aus
        medien/beispiele/beispiel-investment-case-seite-N.webp, gebaut von landing-faecher.js (startbahn, ergebnisAn). -->
@@ -536,7 +536,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       <div class="eye">Das Ergebnis</div>
       <h3>Aus den Unterlagen wird <span class="ac">dein Investment-PDF.</span></h3>
       <p>Score, Rendite, Finanzierung, Steuer und Wert auf wenigen Seiten, so wie Bank und Berater es lesen wollen.
-        So sieht es aus, am Beispiel eines Mehrfamilienhauses.</p>
+        So sieht es aus, für dasselbe Mehrfamilienhaus wie oben.</p>
       <ul class="n6-erg-liste"><li>Deckblatt mit Investor Deal Score</li><li>Kennzahlen mit Ampel und Rechenweg</li><li>Finanzierung, Cashflow und Steuer je Jahr</li><li>Wert mit amtlichen Daten</li></ul>
       <p class="n6-erg-stand"><span class="warte">Erscheint, sobald der Score steht.</span><span class="fertig">Fertig erzeugt. Zum Ansehen anklicken.</span></p>
       <a class="btn-dark n6-erg-knopf" data-erg-pdf href="medien/beispiele/beispiel-investment-case.pdf" target="_blank" rel="noopener">Beispiel-PDF öffnen →</a>
@@ -784,7 +784,8 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <script src="dealcheck-laden.js?v=v7120"></script><link rel="stylesheet" href="haus-check-landing.css?v=pp6-4"><script src="haus-check-einstieg.js?v=kk6-2"></script><!-- v5130 KK6 · Reiter „Vermieten · Selbst nutzen“, erscheint nur bei HAUSCHECK_AKTIV --><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
 <script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><link rel="stylesheet" href="dealcheck-reiter.css?v=dc-kompakt-1"><script src="dealcheck-reiter.js?v=dc-kompakt-1a"></script><link rel="stylesheet" href="dealcheck-glanz.css?v=dcbild2"><script src="dealcheck-glanz.js?v=dcbild2"></script><script src="dealcheck-link.js?v=einbettung-dc-1"></script><link rel="stylesheet" href="dealcheck-bilder.css?v=hc-buehne-1"><script src="dealcheck-bilder.js?v=hc-buehne-1"></script><!-- dc-bilder-1 · Bildwechsel hinter der Karte (Marcel 04.12.2026) --><!-- landing-checks-glanz-1 · Hochglanz und Boarding-Freigabe (Marcel 02.12.2026) --><!-- landing-reiter-1 · Reiter auf der Vorderseite, kurze Auswertung, nur Darstellung --><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
 <script src="dp2-live.js?v=landing-start-1"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
-<script src="landing-faecher.js?v=landing-start-1a"></script>
+<script src="landing-startbahn-beispiel.js?v=landing-start-2"></script><!-- landing-start-2 · Beispielobjekt der Startbahn, erzeugt von tools/landing-startbahn-daten.mjs -->
+<script src="landing-faecher.js?v=landing-start-2"></script>
 <script src="landing-beispiele.js?v=landing-beispiele-2"></script><!-- landing-beispiele-1 · nach dp2-live.js -->
 <script src="landing-videoband.js?v=landing-start-1"></script><!-- landing-start-1 · Videoband und Vorschau, nach dp2-live.js und landing-beispiele.js -->
 <script src="partner.js?v=landing-strecke-5"></script><!-- landing-strecke-1 · Aufzug der Strecke --><!-- landing-videothek-1, landing-partner-1 -->
