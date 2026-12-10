@@ -222,7 +222,9 @@
       P+' .tk-feat li{font-size:13px;line-height:1.4;color:#3a352c;padding-left:22px;position:relative}'+
       P+" .tk-feat li::before{content:'\u2713';position:absolute;left:0;top:0;color:#2f8a58;font-weight:700}"+
       P+" .tk-feat li.nein{color:#9a917e}"+P+" .tk-feat li.nein::before{content:'\u2013';color:#b9b19c}"+   /* landing-preise-2 */
-      P+" .tk-price .pm-alt{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:#8f887a;text-decoration:line-through;text-decoration-thickness:2px;margin-right:6px;white-space:nowrap}"+   /* landing-preise-3 */
+      P+" .tk-price .pm-alt{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:#756e61;text-decoration:none;margin-right:6px;white-space:nowrap}"+   /* landing-preise-3 */
+      P+" .tk-price .pm-alt-z{position:relative;display:inline-block}"+P+" .tk-price .pm-alt-z::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;height:3px;margin-top:-1.5px;background:#D8564C;border-radius:2px;transform:rotate(-12deg);pointer-events:none}"+   /* landing-preise-3b · dick rot schräg durchgestrichen, Balken am inneren Span (das del ist hier zeilenbreit) */
+      "@media (forced-colors:active){"+P+" .tk-price .pm-alt{text-decoration:line-through}"+P+" .tk-price .pm-alt-z::after{display:none}}"+
       P+" .tk-price .pm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}"+
       P+" .tk-price{flex-wrap:wrap}"+P+" .tk-price .pm-alt{flex-basis:100%;margin:0 0 2px}"+   /* landing-preise-3 · im schmalen Fenster der Regelpreis über dem Preis, sonst bricht „/ Monat“ um */
       P+" .tk-note .pm-erst{display:inline-block;font-weight:700;color:#1d6b42;background:rgba(63,165,108,.13);border:1px solid rgba(63,165,108,.38);border-radius:7px;padding:2px 7px;margin-bottom:3px}"+
@@ -840,7 +842,7 @@
       var _tk=pr.closest('.tk'), _M=window.DpErstjahr&&window.DpErstjahr.MONAT;
       if(period!=='yearly'&&_M&&STATE.erstjahrMonat===true&&_tk&&_tk.getAttribute('data-plan')===_M.PLAN&&Math.abs((+m)-_M.MONATSPREIS)<0.005&&b){
         var _d=document.createElement('del'); _d.className='pm-alt';
-        _d.innerHTML='<span class="pm-sr">regul\u00e4r </span>'+_pnum(_M.MONATSPREIS)+' \u20ac';
+        _d.innerHTML='<span class="pm-sr">regul\u00e4r </span><span class="pm-alt-z">'+_pnum(_M.MONATSPREIS)+' \u20ac</span>';
         pr.insertBefore(_d,b); b.textContent=_pnum(_M.ERSTER_PREIS);
         var _n=_tk.querySelector('.tk-note'); if(_n){ _n.innerHTML='<span class="pm-erst">'+_esc(_M.notiz())+'</span>'; }
         return;
