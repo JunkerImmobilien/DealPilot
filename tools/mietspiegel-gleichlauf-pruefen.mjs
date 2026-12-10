@@ -14,6 +14,11 @@
      B  je Wohnung: Vergleichsmiete oben und Mittel, zulässige Miete (oben und vorsichtig mit dem Mittelwert) App = Connector
      C  Einzelobjekt ohne Einheiten (ganzes Objekt, wfl_objekt) ebenso
      K  Gegenproben: ohne Merkmale bzw. mit der Wohnung als ganzem Objekt (der Weg bis v6510) wäre es anders, der Prüfer sähe es
+     M  v7375 · Marktdurchschnitt nach Abschlag (markt_qm, Maximum der Neuvermietung ohne Bremse): App (potenzial.js msMarktQuery mit
+        den echten Zahlen aus config.js) und Connector (routeAnfrage, Stufen aus frontend-konstanten.json) schicken je Wohnung
+        dieselbe Zahl, Lindenallee-ähnlich (erfunden: Herford, Musterweg, Marktmiete 8,26 → mittel 10 % → 7,43 €/m²), Punkt
+        als Dezimalzeichen, ohne Marktmiete keiner. Gegenprobe: der Weg bis v7375 (Connector ohne markt_qm) ist rot.
+        Seit v7375 zählt markt_qm auch in A mit (bis dahin herausgefiltert, weil nur die App ihn kannte).
    Echte Dateien: potenzial.js, mietpotenzial-kern.js (Frontend und Backend-Spiegel), mcp/mieterhoehung.js, mcp/mietspiegel.js,
    Route = die echten Funktionen des mb-Backends (verzeichnis.js, werte.js, naeherung.js wohnungQuery), ohne Datenbank und Netz.
    RC=0 sauber. */
@@ -47,6 +52,18 @@ class FestDate extends ECHT {
   static now() { return new ECHT(2026, 9, 28, 12, 0, 0).getTime(); }
 }
 const KAPP = JSON.parse(fs.readFileSync(JS('data/kappungsgrenzen.json'), 'utf8'));
+/* v7375 · die echten Zahlen aus config.js (DealPilotConfig.mieteAngebotAbschlag), wie im Browser. config.js färbt beim Laden das
+   Dokument: eigener, nachgiebiger Kontext wie tools/frontend-konstanten.mjs */
+const CFG = (() => {
+  const nachgiebig = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : nachgiebig()), apply: () => nachgiebig() });
+  const w = { console, document: nachgiebig(), navigator: { userAgent: '' }, location: { hostname: '', search: '', href: '' },
+    localStorage: { getItem: () => null, setItem: () => {} }, setTimeout: () => 0, addEventListener: () => {} };
+  w.window = w; const c = vm.createContext(w);
+  vm.runInContext(fs.readFileSync(JS('config.js'), 'utf8'), c, { filename: 'config.js' });
+  const C = c.DealPilotConfig || w.DealPilotConfig;
+  if (!C || !C.mieteAngebotAbschlag || !C.mieteAngebotAbschlag.stufen) throw new Error('config.js mieteAngebotAbschlag nicht erreichbar');
+  return { mieteAngebotAbschlag: JSON.parse(JSON.stringify(C.mieteAngebotAbschlag)) };
+})();
 function fenster(F) {
   const f = { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, localStorage: { getItem() { return null; }, setItem() {} },
     setTimeout() {}, clearTimeout() {}, innerWidth: 1280, CustomEvent: function () {},
@@ -66,6 +83,7 @@ async function appRechnung(fall) {
   c.Auth = { apiCall(url) { rufe.push(url); const q = Object.fromEntries(new URL('http://x' + url).searchParams); return Promise.resolve(route(q)); } };
   if (fall.einheiten) { c._dpMfh = { einheiten: fall.einheiten }; c.DpMfhEinheiten = { artMitEinheiten: () => true }; }
   c._dpPotenzial = { ags: fall.ags, plz: fall.felder.plz };
+  c.DealPilotConfig = CFG;   /* v7375 */
   for (const f of ['mietpotenzial-kern.js', 'potenzial.js']) vm.runInContext(fs.readFileSync(JS(f), 'utf8'), c, { filename: f });
   const P = c.DpPotenzial;
   await P.kappungLaden();
@@ -136,8 +154,9 @@ const FAELLE = [
     einheiten: null }
 ];
 
-/* Abfrage ohne das, was nur die App kennt (markt_qm: Angebotsmiete der Marktbewertung, Maximum bei Neuvermietung) */
-const norm = (q) => q.filter(([k]) => k !== 'markt_qm').map(([k, v]) => k + '=' + v).join('&');
+/* Bis v7375 ohne markt_qm (Angebotsmiete der Marktbewertung nach Abschlag, Maximum bei Neuvermietung), weil nur die App ihn kannte.
+   Seit v7375 bildet ihn der Connector über denselben Kern (marktQmObjekt): er zählt mit. */
+const norm = (q) => q.map(([k, v]) => k + '=' + v).join('&');
 const ausUrl = (u) => [...new URL('http://x' + u).searchParams.entries()];
 
 console.log('A/B/C  App = Connector je Fall (Abfrage, Vergleichsmiete oben/Mittel, zulässige Miete oben/Mittel)');
@@ -165,12 +184,50 @@ for (const fall of FAELLE) {
 }
 ok(mitMerkmal >= 5, 'mindestens fünf Fälle fragen mit Merkmalen der Wohnung (Lage, Ausstattung oder Zu-/Abschläge): ' + mitMerkmal);
 
+/* ── M · v7375 · Marktdurchschnitt nach Abschlag, App = Connector ── */
+console.log('M  Marktdurchschnitt nach Abschlag (markt_qm), App = Connector');
+const LINDE = { name: 'Herford MFH wie Lindenallee (erfunden), Marktmiete 8,26, Kappung 20 %, keine Bremse', ags: '05758012',
+  felder: { plz: '32052', ort: 'Herford', baujahr: '1972', objart: 'MFH', einheiten: '4', str: 'Musterweg', hnr: '14', ds2_marktmiete: '8,26' },
+  einheiten: [E(1, 62, 380), E(2, 62, 390), E(3, 78, 470), E(4, 78, 0, { status: 'leer' })] };
+const mqAus = (rufe) => [...new Set(rufe.map((q) => (q.find(([k]) => k === 'markt_qm') || [])[1] || '-'))];
+const MSM = require(B('services/mcp/mietspiegel.js'));
+{
+  const a = await appRechnung(LINDE), c = await connectorRechnung(LINDE);
+  const ma = mqAus(a.rufe.map(ausUrl)), mc = mqAus(c.rufe);
+  const ab = KB.DpMietpotenzial.abschlagObjekt((f) => LINDE.felder[f], { cfg: CFG.mieteAngebotAbschlag, kapp_daten: KAPP, ags: LINDE.ags });
+  ok(ma.length === 1 && JSON.stringify(ma) === JSON.stringify(mc), LINDE.name + ': markt_qm App ' + ma.join(',') + ' = Connector ' + mc.join(',') + ' (Stufe ' + (ab && ab.stufe) + ', ' + (ab && ab.pct) + ' %)');
+  ok(ma[0] === '7.43', 'Lindenallee-Zahl: 8,26 €/m² abzüglich 10 % (mittel: Kappung 20 %, keine Bremse) = 7,43 €/m²: ' + ma[0]);
+  const qa = [...new Set(a.rufe.map(ausUrl).filter((q) => ['62', '78'].indexOf((q.find(([k]) => k === 'wfl') || [])[1]) >= 0).map(norm))].sort();
+  const qc = [...new Set(c.rufe.map(norm))].sort();
+  ok(qa.length > 0 && JSON.stringify(qa) === JSON.stringify(qc), LINDE.name + ': ganze Abfragen je Wohnung gleich, mit markt_qm (' + qc.length + ')');
+  /* Punkt als Dezimalzeichen: der Backend-Kern hat kein parseDe, „8.26“ darf nicht 826 werden */
+  const pkt = MSM._marktQm({ ds2_marktmiete: '8.26', baujahr: '1972' }, LINDE.ags, KB.DpMietpotenzial);
+  ok(pkt === 7.43, 'Connector: Marktmiete „8.26“ (Punkt) ergibt 7,43, nicht 743: ' + pkt);
+  const num = MSM._marktQm({ ds2_marktmiete: 8.26, baujahr: '1972' }, LINDE.ags, KB.DpMietpotenzial);
+  ok(num === 7.43, 'Connector: Marktmiete als Zahl 8.26 ergibt 7,43: ' + num);
+  /* ohne Marktmiete: keiner von beiden */
+  const ohne = Object.assign({}, LINDE, { name: LINDE.name + ' ohne Marktmiete', felder: Object.assign({}, LINDE.felder, { ds2_marktmiete: '' }) });
+  const a0 = await appRechnung(ohne), c0 = await connectorRechnung(ohne);
+  ok(mqAus(a0.rufe.map(ausUrl)).join() === '-' && mqAus(c0.rufe).join() === '-', 'ohne Marktmiete am Objekt schicken App und Connector kein markt_qm');
+  /* Bremse: Neubau ab 2015 hebt sie auf (§ 556f) - im Kern, für beide. Köln (Bremse, Kappung 15 %) → angespannt 22 % */
+  const koeln = KB.DpMietpotenzial.abschlagObjekt((f) => ({ baujahr: '1960' })[f], { cfg: CFG.mieteAngebotAbschlag, kapp_daten: KAPP, ags: '05315000' });
+  ok(koeln && koeln.stufe === 'angespannt' && koeln.pct === CFG.mieteAngebotAbschlag.stufen.angespannt, 'Köln: angespannt (' + (koeln && koeln.grund) + ')');
+  /* Gegenprobe: der Weg bis v7375 (Connector ohne markt_qm) wäre rot */
+  const cAlt = await connectorRechnung(LINDE, { umbau: (q) => q.filter(([k]) => k !== 'markt_qm') });
+  const qcAlt = [...new Set(cAlt.rufe.map(norm))].sort();
+  ok(JSON.stringify(qa) !== JSON.stringify(qcAlt) && mqAus(cAlt.rufe).join() === '-', 'Gegenprobe: Connector ohne markt_qm (Weg bis v7375) weicht von der App ab, der Prüfer sähe es');
+  ok(MSM.routeAnfrage(LINDE.felder, { ags: LINDE.ags, wfl: 62, markt_qm: false }).every(([k]) => k !== 'markt_qm'), 'Gegenprobe: routeAnfrage mit markt_qm: false schickt keinen');
+}
+
 /* ── EINE Quelle: keine abgeschriebene Merkmal-Liste mehr ── */
 console.log('E  EINE Abbildung (Kern), keine Kopie');
 const POT = fs.readFileSync(JS('potenzial.js'), 'utf8'), MSB = fs.readFileSync(B('services/mcp/mietspiegel.js'), 'utf8'), MHB = fs.readFileSync(B('services/mcp/mieterhoehung.js'), 'utf8');
 ok(/K\.msMerkmalPaare\(/.test(POT) && /K\.msFlaechePaare\(/.test(POT) && !/\['ausstattung', wert\('ms_ausst'\)\]/.test(POT), 'potenzial.js bildet die Abfrage über den Kern, keine eigene Liste');
 ok(/msMerkmalPaare\(/.test(MSB) && /msFlaechePaare\(/.test(MSB) && !/const MERKMAL_FELDER/.test(MSB), 'mcp/mietspiegel.js über den Kern, keine Kopie der Liste');
 ok(/routeAnfrage\(/.test(MHB) && !/mietspiegelZu\(/.test(MHB), 'mcp/mieterhoehung.js fragt über routeAnfrage, nicht mehr über den Weg des Quick-Checks');
+ok(/K\.marktQmObjekt\(/.test(POT) && /K\.abschlagObjekt\(/.test(POT) && !/K\.abschlagStufe\(cfg/.test(POT), 'v7375 · potenzial.js bildet markt_qm und den Abschlag über den Kern (marktQmObjekt, abschlagObjekt)');
+ok(/Km\.marktQmObjekt\(/.test(MSB), 'v7375 · mcp/mietspiegel.js bildet markt_qm über denselben Kern');
+ok(typeof KB.DpMietpotenzial.marktQmObjekt === 'function', 'v7375 · marktQmObjekt im Backend-Spiegel (rechenkerne-spiegeln)');
 const KF = require(JS('mietpotenzial-kern.js'));
 ok(JSON.stringify(KF.MS_MERKMAL_FELDER) === JSON.stringify(KB.DpMietpotenzial.MS_MERKMAL_FELDER), 'Kern im Backend gespiegelt (rechenkerne-spiegeln)');
 

@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-10T10:59:27.512Z",
+ "erzeugt_am": "2026-12-10T11:28:52.037Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "19b0aec335cbaa76",
-  "index-html": "98c2b0c570c35f6d",
+  "index-html": "90b5c4eedda02eca",
   "grest": "81f3fb0a4de3a6cf",
   "config": "c61bf428ee40137f"
  },
@@ -4123,7 +4123,12 @@
     "angespannt": 22,
     "mittel": 10,
     "entspannt": 5
-   }
+   },
+   "entspannt_unter_einwohner": 20000,
+   "berlin_ags": "11000000",
+   "berlin_warnung": "Angebotsmieten liegen hier über 40 % über der Vergleichsmiete, Schätzung nicht belastbar, Mietspiegel eintragen",
+   "stand": "2026-11-09",
+   "herkunft": "DealPilot-Ansatz nach Marktlage, nicht amtlich"
   },
   "hilfe": [
    {

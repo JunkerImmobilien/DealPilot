@@ -59,7 +59,27 @@ function routeAnfrage(werte, o, K) {
   if (Number(o.wfl) > 0) Km.msFlaechePaare({ fl: Number(o.wfl), ganz: !!o.ganz, einheiten_objekt: _zahl(werte.einheiten) || 0, einheiten_erfasst: o.einheiten_erfasst || 0 }).forEach((x) => q.push(x));
   Km.msMerkmalPaare(werte).forEach((x) => q.push(x));
   if (o.faktor_ohne && Math.abs(Number(o.faktor_ohne) - 1.2) >= 0.001) q.push(['faktor_ohne', String(o.faktor_ohne)]);   /* = DpMieteRegel.query() */
+  const mq = o.markt_qm === false ? null : _marktQm(werte, o.ags, Km);   /* v7375 · = potenzial.js msMarktQuery */
+  if (mq > 0) q.push(['markt_qm', String(mq)]);
   return q;
+}
+/** v7375 · Marktdurchschnitt nach Abschlag (Neuvermietung ohne Mietpreisbremse) wie die App: derselbe Kern
+ *  (DpMietpotenzial.marktQmObjekt, den auch potenzial.js msMarktQuery ruft), dasselbe Feld am Objekt (ds2_marktmiete,
+ *  „Marktmiete“ im Reiter Miete), dieselben Abschlagsstufen (config.js mieteAngebotAbschlag über frontend-konstanten.json),
+ *  dieselbe Liste der Landesverordnungen (kappungsgrenzen.json). Bis v7375 fehlte markt_qm hier, und die Route rechnete
+ *  Vergleichsmiete × 1,2 (Lindenallee 8,34 bis 8,75 statt 7,43 €/m²). Nur eine Zahl, kein Quellenname.
+ *  Zahlen am Objekt liest der Backend-Kern ohne parseDe: deshalb hier vorher mit _zahl („9.5“ ist 9,5, nicht 95). */
+let _abCfg;
+function _abschlagCfg() {
+  if (_abCfg === undefined) { try { _abCfg = (require('../../generated/frontend-konstanten.json').daten || {}).miete_angebot_abschlag || null; } catch (e) { _abCfg = null; } }
+  return _abCfg;
+}
+function _marktQm(werte, ags, Km) {
+  if (!Km || typeof Km.marktQmObjekt !== 'function' || !werte) return null;
+  const cfg = _abschlagCfg(); if (!cfg || !cfg.stufen) return null;
+  let kapp = null; try { kapp = require('../rechenkerne').qcKerne().kappDaten || null; } catch (e) { kapp = null; }
+  const get = (f) => (f === 'baujahr' ? werte[f] : _zahl(werte[f]));
+  try { return Km.marktQmObjekt(get, { cfg: cfg, kapp_daten: kapp, ags: ags ? String(ags) : null, mfh: _json(werte._mfh), marktdaten: _json(werte._marktdaten) }); } catch (e) { return null; }
 }
 /** Route mit nur freigegebenen Werten (Ausgabe verlässt DealPilot), → Antwort oder null */
 async function routeHolen(userId, paare) {
@@ -406,4 +426,4 @@ const WERKZEUGE = [
       additionalProperties: false } }
 ];
 
-module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, routeAnfrage, routeHolen, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl, _faktorOhne };   /* v7220 · _faktorOhne auch fuer mcp/bewertung.js */   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */
+module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, routeAnfrage, _marktQm, routeHolen, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl, _faktorOhne };   /* v7220 · _faktorOhne auch fuer mcp/bewertung.js */   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */

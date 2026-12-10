@@ -784,6 +784,43 @@
     r.hinweise = [r.text].concat(r.warnung ? [r.warnung] : []);
     return r;
   }
+  /* ── v7375 · MARKTDURCHSCHNITT NACH ABSCHLAG AM OBJEKT (Neuvermietung ohne Mietpreisbremse) ──────────────
+     EINE Rechnung für die App (potenzial.js mietpreisbremse, kappung, mieteAbschlag, msMarktQuery) und den Connector
+     (backend services/mcp/mietspiegel.js routeAnfrage). Bis v7375 kannte nur die App den Weg, das Backend schickte
+     kein markt_qm und die Route rechnete Vergleichsmiete × 1,2 (Lindenallee 8,34 bis 8,75 statt 7,43 €/m²).
+     Liest keine Einstellungen, kein window, kein DOM: alles als Parameter.
+       get(feld)  liest ein Feld des Objekts (Formular bzw. gespeicherte Daten): ds2_marktmiete, baujahr, zb_kappung_pct
+       o = { cfg (DealPilotConfig.mieteAngebotAbschlag), kapp_daten (js/data/kappungsgrenzen.json), ags,
+             mfh (_mfh, liest kappung_pct), marktdaten (_marktdaten, liest zensus.einwohner) } */
+  function bremseObjekt(daten, ags, baujahr) {
+    var br = mietpreisbremseAus(daten, { ags: ags });
+    /* v3356 · Prüfung 13.11.2026 B1: Erstbezug nach dem 01.10.2014 (Baujahr ab 2015) - § 556f Satz 1 BGB,
+       die Bremse gilt für diese Wohnung dauerhaft nicht */
+    var bj = parseInt(baujahr, 10);
+    if (br && br.gilt === true && bj >= 2015) return Object.assign({}, br, { gilt: false, neubau: true,
+      text: 'Mietpreisbremse gilt hier nicht: Erstbezug nach dem 01.10.2014 (Baujahr ' + bj + ', § 556f BGB)' });
+    return br;
+  }
+  function kappungEigen(get, mfh) { return zahl(get('zb_kappung_pct')) || zahl(mfh && mfh.kappung_pct); }
+  function einwohnerAus(md) {
+    var z = md && md.zensus;
+    var ew = z && (z.einwohner != null ? z.einwohner : (z.gemeinde && z.gemeinde.einwohner));
+    return ew != null ? ew : null;
+  }
+  function abschlagObjekt(get, o) {
+    o = o || {}; if (!o.cfg) return null;
+    var br = null, kp = null;
+    try { br = bremseObjekt(o.kapp_daten, o.ags, get('baujahr')); } catch (e) {}
+    try { kp = kappungAus(o.kapp_daten, { ags: o.ags }, { eigen_pct: kappungEigen(get, o.mfh) }); } catch (e) {}
+    return abschlagStufe(o.cfg, { bremse_gilt: br ? br.gilt : null, kapp_pct: kp ? kp.pct : null, ags: o.ags, einwohner: einwohnerAus(o.marktdaten) });
+  }
+  /* Ergebnis: €/m² nach Abschlag oder null (keine Marktmiete am Objekt, Abschlag nicht bekannt) */
+  function marktQmObjekt(get, o) {
+    var v = zahl(get('ds2_marktmiete')); if (!(v > 0)) return null;
+    var ab = null; try { ab = abschlagObjekt(get, o); } catch (e) { ab = null; }
+    var s = vglAusAngebot(v, ab);
+    return s && !s.ohne_abschlag && s.qm > 0 ? s.qm : null;
+  }
 
   /* ── v6310 · STAND DER NÄCHSTEN MIETERHÖHUNG JE MIETQUELLE (Objekt oder Wohnung), je Vertragsart ──────────
      Marcel 06.12.2026: „Es kann ja auch sein, dass man ohne Mieterhöhung weitermachen möchte … Dann wird es grün.
@@ -1072,6 +1109,7 @@
     briefAbsender: briefAbsender,   /* v6510d · Absender Halter oder Profil */
     MS_ART: MS_ART, MS_WAHL: MS_WAHL, HW_MS: HW_MS,   /* v3246 */
     ymAus: ymAus, mietspiegelAus: mietspiegelAus, mietspiegelWert: mietspiegelWert, abschlagStufe: abschlagStufe, vglAusAngebot: vglAusAngebot,   /* v3246 */
+    bremseObjekt: bremseObjekt, kappungEigen: kappungEigen, abschlagObjekt: abschlagObjekt, marktQmObjekt: marktQmObjekt,   /* v7375 · App und Connector */
     MS_REG: MS_REG, mietspiegelRegister: mietspiegelRegister,   /* v3250 */
     PRAEFIX: PRAEFIX, TERMIN_REGEL: TERMIN_REGEL,
     zahl: zahl, plusMonate: plusMonate, mmjj: mmjj, deDatum: deDatum,

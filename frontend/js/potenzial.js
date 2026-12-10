@@ -182,8 +182,7 @@
   /* v3075 · die Regel liegt in js/mietpotenzial-kern.js (kappungAus, Texte woertlich), damit der
      Quick-Check dieselbe Liste liest. Hier nur noch: die eigene Angabe am Objekt und die AGS. */
   function kappung(ags) {
-    var eigen = zahl(wert('zb_kappung_pct')) || zahl(window._dpMfh && window._dpMfh.kappung_pct);
-    return K.kappungAus(_kapp, { ags: ags }, { eigen_pct: eigen });
+    return K.kappungAus(_kapp, { ags: ags }, { eigen_pct: K.kappungEigen(wert, window._dpMfh) });   /* v7375 · eigene Angabe im Kern */
   }
   function kappungDaten() { return _kapp; }   /* v3075 · fuer den Quick-Check (quick-check.js) */
 
@@ -740,14 +739,8 @@
      Rechnet NICHTS Neues zur Miete: Kappung, Termine und Soll kommen aus
      kappung()/sollFuer() über modell(). Neu ist nur die Bremse (§ 556d Abs. 1
      BGB: bei Mietbeginn höchstens ortsübliche Vergleichsmiete + 10 %). */
-  function mietpreisbremse(ags) {   /* v3075 · Regel im Kern */
-    var br = K.mietpreisbremseAus(_kapp, { ags: ags });
-    /* v3356 · Prüfung 13.11.2026 B1: Erstbezug nach dem 01.10.2014 (Baujahr ab 2015) - § 556f Satz 1 BGB,
-       die Bremse gilt für diese Wohnung dauerhaft nicht */
-    var bj = parseInt(wert('baujahr'), 10);
-    if (br && br.gilt === true && bj >= 2015) return Object.assign({}, br, { gilt: false, neubau: true,
-      text: 'Mietpreisbremse gilt hier nicht: Erstbezug nach dem 01.10.2014 (Baujahr ' + bj + ', § 556f BGB)' });
-    return br;
+  function mietpreisbremse(ags) {   /* v3075 · Regel im Kern · v7375 · Neubau-Ausnahme § 556f (v3356) ebenfalls im Kern (bremseObjekt) */
+    return K.bremseObjekt(_kapp, ags, wert('baujahr'));
   }
 
   /* Eine Wohnung des Modells (m.wohnungen[i]) als höchstens vier Zeilen. */
@@ -1253,11 +1246,10 @@
   /* M1a · Marcel 30.11.2026: ohne Mietpreisbremse ist das Maximum der Neuvermietung die Angebotsmiete der Marktbewertung
      abzüglich des Abschlags nach Marktlage (config.js mieteAngebotAbschlag, dieselbe Stufe wie vglAusAngebot). Ohne
      Marktbewertung oder ohne bekannten Abschlag geht nichts mit, dann rechnet das Backend Vergleichsmiete der Wohnung × Faktor. */
-  function msMarktQuery() {
-    var v = zahl(wert('ds2_marktmiete')); if (!(v > 0) || !K || !K.vglAusAngebot) return '';
-    var ab = null; try { ab = mieteAbschlag(); } catch (e) { ab = null; }
-    var s = K.vglAusAngebot(v, ab);
-    return s && !s.ohne_abschlag && s.qm > 0 ? '&markt_qm=' + s.qm : '';
+  function msMarktQuery() {   /* v7375 · Rechnung im Kern (marktQmObjekt), derselbe Weg wie der Connector (mcp/mietspiegel.js routeAnfrage) */
+    if (!K || !K.marktQmObjekt) return '';
+    var qm = null; try { qm = K.marktQmObjekt(wert, abschlagLage()); } catch (e) { qm = null; }
+    return qm > 0 ? '&markt_qm=' + qm : '';
   }
   /* M1a · Entscheidung 1 (Marcel 30.11.2026): im Bestand ZULÄSSIG ist die Vergleichsmiete der Wohnung (BGH), daneben das
      MAXIMUM am Oberwert. Gerechnet wird weiter mit dem Maximum (msWahl 'oben', Marcel 13.11.2026), hier nur die zweite
@@ -1394,16 +1386,15 @@
     return 'oben';
   }
   /* v3246 · Stufe des Abschlags Angebotsmiete -> Vergleichsmiete. Zahlen: config.js mieteAngebotAbschlag (EINE Stelle). */
+  /* v7375 · Die Rechnung (Bremse, Kappung, Einwohner, Stufe) steht im Kern (abschlagObjekt), hier nur die Parameter.
+     Einwohnerzahl: Stand 09.11.2026 liefert keine Quelle sie ans Objekt - die Stufe „entspannt" greift nur, wenn sie da ist */
+  function abschlagLage() {
+    var C = window.DealPilotConfig;
+    return { cfg: C && C.mieteAngebotAbschlag, kapp_daten: _kapp, ags: agsJetzt(), mfh: window._dpMfh, marktdaten: window._dpMarktdaten };
+  }
   function mieteAbschlag() {
-    var C = window.DealPilotConfig, cfg = C && C.mieteAngebotAbschlag;
-    if (!cfg) return null;
-    var ags = agsJetzt(), br = null, kp = null;
-    try { br = mietpreisbremse(ags); } catch (e) {}
-    try { kp = kappung(ags); } catch (e) {}
-    var md = window._dpMarktdaten, z = md && md.zensus;
-    /* Einwohnerzahl: Stand 09.11.2026 liefert keine Quelle sie ans Objekt - die Stufe „entspannt" greift nur, wenn sie da ist */
-    var ew = z && (z.einwohner != null ? z.einwohner : (z.gemeinde && z.gemeinde.einwohner));
-    return K.abschlagStufe(cfg, { bremse_gilt: br ? br.gilt : null, kapp_pct: kp ? kp.pct : null, ags: ags, einwohner: ew != null ? ew : null });
+    var o = abschlagLage(); if (!o.cfg) return null;
+    return K.abschlagObjekt(wert, o);
   }
   function objektVgl() {
     var v = zahl(wert('zb_vgl_qm'));

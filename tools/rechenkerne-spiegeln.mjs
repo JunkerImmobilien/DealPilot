@@ -245,6 +245,15 @@ function ladenUndPruefen() {
   if (!h2.empfehlung || h2.empfehlung.verdict !== 'PASS') {
     throw new Error('QcHeuristik: verdict ' + (h2.empfehlung && h2.empfehlung.verdict) + ', erwartet PASS');
   }
+
+  /* v7375 · Marktdurchschnitt nach Abschlag (DpMietpotenzial.marktQmObjekt), mit dem der Connector markt_qm bildet wie die
+     App: 8,26 €/m², Stufe mittel 10 % (keine Bremse, keine Kappung 15 %) -> 7,43. Ohne Stufen null, nie die volle Marktmiete. */
+  const Km = rk.qcKerne().DpMietpotenzial;
+  if (!Km || typeof Km.marktQmObjekt !== 'function') throw new Error('DpMietpotenzial.marktQmObjekt fehlt im Backend-Spiegel');
+  const cfgT = { stufen: { angespannt: 22, mittel: 10, entspannt: 5 } };
+  const mq = Km.marktQmObjekt((f) => ({ ds2_marktmiete: 8.26, baujahr: 1972 })[f], { cfg: cfgT, kapp_daten: null, ags: '05758012' });
+  if (mq !== 7.43) throw new Error('DpMietpotenzial.marktQmObjekt: ' + mq + ', erwartet 7.43');
+  if (Km.marktQmObjekt((f) => ({ ds2_marktmiete: 8.26 })[f], { cfg: null }) !== null) throw new Error('DpMietpotenzial.marktQmObjekt: ohne Stufen erwartet null');
 }
 
 const quellen = {};

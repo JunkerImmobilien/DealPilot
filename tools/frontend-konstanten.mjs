@@ -281,7 +281,11 @@ function ernte() {
     throw new Error('DealPilotConfig.investmentProfileDefaults/.mieteAngebotAbschlag nicht erreichbar');
   }
   ergebnis.daten.investment_vorgaben = JSON.parse(JSON.stringify(C.investmentProfileDefaults));
-  ergebnis.daten.miete_angebot_abschlag = { stufen: C.mieteAngebotAbschlag.stufen };
+  /* v7375 · der ganze Block ausser der internen Herkunft: den braucht DpMietpotenzial.abschlagObjekt (Schwelle entspannt, Berlin),
+     mit dem der Connector den Marktdurchschnitt nach Abschlag bildet wie die App (mcp/mietspiegel.js routeAnfrage) */
+  const MA = C.mieteAngebotAbschlag;
+  ergebnis.daten.miete_angebot_abschlag = { stufen: MA.stufen, entspannt_unter_einwohner: MA.entspannt_unter_einwohner, berlin_ags: MA.berlin_ags,
+    berlin_warnung: MA.berlin_warnung, stand: MA.stand, herkunft: MA.herkunft };
 
   /* ── 6 · v2960 · Die Hilfe, wie sie im Hilfe-Fenster steht ─────────── */
   ladeModul(INHALT_QUELLEN['hilfe'], kontext);
