@@ -475,7 +475,7 @@ console.log('L  v7290: Ort, Vergleich mit Herkunft, Stufen je Wohnung, Leerstand
   ok(qv2.gelesen && !qv2.neu_rechnen, 'Gegenprobe: enthält die Miete die leere Wohnung schon, kein Neu-Rechnen-Angebot');
   const QC = require(B('services/mcp/quickcheck.js'));
   const qt = fs.readFileSync(B('services/mcp/ui/quickcheck.html'), 'utf8');
-  ok(/quickcheck-v73[12]0a?\.html/.test(QC.UI_URI) && /function leerKarte\(e\)/.test(qt) && /data-leer="neu"/.test(qt) && /data-leer="mieten"/.test(qt), 'Quick-Check-Ansicht: Leerstandskarte mit „Ja, neu rechnen“ und „Mieten je Wohnung“, neue Ressource v7310');
+  ok(/quickcheck-v73[123]0a?\.html/.test(QC.UI_URI) && /function leerKarte\(e\)/.test(qt) && /data-leer="neu"/.test(qt) && /data-leer="mieten"/.test(qt), 'Quick-Check-Ansicht: Leerstandskarte mit „Ja, neu rechnen“ und „Mieten je Wohnung“, neue Ressource v7310');
   const qsrc = fs.readFileSync(B('services/mcp/quickcheck.js'), 'utf8');
   ok(/einlesen_vorgang: \{ type: 'string'/.test(qsrc) && /mietenVorgang/.test(qsrc), 'quickcheck_auswertung nimmt einlesen_vorgang');
   QM._setzeDeps({});

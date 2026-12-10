@@ -165,6 +165,27 @@ for (const f of REF.faelle) {
   ok(u.nicht_ausgefuehrt === true && (u.rueckfrage === true || u.bestaetigung_noetig === true) && schrieb === 0, 'Übernehmen ohne Bestätigung: Rückfrage (Einmal-Bestätigung), kein Objekt geschrieben') || console.log('        ' + JSON.stringify(u).slice(0, 300) + ' schrieb ' + schrieb);
 }
 
+/* ── 5 · v7330 · Leerstand aus der Mieterliste des eigenen Objekts (objekt_id): Bestand, Neuvermietung leer, zusammen ── */
+{
+  const basisDeps = { profil: async () => PROFIL, bauzins: async () => null, ags: async (plz) => REF.ags[plz] || null,
+    mietspiegel: async (uid, q) => REF.mietspiegel[q.ags] || null, faktorOhne: async () => null, objektVerkehrswert: async () => ({ gefunden: true, vw: null }) };
+  const W = { quelle: 'mietleiter', bestand: { ist_monat: 3660, zulaessig_monat: 3723, flaeche_m2: 446, wohnungen: 7 },
+    leer: [{ nr: '5', wfl_m2: 72, satz_qm: 8.34, monat: 600.48 }], bremse_gilt: false, alle_neu_monat: 4500 };
+  const a = Object.assign(argumente(REF.faelle[0].inputs), { objekt_id: '93800b77-99c1-4764-9123-dd90343c22fa' });
+  QC._setzeDeps(Object.assign({}, basisDeps, { mietenObjekt: async () => null }));
+  const ohne = (await ruf('quickcheck_auswertung', a)).structuredContent;
+  QC._setzeDeps(Object.assign({}, basisDeps, { mietenObjekt: async () => W }));
+  const r = await ruf('quickcheck_auswertung', a), mit = r.structuredContent;
+  QC._setzeDeps(Object.assign({}, basisDeps));
+  const ref = (await ruf('quickcheck_auswertung', a)).structuredContent;
+  ok(JSON.stringify([ohne.mietpotenzial, ohne.zielkaufpreis, ohne.teilscores, ohne.ersteinschaetzung.score]) === JSON.stringify([ref.mietpotenzial, ref.zielkaufpreis, ref.teilscores, ref.ersteinschaetzung.score]),
+    'v7330 Objekt ohne leere Wohnung (mietenObjekt null): Mietpotenzial, Zielkaufpreis, Teilscores, Score unverändert');
+  const t = mit && mit.mietpotenzial && mit.mietpotenzial.teile;
+  ok(!!t && t.bestand.plus_monat === 63 && t.neuvermietung_leer.monat === 600.48 && t.gesamt.plus_monat > 600, 'v7330 mit leerer Wohnung: teile Bestand +63, leer 600,48, zusammen ' + (t && t.gesamt.plus_monat));
+  ok(!!mit && schemaFehler(eintrag.outputSchema, mit).length === 0 && /\| Neuvermietung leer \|/.test(r.content[0].text), 'v7330 passt zum outputSchema, Tabelle Bestand, Neuvermietung leer, zusammen im Text');
+  ok(!ref.mietpotenzial || !ref.mietpotenzial.teile, 'v7330 Gegenprobe: ohne Mieterliste kein teile');
+}
+
 function schemaFehler(s, x, pfad) {
   pfad = pfad || '$';
   if (!s) return [];

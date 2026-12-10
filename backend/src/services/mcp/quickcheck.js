@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/quickcheck-v7320a.html';   /* v7320a · So gerechnet ohne Doppelung bei den eigenen Angaben · v7320 · beides zusammen · v7300 · So gerechnet (Herkunft, Annahmen, Marktpreisindikation, Löschdatum) · v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
+const UI_URI = 'ui://dealpilot/quickcheck-v7330.html';   /* v7330 · Mietpotenzial bei Leerstand getrennt (Bestand, Neuvermietung leer, zusammen) · v7320a · So gerechnet ohne Doppelung bei den eigenen Angaben · v7320 · beides zusammen · v7300 · So gerechnet (Herkunft, Annahmen, Marktpreisindikation, Löschdatum) · v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
 const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
 
 const rk = () => require('../rechenkerne');
@@ -51,6 +51,13 @@ const STANDARD = {
   /* v6170 · Mietannahme, die akquise_expose am Vorgang gespeichert hat (nur eigener Vorgang) */
   /* v7310 · Mieterliste eines Einlese-Vorgangs → Leerstand und Mieten je Wohnung (mcp/qcMieten.js, Kern wie mietpotenzial_objekt) */
   mietenVorgang: (ctx, id, e) => require('./qcMieten').fuerQuickcheck(ctx, id, e),
+  /* v7330 · Mieterliste eines eigenen gespeicherten Objekts (objekt_id) → Bestand und Neuvermietung getrennt, nur bei Leerstand */
+  mietenObjekt: async (ctx, id) => {
+    const r = await require('./mieterhoehung').rechnen(ctx, id);
+    if (!r || !r.mfh || !r.zeilen.length) return null;
+    const MP = require('./mietpotenzial');
+    return require('./qcMieten').teileAus(r.zeilen.map((z) => MP.karte(z, r.mfh)));
+  },
   akquiseMiete: async (uid, id) => {
     if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) return null;
     const r = await require('../../db/pool').query("SELECT ergebnis->'akquise'->'miete_annahme' AS m FROM mcp_einlesen WHERE id = $1 AND user_id = $2", [id, uid]);
@@ -373,8 +380,16 @@ async function quickcheck_auswertung(ctx, args, opt) {
 
   /* Mietkette wie die App: Gemeinde, Mietspiegel-Route (nur freie Werte, die Ausgabe verlässt DealPilot), Landesverordnungen */
   const { ags, msRoh, fo } = await mietspiegelZu(ctx, i, zustand);
+  /* v7330 · Leerstand aus der Mieterliste (Vorgang bzw. eigenes Objekt): Bestand je Wohnung und Neuvermietung der leeren Einheiten
+     kommen aus der Mietleiter (mieterhoehung.rechnenDaten) in QcAuswertung.mietpotenzial. Ohne leere Wohnung bleibt alles wie bisher. */
+  let mv = null, wohnungen = null;
+  if (mietVorgang && _deps.mietenVorgang) {
+    try { mv = await _deps.mietenVorgang(ctx, mietVorgang, { nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), args: argsRoh }); } catch (e) { mv = null; }
+    if (mv && mv.gelesen && mv.teile) wohnungen = mv.teile;
+  }
+  if (!wohnungen && objektId && _deps.mietenObjekt) { try { wohnungen = await _deps.mietenObjekt(ctx, objektId); } catch (e) { wohnungen = null; } }
   const mp = QA.mietpotenzial(i, { Km: K.DpMietpotenzial, kappDaten: K.kappDaten, ort: ags ? { ags: ags } : { land: gp ? gp.bundesland : null, ort: ort },
-    teile: teile, card: card, avm: null, abStufen: (konst().miete_angebot_abschlag || {}).stufen, msRoh: msRoh, faktorOhne: fo || 1.2 });
+    teile: teile, card: card, avm: null, abStufen: (konst().miete_angebot_abschlag || {}).stufen, msRoh: msRoh, faktorOhne: fo || 1.2, wohnungen: wohnungen });
 
   /* Score über denselben Weg, mit den Gewichten des Kontos */
   const gewichte = rk().scoreGewichte(profil && profil.ds);
@@ -439,8 +454,6 @@ async function quickcheck_auswertung(ctx, args, opt) {
   if (kpZiel) erg0.kaufpreis_fuer_cashflow = kpZiel;   /* v7230 */
   /* v7310 · Leerstand im Quick-Check selbst erkennen (Mieterliste des Vorgangs, Satz aus dem Kern wie mietpotenzial_objekt) */
   if (mietVorgang && _deps.mietenVorgang) {
-    let mv = null;
-    try { mv = await _deps.mietenVorgang(ctx, mietVorgang, { nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), args: argsRoh }); } catch (e) { mv = null; }
     if (mv && mv.gelesen) {
       erg0.mieten_je_wohnung = mv;
       if (mv.leerstand.length) {
@@ -456,6 +469,22 @@ async function quickcheck_auswertung(ctx, args, opt) {
 }
 
 /** Ausgabe: Struktur der Karte als Text (ohne HTML), Kennzahlen, Teilscores, Annahmen, Übernahme-Argumente. */
+/** v7330 · teile der Bewertungskarte (QcAuswertung.potenzialTeile) für Ausgabe und Ansicht, Beträge wörtlich aus dem Kern */
+function _eu(x) { return x == null ? '' : Math.round(x).toLocaleString('de-DE') + ' €'; }
+function potTeile(T) {
+  const B = T.bestand, L = T.leer, G = T.gesamt;
+  return {
+    bestand: { gerechnet: B.quelle === 'wohnungen' ? 'je Wohnung aus der Mieterliste (Mietleiter)' : 'Hausebene, nur die vermietete Fläche',
+      ist_monat: B.ist_monat, in_drei_jahren_monat: Math.round((G.heute_monat + B.plus_monat) * 100) / 100, plus_monat: B.plus_monat,
+      flaeche_m2: B.flaeche_m2, einheiten: B.wohnungen || undefined },
+    neuvermietung_leer: { einheiten: L.einheiten.length ? L.einheiten : undefined, flaeche_m2: L.flaeche_m2, satz_qm: L.satz_qm, monat: L.ziel_monat,
+      schon_in_der_miete_monat: L.heute_monat > 0 ? L.heute_monat : undefined, plus_monat: L.plus_monat, mietpreisbremse: L.bremse_gilt },
+    gesamt: { heute_monat: G.heute_monat, in_drei_jahren_monat: G.ziel_monat, plus_monat: G.plus_monat, plus_jahr: G.plus_jahr, plus_pct: G.plus_pct },
+    neuvermietung_alle_monat: T.alle_neu_monat != null ? T.alle_neu_monat : undefined,
+    nutzt: 'Zielkaufpreis Stufe 2 und Teilscore Potenzial rechnen mit gesamt'
+  };
+}
+
 function ergebnisBauen(x) {
   const { a, i, sc, B, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, annahmen, zustand, beleihung, K, akqVorgang } = x;
   const links = [];
@@ -481,7 +510,8 @@ function ergebnisBauen(x) {
       vergleichsmiete_qm: mp && mp.vgl_qm != null ? mp.vgl_qm : null, vergleichsmiete_herkunft: mp ? (mp.vgl_herkunft || null) : null,
       kappung_pct: mp && mp.kapp ? mp.kapp.pct : null, mietpreisbremse: mp && mp.bremse ? mp.bremse.gilt : null } : null,
     mietpotenzial: B.potenzial ? { titel: B.potenzial.titel, balken: B.potenzial.balken.map((b) => ({ art: b.c, titel: b.t, betrag: Math.round(b.v), wert: text(b.wert), plus: b.plus, hoehe: b.hoehe })),
-      text: text(B.potenzial.text), hinweis: text(B.potenzial.fuss, links) } : null,
+      text: text(B.potenzial.text), hinweis: text(B.potenzial.fuss, links),
+      teile: B.potenzial.teile ? potTeile(B.potenzial.teile) : undefined } : null,   /* v7330 */
     dafuer: B.dafuer.map((t) => text(t)), dagegen: B.dagegen.map((t) => text(t)),
     kennzahlen: { kaufpreis: kp, kaufnebenkosten_pct: knkPct, kaufnebenkosten_eur: r2(kern.nk), sanierung: zahl(a.sanierung) || 0, gesamtinvestition: k.gesamt, eigenkapital: k.ekValue, darlehen: k.darlehen,
       bruttorendite_pct: k.bmr, nettorendite_pct: k.nmr, eigenkapitalrendite_pct: k.ekr, kaufpreisfaktor: kern.fak != null ? Math.round(kern.fak * 10) / 10 : null,
@@ -566,7 +596,11 @@ function markdown(e) {
     .concat(e.zielkaufpreis.zweite_stufe ? [[e.zielkaufpreis.zweite_stufe.titel, e.zielkaufpreis.zweite_stufe.wert, e.zielkaufpreis.zweite_stufe.unter]] : [])) + '\n\n' + e.zielkaufpreis.hinweis + '\n\n';
   if (e.miete) t += '**Angesetzte Miete:** ' + e.miete.wert + (e.miete.angenommen ? ' (' + e.miete.angenommen.hinweis + ')' : '') + (e.miete.zeilen.length ? ' (' + e.miete.zeilen.join(', ') + ')' : '') + '. ' + e.miete.text + (e.miete.potenzial_text ? ' ' + e.miete.potenzial_text : '')
     + (e.miete.recht.length ? '\n\n' + e.miete.recht.join(' · ') + '.' : '') + '\n\n';
-  if (e.mietpotenzial) t += '**Mietpotenzial:** ' + e.mietpotenzial.balken.map((b) => b.titel + ' ' + b.wert + (b.plus ? ' (' + b.plus + ')' : '')).join(' · ') + '. ' + e.mietpotenzial.text + '\n\n';
+  if (e.mietpotenzial) t += '**Mietpotenzial:** ' + e.mietpotenzial.balken.map((b) => b.titel + ' ' + b.wert + (b.plus ? ' (' + b.plus + ')' : '')).join(' · ') + '. ' + e.mietpotenzial.text + '\n\n'
+    + (e.mietpotenzial.teile ? _tab(['Teil', 'heute', 'in 3 Jahren', 'plus'], [   /* v7330 */
+      ['Bestand', _eu(e.mietpotenzial.teile.bestand.ist_monat), _eu(e.mietpotenzial.teile.bestand.in_drei_jahren_monat), '+' + _eu(e.mietpotenzial.teile.bestand.plus_monat)],
+      ['Neuvermietung leer', _eu(e.mietpotenzial.teile.neuvermietung_leer.schon_in_der_miete_monat || 0), _eu(e.mietpotenzial.teile.neuvermietung_leer.monat), '+' + _eu(e.mietpotenzial.teile.neuvermietung_leer.plus_monat)],
+      ['Zusammen', _eu(e.mietpotenzial.teile.gesamt.heute_monat), _eu(e.mietpotenzial.teile.gesamt.in_drei_jahren_monat), '+' + _eu(e.mietpotenzial.teile.gesamt.plus_monat)]]) + '\n\n' : '');
   t += '**Dafür**\n' + (e.dafuer.length ? e.dafuer.map((x) => '- ' + x).join('\n') : '- keine') + '\n\n**Dagegen**\n' + (e.dagegen.length ? e.dagegen.map((x) => '- ' + x).join('\n') : '- Keine kritischen Punkte') + '\n\n';
   t += _tab(['Kennzahl', 'Wert'], [['Kaufpreis', eu(k.kaufpreis)], ['Kaufnebenkosten', pc(k.kaufnebenkosten_pct) + ' (' + eu(k.kaufnebenkosten_eur) + ')'], ['Gesamtinvestition', eu(k.gesamtinvestition)],
     ['Eigenkapital', eu(k.eigenkapital)], ['Darlehen', eu(k.darlehen)], ['Bruttorendite', pc(k.bruttorendite_pct)], ['Nettorendite', pc(k.nettorendite_pct)],

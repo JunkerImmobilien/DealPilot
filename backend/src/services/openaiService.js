@@ -4745,6 +4745,17 @@ async function extractBeleg(images, opts) {
  *    das hat bei der Kaufpreisaufteilung (v1669) eine um Faktor 2,9
  *    falsche Antwort erzeugt, die plausibel aussah.
  */
+/* v7330a · Zahl aus einem Text der KI („820 EUR monatlich“, „1.510,00 €“, „64 m²“), sonst null. Zahlen bleiben Zahlen. */
+function _zahlAusText(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  const m = /-?\d[\d.]*(?:,\d+)?/.exec(String(v == null ? '' : v).replace(/(\d)\s(?=\d{3}\b)/g, '$1'));
+  if (!m) return null;
+  let t = m[0];
+  if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
 async function extractDokument(text, typ, opts) {
   const prompt = dokumentSchemas.baueprompt(typ, text);
   if (!prompt) {
@@ -4774,6 +4785,17 @@ async function extractDokument(text, typ, opts) {
      Fehler, den wir gerade erst behoben haben.                       */
   const verworfen = [];
   const grenzen = spec.zahlen || {};
+  /* v7330a · Marcel 10.12.2026: eine Mieterliste als Fließtext („Nettokaltmiete: 820 EUR monatlich“) kam als Zahl mit Einheit bzw. im deutschen
+     Format zurück und fiel als NaN heraus. Text mit Zahl wird hier gelesen (Punkt als Tausender nur in der Form 1.510, Komma als Dezimal). */
+  Object.keys(grenzen).forEach(function (feld) { if (typeof ext[feld] === 'string') { const z = _zahlAusText(ext[feld]); if (z != null) ext[feld] = z; } });
+  if (typ === 'mietaufstellung' && Array.isArray(ext.einheiten)) {
+    ext.einheiten.forEach(function (w) {
+      if (!w || typeof w !== 'object') return;
+      ['kaltmiete_eur', 'kueche_miete_eur', 'nk_vorauszahlung_eur', 'kaution_eur', 'wfl_m2', 'zimmer'].forEach(function (k) {
+        if (typeof w[k] === 'string') { const z = _zahlAusText(w[k]); w[k] = z; }
+      });
+    });
+  }
   Object.keys(grenzen).forEach(function (feld) {
     if (!(feld in ext)) return;
     const roh = ext[feld];
@@ -5037,6 +5059,7 @@ async function dokumenteAuswerten(dokumente, objekt, opts) {
 }
 
 module.exports = {
+  _zahlAusText,
   seitenLesen,         /* v3016 */
   dokumenteAuswerten,  /* v3016 */
   copilotChat,  /* v585 */

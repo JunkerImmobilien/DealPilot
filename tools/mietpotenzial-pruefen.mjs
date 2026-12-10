@@ -1111,5 +1111,85 @@ async function bremseLauf(feld, mfh) {
   wahr('V25 Connector rechnet mit derselben Regel (Km.erhoehungStand, _mh_verzicht)', /Km\.erhoehungStand\(/.test(mc) && /_mh_verzicht/.test(mc));
 }
 
-console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310): ' + (n - fehler) + ' von ' + n + ' ok');
+/* ── W · v7330 · Mietpotenzial bei Leerstand getrennt (Marcel 10.12.2026: „ja, aber gerne auch zusammen“) ─────────────
+   Testobjekt Lindenallee 14 (Herford, 518 m², Ist 3.660 €, Whg. 5 mit 72 m² leer, Oberwert 8,40 €/m², Kappung 20 %, keine Bremse).
+   Vorher: in drei Jahren 4.351 € (8,40 × 518, auch die leere Fläche). Jetzt Bestand und Neuvermietung getrennt, Summe für Stufe 2 und Score.
+   Ohne Leerstand: Ergebnis Byte für Byte wie qc-auswertung.js aus git HEAD bzw. --alt=<Datei> (Gegenprobe gegen die alte Datei). */
+{
+  const QA_NEU = JS('qc-auswertung.js');
+  const ALT = typeof ARG.alt === 'string' ? ARG.alt : null;
+  let altQuelle = null;
+  /* Stand vor v7330: Commit 62fc2f97f (Staging 10.12.2026), sonst --alt=<Datei> */
+  try { altQuelle = ALT ? fs.readFileSync(ALT, 'utf8') : (await import('node:child_process')).execSync('git show 62fc2f97f:frontend/js/qc-auswertung.js', { cwd: WURZEL, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { altQuelle = null; }
+  const kontext = (quelle) => {
+    const c = fenster();
+    ['mietpotenzial-kern.js', 'dscr-engine.js', 'deal-kpis.js', 'score-tiers.js', 'qc-heuristik.js', 'dealscore.js', 'qc-score-weg.js'].forEach((d) => lade(c, JS(d)));
+    vm.runInContext(quelle, c, { filename: 'qc-auswertung.js' });
+    return c;
+  };
+  const cN = kontext(fs.readFileSync(QA_NEU, 'utf8'));
+  const QN = cN.QcAuswertung, KmN = cN.DpMietpotenzial;
+  const ms = (oben, mittel) => ({ werte: { oben: oben, mittel: mittel } });
+  const basisI = { nkm: '3660', wfl: '518', bj: '1996', kp: '1090000', hg: '600', hg_split: '22', ek: '200000', zins: '3,8', tilg: '1,5', plz: '32049', ort: 'Herford' };
+  const ortNW = { land: 'Nordrhein-Westfalen', ort: 'Herford' };
+  const opt = (Q, Km, x) => Object.assign({ Km: Km, kappDaten: KAPP, ort: ortNW, teile: {}, card: { mm: { low: 3900, med: 4280, high: 4700 } }, avm: null,
+    abStufen: { angespannt: 10, mittel: 15 }, msRoh: ms(8.40, 6.95), faktorOhne: 1.2 }, x || {});
+  const voll = (Q, Km, i, x) => {
+    const mp = Q.mietpotenzial(i, opt(Q, Km, x));
+    const sc = Q.score(i, { knkPct: 10, leerPct: 0, mp: mp, marktwert: 1000000 });
+    const D = Q.urteilDaten ? Q.urteilDaten(sc, i, sc.kpi, { mw: 1000000, zielBmr: 5 }) : {};
+    const B = Q.bewertung(sc, i, null, [], [], { D: D, mp: mp });
+    return { mp: mp, sc: sc, B: B, html: Q.bewertungHtml(B) };
+  };
+  /* W1–W6 · ohne Leerstand gleich der alten Datei (sechs Fälle: Kappung greift, Oberwert greift, Miete am Oberwert, ohne Mietspiegel, mit Zusatzmieten, ETW) */
+  const faelle = [
+    [basisI, {}], [Object.assign({}, basisI, { nkm: '2800' }), {}], [Object.assign({}, basisI, { nkm: '4400' }), {}],
+    [basisI, { msRoh: null }], [Object.assign({}, basisI, { nkm: '3870', nkm_stp: '210' }), {}],
+    [Object.assign({}, basisI, { nkm: '520', wfl: '64', kp: '149000', hg: '250' }), { card: { mm: { low: 480, med: 540, high: 600 } } }]
+  ];
+  if (altQuelle) {
+    const cA = kontext(altQuelle);
+    faelle.forEach(([i, x], j) => {
+      const a = voll(cA.QcAuswertung, cA.DpMietpotenzial, i, x), b = voll(QN, KmN, i, x);
+      gleich('W' + (j + 1) + ' ohne Leerstand Byte für Byte wie vorher (Mietkette, Score, Karte, HTML)', JSON.stringify([b.mp, b.sc, b.B, b.html]), JSON.stringify([a.mp, a.sc, a.B, a.html]));
+    });
+    /* W7 · auch eine Mieterliste OHNE leere Wohnung ändert nichts (der Aufrufer gibt dann keine wohnungen, teileAus liefert null) */
+    const a7 = voll(cA.QcAuswertung, cA.DpMietpotenzial, basisI, {}), b7 = voll(QN, KmN, basisI, { wohnungen: null, leerFlaeche: null });
+    gleich('W7 wohnungen null und leerFlaeche null: wie vorher', JSON.stringify([b7.sc, b7.html]), JSON.stringify([a7.sc, a7.html]));
+  } else { n++; fehler++; console.log('  FEHLER W1: alte qc-auswertung.js nicht lesbar (--alt=<Datei>)'); }
+
+  /* W8–W14 · Lindenallee mit Mieterliste (Werte der Mietleiter, B.5): Bestand +63 €, Whg. 5 8,34 €/m² = 600,48 € */
+  const W = { quelle: 'mietleiter', bestand: { ist_monat: 3660, zulaessig_monat: 3723, flaeche_m2: 446, wohnungen: 7 },
+    leer: [{ nr: '5', wfl_m2: 72, satz_qm: 8.34, monat: 600.48 }], bremse_gilt: false, alle_neu_monat: 4500 };
+  const v0 = voll(QN, KmN, basisI, {}), v1 = voll(QN, KmN, basisI, { wohnungen: W });
+  gleich('W8 vorher (ohne Leerstandsangabe): in drei Jahren 4.351 € = 8,40 × 518', Math.round(v0.mp.zul.miete_monat), 4351);
+  const T = v1.mp.teile;
+  gleich('W9 Bestand je Wohnung: 3.660 → 3.723 (+63)', [T.bestand.quelle, T.bestand.ist_monat, T.bestand.zulaessig_monat, T.bestand.plus_monat], ['wohnungen', 3660, 3723, 63]);
+  gleich('W10 Neuvermietung leer: 72 m² × 8,34 = 600,48 €', [T.leer.flaeche_m2, T.leer.satz_qm, T.leer.ziel_monat, T.leer.plus_monat], [72, 8.34, 600.48, 600.48]);
+  gleich('W11 zusammen 4.323,48 € (+663,48, +18,13 %)', [T.gesamt.ziel_monat, T.gesamt.plus_monat, T.gesamt.plus_pct], [4323.48, 663.48, 18.13]);
+  gleich('W12 Zielkaufpreis Stufe 2 rechnet mit der Summe (nkm_3j)', v1.mp.nkm_3j, 4323.48);
+  const pctW = v1.sc.breakdown.filter((c) => c.key === 'potenzial')[0];
+  wahr('W13 Teilscore Potenzial nimmt die Summe (+18,1 % in 3 J.)', /\+18,1 %/.test(pctW.input));
+  wahr('W14 Balken und Text: Bestand, Neuvermietung leer, zusammen, kein „;“ und kein „–“',
+    v1.B.potenzial && v1.B.potenzial.balken.map((b) => b.t).join('|') === 'Ist heute|Bestand in 3 Jahren|mit Neuvermietung leer|Neuvermietung aller Einheiten'
+    && /Bestand \(7 vermietete Einheiten/.test(v1.B.potenzial.text) && /Leer \(Wohnung 5/.test(v1.B.potenzial.text) && /Zusammen: <b>4\.323 €/.test(v1.B.potenzial.text)
+    && !/[;–]/.test(v1.B.potenzial.text + v1.B.potenzial.fuss));
+  wahr('W15 zweite Stufe sagt „Bestand plus Neuvermietung leer“', v1.B.ziel && v1.B.ziel.zweite && /Bestand plus Neuvermietung leer/.test(v1.B.ziel.zweite.unter));
+  /* W16 · leere Wohnung schon in der Miete (Neu rechnen mit 4.260,48 €): Neuvermietung plus 0, nichts doppelt */
+  const v2 = voll(QN, KmN, Object.assign({}, basisI, { nkm: '4260,48' }), { wohnungen: W });
+  gleich('W16 leere Wohnung schon in der Nettokaltmiete: kein doppeltes Plus', [v2.mp.teile.leer.heute_monat, v2.mp.teile.leer.plus_monat, v2.mp.teile.gesamt.ziel_monat], [600.48, 0, 4323.48]);
+  /* W17 · ohne Mieterliste, leere Fläche bekannt: Hausebene nur über 446 m² (8,40 × 446 = 3.746,40), leer mit dem Neuvermietungssatz der Kette */
+  const v3 = voll(QN, KmN, basisI, { leerFlaeche: 72 });
+  gleich('W17 Hausebene: Bestand auf 446 m² (+86,40), leer mit Satz der Kette', [v3.mp.teile.bestand.quelle, v3.mp.teile.bestand.flaeche_m2, v3.mp.teile.bestand.plus_monat, v3.mp.teile.leer.satz_qm === v3.mp.neu.qm],
+    ['haus', 446, 86.4, true]);
+  /* W18 · Gegenproben: ohne Leerstand kein teile, mit Leerstand anderes Ergebnis als vorher (die Prüfung fängt eine fehlende Trennung) */
+  wahr('W18 Gegenprobe: ohne Leerstand kein teile, mit Leerstand andere Stufe 2 als vorher', !v0.mp.teile && v1.mp.nkm_3j !== v0.mp.nkm_3j && v3.mp.nkm_3j !== v0.mp.nkm_3j);
+  /* W19 · Gegenprobe gegen die alte Datei: sie kennt wohnungen nicht, rechnet weiter 4.351 € */
+  if (altQuelle) { const cA = kontext(altQuelle); const a = voll(cA.QcAuswertung, cA.DpMietpotenzial, basisI, { wohnungen: W }); gleich('W19 Gegenprobe: alte Datei ignoriert die Mieterliste (4.351 €)', Math.round(a.mp.nkm_3j), 4351); }
+  /* W20 · der gespiegelte Kern im Backend ist dieselbe Datei */
+  const sp = path.join(WURZEL, 'backend/src/generated/rechenkerne/qc-auswertung.js');
+  wahr('W20 Backend-Spiegel enthält teileLeerstand (rechenkerne-spiegeln gelaufen)', fs.existsSync(sp) && /function teileLeerstand/.test(fs.readFileSync(sp, 'utf8')));
+}
+
+console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310, v7330): ' + (n - fehler) + ' von ' + n + ' ok');
 process.exit(fehler ? 1 : 0);

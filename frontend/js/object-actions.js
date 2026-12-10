@@ -2538,6 +2538,12 @@
         _merged.nkm = { label: _merged.nkm.label || 'Nettokaltmiete / Monat', value: _mN.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' €', raw: String(_mN), source: we._quelle, kind: 'input', typ: 'mietaufstellung',
           herleitung: 'Summe der Wohnungen laut ' + we._quelle + (stp > 0 ? ', die ' + fmt0(stp) + ' € Stellplätze stehen unten als Zusatzeinnahme' : '') };
         _abweichungMerken('nkm', _nkmVor, we._quelle);
+      } else if (we._eigeneListe && miete > 0 && !_merged.nkm) {
+        /* v7330a · Marcel 10.12.2026: lag nur die Mieterliste vor (etwa als Fließtext), blieb die Nettokaltmiete leer und der Quick-Check nahm
+           die Vergleichsmiete an. Die Summe der Wohnungen der eigenen Liste ist dann die Objektmiete. */
+        var _mN0 = Math.round(miete * 100) / 100;
+        _merged.nkm = { label: 'Nettokaltmiete / Monat', value: _mN0.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' €', raw: String(_mN0), source: we._quelle, kind: 'input', typ: 'mietaufstellung',
+          herleitung: 'Summe der Wohnungen laut ' + we._quelle + (stp > 0 ? ', die ' + fmt0(stp) + ' € Stellplätze stehen unten als Zusatzeinnahme' : '') };
       }
       var _wflL = we.reduce(function (s, e) { return s + (numDe(e.wfl) || 0); }, 0);
       var _wflAlle = we.filter(function (e) { return !/stellpl|garage/i.test(String(e.nutzung || e.art || '')); }).every(function (e) { return numDe(e.wfl) > 0; });
@@ -4078,7 +4084,11 @@
     } catch (e) { _qcEingang = null; }
     var done = _oabiDone; _oabiDone = null;
     ov.remove();
-    if (typeof done === 'function') { try { done({ qcData: qcData, pendingList: pendingList, photos: photos }); } catch (e) {} }
+    /* v7330 · Mieterliste des Imports: nur zum Rechnen an den Quick-Check (Leerstand getrennt, Mietleiter im Backend), gespeichert
+       wird sie wie bisher erst über „Einheiten erfassen“ im Objekt */
+    var _einhQc = null;
+    try { var _wl = _merged.mfh_einheiten_liste; if (_wl && Array.isArray(_wl.raw) && _wl.raw.length) _einhQc = _wl.raw.map(function (e) { var o = {}; ['nr', 'lage', 'art', 'wfl', 'ist', 'status', 'mv_art', 'mv_beginn', 'mv_letzte_erhoehung', 'mv_letzte_erhoehung_betrag', 'mv_naechste_anpassung'].forEach(function (k) { if (e && e[k] != null && e[k] !== '') o[k] = e[k]; }); return o; }); } catch (_eq) { _einhQc = null; }
+    if (typeof done === 'function') { try { done({ qcData: qcData, pendingList: pendingList, photos: photos, einheiten: _einhQc }); } catch (e) {} }
   }
   var _qcEingang = null;
   /* v4860 · Dokumentenablage (Marcel 25.11.2026): Originale verschlüsselt ablegen und an den Verlauf hängen.

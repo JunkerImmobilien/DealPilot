@@ -284,7 +284,27 @@ function vorschlaegeEiner(typ, ext) {
     gesehen[z[0]] = 1;
     aus.push({ feld: z[0], wort: z[1], format: z[2], neu: neu, roh: f[k] });
   });
+  /* v7330a · Marcel 10.12.2026: die Mieterliste wurde nicht als Miete erkannt, der Quick-Check nahm die Vergleichsmiete an. Ursache: aus einer
+     Mieterliste kam NIE eine Nettokaltmiete (kaltmiete_eur nur aus dem Mietvertrag, NUR_AUS, die Summe war nicht zugeordnet). Lag kein Exposé
+     mit Miete dabei (etwa nur die Mieterliste als Fließtext), fehlte die Miete. Wie in der App (object-actions v3979): die Summe der
+     vermieteten Wohnungen und Gewerbeeinheiten der Liste ist die Objektmiete, Stellplätze, Garagen und Keller nicht (Zusatzeinnahmen). */
+  if (typ === 'mietaufstellung' && !gesehen.nkm) {
+    const m = mieteAusListe(ext);
+    if (m > 0) { const neu = schreibwert(m, 'eur', 'nkm'); if (neu != null) aus.push({ feld: 'nkm', wort: 'Nettokaltmiete (Monat), Summe der Mieterliste', format: 'eur', neu: neu, roh: m }); }
+  }
   return aus;
+}
+/** v7330a · Summe der vermieteten Wohnungen und Gewerbeeinheiten einer Mieterliste (je Monat, ohne Küche), sonst null */
+function mieteAusListe(ext) {
+  const L = ext && Array.isArray(ext.einheiten) ? ext.einheiten : [];
+  let s = 0, n = 0;
+  L.forEach((w) => {
+    if (!w || String(w.status || '').toLowerCase() === 'leer') return;
+    if (/stellplatz|garage|keller/i.test(String(w.nutzung || w.art || ''))) return;
+    const z = require('../openaiService')._zahlAusText(w.kaltmiete_eur);
+    if (z > 0) { s += z; n++; }
+  });
+  return n ? Math.round(s * 100) / 100 : null;
 }
 function weitereAngaben(typ, ext) {
   const f = typ === 'expose' ? ext : _flach(ext), aus = [];
@@ -1061,7 +1081,7 @@ function fensterRouter() {
   return r;
 }
 
-module.exports = { vorgangDateien, vorgangUebernommen, zwischenAufraeumen, loeschung, dateienInsObjekt, weiterText, VORGANG_TAGE, sonderumlagenVorschlag, hausgeldVorschlagDateien, fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
+module.exports = { mieteAusListe, vorgangDateien, vorgangUebernommen, zwischenAufraeumen, loeschung, dateienInsObjekt, weiterText, VORGANG_TAGE, sonderumlagenVorschlag, hausgeldVorschlagDateien, fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
   schreibwert, gleich, meaProzent, anweisungsVerdacht, seiteVon, artBestimmen, vorschlaegeEiner, zusammenfuehren, abgleich, dateiPruefen,
   leseEine, textAus /* v6340 · auch services/ablageVorschlag.js */, verarbeiten, uebersicht, linkAnlegen, linkLesen, linkEinloesen, tokenForm, sha,
   unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen, _setzeDeps };

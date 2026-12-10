@@ -225,6 +225,20 @@ ok(fs.existsSync(path.join(WURZEL, 'backend/migrations/142_mcp_einlesen.sql')) &
 ok(/require\('\.\/services\/mcp\/dokumente'\)\.router\(\)/.test(lies('backend/src/index.js')), 'Route /api/v1/mcp-einlesen montiert');
 ok(/vorschau\.sperre\('mcp'\)/.test(lies('backend/src/services/mcp/dokumente.js')), 'Route hinter der Vorschau-Sperre mcp');
 
+/* ── v7330a · Mieterliste ergibt die Nettokaltmiete (auch als Fließtext gelesen, Zahl mit Einheit), erfundene Testdaten ── */
+{
+  const O = require(B('services/openaiService.js'));
+  ok(['820 EUR monatlich', '1.510,00 €', '1.510 EUR', '64 m²', '3.5', 'leer', 12].map(O._zahlAusText).join('|') === '820|1510|1510|64|3.5||12',
+    'v7330a Zahl aus Text der KI: 820 EUR monatlich, 1.510,00 €, 1.510 EUR, 64 m², 3.5, leer, 12');
+  const ext = { einheiten: [{ nr: '1', nutzung: 'wohnen', kaltmiete_eur: '820 EUR monatlich', status: 'vermietet' }, { nr: '2', nutzung: 'wohnen', kaltmiete_eur: 690 },
+    { nr: '3', nutzung: 'wohnen', status: 'leer' }, { nr: 'S1', nutzung: 'stellplatz', kaltmiete_eur: 40 }] };
+  const v = D.vorschlaegeEiner('mietaufstellung', ext).filter((x) => x.feld === 'nkm');
+  ok(v.length === 1 && Number(String(v[0].neu).replace(',', '.')) === 1510, 'v7330a Mieterliste: Nettokaltmiete = Summe der vermieteten Wohnungen (820 + 690, ohne Stellplatz und leere Wohnung) ' + (v[0] && v[0].neu));
+  ok(!D.vorschlaegeEiner('mietaufstellung', { einheiten: [{ nr: '1', status: 'leer' }] }).some((x) => x.feld === 'nkm'), 'v7330a Gegenprobe: alles leer, keine Miete');
+  ok(D.vorschlaegeEiner('mietvertrag', { kaltmiete_eur: 500 }).filter((x) => x.feld === 'nkm').length === 1 && !D.vorschlaegeEiner('expose', { einheiten: ext.einheiten }).some((x) => x.feld === 'nkm'),
+    'v7330a Mietvertrag unverändert, Exposé zieht keine Liste heran');
+}
+
 /* ── B · --live ── */
 if (process.argv.includes('--live')) {
   const server = 'root@116.203.214.11';

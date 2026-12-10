@@ -4069,7 +4069,7 @@ button[onclick="QcApp.openQc6Settings()"] { display:none !important; }
   </div>
 </div>
 
-<script src="js/qc-auswertung.js?v=v7160"></script><!-- v6090 · Auswertung ohne DOM: Kaufnebenkosten, Mietkette, Score-Weg, Dafür/Dagegen, Urteil, Bewertungskarte (auch im Claude-Connector) -->
+<script src="js/qc-auswertung.js?v=v7330"></script><!-- v6090 · Auswertung ohne DOM: Kaufnebenkosten, Mietkette, Score-Weg, Dafür/Dagegen, Urteil, Bewertungskarte (auch im Claude-Connector) -->
 <script>
 /* ══ v2254 · KAUFNEBENKOSTEN WIE IM OBJEKT ══════════════════════════════
    Gemessen 15.10.2026 (Sachsenstr. 18, Herford): das Quick Boarding rechnete
@@ -7451,6 +7451,7 @@ document.addEventListener('DOMContentLoaded', () => QcApp.init());
     var d=ev.data; if(!d||d.source!=="dp-app") return;
     if(d.type==="qc-import-result"){
       var im=d.data||{};
+      if ("einheiten" in d) window._qcEinheiten = Array.isArray(d.einheiten) && d.einheiten.length ? d.einheiten : null;   /* v7330 · Mieterliste nur zum Rechnen */
       _applyImportData(im);
       /* v3199 · N128: QcApp ist ein const, KEINE window-Eigenschaft - "window.QcApp &&" war hier immer falsch.
          Folge: die ausgelesenen Zusatzdaten (Einheiten, Risiken, These, Stellplätze …) kamen nie in die
@@ -8478,8 +8479,29 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     var anf = _ags ? QcAuswertung.mietspiegelAnfrage(i, { ags:_ags, modP:_qcModPunkte(i), einheiten:_einh }) : null;
     var msRoh = anf ? _qcMsFuer(anf.ags, anf.bj, anf.wfl, anf.objart, anf.mod_punkte, anf.einheiten) : null;
     var _R = (_par() && _par().DpMieteRegel) || window.DpMieteRegel, fo = (_R && _R.faktorOhne) ? _R.faktorOhne() : 1.2;
-    return QcAuswertung.mietpotenzial(i, { Km:Km, kappDaten:D, ort:ort, teile:teile, card:card, avm:avm, abStufen:abSt, msRoh:msRoh, faktorOhne:fo });
+    /* v7330 · Mieterliste aus dem Import mit leerer Wohnung: Bestand je Wohnung und Neuvermietung der leeren Einheiten aus der
+       Mietleiter im Backend (dieselbe Rechnung wie der Claude-Connector). Bis die Antwort da ist, Hausebene über die vermietete Fläche. */
+    var _w = _qcWohnungen(i), _lf = 0;
+    if (!_w) { try { (window._qcEinheiten || []).forEach(function (e) { if (String(e.status || '') === 'leer' && String(e.art || '') !== 'gewerbe') _lf += n(e.wfl); }); } catch (e) {} }
+    return QcAuswertung.mietpotenzial(i, { Km:Km, kappDaten:D, ort:ort, teile:teile, card:card, avm:avm, abStufen:abSt, msRoh:msRoh, faktorOhne:fo,
+      wohnungen: _w, leerFlaeche: _lf > 0 ? _lf : null });
   };
+  var _qcWo = {}, _qcWoLauf = {};
+  function _qcWohnungen(i) {
+    var L = window._qcEinheiten;
+    if (!Array.isArray(L) || !L.length || !L.some(function (e) { return String(e.status || '') === 'leer'; })) return null;
+    var body = { str: i.str || '', hnr: i.hnr || '', plz: i.plz || '', ort: i.ort || '', baujahr: i.bj || '', objart: i.objektart || 'MFH', einheiten: L };
+    var k = JSON.stringify(body);
+    if (_qcWo[k] !== undefined) return _qcWo[k];
+    if (_qcWoLauf[k]) return null;
+    var P = _par(), A = P && P.Auth;
+    if (!A || typeof A.apiCall !== 'function') return null;
+    _qcWoLauf[k] = A.apiCall('/marktbericht/mieten-je-wohnung', { method: 'POST', body: body })
+      .then(function (r) { _qcWo[k] = (r && r.ok && r.teile) ? r.teile : null; })
+      .catch(function () { _qcWo[k] = null; })
+      .then(function () { delete _qcWoLauf[k]; if (_qcWo[k]) { try { QcApp.scheduleUpdate(); } catch (e) {} } });
+    return null;
+  }
 
   /* v6090 · Der Weg steht in js/qc-auswertung.js (score) ueber js/qc-score-weg.js; hier nur Nebenkostensatz,
      Leerstand und Mietpotenzial aus dem Browser. Inhalt unveraendert (v1233b, v3075, v3339, v4720). */

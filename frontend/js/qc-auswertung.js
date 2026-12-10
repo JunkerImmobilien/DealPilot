@@ -189,7 +189,8 @@
       neu = { qm: _nq, markt_qm: _nq, faktor: _f, bremse_gilt: bremse ? bremse.gilt : null, monat: Math.round(_nq * wfl * 100) / 100, jahr: Math.round(_nq * wfl * 12 * 100) / 100,
         text: _mit ? 'Mietpreisbremse: höchstens Vergleichsmiete plus 10 % (§ 556d BGB)' : _txtN };
     }
-    return { kapp: kapp, bremse: bremse, zul: zul, neu: neu, zusatz: zusatz, grund: grund /* v3670 */, leer: leer, markt_monat: mm, vgl_qm: vglQm,
+    var teile = leer ? null : teileLeerstand(Km, { grund: grund, wfl: wfl, vglQm: vglQm, kapp: kapp, bremse: bremse, neu: neu, W: o.wohnungen || null, leerFlaeche: o.leerFlaeche });
+    var aus = { kapp: kapp, bremse: bremse, zul: zul, neu: neu, zusatz: zusatz, grund: grund /* v3670 */, leer: leer, markt_monat: mm, vgl_qm: vglQm,
       /* v3356 · B6: eine „obere Spanne“ nur, wenn sie gemessen ist */
       markt_oben: (mmSpanne && Number(mmSpanne.high) > 0 && Number(mmSpanne.med) > 0 && Math.abs(Number(mmSpanne.high) / Number(mmSpanne.med) - 1.1) > 0.005 ? Number(mmSpanne.high) : null),
       vgl_abschlag: abS, vgl_text: vglA ? ((_msEnde ? 'Ersatz: ' : '') + vglA.text + (_msEnde ? ', ' + String(_msEnde).split('.')[0] : '')) : null,
@@ -197,6 +198,50 @@
       grenze_monat: (msV && neu && neu.monat > 0) ? Math.round(neu.monat) : ((vglQm > 0 && wfl > 0) ? Math.round(vglQm * wfl * ((bremse && bremse.gilt === false) ? 1.2 : 1.1)) : null),   /* M1a */
       vgl_quelle: (msV ? msV.quelle_art : (vglQm ? 'marktbewertung' : null)), vgl_herkunft: (msV ? msV.herkunft : null), vgl_genauigkeit: (msV ? msV.genauigkeit : null), vgl_mittel: (msV ? msV.mittel : null),
       nkm_heute: nkm, nkm_3j: (zul && zul.miete_monat > 0 ? zul.miete_monat : grund) + zusatz };
+    /* v7330 · nur mit Leerstand: Bestand und Neuvermietung getrennt, Summe in drei Jahren (Zielkaufpreis Stufe 2, Teilscore Potenzial).
+       Ohne Leerstand bleibt das Ergebnis unverändert, auch ohne das Feld teile. */
+    if (teile) { aus.teile = teile; aus.nkm_3j = Math.round((teile.gesamt.ziel_monat + zusatz) * 100) / 100; }
+    return aus;
+  }
+
+  /* ── v7330 · Mietpotenzial bei Leerstand getrennt (Marcel 10.12.2026: „ja, aber gerne auch zusammen“) ──
+     Bestand: nur die vermietete Fläche. Mit Mieterliste je Wohnung aus der Mietleiter (Kappung, Sperrfrist, Staffel und Index,
+     Oberwert), die der Aufrufer fertig hereingibt (p.W, Connector mcp/qcMieten.teileAus, App über /marktbericht/mieten-je-wohnung,
+     dieselbe Rechnung). Ohne Mieterliste auf Hausebene (Kern zulaessig) über die vermietete Fläche, wenn die leere Fläche bekannt ist.
+     Neuvermietung der leeren Einheiten: Satz aus dem Kern (je Wohnung das Ziel der Mietleiter, sonst der Neuvermietungssatz der
+     Mietkette: Bremse ja oder nein, Maximum). Gesamt = heute + Bestand plus + Neuvermietung plus. Ohne Leerstand null. */
+  function teileLeerstand(Km, p) {
+    var r2 = function (x) { return Math.round(x * 100) / 100; };
+    /* Zahlen aus JSON bzw. vom Aufrufer, nie deutsch formatiert (QcEngine.num läse 600.48 als 60048) */
+    var z = function (v) { var x = typeof v === 'number' ? v : parseFloat(v); return isFinite(x) ? x : 0; };
+    var W = p.W, grund = p.grund, wfl = p.wfl;
+    var leerL = W && Array.isArray(W.leer) ? W.leer.filter(function (x) { return x && z(x.wfl_m2) > 0; }) : [];
+    var leerFl = W ? leerL.reduce(function (a, x) { return a + z(x.wfl_m2); }, 0) : z(p.leerFlaeche);
+    if (!(leerFl > 0) || !(grund > 0)) return null;
+    var bestand, leer;
+    if (W && W.bestand && z(W.bestand.ist_monat) > 0) {
+      var bi = z(W.bestand.ist_monat), bz = z(W.bestand.zulaessig_monat) > 0 ? z(W.bestand.zulaessig_monat) : bi;
+      bestand = { quelle: 'wohnungen', ist_monat: r2(bi), zulaessig_monat: r2(bz), plus_monat: r2(Math.max(0, bz - bi)), flaeche_m2: r2(z(W.bestand.flaeche_m2)),
+        wohnungen: z(W.bestand.wohnungen) || null };
+      var lm = leerL.reduce(function (a, x) { return a + (z(x.monat) || 0); }, 0);
+      leer = { quelle: 'wohnungen', flaeche_m2: r2(leerFl), einheiten: leerL.map(function (x) { return { nr: x.nr != null ? String(x.nr) : null, wfl_m2: r2(z(x.wfl_m2)), satz_qm: z(x.satz_qm) > 0 ? r2(z(x.satz_qm)) : null, monat: z(x.monat) > 0 ? r2(z(x.monat)) : null }; }),
+        satz_qm: leerFl > 0 && lm > 0 ? r2(lm / leerFl) : null, ziel_monat: r2(lm), bremse_gilt: W.bremse_gilt != null ? W.bremse_gilt : (p.bremse ? p.bremse.gilt : null),
+        heute_monat: r2(Math.max(0, grund - bi)) };
+    } else {
+      if (!(wfl > leerFl)) return null;
+      var wflV = wfl - leerFl;
+      var zb = Km.zulaessig({ ist: grund, wfl: wflV, vgl_qm: p.vglQm, kappung_pct: p.kapp ? p.kapp.pct : null, letzte: null });
+      var zm = zb && zb.miete_monat > 0 ? zb.miete_monat : grund;
+      bestand = { quelle: 'haus', ist_monat: r2(grund), zulaessig_monat: r2(zm), plus_monat: r2(Math.max(0, zm - grund)), flaeche_m2: r2(wflV), grund: zb ? zb.grund : null };
+      var satz = p.neu && p.neu.qm > 0 ? p.neu.qm : null;
+      leer = { quelle: 'haus', flaeche_m2: r2(leerFl), einheiten: [], satz_qm: satz ? r2(satz) : null, ziel_monat: satz ? r2(satz * leerFl) : 0,
+        bremse_gilt: p.bremse ? p.bremse.gilt : null, heute_monat: 0 };
+    }
+    leer.plus_monat = r2(Math.max(0, leer.ziel_monat - leer.heute_monat));
+    var ziel = r2(grund + bestand.plus_monat + leer.plus_monat);
+    return { bestand: bestand, leer: leer,
+      gesamt: { heute_monat: r2(grund), ziel_monat: ziel, plus_monat: r2(ziel - grund), plus_jahr: r2((ziel - grund) * 12), plus_pct: r2((ziel / grund - 1) * 100) },
+      alle_neu_monat: W && z(W.alle_neu_monat) > 0 ? r2(z(W.alle_neu_monat)) : null };
   }
 
   /* ── Score-Weg (bis v6089 window._dpPilotScore) ──────────────────────
@@ -219,7 +264,9 @@
     var W = (root.DpQcScore && root.DpQcScore.rechne) ? root.DpQcScore.rechne({ kp: kp, nk: kp * knk, san: san, nkm: nkm, ze: 0,
       leerstand_pct: leerPct, bwk_ul: hgY * (1 - split), bwk_nul: hgY * split, d1: darlehen, zins: (n(i.zins) || 3.8), tilg: (n(i.tilg) || 1.5), ek: ek,
       marktwert: mw,
-      miet_potenzial_pct: (mp && mp.zul && mp.zul.grund && mp.zul.grund !== 'keine_miete' && mp.zul.grund !== 'vertrag') ? mp.zul.plus_pct : null,
+      /* v7330 · bei Leerstand die getrennte Rechnung: Bestand zulässig plus Neuvermietung der leeren Einheiten, gemessen an der Miete heute */
+      miet_potenzial_pct: (mp && mp.teile) ? mp.teile.gesamt.plus_pct
+        : (mp && mp.zul && mp.zul.grund && mp.zul.grund !== 'keine_miete' && mp.zul.grund !== 'vertrag') ? mp.zul.plus_pct : null,
       zustand: (i.zustand || null), gewichte: o.gewichte || null }) : null;
     if (!W) return null;
     var k = W.k, r = W.r;
@@ -550,7 +597,8 @@
       /* Mietpotenzial: drei Balken (Ist, in drei Jahren zulässig, Neuvermietung), nur wenn die Ist-Miete darunter liegt */
       var kette = !!(mp && mp.vgl_herkunft && mp.neu && mp.neu.monat > 0);
       var neuMon = kette ? mp.neu.monat : (mp ? mp.markt_monat : 0);
-      if (!leer && mp && Math.max(neuMon || 0, kette ? 0 : (mp.grenze_monat || 0)) >= wohn + 1) {
+      if (!leer && mp && mp.teile) B.potenzial = potenzialTeile(mp, wohn, zus, kette, neuMon);
+      else if (!leer && mp && Math.max(neuMon || 0, kette ? 0 : (mp.grenze_monat || 0)) >= wohn + 1) {
         var z3 = (mp.zul && mp.zul.miete_monat > 0) ? mp.zul.miete_monat : null;
         var bal = [{ c: 'ist', t: 'Ist heute', v: wohn }];
         if (z3 != null && z3 > wohn + 0.5) bal.push({ c: 'soll', t: 'in 3 Jahren zulässig', v: z3 });
@@ -580,12 +628,47 @@
     return B;
   }
 
+  /* v7330 · Mietpotenzial bei Leerstand: Bestand, Neuvermietung der leeren Einheiten und beides zusammen (Balken, Text, teile) */
+  function potenzialTeile(mp, wohn, zus, kette, neuMon) {
+    var T = mp.teile, Bs = T.bestand, L = T.leer, G = T.gesamt;
+    var de2 = function (x) { return Number(x).toFixed(2).replace('.', ','); };
+    var m2 = function (x) { return String(Math.round(x * 100) / 100).replace('.', ',') + ' m²'; };
+    var jahr = function (x) { return e0(x * 12); };
+    var bal = [{ c: 'ist', t: 'Ist heute', v: wohn }, { c: 'soll', t: 'Bestand in 3 Jahren', v: wohn + Bs.plus_monat },
+      { c: 'markt', t: 'mit Neuvermietung leer', v: G.ziel_monat }];
+    var alle = T.alle_neu_monat != null ? T.alle_neu_monat : (kette ? neuMon : null);
+    if (alle != null && alle > G.ziel_monat + 1) bal.push({ c: 'markt', t: 'Neuvermietung aller Einheiten', v: alle });
+    var max = Math.max.apply(null, bal.map(function (b) { return b.v; }));
+    bal.forEach(function (b) { b.wert = e0(b.v); b.plus = b.c !== 'ist' ? '+' + Math.round((b.v / wohn - 1) * 100) + ' %' : ''; b.hoehe = Math.max(10, Math.round(b.v / max * 90)); });
+    var wo = Bs.quelle === 'wohnungen'
+      ? (Bs.wohnungen ? Bs.wohnungen + ' vermietete Einheiten' : 'vermietete Einheiten') + (Bs.flaeche_m2 > 0 ? ', ' + m2(Bs.flaeche_m2) : '')
+      : 'vermietete Fläche ' + m2(Bs.flaeche_m2);
+    var grundB = Bs.quelle === 'wohnungen' ? 'je Wohnung nach Kappungsgrenze, Sperrfrist, Staffel und Index und Oberwert'
+      : (Bs.grund === 'kappung' ? 'begrenzt durch die Kappungsgrenze von ' + mp.kapp.pct + ' %' : (kette ? 'begrenzt durch die Vergleichsmiete' : 'begrenzt durch die Marktmiete'));
+    var leerWo = L.einheiten.length ? L.einheiten.map(function (x) { return 'Wohnung ' + (x.nr || '') + (x.wfl_m2 ? ' (' + m2(x.wfl_m2) + ')' : ''); }).join(' und ') : 'leere Fläche ' + m2(L.flaeche_m2);
+    var br = L.bremse_gilt === true ? 'Mietpreisbremse, höchstens Vergleichsmiete plus 10 %' : L.bremse_gilt === false ? 'frei vereinbar, am Ort gilt keine Mietpreisbremse' : 'Mietpreisbremse bitte prüfen';
+    var text = 'Bestand (' + wo + '): ' + (Bs.plus_monat > 0.5 ? 'bis <b>' + e0(wohn + Bs.plus_monat) + '</b> in drei Jahren (+' + e0(Bs.plus_monat) + ' im Monat), ' + grundB + '. '
+        : 'keine Erhöhung in drei Jahren, ' + grundB + '. ')
+      + 'Leer (' + leerWo + '): Neuvermietung ' + (L.satz_qm ? 'zu ' + de2(L.satz_qm) + ' €/m² ' : '') + '= <b>' + e0(L.ziel_monat) + '</b> im Monat (' + br + ')'
+      + (L.heute_monat > 0.5 ? ', davon ' + e0(L.heute_monat) + ' schon in deiner Miete' : '') + '. '
+      + 'Zusammen: <b>' + e0(G.ziel_monat) + '</b> im Monat (+' + e0(G.plus_monat) + ', +' + Math.round(G.plus_pct) + ' %, +' + jahr(G.plus_monat) + ' im Jahr).'
+      + (zus > 0 ? ' Alle Beträge für die Wohnungen, ohne Stellplatz, Küche und Sonstiges (' + e0(zus) + ' im Monat).' : '');
+    var fuss = (Bs.quelle === 'wohnungen'
+        ? 'Je Wohnung aus der Mieterliste mit der Mietleiter von DealPilot gerechnet, die leeren Einheiten mit dem Satz bei Neuvermietung. '
+        : 'Bestand nur auf die vermietete Fläche gerechnet, die leere Fläche als Neuvermietung. '
+          + (kette ? 'Vergleichsmiete ' + String(mp.vgl_qm.toFixed(2)).replace('.', ',') + ' €/m²: ' + esc(mp.vgl_herkunft) + '. ' : '')
+          + 'Wann die letzte Erhöhung war, sehen wir nicht, vor einer Erhöhung prüfen (§ 558 Abs. 1 BGB: frühestens 15 Monate nach der letzten). ')
+      + 'Zielkaufpreis Stufe 2 und Teilscore Potenzial rechnen mit der Summe.';
+    return { titel: 'Mietpotenzial', balken: bal, text: text, fuss: fuss,
+      teile: { bestand: Bs, leer: L, gesamt: G, alle_neu_monat: alle != null ? Math.round(alle * 100) / 100 : null } };
+  }
+
   /* v3096 · Zweite Stufe des Zielkaufpreises: nur wenn die zulässige Miete in 3 Jahren über der heutigen liegt */
   function zweiteStufe(sc, inputs, D, kp, greift) {
     try {
       var Q = root.QcHeuristik;
       var mp = sc && sc.kpi && sc.kpi.mietpot;
-      if (!mp || !mp.zul || !(mp.nkm_3j > mp.nkm_heute + 0.5) || !(kp > 0)) return null;
+      if (!mp || !(mp.zul || mp.teile) || !(mp.nkm_3j > mp.nkm_heute + 0.5) || !(kp > 0)) return null;
       if (!(Q && Q.zielKaufpreisZweistufig)) return null;
       var san = Math.max(0, num(inputs.san) || 0);
       var z = Q.zielKaufpreisZweistufig({ kp: kp, nkm: mp.nkm_heute, nkmZul: mp.nkm_3j, san: san,
@@ -594,7 +677,7 @@
       var v = z.nach3 >= kp ? kp : Math.floor(z.nach3 / 1000) * 1000;
       var nl = z.nach3 >= kp ? 'kein Nachlass nötig' : 'Nachlass ' + e0(kp - v) + ' (' + Math.round((1 - v / kp) * 100) + ' %)';
       return { titel: 'Rendite-Ziel mit zulässiger Miete in 3 Jahren', betrag: v, wert: e0(v),
-        unter: nl + ' · Miete ' + e0(mp.nkm_heute) + ' → ' + e0(mp.nkm_3j) + ' im Monat, höchstens Marktwert' + (greift === 'cashflow' ? ' · die Grenze der Finanzierung bleibt' : '') };
+        unter: nl + ' · Miete ' + e0(mp.nkm_heute) + ' → ' + e0(mp.nkm_3j) + ' im Monat' + (mp.teile ? ' (Bestand plus Neuvermietung leer)' : '') + ', höchstens Marktwert' + (greift === 'cashflow' ? ' · die Grenze der Finanzierung bleibt' : '') };
     } catch (_) { return null; }
   }
 
@@ -639,7 +722,7 @@
     return h + '</div>';
   }
 
-  var api = { version: 'v6090', knkSaetze: knkSaetze, ekAuto: ekAuto, vglAusMs: vglAusMs, modPunkte: modPunkte, mietspiegelAnfrage: mietspiegelAnfrage, mietpotenzial: mietpotenzial,
+  var api = { version: 'v7330', teileLeerstand: teileLeerstand, knkSaetze: knkSaetze, ekAuto: ekAuto, vglAusMs: vglAusMs, modPunkte: modPunkte, mietspiegelAnfrage: mietspiegelAnfrage, mietpotenzial: mietpotenzial,
     score: score, kpCf0: kpCf0, prosCons: prosCons, urteilDaten: urteilDaten, urteil: urteil, bewertung: bewertung, bewertungHtml: bewertungHtml };
   root.QcAuswertung = api;
 })(typeof window !== 'undefined' ? window : globalThis);

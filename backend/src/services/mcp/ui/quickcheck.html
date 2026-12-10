@@ -220,6 +220,20 @@ button:disabled{opacity:.55;cursor:default}
     });
     return s + '</svg>';
   }
+  /* v7330 · Leerstand: Bestand, Neuvermietung der leeren Einheiten und zusammen als kleine Tabelle unter den Säulen */
+  function potTeile(t) {
+    if (!t || !t.gesamt) return '';
+    var eu = function (x) { return x == null ? '' : Math.round(x).toLocaleString('de-DE') + ' €'; };
+    var pl = function (x) { return x == null ? '' : '+' + Math.round(x).toLocaleString('de-DE') + ' €'; };
+    var L = t.neuvermietung_leer || {}, B = t.bestand || {}, G = t.gesamt;
+    var leerT = (L.einheiten && L.einheiten.length ? L.einheiten.map(function (x) { return 'Wohnung ' + (x.nr || ''); }).join(', ') : 'leere Fläche')
+      + (L.satz_qm ? ', ' + String(L.satz_qm.toFixed(2)).replace('.', ',') + ' €/m²' : '');
+    var z = function (a, b, c, d, fett) { return '<tr' + (fett ? ' style="font-weight:700"' : '') + '><td>' + esc(a) + '</td><td style="text-align:right">' + esc(b) + '</td><td style="text-align:right">' + esc(c) + '</td><td style="text-align:right">' + esc(d) + '</td></tr>'; };
+    return '<table class="tab" style="width:100%;margin-top:6px;font-size:12.5px"><tr><th style="text-align:left">Teil</th><th style="text-align:right">heute</th><th style="text-align:right">in 3 Jahren</th><th style="text-align:right">plus</th></tr>'
+      + z('Bestand (' + (B.einheiten ? B.einheiten + ' vermietet' : 'vermietete Fläche') + ')', eu(B.ist_monat), eu(B.in_drei_jahren_monat), pl(B.plus_monat))
+      + z('Neuvermietung leer (' + leerT + ')', eu(L.schon_in_der_miete_monat || 0), eu(L.monat), pl(L.plus_monat))
+      + z('Zusammen', eu(G.heute_monat), eu(G.in_drei_jahren_monat), pl(G.plus_monat) + ' (' + Math.round(G.plus_pct) + ' %)', true) + '</table>';
+  }
   /* Waagrechte Balken (Teilscores), als HTML, damit die Schrift bei jeder Breite lesbar bleibt */
   function teilscores(t, gross) {
     return '<div class="ts' + (gross ? ' gross' : '') + '">' + t.map(function (x) {
@@ -301,7 +315,7 @@ button:disabled{opacity:.55;cursor:default}
       pruef: ['Prüfsteine', function () { return pruefsteine(e); }],
       ziel: ['Zielkaufpreis · was der Preis sein müsste', function () { return zielkp(e.zielkaufpreis); }],
       miete: ['Angesetzte Miete', function () { return miete(e.miete); }],
-      pot: ['Mietpotenzial', function (g) { return e.mietpotenzial ? saeulen(e.mietpotenzial.balken, g) + '<p class="fuss" style="color:var(--tx)">' + esc(e.mietpotenzial.text) + '</p><p class="fuss">' + esc(e.mietpotenzial.hinweis) + '</p>' : ''; }],
+      pot: ['Mietpotenzial', function (g) { return e.mietpotenzial ? saeulen(e.mietpotenzial.balken, g) + potTeile(e.mietpotenzial.teile) + '<p class="fuss" style="color:var(--tx)">' + esc(e.mietpotenzial.text) + '</p><p class="fuss">' + esc(e.mietpotenzial.hinweis) + '</p>' : ''; }],
       teil: ['Teilscores · ' + Math.round(s.score) + ' Punkte', function (g) { return teilscores(e.teilscores, g) + (s.deckel ? '<p class="fuss">Grenze: ' + esc(s.deckel) + '</p>' : ''); }],
       cf: ['Cashflow im Jahr', function (g) { return cashflowJahr(k.cashflow_teile_jahr, g); }],
       kpi: ['Kennzahlen', function () { return kennzahlen(k); }],

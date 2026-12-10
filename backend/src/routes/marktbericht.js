@@ -602,6 +602,27 @@ router.get('/mietspiegel', authenticate, async function (req, res) {
     res.status(502).json({ error: 'mb_unreachable', message: e.message });
   }
 });   /* v3250 · Mietspiegel-Verzeichnis je AGS (Datei im mb-Image, 0 Kontingent) */
+/* v7330 · Quick-Check der App mit Mieterliste aus dem Import: Leerstand getrennt (Bestand je Wohnung, Neuvermietung der leeren Einheiten).
+   Rechnet DIESELBE Mietleiter wie der Connector (mcp/qcMieten.teileFuerDaten → mieterhoehung.rechnenDaten), nichts gespeichert, kein
+   Kontingent. Antwort { ok, teile } (teile null ohne leere Wohnung). Nur die Felder, die die Mietleiter liest. */
+router.post('/mieten-je-wohnung', authenticate, async function (req, res) {
+  try {
+    const b = req.body || {};
+    const t = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+    const FELD = ['nr', 'lage', 'art', 'wfl', 'ist', 'status', 'mv_art', 'mv_beginn', 'mv_letzte_erhoehung', 'mv_letzte_erhoehung_betrag', 'mv_naechste_anpassung', 'vgl_qm'];
+    const einh = (Array.isArray(b.einheiten) ? b.einheiten : []).slice(0, 200).map((e) => {
+      const o = {}; if (!e || typeof e !== 'object') return null;
+      FELD.forEach((k) => { if (e[k] != null && e[k] !== '') o[k] = t(e[k], 40); });
+      return o;
+    }).filter(Boolean);
+    if (!einh.length) return res.status(400).json({ ok: false, error: 'einheiten_fehlen' });
+    const data = { str: t(b.str, 120), hnr: t(b.hnr, 12), plz: t(b.plz, 5), ort: t(b.ort, 80), baujahr: t(b.baujahr, 4), objart: t(b.objart, 10) || 'MFH', _mfh: { einheiten: einh } };
+    const r = await require('../services/mcp/qcMieten').teileFuerDaten({ userId: req.user.id }, { id: null, objektnummer: null, data: data });
+    res.json({ ok: true, teile: r ? r.teile : null, einheiten: r ? r.karten.length : 0 });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: 'mieten_je_wohnung', message: e.message });
+  }
+});
 /* MT3 · 01.12.2026 · Raster der Vergleichsmiete (Knopf „Tabelle“ am Objekt), dieselbe Freigabe-Regel wie /mietspiegel */
 /* v6060 · der Rumpf als Funktion wie mietspiegelHolen: das Werkzeug miettabelle des Claude-Connectors
    (services/mcp/miettabelle.js) ruft GENAU diese Stelle. opts.nurFrei: immer nur freigegebene Werte (auch auf Staging). */

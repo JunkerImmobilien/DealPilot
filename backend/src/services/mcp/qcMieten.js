@@ -101,6 +101,36 @@ function schnitt(karten) {
     ist_qm: fl > 0 ? Math.round(ist / fl * 100) / 100 : null, flaeche_leer_m2: Math.round(leer.reduce((a, k) => a + (k.wfl_m2 || 0), 0) * 100) / 100 };
 }
 
+/** v7330 · Karten der Mietleiter (mietpotenzial.karte) → Eingabe „wohnungen“ für QcAuswertung.mietpotenzial (teileLeerstand).
+ *  Nur Summen aus dem Kern, keine eigene Rechnung: Bestand = vermietete Einheiten (Ist und zulässig in drei Jahren, Gewerbe ohne
+ *  Änderung), leer = je leere Wohnung der Satz bei Neuvermietung (karte.leerstand), alle_neu_monat = Ziel aller Einheiten.
+ *  Ohne leere Wohnung null: dann rechnet der Quick-Check wie bisher. */
+function teileAus(karten) {
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const K = Array.isArray(karten) ? karten : [];
+  const leer = K.filter((k) => k.status === 'leer' && k.art !== 'gewerbe' && k.leerstand && k.wfl_m2 > 0);
+  if (!leer.length) return null;
+  const v = K.filter((k) => k.status !== 'leer' && k.ist_monat > 0);
+  const ist = v.reduce((a, k) => a + k.ist_monat, 0);
+  const zul = v.reduce((a, k) => a + (k.zulaessig_monat != null ? k.zulaessig_monat : k.ist_monat), 0);
+  const fl = v.reduce((a, k) => a + (k.wfl_m2 || 0), 0);
+  const alle = K.reduce((a, k) => a + (k.neuvermietung && k.neuvermietung.monat > 0 ? k.neuvermietung.monat : (k.status === 'leer' ? 0 : (k.zulaessig_monat != null ? k.zulaessig_monat : k.ist_monat || 0))), 0);
+  return { quelle: 'mietleiter', bestand: { ist_monat: r2(ist), zulaessig_monat: r2(zul), flaeche_m2: r2(fl), wohnungen: v.length },
+    leer: leer.map((k) => ({ nr: k.nr, wfl_m2: k.wfl_m2, satz_qm: k.leerstand.satz_qm, monat: k.leerstand.monat })),
+    bremse_gilt: leer[0].mietpreisbremse != null ? leer[0].mietpreisbremse : null, alle_neu_monat: r2(alle) };
+}
+
+/** v7330 · Mietleiter aus gespeichertem Objekt (data._mfh.einheiten) bzw. aus Daten der App (Mieterliste des Imports im Quick-Check).
+ *  o = { id, objektnummer, data }. Gibt { karten, teile } oder null. Nichts gespeichert. */
+async function teileFuerDaten(ctx, o) {
+  const MP = require('./mietpotenzial');
+  const MH = require('./mieterhoehung');
+  const r = await MH.rechnenDaten(ctx, o);
+  if (!r || !r.mfh || !r.zeilen.length) return null;
+  const karten = r.zeilen.map((z) => MP.karte(z, r.mfh));
+  return { karten: karten, teile: teileAus(karten) };
+}
+
 /** v7310 · Für quickcheck_auswertung: Leerstand je Wohnung aus der Mieterliste des Vorgangs, mit dem Satz aus dem Kern (Mietleiter wie
  *  mietpotenzial_objekt) und dem fertigen Neu-Rechnen-Aufruf (nettokaltmiete_monat plus Miete der leeren Einheiten). Nichts gespeichert. */
 async function fuerQuickcheck(ctx, vorgangId, eingaben) {
@@ -117,6 +147,7 @@ async function fuerQuickcheck(ctx, vorgangId, eingaben) {
       + (s.leer ? ', ' + s.leer + ' leer (' + de(s.flaeche_leer_m2) + ' m²)' : '') + '.' : null,
     leerstand: leer.map((k) => ({ einheit: k.nr, wfl_m2: k.wfl_m2, satz_qm: k.leerstand.satz_qm, monat: k.leerstand.monat, text: k.leerstand.text, frage: k.leerstand.frage })),
     mieten_je_wohnung: { werkzeug: 'mietpotenzial_objekt', arguments: { einlesen_vorgang: vorgangId }, text: 'Tabelle, Balken und CSV je Wohnung' } };
+  out.teile = teileAus(r.karten);   /* v7330 · Bestand und Neuvermietung getrennt, an QcAuswertung.mietpotenzial (o.wohnungen) */
   const nkm = eingaben && Number(eingaben.nettokaltmiete_monat);
   if (leer.length && plus > 0 && nkm > 0) {
     /* Nur anbieten, wenn die Nettokaltmiete des Quick-Checks die leere Einheit nicht schon enthält (Ist der Mieterliste) */
@@ -130,4 +161,4 @@ async function fuerQuickcheck(ctx, vorgangId, eingaben) {
   return out;
 }
 
-module.exports = { objektAusVorgang, einheitenAus, zeileHalten, schnitt, fuerQuickcheck, FELDER, _setzeDeps };
+module.exports = { objektAusVorgang, einheitenAus, zeileHalten, schnitt, fuerQuickcheck, teileAus, teileFuerDaten, FELDER, _setzeDeps };
