@@ -231,8 +231,8 @@ console.log('6b · v7360 Unterlagen-Kette einlesen_stand → akquise_expose: Erl
   ok(!U.risiken.some((r) => r.schwere === 'hoch' && /dach|grundschuld/i.test(r.titel)) && U.erledigte_massnahmen[0].herkunft === 'Datei 14 (WEG-Protokoll), TOP 2'
     && U.ruecklage[0].betrag_eur === 5060 && U.ruecklage[1].betrag_eur === 10660 && U.ruecklage[1].voraussichtlich,
     'akquise_expose: kein hohes Risiko Flachdach oder Grundschuld, erledigt mit Herkunft, Rücklage 5.060 € und voraussichtlich 10.660 €');
-  const gh = U.risiken.find((r) => r.grundschuld);
-  ok(gh && gh.schwere === 'niedrig' && gh.hinweis && /Löschung bzw\. Ablöse im Kaufvertrag/.test(gh.beschreibung), 'Grundschuld nur als Hinweis „Löschung bzw. Ablöse im Kaufvertrag regeln“');
+  const gh = U.hinweise.find((r) => r.grundschuld);
+  ok(!U.risiken.some((r) => r.grundschuld) && gh && gh.schwere === 'niedrig' && gh.hinweis && /Löschung bzw\. Ablöse im Kaufvertrag/.test(gh.beschreibung), 'Grundschuld nur als Hinweis (eigene Liste, nicht in risiken) „Löschung bzw. Ablöse im Kaufvertrag regeln“');
   const alles = texte(ue).concat(texte(U));
   ok(!alles.some((s) => /Musterbank/.test(s)), 'kein Bankname in einlesen_stand und akquise_expose, obwohl das KI-Risiko ihn im Titel trug');
   ok(strichSemi(texte(U)).length === 0 && portale(alles).length === 0, 'Unterlagen-Texte ohne „–“, „;“ und Portalnamen');

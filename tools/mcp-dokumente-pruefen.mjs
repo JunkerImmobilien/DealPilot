@@ -345,6 +345,12 @@ ok(/vorschau\.sperre\('mcp'\)/.test(lies('backend/src/services/mcp/dokumente.js'
   const vorher = D.massnahmenAbgleich([P24, Object.assign({}, P26, { datum: '17.06.2023', massnahmen_erledigt: D.massnahmenAus({ massnahmen_abgeschlossen: [{ gewerk: 'Flachdach', titel: 'Flachdachsanierung', abgeschlossen_am: '28.05.2023', kosten_eur: 91240 }] }) })]);
   ok(vorher.dateien[0].risiken.length === 2 && !vorher.dateien[0].risiken_erledigt,
     'v7360 Gegenprobe: Abschluss VOR dem Risiko-Dokument (Dach 2023 erledigt, 2024 neu undicht) bleibt Risiko');
+  /* Staging-Lauf: die KI führte die Notreparatur 2024 in den Protokollen 2024/2025 als erledigt, das zog den Abschluss auf 2024 zurück */
+  const notrep = (nr, datum, top) => Object.assign({}, nr === 6 ? P24 : P25, { massnahmen_erledigt: D.massnahmenAus({ massnahmen_abgeschlossen: [{ gewerk: 'Flachdach', titel: 'Notreparatur Flachdach', kosten_eur: 2140, fundstelle: top }] }) });
+  const mNot = D.massnahmenAbgleich([notrep(6, '12.06.2024', 'TOP 2'), notrep(7, '18.06.2025', 'TOP 1'), P26, W27]);
+  ok(mNot.dateien[0].risiken_erledigt && mNot.dateien[1].risiken_erledigt && mNot.erledigt[0].herkunft === 'Datei 14 (WEG-Protokoll), TOP 2'
+    && mNot.erledigt[0].auch_laut.join('|') === 'Datei 15 (Wirtschaftsplan)' && mNot.erledigt[0].abgeschlossen_am === '28.05.2026',
+    'v7360 frühere Teilarbeit (Notreparatur 2024) zieht den Abschluss nicht zurück, nicht in den Herkünften');
   const zweiG = D.massnahmenAbgleich([{ nr: 1, art: 'WEG-Protokoll', typ: 'weg_protokoll', datum: '01.06.2024', risiken: [{ titel: 'Dach und Fassade sanierungsbedürftig', schwere: 'hoch' }] }, P26]);
   ok(zweiG.dateien[0].risiken.length === 1, 'v7360 Gegenprobe: Risiko mit zwei Bauteilen bleibt, wenn nur eins erledigt ist');
   const recht = D.massnahmenAbgleich([{ nr: 3, art: 'Grundbuchauszug', typ: 'grundbuch', datum: '01.01.2024', risiken: [{ titel: 'Leitungsrecht Gas- und Wasserleitung', schwere: 'mittel' }] },

@@ -505,16 +505,19 @@ function massnahmenAbgleich(dateien) {
   /* je Gewerk eine Maßnahme: die mit Abschlussdatum und Kosten zuerst, weitere Herkünfte gesammelt */
   const erledigt = [];
   const guete = (m) => (m.abgeschlossen_am ? 2 : 0) + (m.kosten_eur ? 1 : 0);
-  fertig.sort((a, b) => guete(b) - guete(a));
+  fertig.sort((a, b) => (guete(b) - guete(a)) || String(b.am_iso || '').localeCompare(String(a.am_iso || '')));
   fertig.forEach((m) => {
     const h = m.datei + (m.fundstelle ? ', ' + m.fundstelle : '');
     const da = erledigt.find((e) => e.gewerk.some((k) => m.gewerk.indexOf(k) >= 0));
     if (da) {
+      /* v7360 · Staging-Lauf: die Notreparatur 2024 (Protokolle 2024/2025, „erledigt“, 2.140 €) zog das Abschlussdatum der Sanierung auf
+         2024 zurück, das Flachdach blieb Risiko. Frühere Teilarbeiten am selben Bauteil zählen nicht, nur gleich alte oder spätere Nennungen. */
+      if (!m.am_iso || (da.am_iso && m.am_iso < da.am_iso)) return;
       if (!da.abgeschlossen_am && m.abgeschlossen_am) da.abgeschlossen_am = m.abgeschlossen_am;
       if (!da.kosten_eur && m.kosten_eur) da.kosten_eur = m.kosten_eur;
       if (da.auch_laut.indexOf(h) < 0 && da.herkunft !== h) da.auch_laut.push(h);
       m.gewerk.forEach((k) => { if (da.gewerk.indexOf(k) < 0) da.gewerk.push(k); });
-      if (!da.am_iso || (m.am_iso && m.am_iso < da.am_iso)) da.am_iso = m.am_iso;
+      if (!da.am_iso || m.am_iso > da.am_iso) da.am_iso = m.am_iso;
       return;
     }
     erledigt.push({ gewerk: m.gewerk.slice(), titel: m.titel, abgeschlossen_am: m.abgeschlossen_am, jahr: m.jahr, kosten_eur: m.kosten_eur,
