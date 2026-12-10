@@ -294,6 +294,8 @@ button:disabled{opacity:.55;cursor:default}
       : '<div class="fuss">Keine Werte aus Unterlagen in dieser Auswertung.</div>');
     if (eig.length) h += '<div class="lab" style="margin-top:10px">' + (u.length ? 'Weitere Angaben (aus dem Text der Unterlagen oder von dir)' : 'Deine Angaben') + '</div><div class="fuss" style="color:var(--tx)">' + esc(eig.join(', ')) + '</div>';
     h += '<div class="lab" style="margin-top:10px">Annahmen von DealPilot</div><div class="fuss" style="color:var(--tx)">' + esc(e.annahmen && e.annahmen.length ? e.annahmen.length + ' Annahmen, einzeln unter Annahmen aufgeführt.' : 'Keine, alle Werte sind Angaben.') + '</div>';
+    /* v7340 · die verwendete Zielrendite und woher Lageklasse und Ziel kommen (wie im Quick-Check der App) */
+    if (e.zielrendite && e.zielrendite.text) h += '<div class="lab" style="margin-top:10px">Zielrendite</div><div class="fuss" style="color:var(--tx)">' + esc(e.zielrendite.text) + '</div>';
     h += '<div class="lab" style="margin-top:10px">Marktpreisindikation</div><div class="fuss" style="color:var(--tx)">' + esc(mp && mp.spanne
       ? 'Enthalten: Marktspanne ' + eu(mp.spanne.unten) + ' bis ' + eu(mp.spanne.oben) + ', Mitte ' + eu(mp.spanne.mitte) + '.'
       : 'Nicht enthalten. Die Auswertung rechnet ohne Marktspanne.') + '</div>';

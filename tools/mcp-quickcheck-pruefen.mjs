@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ═══════════════════════════════════════════════════════════════════════
-   tools/mcp-quickcheck-pruefen.mjs — v6090 · Quick-Check im Claude-Connector == Quick-Check der App
+   tools/mcp-quickcheck-pruefen.mjs — v6090 · Quick-Check im Claude-Connector == Quick-Check der App (v7340: Zielrendite und Zielkaufpreis wie die App, Abschnitt 6)
 
    Marcel 04.12.2026: „die komplette Auswertung, wie wir sie im Quick-Check haben“.
    Referenz ist die MESSUNG in der App (Staging, 04.12.2026, Dateien/MCP/v6090/app-*.jpg): der sichtbare Text der
@@ -184,6 +184,86 @@ for (const f of REF.faelle) {
   ok(!!t && t.bestand.plus_monat === 63 && t.neuvermietung_leer.monat === 600.48 && t.gesamt.plus_monat > 600, 'v7330 mit leerer Wohnung: teile Bestand +63, leer 600,48, zusammen ' + (t && t.gesamt.plus_monat));
   ok(!!mit && schemaFehler(eintrag.outputSchema, mit).length === 0 && /\| Neuvermietung leer \|/.test(r.content[0].text), 'v7330 passt zum outputSchema, Tabelle Bestand, Neuvermietung leer, zusammen im Text');
   ok(!ref.mietpotenzial || !ref.mietpotenzial.teile, 'v7330 Gegenprobe: ohne Mieterliste kein teile');
+}
+
+/* ── 6 · v7340 · Connector-Zielkaufpreis == App-Zielkaufpreis am selben Eingabesatz ──
+   Die App belegt die Lageklasse immer vor (Objekt → Standard des Lageprofils → B, quickcheck-app.html vorbelegen) und liest das
+   Ziel mit lage-profil.js (fehlende Klasse = Vorgabe). Der Connector rechnete ohne Argument lageklasse mit dem Rückfall 6 %.
+   App-Seite hier: die ECHTE lage-profil.js im vm (localStorage = Lageprofil des Kontos) liefert das Ziel, dann dieselbe Kette
+   wie quickcheck-app.html (prosCons → urteilDaten → urteil → bewertung) mit den Zwischenständen des Connector-Laufs. */
+{
+  const vm = require('node:vm');
+  const LP_SRC = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'lage-profil.js'), 'utf8');
+  const appLP = (lage) => {
+    const sp = lage ? { dp_lage_profil: JSON.stringify(lage) } : {};
+    const w = { localStorage: { getItem: (k) => (k in sp ? sp[k] : null), setItem() {} }, addEventListener() {}, dispatchEvent() {}, CustomEvent: function () {} };
+    w.window = w; vm.runInNewContext(LP_SRC, w); return w.DealPilotLageProfil;
+  };
+  const OA = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'object-actions.js'), 'utf8');
+  ok(/var k = \(LP && LP\.standard && LP\.standard\(\)\) \|\| 'B';/.test(QA_HTML) && /lageklasse:'qc_lageklasse'/.test(OA),
+    'v7340 App belegt die Lageklasse vor: Objekt (OBJ2QC lageklasse) → Standard des Lageprofils → B');
+  const appLk = (objLk, lage) => objLk || (appLP(lage).standard() || 'B');
+  const QAK = require(B('services/rechenkerne.js')).qcKerne().QcAuswertung;
+  const fang = {};
+  ['prosCons', 'urteilDaten', 'bewertung'].forEach((f) => {
+    const o = QAK[f];
+    if (!o.__v7340) { QAK[f] = function () { fang[f] = Array.prototype.slice.call(arguments); return o.apply(this, arguments); }; QAK[f].__v7340 = o; }
+  });
+  /* App-Kette mit dem Ziel der App, aus den Zwischenständen des letzten Connector-Laufs */
+  const appZiel = (zb, lk) => {
+    const [kpi, oPC] = fang.prosCons, [sc, i, k2, oD] = fang.urteilDaten, oB = fang.bewertung[5];
+    const pc = QAK.prosCons(kpi, Object.assign({}, oPC, { zielBmr: zb, lageklasse: lk }));
+    const iA = Object.assign({}, i, { lageklasse: lk });
+    const D = QAK.urteilDaten(sc, iA, k2, Object.assign({}, oD, { zielBmr: zb }));
+    const Bz = QAK.bewertung(sc, iA, QAK.urteil(D, pc.cons), pc.pros, pc.cons, Object.assign({}, oB, { D: D, zielBmr: zb }));
+    return Bz.ziel ? { k: Bz.ziel.karten.map((c) => c.betrag), z2: Bz.ziel.zweite ? Bz.ziel.zweite.betrag : null } : null;
+  };
+  const conZiel = (e) => e.zielkaufpreis ? { k: e.zielkaufpreis.karten.map((c) => c.betrag), z2: e.zielkaufpreis.zweite_stufe ? e.zielkaufpreis.zweite_stufe.betrag : null } : null;
+  const basisDeps = { bauzins: async () => null, ags: async (plz) => REF.ags[plz] || null, mietspiegel: async (uid, q) => REF.mietspiegel[q.ags] || null, faktorOhne: async () => null };
+  const ID = '93800b77-99c1-4764-9123-dd90343c22fa';
+  const FAELLE = [
+    ['Lageprofil 3,75/5/7 ohne Standard', PROFIL.lage, null, 5, 'vorgabe'],
+    ['kein Lageprofil gespeichert', null, null, 5, 'vorgabe'],
+    ['Standard des Profils C', Object.assign({}, PROFIL.lage, { standard: 'C' }), null, 7, 'profil_standard'],
+    ['Objekt mit Lageklasse A', PROFIL.lage, 'A', 3.75, 'objekt'],
+    ['B-Ziel im Profil geleert (App: Rückfall 6 %)', { klassen: { A: { ziel_bmr: 3.75 }, B: { ziel_bmr: null }, C: { ziel_bmr: 7 } } }, null, 6, 'vorgabe']
+  ];
+  for (const fi of [3, 0]) {
+    const f = REF.faelle[fi];
+    const args = argumente(f.inputs); delete args.lageklasse;   /* so ruft Claude meist: ohne Lageklasse */
+    for (const [name, lage, objLk, sollPct, sollLkQ] of FAELLE) {
+      QC._setzeDeps(Object.assign({}, basisDeps, { profil: async () => Object.assign({}, PROFIL, { lage: lage }),
+        objektVerkehrswert: async () => ({ gefunden: true, objektnummer: '2026-0001', vw: null, lageklasse: objLk }) }));
+      const e = (await ruf('quickcheck_auswertung', objLk ? Object.assign({}, args, { objekt_id: ID }) : args)).structuredContent;
+      const lk = appLk(objLk, lage), zb = appLP(lage).zielBmr(lk);
+      const app = appZiel(zb, lk), con = conZiel(e);
+      const zr = e && e.zielrendite;
+      ok(!!zr && zr.pct === (zb == null ? 6 : zb) && (zb == null ? 6 : zb) === sollPct && zr.lageklasse === lk && zr.lageklasse_herkunft === sollLkQ,
+        'v7340 ' + f.name + ', ' + name + ': Zielrendite Connector ' + (zr && zr.pct) + ' % (' + lk + ', ' + (zr && zr.lageklasse_herkunft) + ') == App ' + (zb == null ? '6 (Rückfall)' : zb) + ' %');
+      ok(!!app && JSON.stringify(app) === JSON.stringify(con), 'v7340 ' + f.name + ', ' + name + ': Connector-Zielkaufpreis == App-Zielkaufpreis ' + JSON.stringify(con)
+        + (JSON.stringify(app) !== JSON.stringify(con) ? ' App ' + JSON.stringify(app) : ''));
+    }
+    /* gegen die echte App-Messung (app-referenz.json, Lageklasse B vorbelegt): der Zielkaufpreis-Teil der Karte ohne Argument lageklasse */
+    QC._setzeDeps(Object.assign({}, basisDeps, { profil: async () => PROFIL }));
+    const e = (await ruf('quickcheck_auswertung', args)).structuredContent;
+    const z2 = e.zielkaufpreis.zweite_stufe;
+    const zt = norm(e.zielkaufpreis.karten.map((c) => [c.titel, c.wert, c.unter].join(' ')).join(' ') + (z2 ? ' ' + [z2.titel, z2.wert, z2.unter].join(' ') : ''));
+    ok(norm(f.text).indexOf(zt) >= 0, 'v7340 ' + f.name + ' ohne lageklasse: Zielkaufpreis-Karte == gemessene App-Karte' + (z2 ? ' (mit Stufe 2 ' + z2.wert + ')' : ''));
+    ok(/Zielrendite 5 % brutto: B-Lage/.test(e.zielrendite.text) && e.annahmen.indexOf(e.zielrendite.text) >= 0 && schemaFehler(eintrag.outputSchema, e).length === 0,
+      'v7340 ' + f.name + ': Zielrendite mit Herkunft in den Annahmen und im Schema');
+    /* Gegenprobe: der alte Weg (kein Ziel, Kern-Rückfall 6 %) weicht von der App ab und fällt auf. Nur im ETW-Fall: im MFH-Fall
+       greift die Grenze der Finanzierung (Cashflow null), dort ist das Rendite-Ziel bei 5 % und 6 % nicht die bindende Grenze. */
+    if (fi !== 0) continue;
+    const alt = appZiel(null, ''), neu = appZiel(5, 'B');
+    ok(JSON.stringify(alt) !== JSON.stringify(neu) && JSON.stringify(alt) !== JSON.stringify(conZiel(e)),
+      'v7340 Gegenprobe ' + f.name + ': mit dem alten Rückfall 6 % ' + JSON.stringify(alt) + ' != App ' + JSON.stringify(neu));
+  }
+  /* Ansicht: So gerechnet nennt die Zielrendite */
+  const RR = await rpc('resources/read', { uri: QC.UI_URI });
+  const html = RR.result && RR.result.contents && RR.result.contents[0].text;
+  ok(!!html && /e\.zielrendite && e\.zielrendite\.text/.test(html) && /Zielrendite<\/div>/.test(html) && QC.UI_URI.indexOf('v7340') > 0,
+    'v7340 Karte „So gerechnet“ zeigt die Zielrendite mit Herkunft (' + QC.UI_URI + ')');
+  QC._setzeDeps(Object.assign({}, basisDeps, { profil: async () => PROFIL }));
 }
 
 function schemaFehler(s, x, pfad) {

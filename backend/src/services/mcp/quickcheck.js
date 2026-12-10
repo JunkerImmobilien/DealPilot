@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/quickcheck-v7330.html';   /* v7330 · Mietpotenzial bei Leerstand getrennt (Bestand, Neuvermietung leer, zusammen) · v7320a · So gerechnet ohne Doppelung bei den eigenen Angaben · v7320 · beides zusammen · v7300 · So gerechnet (Herkunft, Annahmen, Marktpreisindikation, Löschdatum) · v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
+const UI_URI = 'ui://dealpilot/quickcheck-v7340.html';   /* v7340 · So gerechnet nennt die Zielrendite und ihre Herkunft · v7330 · Mietpotenzial bei Leerstand getrennt (Bestand, Neuvermietung leer, zusammen) · v7320a · So gerechnet ohne Doppelung bei den eigenen Angaben · v7320 · beides zusammen · v7300 · So gerechnet (Herkunft, Annahmen, Marktpreisindikation, Löschdatum) · v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
 const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
 
 const rk = () => require('../rechenkerne');
@@ -70,7 +70,8 @@ const STANDARD = {
     const r = await require('../../db/pool').query('SELECT seq_no, data FROM objects WHERE id = $1 AND user_id = $2', [id, uid]);
     if (!r.rowCount) return { gefunden: false };
     let d = r.rows[0].data; if (typeof d === 'string') d = JSON.parse(d);
-    return { gefunden: true, objektnummer: r.rows[0].seq_no || null, vw: require('../objektRechnung').verkehrswertAus(d || {}) };
+    return { gefunden: true, objektnummer: r.rows[0].seq_no || null, vw: require('../objektRechnung').verkehrswertAus(d || {}),
+      lageklasse: d && d.lageklasse ? String(d.lageklasse).toUpperCase().charAt(0) : null };   /* v7340 · wie OBJ2QC lageklasse → qc_lageklasse */
   },
   faktorOhne: async (uid) => {
     try {
@@ -155,7 +156,7 @@ const PARAMETER = { type: 'object', additionalProperties: false, properties: {  
   makler_prozent: { type: 'number', description: 'Käuferprovision in % (ersetzt die Vorgabe aus den Einstellungen, 0 = provisionsfrei)' },
   sanierung: { type: 'number', description: 'Sanierungskosten in Euro (gehören zur Gesamtinvestition)' },
   leerstand_prozent: { type: 'number', description: 'Leerstand in % der Jahresmiete (sonst aus den Einstellungen)' },
-  lageklasse: { type: 'string', enum: ['A', 'B', 'C'], description: 'Lageklasse, misst die Bruttorendite am Ziel der Klasse aus dem Lageprofil (ohne: feste Skala ab 5 %)' },
+  lageklasse: { type: 'string', enum: ['A', 'B', 'C'], description: 'Lageklasse, misst die Bruttorendite am Ziel der Klasse aus dem Lageprofil (ohne Angabe wie die App: Lageklasse des Objekts bei objekt_id, sonst Standard des Lageprofils, sonst B)' },
   miete_stellplatz_monat: { type: 'number', description: 'davon Stellplatz oder Garage im Monat in Euro (Mietvergleich nur mit der Wohnungsmiete)' },
   miete_kueche_monat: { type: 'number', description: 'davon Küche im Monat in Euro' },
   miete_sonstiges_monat: { type: 'number', description: 'davon Sonstiges im Monat in Euro' },
@@ -358,12 +359,24 @@ async function quickcheck_auswertung(ctx, args, opt) {
   leerPct = Number.isFinite(leerPct) && leerPct > 0 ? leerPct : 0;
   if (leerEigen == null && leerPct > 0) annahmen.push('Leerstand ' + de(leerPct) + ' % der Jahresmiete (aus deinen Einstellungen, wie ein neues Objekt)');
 
-  const lk = ['A', 'B', 'C'].indexOf(String(a.lageklasse || '').toUpperCase()) >= 0 ? String(a.lageklasse).toUpperCase() : '';
-  let zielBmr = null;
-  if (lk) {
-    zielBmr = require('../objektRechnung').zielBmrAusProfil(profil && profil.lage, lk);
-    if (zielBmr == null && K.lageVorgabe) zielBmr = K.lageVorgabe[lk] != null ? K.lageVorgabe[lk] : null;
-  }
+  /* v7340 · Zielrendite wie im Quick-Check der App (Marcel 10.12.2026: „Das Ergebnis aus dem Quick-Check muss so sein wie in
+     der App.“). Bis v7330 galt ohne Argument lageklasse keine Klasse, der Kern rechnete mit seinem Rückfall 6 %, die App aber
+     belegt die Lageklasse immer vor: am geladenen Objekt dessen Lageklasse (OBJ2QC), sonst der Standard des Lageprofils, sonst B
+     (quickcheck-app.html vorbelegen, v3081). Das Ziel der Klasse liest sie wie lage-profil.js (fehlende Klasse = Vorgabe 3,5/5/7).
+     Gelesen wird hier, der Kern bekommt nur die Zahl (CLAUDE.md: ein Kern liest nie Einstellungen). */
+  const KL = ['A', 'B', 'C'];
+  const lkArg = String(a.lageklasse || '').toUpperCase().charAt(0);
+  const lkObj = vwObj && vwObj.lageklasse ? String(vwObj.lageklasse).toUpperCase().charAt(0) : '';
+  const lkStd = profil && profil.lage && profil.lage.standard ? String(profil.lage.standard).toUpperCase().charAt(0) : '';
+  let lk, lkQuelle;
+  if (KL.indexOf(lkArg) >= 0) { lk = lkArg; lkQuelle = 'angabe'; }
+  else if (KL.indexOf(lkObj) >= 0) { lk = lkObj; lkQuelle = 'objekt'; }
+  else if (KL.indexOf(lkStd) >= 0) { lk = lkStd; lkQuelle = 'profil_standard'; }
+  else { lk = 'B'; lkQuelle = 'vorgabe'; }
+  const zr = require('../objektRechnung').zielBmrWieApp(profil && profil.lage, lk, K.lageVorgabe);
+  const zielBmr = zr.pct;
+  const zielrendite = zielrenditeHerkunft(lk, lkQuelle, zr, vwObj);
+  if (lkQuelle !== 'angabe') annahmen.push(zielrendite.text);
 
   /* Eingaben im Format des Quick-Checks (QcEngine.getInputs), Beträge ohne Tausenderpunkt */
   const i = { plz: plz, ort: ort, str: a.strasse ? String(a.strasse).slice(0, 120) : '', hnr: a.hausnummer ? String(a.hausnummer).slice(0, 12) : '',
@@ -441,7 +454,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
 
   const mieteAngenommen = opt && opt.mieteAngenommen ? opt.mieteAngenommen : mieteVorgang;   /* v6130/v6170 · akquise.js bzw. gespeichert am Akquise-Vorgang */
   if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
-  const erg0 = ergebnisBauen({ akqVorgang, a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
+  const erg0 = ergebnisBauen({ akqVorgang, a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, zielrendite, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
     bestand: !!(opt && opt.bestand), mieteAngenommen, mietVorgang });
   /* marktvergleich-2 · woran das Urteil den Preis misst, mit dem fertigen Satz (wörtlich übernehmen) */
   if (objektId) {
@@ -466,6 +479,17 @@ async function quickcheck_auswertung(ctx, args, opt) {
     } else if (mv && mv.hinweis) erg0.mieten_je_wohnung = { gelesen: false, hinweis: mv.hinweis };
   }
   return erg0;
+}
+
+/** v7340 · Zielrendite mit Herkunft (Lageklasse und Ziel), für die Annahmen und die Karte „So gerechnet“ */
+function zielrenditeHerkunft(lk, lkQuelle, zr, vwObj) {
+  const lkT = lkQuelle === 'angabe' ? 'deine Angabe' : lkQuelle === 'objekt' ? 'aus dem gespeicherten Objekt' + (vwObj && vwObj.objektnummer ? ' ' + vwObj.objektnummer : '')
+    : lkQuelle === 'profil_standard' ? 'Standard deines Lageprofils' : 'Vorgabe des Quick-Checks ohne eigenen Standard';
+  const zT = zr.quelle === 'profil' ? 'Ziel aus deinem Lageprofil' : zr.quelle === 'vorgabe' ? 'Vorgabe für die ' + lk + '-Lage, im Lageprofil änderbar'
+    : 'im Lageprofil ist für die ' + lk + '-Lage kein Ziel eingetragen, deshalb der Rückfall 6 %';
+  const pct = zr.pct != null ? zr.pct : 6;
+  return { pct: pct, lageklasse: lk, lageklasse_herkunft: lkQuelle, ziel_herkunft: zr.quelle || 'rueckfall',
+    text: 'Zielrendite ' + de(pct) + ' % brutto: ' + lk + '-Lage (' + lkT + '), ' + zT + '. Damit rechnen Zielkaufpreis und Urteil wie im Quick-Check der App.' };
 }
 
 /** Ausgabe: Struktur der Karte als Text (ohne HTML), Kennzahlen, Teilscores, Annahmen, Übernahme-Argumente. */
@@ -520,6 +544,7 @@ function ergebnisBauen(x) {
       cashflow_teile_jahr: kern.nkm_j != null ? { miete: r2(kern.nkm_j), leerstand: k.leerY != null ? -k.leerY : null, nicht_umlagefaehig: k.nulY != null ? -k.nulY : null,
         kapitaldienst: kern.rate_j != null ? -r2(kern.rate_j) : null, cashflow: kern.cf_m != null ? Math.round(kern.cf_m * 12) : null } : null },
     teilscores: teilscores,
+    zielrendite: x.zielrendite || null,   /* v7340 · verwendete Zielrendite mit Herkunft */
     schwellen: { dscr_gruen: x.S.dscrGruen, ltv_gruen: x.S.ltvGruen, cashflow_min: x.S.cfGruen },
     eingaben: { kaufpreis: kp, nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), wohnflaeche: zahl(a.wohnflaeche), plz: i.plz, ort: i.ort, strasse: i.str || null, hausnummer: i.hnr || null,
       objektart: i.objektart || null, baujahr: i.bj ? Number(i.bj) : null, einheiten: i.einheiten ? Number(i.einheiten) : null, zustand: zustand || 'keine_angabe',
@@ -633,6 +658,7 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   miete_annahme: { type: ['object', 'null'] },   /* v6170 */
   mpi_frage: { type: ['object', 'null'] },   /* v7130 · Ja/Nein-Karte zur Marktpreisindikation (steuerung.js mpiFrage) */
   verkehrswert_objekt: { type: ['object', 'null'] },   /* marktvergleich-2 */
+  zielrendite: { type: ['object', 'null'], properties: { pct: N, lageklasse: S, lageklasse_herkunft: S, ziel_herkunft: S, text: S } },   /* v7340 */
   kaufpreis_fuer_cashflow: { type: ['object', 'null'] },   /* v7230 */
   leerstand: { type: ['array', 'null'] }, mieten_je_wohnung: { type: ['object', 'null'] }   /* v7310 */
 } };

@@ -79,6 +79,24 @@ function zielBmrAusProfil(lageProfil, lageklasse) {
   return (isFinite(n) && n > 0) ? n : null;
 }
 
+/* v7340 · Zielrendite wie der Quick-Check der App (lage-profil.js lesen() + zielBmr()). Unterschied zu zielBmrAusProfil:
+   die App füllt eine fehlende Klasse bzw. ein fehlendes Feld ziel_bmr mit der Vorgabe (A 3,5 · B 5 · C 7), ohne gespeichertes
+   Lageprofil also die Vorgabe und nicht der Rückfall 6 % des Kerns. Ein ausdrücklich geleertes Feld (null) bleibt leer, dann
+   rechnet auch die App mit dem Rückfall. Der Kern liest nichts: das Ergebnis geht als zielBmr an QcAuswertung.
+   → { pct, quelle: 'profil' | 'vorgabe' | null } */
+function zielBmrWieApp(lageProfil, lageklasse, vorgabe) {
+  const klasse = lageklasse ? String(lageklasse).toUpperCase().charAt(0) : null;
+  if (klasse !== 'A' && klasse !== 'B' && klasse !== 'C') return { pct: null, quelle: null };
+  const vg = vorgabe && vorgabe[klasse] != null ? Number(vorgabe[klasse]) : null;
+  const kl = lageProfil && typeof lageProfil === 'object' && lageProfil.klassen ? lageProfil.klassen : null;
+  const s = kl ? kl[klasse] : null;
+  if (!s || typeof s !== 'object' || !('ziel_bmr' in s)) return { pct: vg, quelle: vg != null ? 'vorgabe' : null };
+  const zz = s.ziel_bmr;
+  if (zz == null || zz === '') return { pct: null, quelle: null };
+  const n = Number(String(zz).replace(',', '.'));
+  return (isFinite(n) && n > 0) ? { pct: n, quelle: 'profil' } : { pct: null, quelle: null };
+}
+
 const KNK_POSTEN = [['gest_p', 'Grunderwerbsteuer'], ['notar_p', 'Notar'], ['gba_p', 'Grundbuch'],
   ['makler_p', 'Maklercourtage']];
 
@@ -379,4 +397,4 @@ function _zielErreicht(ampel, bmy, ziel) {
   return ampel.map((x) => (x && x.am_ziel ? Object.assign({}, x, { ziel_erreicht: bmy >= ziel - 1e-9, ziel_pct: ziel }) : x));
 }
 
-module.exports = { rechnen, bewerten, wertangabe, verkehrswertAus, zielBmrAusProfil, z, dez, KNK_POSTEN };
+module.exports = { rechnen, bewerten, wertangabe, verkehrswertAus, zielBmrAusProfil, zielBmrWieApp, z, dez, KNK_POSTEN };
