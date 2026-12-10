@@ -18,7 +18,8 @@
 <!-- landing-videothek-1 · DealPilot live, F&E, Kanzlei-Zeile -->
 <link rel="stylesheet" href="dp2-live.css?v=landing-strecke-4">
 <link rel="stylesheet" href="dp2-kern.css?v=landing-strecke-3">
-<link rel="stylesheet" href="partner-pakete.css?v=landing-start-1"><!-- v3960 · Partner-Pakete Solo, Büro, Kanzlei, Netzwerk (löst den Teamplatz-Rechner v3947 ab) -->
+<link rel="stylesheet" href="partner-pakete.css?v=landing-start-1">
+<link rel="stylesheet" href="preise-seite.css?v=landing-preise-1"><!-- landing-preise-1 · Preisseite nach dem Vorbild ImmoMetrica --><!-- v3960 · Partner-Pakete Solo, Büro, Kanzlei, Netzwerk (löst den Teamplatz-Rechner v3947 ab) -->
 <!-- landing-seo-7:schema-anfang · eine Entität (#organisation, #software, #website), erzeugt von scratchpad seo7/schema.cjs -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://dealpilot.immo/preise.html#webseite","url":"https://dealpilot.immo/preise.html","name":"Preise der Immobilien-Software ab 0 €","description":"Was DealPilot kostet: Free, Starter 19,99 €, Investor 34,99 € und Pro 49,99 € im Monat. Dazu Partner und Whitelabel und Kontingente zum Nachlegen.","inLanguage":"de","isPartOf":{"@id":"https://dealpilot.immo/#website"},"about":{"@id":"https://dealpilot.immo/#software"},"publisher":{"@id":"https://dealpilot.immo/#organisation"},"mainEntity":{"@id":"https://dealpilot.immo/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"DealPilot","item":"https://dealpilot.immo/"},{"@type":"ListItem","position":2,"name":"Preise","item":"https://dealpilot.immo/preise.html"}]},{"@type":"SoftwareApplication","@id":"https://dealpilot.immo/#software","name":"DealPilot","alternateName":"Dealpilot","applicationCategory":"BusinessApplication","applicationSubCategory":"Software zur Immobilienanalyse","operatingSystem":"Web","url":"https://dealpilot.immo/","image":"https://dealpilot.immo/assets/og-dealpilot.jpg","inLanguage":"de","description":"Software zur Immobilienanalyse für Kapitalanleger: Rendite, Finanzierung, Cashflow vor und nach Steuer, Investor Deal Score und Wertindikation nach ImmoWertV mit amtlichen Daten der Gutachterausschüsse, Export für die Bank. Eine Software von Junker Solution.","publisher":{"@id":"https://dealpilot.immo/#organisation"},"provider":{"@id":"https://dealpilot.immo/#organisation"},"creator":{"@id":"https://dealpilot.immo/#organisation"},"featureList":["Rendite und Cashflow berechnen","Finanzierung und DSCR","Steuer mit AfA und Kaufpreisaufteilung","Investor Deal Score aus 24 Kennzahlen","Wertindikation nach ImmoWertV","Restnutzungsdauer nach Anlage 2 ImmoWertV","Exposé-Import","Portfolio-Cockpit","Bankexport"],"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"EUR","description":"1 Objekt, die ersten 4 Wochen mit vollem Pro-Umfang"},{"@type":"Offer","name":"Starter","price":"19.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"19.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Investor","price":"34.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"34.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Pro","price":"49.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"49.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Starter jährlich","price":"219","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"219","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Investor jährlich","price":"384","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"384","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Pro jährlich","price":"549","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"549","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Partner-Plan","price":"99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"99","priceCurrency":"EUR","unitCode":"MON"},"description":"Für Makler, Sachverständige, Steuerberater und Finanzierer, Kunden- und Teamplätze zubuchbar"}]},{"@type":"Organization","@id":"https://dealpilot.immo/#organisation","name":"Junker Solution","url":"https://dealpilot.immo/"}]}
@@ -55,7 +56,7 @@
      Hier steht deshalb, was DealPilot ausmacht - keine Telefonnummer,
      kein Verweis auf das Buero. ══════════════════════════════════════ -->
 <div class="tb"><div class="wrap">
-  <span class="pkt"><i></i>4 WOCHEN PRO, OHNE ZAHLUNGSDATEN</span>
+  <span class="pkt"><i></i>4 WOCHEN VOLLER PRO-UMFANG</span>
   <span class="pkt"><i></i>MONATLICH KÜNDBAR</span>
   <span class="pkt hidemid"><i></i>KEINE BEWERTUNG VERFÄLLT</span>
   <div class="rechts">
@@ -104,9 +105,14 @@
 <main>
 <!-- ══ PREISE ════════════════════════════════════════════════════════ -->
 <section class="sec sec-dark" id="pricing"><div class="wrap">
-  <div class="head ctr rv"><div class="eye ctr">An Bord: dein Tarif</div>
-    <h1 class="preis-h1">Vier Pakete. <span class="ac">Ein Cockpit.</span></h1>
-    <p>Alle Tarife, Partner &amp; Whitelabel, Rechenkerne als Schnittstelle und Kontingente, auf einer Seite.</p></div>
+  <!-- landing-preise-1 · Marcel 10.12.2026 (Vorbild Preisbereich ImmoMetrica): Nutzen-Überschrift, Vertrauensleiste ohne
+       „Zahlungsdaten“, oben nur die drei bezahlten Pakete, Free als Zeile, ein Name je Paket, 4 bis 5 Unterschiede je Karte
+       (aus js/config.js PRICING und plans.features, Migration 146: Claude und ChatGPT ab Investor), Rest in der Vergleichstabelle.
+       Umschalter Monatlich/Jährlich und Einzelplatz/Partner bleiben. Ersparnis rechnet preise-seite.js aus data-m und data-y. -->
+  <div class="head ctr rv"><div class="eye ctr">Preise</div>
+    <h1 class="preis-h1">Ein vermiedener Fehlkauf, <span class="ac">und DealPilot hat sich für Jahre bezahlt.</span></h1>
+    <p>Drei Pakete für Investoren, dazu Partner und Whitelabel. Starte mit vier Wochen im vollen Pro-Umfang.</p></div>
+  <p class="cta-haken ctr pr1-haken"><span>4 Wochen voller Pro-Umfang</span><span>Endet automatisch in Free</span><span>Monatlich kündbar</span></p>
   <div class="pseg rv">
     <div class="seg" id="segArt">
       <button class="on" data-art="einzel">Einzelplatz</button>
@@ -114,83 +120,61 @@
     </div>
     <div class="seg" id="segZeit">
       <button class="on" data-zeit="m">Monatlich</button>
-      <button data-zeit="j">Jährlich<span class="spar">−17 %</span></button>
+      <button data-zeit="j">Jährlich<span class="spar" data-pr1-spar>1 Monat gratis</span></button>
     </div>
   </div>
-  <p class="cta-haken ctr"><span>Keine Zahlungsdaten</span><span>4 Wochen voller Pro-Umfang</span><span>Danach automatisch Free, ohne Kündigung</span></p>
   <p class="pseg-sub" id="segSub">Für private Investoren. Ein Konto, deine Objekte.</p>
 
-  <div class="ebox" id="boxEinzel"><div class="tkg">
-      <div class="tk rv">
-        <div class="tk-stub">
-          <div class="tk-stars">★</div>
-          <div class="tk-tag">Einstieg · Testflug</div>
-          <div class="tk-name">Free</div>
-          <div class="tk-class">Economy</div>
-        </div>
-        <div class="tkperf"></div>
-        <div class="tk-body">
-          <div class="tk-price"><b>0</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note">4 Wochen Pro · keine Kreditkarte</div>
-          <div class="tk-ker"><span>◗</span>4 Wochen Pro&nbsp;·&nbsp;dann 1&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>1 Objekt</li><li>4 Wochen voller Pro-Umfang</li><li>DealPilot Score (5 Faktoren)</li><li>Investor Deal Score (Demo)</li><li>Alle PDFs mit Wasserzeichen</li><li>Co-Pilot: 10 Fragen am Tag</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=free">Kostenlos starten</a>
-        </div>
-        <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-01</b></div>
-      </div>
-      <div class="tk rv">
+  <div class="ebox" id="boxEinzel"><div class="tkg pr1-g">
+      <div class="tk rv" data-plan="starter">
         <div class="tk-stub">
           <div class="tk-stars">★★</div>
-          <div class="tk-tag">Privat-Investor</div>
           <div class="tk-name">Starter</div>
-          <div class="tk-class">Premium Economy</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
           <div class="tk-price" data-m="19.99" data-y="219"><b>19,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="21">oder 219 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>5 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>5 Objekte</li><li>Investment-PDF ohne Wasserzeichen</li><li>Werbungskosten-Modul vollständig</li><li>Mietspiegel-Vergleich (manuell)</li><li>Manuelle Marktzinsen</li><li>Co-Pilot: 20 Fragen am Tag</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=starter">Starter wählen</a>
+          <div class="tk-note pr1-note">oder 219 € im Jahr</div>
+          <ul class="tk-feat pr1-feat"><li>5 Objekte</li><li>5 Bewertungen im Monat</li><li>Investment-PDF ohne Wasserzeichen</li><li>Co-Pilot: 20 Fragen am Tag</li><li class="nein">Claude und ChatGPT ab Investor</li></ul>
+          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=starter">Starter wählen</a>
         </div>
         <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-02</b></div>
       </div>
-      <div class="tk best rv">
+      <div class="tk best rv" data-plan="investor">
         <div class="tk-stub">
           <div class="tk-stars">★★★</div>
-          <span class="tk-bs">★ Bestseller</span>
-          <div class="tk-tag">Aktiver Investor</div>
+          <span class="tk-bs">★ Beliebtestes Paket</span>
           <div class="tk-name">Investor</div>
-          <div class="tk-class">Business</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
           <div class="tk-price" data-m="34.99" data-y="384"><b>34,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="36">oder 384 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>10 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>25 Objekte</li><li>Investor Deal Score (24 KPIs)</li><li>Track-Record-PDF · Bankexport</li><li>Logo &amp; Footer im PDF</li><li>Live-Marktzinsen · Auto-Mietspiegel</li><li>BMF-Rechner &amp; Export</li><li>ViVi-Anbindung</li><li>Mit Claude verbinden</li><li>Co-Pilot: 50 Fragen am Tag</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=investor">Investor wählen</a>
+          <div class="tk-note pr1-note">oder 384 € im Jahr</div>
+          <ul class="tk-feat pr1-feat"><li>25 Objekte</li><li>10 Bewertungen im Monat</li><li>Investment-PDF mit eigenem Logo und Bankexport</li><li>Co-Pilot: 50 Fragen am Tag</li><li>Mit Claude und ChatGPT verbinden</li></ul>
+          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=investor">Investor wählen</a>
         </div>
         <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-03</b></div>
       </div>
-      <div class="tk rv">
+      <div class="tk rv" data-plan="pro">
         <div class="tk-stub">
           <div class="tk-stars">★★★★</div>
-          <div class="tk-tag">Profi</div>
           <div class="tk-name">Pro</div>
-          <div class="tk-class">First</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
           <div class="tk-price" data-m="49.99" data-y="549"><b>49,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="51">oder 549 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>15 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>Unbegrenzte Objekte</li><li>Alle Investor-Funktionen</li><li>Premium-PDF-Layouts</li><li>API-Zugang</li><li>Priorisierter Support</li><li>Co-Pilot: 100 Fragen am Tag</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=pro">Pro wählen</a>
+          <div class="tk-note pr1-note">oder 549 € im Jahr</div>
+          <ul class="tk-feat pr1-feat"><li>Unbegrenzt Objekte</li><li>15 Bewertungen im Monat, davon 5 Wertermittlungen nach ImmoWertV</li><li>Premium-PDF-Layouts und Rohdatenexport</li><li>Co-Pilot: 100 Fragen am Tag</li><li>Claude und ChatGPT, dazu API-Zugang</li></ul>
+          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=pro">Pro wählen</a>
         </div>
         <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-04</b></div>
       </div>
-  </div></div>
+  </div>
+  <div class="pr1-frei rv">
+    <p><b>Erst ausprobieren?</b> Kostenlos starten mit 1 Objekt. Die ersten 4 Wochen mit vollem Pro-Umfang, danach Free.</p>
+    <a class="pr1-frei-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=free">Kostenlos starten</a>
+  </div>
+  </div>
 
   <!-- ── Partner & Whitelabel ── -->
   <div class="pbox" id="boxPartner">
@@ -349,6 +333,63 @@
   </div>
 </div></section>
 
+<!-- landing-preise-1 · Vergleichstabelle direkt unter den Karten, zugeklappt (Marcel 10.12.2026: „alles Übrige in eine Vergleichstabelle“) -->
+<section class="sec sec-cream pr1-vgl-sec" id="feature-matrix"><div class="wrap">
+  <details class="pr1-vergleich">
+  <summary><span class="pr1-vgl-t">Alle Funktionen im Vergleich</span><span class="pr1-vgl-s">Free, Starter, Investor und Pro, Funktion für Funktion</span></summary>
+  <div class="mx-wrap">
+    <table class="mx"><thead><tr>
+      <th style="width:36%">Funktion</th><th>Free</th><th>Starter</th><th>★ Investor</th><th>Pro</th>
+    </tr></thead><tbody id="mxBody"></tbody></table>
+    <div class="mx-foot">
+      <p>* Marktdatenfelder in Free &amp; Starter als Vorschau gesperrt, ab Investor freigeschaltet.</p>
+      <!-- v6380 ki-frei-1 · Marcel 07.12.2026: „Der MCP-Connector soll erst ab Investor funktionieren. Das sollten wir auf der
+           Landingpage auch angeben.“ Sperre im Backend: plans.features mcp_lesen/mcp_schreiben/mcp_pdf (Migration 146, services/mcpRechte.js). -->
+      <p><b><a href="/claude-chatgpt.html" style="color:inherit">Mit Claude und ChatGPT verbinden</a>:</b> DealPilot für Claude und ChatGPT gibt es ab dem Paket Investor, auch in Pro und in den vier Wochen
+        Testphase.</p>
+      <p><b>Bewertungen nachkaufen:</b> Ist das Monatskontingent aufgebraucht, lässt es sich
+        einmal nachkaufen, dieselbe Menge für ein Viertel des Monatsbeitrags. Starter
+        5 Bewertungen für 4,00 €, Investor 10 für 8,75 €, Pro 15 für 12,50 €.</p>
+      <p>Jedes neue Konto läuft die ersten vier Wochen als Pro, mit 5 Marktpreisindikationen,
+        3 erweiterten und 1 Wertermittlung. Danach automatisch Free, ohne Kündigung. Nicht
+        genutzte Bewertungen aus der Testphase verfallen.</p>
+    </div>
+  </div>
+  </details>
+</div></section>
+
+<!-- ══ DIE KURZE RECHNUNG ══════════════════════════════════════════════
+     landing-preise-1 · Marcel 10.12.2026: „auch standpunkt bei der bank der zählt im gespräch. Du kannst direkt sagen
+     Ankauf Bestand Zielbild und was das Objekt nach ImmoWertV wert ist. da kann man mit der bank auf augenhöhe
+     kommunizieren“. Keine erfundenen Beträge: die einzige Zahl ist der Monatspreis Investor, preise-seite.js liest ihn aus
+     der Karte (data-m). Wertermittlung nach ImmoWertV: Pro 5 im Monat (config.js kontingent.wev), sonst einzeln (#nachkauf). -->
+<section class="sec sec-dark pr1-rechnung" id="rechnung"><div class="wrap">
+  <div class="head ctr rv"><div class="eye ctr">Die kurze Rechnung</div>
+    <h2>Was ein Paket kostet. <span class="ac">Und was es dir erspart.</span></h2></div>
+  <div class="pr1-r-g">
+    <div class="pr1-r-k rv">
+      <div class="pr1-r-n">01 · VOR DEM KAUF</div>
+      <h3>Ein Fehlkauf gegen einen Monat Investor</h3>
+      <p>Ein Monat Investor kostet <b data-pr1-preis="investor">34,99 €</b>. Ein Objekt, das sich nicht trägt, kostet dich
+        dagegen jeden Monat, über Jahre: Leerstand, Instandhaltung und ein Zins, der den Cashflow aufzehrt.</p>
+      <p>Cashflow vor und nach Steuer, Finanzierung und der Investor Deal Score aus 24 Kennzahlen zeigen dir vorher, ob die
+        Zahlen tragen. Erspart dir DealPilot einen einzigen solchen Kauf, hat es sich für Jahre bezahlt.</p>
+    </div>
+    <div class="pr1-r-k rv">
+      <div class="pr1-r-n">02 · IM BANKGESPRÄCH</div>
+      <h3>Auf Augenhöhe mit der Bank</h3>
+      <p>Im Gespräch mit der Bank zählt dein Standpunkt. Mit dem Investment-PDF sagst du direkt, wie das Objekt im Ankauf
+        dasteht, was es im Bestand leistet und wohin es mit deinem Zielbild geht. Dazu, was es nach ImmoWertV wert ist, mit
+        Ertragswert und Sachwert und dem Rechenweg dahinter.</p>
+      <ul class="pr1-r-l"><li>Ankauf</li><li>Bestand</li><li>Zielbild</li><li>Wert nach ImmoWertV</li></ul>
+      <p>So sprichst du mit deiner Bank über Zahlen, nicht über Hoffnungen.</p>
+      <p class="pr1-r-f">Bankexport als PDF oder Excel ab Investor. Die Wertermittlung nach ImmoWertV ist in Pro fünfmal im
+        Monat enthalten, in Starter und Investor einzeln zubuchbar.</p>
+    </div>
+  </div>
+  <div class="pr1-r-cta rv"><a class="btn-p" href="https://app.dealpilot.immo/?register=1&amp;plan=investor">Investor wählen</a></div>
+</div></section>
+
 <!-- ══ COCKPIT-MATRIX ════════════════════════════════════════════════ -->
 <!-- ══ NACHKAUF ══════════════════════════════════════════════════════
      v1588: Diese Funktion gehoerte der alten Landing und hat hier
@@ -409,29 +450,6 @@
     kein Abo · Abrechnung über dieselbe Rechnung wie der Plan.</p>
 </div></section>
 
-<section class="sec sec-cream" id="feature-matrix"><div class="wrap">
-  <div class="head ctr rv"><div class="eye ctr">Alle Pakete im Vergleich</div>
-    <h2>Cockpit-<span class="ac">Matrix</span></h2>
-    <p>Jede Funktion, jeder Tarif im selben Boarding-Look.</p></div>
-  <div class="mx-wrap rv">
-    <table class="mx"><thead><tr>
-      <th style="width:36%">Funktion</th><th>Free</th><th>Starter</th><th>★ Investor</th><th>Pro</th>
-    </tr></thead><tbody id="mxBody"></tbody></table>
-    <div class="mx-foot">
-      <p>* Marktdatenfelder in Free &amp; Starter als Vorschau gesperrt, ab Investor freigeschaltet.</p>
-      <!-- v6380 ki-frei-1 · Marcel 07.12.2026: „Der MCP-Connector soll erst ab Investor funktionieren. Das sollten wir auf der
-           Landingpage auch angeben.“ Sperre im Backend: plans.features mcp_lesen/mcp_schreiben/mcp_pdf (Migration 146, services/mcpRechte.js). -->
-      <p><b><a href="/claude-chatgpt.html" style="color:inherit">Mit Claude und ChatGPT verbinden</a>:</b> DealPilot für Claude und ChatGPT gibt es ab dem Paket Investor, auch in Pro und in den vier Wochen
-        Testphase.</p>
-      <p><b>Bewertungen nachkaufen:</b> Ist das Monatskontingent aufgebraucht, lässt es sich
-        einmal nachkaufen, dieselbe Menge für ein Viertel des Monatsbeitrags. Starter
-        5 Bewertungen für 4,00 €, Investor 10 für 8,75 €, Pro 15 für 12,50 €.</p>
-      <p>Jedes neue Konto läuft die ersten vier Wochen als Pro, mit 5 Marktpreisindikationen,
-        3 erweiterten und 1 Wertermittlung. Danach automatisch Free, ohne Kündigung. Nicht
-        genutzte Bewertungen aus der Testphase verfallen.</p>
-    </div>
-  </div>
-</div></section>
 </main>
 
 <!-- ══ ABSCHLUSS ═════════════════════════════════════════════════════ -->
@@ -443,7 +461,7 @@
       <h2>Bereit für den Take-off?</h2>
       <p>Dein Cockpit ist startklar. Kein Bauchgefühl mehr. Ab jetzt fliegst du nach Flugdaten.</p>
     </div>
-    <div><a class="btn-p" href="https://app.dealpilot.immo/?register=1">Kostenlos starten →</a><p class="cta-haken"><span>Keine Zahlungsdaten</span><span>4 Wochen voller Pro-Umfang</span><span>Danach automatisch Free, ohne Kündigung</span></p></div>
+    <div><a class="btn-p" href="https://app.dealpilot.immo/?register=1&amp;plan=free">Kostenlos starten</a><p class="cta-haken"><span>4 Wochen voller Pro-Umfang</span><span>Endet automatisch in Free</span><span>Monatlich kündbar</span></p></div>
   </div>
 </div>
 
@@ -474,7 +492,8 @@
 </div></footer>
 
 <script src="dp2-inhalt.js?v=ki-frei-1"></script>
-<script src="partner-pakete.js?v=landing-partner-preise-1"></script><!-- v3960 · Partner-Pakete: lädt js/kundenplatz-staffel.js und js/teamplatz-staffel.js vom App-Host, Buster dort (buster-ebenen-pruefen) -->
+<script src="partner-pakete.js?v=landing-partner-preise-1"></script>
+<script src="preise-seite.js?v=landing-preise-1"></script><!-- landing-preise-1 · Jahresnotiz und Ersparnis aus data-m/data-y --><!-- v3960 · Partner-Pakete: lädt js/kundenplatz-staffel.js und js/teamplatz-staffel.js vom App-Host, Buster dort (buster-ebenen-pruefen) -->
 <script src="dp2.js?v=landing-seo-7"></script>
 <script src="landing-kopf.js?v=landing-kopf-e2-3"></script>
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->

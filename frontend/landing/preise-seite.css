@@ -1,0 +1,69 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   preise-seite.css · landing-preise-1 (10.12.2026) · nur preise.html
+   Marcel 10.12.2026, Vorbild Preisbereich ImmoMetrica: drei bezahlte Karten,
+   Investor in der Mitte, Free als Zeile darunter, Vergleichstabelle zum
+   Aufklappen, Block „Die kurze Rechnung“. Partner-Ansicht bleibt unberührt
+   (alle Regeln hängen an .pr1-* oder #boxEinzel).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Kopf: Nutzen-Überschrift ist länger als „Vier Pakete. Ein Cockpit.“ */
+#pricing .preis-h1{max-width:900px;margin-left:auto;margin-right:auto;font-size:clamp(28px,3.9vw,48px);text-wrap:balance}
+#pricing .pr1-haken{margin:0 0 22px}
+
+/* Drei Karten statt vier */
+#boxEinzel .pr1-g{grid-template-columns:repeat(3,1fr);max-width:1020px;margin-left:auto;margin-right:auto;gap:22px}
+#boxEinzel .tk-stub{padding-top:16px;padding-bottom:16px}
+#boxEinzel .tk-name{font-size:26px}
+#boxEinzel .tk.best .tk-bs{font-size:9px;padding:4px 10px}
+#boxEinzel .pr1-note{min-height:28px;line-height:1.45}
+#boxEinzel .pr1-note .pr1-spart{display:inline-block;margin-top:3px;font-weight:700;color:#1d6b42;background:rgba(63,165,108,.13);border:1px solid rgba(63,165,108,.38);border-radius:7px;padding:2px 7px}
+#boxEinzel .pr1-feat li{font-size:13.5px}
+#boxEinzel .pr1-feat li.nein{color:#9a917e}
+#boxEinzel .pr1-feat li.nein::before{content:'–';color:#b9b19c}
+
+@media(max-width:900px){
+  #boxEinzel .pr1-g{grid-template-columns:1fr;max-width:440px}
+}
+
+/* Free als schmale Zeile */
+.pr1-frei{max-width:1020px;margin:30px auto 0;display:flex;align-items:center;justify-content:space-between;gap:14px 22px;
+  border:1px dashed rgba(201,168,76,.45);border-radius:14px;padding:14px 18px 14px 22px;background:rgba(255,255,255,.03)}
+.pr1-frei p{margin:0;color:var(--mdk,#b9b2a2);font-size:14.5px;line-height:1.5}
+.pr1-frei p b{color:#fff}
+.pr1-frei-cta{flex:0 0 auto;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;
+  border-radius:11px;padding:11px 18px;border:1px solid var(--wl-c9a84c, #C9A84C);color:var(--wl-e8cc7a, #E8CC7A);transition:.15s}
+.pr1-frei-cta:hover{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-b8932f, #b8932f));color:#221a06;border-color:transparent}
+@media(max-width:700px){
+  .pr1-frei{flex-direction:column;align-items:stretch;text-align:left;padding:16px}
+  .pr1-frei-cta{text-align:center}
+}
+
+/* Vergleichstabelle zum Aufklappen */
+.pr1-vgl-sec{padding-top:46px;padding-bottom:46px}
+.pr1-vergleich{max-width:1100px;margin:0 auto}
+.pr1-vergleich summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  border:1px solid var(--cream-line,#e6dfcf);background:#fff;border-radius:14px;padding:16px 20px}
+.pr1-vergleich summary::-webkit-details-marker{display:none}
+.pr1-vgl-t{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;color:#1a1305;display:inline-flex;align-items:center;gap:10px}
+.pr1-vgl-t::after{content:'+';font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--wl-b8932f, #b8932f);transition:transform .2s}
+.pr1-vergleich[open] .pr1-vgl-t::after{content:'−'}
+.pr1-vgl-s{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em;color:#6b6250}
+.pr1-vergleich[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.pr1-vergleich .mx-wrap{border-top:0}
+
+/* Die kurze Rechnung */
+.pr1-r-g{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1020px;margin:30px auto 0}
+.pr1-r-k{background:rgba(255,255,255,.035);border:1px solid rgba(201,168,76,.3);border-radius:16px;padding:24px 26px}
+.pr1-r-n{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;color:var(--wl-c9a84c, #C9A84C);margin-bottom:10px}
+.pr1-r-k h3{font-family:'Space Grotesk',sans-serif;font-size:22px;color:#fff;margin:0 0 12px}
+.pr1-r-k p{color:var(--mdk,#b9b2a2);font-size:15px;line-height:1.6;margin:0 0 12px}
+.pr1-r-k p b{color:#fff}
+.pr1-r-l{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:4px 0 14px}
+.pr1-r-l li{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#221a06;
+  background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-b8932f, #b8932f));border-radius:20px;padding:5px 11px;font-weight:700}
+.pr1-r-k p.pr1-r-f{font-size:12.5px;color:#8f887a;margin:6px 0 0}
+.pr1-r-cta{text-align:center;margin-top:28px}
+@media(max-width:800px){
+  .pr1-r-g{grid-template-columns:1fr}
+  .pr1-r-k{padding:20px}
+}
