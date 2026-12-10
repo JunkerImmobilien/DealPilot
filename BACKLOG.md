@@ -5276,6 +5276,7 @@ Damit es niemand für gemessen hält:
 ---
 
 ## Fertig
+- **v7290/v7290a Mietpotenzial mit Ort, Herkunft, Stufen, Leerstand, CSV** (10.12.2026, df3db0e79, 17b748263, nur Staging): Runde 2 Nachträge B (ohne B.5) und C, Punkte 7 (für Mietpotenzial), 8, 9. Rest der Runde 2 offen (A, 1 bis 6, 10, 11, B.5). Details wissen/2026-12-10.md.
 - **v7280 Hausbild statt Lagekarte, Angebotsmieten kostenlos** (10.12.2026, fca2e86ff, 85b802689, 17518df4c, a10612304, nur Staging): Objektfoto bzw. Foto aus Unterlagen/Exposé statt Karte in `wohnung_bewerten`, Angebotsmieten als „aktueller Marktdurchschnitt“ ohne Kontingent. Rücklage-Anteil bewusst nicht gebaut (Marcel). Rest: Exposé-Foto in Claude abnehmen.
 - **v7260 Sonderumlage und Hausgeld aus Unterlagen ins Objekt** (09.12.2026, b09d5ae1a, nur Staging): Sonderumlage über die Kette der App (`sonderumlagenAus → uebernehmen → weg_su`, gespiegelt), alt/neu mit Fundstelle in der Rückfrage von einlesen_uebernehmen, akquise_anlegen, quickcheck_uebernehmen; Hausgeld laut Wirtschaftsplan in hg_ul/hg_nul/weg_r nur leer, Quick-Check-Ansatz bleibt bei Widerspruch. **Rest:** kein Objektfeld für den Rücklagenstand (Vorschlag Feld „Rücklage Anteil Wohnung“), Abnahme Marcel, dann Prod.
 - **v7250 gehaltene Werte bei der Übernahme, Stufen ohne Objekt** (09.12.2026, 1417cef1a, nur Staging): Quick-Check-Eckdaten bleiben, weitere Felder aus Unterlagen mit Fundstelle; Live-Prüfer `mcp-unterlagen-pruefen.live.cjs`. **Rest:** Sonderumlage, Rücklage und Hausgeld laut WEG-Protokoll gehen noch nicht ins Objekt (keine Objektfelder).
