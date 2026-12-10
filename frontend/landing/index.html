@@ -57,7 +57,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <link rel="stylesheet" href="partner.css?v=landing-einheit-1"><!-- landing-partner-1 · Abschnitt #fuer-partner -->
 <link rel="stylesheet" href="dp2-module.css?v=landing-module-2">
 <link rel="stylesheet" href="dp2-kern.css?v=landing-strecke-3">
-<link rel="stylesheet" href="preise-seite.css?v=landing-preise-2"><!-- landing-preise-2 · Preisteaser im Aufbau der Preisseite -->
+<link rel="stylesheet" href="preise-seite.css?v=landing-preise-3"><!-- landing-preise-2 · Preisteaser im Aufbau der Preisseite -->
 <link rel="stylesheet" href="dp2-dealcheck.css?v=einzelcheck-2">
 <link rel="stylesheet" href="dp2-dealcheck-d3.css?v=landing-dealcheck-d3-1">
 <link rel="stylesheet" href="landing-deal-sprung.css?v=landing-deal-sprung-1">
@@ -305,8 +305,8 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
-          <div class="tk-price" data-m="34.99" data-y="384"><b>34,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note pr1-note">oder 384 € im Jahr</div>
+          <div class="tk-price" data-m="34.99" data-y="384"><del class="pr1-alt"><span class="pr1-sr">regulär </span>34,99 €</del><b>24,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
+          <div class="tk-note pr1-note">in den ersten 12 Monaten, danach 34,99 €</div>
           <ul class="tk-feat pr1-feat"><li>25 Objekte</li><li>10 Bewertungen im Monat</li><li>Investment-PDF mit eigenem Logo und Bankexport</li><li>Co-Pilot: 50 Fragen am Tag</li><li><a href="/claude-chatgpt.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Mit Claude und ChatGPT verbinden</a></li></ul>
           <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=investor">Investor wählen</a>
         </div>
@@ -329,7 +329,10 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
   </div>
   <!-- landing-preise-2 · Rabatt im ersten Jahr (Marcel 10.12.2026), nur Investor jährlich, nur das erste Abo. Zahlen aus
        js/erstjahr-rabatt.js (preise-seite.js lädt sie), hier derselbe Satz als Rückfall (tools/erstjahr-rabatt-pruefen.mjs). -->
-  <p class="pr1-erstjahr" data-erstjahr data-plan="investor" data-erstes-jahr="299" data-jahrespreis="384" hidden><b>Investor jährlich:</b><span class="pr1-erstjahr-z" data-erstjahr-text>Im ersten Jahr 299 € statt 384 € · danach 384 € im Jahr</span><small>Gilt für dein erstes Abo. Monatlich ohne Rabatt.</small></p>
+  <p class="pr1-erstjahr" data-erstjahr data-plan="investor" data-erstes-jahr="299" data-jahrespreis="384" hidden><b>Investor jährlich:</b><span class="pr1-erstjahr-z" data-erstjahr-text>Im ersten Jahr 299 € statt 384 € · danach 384 € im Jahr</span><small>Gilt für dein erstes Abo.</small></p>
+  <!-- landing-preise-3 · Investor monatlich (Marcel 10.12.2026, Variante A): 12 Monate 24,99 € statt 34,99 €, nur das erste Abo.
+       Zahlen aus js/erstjahr-rabatt.js (MONAT), hier derselbe Satz als Rückfall. Sichtbar nur bei „monatlich“. -->
+  <p class="pr1-erstjahr" data-erstjahr-monat data-plan="investor" data-monatspreis="34.99" data-erster-preis="24.99" data-monate="12"><b>Investor monatlich:</b><span class="pr1-erstjahr-z" data-erstjahr-monat-text>In den ersten 12 Monaten 24,99 € statt 34,99 € · danach 34,99 € im Monat</span><small>Gilt für dein erstes Abo.</small></p>
   <div class="pr1-frei rv">
     <p><b>Erst ausprobieren?</b> Kostenlos starten mit 1 Objekt. Die ersten 4 Wochen mit vollem Pro-Umfang, danach Free.</p>
     <a class="pr1-frei-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=free">Kostenlos starten</a>
@@ -752,7 +755,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 
 <script src="dp2-daten.js?v=landing-deal-sprung-1"></script>
 <script src="dp2-inhalt.js?v=landing-preise-2"></script>
-<script src="preise-seite.js?v=landing-preise-2"></script><!-- landing-preise-2 · Jahresnotiz, 1 Monat gratis, Rabatt im ersten Jahr (wie preise.html) -->
+<script src="preise-seite.js?v=landing-preise-3"></script><!-- landing-preise-2 · Jahresnotiz, 1 Monat gratis, Rabatt im ersten Jahr (wie preise.html) -->
 <script src="dp2-module.js?v=landing-module-2"></script>
 <!-- dp2-ablauf.js abgeloest durch demo-wechsel.js (v1588) -->
 <script src="dp2.js?v=landing-seo-7"></script>

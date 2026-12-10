@@ -115,10 +115,12 @@
     /* landing-preise-2 · Rabatt im ersten Jahr (js/erstjahr-rabatt.js): nur zeigen, wenn das Backend fuer dieses Konto
        erstjahr_rabatt meldet (noch nie ein Abo). Kommt die Antwort nach dem Zeichnen, werden die Notizen neu gesetzt. */
     STATE.erstjahr = false;
+    STATE.erstjahrMonat = false;   /* landing-preise-3 · Investor monatlich 12 Monate 24,99 statt 34,99 */
     try {
       if (window.Sub && typeof Sub.getCurrent === 'function') Sub.getCurrent().then(function (c) {
         STATE.erstjahr = !!(c && c.erstjahr_rabatt === true);
-        if (STATE.erstjahr) _updatePpgPrices(STATE.period || 'monthly');
+        STATE.erstjahrMonat = !!(c && c.erstjahr_rabatt_monat === true);
+        if (STATE.erstjahr || STATE.erstjahrMonat) _updatePpgPrices(STATE.period || 'monthly');
       }).catch(function () {});
     } catch (e) {}
     /* v1674 · Erst den echten Katalog, dann zeichnen.
@@ -220,6 +222,9 @@
       P+' .tk-feat li{font-size:13px;line-height:1.4;color:#3a352c;padding-left:22px;position:relative}'+
       P+" .tk-feat li::before{content:'\u2713';position:absolute;left:0;top:0;color:#2f8a58;font-weight:700}"+
       P+" .tk-feat li.nein{color:#9a917e}"+P+" .tk-feat li.nein::before{content:'\u2013';color:#b9b19c}"+   /* landing-preise-2 */
+      P+" .tk-price .pm-alt{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:#8f887a;text-decoration:line-through;text-decoration-thickness:2px;margin-right:6px;white-space:nowrap}"+   /* landing-preise-3 */
+      P+" .tk-price .pm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}"+
+      P+" .tk-price{flex-wrap:wrap}"+
       P+" .tk-note .pm-erst{display:inline-block;font-weight:700;color:#1d6b42;background:rgba(63,165,108,.13);border:1px solid rgba(63,165,108,.38);border-radius:7px;padding:2px 7px;margin-bottom:3px}"+
       P+" .tk-cta{display:block;text-align:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;border-radius:11px;padding:13px 16px;border:1px solid #b8932f;color:#b8932f;cursor:pointer;transition:.16s}"+
       P+' .tk-cta:hover{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#221a06;border-color:transparent;font-weight:700}'+
@@ -829,6 +834,17 @@
          mit dem rohen Attributwert — „19.99" statt „19,99". */
       if(period==='yearly'&&y&&(+y)>0){ if(b)b.textContent=_pnum(+y); if(per)per.textContent='/ Jahr'; }
       else { if(b)b.textContent=_pnum(+m); if(per)per.textContent=((+m)>0?'/ Monat':''); }
+      /* landing-preise-3 · Investor monatlich, Neukunde (erstjahr_rabatt_monat): Regelpreis echt durchgestrichen, groß der
+         Preis der ersten 12 Monate, Notiz „in den ersten 12 Monaten, danach …“. Zahlen nur aus DpErstjahr.MONAT. */
+      var _alt=pr.querySelector('.pm-alt'); if(_alt)_alt.parentNode.removeChild(_alt);
+      var _tk=pr.closest('.tk'), _M=window.DpErstjahr&&window.DpErstjahr.MONAT;
+      if(period!=='yearly'&&_M&&STATE.erstjahrMonat===true&&_tk&&_tk.getAttribute('data-plan')===_M.PLAN&&Math.abs((+m)-_M.MONATSPREIS)<0.005&&b){
+        var _d=document.createElement('del'); _d.className='pm-alt';
+        _d.innerHTML='<span class="pm-sr">regul\u00e4r </span>'+_pnum(_M.MONATSPREIS)+' \u20ac';
+        pr.insertBefore(_d,b); b.textContent=_pnum(_M.ERSTER_PREIS);
+        var _n=_tk.querySelector('.tk-note'); if(_n){ _n.innerHTML='<span class="pm-erst">'+_esc(_M.notiz())+'</span>'; }
+        return;
+      }
       /* landing-preise-2 · Notiz unter dem Preis wie auf der Landing (preise-seite.js): monatlich „oder X € im Jahr“,
          jährlich „entspricht X € im Monat“ und die echte Ersparnis, bei Investor jährlich der Rabatt im ersten Jahr,
          aber nur, wenn das Backend für dieses Konto erstjahr_rabatt meldet (Neukunde, GET /subscription). */

@@ -133,7 +133,8 @@ async function createCheckoutSession({ userId, email, name, priceId, successUrl,
      Stripe nimmt im Checkout genau EINEN Rabatt: Erstjahr-Coupon ODER Code des Kunden (der hoehere Nachlass). */
   const ER = require('./erstjahrRabatt');
   let rabatt = promo ? { promotion_code: promo.id } : {};
-  if (ER.couponId() && ER.giltFuer(planId, billingInterval)) {
+  /* landing-preise-3 · jedes Intervall hat seinen eigenen Coupon (jährlich 85 € einmal, monatlich 10 € zwölfmal) */
+  if (ER.giltFuer(planId, billingInterval) && ER.couponId(billingInterval)) {
     const neukunde = await ER.istNeukunde(userId, { query: require('../db/pool').query, stripe, stripeCustomerId: customer.id });
     rabatt = ER.entscheiden({ planId, intervall: billingInterval, neukunde, promo });
     /* Fehlt der Coupon im Stripe-Konto (z. B. Live vor tools/stripe-erstjahr-coupon-anlegen.mjs --live), darf der Kauf
