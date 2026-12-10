@@ -266,14 +266,19 @@ button:disabled{opacity:.55;cursor:default}
     kaufnebenkosten_prozent: 'Kaufnebenkosten', makler_prozent: 'Makler', leerstand_prozent: 'Leerstand', miete_stellplatz_monat: 'Stellplatz', miete_kueche_monat: 'Küche', miete_sonstiges_monat: 'Sonstige Miete' };
   function herkunft(e) {
     var u = e.aus_unterlagen && e.aus_unterlagen.felder ? e.aus_unterlagen.felder : [];
-    var eig = (e.eigene || []).filter(function (k) { return NAME[k]; }).map(function (k) { return NAME[k]; });
+    /* v7300a · „Deine Angaben“ nur, was weder aus den Unterlagen noch aus einer Annahme stammt (Kaltmiete angenommen, Wert mit Datei und Seite) */
+    var ausU = u.map(function (f) { return String(f.wort || f.feld || ''); });
+    var eig = (e.eigene || []).filter(function (k) { return NAME[k]; })
+      .filter(function (k) { return !(k === 'nettokaltmiete_monat' && e.miete && e.miete.angenommen); })
+      .filter(function (k) { return !ausU.some(function (w) { return w.indexOf(NAME[k]) === 0; }); })
+      .map(function (k) { return NAME[k]; });
     var mp = e.marktpreisindikation;
     var h = '<p class="fuss" style="color:var(--tx)">Gerechnet mit demselben Quick-Check wie in der App: Kaufpreis plus Kaufnebenkosten ergeben die Gesamtinvestition, '
       + 'die Miete abzüglich Leerstand und nicht umlagefähiger Kosten die Rendite, nach dem Kapitaldienst der Cashflow. Der Score fasst die Teilscores zusammen.</p>';
     h += '<div class="lab" style="margin-top:10px">Aus den Unterlagen</div>' + (u.length
       ? '<ul class="l">' + u.slice(0, 40).map(function (f) { return '<li>' + esc(f.wort || f.feld) + ': ' + esc(f.wert == null ? '' : f.wert) + ' <small>' + esc([f.datei, f.seite != null ? 'Seite ' + f.seite : ''].filter(Boolean).join(', ')) + '</small></li>'; }).join('') + '</ul>'
       : '<div class="fuss">Keine Werte aus Unterlagen in dieser Auswertung.</div>');
-    if (eig.length) h += '<div class="lab" style="margin-top:10px">Deine Angaben</div><div class="fuss" style="color:var(--tx)">' + esc(eig.join(', ')) + '</div>';
+    if (eig.length) h += '<div class="lab" style="margin-top:10px">' + (u.length ? 'Weitere Angaben (aus dem Text der Unterlagen oder von dir)' : 'Deine Angaben') + '</div><div class="fuss" style="color:var(--tx)">' + esc(eig.join(', ')) + '</div>';
     h += '<div class="lab" style="margin-top:10px">Annahmen von DealPilot</div><div class="fuss" style="color:var(--tx)">' + esc(e.annahmen && e.annahmen.length ? e.annahmen.length + ' Annahmen, einzeln unter Annahmen aufgeführt.' : 'Keine, alle Werte sind Angaben.') + '</div>';
     h += '<div class="lab" style="margin-top:10px">Marktpreisindikation</div><div class="fuss" style="color:var(--tx)">' + esc(mp && mp.spanne
       ? 'Enthalten: Marktspanne ' + eu(mp.spanne.unten) + ' bis ' + eu(mp.spanne.oben) + ', Mitte ' + eu(mp.spanne.mitte) + '.'

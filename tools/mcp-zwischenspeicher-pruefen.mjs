@@ -177,7 +177,7 @@ console.log('5 · So gerechnet in der Quick-Check-Ansicht');
 const qh = lies('backend/src/services/mcp/ui/quickcheck.html'), qj = require(B('services/mcp/quickcheck.js'));
 ok(/function herkunft\(e\)/.test(qh) && /karte\('herk', 'So gerechnet'/.test(qh), 'Karte So gerechnet');
 ok(/Aus den Unterlagen/.test(qh) && /f\.seite != null \? 'Seite ' \+ f\.seite/.test(qh) && /Annahmen von DealPilot/.test(qh) && /Marktpreisindikation<\/div>/.test(qh) && /e\.unterlagen_loeschung/.test(qh), 'Herkunft mit Datei und Seite, Annahmen, Marktpreisindikation, Löschdatum');
-ok(/quickcheck-v7320\.html$/.test(qj.UI_URI), 'neue Adresse der Quick-Check-Ansicht ' + qj.UI_URI);
+ok(/quickcheck-v7320a\.html$/.test(qj.UI_URI), 'neue Adresse der Quick-Check-Ansicht ' + qj.UI_URI);
 ok(/require\('\.\/dokumente'\)\.loeschung\(ctx\.userId, args\.akquise_vorgang\)/.test(st), 'Quick-Check mit Vorgang bekommt das Löschdatum');
 const vi = lies('backend/src/services/mcp/visuell.js');
 ok(/vorgangDateien\(ctx\.userId, a\.akquise_vorgang\)/.test(vi) && /dateienInsObjekt\(ctx\.userId, zwDateien, e\.id\)/.test(vi) && vi.indexOf('dateienInsObjekt(ctx.userId, zwDateien') > vi.indexOf("if (a.bestaetigt !== true) {\n    return { ok: false, art: 'aktion', rueckfrage: true"),
