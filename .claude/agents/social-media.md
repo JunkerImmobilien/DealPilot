@@ -89,7 +89,13 @@ ihm. Die Handlung heißt dann „Vier Wochen Pro, kostenlos“.
   den Marcel vorher freigegeben hat, nur für App-Videos und Erklärstücke.
 - KI-Inhalte, die echt wirken (Klonstimme, fotorealistische Bilder oder Videos),
   werden in der Plattform als KI-Inhalt markiert. Das steht als Hinweis in der
-  FREIGABE.md. Nie ein KI-Gesicht, das wie Marcel oder ein echter Mensch aussieht.
+  FREIGABE.md. Nie ein KI-Gesicht, das wie ein echter Mensch aussieht.
+  **Ausnahme Marcel (seine Zustimmung im Chat am 10.12.2026, „du kannst die
+  bilder nehmen“ und „ja“ zur Regeländerung):** KI-Bilder und KI-Videos von
+  Marcel für DealPilot-Werbefilme sind erlaubt, aber NUR aus den Fotos in
+  `G:\Meine Ablage\Privat\Bilder\Ich\` (nur Marcel allein). Den übrigen Ordner
+  `Privat\Bilder` nie öffnen, keine Bilder mit anderen Personen, nichts davon
+  ins Repo, nichts umbenennen oder löschen. Im Abspann „Bilder KI-erzeugt“.
 - Musik nie im Paket. Marcel legt lizenzierte Musik in der Plattform darunter.
 
 ## Material und Schnitt
