@@ -37,12 +37,16 @@
      „sammelt Kennzahlen“. Die Datei dealscore2-ui.js ist eine reine Ansicht
      der App und wird hier nicht geladen, deshalb steht die 0,70 unten als
      SCHWELLE mit dieser Fundstelle.
-     Reihenfolge der Unterlagen so, dass der Kern den Score von der Schwelle
-     an steigen lässt (gemessen 20.11.2026 in Node mit den echten Kernen):
-       Exposé 2/24 · Darlehensvertrag 9/24 · Marktbericht 16/24 · sammelt
-       Energieausweis 18/24 (75 %) → 83 · Grundbuch 18/24 → 83
-       WEG-Protokoll 20/24 → 86 · Mieterliste 22/24 → 87 · Objektfotos 24/24 → 87
-     Der Endstand ist die Hero-Karte: 87 Sehr gut, Investment 81, Finanzierung 97.
+     landing-start-2 · Marcel 10.12.2026: dasselbe Beispiel wie das Investment-PDF darunter (MFH Westerallee 146,
+     Score 72 Gut, +844 € im Monat, DSCR 1,52). Bis dahin rechnete die Startbahn eine ETW (180.000 €, 87) aus
+     Rohwerten über DealKpis. Jetzt bekommt DealScore2.compute() die 24 Kennzahlwerte, die die App beim Speichern
+     des Beispielobjekts gerechnet hat (_ds2_categories), und das Score-Profil des Beispielkontos („lage“,
+     Lage-Fokus). Beides kommt eingefroren aus landing-startbahn-beispiel.js, ERZEUGT und gegengerechnet von
+     tools/landing-startbahn-daten.mjs. Mit dem Standardprofil ergäbe dasselbe Objekt 79 bis 80, deshalb das Profil.
+     Verlauf (gemessen 10.12.2026 in Node mit dem echten Kern):
+       Exposé 2/24 · Darlehensvertrag 6/24 · Marktbericht 13/24 · Energieausweis 15/24 · Grundbuch 15/24 · sammelt
+       Wirtschaftsplan 20/24 (83 %) → 75 · Mieterliste 22/24 → 73 · Objektfotos 24/24 → 72 Gut
+     Der Endstand ist das Deckblatt des Investment-PDF: 72 Gut. Die Hero-Karte oben bleibt ihr eigenes Beispiel.
 
    Dazu der Schalter für die Demo „Einzel-Check“ (einzelcheck-demo.js): sie
    wird NUR auf Staging (staging.dealpilot.immo) oder lokal geladen, auf den
@@ -126,43 +130,64 @@
     etappeQc: ['ueberblick-1-quick-boarding', 'Gegen deine Lage', 141],
 
     /* 4 · Unterlagen, die DealPilot nachweislich ausliest (Fundstelle je Art), mit den Beispielwerten.
+       landing-start-2 · Marcel 10.12.2026: dasselbe Beispiel wie das Investment-PDF darunter, das Mehrfamilienhaus
+       Westerallee 146 (6 Einheiten). Gebaut von unterlagenAus() aus window.DP_STARTBAHN_BEISPIEL
+       (landing-startbahn-beispiel.js, ERZEUGT von tools/landing-startbahn-daten.mjs aus dem Staging-Beispielkonto).
        felder: [Bezeichnung, Wert, Ziel in der Karte: 'kp' | Kategorie | null]
-       daten:  was der Rechenkern daraus bekommt (BEISPIEL, landing-neu-3/gemeinsam.js Z.10-16) */
-    unterlagen: [
-      { id: 'expose', art: 'Exposé', titel: 'Ruhige Lage, solide vermietet', unter: 'Eigentumswohnung · Beispieldaten', foto: 'assets/bild/haus-640.webp',
+       kpi:    welche Felder des gespeicherten deal diese Unterlage dem Kern liefert */
+    unterlagen: []
+  };
+  /* landing-start-2 · das Beispielobjekt: Kennzahlen und Zettel-Zahlen aus der erzeugten Datei, nichts von Hand */
+  var BSP_OBJ = window.DP_STARTBAHN_BEISPIEL || null;
+  function eur(n) { return Number(n).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €'; }
+  function dez(n, s) { return Number(n).toLocaleString('de-DE', { minimumFractionDigits: s || 0, maximumFractionDigits: s == null ? 2 : s }); }
+  function unterlagenAus(B) {
+    var O = B.objekt, L = B.deal, ort = O.anschrift.split(', ').pop().replace(/^\d+\s*/, '');
+    return [
+      { id: 'expose', art: 'Exposé', titel: 'Mehrfamilienhaus mit ' + O.einheiten + ' Wohnungen', unter: 'Mehrfamilienhaus in ' + ort + ' · Beispiel',
+        foto: 'medien/beispiele/beispiel-haus.webp', fotoErsatz: 'assets/bild/haus-640.webp',
         quelle: 'backend/src/routes/ai.js POST /ai/extract-expose',
-        felder: [['Kaufpreis', '180.000 €', 'kp'], ['Wohnfläche', '100 m²', 'lage'], ['Kaltmiete', '1.300 € / Monat', 'rendite'], ['Kaufnebenkosten', '10,5 %', 'rendite'], ['Lage', 'mittel', 'lage']],
-        daten: { kp: 180000, nk_pct: 10.5, nkm: 1300, wfl: 100, mikrolage: 'mittel' } },
-      { id: 'darlehen', art: 'Darlehensvertrag', titel: 'Darlehensvertrag der Bank', unter: 'PDF der Bank · Beispiel',
+        felder: [['Kaufpreis', eur(O.kp), 'kp'], ['Wohnfläche', dez(O.wfl) + ' m², ' + O.einheiten + ' Einheiten', null], ['Baujahr', String(O.baujahr), null],
+          ['Kaltmiete', eur(O.nkm) + ' / Monat', 'rendite'], ['Garagen', O.garagen + ' Stück, ' + eur(O.ze) + ' / Monat', 'rendite'], ['Lage', L.mikrolage, 'lage']],
+        kpi: ['bruttorendite', 'mikrolage', 'istMieteEurQm', 'eigenerFaktor'] },
+      { id: 'darlehen', art: 'Darlehensvertrag', titel: 'Darlehensvertrag der Bank', unter: 'Annuitätendarlehen · Beispiel',
         quelle: 'frontend/js/financing-pdf.js (Sollzins, Darlehen, Tilgung, Bindung)',
-        felder: [['Darlehenssumme', '168.900 €', 'finanzierung'], ['Sollzins', '3,6 %', 'finanzierung'], ['Tilgung', '2 %', 'finanzierung'], ['Zinsbindung', '10 Jahre', 'finanzierung']],
-        daten: { d1: 168900, zins: 3.6, tilg: 2 } },
+        felder: [['Darlehenssumme', eur(O.d1), 'finanzierung'], ['Sollzins', dez(O.d1z) + ' %', 'finanzierung'], ['Tilgung', dez(O.d1t) + ' %', 'finanzierung'],
+          ['Zinsbindung', O.d1_bindj + ' Jahre', 'finanzierung'], ['Rate', eur(O.rate_m) + ' / Monat', 'finanzierung']],
+        kpi: ['darlehen', 'zinsSatz', 'tilgung', 'ltv', 'eigenkapitalQuote'] },
       { id: 'marktbericht', art: 'Marktbericht', titel: 'Grundstücksmarktbericht', unter: 'des Gutachterausschusses · Beispiel',
         quelle: 'backend/src/services/dokumentSchemas.js (Typ marktbericht)',
-        felder: [['Durchschnittsmiete', '12,00 € / m²', 'lage'], ['Mietentwicklung', '+1,5 % im Jahr', 'lage'], ['Vergleichswert', '200.000 €', 'upside'], ['Preisentwicklung', 'steigend', 'upside'], ['Bevölkerung', 'stabil', 'lage'], ['Nachfrage', 'stark', 'lage']],
-        daten: { marktmiete: 12, mietwachstumPct: 1.5, marktwert: 200000, wertsteigerung: 'hoch', bevoelkerung: 'stabil', nachfrage: 'stark' } },
-      { id: 'energie', art: 'Energieausweis', titel: 'Energieausweis nach GModG', unter: 'Bedarf oder Verbrauch · Beispiel',
+        felder: [['Vergleichsmiete', dez(O.marktmiete_qm, 2) + ' € / m²', 'lage'], ['Mietentwicklung', '+' + dez(L.mietwachstumPct, 1) + ' % im Jahr', 'lage'],
+          ['Rohertragsfaktor', dez(O.marktfaktor, 1), 'upside'], ['Wertentwicklung', L.wertsteigerung, 'upside'], ['Bevölkerung', L.bevoelkerung, 'lage'], ['Nachfrage', L.nachfrage, 'lage']],
+        kpi: ['marktmieteEurQm', 'marktFaktor', 'mietwachstumPct', 'wertsteigerung', 'bevoelkerung', 'nachfrage'] },
+      { id: 'energie', art: 'Energieausweis', titel: 'Energieausweis nach GModG', unter: 'Bedarf oder Verbrauch · Beispiel', klasse: L.energieKlasse,
         quelle: 'dokumentSchemas.js (Typ energieausweis)',
-        felder: [['Effizienzklasse', 'D', 'risiko'], ['Modernisierungsbedarf', 'gering', 'upside']],
-        daten: { energieKlasse: 'D', entwicklungsmoeglichkeiten: 'begrenzt' } },
+        felder: [['Effizienzklasse', L.energieKlasse, 'risiko'], ['Entwicklungsmöglichkeiten', L.entwicklungsmoeglichkeiten, 'upside']],
+        kpi: ['energieKlasse', 'entwicklungsmoeglichkeiten'] },
       { id: 'grundbuch', art: 'Grundbuch', titel: 'Grundbuchauszug', unter: 'Personendaten geschwärzt', text: 1,
         quelle: 'dokumentSchemas.js (Typ grundbuch, Text vorher geschwärzt, services/schwaerzen.js)',
-        felder: [['Abteilung II, Lasten', '', null], ['Abteilung III, Grundschulden', '', null], ['Miteigentumsanteil', '', null]],
-        daten: {} },
-      { id: 'weg', art: 'WEG-Protokoll', titel: 'Protokoll der Eigentümerversammlung', unter: 'Beschlüsse und Rücklage · Beispiel',
-        quelle: 'dokumentSchemas.js (Typ weg_protokoll)',
-        felder: [['Hausgeld nicht umlagefähig', '1.500 € / Jahr', 'rendite'], ['Instandhaltung', '8,5 % der Miete', 'risiko'], ['Erhaltungsrücklage', '', null], ['Sonderumlagen', 'keine', null]],
-        daten: { bwk_nul: 1500, instandhaltungPctNkm: 8.5 } },
+        felder: [['Bestandsverzeichnis', '', null], ['Abteilung II, Lasten', '', null], ['Abteilung III, Grundschulden', '', null]],
+        kpi: [] },
+      { id: 'wirtschaftsplan', art: 'Wirtschaftsplan', titel: 'Wirtschaftsplan des Hauses', unter: 'Bewirtschaftungskosten je Jahr · Beispiel',
+        quelle: 'dokumentSchemas.js (Bewirtschaftung: Hausgeld umlagefähig und nicht umlagefähig, Rücklage)',
+        felder: [['Umlagefähige Kosten', eur(O.hg_ul) + ' / Jahr', null], ['Nicht umlagefähig', eur(O.hg_nul) + ' / Jahr', 'rendite'],
+          ['Instandhaltungsrücklage', eur(O.weg_r) + ' / Jahr', 'risiko'], ['Mietausfallwagnis', eur(O.mietausfall_eur) + ' / Jahr', 'finanzierung']],
+        kpi: ['nettorendite', 'instandhaltungPctNkm', 'cashflowMonatlich', 'cashOnCash', 'dscr'] },
       { id: 'mieter', art: 'Mieterliste', titel: 'Mietaufstellung', unter: 'jede Einheit, ohne Mieternamen',
         quelle: 'dokumentSchemas.js (Typ mietaufstellung)',
-        felder: [['Einheiten', '1', null], ['Kaltmiete', '1.300 € / Monat', 'rendite'], ['Leerstandsquote', '2,5 %', 'risiko'], ['Mietausfallrisiko', 'mittel', 'risiko']],
-        daten: { leerstandPct: 2.5, mietausfallRisiko: 'mittel' } },
-      { id: 'fotos', art: 'Objektfotos', titel: 'Zustand je Gewerk', unter: 'aus bis zu acht Fotos', fotos: ['assets/bild/haus-640.webp', 'assets/bild/mfh-gerberstrasse-240.webp', 'assets/bild/mfh-gerberstrasse-alt-240.webp', 'assets/bild/hero-400.webp'],   /* landing-perf-1 · 54-px-Kachel: 400er WebP statt hero.jpg (76 KB) */
+        felder: [['Einheiten', O.einheiten + ', alle vermietet', null], ['Kaltmiete', eur(O.nkm) + ' / Monat', 'rendite'], ['Leerstandsannahme', dez(L.leerstandPct) + ' %', 'risiko'], ['Mietausfallrisiko', L.mietausfallRisiko, 'risiko']],
+        kpi: ['leerstandPct', 'mietausfallRisiko'] },
+      { id: 'fotos', art: 'Objektfotos', titel: 'Zustand je Gewerk', unter: 'aus bis zu acht Fotos', fotos: ['medien/beispiele/beispiel-haus.webp', 'assets/bild/mfh-gerberstrasse-240.webp', 'assets/bild/mfh-gerberstrasse-alt-240.webp', 'assets/bild/hero-400.webp'],
         quelle: 'backend/src/routes/ai.js POST /ai/extract-zustand-bilder',
-        felder: [['Dach und Fenster', '', null], ['Bäder und Innenausbau', '', null], ['Zustand', 'gut', 'risiko'], ['Ausstattung', '5 von 5', 'risiko']],
-        daten: { zustand: 'gut', qualitaetSterne: 5 } }
-    ]
-  };
+        felder: [['Dach und Fenster', '', null], ['Bäder und Innenausbau', '', null], ['Bausubstanz', L.zustand, 'risiko'], ['Ausstattung', dez(L.qualitaetSterne, 1) + ' von 5', 'risiko']],
+        kpi: ['zustand', 'qualitaetSterne'] }
+    ];
+  }
+  if (BSP_OBJ) {
+    D.unterlagen = unterlagenAus(BSP_OBJ);
+    /* Karte der Startbahn: Gewichte des Profils, mit dem das Beispiel gerechnet ist (Profil des Kontos), Rückfall-Punkte = gespeicherte Kategorien */
+    D.kat = D.kat.map(function (k) { return [k[0], k[1], BSP_OBJ.gewichte[k[0]], BSP_OBJ.kategorien[k[0]]]; });
+  }
   /* Schwelle der App, siehe Kopf (dealscore2-ui.js:336 window._dpDs2Schwelle, Standard 0,70) */
   var SCHWELLE = (typeof window._dpDs2Schwelle === 'function') ? window._dpDs2Schwelle() : 0.70;
 
@@ -193,6 +218,18 @@
   }
   function rechne(S) {
     var deal = dealAus(S), cfg = DealScore2.getDefaults ? DealScore2.getDefaults() : undefined;
+    var r = DealScore2.compute(JSON.parse(JSON.stringify(deal)), cfg);
+    var c = DealScore2.getKpiCompleteness ? DealScore2.getKpiCompleteness(JSON.parse(JSON.stringify(deal))) : null;
+    var pct = c ? c.percent : Math.round((r.availableKpis || 0) / (r.totalKpis || 24) * 100);
+    return { r: r, n: r.availableKpis || 0, von: r.totalKpis || 24, pct: pct, belastbar: pct >= SCHWELLE * 100 };
+  }
+  /* landing-start-2 · Startbahn: der Kern bekommt die bis dahin gelesenen Felder des gespeicherten deal (S = Menge der
+     Schlüssel) und rechnet mit dem Profil des Beispielkontos (DealScore2.getPresetConfig). Am Ende alle 24 Kennzahlen,
+     also genau der gespeicherte Score des Beispielobjekts (tools/landing-startbahn-daten.mjs rechnet das gegen). */
+  function rechneBeispiel(S) {
+    var deal = {};
+    Object.keys(S).forEach(function (k) { if (BSP_OBJ.deal[k] != null) deal[k] = BSP_OBJ.deal[k]; });
+    var cfg = DealScore2.getPresetConfig ? DealScore2.getPresetConfig(BSP_OBJ.profil) : undefined;
     var r = DealScore2.compute(JSON.parse(JSON.stringify(deal)), cfg);
     var c = DealScore2.getKpiCompleteness ? DealScore2.getKpiCompleteness(JSON.parse(JSON.stringify(deal))) : null;
     var pct = c ? c.percent : Math.round((r.availableKpis || 0) / (r.totalKpis || 24) * 100);
@@ -300,10 +337,11 @@
       /* Rückfall ohne Kerne: der Endstand der Hero-Karte (dp2.js CATS), keine Zwischenwerte */
       rueckfall: function () {
         host.classList.remove('sammelt'); host.classList.add('fertig');
-        pg.style.stroke = ''; pg.style.strokeDashoffset = VOLL * (1 - .87); zahl.textContent = '87';
+        var ziel = BSP_OBJ ? BSP_OBJ.score : 87;
+        pg.style.stroke = ''; pg.style.strokeDashoffset = VOLL * (1 - ziel / 100); zahl.textContent = String(ziel);
         D.kat.forEach(function (k) { var b = bar(k[0]), i = $('.track i', b); i.classList.remove('daten'); i.style.width = k[3] + '%'; i.style.background = k[3] >= 70 ? GRN : GOLD; $('[data-sc]', b).textContent = k[3]; $('[data-n]', b).textContent = ''; });
-        $('[data-stat="kp"]', el).innerHTML = '180.000&nbsp;€'; $('[data-stat="kpi"]', el).textContent = '24/24'; $('[data-stat="tiefe"]', el).innerHTML = '100&thinsp;%';
-        $('[data-wort]', el).textContent = 'Sehr gut'; $('.ids-badge', el).classList.remove('weg');
+        $('[data-stat="kp"]', el).innerHTML = BSP_OBJ ? esc(eur(BSP_OBJ.objekt.kp)).replace(' ', '&nbsp;') : '180.000&nbsp;€'; $('[data-stat="kpi"]', el).textContent = '24/24'; $('[data-stat="tiefe"]', el).innerHTML = '100&thinsp;%';
+        $('[data-wort]', el).textContent = BSP_OBJ ? BSP_OBJ.wort : 'Sehr gut'; $('.ids-badge', el).classList.remove('weg');
         var cl = $('.cleared', el); cl.textContent = 'Cleared'; cl.classList.remove('wartet');
       },
       ziel: function (k) { return k === 'kp' ? $('[data-stat="kp"]', el) : k ? $('.track', bar(k)) : $('[data-stat="kpi"]', el); }
@@ -835,13 +873,13 @@
     marktbericht: { amt: 'Gutachterausschuss für Grundstückswerte', ref: 'Grundstücksmarktbericht 2026 · Kap. 5', deko: 'balken', seite: '48 von 112' },
     energie: { amt: 'Energieausweis für Wohngebäude', ref: 'Bedarfsausweis · Beispiel', deko: 'skala', seite: '2 von 5' },
     grundbuch: { amt: 'Amtsgericht · Grundbuchamt', ref: 'Grundbuch von Beispielstadt · Blatt 1234', seite: '3 von 7' },
-    weg: { amt: 'Wohnungseigentümergemeinschaft', ref: 'Niederschrift der Versammlung 2026', deko: 'zeilen', seite: '1 von 4' },
+    wirtschaftsplan: { amt: 'Hausverwaltung · Beispiel', ref: 'Wirtschaftsplan 2026 · Mehrfamilienhaus', deko: 'zeilen', seite: '1 von 3' },
     mieter: { amt: 'Hausverwaltung', ref: 'Mietaufstellung · Stand 01.11.2026', deko: 'tabelle', seite: '1 von 1' },
     fotos: { amt: 'Objektfotos', ref: 'Aufnahmen vom Besichtigungstermin', seite: '8 Bilder' }
   };
-  function papierDeko(art) {
+  function papierDeko(art, klasse) {
     if (art === 'balken') return '<div class="pp-balken" aria-hidden="true"><i style="height:42%"></i><i style="height:51%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:79%"></i><i class="h" style="height:88%"></i><span>Kaufpreise je m², 2021 bis 2026</span></div>';
-    if (art === 'skala') return '<div class="pp-skala" aria-hidden="true">' + ['A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(function (k, j) { return '<i class="s' + j + (k === 'D' ? ' an' : '') + '">' + k + '</i>'; }).join('') + '</div>';
+    if (art === 'skala') return '<div class="pp-skala" aria-hidden="true">' + ['A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(function (k, j) { return '<i class="s' + j + (k === (klasse || 'D') ? ' an' : '') + '">' + k + '</i>'; }).join('') + '</div>';
     if (art === 'tabelle') return '<div class="pp-tab" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
     if (art === 'zeilen') return '<div class="pp-zeilen" aria-hidden="true"><i></i><i></i><i class="k"></i></div>';
     return '';
@@ -849,13 +887,14 @@
   function docHtml(u, i) {
     var P = PAPIER[u.id] || {};
     var mitte = '';
-    if (u.foto) mitte = '<div class="foto" style="background-image:url(' + u.foto + ')"></div>';
+    /* landing-start-2 · Foto des Beispielhauses (medien/, nicht im Repo), darunter ein Ersatzbild, falls es fehlt */
+    if (u.foto) mitte = '<div class="foto" style="background-image:url(' + u.foto + ')' + (u.fotoErsatz ? ',url(' + u.fotoErsatz + ')' : '') + '"></div>';
     if (u.fotos) mitte = '<div class="fotos">' + u.fotos.map(function (f) { return '<i style="background-image:url(' + f + ')"></i>'; }).join('') + '</div>';
     if (u.text) mitte = '<div class="text" aria-hidden="true"><i></i><i class="schwarz"></i><i></i><i class="schwarz"></i><i></i></div>';
     return '<div class="n6-doc" data-doc="' + i + '" role="img" aria-label="' + esc(u.art) + ', ' + u.felder.map(function (f) { return esc(f[0]) + ' ' + esc(f[1] || 'erkannt'); }).join(', ') + '"><span class="strahl" aria-hidden="true"></span>'
       + '<div class="pp-kopf" aria-hidden="true"><span class="pp-siegel"></span><span class="pp-amt"><b>' + esc(P.amt || u.art) + '</b><small>' + esc(P.ref || '') + '</small></span></div>'
       + '<div class="kopf"><span>' + esc(u.art) + '</span><em>' + (i + 1) + ' / ' + D.unterlagen.length + '</em></div>'
-      + '<h4>' + esc(u.titel) + '</h4><div class="unter">' + esc(u.unter) + '</div>' + mitte + papierDeko(P.deko)
+      + '<h4>' + esc(u.titel) + '</h4><div class="unter">' + esc(u.unter) + '</div>' + mitte + papierDeko(P.deko, u.klasse)
       + '<div class="pp-felder">' + u.felder.map(function (f) { var w = f[1] || 'erkannt ✓'; return '<div class="f" data-ziel="' + (f[2] || '') + '"><span>' + esc(f[0]) + '</span><b data-wert="' + esc(w) + '">' + esc(w) + '</b></div>'; }).join('') + '</div>'
       + '<div class="rest" aria-hidden="true"></div><div class="pp-fuss" aria-hidden="true"><span>Beispieldokument</span><span>Seite ' + esc(P.seite || '1') + '</span></div>'
       + '<div class="stempel" aria-hidden="true">GELESEN</div></div>';
@@ -900,6 +939,8 @@
   };
   function startbahn(host) {
     if (!host) return;
+    /* landing-start-2 · ohne die Beispieldaten keine Startbahn mit anderen Zahlen als das PDF darunter: Bühne aus */
+    if (!BSP_OBJ) { $$('.n6-zaehler, .n6-sb-buehne, .n6-sb-stand', host).forEach(function (e) { e.hidden = true; }); return; }
     var ablage = $('.n6-ablage', host);
     ablage.innerHTML = '<div class="n6-trommel" style="position:absolute;inset:0">' + D.unterlagen.map(docHtml).join('') + '</div>';
     var st = { docs: $$('.n6-doc', ablage) };
@@ -943,11 +984,11 @@
         });
       }).then(function () {
         if (!lebt()) return;
-        Object.assign(S, u.daten);
+        u.kpi.forEach(function (x) { S[x] = 1; });
         var kpf = u.felder.filter(function (f) { return f[2] === 'kp'; })[0];
         if (kpf) k.kp(kpf[1]);
         markiere(i, true);
-        var R = rechne(S); standText(R);
+        var R = rechneBeispiel(S); standText(R);
         return Promise.all([k.stand(R, 800), warte(350).then(function () { return FAECHER.raus(d); })]);
       });
     }
@@ -989,13 +1030,13 @@
       k.leer(); FAECHER.auf(st); standText(null);
       st.docs.forEach(function (d) { $('.stempel', d).classList.remove('an'); });
       if (zl) $$('span', zl).forEach(function (s) { s.className = ''; });
-      if (!kerneDa()) { k.rueckfall(); D.unterlagen.forEach(function (u, i) { markiere(i, true); }); ergebnisBauen().then(function () { if (erg) erg.classList.add('an'); }); return Promise.resolve(); }
+      if (!kerneDa() || !DealScore2.getPresetConfig) { k.rueckfall(); D.unterlagen.forEach(function (u, i) { markiere(i, true); }); ergebnisBauen().then(function () { if (erg) erg.classList.add('an'); }); return Promise.resolve(); }
       if (ruhig) {
         /* weniger Bewegung: gleich der Endstand, gerechnet wie sonst Schritt für Schritt */
-        D.unterlagen.forEach(function (u, i) { Object.assign(S, u.daten); markiere(i, true); });
+        D.unterlagen.forEach(function (u, i) { u.kpi.forEach(function (x) { S[x] = 1; }); markiere(i, true); });
         st.docs.forEach(function (d) { $$('.f b', d).forEach(function (b) { if (b.dataset.wert.indexOf('erkannt') === 0) b.classList.add('ok'); }); });
         var kpf = D.unterlagen[0].felder[0]; k.kp(kpf[1]);
-        var R = rechne(S); standText(R); k.stand(R, 0); k.abheben();
+        var R = rechneBeispiel(S); standText(R); k.stand(R, 0); k.abheben();
         ergebnisBauen().then(function () { if (erg) erg.classList.add('an'); });
         return Promise.resolve();
       }
@@ -1010,7 +1051,9 @@
       var n = 0;
       (function p() { if (kerneDa() || ++n > 40) fn(); else setTimeout(p, 250); })();
     }
-    sichtbar(host, function () { sobaldKerne(function () { setTimeout(neu, 200); }); }, .3);
+    /* landing-start-2 · gemessen bei 390 px: mit dem Ergebnis-PDF ist der Abschnitt so hoch, dass nie 30 % davon im Bild
+       sind, die Startbahn lief am Handy nie an. Beobachtet wird deshalb die Bühne (Unterlagen und Karte), nicht der Abschnitt. */
+    sichtbar($('.n6-sb-buehne', host) || host, function () { sobaldKerne(function () { setTimeout(neu, 200); }); }, .3);
   }
 
   /* ══ 5 · Datenbasis: Zusammensetzung und Tabelle der Quellen ═════════
