@@ -217,6 +217,25 @@ const MSM = require(B('services/mcp/mietspiegel.js'));
   const qcAlt = [...new Set(cAlt.rufe.map(norm))].sort();
   ok(JSON.stringify(qa) !== JSON.stringify(qcAlt) && mqAus(cAlt.rufe).join() === '-', 'Gegenprobe: Connector ohne markt_qm (Weg bis v7375) weicht von der App ab, der Prüfer sähe es');
   ok(MSM.routeAnfrage(LINDE.felder, { ags: LINDE.ags, wfl: 62, markt_qm: false }).every(([k]) => k !== 'markt_qm'), 'Gegenprobe: routeAnfrage mit markt_qm: false schickt keinen');
+  /* zielbild_festlegen schreibt, was die App aus dem Feld rechnet (zielmieteBremse mit Maximum bei Neuvermietung und heutiger Miete):
+     Lindenallee Whg. 1 (72 m², Ist 545, Soll 604,80, Vorschlag 8,40) → geschrieben 7,43, Zielbild 545 wie die App; leer → 7,43 / 534,96 */
+  const ZB = require(B('services/mcp/zielbild.js'));
+  const Kz = KB.DpMietpotenzial;
+  const par = (ist, wfl) => ({ vgl_qm: 7.0, bremse: { gilt: false }, ausnahme: '', faktor_ohne: 1.2, neu_max_qm: 7.43, neu_grundlage: 'marktmiete', ist_qm: ist > 0 ? ist / wfl : null });
+  const zeile = (nr, i, wfl, ist, soll, zq) => { const z = { index: i, nr, status: ist ? 'vermietet' : 'leer', art: 'wohnen', wfl_m2: wfl, ist_monat: ist,
+    zulaessig: ist ? { monat: soll, wirksam_ab: '2027-03', grund: 'kappung' } : {}, ziel: { qm: zq, herkunft: 'Vorschlag' } }; Object.defineProperty(z, '_zielParam', { value: par(ist, wfl), enumerable: false }); return z; };
+  const OIDz = 'bbbbbbbb-1111-4111-8111-111111111111';
+  const DATAz = { str: 'Musterweg', objart: 'MFH', _mfh: { einheiten: [{ nr: '1', wfl: '72', ist: '545' }, { nr: '5', wfl: '72', status: 'leer' }] } };
+  ZB._setzeDeps({ rechnen: async () => ({ o: { id: OIDz, version: 1, data: DATAz }, mfh: true, zeilen: [zeile('1', 0, 72, 545, 604.8, 8.4), zeile('5', 1, 72, 0, null, 7.43)] }), kern: () => Kz });
+  const zv = await ZB.zielbild_festlegen({ userId: 'u' }, { id: OIDz });
+  const w1 = zv.vorschau.wohnungen[0].neu, w5 = zv.vorschau.wohnungen[1].neu;
+  const appW1 = Kz.zielmieteBremse(Object.assign(par(545, 72), { ziel_qm: w1.ziel_qm })).qm * 72;
+  ok(w1.ziel_qm === 7.43 && w1.ziel_monat === 545 && Math.abs(appW1 - 545) < 0.005 && w5.ziel_qm === 7.43 && w5.ziel_monat === 534.96,
+    'zielbild_festlegen: Whg. 1 geschrieben ' + w1.ziel_qm + ' €/m², Zielbild ' + w1.ziel_monat + ' = App ' + appW1.toFixed(2) + ', leere Whg. ' + w5.ziel_qm + ' / ' + w5.ziel_monat);
+  ZB._setzeDeps({ rechnen: async () => ({ o: { id: OIDz, version: 1, data: DATAz }, mfh: true, zeilen: [zeile('1', 0, 72, 545, 604.8, 8.4)] }), kern: null });
+  const zv0 = await ZB.zielbild_festlegen({ userId: 'u' }, { id: OIDz });
+  ok(zv0.vorschau.wohnungen[0].neu.ziel_monat === 604.8, 'Gegenprobe: ohne die Begrenzung der App (Weg bis v7375) stünde 604,80 in der Rückfrage, die App zeigte 545');
+  ZB._setzeDeps(null);
 }
 
 /* ── EINE Quelle: keine abgeschriebene Merkmal-Liste mehr ── */

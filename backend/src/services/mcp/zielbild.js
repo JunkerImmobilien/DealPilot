@@ -26,7 +26,8 @@
 const STANDARD = {
   rechnen: (ctx, id) => require('./mieterhoehung').rechnen(ctx, id),
   query: (...a) => require('../../db/pool').query(...a),
-  appLink: (ctx, w) => require('./integrationen').appLink(ctx, w)
+  appLink: (ctx, w) => require('./integrationen').appLink(ctx, w),
+  kern: () => require('../rechenkerne').qcKerne().DpMietpotenzial   /* v7375 · zielmieteBremse wie die App */
 };
 let D = Object.assign({}, STANDARD);
 function _setzeDeps(x) { D = Object.assign({}, STANDARD, x || {}); }
@@ -68,13 +69,13 @@ function festgelegtAus(d) {
       const zq = zahl(e.ziel_qm) > 0 ? zahl(e.ziel_qm) : null;
       return { nr: e.nr || String(i + 1), wfl_m2: wfl, status: leer ? 'leer' : 'vermietet', ist_monat: leer ? 0 : r2(zahl(e.ist) || 0),
         soll_monat: zahl(e.soll) > 0 ? r2(zahl(e.soll)) : null, soll_ab: ym(e.soll_ab),
-        ziel_qm: zq, ziel_monat: zq && wfl > 0 ? r2(zq * wfl) : null, ziel_wann: e.ziel_wann || null };
+        ziel_qm: zq, ziel_monat: zq && wfl > 0 ? r2(Math.max(zq * wfl, leer ? 0 : zahl(e.ist) || 0)) : null, ziel_wann: e.ziel_wann || null };   /* v7375 · nie unter der heutigen Miete, wie die App (zielmieteBremse ist_qm) */
     });
   } else {
     const wfl = zahl(d.wfl), sq = zahl(d.zb_soll_qm), zq = zahl(d.zb_ziel_qm);
     zeilen = [{ nr: null, wfl_m2: wfl, status: zahl(d.nkm) > 0 ? 'vermietet' : 'leer', ist_monat: r2(zahl(d.nkm) || 0),
       soll_monat: sq > 0 && wfl > 0 ? r2(sq * wfl) : null, soll_ab: ym(d.zb_soll_ab),
-      ziel_qm: zq > 0 ? zq : null, ziel_monat: zq > 0 && wfl > 0 ? r2(zq * wfl) : null, ziel_wann: d.zb_ziel_wann || null }];
+      ziel_qm: zq > 0 ? zq : null, ziel_monat: zq > 0 && wfl > 0 ? r2(Math.max(zq * wfl, zahl(d.nkm) || 0)) : null, ziel_wann: d.zb_ziel_wann || null }];   /* v7375 · nie unter Ist */
   }
   const mit = zeilen.filter((z) => z.soll_monat != null || z.ziel_qm != null);
   if (!mit.length) return null;
@@ -125,9 +126,21 @@ async function zielbild_festlegen(ctx, a) {
     }
     const a0 = alt0 ? alt0.wohnungen[n] || {} : {};
     const wfl = zahl(z.wfl_m2) || zahl(z.wfl);
+    /* v7375 · Was die App aus dem geschriebenen Feld rechnet (potenzial.js zielBremseFuer → zielmieteBremse): ohne Bremse höchstens das
+       Maximum bei Neuvermietung, nie unter der heutigen Miete. Liegt der Vorschlag darüber (er steht nie unter der Stufe Mieterhöhung),
+       wird die Grenze geschrieben, sonst kappt die App das Feld und zeigt eine andere Zahl als die Rückfrage. */
+    let zielQmWirksam = neu.ziel_qm;
+    if (neu.ziel_qm > 0 && z._zielParam && D.kern) {
+      let zbA = null; try { zbA = D.kern().zielmieteBremse(Object.assign({}, z._zielParam, { ziel_qm: neu.ziel_qm })); } catch (e) { zbA = null; }
+      if (zbA && zbA.qm > 0) {
+        if (zbA.gekappt && zbA.obergrenze_qm > 0) { neu.ziel_qm = r2(zbA.obergrenze_qm); her.ziel = (her.ziel ? her.ziel + ', ' : '') + 'begrenzt auf das Maximum bei Neuvermietung'; }
+        if (zbA.unter_ist) her.ziel = (her.ziel ? her.ziel + ', ' : '') + 'nicht unter der heutigen Miete';
+        zielQmWirksam = zbA.qm;
+      }
+    }
     return { index: z.index, nr: z.nr, wo: r.mfh ? 'Wohnung ' + z.nr : 'Objekt', status: z.status, wfl_m2: wfl, ist_monat: z.status === 'leer' ? 0 : r2(z.ist_monat || 0),
       alt: { soll_monat: a0.soll_monat != null ? a0.soll_monat : null, soll_ab: a0.soll_ab || null, ziel_qm: a0.ziel_qm != null ? a0.ziel_qm : null, ziel_wann: a0.ziel_wann || null },
-      neu: Object.assign(neu, { ziel_monat: neu.ziel_qm && wfl > 0 ? r2(neu.ziel_qm * wfl) : null }), herkunft: her, ohne_soll: v.soll_grund || undefined };
+      neu: Object.assign(neu, { ziel_monat: zielQmWirksam && wfl > 0 ? r2(zielQmWirksam * wfl) : null }), herkunft: her, ohne_soll: v.soll_grund || undefined };
   });
   if (fehler.length) return { ok: false, art: 'zielbild_festlegen', bestaetigbar: false, hinweis: fehler.join(' ') + ' Nichts gespeichert.' };
   const aendern = zeilen.filter((w) => w.neu.soll_monat != null || w.neu.ziel_qm != null);

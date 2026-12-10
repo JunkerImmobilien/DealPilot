@@ -149,9 +149,19 @@ function leiter(K, e, o) {
   /* Stufe 3 · Ziel: eigene Zielmiete (zielmieteBremse, nie unter Ist), sonst das Maximum bei Neuvermietung (zielmieteVorschlag) */
   if (!gewerbe && wfl > 0) {
     let ziel = null;
+    /* v7375 · eine eingetragene Zielmiete begrenzt der Kern wie die App (potenzial.js zielBremseFuer): ohne Bremse auf das Maximum
+       bei Neuvermietung der Route (Marktdurchschnitt nach Abschlag bzw. Vergleichsmiete × Faktor), Faktor der Einstellung, nie unter
+       der heutigen Miete. Bis v7375 fehlten neu_max_qm und faktor_ohne hier: zielbild_festlegen schrieb 8,40 €/m², die App kappte
+       auf die heutige Miete (Lindenallee Whg. 1 604,80 gegen 545 €). zielbild.js liest dieselben Parameter (_zielParam). */
+    const zmx = (vgl && vgl.ziel_maximum) || (o.vgl && o.vgl.ziel_maximum) || null;
+    const zmB = zmx && zmx.bremse_gilt === false && zahl(zmx.neu_max_qm) > 0 ? zmx : null;
+    const zielParam = { vgl_qm: vgl ? vgl.qm : null, bremse: bremse, ausnahme: e.ausnahme || '', faktor_ohne: o.faktorOhne > 0 ? o.faktorOhne : 1.2,
+      neu_max_qm: zmB ? zahl(zmB.neu_max_qm) : null, neu_grundlage: zmB ? zmB.grundlage_neu || null : null, ist_qm: !leer && wfl > 0 ? ist / wfl : null };
+    Object.defineProperty(x, '_zielParam', { value: zielParam, enumerable: false });
     if (zahl(e.ziel_qm) > 0) {
-      const zb = Km.zielmieteBremse({ ziel_qm: zahl(e.ziel_qm), vgl_qm: vgl ? vgl.qm : null, bremse: bremse, ausnahme: e.ausnahme || '', ist_qm: !leer && wfl > 0 ? ist / wfl : null });
+      const zb = Km.zielmieteBremse(Object.assign({}, zielParam, { ziel_qm: zahl(e.ziel_qm) }));
       if (zb && zb.qm > 0) ziel = { qm: r2(zb.qm), herkunft: 'eigene Zielmiete', text: ohneStrich(zb.text || ''), unter_ist: zb.unter_ist || undefined, gekappt: zb.gekappt || undefined };
+      if (ziel) Object.defineProperty(ziel, '_qmRoh', { value: zb.qm, enumerable: false });   /* Monat ungerundet wie die App (zielQm × wfl) */
     }
     if (!ziel && vgl && vgl.ziel_maximum) {
       const v = Km.zielmieteVorschlag({ wfl: wfl, basis_qm: null, maximum: vgl.ziel_maximum, vermietet: !leer, art: 'wohnen' });
@@ -166,7 +176,7 @@ function leiter(K, e, o) {
          der heutigen Miete, das rechnet der Kern selbst (zielmieteBremse mit ist_qm, v6210), wie potenzial.js zielBremseFuer. */
       const eigen = ziel.herkunft === 'eigene Zielmiete';
       const unten = eigen ? 0 : Math.max(leer ? 0 : ist, x.zulaessig && x.zulaessig.monat > 0 ? x.zulaessig.monat : 0);
-      let monat = r2(ziel.qm * wfl);
+      let monat = r2((ziel._qmRoh > 0 ? ziel._qmRoh : ziel.qm) * wfl);
       if (monat < unten - 0.004) { monat = r2(unten); ziel.qm = r2(unten / wfl); ziel.angehoben = true; ziel.text = (ziel.text ? ziel.text + '. ' : '') + 'Angehoben auf die heutige bzw. zulässige Miete, das Ziel liegt nie darunter.'; }
       x.ziel = Object.assign({ monat: monat, plus_monat: r2(monat - (leer ? 0 : ist)), gilt: leer ? 'ab der Neuvermietung' : 'bei Mieterwechsel, bis dahin gilt die zulässige Miete' }, ziel);
     }
