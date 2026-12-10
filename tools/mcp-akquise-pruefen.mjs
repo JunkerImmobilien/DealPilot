@@ -586,6 +586,23 @@ MK.einstellung = false;
 /* Gegenprobe: ein Gedankenstrich im Schreiben wird erkannt */
 ok(!ohneStrich(T.replace('Euro.', 'Euro – ')), 'Gegenprobe: „–“ im Schreiben würde rot');
 
+/* ── v7390 · Ansicht „Unterlagen geprüft“ auch für ein Exposé ohne weitere Unterlagen ── */
+{
+  const UL = require(B('services/mcp/unterlagen.js'));
+  const V = require(B('services/mcp/visuell.js'));
+  const g1 = r1.unterlagen_geprueft;
+  ok(g1 && Array.isArray(g1.risiken_offen) && Array.isArray(g1.belastungen) && Array.isArray(g1.argumente) && g1.titel === 'Unterlagen geprüft',
+    'v7390 akquise_expose (nur Exposé) trägt den Block unterlagen_geprueft für die Ansicht');
+  ok(g1.argumente.length === 0 && !g1.belastungen.length && !g1.hinweise.length, 'v7390 Gegenprobe: ohne Unterlagen keine Argumente, keine Belastung, kein Hinweis (nichts erfunden)');
+  const an1 = V.antwort('akquise_expose', JSON.parse(JSON.stringify(r1)), {});
+  ok(/^## Unterlagen geprüft/.test(an1.content[0].text) && an1.structuredContent.vorgang === r1.vorgang && an1.content.length === 2,
+    'v7390 Antwort von akquise_expose: Text „Unterlagen geprüft“, danach das JSON, structuredContent für die Ansicht');
+  ok(V.ANSICHT_FUER.akquise_expose === UL.UI_URI && /unterlagen-v7390\.html$/.test(UL.UI_URI) && V.ressourceLesen(UL.UI_URI, 'https://app.test'),
+    'v7390 neue Ressource ' + UL.UI_URI + ' an akquise_expose, lesbar');
+  ok(/Ansicht „Unterlagen geprüft“ zeigt offene Risiken/.test(r1.hinweis) && sauberKunde(UL.markdown(Object.assign({}, r1, { hinweis: '' }))),
+    'v7390 Hinweis an Claude nennt die Ansicht, Text der Ansicht ohne „–“ und „;“');
+}
+
 /* ── H · --live ── */
 if (process.argv.includes('--live')) {
   const server = 'root@116.203.214.11';

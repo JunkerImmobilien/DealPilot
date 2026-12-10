@@ -885,10 +885,26 @@ const FEHLENDES = /\b(unklar|nicht angegeben|nicht ersichtlich|keine angabe|nich
    Grundschuld (Abt. III) ist beim Ankauf normal: sie wird geloescht bzw. abgeloest, das regelt der Kaufvertrag. Kein Objektrisiko, sondern
    ein Hinweis, und ohne Glaeubiger (kein Bankname im Kundentext). Zwangs- und Arresthypotheken bleiben ein Risiko. */
 const GRUNDSCHULD = /grundschuld|hypothek|grundpfandrecht/i;
-const GRUNDSCHULD_ECHT_RISIKO = /zwang|arrest|vollstreck|insolven|sicherungshypothek/i;
+/* v7390 · Befund Staging-Lauf 10.12. (Lindenallee 14): „Grundschuld <Bank>“ stand wieder als Risiko „hoch“, weil die KI „sofort vollstreckbar“
+   schrieb und „vollstreck“ (bzw. „zwang“ aus „Zwangsvollstreckung“) die Ausnahme traf. Die Unterwerfung unter die sofortige Zwangsvollstreckung
+   steht in fast jeder Grundschuldbestellung und ist kein Risiko. Echte Risiken sind nur Eintragungen aus einem Verfahren gegen den Eigentümer:
+   Zwangs(sicherungs)hypothek, Arresthypothek, Sicherungshypothek, Zwangsversteigerungs- bzw. Zwangsverwaltungsvermerk (oder ein angeordnetes
+   Verfahren), Insolvenzvermerk bzw. Insolvenzverfahren. */
+const GRUNDSCHULD_ECHT_RISIKO = /zwangs(sicherungs)?hypothek|arresthypothek|sicherungshypothek|zwangsversteigerungsvermerk|zwangsverwaltungsvermerk|zwangs(versteigerung|verwaltung)\w*\s+(ist\s+|wurde\s+)?(angeordnet|eingeleitet|anh(ae|ä)ngig|beantragt)|insolvenz(vermerk|verfahren)/i;
 function istGrundschuldRisiko(r) {
   const satz = [r && r.titel, r && r.beschreibung].join(' ');
   return GRUNDSCHULD.test(String(r && r.titel || '')) && !GRUNDSCHULD_ECHT_RISIKO.test(satz);
+}
+/* v7390 · Bankname nie im Kundentext: Kreditinstitute in Titel und Beschreibung eines Risikos werden zu „Gläubigerbank“ (Liste, keine
+   Vermutung über beliebige Wörter auf -bank, „Datenbank“ bleibt). */
+const BANKNAME = /\b(?:(?:Kreis|Stadt|Bau)?[Ss]parkasse|Volksbank|Raiffeisenbank|VR[ -]Bank|Landesbank|Postbank|Commerzbank|Deutsche Bank|Hypo(?:theken)?bank|Pfandbriefbank|Sparda-Bank|PSD Bank|Bausparkasse|[A-ZÄÖÜ][\wäöüß-]*bank\s+(?:AG|eG))(?:\s+(?:[A-ZÄÖÜ][\wäöüß-]+|AG|eG)){0,3}/g;
+const BANK_TEST = new RegExp(BANKNAME.source);
+function ohneBankname(t) { return t == null ? t : String(t).replace(BANKNAME, 'Gläubigerbank'); }
+function _risikoOhneBank(r) {
+  if (!r || typeof r !== 'object') return r;
+  if (r.titel != null) r.titel = ohneBankname(r.titel);
+  if (r.beschreibung != null) r.beschreibung = ohneBankname(r.beschreibung);
+  return r;
 }
 function _euroText(v) { return Math.round(v).toLocaleString('de-DE') + ' €'; }
 function grundschuldHinweis(betrag) {
@@ -935,7 +951,7 @@ function risikenPruefen(ext, text, jetzt) {
     if (grund) aus.verworfen.push({ titel: r.titel || '', grund: grund });
     else aus.behalten.push(r);
   });
-  aus.behalten = grundschuldAlsHinweis(aus.behalten, ext, false);   /* v7360 */
+  aus.behalten = grundschuldAlsHinweis(aus.behalten, ext, false).map(_risikoOhneBank);   /* v7360 · v7390 ohne Banknamen */
   return aus;
 }
 
@@ -963,7 +979,10 @@ function auswertungRisikenPruefen(ausw, doks, jetzt) {
   /* v7360 · Grundschuld ist ein Hinweis ohne Glaeubiger, kein Risiko */
   const umgestellt = bleiben.some(istGrundschuldRisiko);
   if (umgestellt) { const neu = grundschuldAlsHinweis(bleiben, null, false); bleiben.length = 0; neu.forEach(function (x) { bleiben.push(x); }); }
-  if (out.verworfen.length || umgestellt) {
+  /* v7390 · kein Bankname in Titel und Beschreibung */
+  const mitBank = bleiben.some(function (r) { return BANK_TEST.test([r && r.titel, r && r.beschreibung].join(' ')); });
+  if (mitBank) bleiben.forEach(_risikoOhneBank);
+  if (out.verworfen.length || umgestellt || mitBank) {
     ausw.risiken = bleiben;
     ausw.risiken_text = bleiben.slice().sort(function (a, b) { return (SCH[a.schwere] == null ? 3 : SCH[a.schwere]) - (SCH[b.schwere] == null ? 3 : SCH[b.schwere]); })
       .map(function (r) { const s = String(r.beschreibung || '').split(/(?<=\.)\s/)[0]; return '– ' + (r.titel || 'Risiko') + ': ' + s + (r.quelle ? ' (' + r.quelle + ')' : ''); }).join('\n');
@@ -979,6 +998,7 @@ module.exports = {
   baueprompt,
   risikenPruefen,   /* v5610dk */
   grundschuldAlsHinweis, istGrundschuldRisiko, grundschuldHinweis,   /* v7360 */
+  ohneBankname, GRUNDSCHULD_ECHT_RISIKO,   /* v7390 */
   auswertungRisikenPruefen,   /* v5610dk */
   typenListe: function () {
     return Object.keys(DOKUMENT_TYPEN).map(function (id) {

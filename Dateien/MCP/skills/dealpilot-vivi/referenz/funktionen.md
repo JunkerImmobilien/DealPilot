@@ -82,7 +82,7 @@ Zeig diese Liste, wenn der Nutzer fragt „was kann DealPilot?“ oder „welche
 | `akquise_vormerken` | schreiben | Anzeige vormerken (anfragen) oder als nicht spannend verwerfen, nach dem Senden „Angefragt“ |
 | `akquise_anfragen` | schreiben | Mehrere Anzeigen auf einmal vormerken und anfragen, Texte mit Kennung, ein Ja für alle |
 | `akquise_gegenpruefung` | lesen | Anzeige gegen Exposé, Score vorher und nachher, Offerte |
-| `akquise_expose` | lesen | Exposé einlesen und prüfen (auch nach dem Hochlade-Link mit der Vorgangskennung) |
+| `akquise_expose` | lesen | Exposé einlesen und prüfen (auch nach dem Hochlade-Link mit der Vorgangskennung), Ansicht „Unterlagen geprüft“: offene Risiken, kommende Belastungen, Rücklage, Baulasten, Erledigtes, Hinweise, Argumente |
 | `akquise_anlegen` | schreiben | Akquise-Objekt anlegen |
 | `akquise_fall_anlegen` | schreiben | Akquise-Fall anlegen |
 | `akquise_status_setzen` | schreiben | Status eines Akquise-Falls |

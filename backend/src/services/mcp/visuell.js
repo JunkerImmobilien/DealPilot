@@ -747,6 +747,9 @@ GR.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = GR.UI_URI; });
 /* v7220 · Wohnung bewerten: Karte, Kauf- und Mietpreise je m², Aufbau der Vergleichsmiete, Stufen (services/mcp/bewertung.js) */
 const BW = require('./bewertung');
 BW.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = BW.UI_URI; });
+/* v7390 · akquise_expose: Ansicht „Unterlagen geprüft“ (offene Risiken, Belastungen, Rücklage, Baulasten, Erledigtes, Hinweise, Argumente) */
+const UL = require('./unterlagen');
+UL.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = UL.UI_URI; });
 function mitAnsicht(name) { return istVisuell(name) || !!ANSICHT_FUER[name]; }
 
 /* ── Anbindung an tools/list, tools/call, resources ───────────────────── */
@@ -788,10 +791,11 @@ RESSOURCEN.push(MP.RESSOURCE);   /* v6460 · Mietpotenzial */
 RESSOURCEN.push(PA.RESSOURCE);   /* v6520 · Partner-Cockpit */
 RESSOURCEN.push(GR.RESSOURCE);   /* v7120 · Akquise: Grobeinschätzung und Gegenprüfung */
 RESSOURCEN.push(BW.RESSOURCE);   /* v7220 · Wohnung bewerten */
+RESSOURCEN.push(UL.RESSOURCE);   /* v7390 · Unterlagen geprüft */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI && uri !== OF.UI_URI && uri !== HI.UI_URI && uri !== SG.UI_URI && uri !== MP.UI_URI && uri !== PA.UI_URI && uri !== GR.UI_URI && uri !== BW.UI_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI && uri !== OF.UI_URI && uri !== HI.UI_URI && uri !== SG.UI_URI && uri !== MP.UI_URI && uri !== PA.UI_URI && uri !== GR.UI_URI && uri !== BW.UI_URI && uri !== UL.UI_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : (uri === OF.UI_URI ? OF.uiHtml() : (uri === HI.UI_URI ? HI.uiHtml() : (uri === SG.UI_URI ? SG.uiHtml() : (uri === MP.UI_URI ? MP.uiHtml() : (uri === PA.UI_URI ? PA.uiHtml() : (uri === GR.UI_URI ? GR.uiHtml() : (uri === BW.UI_URI ? BW.uiHtml() : uiHtml())))))))))))),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : (uri === OF.UI_URI ? OF.uiHtml() : (uri === HI.UI_URI ? HI.uiHtml() : (uri === SG.UI_URI ? SG.uiHtml() : (uri === MP.UI_URI ? MP.uiHtml() : (uri === PA.UI_URI ? PA.uiHtml() : (uri === GR.UI_URI ? GR.uiHtml() : (uri === BW.UI_URI ? BW.uiHtml() : (uri === UL.UI_URI ? UL.uiHtml() : uiHtml()))))))))))))),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
@@ -865,6 +869,7 @@ function _steuerMd(s) {
   return '**Steuer:** ' + (s.halter ? s.halter + ', ' : '') + s.steuerart + '. ' + s.erklaerung + '\n\n';
 }
 function markdown(e) {
+  if (UL.art(e)) return UL.markdown(e);   /* v7390 · akquise_expose */
   if (BW.art(e)) return BW.markdown(e);   /* v7220 */
   if (GR.art(e)) return GR.markdown(e);   /* v7120 */
   if (PA.art(e)) return PA.markdown(e);   /* v6520 */

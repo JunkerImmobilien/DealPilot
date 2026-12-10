@@ -243,6 +243,60 @@ console.log('6b · v7360 Unterlagen-Kette einlesen_stand → akquise_expose: Erl
     'Gegenprobe: ohne jüngeres Protokoll bleibt das Flachdach hohes Risiko');
 }
 
+console.log('6c · v7390 Kette einlesen_stand → akquise_expose: Grundschuld trotz „sofort vollstreckbar“ Hinweis, Fassade überholt, Ansicht Unterlagen geprüft (erfundene Musterdaten)');
+{
+  const SCH = require(B('services/dokumentSchemas.js'));
+  const V = require(B('services/mcp/visuell.js'));
+  const UL = require(B('services/mcp/unterlagen.js'));
+  /* wie leseEine es am Vorgang hält: die KI schrieb „sofort vollstreckbar“ und den Gläubiger in den Titel (Befund Staging-Lauf 10.12.) */
+  const gb = SCH.risikenPruefen({ grundschulden_gesamt_eur: 300000, risiken: [{ titel: 'Grundschuld Kreissparkasse Musterstadt', schwere: 'hoch', kosten_eur: 300000,
+    zitat: 'Grundschuld 300.000 EUR sofort vollstreckbar', beschreibung: 'Grundschuld über 300.000 EUR (sofort vollstreckbar), Unterwerfung unter die sofortige Zwangsvollstreckung.' }] },
+  'Abt. III Grundschuld 300.000 EUR sofort vollstreckbar Kreissparkasse Musterstadt');
+  const dateienV = [
+    { nr: 3, name: 'gb.pdf', art: 'Grundbuchauszug', typ: 'grundbuch', gelesen: true, risiken: SCH.grundschuldAlsHinweis(gb.behalten, { grundschulden_gesamt_eur: 300000 }, true) },
+    { nr: 7, name: 'p25.pdf', art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '18.06.2025',
+      risiken: [{ titel: 'Geplante Fassadensanierung', schwere: 'mittel', kosten_eur: 24500, jahr: 2026, beschreibung: 'Fassade Nord und West 2026.' }] },
+    { nr: 14, name: 'p26.pdf', art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '17.06.2026',
+      sonderumlagen: [{ zweck: 'Sonderumlage für Fassade und Fenster', betrag_gesamt_eur: 63400, jahr: 2027, status: 'beschlossen' }],
+      ruecklage_staende: DOK.ruecklageAus({ ruecklage_staende: [{ stichtag: '31.05.2026', betrag_eur: 5060, fundstelle: 'TOP 3' }] }) }
+  ];
+  DOK._setzeDeps(null);
+  const ue = await DOK.uebersicht('u-pruefer', { id: VID, status: 'fertig', ergebnis: { dateien: dateienV, felder: [] } }, null);
+  const dd = ue.daten_aus_dokumenten;
+  ok(dd.dateien[1].risiken === undefined && dd.dateien[1].risiken_ueberholt && /Datei 14/.test(dd.dateien[1].risiken_ueberholt[0].herkunft),
+    'einlesen_stand: „Geplante Fassadensanierung 2026“ je Datei als überholt durch den Beschluss in Datei 14');
+  const U = AK.unterlagenAuswertung(dd.dateien, { heute: new Date('2026-12-10T12:00:00Z') });
+  ok(!U.risiken.some((r) => /grundschuld/i.test(r.titel)) && U.hinweise.length === 1 && U.hinweise[0].grundschuld,
+    'akquise_expose: Grundschuld trotz „sofort vollstreckbar“ nur in hinweise_unterlagen, nicht in risiken');
+  ok(!U.risiken.some((r) => /Fassadensanierung/.test(r.titel)) && U.risiken.filter((r) => r.aus_beschluss && r.kosten_eur === 63400).length === 1 && U.risiken_ueberholt.length === 1,
+    'akquise_expose: Fassade 2026 nicht neben der Umlage 2027, die Umlage 2027 ist das offene Risiko mit Herkunft');
+  const alles = texte(ue).concat(texte(U));
+  ok(!alles.some((s) => /Kreissparkasse|Musterstadt/.test(s)), 'kein Bankname in einlesen_stand und akquise_expose (Titel der KI trug ihn)');
+  /* Gegenprobe: ohne Protokoll 2026 bleibt die Fassade 2026 offen */
+  const ue3 = await DOK.uebersicht('u-pruefer', { id: VID, status: 'fertig', ergebnis: { dateien: dateienV.slice(0, 2), felder: [] } }, null);
+  ok(AK.unterlagenAuswertung(ue3.daten_aus_dokumenten.dateien).risiken.some((r) => /Fassadensanierung/.test(r.titel)), 'Gegenprobe: ohne jüngeren Beschluss bleibt die Fassadensanierung offen');
+  /* Ansicht: tools/list trägt die Ressource, resources/read liefert sie, Text mit Abschnitten */
+  const t = V.listeErgaenzen([{ name: 'akquise_expose', description: 'x' }])[0];
+  ok(t._meta && t._meta.ui && t._meta.ui.resourceUri === UL.UI_URI && t._meta['openai/outputTemplate'] === UL.UI_URI && /^ui:\/\/dealpilot\/unterlagen-v7390\.html$/.test(UL.UI_URI),
+    'akquise_expose zeigt die Ansicht ui://dealpilot/unterlagen-v7390.html (tools/list)');
+  const rr = V.ressourceLesen(UL.UI_URI, 'https://app.test');
+  ok(rr && rr.contents[0].mimeType === 'text/html;profile=mcp-app' && /Unterlagen geprüft/.test(rr.contents[0].text) && /dp-stil-js/.test(rr.contents[0].text)
+    && V.RESSOURCEN.some((r) => r.uri === UL.UI_URI), 'Ressource gelistet und lesbar, mit DealPilot-Stil');
+  const e = { ok: true, version: 'v6130', vorgang: VID, eckdaten: { adresse: 'Musterallee 1, 12345 Musterstadt' }, unterlagen_geprueft: U.geprueft, hinweis: 'x' };
+  const an = V.antwort('akquise_expose', e, {});
+  ok(/^## Unterlagen geprüft/.test(an.content[0].text) && an.structuredContent.unterlagen_geprueft && JSON.parse(an.content[1].text).unterlagen_geprueft,
+    'Antwort: Text „Unterlagen geprüft“ (Rückfall), JSON und structuredContent für die Ansicht');
+  ok(!UL.art({ ok: true, art: 'grob', karten: [] }) && !UL.art({ ok: false, unterlagen_geprueft: {} }), 'Gegenprobe: andere Ergebnisse gehen nicht in diese Ansicht');
+  const UH = fs.readFileSync(B('services/mcp/ui/unterlagen.html'), 'utf8');
+  const oK = UH.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+  const lit = (oK.match(/'(?:[^'\\\n]|\\.)*'/g) || []).map((s) => s.slice(1, -1)).filter((s) => /[a-zäöüß]{3,} [a-zäöüß]/i.test(s));
+  ok(lit.length > 15 && strichSemi(lit).length === 0 && !PORTAL.test(oK), 'unterlagen.html: Kundentexte ohne „–“, „;“ und Portalnamen (' + lit.length + ')');
+  ok(/data-theme="dark"/.test(UH) && /prefers-color-scheme: dark/.test(UH) && /max-width:620px/.test(UH) && /min-width:860px/.test(UH) && !/<script[^>]+src=/.test(UH) && /function esc\(/.test(UH),
+    'unterlagen.html: hell und dunkel, schmal und breit, kein fremdes Skript, Texte über esc');
+  ok(/Ansicht „Unterlagen geprüft“/.test(fs.readFileSync(B('services/mcp/akquise.js'), 'utf8')) && /Unterlagen geprüft/.test(fs.readFileSync(path.join(WURZEL, 'Dateien/MCP/skills/dealpilot-vivi/referenz/funktionen.md'), 'utf8')),
+    'Werkzeugbeschreibung und funktionen.md nennen die Ansicht');
+}
+
 console.log('6 · Kundentexte: kein Portalname, kein „–“, kein „;“');
 const AHTML = fs.readFileSync(B('services/mcp/ui/akquise.html'), 'utf8');
 const ohneKommentar = AHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<style[\s\S]*?<\/style>/g, '');

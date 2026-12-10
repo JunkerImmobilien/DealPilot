@@ -370,7 +370,7 @@ async function leseEine(datei) {
     .filter((x) => x && (x.beschreibung || x.zweck)).slice(0, 8)
     .map((x) => ({ zweck: _text(x.beschreibung || x.zweck, 160), betrag_gesamt_eur: _zahl(x.betrag_eur != null ? x.betrag_eur : x.betrag_gesamt_eur) || undefined,
       betrag_einheit_eur: _zahl(x.betrag_einheit_eur) || undefined, jahr: _zahl(x.jahr) || undefined, faellig: x.faellig ? _text(x.faellig, 12) : undefined,
-      status: x.status ? _text(x.status, 30) : undefined }));
+      status: x.status ? _text(x.status, 30) : undefined, raten: ratenAus(x.raten) }));
   aus.verworfen = (r.verworfen || []).slice(0, 10).map((v) => ({ feld: v.feld, erwartet: v.erwartet }));
   aus.fehlend = (r.fehlend || []).slice(0, 10);
   aus.jahr = _zahl(ext.jahr) || _zahl(ext.berichtsjahr) || null;
@@ -466,6 +466,13 @@ function _datum(v) {
   return m ? ('0' + m[1]).slice(-2) + '.' + ('0' + m[2]).slice(-2) + '.' + m[3] : null;
 }
 function _iso(d) { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(d || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : null; }
+/* v7390 · Raten einer Sonderumlage (Fälligkeit und Betrag je Rate) für „kommende Belastungen“ in der Ansicht Unterlagen geprüft */
+function ratenAus(r) {
+  const aus = (Array.isArray(r) ? r : []).slice(0, 6).map((x) => x && (x.faellig || x.jahr || x.betrag_gesamt_eur || x.betrag_einheit_eur)
+    ? { faellig: _datum(x.faellig) || undefined, jahr: _zahl(x.jahr) || undefined, betrag_gesamt_eur: _zahl(x.betrag_gesamt_eur) || undefined,
+      betrag_einheit_eur: _zahl(x.betrag_einheit_eur) || undefined } : null).filter(Boolean);
+  return aus.length ? aus : undefined;
+}
 function massnahmenAus(ext) {
   const aus = [];
   (Array.isArray(ext && ext.massnahmen_abgeschlossen) ? ext.massnahmen_abgeschlossen : []).slice(0, 12).forEach((x) => {
@@ -523,10 +530,30 @@ function massnahmenAbgleich(dateien) {
     erledigt.push({ gewerk: m.gewerk.slice(), titel: m.titel, abgeschlossen_am: m.abgeschlossen_am, jahr: m.jahr, kosten_eur: m.kosten_eur,
       herkunft: h, auch_laut: [], am_iso: m.am_iso, frueher_als_risiko: [] });
   });
+  /* v7390 · Befund Staging-Lauf 10.12. (Lindenallee 14): „Geplante Fassadensanierung“ aus dem Protokoll 2025 stand neben der Sonderumlage
+     Fassade und Fenster 63.400 € (2027) aus dem Protokoll 2026. Ein JÜNGERER Beschluss bzw. Stand zum selben Bauteil (Sonderumlage aus
+     WEG-Protokoll oder Wirtschaftsplan, auch angekündigt oder verschoben) ersetzt die ältere Planung: das ältere Risiko ist „überholt durch
+     Beschluss …“, der aktuelle Stand bleibt (als Belastung bzw. Risiko mit Herkunft, akquise.js). Abgleich wie oben: Bauteil, dann Datum,
+     alle Bauteile des Risikos müssen vom jüngeren Beschluss erfasst sein. Rechte, Verträge, Baulasten, Umlagen selbst nie. */
+  const beschluesse = [];
+  (dateien || []).forEach((x, i) => {
+    if (!(x.typ === 'weg_protokoll' || x.typ === 'hausgeld')) return;
+    const am = _iso(x.datum) || (x.jahr ? x.jahr + '-01-01' : null);
+    if (!am) return;
+    (x.sonderumlagen || []).forEach((u) => {
+      const g = gewerkeIn(u && u.zweck);
+      if (!g.length || /abgelehnt|aufgehoben/i.test(String(u.status || ''))) return;
+      beschluesse.push({ gewerk: g, am_iso: am, datum: x.datum || null, herkunft: von(x, i), beschlossen: x.typ === 'weg_protokoll' && /beschlossen/i.test(String(u.status || '')),
+        text: 'Sonderumlage ' + String(u.zweck || '').replace(/^sonderumlage\s+(f(ue|ü)r|zur?)\s+/i, '').trim()
+          + (u.betrag_gesamt_eur ? ', ' + _eu(u.betrag_gesamt_eur) + ' €' : '') + (u.jahr ? ' (' + u.jahr + ')' : '') });
+    });
+  });
+  /* je Bauteil zuerst ein Beschluss im WEG-Protokoll (dort wird beschlossen, der Wirtschaftsplan führt ihn nur), dann der jüngste Stand */
+  beschluesse.sort((a, b) => ((b.beschlossen ? 1 : 0) - (a.beschlossen ? 1 : 0)) || String(b.am_iso).localeCompare(String(a.am_iso)));
   const neu = (dateien || []).map((x, i) => {
     const typOk = !x.typ || MASSNAHME_ARTEN[x.typ];
     const docIso = _iso(x.datum) || (x.jahr ? x.jahr + '-01-01' : null);
-    const bleibt = [], weg = (x.risiken_erledigt || []).slice();
+    const bleibt = [], weg = (x.risiken_erledigt || []).slice(), ueb = (x.risiken_ueberholt || []).slice();
     (x.risiken || []).forEach((r) => {
       let treffer = null;
       if (typOk && !r.baulast && !r.hinweis && !KEIN_BAUTEIL.test(r.titel || '')) {
@@ -538,14 +565,30 @@ function massnahmenAbgleich(dateien) {
           if (passend.every(Boolean)) treffer = passend[0];
         }
       }
-      if (!treffer) { bleibt.push(r); return; }
+      if (!treffer) {
+        /* v7390 · durch jüngeren Beschluss zum selben Bauteil ersetzt bzw. verschoben */
+        let durch = null;
+        if (typOk && !r.baulast && !r.hinweis && !KEIN_BAUTEIL.test(r.titel || '') && docIso) {
+          let g = gewerkeIn(r.titel);
+          if (!g.length && (SANIERUNGSWORT.test(r.titel || '') || /geplant|angek(ue|ü)ndigt|beschlossen/i.test(r.titel || ''))) g = gewerkeIn(r.beschreibung);
+          if (g.length) {
+            const passend = g.map((k) => beschluesse.find((b) => b.gewerk.indexOf(k) >= 0 && b.am_iso > docIso));
+            if (passend.every(Boolean)) durch = passend[0];
+          }
+        }
+        if (!durch) { bleibt.push(r); return; }
+        ueb.push({ titel: r.titel, frueher_schwere: r.schwere, status: 'ueberholt', kosten_eur: r.kosten_eur || undefined, jahr: r.jahr || undefined,
+          durch: durch.text, herkunft: durch.herkunft, datum: durch.datum || undefined,
+          satz: 'überholt durch ' + (durch.beschlossen ? 'Beschluss' : 'den jüngeren Stand') + (durch.datum ? ' vom ' + durch.datum : '') + ', laut ' + durch.herkunft + ': ' + durch.text });
+        return;
+      }
       const satz = 'erledigt' + (treffer.abgeschlossen_am ? ' am ' + treffer.abgeschlossen_am : (treffer.jahr ? ' ' + treffer.jahr : ''))
         + (treffer.kosten_eur ? ', Kosten ' + _eu(treffer.kosten_eur) + ' €' : '') + ', laut ' + treffer.herkunft;
       weg.push({ titel: r.titel, frueher_schwere: r.schwere, status: 'erledigt', erledigt_am: treffer.abgeschlossen_am || undefined,
         kosten_eur: treffer.kosten_eur || undefined, herkunft: treffer.herkunft, satz: satz });
     });
     weg.forEach((w) => { const t = erledigt.find((e) => e.herkunft === w.herkunft); if (t && t.frueher_als_risiko.indexOf(von(x, i)) < 0) t.frueher_als_risiko.push(von(x, i)); });
-    return Object.assign({}, x, { risiken: bleibt, risiken_erledigt: weg.length ? weg : undefined });
+    return Object.assign({}, x, { risiken: bleibt, risiken_erledigt: weg.length ? weg : undefined, risiken_ueberholt: ueb.length ? ueb : undefined });
   });
   /* Rücklage: Stände je Stichtag (spätere Datei gewinnt), der jüngste tatsächliche und jeder voraussichtliche danach */
   const je = {};
@@ -846,7 +889,7 @@ async function uebersicht(userId, v, zielId) {
     texterkennung: x.texterkennung || undefined, unsicher: { verworfene_werte: x.verworfen && x.verworfen.length ? x.verworfen : undefined,
       pflichtangaben_fehlen: x.fehlend && x.fehlend.length ? x.fehlend : undefined },
     weitere_angaben: x.weitere && x.weitere.length ? x.weitere : undefined, risiken: x.risiken && x.risiken.length ? x.risiken : undefined,
-    risiken_erledigt: x.risiken_erledigt || undefined, typ: x.typ || undefined, datum: x.datum || undefined, jahr: x.jahr || undefined,
+    risiken_erledigt: x.risiken_erledigt || undefined, risiken_ueberholt: x.risiken_ueberholt || undefined, typ: x.typ || undefined, datum: x.datum || undefined, jahr: x.jahr || undefined,
     massnahmen_erledigt: x.massnahmen_erledigt && x.massnahmen_erledigt.length ? x.massnahmen_erledigt : undefined,
     ruecklage_staende: x.ruecklage_staende && x.ruecklage_staende.length ? x.ruecklage_staende : undefined,
     sonderumlagen: x.sonderumlagen && x.sonderumlagen.length ? x.sonderumlagen : undefined,
@@ -1319,7 +1362,7 @@ function fensterRouter() {
 }
 
 module.exports = { mieteAusListe, vorgangDateien, vorgangUebernommen, zwischenAufraeumen, loeschung, dateienInsObjekt, weiterText, VORGANG_TAGE, sonderumlagenVorschlag, hausgeldVorschlagDateien, fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
-  massnahmenAbgleich, massnahmenAus, ruecklageAus, gewerkeIn, erledigtSatz, ruecklageSatz,   /* v7360 */
+  massnahmenAbgleich, massnahmenAus, ruecklageAus, gewerkeIn, erledigtSatz, ruecklageSatz,   /* v7360 */ ratenAus,   /* v7390 */
   schreibwert, gleich, meaProzent, anweisungsVerdacht, seiteVon, artBestimmen, KEIN_EXPOSE_ARTEN, KEIN_EXPOSE_SICHER, baulastenAus, baulastSchwere, baulastenVorgang, vorschlaegeEiner, zusammenfuehren, abgleich, dateiPruefen,
   leseEine, textAus /* v6340 · auch services/ablageVorschlag.js */, verarbeiten, uebersicht, linkAnlegen, linkLesen, linkEinloesen, tokenForm, sha,
   unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen, _setzeDeps };

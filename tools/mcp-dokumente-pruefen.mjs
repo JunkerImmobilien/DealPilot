@@ -368,8 +368,10 @@ ok(/vorschau\.sperre\('mcp'\)/.test(lies('backend/src/services/mcp/dokumente.js'
   ok(!u.weitere_angaben.some((w) => /rücklage/i.test(w.angabe)) && u.sonderumlagen[0].vergangen && /abgeschlossen und abgenommen am 28\.05\.2026/.test(u.sonderumlagen[0].massnahme),
     'v7360 alter Rücklagenstand 48.300 € fällt aus den weiteren Angaben, vergangene Dach-Umlage nennt den Abschluss');
   const ohne = AK.unterlagenAuswertung([P24, P25], { heute });
-  ok(ohne.risiken.filter((r) => /flachdach/i.test(r.titel)).length === 2 && !ohne.erledigte_massnahmen.length && ohne.ruecklage.length === 1 && ohne.ruecklage[0].betrag_eur === 48300 && !/Erledigt/.test(ohne.text),
-    'v7360 Gegenprobe: ohne Protokoll 2026 bleibt das Flachdach Risiko, Rücklage nur 48.300 € zum 31.12.2024, nichts erledigt');
+  /* v7390 · die Erwartung von 2024 ist durch den Umlage-Beschluss 2025 zum Flachdach überholt, das Risiko aus 2025 bleibt offen */
+  ok(ohne.risiken.filter((r) => /flachdach/i.test(r.titel)).length === 1 && ohne.risiken_ueberholt.length === 1 && /Datei 7/.test(ohne.risiken_ueberholt[0].herkunft)
+    && !ohne.erledigte_massnahmen.length && ohne.ruecklage.length === 1 && ohne.ruecklage[0].betrag_eur === 48300 && !/Erledigt/.test(ohne.text),
+    'v7360 Gegenprobe: ohne Protokoll 2026 bleibt das Flachdach Risiko (2025, die Erwartung 2024 ist seit v7390 durch den Beschluss 2025 überholt), Rücklage nur 48.300 € zum 31.12.2024, nichts erledigt');
   /* Grundschuld */
   const gs = S.risikenPruefen({ risiken: [{ titel: 'Grundschuld Musterbank Nord', schwere: 'hoch', kosten_eur: 650000, zitat: 'Grundschuld 650.000 EUR Musterbank Nord',
     beschreibung: 'Eine Grundschuld der Musterbank Nord über 650.000 EUR.' }, { titel: 'Wegerecht', schwere: 'mittel', zitat: 'Geh- und Fahrrecht', beschreibung: 'Wegerecht.' }],
@@ -392,6 +394,112 @@ ok(/vorschau\.sperre\('mcp'\)/.test(lies('backend/src/services/mcp/dokumente.js'
   const sch = (t) => S.SCHEMATA[t].schema.join('\n');
   ok(/massnahmen_abgeschlossen/.test(sch('weg_protokoll')) && /ruecklage_staende/.test(sch('weg_protokoll')) && /massnahmen_abgeschlossen/.test(sch('hausgeld'))
     && /ruecklage_staende/.test(sch('hausgeld')) && /dokument_datum/.test(sch('hausgeld')), 'v7360 Schemata WEG-Protokoll und Wirtschaftsplan fragen Abschluss und Rücklage je Stichtag');
+}
+
+/* ── v7390 · Grundschuld trotz „sofort vollstreckbar“ nur Hinweis, Überholtes durch jüngeren Beschluss, Ansicht Unterlagen geprüft
+      (Befund Staging-Lauf 10.12., erfundene Musterdaten, keine echten Bank- oder Personennamen) ── */
+{
+  D._setzeDeps(null);
+  const S = require(B('services/dokumentSchemas.js'));
+  const AK = require(B('services/mcp/akquise.js'));
+  const UL = require(B('services/mcp/unterlagen.js'));
+  const heute = new Date('2026-12-10T12:00:00Z');
+  /* 1 · Grundschuld mit Vollstreckungsunterwerfung */
+  const gsV = S.risikenPruefen({ grundschulden_gesamt_eur: 650000, risiken: [{ titel: 'Grundschuld Volksbank Musterstadt', schwere: 'hoch', kosten_eur: 650000,
+    zitat: 'Grundschuld zu 650.000 EUR, sofort vollstreckbar nach § 800 ZPO',
+    beschreibung: 'Eine Grundschuld über 650.000,00 EUR (16 % Jahreszinsen, sofort vollstreckbar) besteht. Der Eigentümer hat sich der sofortigen Zwangsvollstreckung unterworfen.' }] },
+  'Abt. III Grundschuld zu 650.000 EUR, sofort vollstreckbar nach § 800 ZPO, Volksbank Musterstadt');
+  ok(gsV.behalten.length === 1 && gsV.behalten[0].grundschuld && gsV.behalten[0].hinweis && gsV.behalten[0].schwere === 'niedrig' && !/Volksbank|Musterstadt/.test(JSON.stringify(gsV.behalten)),
+    'v7390 Grundschuld „sofort vollstreckbar“ bzw. Unterwerfung unter die Zwangsvollstreckung: nur Hinweis, ohne Banknamen');
+  const echt = (t, b) => !S.istGrundschuldRisiko({ titel: t, beschreibung: b });
+  ok(echt('Zwangssicherungshypothek', 'aus einem Titel') && echt('Hypothek', 'Arresthypothek eingetragen') && echt('Grundschuld', 'daneben Zwangsversteigerungsvermerk in Abt. II')
+    && echt('Grundschuld', 'Zwangsverwaltung ist angeordnet') && echt('Grundschuld', 'Insolvenzvermerk eingetragen') && echt('Sicherungshypothek', 'Bauhandwerker'),
+    'v7390 Gegenprobe: Zwangs-, Arrest-, Sicherungshypothek, Zwangsversteigerungs- und Zwangsverwaltungsvermerk, Insolvenzvermerk bleiben Risiko');
+  ok(!S.GRUNDSCHULD_ECHT_RISIKO.test('sofort vollstreckbar') && !S.GRUNDSCHULD_ECHT_RISIKO.test('Unterwerfung unter die sofortige Zwangsvollstreckung')
+    && /zwang|vollstreck/i.test('Unterwerfung unter die sofortige Zwangsvollstreckung'),
+    'v7390 Mutationsprobe: das alte Muster (zwang, vollstreck) traf die Unterwerfung, das neue nicht');
+  ok(S.ohneBankname('zugunsten der Kreissparkasse Musterstadt, sofort') === 'zugunsten der Gläubigerbank, sofort' && S.ohneBankname('Datenbank der Gemeinde') === 'Datenbank der Gemeinde'
+    && S.ohneBankname('Musterbank AG Nord') === 'Gläubigerbank', 'v7390 Bankname in Risiken wird „Gläubigerbank“, „Datenbank“ bleibt');
+  const zwB = S.risikenPruefen({ risiken: [{ titel: 'Zwangssicherungshypothek Volksbank Musterstadt', schwere: 'hoch', zitat: 'Zwangssicherungshypothek', beschreibung: 'Zugunsten der Volksbank Musterstadt eG.' }] }, 'Zwangssicherungshypothek');
+  ok(zwB.behalten[0].schwere === 'hoch' && !zwB.behalten[0].grundschuld && !/Volksbank/.test(JSON.stringify(zwB.behalten)), 'v7390 echtes Risiko bleibt hoch, aber ohne Banknamen');
+  /* 2 · Überholt durch jüngeren Beschluss (Musterpaket wie Lindenallee 14: Fassade 2024 und 2025, Beschluss 2026, Wirtschaftsplan 2027) */
+  const F24 = { nr: 6, art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '12.06.2024',
+    risiken: [{ titel: 'Fassade: Algen- und Schmutzbefall', schwere: 'mittel', beschreibung: 'Angebote für Reinigung und Anstrich werden eingeholt.' }] };
+  const F25 = { nr: 7, art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '18.06.2025',
+    risiken: [{ titel: 'Geplante Fassadensanierung', schwere: 'mittel', kosten_eur: 24500, jahr: 2026, beschreibung: 'Fassade Nord und West für 24.500 € im Jahr 2026.' },
+      { titel: 'Sonderumlage beschlossen', schwere: 'hoch', kosten_eur: 42000, jahr: 2026, beschreibung: 'Sonderumlage von 42.000 € zum 01.03.2026 fällig.' }],
+    sonderumlagen: [{ zweck: 'Sonderumlage zur Finanzierung der Flachdachsanierung', betrag_gesamt_eur: 42000, jahr: 2026, faellig: '01.03.2026', status: 'beschlossen' }] };
+  const F26 = { nr: 14, art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '17.06.2026',
+    risiken: [{ titel: 'Geringe Erhaltungsrücklage', schwere: 'hoch', beschreibung: 'Rücklage zum 31.05.2026 nur 5.060 €.' }],
+    sonderumlagen: [{ zweck: 'Sonderumlage für Fassade (Reinigung und Anstrich) und Austausch der Fenster Nordseite', betrag_gesamt_eur: 63400, jahr: 2027, status: 'beschlossen' }],
+    massnahmen_erledigt: D.massnahmenAus({ massnahmen_abgeschlossen: [{ gewerk: 'Flachdach', titel: 'Flachdachsanierung', abgeschlossen_am: '28.05.2026', kosten_eur: 91240, fundstelle: 'TOP 2' }] }),
+    ruecklage_staende: D.ruecklageAus({ ruecklage_staende: [{ stichtag: '31.05.2026', betrag_eur: 5060, fundstelle: 'TOP 3' }] }) };
+  const W27 = { nr: 15, art: 'Wirtschaftsplan', typ: 'hausgeld', gelesen: true, datum: '20.11.2026',
+    sonderumlagen: [{ zweck: 'Fassadenanstrich Nord und West, Fensteraustausch Nordseite', betrag_gesamt_eur: 63400, jahr: 2027,
+      raten: [{ faellig: '01.03.2027', betrag_gesamt_eur: 31700 }, { faellig: '01.09.2027', betrag_gesamt_eur: 31700 }] }],
+    ruecklage_staende: D.ruecklageAus({ ruecklage_staende: [{ stichtag: '31.12.2026', betrag_eur: 10660, voraussichtlich: true }] }) };
+  const GB = { nr: 3, art: 'Grundbuchauszug', typ: 'grundbuch', gelesen: true, risiken: gsV.behalten
+    .concat([{ titel: 'Leitungsrecht Gas und Wasser', schwere: 'mittel', beschreibung: 'Dingliches Recht des Versorgers.' }]) };
+  const BL = { nr: 9, art: 'Baulastenauskunft', typ: 'baulasten', gelesen: true, risiken: D.baulastenAus({ baulasten: [
+    { blatt: '21', lfd_nr: '1', art: 'Zufahrtsbaulast', rolle: 'belastet', inhalt: 'Streifen von 4,50 m als Zufahrt freihalten.' }] }).risiken };
+  const paket = [GB, F24, F25, BL, F26, W27];
+  const m = D.massnahmenAbgleich(paket);
+  const ueb = [].concat(...m.dateien.map((x) => x.risiken_ueberholt || []));
+  const offen = [].concat(...m.dateien.map((x) => x.risiken));
+  ok(ueb.length === 2 && ueb.every((r) => r.herkunft === 'Datei 14 (WEG-Protokoll)' && /^überholt durch Beschluss vom 17\.06\.2026, laut Datei 14 \(WEG-Protokoll\): Sonderumlage Fassade/.test(r.satz) && /63\.400 €/.test(r.durch))
+    && !offen.some((r) => /fassade/i.test(r.titel)),
+    'v7390 Fassade 2024 und „Geplante Fassadensanierung 2026“ (Protokoll 2025) überholt durch den Beschluss vom 17.06.2026 (Datei 14), Sonderumlage 63.400 €');
+  ok(offen.some((r) => r.titel === 'Leitungsrecht Gas und Wasser') && offen.some((r) => /rücklage/i.test(r.titel)) && offen.some((r) => /^Baulast/.test(r.titel)),
+    'v7390 Gegenprobe: Rechte, Rücklage und Baulasten werden nie überholt');
+  const alt = D.massnahmenAbgleich([F24, Object.assign({}, F26, { datum: '17.06.2023' })]);
+  ok(alt.dateien[0].risiken.length === 1 && !alt.dateien[0].risiken_ueberholt, 'v7390 Gegenprobe: ein ÄLTERER Beschluss überholt kein jüngeres Risiko');
+  const nurFenster = D.massnahmenAbgleich([F24, Object.assign({}, F26, { sonderumlagen: [{ zweck: 'Austausch der Fenster Nordseite', betrag_gesamt_eur: 20000, jahr: 2027, status: 'beschlossen' }] })]);
+  ok(nurFenster.dateien[0].risiken.length === 1, 'v7390 Gegenprobe: Beschluss zu einem anderen Bauteil (Fenster) überholt das Fassaden-Risiko nicht');
+  const gleich = D.massnahmenAbgleich([Object.assign({}, F26, { risiken: [{ titel: 'Fassadensanierung 2027', schwere: 'hoch' }] })]);
+  ok(gleich.dateien[0].risiken.length === 1, 'v7390 Gegenprobe: Beschluss im selben Dokument überholt sein eigenes Risiko nicht');
+  const zwei = D.massnahmenAbgleich([{ nr: 1, art: 'WEG-Protokoll', typ: 'weg_protokoll', datum: '01.06.2024', risiken: [{ titel: 'Dach und Fassade sanierungsbedürftig', schwere: 'hoch' }] },
+    Object.assign({}, F26, { massnahmen_erledigt: undefined })]);
+  ok(zwei.dateien[0].risiken.length === 1, 'v7390 Gegenprobe: Risiko mit zwei Bauteilen bleibt, wenn der Beschluss nur eins erfasst');
+  ok(JSON.stringify(D.massnahmenAbgleich(m.dateien).dateien.map((x) => [x.risiken.length, (x.risiken_ueberholt || []).length])) === JSON.stringify(m.dateien.map((x) => [x.risiken.length, (x.risiken_ueberholt || []).length])),
+    'v7390 Abgleich doppelt gerufen bleibt gleich (Überholtes bleibt überholt)');
+  /* 3 · akquise_expose: vergangene Umlage erledigt, kommende Umlage einmal und als Risiko mit Herkunft */
+  const u = AK.unterlagenAuswertung(m.dateien, { heute });
+  const ve = u.risiken_erledigt.find((r) => r.status === 'vergangen');
+  ok(ve && ve.titel === 'Sonderumlage beschlossen' && /war am 01\.03\.2026 fällig, liegt vor heute/.test(ve.satz) && !u.risiken.some((r) => r.kosten_eur === 42000),
+    'v7390 Risiko „Sonderumlage beschlossen, 42.000 € zum 01.03.2026“ ist vergangen (Erledigtes), kein offenes Risiko');
+  const uKommend = AK.unterlagenAuswertung(m.dateien, { heute: new Date('2026-01-10T12:00:00Z') });
+  ok(uKommend.risiken.some((r) => r.kosten_eur === 42000) && !uKommend.risiken_erledigt.some((r) => r.status === 'vergangen'),
+    'v7390 Gegenprobe: vor der Fälligkeit (Januar 2026) bleibt die Umlage ein offenes Risiko');
+  ok(u.belastungen.length === 1 && u.belastungen[0].herkunft === 'Datei 14 (WEG-Protokoll)' && u.belastungen[0].auch_laut.join('|') === 'Datei 15 (Wirtschaftsplan)'
+    && u.belastungen[0].raten.length === 2 && u.belastungen[0].betrag_gesamt_eur === 63400,
+    'v7390 kommende Belastung einmal (Protokoll und Wirtschaftsplan zusammen), Raten aus dem Wirtschaftsplan, Herkunft das Protokoll');
+  const ur = u.risiken.filter((r) => r.aus_beschluss);
+  ok(ur.length === 1 && ur[0].schwere === 'hoch' && ur[0].kosten_eur === 63400 && ur[0].datei === 'Datei 14 (WEG-Protokoll)' && /in 2 Raten/.test(ur[0].beschreibung),
+    'v7390 der aktuelle Stand bleibt als Risiko: Sonderumlage beschlossen 63.400 € (2027) mit Herkunft Datei 14');
+  const mitKi = AK.unterlagenAuswertung([Object.assign({}, F26, { risiken: F26.risiken.concat([{ titel: 'Sonderumlage Fassade', schwere: 'hoch', kosten_eur: 63400, jahr: 2027 }]) })], { heute });
+  ok(mitKi.risiken.filter((r) => /umlage/i.test(r.titel)).length === 1 && !mitKi.risiken.some((r) => r.aus_beschluss),
+    'v7390 Gegenprobe: nennt die KI die Umlage schon als Risiko, kommt keine zweite dazu');
+  ok(/Überholt: Geplante Fassadensanierung \(Datei 7 \(WEG-Protokoll\)\), überholt durch Beschluss vom 17\.06\.2026/.test(u.text) && !/Risiko: [^.]*Fassadensanierung/.test(u.text),
+    'v7390 Text: Fassade 2026 steht als überholt, nicht neben der Umlage 2027');
+  /* 4 · Ansicht Unterlagen geprüft */
+  const g = u.geprueft;
+  ok(g && g.risiken_offen.every((r) => !/^Baulast/.test(r.titel) && !/^Sonderumlage beschlossen: /.test(r.titel)) && g.baulasten.length === 1 && g.belastungen.length === 1
+    && g.ruecklage.length === 2 && g.erledigt.some((e) => e.abgeschlossen_am === '28.05.2026') && g.erledigt.some((e) => e.vergangen) && g.ueberholt.length === 2
+    && g.hinweise.length === 1 && g.risiken_offen[0].schwere === 'hoch',
+    'v7390 Ansicht: offene Risiken nach Schwere (ohne Baulasten, ohne die Umlage), Belastung, Rücklage zu zwei Stichtagen, Baulasten, Erledigtes, Überholtes, Hinweis');
+  const herk = new Set([].concat(g.risiken_offen, g.belastungen, g.ruecklage, g.baulasten, g.erledigt, g.hinweise).map((x) => x.herkunft));
+  const betraegeIn = new Set(JSON.stringify(paket).match(/\d{4,}/g).map(Number));
+  const argBetraege = [].concat(...g.argumente.map((a) => (a.text.match(/\d{1,3}(?:\.\d{3})+(?= €)|\d+(?= €)/g) || []).map((x) => Number(x.replace(/\./g, '')))));
+  ok(g.argumente.length >= 4 && g.argumente.every((a) => herk.has(a.herkunft) && /^(Verhandlung|Besichtigung)$/.test(a.art)) && argBetraege.length > 0 && argBetraege.every((b) => betraegeIn.has(b)),
+    'v7390 Argumente nur aus belegten Punkten: jede Herkunft steht in der Liste, jeder Betrag steht in den Unterlagen (' + g.argumente.length + ' Argumente)');
+  const gLeer = UL.pruefung({});
+  ok(gLeer.argumente.length === 0 && gLeer.risiken_offen.length === 0, 'v7390 Gegenprobe: ohne Unterlagen keine Argumente, nichts erfunden');
+  const md = UL.markdown({ unterlagen_geprueft: g, eckdaten: { adresse: 'Musterallee 1, 12345 Musterstadt' } });
+  ok(/^## Unterlagen geprüft/.test(md) && /\*\*Kommende Belastungen\*\*/.test(md) && /\*\*Überholt durch jüngeren Beschluss\*\*/.test(md) && /\*\*Argumente für Besichtigung und Verhandlung\*\*/.test(md),
+    'v7390 Text der Ansicht (Rückfall ohne Ansicht) mit allen Abschnitten');
+  ok(!/[–;]/.test(md + JSON.stringify(g)) && !/Volksbank|Musterbank|Sparkasse/.test(md + JSON.stringify(u)), 'v7390 Texte ohne – und ;, kein Bankname');
+  ok(D.ratenAus([{ faellig: '1.3.2027', betrag_gesamt_eur: 31700 }, null, {}]).length === 1 && D.ratenAus([{ faellig: '1.3.2027' }])[0].faellig === '01.03.2027' && D.ratenAus([]) === undefined,
+    'v7390 Raten einer Sonderumlage: Datum genormt, Leere fallen weg');
 }
 
 /* ── B · --live ── */

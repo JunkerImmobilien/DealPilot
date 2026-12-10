@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Unterlagen</title>
+<!-- v7390 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) „Unterlagen geprüft“ für akquise_expose (services/mcp/unterlagen.js).
+     Befund Staging-Lauf 10.12.2026 (15 Testunterlagen): akquise_expose lieferte Risiken, Umlagen, Rücklage, Baulasten und Erledigtes nur
+     als Text. Hier Karten im Stil der übrigen Ansichten (akquise.html, quickcheck.html), je Punkt die Herkunft (Datei, TOP):
+     offene Risiken nach Schwere, kommende Belastungen, Rücklage je Stichtag, Baulasten, Erledigtes und Überholtes, Hinweise, Argumente
+     für Besichtigung und Verhandlung (nur aus belegten Punkten). Knöpfe der Bewertungsfrage schicken eine Bitte in den Chat (DPB.nachricht).
+     Hell und dunkel, 390 und 1280 px. Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h2{font-size:20px;margin:2px 0 2px;overflow-wrap:anywhere}
+h3{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sub{color:var(--tx2);margin:0 0 12px;font-size:13px}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.kacheln{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+@media (max-width:620px){.kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kachel{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:9px 11px;min-width:0;box-shadow:var(--schatten)}
+.kachel .v{font:700 18px/1.2 "Space Grotesk",Inter,sans-serif;margin-top:2px;overflow-wrap:anywhere}
+.kachel .u{font-size:11.5px;color:var(--tx2);overflow-wrap:anywhere}
+.kachel.rot{border-color:var(--rot)}.kachel.gold{border-color:var(--gold)}
+.raster{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:860px){.raster{grid-template-columns:repeat(2,minmax(0,1fr))}.raster .breit{grid-column:1 / -1}}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten);min-width:0}
+.karte.arg{border-color:var(--gold)}
+.zahl{font:600 10.5px/1 "JetBrains Mono",monospace;border-radius:999px;padding:3px 7px;background:var(--fl2);border:1px solid var(--rand);color:var(--tx2)}
+ul.p{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.p>li{border-left:3px solid var(--rand);padding:6px 10px;background:var(--fl2);border-radius:0 10px 10px 0;min-width:0}
+ul.p>li.hoch{border-left-color:var(--rot)}ul.p>li.mittel{border-left-color:var(--gold)}ul.p>li.niedrig{border-left-color:var(--tx2)}
+ul.p>li.gut{border-left-color:var(--gruen)}ul.p>li.alt{opacity:.8}
+.t{font-weight:600;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
+.b{font-size:12.5px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.h{font-size:11.5px;color:var(--tx2);margin-top:3px;overflow-wrap:anywhere}
+.h b{font-weight:600}
+.betrag{font:700 15px "Space Grotesk",Inter,sans-serif;white-space:nowrap}
+.zeile{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pille{font:700 10px/1 "JetBrains Mono",monospace;letter-spacing:.06em;border-radius:999px;padding:3px 7px;color:#fff;background:var(--tx2);text-transform:uppercase;white-space:nowrap}
+.pille.hoch{background:var(--rot)}.pille.mittel{background:var(--gold);color:#050505}.pille.gut{background:var(--gruen)}
+.stufe{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);margin:10px 0 6px}
+.stufe:first-of-type{margin-top:0}
+.raten{margin:4px 0 0 0;padding:0;list-style:none;font-size:12px}
+.raten li{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--rand);padding:3px 0}
+.art{font:600 10px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-lo);margin-right:6px}
+:root[data-theme="dark"] .art{color:var(--gold-hi)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .art{color:var(--gold-hi)}}
+.leer{color:var(--tx2);font-size:13px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button{font:600 12.5px Inter,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:7px 11px;cursor:pointer;max-width:100%}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+.hinweis{font-size:12px;color:var(--tx2);margin-top:12px}
+details{margin-top:6px;font-size:12px;color:var(--tx2)}
+details summary{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="hinweis">Wird geladen …</div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eur(n) { return n == null ? 'offen' : Math.round(n).toLocaleString('de-DE') + ' €'; }
+  function her(x) { if (!x || !x.herkunft) return ''; return '<div class="h">laut ' + esc(x.herkunft) + (x.auch_laut && x.auch_laut.length ? ', auch ' + esc(x.auch_laut.join(', ')) : '') + '</div>'; }
+  var SW = { hoch: 'hoch', mittel: 'mittel', niedrig: 'niedrig' };
+  var KN = [];
+  function knopf(k, klasse) { var i = KN.push(k) - 1; return '<button type="button" class="' + (klasse || '') + '" data-k="' + i + '">' + esc(k.wort) + '</button>'; }
+  function karte(titel, n, inhalt, klasse) {
+    return '<section class="karte ' + (klasse || '') + '"><h3>' + esc(titel) + (n != null ? ' <span class="zahl">' + n + '</span>' : '') + '</h3>' + inhalt + '</section>';
+  }
+
+  function risiken(g) {
+    var a = g.risiken_offen || [];
+    if (!a.length) return karte('Offene Risiken', 0, '<div class="leer">Keine offenen Risiken in den Unterlagen belegt.</div>');
+    var h = '';
+    ['hoch', 'mittel', 'niedrig'].forEach(function (s) {
+      var t = a.filter(function (r) { return r.schwere === s; }); if (!t.length) return;
+      h += '<div class="stufe">Schwere ' + s + ' · ' + t.length + '</div><ul class="p">' + t.map(function (r) {
+        return '<li class="' + SW[s] + '"><div class="zeile"><span class="t">' + esc(r.titel) + '</span>' + (r.kosten_eur ? '<span class="betrag">' + eur(r.kosten_eur) + '</span>' : '') + '</div>'
+          + (r.beschreibung ? '<div class="b">' + esc(r.beschreibung) + '</div>' : '') + her(r) + '</li>';
+      }).join('') + '</ul>';
+    });
+    return karte('Offene Risiken', a.length, h, 'breit');
+  }
+  function belastungen(g) {
+    var a = g.belastungen || [];
+    if (!a.length) return karte('Kommende Belastungen', 0, '<div class="leer">Keine kommende Sonderumlage in den Unterlagen.</div>');
+    return karte('Kommende Belastungen', a.length, '<ul class="p">' + a.map(function (b) {
+      var st = /beschlossen/i.test(b.status || '') ? 'hoch' : 'mittel';
+      var raten = b.raten && b.raten.length > 1 ? '<ul class="raten">' + b.raten.map(function (r, i) {
+        return '<li><span>Rate ' + (i + 1) + (r.faellig ? ', fällig am ' + esc(r.faellig) : (r.jahr ? ', ' + esc(r.jahr) : '')) + '</span><b>' + (r.betrag_gesamt_eur ? eur(r.betrag_gesamt_eur) : 'Betrag offen') + '</b></li>';
+      }).join('') + '</ul>' : '<div class="b">' + (b.faellig ? 'fällig am ' + esc(b.faellig) : (b.jahr ? 'fällig ' + esc(b.jahr) : 'Fälligkeit nicht genannt')) + '</div>';
+      return '<li class="' + st + '"><div class="zeile"><span class="t">' + esc(b.zweck) + '</span><span class="betrag">' + (b.betrag_gesamt_eur ? eur(b.betrag_gesamt_eur) : 'Betrag offen') + '</span></div>'
+        + '<div class="b">' + (b.status ? '<span class="pille ' + st + '">' + esc(b.status) + '</span> ' : '') + 'für die Gemeinschaft' + (b.betrag_einheit_eur ? ', ' + eur(b.betrag_einheit_eur) + ' für die Wohnung' : '') + '</div>'
+        + raten + her(b) + '</li>';
+    }).join('') + '</ul>');
+  }
+  function ruecklage(g) {
+    var a = g.ruecklage || [];
+    if (!a.length) return karte('Erhaltungsrücklage', null, '<div class="leer">Kein Stand der Rücklage in den Unterlagen.</div>');
+    return karte('Erhaltungsrücklage', null, '<ul class="p">' + a.map(function (r) {
+      return '<li class="' + (r.voraussichtlich ? 'niedrig' : 'mittel') + '"><div class="zeile"><span class="t">' + (r.voraussichtlich ? 'voraussichtlich zum ' : 'Stand zum ') + esc(r.stichtag) + '</span><span class="betrag">' + eur(r.betrag_eur) + '</span></div>' + her(r) + '</li>';
+    }).join('') + '</ul>');
+  }
+  function baulasten(g) {
+    var a = g.baulasten || [];
+    if (!a.length) return '';
+    return karte('Baulasten', a.length, '<ul class="p">' + a.map(function (b) {
+      return '<li class="' + (SW[b.schwere] || 'mittel') + '"><div class="t">' + esc(b.titel) + '</div>' + (b.beschreibung ? '<div class="b">' + esc(String(b.beschreibung).replace(/\s*Herkunft: aus der Baulastenauskunft\.?$/, '')) + '</div>' : '') + her(b) + '</li>';
+    }).join('') + '</ul>');
+  }
+  function erledigt(g) {
+    var a = g.erledigt || [], u = g.ueberholt || [];
+    if (!a.length && !u.length) return '';
+    var h = a.length ? '<ul class="p">' + a.map(function (e) {
+      return '<li class="gut"><div class="zeile"><span class="t">' + esc(e.titel) + '</span>' + (e.kosten_eur ? '<span class="betrag">' + eur(e.kosten_eur) + '</span>' : '') + '</div>'
+        + '<div class="b"><span class="pille gut">' + (e.vergangen ? 'vergangen' : 'erledigt') + '</span> ' + esc(e.vergangen ? e.satz : (e.abgeschlossen_am ? 'abgeschlossen am ' + e.abgeschlossen_am : (e.jahr ? 'abgeschlossen ' + e.jahr : 'abgeschlossen')))
+        + (e.frueher_als_risiko && e.frueher_als_risiko.length ? ', früher als Risiko in ' + esc(e.frueher_als_risiko.join(', ')) : '') + '</div>' + her(e) + '</li>';
+    }).join('') + '</ul>' : '';
+    if (u.length) h += '<div class="stufe" style="margin-top:12px">Überholt durch jüngeren Beschluss · ' + u.length + '</div><ul class="p">' + u.map(function (x) {
+      return '<li class="alt"><div class="t">' + esc(x.titel) + '</div><div class="b">' + esc(x.satz) + '</div><div class="h">früher laut ' + esc(x.aus) + '</div></li>';
+    }).join('') + '</ul>';
+    return karte('Erledigt und überholt', a.length + u.length, h);
+  }
+  function hinweise(g) {
+    var a = g.hinweise || [];
+    if (!a.length) return '';
+    return karte('Hinweise', a.length, '<ul class="p">' + a.map(function (x) {
+      return '<li class="niedrig"><div class="t">' + esc(x.titel) + '</div>' + (x.beschreibung ? '<div class="b">' + esc(x.beschreibung) + '</div>' : '') + her(x) + '</li>';
+    }).join('') + '</ul>');
+  }
+  function argumente(g) {
+    var a = g.argumente || [];
+    if (!a.length) return '';
+    return karte('Argumente für Besichtigung und Verhandlung', a.length, '<ul class="p">' + a.map(function (x) {
+      return '<li class="mittel"><div class="b"><span class="art">' + esc(x.art) + '</span>' + esc(x.text) + '</div>' + her(x) + '</li>';
+    }).join('') + '</ul><div class="hinweis">Nur aus Punkten, die in den Unterlagen belegt sind. Keine Schätzung, kein zusätzlicher Betrag.</div>', 'arg breit');
+  }
+
+  function zeigen(e) {
+    if (!e || !e.unterlagen_geprueft) return;
+    KN = [];
+    var g = e.unterlagen_geprueft, z = g.zaehler || {}, ek = e.eckdaten || {};
+    var dat = e.unterlagen_stand && e.unterlagen_stand.dateien ? e.unterlagen_stand.dateien.length : (e.datei && e.datei.dateien) || null;
+    var rl = (g.ruecklage || []).filter(function (r) { return !r.voraussichtlich; })[0];
+    var h = '<div class="marke">DealPilot · Unterlagen geprüft</div>'
+      + '<div class="lab">' + esc([ek.objektart, dat ? dat + ' Dateien gelesen' : null].filter(Boolean).join(' · ')) + '</div>'
+      + '<h2>' + esc(ek.adresse || 'Unterlagen zum Exposé') + '</h2>'
+      + '<p class="sub">Was die Unterlagen belegen, je Punkt mit Datei. Erledigtes und durch jüngere Beschlüsse Überholtes steht getrennt.</p>'
+      + '<div class="kacheln">'
+      + '<div class="kachel' + (z.risiken_hoch ? ' rot' : '') + '"><div class="lab">Offene Risiken</div><div class="v">' + (z.risiken || 0) + '</div><div class="u">' + (z.risiken_hoch || 0) + ' davon hoch</div></div>'
+      + '<div class="kachel' + (z.belastungen ? ' gold' : '') + '"><div class="lab">Belastungen</div><div class="v">' + (z.belastungen === 1 && g.belastungen[0].betrag_gesamt_eur ? eur(g.belastungen[0].betrag_gesamt_eur) : (z.belastungen || 0)) + '</div><div class="u">' + (z.belastungen === 1 ? 'Sonderumlage ' + esc(g.belastungen[0].jahr || '') : 'kommende Sonderumlagen') + '</div></div>'
+      + '<div class="kachel"><div class="lab">Rücklage</div><div class="v">' + (rl ? eur(rl.betrag_eur) : 'offen') + '</div><div class="u">' + (rl ? 'zum ' + esc(rl.stichtag) : 'nicht in den Unterlagen') + '</div></div>'
+      + '<div class="kachel' + (z.baulasten_schwer ? ' rot' : '') + '"><div class="lab">Baulasten</div><div class="v">' + (z.baulasten || 0) + '</div><div class="u">' + (z.baulasten_schwer || 0) + ' davon schwer</div></div>'
+      + '</div>';
+    h += '<div class="raster">' + risiken(g) + belastungen(g) + ruecklage(g) + baulasten(g) + erledigt(g) + hinweise(g) + argumente(g) + '</div>';
+    var bf = e.bewertung_frage;
+    if (bf && bf.optionen && bf.optionen.length) {
+      h += '<section class="karte" style="margin-top:12px"><h3>Wie weiter?</h3><div class="b">' + esc(bf.frage) + '</div><div class="knoepfe">'
+        + bf.optionen.filter(function (o) { return o.moeglich !== false; }).map(function (o, i) {
+          return knopf({ wort: o.wahl + (o.kosten ? ' (' + o.kosten + ')' : ''), nachricht: 'Ich möchte die ' + o.wahl + ' zu diesen Unterlagen (Vorgang ' + (e.vorgang || '') + ').' }, i === 0 ? 'p' : '');
+        }).join('') + '</div></section>';
+    }
+    h += '<div class="hinweis">' + esc(g.hinweis || '') + '</div>';
+    document.getElementById('app').innerHTML = h;
+    melden();
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button[data-k]'); if (!b) return;
+    var k = KN[+b.getAttribute('data-k')]; if (!k) return;
+    if (k.nachricht) nachricht(k.nachricht).catch(function () {});
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie akquise.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: [{ type: 'text', text: text }] });
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Unterlagen', version: '7390' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__unterlagenZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>
