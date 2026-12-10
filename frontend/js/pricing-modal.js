@@ -16,42 +16,33 @@
   // ═══════════════════════════════════════════════════════════════
   var PLANS = [
     {
-      key: 'free', letter: 'F', label: 'Free', tag: 'Einstieg', title: 'Free',
+      key: 'free', letter: 'F', label: 'Free', tag: '', title: 'Free',
       lead: 'Beeindrucken, nicht arbeiten. Lernen Sie DealPilot kennen, mit voller Score-Logik im Hintergrund, aber Wasserzeichen auf den Exporten.',
       price_monthly: 0, price_yearly: 0,
-      features: [
+      features: [   /* landing-preise-2 · dieselben fünf Punkte wie die Karten auf preise.html und der Startseite (config.js PRICING, Migration 146) */
         '1 Objekt',
         '4 Wochen voller Pro-Umfang',
-        'DealPilot Score (5 Faktoren)',
-        'Investor Deal Score (24 KPIs), Demo',
-        /* v1185: die Testphase steht zuerst, weil sie das ist, was ein
-           neues Konto tatsaechlich vorfindet. Die Zeile darunter gilt ab
-           Woche fuenf. */
-        '4 Wochen Pro, mit 5 · 3 · 1 Bewertungen',
-        'danach 1 Marktpreisindikation / Monat' /* v1176-kontingent */,
-        'Alle PDFs mit Wasserzeichen',
-        '10 Co-Pilot-Fragen am Tag'
+        'danach 1 Bewertung im Monat',
+        'Investment-PDF mit Wasserzeichen',
+        'Co-Pilot: 10 Fragen am Tag'
       ],
       not_included: null,
       result: 'Sie sehen die volle Tiefe von DealPilot, und entscheiden danach, ob Sie upgraden.',
       ctaText: 'Kostenlos starten',
       /* TR7-trial, v1185: aus sieben Tagen werden vier Wochen, und die
          Testphase traegt jetzt ein eigenes Bewertungspaket. */
-      footnote: '4 Wochen Pro inklusive · mit 5 · 3 · 1 Bewertungen · danach automatisch Free · keine Kreditkarte'
+      footnote: '4 Wochen voller Pro-Umfang · danach automatisch Free'   /* landing-preise-2 · ohne „keine Kreditkarte“ */
     },
     {
-      key: 'starter', letter: 'S', label: 'Starter', tag: 'Privat-Investor', title: 'Starter',
+      key: 'starter', letter: 'S', label: 'Starter', tag: '', title: 'Starter',   /* landing-preise-2 · ein Name je Paket */
       lead: 'Fühlt sich vollständig an. Volle PDFs ohne Wasserzeichen, Werbungskosten-Modul, Mietspiegel-Vergleich, für die ersten echten Deals.',
       price_monthly: 19.99, price_yearly: 219,   /* v1246: 1 Freimonat statt 2 */
-      features: [
+      features: [   /* landing-preise-2 · dieselben fünf Punkte wie die Karten auf preise.html und der Startseite (config.js PRICING, Migration 146) */
         '5 Objekte',
-        'DealPilot Score (5 Faktoren)',
+        '5 Bewertungen im Monat',
         'Investment-PDF ohne Wasserzeichen',
-        'Werbungskosten-Modul vollständig',
-        'Mietspiegel-Vergleich (manuell)',
-        'Manuelle Marktzinsen',
-        '5 Marktpreisindikationen / Monat', /* v1176-kontingent */
-        '20 Co-Pilot-Fragen am Tag'
+        'Co-Pilot: 20 Fragen am Tag',
+        'Claude und ChatGPT ab Investor'
       ],
       not_included: [
         'Investor Deal Score (24 KPIs)',
@@ -63,49 +54,40 @@
       ],
       result: 'Sie liefern professionelle Unterlagen, und sparen sich Excel-Kämpfe.',
       ctaText: 'Starter-Plan starten',
-      footnote: 'Bei jährlicher Zahlung sparen Sie 58 € (~17 %)'
+      footnote: ''   /* landing-preise-2 · Ersparnis rechnet _jahrNotiz() aus den Preisen (hier stand falsch 58 € und ~17 %) */
     },
     {
-      key: 'investor', letter: 'I', label: 'Investor', tag: 'Bestseller', title: 'Investor',
+      key: 'investor', letter: 'I', label: 'Investor', tag: '', title: 'Investor',
       lead: 'Der Plan für aktive Investoren. Investor Deal Score mit 24 KPIs, Track-Record-PDF, Bankexport, Live-Marktzinsen und BMF-Rechner, alles, was Sie für ernstgemeinte Investments brauchen.',
       price_monthly: 34.99, price_yearly: 384,  /* v1246: Preisrunde 07.09.2026 */
       best: true,
-      features: [
+      features: [   /* landing-preise-2 · dieselben fünf Punkte wie die Karten auf preise.html und der Startseite (config.js PRICING, Migration 146) */
         '25 Objekte',
-        'Investor Deal Score (24 KPIs)',
-        'Track-Record-PDF',
-        'Bankexport',
-        'Logo & Footer im PDF',
-        'Live-Marktzinsen',
-        'Mietspiegel, Auto-Vergleich',
-        'BMF-Rechner & Export',
-        'ViVi-Anbindung (Objektverwaltung)',   /* v4350 */
-        '5 Marktpreisindikationen + 5 erweiterte / Monat', /* v1176-kontingent */
-        '50 Co-Pilot-Fragen am Tag'
+        '10 Bewertungen im Monat',
+        'Investment-PDF mit eigenem Logo und Bankexport',
+        'Co-Pilot: 50 Fragen am Tag',
+        'Mit Claude und ChatGPT verbinden'
       ],
       not_included: null,
       result: 'Sie investieren wie ein institutioneller Investor, mit allen KPIs, die Banken und Steuerberater erwarten.',
       ctaText: 'Investor-Plan starten',
-      footnote: 'Bei jährlicher Zahlung sparen Sie 118 € (~17 %)'
+      footnote: ''
     },
     {
-      key: 'pro', letter: 'P', label: 'Pro', tag: 'Profis · Sachverständige', title: 'Pro',
+      key: 'pro', letter: 'P', label: 'Pro', tag: '', title: 'Pro',
       lead: 'Für Investoren, Sachverständige und Vermögensverwalter. Unbegrenzte Objekte, Premium-PDF-Layouts, Custom Track-Record Cover und 100 Co-Pilot-Fragen am Tag.',
       price_monthly: 49.99, price_yearly: 549,  /* v1246: Preisrunde 07.09.2026 */
-      features: [
-        'Unbegrenzte Objekte',
-        'Alle Investor-Features',
-        'Premium-PDF-Layouts',
-        'Custom Track-Record Cover',
-        'BMF-Rechner & Export',
-        'Priorisierter Support',
-        '5 Marktpreisindikationen, 5 erweiterte, 5 Wertermittlungen / Monat', /* v1176-kontingent */
-        '100 Co-Pilot-Fragen am Tag'
+      features: [   /* landing-preise-2 · dieselben fünf Punkte wie die Karten auf preise.html und der Startseite (config.js PRICING, Migration 146) */
+        'Unbegrenzt Objekte',
+        '15 Bewertungen im Monat, davon 5 Wertermittlungen nach ImmoWertV',
+        'Premium-PDF-Layouts und Rohdatenexport',
+        'Co-Pilot: 100 Fragen am Tag',
+        'Claude und ChatGPT, dazu API-Zugang'
       ],
       not_included: null,
       result: 'Sie skalieren Ihre Analyse-Kapazität, und können DealPilot direkt im Kundengespräch einsetzen.',
       ctaText: 'Pro-Plan starten',
-      footnote: 'Bei jährlicher Zahlung sparen Sie 198 € (~17 %)'
+      footnote: ''
     }
   ];
 
@@ -130,6 +112,15 @@
        in STATE stehen, waehrend der Knopf „Monatlich“ zeigte. Jaehrlich wird nach dem Aufbau per Klick gesetzt,
        damit Umschalter, Plan-Karten und Partner-Karte denselben Weg nehmen wie beim Klick des Nutzers. */
     STATE.period = (opts && opts.period === 'yearly') ? 'yearly' : 'monthly';
+    /* landing-preise-2 · Rabatt im ersten Jahr (js/erstjahr-rabatt.js): nur zeigen, wenn das Backend fuer dieses Konto
+       erstjahr_rabatt meldet (noch nie ein Abo). Kommt die Antwort nach dem Zeichnen, werden die Notizen neu gesetzt. */
+    STATE.erstjahr = false;
+    try {
+      if (window.Sub && typeof Sub.getCurrent === 'function') Sub.getCurrent().then(function (c) {
+        STATE.erstjahr = !!(c && c.erstjahr_rabatt === true);
+        if (STATE.erstjahr) _updatePpgPrices(STATE.period || 'monthly');
+      }).catch(function () {});
+    } catch (e) {}
     /* v1674 · Erst den echten Katalog, dann zeichnen.
        Der Preis, der hier steht, muss der sein, der abgebucht wird —
        und der kommt aus `/credits/bewertungen`, nicht aus einer
@@ -176,14 +167,13 @@
          Liste (tk-ker) — in der Liste waere sie doppelt. Frueher filterte
          derselbe Ausdruck das Wort „Kerosin". */
       /* v2966e · Messkabine 26.10.2026: Investor hat 9 Zeilen - slice(0,8) schnitt die letzte ab, und das war „50 Co-Pilot-Fragen am Tag“ (seit v2955). Die Co-Pilot-Zeile bleibt immer stehen. */
-      var feats=(p.features||[]).filter(function(f){return !/Kerosin|\/ Monat/.test(f);});
-      var _cp=feats.filter(function(f){return /Co-Pilot/.test(f);});
-      feats=feats.filter(function(f){return !/Co-Pilot/.test(f);}).slice(0,8).concat(_cp);
-      var note=(p.price_yearly>0)?('oder '+p.price_yearly+' \u20ac/Jahr'):(p.footnote||'');
+      /* landing-preise-2 · die fünf Punkte stehen in PLANS in der Reihenfolge der Landing, nichts wird mehr gefiltert */
+      var feats=(p.features||[]).slice();
+      var note=(p.price_yearly>0)?('oder '+_pnum(p.price_yearly)+' \u20ac im Jahr'):(p.footnote||'');
       return '<div class="tk'+(p.best?' best':'')+'" data-plan="'+p.key+'">'+
         '<div class="tk-stub"><div class="tk-stars">'+stars+'</div>'+
-          (p.best?'<span class="tk-bs">\u2605 Bestseller</span>':'')+
-          '<div class="tk-tag">'+_esc(p.tag||'')+'</div><div class="tk-name">'+_esc(p.title||p.label)+'</div></div>'+
+          (p.best?'<span class="tk-bs">\u2605 Beliebtestes Paket</span>':'')+
+          '<div class="tk-name">'+_esc(p.title||p.label)+'</div></div>'+
         '<div class="tkperf"></div>'+
         '<div class="tk-body">'+
           /* v1176: Preise haben Nachkommastellen (19,99) \u2014 ohne _pnum st\u00fcnde
@@ -196,11 +186,8 @@
              GEMESSEN im Browser: die Feature-Liste darunter filtert alles
              mit „/ Monat" heraus (Zeile darueber), die Testphase waere
              sonst nirgends auf der Karte sichtbar. */
-          '<div class="tk-ker"><span>◷</span>'+(p.key==='free'
-            ? '4 Wochen Pro&nbsp;·&nbsp;dann 1&nbsp;/&nbsp;Monat'
-            : _kontSumme(p.key)+'&nbsp;'+(_kontSumme(p.key)===1?'Bewertung':'Bewertungen')+'&nbsp;/&nbsp;Monat')+'</div>'+
-
-          '<ul class="tk-feat">'+feats.map(function(f){return '<li>'+_esc(f)+'</li>';}).join('')+'</ul>'+
+          /* landing-preise-2 · die Kontingentzeile (tk-ker) ist jetzt der zweite Punkt der Liste, wie auf der Landing */
+          '<ul class="tk-feat">'+feats.map(function(f){return '<li'+(/^Claude und ChatGPT ab/.test(f)?' class="nein"':'')+'>'+_esc(f)+'</li>';}).join('')+'</ul>'+
           (p.key===_cur?'<a class="tk-cta tk-cta-cur" href="#" data-plan="'+p.key+'">\u2713 Dein aktueller Plan</a>':'<a class="tk-cta" href="#" data-plan="'+p.key+'">'+_esc(p.ctaText||((p.title||p.label)+' w\u00e4hlen'))+'</a>')+
           '<div class="tk-rip"><span class="bar"></span><span class="bp-txt">\u2708 Boarding Pass \u00b7 DP-0'+(i+1)+'</span></div>'+
         '</div>'+
@@ -232,6 +219,8 @@
       P+' .tk-feat{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-direction:column;gap:9px;flex:1}'+
       P+' .tk-feat li{font-size:13px;line-height:1.4;color:#3a352c;padding-left:22px;position:relative}'+
       P+" .tk-feat li::before{content:'\u2713';position:absolute;left:0;top:0;color:#2f8a58;font-weight:700}"+
+      P+" .tk-feat li.nein{color:#9a917e}"+P+" .tk-feat li.nein::before{content:'\u2013';color:#b9b19c}"+   /* landing-preise-2 */
+      P+" .tk-note .pm-erst{display:inline-block;font-weight:700;color:#1d6b42;background:rgba(63,165,108,.13);border:1px solid rgba(63,165,108,.38);border-radius:7px;padding:2px 7px;margin-bottom:3px}"+
       P+" .tk-cta{display:block;text-align:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;border-radius:11px;padding:13px 16px;border:1px solid #b8932f;color:#b8932f;cursor:pointer;transition:.16s}"+
       P+' .tk-cta:hover{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#221a06;border-color:transparent;font-weight:700}'+
       P+' .tk.best .tk-cta{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#221a06;border-color:transparent;font-weight:700}'+
@@ -704,7 +693,7 @@
       ['Marktpreisindikation / Monat','1','5','5','5'],
       ['Erweiterte Marktpreisindikation / Monat','\u2013','\u2013','5','5'],
       ['Wertermittlung nach ImmoWertV / Monat','\u2013','\u2013','\u2013','5'],
-      ['Nicht genutzte Abrufe bleiben erhalten','\u2013','\u2713','\u2713','\u2713'],
+      /* landing-preise-2 · „Nicht genutzte Abrufe bleiben erhalten“ ist raus: das Monatskontingent verfaellt (config.js v1296) */
       ['Bewertungen nachkaufen','\u2013','\u2713','\u2713','\u2713'],
       ['DealPilot Score (5 Faktoren)','\u2713','\u2713','\u2713','\u2713'],
       ['Investor Deal Score (24 KPIs)','Demo','\u2013','\u2713','\u2713'],
@@ -735,6 +724,7 @@
       ['Marktbericht-Import','\u2713','\u2713','\u2713','\u2713'],
       ['Excel-Import','\u2013','\u2713','\u2713','\u2713'],
       ['ViVi-Anbindung (Objektverwaltung)','\u2013','\u2013','\u2713','\u2713'],
+      ['Mit Claude und ChatGPT verbinden','\u2013','\u2013','\u2713','\u2713'],   /* landing-preise-2 · wie Landing (Migration 146, ab Investor) */
       ['API-Zugang','\u2013','\u2013','\u2013','\u2713']
     ];
     var h = '<div class="mx-wrap"><table class="mx"><thead><tr>' +
@@ -839,6 +829,17 @@
          mit dem rohen Attributwert — „19.99" statt „19,99". */
       if(period==='yearly'&&y&&(+y)>0){ if(b)b.textContent=_pnum(+y); if(per)per.textContent='/ Jahr'; }
       else { if(b)b.textContent=_pnum(+m); if(per)per.textContent=((+m)>0?'/ Monat':''); }
+      /* landing-preise-2 · Notiz unter dem Preis wie auf der Landing (preise-seite.js): monatlich „oder X € im Jahr“,
+         jährlich „entspricht X € im Monat“ und die echte Ersparnis, bei Investor jährlich der Rabatt im ersten Jahr,
+         aber nur, wenn das Backend für dieses Konto erstjahr_rabatt meldet (Neukunde, GET /subscription). */
+      var tk=pr.closest('.tk'), note=tk&&tk.querySelector('.tk-note'); if(!note||!((+m)>0)||!((+y)>0))return;
+      if(period!=='yearly'){ note.textContent='oder '+_pnum(+y)+' \u20ac im Jahr'; return; }
+      var E=window.DpErstjahr;
+      if(E&&STATE.erstjahr===true&&tk.getAttribute('data-plan')===E.PLAN&&Math.abs((+y)-E.JAHRESPREIS)<0.005){
+        note.innerHTML='<span class="pm-erst">'+_esc(E.text())+'</span>'; return;
+      }
+      var spar=Math.round(((+m)*12-(+y))*100)/100;
+      note.textContent='entspricht '+_pnum(Math.round((+y)/12*100)/100)+' \u20ac im Monat'+(spar>0?' \u00b7 du sparst '+_pnum(spar)+' \u20ac':'');
     });
   }
   function _mountPlanCards(){
@@ -998,7 +999,7 @@
         '<p class="dp-sub">Vom kostenlosen Testflug bis zum Profi-Cockpit f\u00fcr Sachverst\u00e4ndige. Jederzeit wechselbar, kein Abo-Kleingedrucktes.</p>' +
         '<div class="dp-toggle" role="tablist" aria-label="Abrechnungszeitraum">' +
           '<button type="button" class="dp-toggle-btn dp-on" data-period="monthly" aria-selected="true">Monatlich</button>' +
-          '<button type="button" class="dp-toggle-btn" data-period="yearly" aria-selected="false">Jährlich <span class="dp-toggle-save">~17 % gespart</span></button>' +
+          '<button type="button" class="dp-toggle-btn" data-period="yearly" aria-selected="false">Jährlich <span class="dp-toggle-save">1 Monat gratis</span></button>' +
         '</div>' +
       '</div>' +
 
@@ -1087,7 +1088,6 @@
         ['Marktpreisindikation / Monat',         '1', '5', '5', '5'],
         ['Erweiterte Marktpreisindikation / Monat', '–', '–', '5', '5'],
         ['Wertermittlung nach ImmoWertV / Monat', '–', '–', '–', '5'],
-        ['Nicht genutzte Abrufe bleiben erhalten', '–', '✓', '✓', '✓'],
         ['Bewertungen nachkaufen',               '–', '✓', '✓', '✓']
       ]},
       { cat: 'Analyse & Bewertung', items: [

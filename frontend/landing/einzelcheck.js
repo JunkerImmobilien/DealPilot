@@ -1655,7 +1655,7 @@
     seiten.push(D.seite(c, 'Fazit und nächster Schritt', fazitHtml + '<div class="block">' + D.abschnitt('Der nächste Schritt', 'Weiter in DealPilot', 'Steuer, Finanzierung, Restnutzungsdauer und Wertermittlung im Detail.')
       + '<ul><li>Objekt anlegen: Die Zahlen dieses Berichts übernimmt DealPilot beim Start über die Pakete der Startseite.</li>'
       + (an ? '<li>Anrechnung: Buchst du bis ' + D.esc(datum(an.bis)) + ' ein Paket, rechnet DealPilot ' + D.esc(dez(an.cents / 100, 2)) + ' € an. Code ' + D.esc(an.code) + '. ' + D.esc(KOMBI) + '</li>' : '')
-      + '<li>Kostenlos starten: vier Wochen voller Pro-Umfang ohne Zahlungsdaten, danach automatisch Free.</li></ul>'
+      + '<li>Kostenlos starten: vier Wochen voller Pro-Umfang, danach automatisch Free.</li></ul>'
       + '<p>' + D.esc(appBasis()) + '</p></div>'));
     seiten.push(D.seite(c, 'Quellen und Methodik', quellenHtml));
     /* einzelcheck-2 (Marcel 24.11.2026: „immer ganze Seiten … relativ abgehackt“): Überschrift nie allein am Seitenende,

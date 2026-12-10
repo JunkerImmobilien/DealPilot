@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="dp2-live.css?v=landing-strecke-4">
 <link rel="stylesheet" href="dp2-kern.css?v=landing-strecke-3">
 <link rel="stylesheet" href="partner-pakete.css?v=landing-start-1">
-<link rel="stylesheet" href="preise-seite.css?v=landing-preise-1"><!-- landing-preise-1 · Preisseite nach dem Vorbild ImmoMetrica --><!-- v3960 · Partner-Pakete Solo, Büro, Kanzlei, Netzwerk (löst den Teamplatz-Rechner v3947 ab) -->
+<link rel="stylesheet" href="preise-seite.css?v=landing-preise-2"><!-- landing-preise-1 · Preisseite nach dem Vorbild ImmoMetrica --><!-- v3960 · Partner-Pakete Solo, Büro, Kanzlei, Netzwerk (löst den Teamplatz-Rechner v3947 ab) -->
 <!-- landing-seo-7:schema-anfang · eine Entität (#organisation, #software, #website), erzeugt von scratchpad seo7/schema.cjs -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://dealpilot.immo/preise.html#webseite","url":"https://dealpilot.immo/preise.html","name":"Preise der Immobilien-Software ab 0 €","description":"Was DealPilot kostet: Free, Starter 19,99 €, Investor 34,99 € und Pro 49,99 € im Monat. Dazu Partner und Whitelabel und Kontingente zum Nachlegen.","inLanguage":"de","isPartOf":{"@id":"https://dealpilot.immo/#website"},"about":{"@id":"https://dealpilot.immo/#software"},"publisher":{"@id":"https://dealpilot.immo/#organisation"},"mainEntity":{"@id":"https://dealpilot.immo/#software"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"DealPilot","item":"https://dealpilot.immo/"},{"@type":"ListItem","position":2,"name":"Preise","item":"https://dealpilot.immo/preise.html"}]},{"@type":"SoftwareApplication","@id":"https://dealpilot.immo/#software","name":"DealPilot","alternateName":"Dealpilot","applicationCategory":"BusinessApplication","applicationSubCategory":"Software zur Immobilienanalyse","operatingSystem":"Web","url":"https://dealpilot.immo/","image":"https://dealpilot.immo/assets/og-dealpilot.jpg","inLanguage":"de","description":"Software zur Immobilienanalyse für Kapitalanleger: Rendite, Finanzierung, Cashflow vor und nach Steuer, Investor Deal Score und Wertindikation nach ImmoWertV mit amtlichen Daten der Gutachterausschüsse, Export für die Bank. Eine Software von Junker Solution.","publisher":{"@id":"https://dealpilot.immo/#organisation"},"provider":{"@id":"https://dealpilot.immo/#organisation"},"creator":{"@id":"https://dealpilot.immo/#organisation"},"featureList":["Rendite und Cashflow berechnen","Finanzierung und DSCR","Steuer mit AfA und Kaufpreisaufteilung","Investor Deal Score aus 24 Kennzahlen","Wertindikation nach ImmoWertV","Restnutzungsdauer nach Anlage 2 ImmoWertV","Exposé-Import","Portfolio-Cockpit","Bankexport"],"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"EUR","description":"1 Objekt, die ersten 4 Wochen mit vollem Pro-Umfang"},{"@type":"Offer","name":"Starter","price":"19.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"19.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Investor","price":"34.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"34.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Pro","price":"49.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"49.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Starter jährlich","price":"219","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"219","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Investor jährlich","price":"384","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"384","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Pro jährlich","price":"549","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"549","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Partner-Plan","price":"99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"99","priceCurrency":"EUR","unitCode":"MON"},"description":"Für Makler, Sachverständige, Steuerberater und Finanzierer, Kunden- und Teamplätze zubuchbar"}]},{"@type":"Organization","@id":"https://dealpilot.immo/#organisation","name":"Junker Solution","url":"https://dealpilot.immo/"}]}
@@ -112,7 +112,7 @@
   <div class="head ctr rv"><div class="eye ctr">Preise</div>
     <h1 class="preis-h1">Ein vermiedener Fehlkauf, <span class="ac">und DealPilot hat sich für Jahre bezahlt.</span></h1>
     <p>Drei Pakete für Investoren, dazu Partner und Whitelabel. Starte mit vier Wochen im vollen Pro-Umfang.</p></div>
-  <p class="cta-haken ctr pr1-haken"><span>4 Wochen voller Pro-Umfang</span><span>Endet automatisch in Free</span><span>Monatlich kündbar</span></p>
+  <p class="cta-haken ctr pr1-haken"><span>4 Wochen voller Pro-Umfang</span><span>Endet automatisch in Free</span><span data-pr1-nur-monat>Monatlich kündbar</span></p>
   <div class="pseg rv">
     <div class="seg" id="segArt">
       <button class="on" data-art="einzel">Einzelplatz</button>
@@ -170,6 +170,9 @@
         <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-04</b></div>
       </div>
   </div>
+  <!-- landing-preise-2 · Rabatt im ersten Jahr (Marcel 10.12.2026), nur Investor jährlich, nur das erste Abo. Zahlen aus
+       js/erstjahr-rabatt.js (preise-seite.js lädt sie), hier derselbe Satz als Rückfall (tools/erstjahr-rabatt-pruefen.mjs). -->
+  <p class="pr1-erstjahr" data-erstjahr data-plan="investor" data-erstes-jahr="299" data-jahrespreis="384" hidden><b>Investor jährlich:</b><span class="pr1-erstjahr-z" data-erstjahr-text>Im ersten Jahr 299 € statt 384 € · danach 384 € im Jahr</span><small>Gilt für dein erstes Abo. Monatlich ohne Rabatt.</small></p>
   <div class="pr1-frei rv">
     <p><b>Erst ausprobieren?</b> Kostenlos starten mit 1 Objekt. Die ersten 4 Wochen mit vollem Pro-Umfang, danach Free.</p>
     <a class="pr1-frei-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=free">Kostenlos starten</a>
@@ -191,7 +194,6 @@
           <div class="tk-stars">★</div>
           <div class="tk-tag">Einzelberater</div>
           <div class="tk-name">Solo</div>
-          <div class="tk-class">Economy</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
@@ -209,7 +211,6 @@
           <div class="tk-stars">★★</div>
           <div class="tk-tag">Kleines Büro</div>
           <div class="tk-name">Büro</div>
-          <div class="tk-class">Premium Economy</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
@@ -228,7 +229,6 @@
           <span class="tk-bs">★ Für Kanzleien</span>
           <div class="tk-tag">Kanzlei mit Team</div>
           <div class="tk-name">Kanzlei</div>
-          <div class="tk-class">Business</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
@@ -246,7 +246,6 @@
           <div class="tk-stars">★★★★</div>
           <div class="tk-tag">Viele Berater</div>
           <div class="tk-name">Netzwerk</div>
-          <div class="tk-class">First</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
@@ -347,9 +346,9 @@
            Landingpage auch angeben.“ Sperre im Backend: plans.features mcp_lesen/mcp_schreiben/mcp_pdf (Migration 146, services/mcpRechte.js). -->
       <p><b><a href="/claude-chatgpt.html" style="color:inherit">Mit Claude und ChatGPT verbinden</a>:</b> DealPilot für Claude und ChatGPT gibt es ab dem Paket Investor, auch in Pro und in den vier Wochen
         Testphase.</p>
-      <p><b>Bewertungen nachkaufen:</b> Ist das Monatskontingent aufgebraucht, lässt es sich
-        einmal nachkaufen, dieselbe Menge für ein Viertel des Monatsbeitrags. Starter
-        5 Bewertungen für 4,00 €, Investor 10 für 8,75 €, Pro 15 für 12,50 €.</p>
+      <p><b>Bewertungen nachkaufen:</b> Ist das Monatskontingent aufgebraucht, lässt sich
+        dieselbe Menge nachkaufen. Starter 5 Bewertungen für 4,00 €, Investor 10 für 8,75 €,
+        Pro 15 für 12,50 €. Das Monatskontingent verfällt zum Monatsende, Zugekauftes nie.</p>
       <p>Jedes neue Konto läuft die ersten vier Wochen als Pro, mit 5 Marktpreisindikationen,
         3 erweiterten und 1 Wertermittlung. Danach automatisch Free, ohne Kündigung. Nicht
         genutzte Bewertungen aus der Testphase verfallen.</p>
@@ -400,7 +399,7 @@
     <span class="sec-lb">KONTINGENT</span>
     <h2>Aufgebraucht? Einfach nachlegen.</h2>
     <p class="sec-sub">Dein Plan setzt das Kontingent jeden Monat neu. Wer in einem Monat
-      mehr braucht, legt nach. <b>zugekauftes Guthaben verfällt nie</b> und ist kein Abo.</p>
+      mehr braucht, legt nach. <b>Zugekauftes Guthaben verfällt nie</b> und ist kein Abo.</p>
   </div>
 
   <div class="nk-grid">
@@ -427,7 +426,7 @@
       <div class="nk-k">
         <span class="nk-name">Pro</span>
         <span class="nk-preis">12,50&nbsp;€</span>
-        <span class="nk-was">5 + 5 + 5 Wertermittlungen</span>
+        <span class="nk-was">5 Indikationen, 5 erweiterte, 5 Wertermittlungen</span>
         <span class="nk-wofuer">bis zur Wertermittlung nach ImmoWertV</span>
         <a class="nk-cta" href="https://app.dealpilot.immo/?register=1&amp;paket=pro">Nachlegen</a>
       </div>
@@ -491,9 +490,9 @@
   </div>
 </div></footer>
 
-<script src="dp2-inhalt.js?v=ki-frei-1"></script>
+<script src="dp2-inhalt.js?v=landing-preise-2"></script>
 <script src="partner-pakete.js?v=landing-partner-preise-1"></script>
-<script src="preise-seite.js?v=landing-preise-1"></script><!-- landing-preise-1 · Jahresnotiz und Ersparnis aus data-m/data-y --><!-- v3960 · Partner-Pakete: lädt js/kundenplatz-staffel.js und js/teamplatz-staffel.js vom App-Host, Buster dort (buster-ebenen-pruefen) -->
+<script src="preise-seite.js?v=landing-preise-2"></script><!-- landing-preise-1 · Jahresnotiz und Ersparnis aus data-m/data-y --><!-- v3960 · Partner-Pakete: lädt js/kundenplatz-staffel.js und js/teamplatz-staffel.js vom App-Host, Buster dort (buster-ebenen-pruefen) -->
 <script src="dp2.js?v=landing-seo-7"></script>
 <script src="landing-kopf.js?v=landing-kopf-e2-3"></script>
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->

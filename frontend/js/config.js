@@ -630,7 +630,7 @@ window.DealPilotConfig = (function() {
   var PAYMENT = {
     provider: 'manual',         // 'manual' | 'stripe' | 'mollie' | 'paddle'
     currency: 'EUR',
-    yearly_discount_label: '~17% gespart',  // Anzeigetext beim Toggle
+    yearly_discount_label: '1 Monat gratis',  // Anzeigetext beim Toggle. landing-preise-2: war „~17% gespart“, der Jahrespreis ist 11 Monatsbeitraege (8,5 bis 8,7 %)
     show_yearly_toggle: true,
     trial_days: 28              // v1185: vier Wochen Pro ab Registrierung
                                 // (vorher 7). Reine ANZEIGE-Wahrheit fuer

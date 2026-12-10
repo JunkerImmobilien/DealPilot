@@ -173,12 +173,14 @@
     ['Marktpreisindikation / Monat', '1', '5', '5', '5'],
     ['Erweiterte Marktpreisindikation / Monat', '-', '-', '5', '5'],
     ['Wertermittlung nach ImmoWertV / Monat', '-', '-', '-', '5'],
-    ['Nicht genutzte Abrufe bleiben erhalten', '-', '+', '+', '+'],
+    /* landing-preise-2 · „Nicht genutzte Abrufe bleiben erhalten“ ist raus (Marcel 10.12.2026: „das gibt es nicht“).
+       Das Monatskontingent verfaellt zum Monatsende (config.js v1296), nur Gekauftes bleibt. */
     ['Bewertungen nachkaufen', '-', '+', '+', '+'],
     ['DealPilot Score (5 Faktoren)', '+', '+', '+', '+'],
     ['Investor Deal Score (24 KPIs)', 'Demo', '-', '+', '+'],
     ['Boarding (Schnellprüfung)', '+', '+', '+', '+'],
-    ['Pilot-Analyse (KI)', 'vereinfacht', 'vereinfacht', 'Vollversion', 'Vollversion'],
+    ['Co-Pilot: Fragen am Tag', '10', '20', '50', '100'],   /* landing-preise-2 · config.js limits.copilot_tag, steht auf jeder Karte */
+    ['Pilot-Analyse (KI)', 'Demo', 'vereinfacht', 'Vollversion', 'Vollversion'],   /* landing-preise-2 · Free: config.js ai_analysis_tab 'full' als Demo (V159) */
     ['Pilot-Lagebewertung (KI)', '-', '+', '+', '+'],
     ['DealPilot Marktreport', '-', '+', '+', '+'],
     ['Deal-Aktion (Anfragen / Gutachten)', '+', '+', '+', '+'],
@@ -192,6 +194,7 @@
     ['AfA-Methoden', 'Demo', 'linear + § 7b', '+ degressiv', 'wie Investor'],
     ['Werbungskosten-Modul', 'Demo', '+', '+', '+'],
     ['Investment-PDF', 'Wasserzeichen', '+', '+', '+'],
+    ['Premium-PDF-Layouts', '-', '-', '-', '+'],   /* landing-preise-2 · config.js premium_pdf_layouts, steht auf der Pro-Karte */
     ['Werbungskosten-PDF', '-', '-', '+', '+'],
     ['Track-Record-PDF', 'Wasserzeichen', '-', '+', '+'],
     ['Eigenes Logo &amp; Footer im PDF', '-', '-', '+', '+'],
@@ -202,7 +205,7 @@
     ['Marktbericht-Import', '+', '+', '+', '+'],
     ['Excel-Import', '-', '+', '+', '+'],
     ['ViVi-Anbindung (Objektverwaltung)', '-', '-', '+', '+'],   /* v4350 · Marcel 24.11.2026: ab Investor */
-    ['Mit Claude verbinden (DealPilot für Claude)', '-', '-', '+', '+'],   /* v6380 ki-frei-1 · Marcel 07.12.2026: ab Investor (Migration 146) */
+    ['Mit Claude und ChatGPT verbinden', '-', '-', '+', '+'],   /* v6380 ki-frei-1 · Marcel 07.12.2026: ab Investor (Migration 146) */
     ['API-Zugang', '-', '-', '-', '+'],
     /* v1948 · "Migration & Setup-Service" ist raus. Marcel am 07.10.2026:
        "in der matrix unter pro den Migration & Setup-Service rausnehmen".
@@ -262,8 +265,8 @@
   });
 
   var SUB = {
-    einzel: 'Für private Investoren — ein Konto, deine Objekte.',
-    partner: 'Für Kanzleien, Maklerbüros und Finanzierer — deine Mandanten unter deiner Marke.',
+    einzel: 'Für private Investoren. Ein Konto, deine Objekte.',
+    partner: 'Für Kanzleien, Maklerbüros und Finanzierer. Deine Mandanten unter deiner Marke.',
   };
   function artSetzen(art) {
     var p = art === 'partner';

@@ -11,7 +11,7 @@
 <meta property="og:locale" content="de_DE">
 <meta property="og:url" content="https://dealpilot.immo/">
 <meta property="og:title" content="DealPilot · Immobilien-Investments prüfen statt schätzen">
-<meta property="og:description" content="Rendite, Cashflow, Steuer und ein amtlich begründeter Wert aus über 1 Million amtlichen Datenpunkten, mit bankfertiger Unterlage. 4 Wochen Pro kostenlos, ohne Zahlungsdaten.">
+<meta property="og:description" content="Rendite, Cashflow, Steuer und ein amtlich begründeter Wert aus über 1 Million amtlichen Datenpunkten, mit bankfertiger Unterlage. 4 Wochen Pro kostenlos.">
 <meta property="og:image" content="https://dealpilot.immo/assets/og-dealpilot.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="DealPilot · Immobilien-Investmentanalyse">
@@ -57,6 +57,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <link rel="stylesheet" href="partner.css?v=landing-einheit-1"><!-- landing-partner-1 · Abschnitt #fuer-partner -->
 <link rel="stylesheet" href="dp2-module.css?v=landing-module-2">
 <link rel="stylesheet" href="dp2-kern.css?v=landing-strecke-3">
+<link rel="stylesheet" href="preise-seite.css?v=landing-preise-2"><!-- landing-preise-2 · Preisteaser im Aufbau der Preisseite -->
 <link rel="stylesheet" href="dp2-dealcheck.css?v=einzelcheck-2">
 <link rel="stylesheet" href="dp2-dealcheck-d3.css?v=landing-dealcheck-d3-1">
 <link rel="stylesheet" href="landing-deal-sprung.css?v=landing-deal-sprung-1">
@@ -100,7 +101,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      Hier steht deshalb, was DealPilot ausmacht - keine Telefonnummer,
      kein Verweis auf das Buero. ══════════════════════════════════════ -->
 <div class="tb"><div class="wrap">
-  <span class="pkt"><i></i>4 WOCHEN PRO, OHNE ZAHLUNGSDATEN</span>
+  <span class="pkt"><i></i>4 WOCHEN VOLLER PRO-UMFANG</span>
   <span class="pkt"><i></i>MONATLICH KÜNDBAR</span>
   <span class="pkt hidemid"><i></i>KEINE BEWERTUNG VERFÄLLT</span>
   <div class="rechts">
@@ -176,7 +177,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       </div>
       <!-- landing-kern-1 · was am Knopf zugesagt wird, steht im Code: config.js PAYMENT.trial_days 28, plan_trials läuft
            automatisch aus (subscriptionService TR7-trial), danach Free ohne Kündigung -->
-      <p class="cta-haken"><span>Deal-Check ohne Anmeldung</span><span>Keine Zahlungsdaten</span><span>4 Wochen voller Pro-Umfang</span></p>
+      <p class="cta-haken"><span>Deal-Check ohne Anmeldung</span><span>4 Wochen voller Pro-Umfang</span></p>
       <!-- landing-start-1 · Marcel 10.12.2026: im Hero die Million zeigen. Zahl über data-umfang wie in #daten
            (tools/datenumfang-messen.mjs statisch, landing-zahlen.js live), gemessen 1.100.814. -->
       <p class="hero-amtlich"><span class="ha-p" aria-hidden="true"></span><b data-umfang="amtlich_rund_gross">Über 1,1 Millionen</b> amtliche Datenpunkte<span class="ha-z">Herkunft je Wert</span></p>
@@ -265,91 +266,77 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 
 <!-- ══ PREISE (kompakt) ═══════════════════════════════════════════════
      landing-kern-1 · Marcel 11.11.2026: „Die Preisstufen müssen auf die Startseite und schnell zu finden sein."
-     Gleiches Markup wie auf preise.html (.tkg/.tk-price[data-m]), damit Jahrespreis-Umschalter und
-     promo-erstflug.js (Rabatt aus Stripe) hier genauso greifen. Partner, Kontingent, Matrix: preise.html. -->
+     landing-preise-2 · Marcel 10.12.2026: Aufbau wie preise.html (landing-preise-1): Nutzen-Überschrift, Vertrauensleiste,
+     drei Karten Starter, Investor (Mitte, „Beliebtestes Paket“), Pro, Free als Zeile darunter, ein Name je Paket.
+     Gleiches Markup und dieselben Dateien wie preise.html (preise-seite.css, preise-seite.js, dp2-inhalt.js preise()),
+     damit Jahrespreis-Umschalter, „1 Monat gratis“, Rabatt im ersten Jahr und promo-erstflug.js hier genauso greifen.
+     Die Zeile mit den vier Verweisen darunter bleibt (Marcel: „aber dass hier lassen“). -->
 <section class="sec sec-dark tarif-kompakt" id="pricing"><div class="wrap">
   <div class="head ctr rv"><div class="eye ctr">Preise</div>
-    <h2>Vier Pakete. <span class="ac">Ab 0 €.</span></h2></div>
+    <h2 class="preis-h1">Ein vermiedener Fehlkauf, <span class="ac">und DealPilot hat sich für Jahre bezahlt.</span></h2>
+    <p>Drei Pakete für Investoren, dazu Partner und Whitelabel. Starte mit vier Wochen im vollen Pro-Umfang.</p></div>
+  <p class="cta-haken ctr pr1-haken"><span>4 Wochen voller Pro-Umfang</span><span>Endet automatisch in Free</span><span data-pr1-nur-monat>Monatlich kündbar</span></p>
   <div class="pseg rv">
     <div class="seg" id="segZeit">
       <button class="on" data-zeit="m">Monatlich</button>
-      <button data-zeit="j">Jährlich<span class="spar">−17 %</span></button>
+      <button data-zeit="j">Jährlich<span class="spar" data-pr1-spar>1 Monat gratis</span></button>
     </div>
   </div>
 
-  <div class="ebox" id="boxEinzel"><div class="tkg">
-      <div class="tk rv">
-        <div class="tk-stub">
-          <div class="tk-stars">★</div>
-          <div class="tk-tag">Einstieg · Testflug</div>
-          <div class="tk-name">Free</div>
-          <div class="tk-class">Economy</div>
-        </div>
-        <div class="tkperf"></div>
-        <div class="tk-body">
-          <div class="tk-price"><b>0</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note">4 Wochen Pro · keine Kreditkarte</div>
-          <div class="tk-ker"><span>◗</span>4 Wochen Pro&nbsp;·&nbsp;dann 1&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>1 Objekt</li><li>4 Wochen voller Pro-Umfang</li><li>Co-Pilot: 10 Fragen am Tag</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=free">Kostenlos starten</a>
-        </div>
-        <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-01</b></div>
-      </div>
-      <div class="tk rv">
+  <div class="ebox" id="boxEinzel"><div class="tkg pr1-g">
+      <div class="tk rv" data-plan="starter">
         <div class="tk-stub">
           <div class="tk-stars">★★</div>
-          <div class="tk-tag">Privat-Investor</div>
           <div class="tk-name">Starter</div>
-          <div class="tk-class">Premium Economy</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
           <div class="tk-price" data-m="19.99" data-y="219"><b>19,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="21">oder 219 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>5 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>5 Objekte</li><li>Investment-PDF ohne Wasserzeichen</li><li>Co-Pilot: 20 Fragen am Tag</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=starter">Starter wählen</a>
+          <div class="tk-note pr1-note">oder 219 € im Jahr</div>
+          <ul class="tk-feat pr1-feat"><li>5 Objekte</li><li>5 Bewertungen im Monat</li><li>Investment-PDF ohne Wasserzeichen</li><li>Co-Pilot: 20 Fragen am Tag</li><li class="nein">Claude und ChatGPT ab Investor</li></ul>
+          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=starter">Starter wählen</a>
         </div>
         <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-02</b></div>
       </div>
-      <div class="tk best rv">
+      <div class="tk best rv" data-plan="investor">
         <div class="tk-stub">
           <div class="tk-stars">★★★</div>
-          <span class="tk-bs">★ Bestseller</span>
-          <div class="tk-tag">Aktiver Investor</div>
+          <span class="tk-bs">★ Beliebtestes Paket</span>
           <div class="tk-name">Investor</div>
-          <div class="tk-class">Business</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
           <div class="tk-price" data-m="34.99" data-y="384"><b>34,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="36">oder 384 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>10 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>25 Objekte</li><li>Investor Deal Score (24 KPIs)</li><li>Track-Record-PDF · Bankexport</li><li><a href="/claude-chatgpt.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Mit Claude und ChatGPT verbinden</a></li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=investor">Investor wählen</a>
+          <div class="tk-note pr1-note">oder 384 € im Jahr</div>
+          <ul class="tk-feat pr1-feat"><li>25 Objekte</li><li>10 Bewertungen im Monat</li><li>Investment-PDF mit eigenem Logo und Bankexport</li><li>Co-Pilot: 50 Fragen am Tag</li><li><a href="/claude-chatgpt.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Mit Claude und ChatGPT verbinden</a></li></ul>
+          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=investor">Investor wählen</a>
         </div>
         <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-03</b></div>
       </div>
-      <div class="tk rv">
+      <div class="tk rv" data-plan="pro">
         <div class="tk-stub">
           <div class="tk-stars">★★★★</div>
-          <div class="tk-tag">Profi</div>
           <div class="tk-name">Pro</div>
-          <div class="tk-class">First</div>
         </div>
         <div class="tkperf"></div>
         <div class="tk-body">
           <div class="tk-price" data-m="49.99" data-y="549"><b>49,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="51">oder 549 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>15 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>Unbegrenzte Objekte</li><li>Alle Investor-Funktionen</li><li>API-Zugang</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=pro">Pro wählen</a>
+          <div class="tk-note pr1-note">oder 549 € im Jahr</div>
+          <ul class="tk-feat pr1-feat"><li>Unbegrenzt Objekte</li><li>15 Bewertungen im Monat, davon 5 Wertermittlungen nach ImmoWertV</li><li>Premium-PDF-Layouts und Rohdatenexport</li><li>Co-Pilot: 100 Fragen am Tag</li><li>Claude und ChatGPT, dazu API-Zugang</li></ul>
+          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=pro">Pro wählen</a>
         </div>
         <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-04</b></div>
       </div>
-  </div></div>
+  </div>
+  <!-- landing-preise-2 · Rabatt im ersten Jahr (Marcel 10.12.2026), nur Investor jährlich, nur das erste Abo. Zahlen aus
+       js/erstjahr-rabatt.js (preise-seite.js lädt sie), hier derselbe Satz als Rückfall (tools/erstjahr-rabatt-pruefen.mjs). -->
+  <p class="pr1-erstjahr" data-erstjahr data-plan="investor" data-erstes-jahr="299" data-jahrespreis="384" hidden><b>Investor jährlich:</b><span class="pr1-erstjahr-z" data-erstjahr-text>Im ersten Jahr 299 € statt 384 € · danach 384 € im Jahr</span><small>Gilt für dein erstes Abo. Monatlich ohne Rabatt.</small></p>
+  <div class="pr1-frei rv">
+    <p><b>Erst ausprobieren?</b> Kostenlos starten mit 1 Objekt. Die ersten 4 Wochen mit vollem Pro-Umfang, danach Free.</p>
+    <a class="pr1-frei-cta" href="https://app.dealpilot.immo/?register=1&amp;plan=free">Kostenlos starten</a>
+  </div>
+  </div>
   <div class="tarif-mehr">
-    <p class="cta-haken ctr"><span>Keine Zahlungsdaten</span><span>4 Wochen voller Pro-Umfang</span><span>Danach automatisch Free, ohne Kündigung</span></p>
     <p class="tarif-links"><a href="preise.html">Alle Leistungen der Pakete</a><a href="preise.html#feature-matrix">Cockpit-Matrix</a>
       <a href="preise.html#partner-plan">Partner &amp; Whitelabel</a><a href="preise.html#nachkauf">Kontingent nachlegen</a></p>
   </div>
@@ -512,7 +499,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
   <div class="dp-strecke-fuss" id="features">
     <!-- landing-handy-1 · Marcel 22.11.2026 (IMG_2054): die sechs Verweise standen hier als lange Liste. Sie bleiben fuer die Suche erreichbar, jetzt im Fuss unter „Ratgeber“. -->
     <div class="dp-strecke-cta"><a class="btn-p" href="https://app.dealpilot.immo/?register=1">Kostenlos einchecken →</a>
-      <span>Keine Zahlungsdaten · 4 Wochen voller Pro-Umfang · danach automatisch Free, ohne Kündigung</span></div>
+      <span>4 Wochen voller Pro-Umfang · danach automatisch Free, ohne Kündigung</span></div>
   </div>
 </div></section>
 
@@ -733,7 +720,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       <h2>Bereit für den Take-off?</h2>
       <p>Dein Cockpit ist startklar. Kein Bauchgefühl mehr. Ab jetzt fliegst du nach Flugdaten.</p>
     </div>
-    <div><a class="btn-p" href="https://app.dealpilot.immo/?register=1">Kostenlos starten →</a><p class="cta-haken"><span>Keine Zahlungsdaten</span><span>4 Wochen voller Pro-Umfang</span><span>Danach automatisch Free, ohne Kündigung</span></p></div>
+    <div><a class="btn-p" href="https://app.dealpilot.immo/?register=1">Kostenlos starten →</a><p class="cta-haken"><span>4 Wochen voller Pro-Umfang</span><span>Danach automatisch Free, ohne Kündigung</span></p></div>
   </div>
 </div>
 
@@ -765,7 +752,8 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 
 
 <script src="dp2-daten.js?v=landing-deal-sprung-1"></script>
-<script src="dp2-inhalt.js?v=ki-frei-1"></script>
+<script src="dp2-inhalt.js?v=landing-preise-2"></script>
+<script src="preise-seite.js?v=landing-preise-2"></script><!-- landing-preise-2 · Jahresnotiz, 1 Monat gratis, Rabatt im ersten Jahr (wie preise.html) -->
 <script src="dp2-module.js?v=landing-module-2"></script>
 <!-- dp2-ablauf.js abgeloest durch demo-wechsel.js (v1588) -->
 <script src="dp2.js?v=landing-seo-7"></script>

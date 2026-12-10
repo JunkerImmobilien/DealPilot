@@ -57,7 +57,10 @@ const config = {
   stripe: {
     secretKey: process.env.STRIPE_SECRET_KEY || '',
     publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',
-    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || ''
+    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
+    /* landing-preise-2 · Rabatt im ersten Jahr (Investor jaehrlich, Neukunden), services/erstjahrRabatt.js.
+       Coupon angelegt von tools/stripe-erstjahr-coupon-anlegen.mjs (je Stripe-Konto). 'aus' schaltet ihn ab. */
+    couponErstjahr: process.env.STRIPE_COUPON_ERSTJAHR || 'dp_investor_erstjahr_85'
   },
 
   // OpenAI (optional - server-side proxy for KI-Analyse with web search)

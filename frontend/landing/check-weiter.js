@@ -130,7 +130,7 @@
     return '<button type="button" class="cw-zur" data-cw="zurueck"><span aria-hidden="true">←</span> Zurück zum Ergebnis</button>'
       + '<p class="cw-eye">In DealPilot weiter rechnen</p>'
       + '<h3 class="cw-titel">Konto anlegen und den ' + was + ' mitnehmen</h3>'
-      + '<p class="cw-sub">Deine Zahlen kommen als Objekt in dein Konto. Dort rechnest du Steuer, Finanzierung und Wert im Detail. <b>4 Wochen Pro kostenlos, ohne Zahlungsdaten.</b></p>'
+      + '<p class="cw-sub">Deine Zahlen kommen als Objekt in dein Konto. Dort rechnest du Steuer, Finanzierung und Wert im Detail. <b>4 Wochen voller Pro-Umfang, kostenlos.</b></p>'
       + '<div class="cw-reiter" role="tablist" aria-label="Registrieren oder anmelden">'
       +   '<button type="button" role="tab" aria-selected="true" data-cw-reiter="neu">Neu registrieren</button>'
       +   '<button type="button" role="tab" aria-selected="false" data-cw-reiter="konto">Ich habe ein Konto</button></div>'
