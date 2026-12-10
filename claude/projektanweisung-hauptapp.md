@@ -47292,6 +47292,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Rest:** keiner.
 
 
+### v7280 · Connector: Hausbild statt Lagekarte, Angebotsmieten kostenlos (10.12.2026, nur Staging)
+
+**Was:** `wohnung_bewerten` zeigt das Bild vom Haus (Objektfoto, Foto aus den Unterlagen bzw. dem Exposé, neues Modul `services/mcp/hausbild.js`), sonst die Lagekarte; Angebotsmieten kostenlos in der Vergleichstabelle (mb-Route `/markt/angebotsmiete`, protokolliert wie im Bericht). · **Commit:** fca2e86ff, 85b802689 (als v7270), 17518df4c (Umbenennung v7280), a10612304 (Frontend-Konstanten). · **Nachweis:** mcp-bewertung-pruefen 113 grün (Abschnitt L mit Gegenproben), markt-messung-pruefen 37 grün, akquise-ablauf 185, Live Staging SERVER_VERSION 7280, Habighorst Hausbild, Herford 7,31 €/m² aus 69 Angeboten. Der Server hatte fremde lokale Änderungen in `frontend/landing/` (8 Dateien): deploy-staging brach ab, ausgerollt per `git merge --ff-only` (keine Überschneidung) und `up -d --build backend mb-backend`, die fremden Änderungen blieben unberührt. · **Rest:** Exposé-Foto am echten Vorgang abnehmen, Rücklage-Anteil bewusst nicht gebaut.
+
 ### v7260 · Connector: Sonderumlage und Hausgeld aus den Unterlagen ins Objekt (09.12.2026, nur Staging)
 - **Was:** Sonderumlagen aus WEG-Protokoll/Wirtschaftsplan über die Kette der App (`dokument-import.js` `sonderumlagenAus` → `sonderumlage.js` `uebernehmen`, wörtlich gespiegelt, `services/mcp/sonderumlageKette.js`) ins Feld `weg_su`, alt/neu mit Fundstelle in der Rückfrage von `einlesen_uebernehmen`, `akquise_anlegen`, `quickcheck_uebernehmen`. Hausgeld laut Wirtschaftsplan über `DokumentImport.abgleich` in `hg_ul`/`hg_nul`/`weg_r`, nur leere Felder, Quick-Check-Ansatz bleibt bei Widerspruch (Unterlage als Hinweis). Rücklagenstand und Hausgeld im Mittel aus dem Protokoll nur Hinweis.
 - **Commit:** b09d5ae1a, Ausrollen aus sauberem Worktree (RC 0), Backend neu gebaut, SERVER_VERSION 7260.
