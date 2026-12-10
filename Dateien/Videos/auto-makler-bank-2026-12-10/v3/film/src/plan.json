@@ -1,0 +1,364 @@
+{
+ "_": "Zeitplan „Vom Auto bis zur Bank“ v3: Szene, Dauer s, Sprechtakes [take, Einsatz s, Untertitel im Bild, Sprecher], Geräusch, Platz (KI-Clip mit Marcel), reaktion = Marcel als Bild-im-Bild neben der Ansicht. Marcel: Stimmklon, Wortlaut in Drehbuch.md. Maklerin: Helena, Bank: Alistair (Higgsfield elevenlabs_v4, Vorlagestimmen). Keine Musik.",
+ "texte": {
+  "mist": "Ach Mist, gar nicht vorbereitet. Und gleich schon der Besichtigungstermin. Mal schnell im DealPilot die Unterlagen prüfen.",
+  "sprach": "Mach mir mal schnell einen Quick-Check von dem Objekt und sag mir, welches Potenzial es hat, welchen Zielkaufpreis ich anstreben sollte und welche Argumente ich bei der Besichtigung bringen kann.",
+  "m1": "Gut begründet. Dann bekommen Sie den Zuschlag.",
+  "b1": "Möglich. Wenn der Wert dann steht, bewerten wir neu.",
+  "v11": "Vom Auto bis zur Bank. Mit DealPilot.",
+  "t8": "Erst prüfen, dann boarden. Mehr auf www.dealpilot.immo.",
+  "tr": "Fassade und Fenster kommen 2027, 63.400 Euro Sonderumlage. Die Rücklage reicht dafür nicht, dazu zwei schwere Baulasten und eine leere Wohnung. Mit dem Bestand gerechnet: 864.000 Euro.",
+  "bk": "Im Zielbild liegt der Ertragswert bei 1.035.000 Euro. Wäre dann eine Nachbeleihung möglich?",
+  "unt": "Okay, im WEG-Protokoll steht eine Sonderumlage für Fassade und Fenster, 63.400 Euro, fällig 2027. Die Rücklage ist dünn, und es gibt zwei schwere Baulasten.",
+  "qc": "Beim Angebotspreis von 1,09 Millionen ist der Deal kritisch. 23 Punkte, nur vier Prozent brutto.",
+  "mpi": "Dazu die Marktpreisindikation: 765.000 Euro, Spanne 685.000 bis 915.000.",
+  "mie": "Im Bestand kann ich bei zwei Wohnungen sofort erhöhen, und die leere Wohnung bringt bei Neuvermietung mehr.",
+  "mb3": "Und der Marktbericht Stufe 3: vorläufiger Ertragswert 940.000 Euro, nach ImmoWertV.",
+  "pb": "Marktpreisindikation 765.000, Ertragswert 940.000. Ich rechne mit dem Bestand, B-Lage, sechs Prozent. Mein Zielkaufpreis: 864.000.",
+  "uk": "Sonderumlage 63.400 Euro, und zwei schwere Baulasten.",
+  "pk": "Mein Zielkaufpreis: 864.000 Euro."
+ },
+ "vorschlaege": {
+  "treppe": null,
+  "bank": null
+ },
+ "plaetze": {
+  "auto": {
+   "clip": "m-auto.mp4",
+   "titel": "Marcel im Auto vor dem Haus",
+   "bild": "Fahrersitz, Blick durch die Seitenscheibe auf das MFH (Baujahr 1996, Staffelgeschoss, Flachdach), die Maklerin geht hinein. Kennzeichen nicht lesbar."
+  },
+  "tippen": {
+   "clip": "m-tippen.mp4",
+   "titel": "Marcel tippt aufs Handy",
+   "bild": "Nahaufnahme im Auto, Daumen auf dem Display, Display abgewandt."
+  },
+  "mund": {
+   "clip": "m-mund.mp4",
+   "titel": "Handy vor dem Mund",
+   "bild": "Marcel hält das Handy zum Mund und tippt sichtbar auf das Mikrofon."
+  },
+  "treppe": {
+   "clip": "m-treppe.mp4",
+   "rate": 0.87,
+   "titel": "Treppenhaus mit der Maklerin",
+   "bild": "Marcel und die Maklerin auf dem Treppenabsatz, er zeigt aufs Handy."
+  },
+  "zuschlag": {
+   "clip": "m-zuschlag.mp4",
+   "ab": 0.6,
+   "rate": 1,
+   "titel": "Zuschlag",
+   "bild": "Handschlag mit der Maklerin in der leeren Wohnung."
+  },
+  "bank": {
+   "clip": "m-bank.mp4",
+   "titel": "Bei der Bank",
+   "bild": "Marcel am Tisch mit dem Bankberater, Investment Case aufgeschlagen."
+  },
+  "aussteigen": {
+   "clip": "c-aussteigen-1.mp4",
+   "titel": "Marcel steigt aus",
+   "bild": "Steigt aus, schließt die Tür, Blick zum Haus."
+  },
+  "rUnterlagen": {
+   "clip": "c-reaktion1-2.mp4",
+   "rate": 0.8,
+   "titel": "Marcel liest",
+   "bild": "Im Auto, liest auf dem Handy, Display abgewandt."
+  },
+  "rQuick": {
+   "clip": "c-reaktion2-2.mp4",
+   "rate": 0.85,
+   "titel": "Marcel runzelt die Stirn",
+   "bild": "Durch die Frontscheibe, liest, schaut auf, nickt."
+  },
+  "rMpi": {
+   "clip": "m-tippen.mp4",
+   "titel": "Marcel tippt",
+   "bild": "Daumen auf dem Display, Display abgewandt."
+  },
+  "rMiete": {
+   "clip": "c-reaktion1-1.mp4",
+   "ab": 5,
+   "rate": 0.75,
+   "titel": "Marcel lächelt",
+   "bild": "Im Auto, nickt, lächelt."
+  },
+  "rStufe3": {
+   "clip": "c-reaktion2-2.mp4",
+   "ab": 4.5,
+   "titel": "Marcel nickt",
+   "bild": "Schaut zum Haus, nickt."
+  },
+  "treppeNah": {
+   "clip": "c-treppenah-1.mp4",
+   "titel": "Marcel spricht im Treppenhaus",
+   "bild": "Nahaufnahme, spricht zur Maklerin."
+  },
+  "bankNah": {
+   "clip": "c-banknah-1.mp4",
+   "titel": "Marcel spricht in der Bank",
+   "bild": "Nahaufnahme, erklärt mit offener Hand."
+  },
+  "bankHoert": {
+   "clip": "c-bankhoert-1.mp4",
+   "titel": "Marcel hört dem Berater zu",
+   "bild": "Hört zu, nickt, lächelt, Schulter des Beraters im Vordergrund."
+  }
+ },
+ "lang": [
+  {
+   "id": "start",
+   "s": 1.8
+  },
+  {
+   "id": "auto",
+   "s": 7.6,
+   "toene": [
+    [
+     "mist",
+     0.4,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "hochladen",
+   "s": 4.6,
+   "sfx": "auto"
+  },
+  {
+   "id": "sprach",
+   "s": 11.4,
+   "toene": [
+    [
+     "sprach",
+     0.9,
+     false
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "unterlagen",
+   "s": 12.0,
+   "toene": [
+    [
+     "unt",
+     0.6,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "quick",
+   "s": 7.4,
+   "toene": [
+    [
+     "qc",
+     0.5,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "mpi",
+   "s": 8.8,
+   "toene": [
+    [
+     "mpi",
+     0.5,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "miete",
+   "s": 6.6,
+   "toene": [
+    [
+     "mie",
+     0.5,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "stufe3",
+   "s": 7.4,
+   "toene": [
+    [
+     "mb3",
+     0.5,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "preisband",
+   "s": 13.0,
+   "toene": [
+    [
+     "pb",
+     0.5,
+     true
+    ]
+   ]
+  },
+  {
+   "id": "aussteigen",
+   "s": 4.4,
+   "sfx": "strasse"
+  },
+  {
+   "id": "treppe",
+   "s": 17.2,
+   "toene": [
+    [
+     "tr",
+     0.4,
+     true
+    ]
+   ],
+   "sfx": "treppe"
+  },
+  {
+   "id": "zuschlag",
+   "s": 3.6,
+   "toene": [
+    [
+     "m1",
+     0.4,
+     true,
+     "MAKLERIN"
+    ]
+   ],
+   "sfx": "wohnung"
+  },
+  {
+   "id": "bank",
+   "s": 12.4,
+   "toene": [
+    [
+     "bk",
+     0.3,
+     true
+    ],
+    [
+     "b1",
+     8.3,
+     true,
+     "BANK"
+    ]
+   ],
+   "sfx": "buero"
+  },
+  {
+   "id": "schluss",
+   "s": 3.3,
+   "toene": [
+    [
+     "v11",
+     0.1,
+     false
+    ]
+   ]
+  },
+  {
+   "id": "outro",
+   "s": 6.2,
+   "toene": [
+    [
+     "t8",
+     0.7,
+     false
+    ]
+   ]
+  }
+ ],
+ "anzeige": [
+  {
+   "id": "autoHook",
+   "s": 2.6,
+   "toene": [
+    [
+     "mist",
+     0.3,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "unterlagenKurz",
+   "s": 5.6,
+   "toene": [
+    [
+     "uk",
+     0.4,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "quickKurz",
+   "s": 7.2,
+   "toene": [
+    [
+     "qc",
+     0.4,
+     true
+    ]
+   ],
+   "sfx": "auto"
+  },
+  {
+   "id": "preisband",
+   "s": 4.2,
+   "toene": [
+    [
+     "pk",
+     0.4,
+     true
+    ]
+   ]
+  },
+  {
+   "id": "zuschlag",
+   "s": 3.6,
+   "toene": [
+    [
+     "m1",
+     0.4,
+     true,
+     "MAKLERIN"
+    ]
+   ],
+   "sfx": "wohnung"
+  },
+  {
+   "id": "bankKurz",
+   "s": 3.6,
+   "sfx": "buero"
+  },
+  {
+   "id": "outro",
+   "s": 5.2,
+   "toene": [
+    [
+     "t8",
+     0.3,
+     false
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+// Werbefilm „Vom Auto bis zur Bank“ v3 (10.12.2026). NEU in v3: Marktbericht Stufe 3, Bericht 709 (Staging, Testkonto, Objekt 2026-044,
+//   ablauf-v3b.cjs): vorläufiger Ertragswert 940.000 € (1.815 €/m², führend Ertragswert, LZS Stufe A, BRW 245 €/m² zum 1.1.2026).
+//   Er ersetzt im ganzen Film den Ertragswert heute (v2: 920.000 € aus dem Investment Case). Zielbild 1.035.000 € bleibt aus dem Investment Case
+//   (andere Größe, im Bild so beschriftet). Die Marktpreisindikation im Film bleibt Bericht 708 (765.000 €), die von 709 kommt nicht ins Bild.
+// Aus v2: Ein Haus durchgehend: Beispielobjekt Lindenallee 14, 32049 Herford, fiktive
+// Testunterlagen (15 PDFs). Alle Zahlen aus dem echten Connector auf Staging (Testkonto videoreihe@video-demo.dealpilot.test, Lage B,
+// Renditeziel 6 %), Läufe mit lauf-echt.cjs (Rohdaten: G:\…\v2\arbeit\connector\). Nichts geschätzt, nichts gerechnet außer der Anzeige.
+//
+// Lauf 2 (11:55, ablauf-v2b.cjs, Kaufpreis 1.090.000 €): quickcheck_auswertung 23 · Kritisch, Bruttorendite 4,0 %, Zielkaufpreis mit Miete heute
+//   732.000 €, Zielkaufpreis Bestand (zulässige Miete in 3 Jahren 4.323 €) 864.000 €. mietpotenzial_objekt: Wohnungen 1 und 4 jetzt verlangbar,
+//   wirksam ab 03/2027, Kappung 20 % in 3 Jahren, keine Mietpreisbremse. Marktpreisindikation Bericht 708: 765.000 € (685.000 bis 915.000 €).
+// Lauf 3 (13:15, ablauf-v2c.cjs, nur lesend): objekt_zielbild Objekt 2026-044 nach v7380: Ist 3.660 €, Soll 3.723 € ab 03/2027, Zielbild 4.387,12 €.
+// Lauf 4 (13:16, ablauf-v2c.cjs, Unterlagen neu hochgeladen, v7390): akquise_expose mit Ansicht „Unterlagen geprüft“: 15 offene Risiken (2 hoch),
+//   Sonderumlage Fassade und Fenster 63.400 € in 2 Raten 2027, Rücklage 5.060 € (31.05.2026), voraussichtlich 10.660 € (31.12.2026), 4 Baulasten
+//   (2 schwer), Flachdach erledigt 28.05.2026 (91.240 €), Grundschuld nur Hinweis.
+// Lauf 5 (13:20, ablauf-v2d.cjs, nur lesend): quickcheck_auswertung beim Zuschlag 864.000 €: Darlehen 864.000 € (100 %), Eigenkapital 98.582 €
+//   für die Nebenkosten (11,41 %), Zins 4,65 %, Tilgung 1,5 %. Score 29 · Kritisch, DSCR 0,70 (Bestand in 3 Jahren 0,84).
+// Investment Case (pdf_erstellen art investment, Lauf 1): Ertragswert je Stufe S. 8: Ist 920.000 €, Soll 935.000 €, Zielbild 1.035.000 €.
+export const D = {
+  adresse: 'Lindenallee 14, 32049 Herford',
+  kurz: 'LINDENALLEE 14',
+  angebot: '1.090.000 €',
+  zielkaufpreis: '864.000 €',
+  zuschlag: '864.000 €',
+  score: 23, stufe: 'KRITISCH',
+  sprach: 'Mach mir mal schnell einen Quick-Check von dem Objekt und sag mir, welches Potenzial es hat, welchen Zielkaufpreis ich anstreben sollte und welche Argumente ich bei der Besichtigung bringen kann.',
+  botschaft: 'Ich rechne mit dem Bestand. B-Lage, 6 % Ziel, das ergibt 864.000 €.',
+  dateien: ['Exposé', 'Mietaufstellung', 'Grundbuchauszug', 'Teilungserklärung', 'Energieausweis und Flurkarte', 'WEG-Protokoll 2024', 'WEG-Protokoll 2025',
+    'Wirtschaftsplan 2026', 'Baulastenauskunft', 'Marktbericht', 'Mietvertrag WE 1', 'Mietvertrag WE 3', 'Mietvertrag WE 6', 'WEG-Protokoll 2026', 'Wirtschaftsplan 2027'],
+};
+
+// Argumente im Treppenhaus, alle aus „Unterlagen geprüft“ (Lauf 4) bzw. dem Quick-Check (Lauf 2)
+export const ARGUMENTE = [
+  { t: 'Zielkaufpreis', w: '864.000 €', gold: true },
+  { t: 'Sonderumlage Fassade und Fenster', w: '63.400 € · 2027' },
+  { t: 'Rücklage', w: '5.060 €' },
+  { t: 'Baulasten', w: '2 schwer' },
+  { t: 'Wohnung 5', w: 'leer' },
+];
+
+// Bankgespräch: Ertragswert heute aus Bericht 709 (Stufe 3), Zielbild aus dem Investment Case S. 8, objekt_zielbild (Miete), Lauf 5 (Finanzierung beim Zuschlag)
+export const BANK = {
+  ankauf: '864.000 €',
+  bestand: '940.000 €', zielbild: '1.035.000 €',
+  miete: { ist: 3660, soll: 3723, ziel: 4387 },
+  darlehen: '864.000 €', eigenkapital: '98.582 €', zins: '4,65 %',
+};

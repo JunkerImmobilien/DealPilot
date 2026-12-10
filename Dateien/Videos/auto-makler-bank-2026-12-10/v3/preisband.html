@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- preisband.html (10.12.2026) · Werbefilm v3 (Ertragswert aus dem Marktbericht Stufe 3, Bericht 709; mit ?f=45 eigenes Layout 1080×1350 für die Anzeige 4:5, damit oben nichts angeschnitten ist). Vorher v2: Preisband Lindenallee 14 mit den echten Zahlen aus dem Connector (Staging, Testkonto, Lage B, Ziel 6 %).
+     Standbild zur Abstimmung, bevor der Film geschnitten wird. Zahlen nur hier eintragen, Herkunft in Drehbuch.md. -->
+<html lang="de"><head><meta charset="utf-8"><style>
+@font-face{font-family:SG;src:url('SpaceGrotesk-Bold.ttf')}@font-face{font-family:IN;src:url('Inter-Medium.ttf')}@font-face{font-family:JB;src:url('JetBrainsMono-Medium.ttf')}
+html,body{margin:0;width:1080px;height:1920px;background:#050505;color:#FDFCFA;font-family:IN}
+body{background:radial-gradient(ellipse 70% 40% at 50% 28%,rgba(201,168,76,.14),rgba(201,168,76,0) 70%),#050505;position:relative}
+.k{position:absolute;top:150px;width:100%;text-align:center;font-family:JB;font-size:24px;letter-spacing:7px;color:#C9A84C}
+.h{position:absolute;top:220px;width:100%;text-align:center;font-family:SG;font-size:70px;line-height:1.05;letter-spacing:-.03em}
+.h span{color:#E8CC7A}
+.achse{position:absolute;left:110px;width:860px;top:820px;height:12px;border-radius:6px;background:rgba(255,255,255,.08)}
+.band{position:absolute;top:820px;height:12px;border-radius:6px}
+.pin{position:absolute;width:240px;margin-left:-120px;text-align:center}
+.pin b{display:block;font-family:SG;font-size:38px}.pin i{display:block;font-style:normal;font-family:JB;font-size:17px;letter-spacing:2px;color:#A8A196;margin-top:4px}
+.st{width:3px;height:40px;margin:8px auto;background:currentColor}
+.f{position:absolute;left:60px;right:60px;top:1488px;text-align:center;font-size:19px;line-height:1.4;color:#A8A196;background:rgba(5,5,5,.72);border-radius:12px;padding:8px 14px}
+.bsp{position:absolute;top:1250px;left:110px;right:110px;font-size:27px;line-height:1.4;color:#A8A196;text-align:center}
+.bsp em{font-style:normal;color:#FDFCFA}
+.q,.q body{height:1350px}.q .k{top:46px}.q .h{top:104px}.q .bsp{top:1040px}.q .f{top:1236px}
+</style></head><body>
+<script>if(location.search.indexOf('f=45')>=0)document.documentElement.className='q';</script>
+<div class="k">PREIS · BEISPIELOBJEKT LINDENALLEE 14</div>
+<div class="h">Verhandelt wird<br><span>vom Zielkaufpreis aus.</span></div>
+<div class="achse"></div>
+<script>
+const V=document.documentElement.className==='q'?-190:0;document.querySelector('.achse').style.top=(820+V)+'px';
+const MIN=650000,MAX=1130000,L=110,W=860,x=v=>L+(v-MIN)/(MAX-MIN)*W;
+const eu=v=>v.toLocaleString('de-DE')+' €';
+const add=(h)=>document.body.insertAdjacentHTML('beforeend',h);
+/* Spanne der Marktpreisindikation */
+add(`<div class="band" style="top:${820+V}px;left:${x(685000)}px;width:${x(915000)-x(685000)}px;background:rgba(168,161,150,.35)"></div>`);
+add(`<div class="band" style="top:${820+V}px;left:${x(864000)}px;width:${x(940000)-x(864000)}px;background:#3FA56C"></div>`);
+const oben=(v,f,t,u,top)=>add(`<div class="pin" style="left:${x(v)}px;top:${top+V}px;color:${f}"><b>${eu(v)}</b><i>${t}</i>${u?`<i>${u}</i>`:''}<div class="st"></div></div>`);
+const unten=(v,f,t,u,top)=>add(`<div class="pin" style="left:${x(v)}px;top:${top+V}px;color:${f}"><div class="st"></div><b>${eu(v)}</b><i>${t}</i>${u?`<i>${u}</i>`:''}</div>`);
+oben(765000,'#A8A196','MARKTPREIS-','INDIKATION',620);
+oben(1090000,'#D8564C','ANGEBOT','',660);
+unten(864000,'#E8CC7A','ZIELKAUFPREIS','BESTAND, 6 %',860);
+unten(940000,'#3FA56C','ERTRAGSWERT','STUFE 3',1040);
+unten(732000,'#6F685C','ZIEL MIT','MIETE HEUTE',1040);
+</script>
+<!-- v3: der Satz unter dem Band („Angebot 1.090.000 € …“) entfällt, Marcel spricht ihn (Take pb), und dort stehen die Untertitel -->
+<div class="f">Werte aus DealPilot für das Beispielobjekt (Lage B, Ziel 6 % brutto). Zielkaufpreis ist ein Verhandlungsrahmen, kein Wert. Marktpreisindikation und Ertragswert indikativ, kein Gutachten.</div>
+</body></html>
