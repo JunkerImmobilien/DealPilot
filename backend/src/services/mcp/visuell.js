@@ -579,6 +579,12 @@ async function quickcheck_uebernehmen(ctx, a) {
   /* v7250 · gehaltene Werte des Akquise-Vorgangs: weitere Felder aus den Unterlagen, die Eckdaten des Quick-Checks bleiben */
   let g = null;
   const vg = a.akquise_vorgang || a.einlesen_vorgang;   /* v7310 · auch der Vorgang aus unterlagen_hochladen */
+  /* v7370 · Marcel 10.12.2026: „wenn man es übernimmt das normale der ist zustand übernommen wird“. Mit Mieterliste im Vorgang wird
+     die Miete ohne Neuvermietung der leeren Wohnung übernommen (qcMieten.istAus, auch wenn Claude die Miete nach „Neu rechnen“
+     schickt), und die Wohnungen gehen mit Ist und Leerstand als _mfh.einheiten mit (Format der App, unterlagen.js einheitenAus). */
+  let istV = null;
+  if (vg) { try { istV = await require('./qcMieten').istFuerUebernahme(ctx, vg, Number(String(a.nettokaltmiete_monat).replace(',', '.'))); } catch (e) { istV = null; } }
+  if (istV && istV.korrigiert && istV.monat > 0) qcF.nkm = String(istV.monat).replace('.', ',');
   if (vg) { try { g = await require('./akquise').gehalteneWerte(ctx.userId, vg, qcF, qcF.nul_sonst != null ? 'immer' : a.hausgeld_monat, { einlesen: !a.akquise_vorgang }); } catch (e) { g = null; } }
   const felder = Object.assign({}, g ? g.uebernehmen : {}, qcF);
   const ausUnterlagen = g && g.liste.length ? g.liste : undefined, abweichend = g && g.abweichend.length ? g.abweichend : undefined;
@@ -589,8 +595,13 @@ async function quickcheck_uebernehmen(ctx, a) {
   let zwDateien = [];
   if (a.akquise_vorgang) zwDateien = await require('./dokumente').vorgangDateien(ctx.userId, a.akquise_vorgang).catch(() => []);
   const ablageText = zwDateien.length ? zwDateien.length + ' Datei(en) aus dem Zwischenspeicher gehen in die Ablage des neuen Objekts, Ordner nach Art und Jahr' : undefined;
+  const artO = String(felder.objart || '').toUpperCase();
+  const einheitenIst = istV && istV.einheiten && istV.einheiten.length && !/^(ETW|EFH|DHH|RH)$/.test(artO) ? istV.einheiten : null;   /* wie object-actions.js: ETW/EFH ohne Einheiten */
+  const istText = { miete: istV && istV.korrigiert ? istV.text : undefined,
+    wohnungen: einheitenIst ? einheitenIst.length + ' Wohnungen aus der Mieterliste mit heutiger Miete' + (istV.leer ? ', ' + istV.leer + ' leer (bleibt leer)' : '') : undefined };
   if (a.bestaetigt !== true) {
-    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder, aus_unterlagen: ausUnterlagen, abweichend_in_unterlagen: abweichend, sonderumlagen: suZeigen, hausgeld_hinweise: hgHinweise, ablage: ablageText,
+    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder, ist_zustand: istText.miete || istText.wohnungen ? istText : undefined,
+      aus_unterlagen: ausUnterlagen, abweichend_in_unterlagen: abweichend, sonderumlagen: suZeigen, hausgeld_hinweise: hgHinweise, ablage: ablageText,
       regel: g ? 'Eckdaten aus dem Quick-Check bleiben, weitere Felder aus den Unterlagen mit Fundstelle (alt leer, neu laut Unterlage).' : undefined,
       hinweis: 'Noch NICHTS angelegt. Frag den Nutzer, ob DealPilot mit diesen Feldern ein neues Objekt anlegen soll, und rufe erst nach seinem Ja '
         + 'quickcheck_uebernehmen mit denselben Angaben und bestaetigt:true auf. Prozentangaben zur Bewirtschaftung werden nicht übernommen.' };
@@ -604,12 +615,21 @@ async function quickcheck_uebernehmen(ctx, a) {
     try { await require('../../db/pool').query("UPDATE objects SET data = COALESCE(data, '{}'::jsonb) || jsonb_build_object('weg_su', $3::text), version = version + 1, updated_at = NOW() WHERE id = $1 AND user_id = $2",
       [e.id, ctx.userId, su.weg_su_neu]); suGeschrieben = su.neu; } catch (err) { suGeschrieben = { fehler: 'Sonderumlagen nicht gespeichert' }; }
   }
+  let wohnungenGeschrieben;
+  if (e.ok && e.id && einheitenIst) {   /* v7370 · Ist je Wohnung, ins Feld _mfh wie die App (storage.js lädt es als window._dpMfh) */
+    try { await require('../../db/pool').query("UPDATE objects SET data = COALESCE(data, '{}'::jsonb) || jsonb_build_object('_mfh', $3::jsonb), version = version + 1, updated_at = NOW() WHERE id = $1 AND user_id = $2",
+      [e.id, ctx.userId, JSON.stringify({ einheiten: einheitenIst, gebaeude: {} })]); wohnungenGeschrieben = istText.wohnungen; } catch (err) { wohnungenGeschrieben = 'Wohnungen nicht gespeichert'; }
+  }
   let abgelegt;
   if (e.ok && e.id && zwDateien.length) {
     try { const ins = await require('./dokumente').dateienInsObjekt(ctx.userId, zwDateien, e.id); abgelegt = { dateien: ins.abgelegt, fehler: ins.fehler.length ? ins.fehler : undefined };
       await require('./dokumente').vorgangUebernommen(ctx.userId, a.akquise_vorgang, e.id); } catch (err) { abgelegt = { fehler: ['Ablage nicht möglich'] }; }
   }
-  return Object.assign({ art: 'aktion', aktion: 'angelegt', aus_unterlagen: ausUnterlagen, sonderumlagen: suGeschrieben, hausgeld_hinweise: hgHinweise, abgelegt: abgelegt }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
+  return Object.assign({ art: 'aktion', aktion: 'angelegt', aus_unterlagen: ausUnterlagen, sonderumlagen: suGeschrieben, hausgeld_hinweise: hgHinweise, abgelegt: abgelegt,
+    ist_zustand: istText.miete || wohnungenGeschrieben ? { miete: istText.miete, wohnungen: wohnungenGeschrieben } : undefined }, e,
+    e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt'),
+      /* v7370 · Zielbild als eigener Schritt mit eigener Rückfrage */
+      naechster_schritt: { werkzeug: 'zielbild_festlegen', arguments: { id: e.id }, frage: 'Soll ich für das neue Objekt Soll und Zielbild festlegen (Bestand als Soll, Neuvermietung als Zielbild)? Zuerst zeige ich dir den Vorschlag.' } } : {});
 }
 
 async function quickcheck_zuordnen(ctx, a) {

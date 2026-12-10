@@ -305,6 +305,29 @@ button:disabled{opacity:.55;cursor:default}
 
   /* ── Hauptansicht ── */
   var GROSS = {};
+  /* v7370 · Szenarien: Ist heute, Bestand (möglich mit den heutigen Mietern), Neuvermietung (denkbar). Zahlen wörtlich aus dem Ergebnis,
+     jede Spalte mit ihrer Herkunft. Score und Urteil bleiben beim Ist. */
+  function szenarien(z) {
+    if (!z || !z.ist) return '';
+    var sp = [z.ist, z.bestand, z.neuvermietung].filter(function (x) { return x && !x.entfaellt; });
+    var cfF = function (x) { return x == null ? '' : '<span style="color:' + (x < 0 ? 'var(--rot,#B8625C)' : 'var(--gruen,#3FA56C)') + '">' + esc(eu(x)) + '</span>'; };
+    var zeile = function (t, f, fett) { return '<tr' + (fett ? ' style="font-weight:700"' : '') + '><td>' + esc(t) + '</td>' + sp.map(function (x) { return '<td style="text-align:right">' + f(x) + '</td>'; }).join('') + '</tr>'; };
+    var zk = function (x, k) { return x.art === 'ist' || !x.zielkaufpreis || x.zielkaufpreis[k] == null ? '' : esc(eu(x.zielkaufpreis[k])); };
+    var h = '<table class="tab" style="width:100%;font-size:12.5px"><tr><th></th>' + sp.map(function (x) { return '<th style="text-align:right">' + esc(x.titel) + (x.zeitpunkt ? '<br><small>' + esc(x.zeitpunkt) + '</small>' : '') + '</th>'; }).join('') + '</tr>'
+      + zeile('Miete im Monat', function (x) { return esc(eu(x.miete_monat)) + (x.plus_pct ? '<br><small>+' + esc(zl(x.plus_pct, 1)) + ' %</small>' : ''); }, true)
+      + zeile('Cashflow im Monat', function (x) { return cfF(x.cashflow_monat); })
+      + zeile('Bruttorendite', function (x) { return esc(pc(x.bruttorendite_pct)); })
+      + zeile('DSCR', function (x) { return x.dscr == null ? '' : esc(zl(x.dscr)); })
+      + zeile('Zielkaufpreis Rendite-Ziel', function (x) { return zk(x, 'rendite_ziel'); })
+      + zeile('Kaufpreis für Cashflow null', function (x) { return zk(x, 'cashflow_null'); })
+      + (z.ertragswert && z.ertragswert.enthalten ? zeile('Ertragswert (Potenzial)', function (x) { return x.ertragswert == null ? '' : esc(eu(x.ertragswert)); }) : '')
+      + '</table>';
+    h += '<ul class="l" style="margin-top:8px">' + sp.filter(function (x) { return x.herkunft; }).map(function (x) { return '<li><b>' + esc(x.titel) + ':</b> ' + esc(x.herkunft) + '</li>'; }).join('')
+      + (z.neuvermietung && z.neuvermietung.entfaellt ? '<li><b>' + esc(z.neuvermietung.titel) + ':</b> entfällt. ' + esc(z.neuvermietung.grund) + '</li>' : '') + '</ul>';
+    h += '<p class="fuss">' + esc(z.ertragswert ? z.ertragswert.text : '') + ' ' + esc(z.score_bleibt) + '</p>'
+      + (z.hochrechnung ? '<p class="fuss">' + esc(z.hochrechnung) + '</p>' : '') + '<p class="fuss" style="color:var(--tx)">' + esc(z.uebernehmen) + '</p>';
+    return h;
+  }
   function zeigen(e) {
     if (!e || typeof e !== 'object') return;
     stand.e = e;
@@ -322,7 +345,8 @@ button:disabled{opacity:.55;cursor:default}
       cf: ['Cashflow im Jahr', function (g) { return cashflowJahr(k.cashflow_teile_jahr, g); }],
       kpi: ['Kennzahlen', function () { return kennzahlen(k); }],
       pc: ['Dafür und dagegen', function () { return dafuerDagegen(e); }],
-      herk: ['So gerechnet', function () { return herkunft(e); }]   /* v7300 */
+      herk: ['So gerechnet', function () { return herkunft(e); }],   /* v7300 */
+      szen: ['Szenarien · was mit der Miete möglich ist', function () { return szenarien(e.szenarien) + (e.ist_beim_uebernehmen && e.ist_beim_uebernehmen.text ? '<p class="fuss" style="color:var(--tx)">' + esc(e.ist_beim_uebernehmen.text) + '</p>' : ''); }]   /* v7370 */
     };
     var lk = s.lageklasse;
     var h = kopfzeile(e)
@@ -336,6 +360,7 @@ button:disabled{opacity:.55;cursor:default}
       + karte('cf', 'Cashflow im Jahr', GROSS.cf[1](false))
       + karte('miete', 'Angesetzte Miete', GROSS.miete[1](), e.mietpotenzial ? '' : 'zwei')
       + (e.mietpotenzial ? karte('pot', 'Mietpotenzial', GROSS.pot[1](false)) : '')
+      + (e.szenarien ? karte('szen', GROSS.szen[0], GROSS.szen[1](), 'breit') : '')   /* v7370 */
       + karte('pc', 'Dafür und dagegen', GROSS.pc[1](), e.mietpotenzial ? '' : '')
       + karte('kpi', 'Kennzahlen', GROSS.kpi[1](), 'breit')
       + karte('ann', 'Annahmen', annahmen(e), 'breit', true)

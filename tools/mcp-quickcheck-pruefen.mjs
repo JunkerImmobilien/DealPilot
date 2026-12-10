@@ -283,9 +283,146 @@ for (const f of REF.faelle) {
   /* Ansicht: So gerechnet nennt die Zielrendite */
   const RR = await rpc('resources/read', { uri: QC.UI_URI });
   const html = RR.result && RR.result.contents && RR.result.contents[0].text;
-  ok(!!html && /e\.zielrendite && e\.zielrendite\.text/.test(html) && /Zielrendite<\/div>/.test(html) && QC.UI_URI.indexOf('v7340') > 0,
+  ok(!!html && /e\.zielrendite && e\.zielrendite\.text/.test(html) && /Zielrendite<\/div>/.test(html) && /v7\d\d0/.test(QC.UI_URI),
     'v7340 Karte „So gerechnet“ zeigt die Zielrendite mit Herkunft (' + QC.UI_URI + ')');
+  ok(!!html && /function szenarien\(z\)/.test(html) && /karte\('szen'/.test(html) && /e\.ist_beim_uebernehmen/.test(html) && QC.UI_URI.indexOf('v7370') > 0,
+    'v7370 Ansicht: Karte Szenarien (Ist, Bestand, Neuvermietung) mit Herkunft je Spalte und Hinweis zum Übernehmen (' + QC.UI_URI + ')');
   QC._setzeDeps(Object.assign({}, basisDeps, { profil: async () => PROFIL }));
+}
+
+/* ── 7 · v7370 · Szenarien Bestand und Neuvermietung, Ist beim Übernehmen, Zielbild festlegen ──
+   Marcel 10.12.2026: „bewerten … mit dem bestand was möglich ist und was bei neuvermietung möglich ist und wenn man es übernimmt das normale
+   der ist zustand übernommen wird … das zielbild definieren“. Szenarien rechnen mit denselben Kernen wie das Ist (Gegenprobe: ein eigener
+   Quick-Check mit der Miete des Szenarios liefert dieselben Kennzahlen), übernommen wird das Ist, das Zielbild landet in den Feldern der App. */
+{
+  const basisDeps = { profil: async () => PROFIL, bauzins: async () => null, ags: async (plz) => REF.ags[plz] || null,
+    mietspiegel: async (uid, q) => REF.mietspiegel[q.ags] || null, faktorOhne: async () => null };
+  QC._setzeDeps(Object.assign({}, basisDeps));
+  for (const fi of [0, 3]) {
+    const f = REF.faelle[fi], args = argumente(f.inputs);
+    const r = await ruf('quickcheck_auswertung', args), e = r.structuredContent, z = e.szenarien;
+    ok(!!z && z.ist.miete_monat === args.nettokaltmiete_monat && z.ist.cashflow_monat === Math.round(e.kennzahlen.cashflow_monat) && schemaFehler(eintrag.outputSchema, e).length === 0,
+      'v7370 ' + f.name + ': Szenario Ist == Eingabe und Kennzahlen, outputSchema passt' + (z ? ' (Ist ' + z.ist.miete_monat + ', Bestand ' + z.bestand.miete_monat + ', Neuvermietung ' + (z.neuvermietung.entfaellt ? 'entfällt' : z.neuvermietung.miete_monat) + ')' : ''));
+    if (!z) continue;
+    /* derselbe Kern: Quick-Check mit der Miete des Szenarios → gleiche Kennzahlen */
+    for (const k of ['bestand', 'neuvermietung']) {
+      const s = z[k]; if (!s || s.entfaellt) continue;
+      const g = (await ruf('quickcheck_auswertung', Object.assign({}, args, { nettokaltmiete_monat: s.miete_monat }))).structuredContent;
+      ok(Math.round(g.kennzahlen.cashflow_monat) === s.cashflow_monat && Math.abs(g.kennzahlen.bruttorendite_pct - s.bruttorendite_pct) < 0.011 && (g.kennzahlen.dscr == null ? s.dscr == null : Math.abs(g.kennzahlen.dscr - s.dscr) < 0.006) && JSON.stringify(Object.keys(s)).indexOf("score") < 0,
+        'v7370 ' + f.name + ', ' + s.titel + ': Cashflow ' + s.cashflow_monat + ', Bruttorendite ' + s.bruttorendite_pct + ', DSCR ' + s.dscr + ' == Quick-Check mit ' + s.miete_monat + ' €');
+    }
+    ok(z.bestand.miete_monat >= z.ist.miete_monat && (z.neuvermietung.entfaellt || z.neuvermietung.miete_monat > z.bestand.miete_monat)
+      && (z.bestand.miete_monat === z.ist.miete_monat || z.bestand.cashflow_monat !== z.ist.cashflow_monat),
+      'v7370 ' + f.name + ': Ist ≤ Bestand < Neuvermietung, mehr Miete ändert den Cashflow (Gegenprobe gegen „nur kopiert“)');
+    const z2 = e.zielkaufpreis && e.zielkaufpreis.zweite_stufe;
+    ok(!z2 || z.bestand.zielkaufpreis.rendite_ziel === z2.betrag, 'v7370 ' + f.name + ': Rendite-Ziel im Szenario Bestand == Zielkaufpreis Stufe 2 (' + (z2 ? z2.betrag : 'keine Stufe 2') + ')');
+    ok(/Szenarien: was mit der Miete möglich ist/.test(r.content[0].text) && !/[–;]/.test(z.score_bleibt + z.ertragswert.text + z.uebernehmen + (z.bestand.herkunft || '') + (z.neuvermietung.herkunft || z.neuvermietung.grund || '')),
+      'v7370 ' + f.name + ': Szenarien im Text, Kundentext ohne Gedankenstrich und Semikolon');
+    ok(z.ertragswert.enthalten === false && /Ohne gespeichertes Objekt/.test(z.ertragswert.text), 'v7370 ' + f.name + ': ohne Objekt kein Ertragswert je Szenario, mit Grund');
+  }
+  /* mit Mieterliste (Leerstand): Bestand = Summe der Tabelle, Neuvermietung = alle Einheiten */
+  const W = { quelle: 'mietleiter', bestand: { ist_monat: 3660, zulaessig_monat: 3723, flaeche_m2: 446, wohnungen: 7 },
+    leer: [{ nr: '5', wfl_m2: 72, satz_qm: 8.34, monat: 600.48 }], bremse_gilt: false, alle_neu_monat: 4500 };
+  const ID = '93800b77-99c1-4764-9123-dd90343c22fa';
+  const aO = Object.assign(argumente(REF.faelle[0].inputs), { objekt_id: ID, nettokaltmiete_monat: 3660 });
+  const POT = { zusammenfassung: { stand: '2026-12-01', stufen: { bestand: { ertragswert: 610000 }, mieterhoehung: { ertragswert: 640000 }, zielbild: { ertragswert: 700000 } }, neuvermietung: { wert: 690000 } } };
+  QC._setzeDeps(Object.assign({}, basisDeps, { mietenObjekt: async () => W,
+    objektVerkehrswert: async () => ({ gefunden: true, objektnummer: '2026-0001', vw: null, potenzial: QC._potenzialGespeichert({ _potenzial: POT }) }) }));
+  const eW = (await ruf('quickcheck_auswertung', aO)).structuredContent, zW = eW.szenarien;
+  const tW = eW.mietpotenzial && eW.mietpotenzial.teile;
+  ok(!!zW && !!tW && Math.round(zW.bestand.miete_monat) === Math.round(tW.gesamt.in_drei_jahren_monat + (eW.miete && eW.miete.zusatz_monat || 0)) && Math.round(zW.neuvermietung.miete_monat) === Math.round(4500 + (eW.miete && eW.miete.zusatz_monat || 0)),
+    'v7370 mit Mieterliste: Bestand == Tabelle zusammen (' + (zW && zW.bestand.miete_monat) + '), Neuvermietung == alle Einheiten (' + (zW && zW.neuvermietung.miete_monat) + ')');
+  ok(!!zW && zW.ertragswert.enthalten && zW.ist.ertragswert === 610000 && zW.bestand.ertragswert === 640000 && zW.neuvermietung.ertragswert === 690000 && /01\.12\.2026/.test(zW.ertragswert.text),
+    'v7370 Ertragswert je Szenario aus der gespeicherten Potenzialanalyse (Bestand 610.000, Mieterhöhung 640.000, Neuvermietung 690.000, Stand 01.12.2026)');
+  ok(QC._potenzialGespeichert({}) === null && QC._potenzialGespeichert({ _potenzial: JSON.stringify({ zusammenfassung: { stufen: { bestand: {} }, ertragswert_gesperrt: true } }) }).gesperrt === true,
+    'v7370 Gegenprobe: ohne Potenzialanalyse kein Ertragswert, gesperrt bleibt gesperrt');
+
+  /* Ist beim Übernehmen: nach „Neu rechnen“ (3.660 + 600,48) übernimmt der Quick-Check das Ist */
+  const QM = require(B('services/mcp/qcMieten.js'));
+  const i1 = QM.istAus(4260.48, 3660, 600.48), i2 = QM.istAus(3660, 3660, 600.48), i3 = QM.istAus(3800, 3660, 600.48), i4 = QM.istAus(4400.48, 3660, 600.48);
+  ok(i1.korrigiert && i1.monat === 3660 && !i2.korrigiert && i2.monat === 3660 && !i3.korrigiert && i3.monat === 3800 && i4.korrigiert && i4.monat === 3800 && !/[–;]/.test(i1.text),
+    'v7370 istAus: 4.260,48 → 3.660 (korrigiert), 3.660 bleibt, 3.800 mit Stellplatz bleibt, 4.400,48 → 3.800 (Stellplatz bleibt drin)');
+  const aV = Object.assign(argumente(REF.faelle[0].inputs), { einlesen_vorgang: '11111111-2222-4333-8444-555555555555' });
+  const mvStub = (nkm) => ({ gelesen: true, vorgang: aV.einlesen_vorgang, wohnungen: 8, vermietet: 7, leer: 1, ist_monat: 3660, leerstand: [], teile: W, ist_uebernahme: QM.istAus(nkm, 3660, 600.48) });
+  QC._setzeDeps(Object.assign({}, basisDeps, { mietenVorgang: async (c, id, x) => mvStub(x.nettokaltmiete_monat), baulastenVorgang: async () => null }));
+  const uN = (await ruf('quickcheck_auswertung', Object.assign({}, aV, { nettokaltmiete_monat: 4260.48 }))).structuredContent;
+  const uI = (await ruf('quickcheck_auswertung', Object.assign({}, aV, { nettokaltmiete_monat: 3660 }))).structuredContent;
+  ok(uN.uebernehmen_argumente.nettokaltmiete_monat === 3660 && uN.ist_beim_uebernehmen && uN.ist_beim_uebernehmen.korrigiert && uN.eingaben.nettokaltmiete_monat === 4260.48,
+    'v7370 nach „Neu rechnen“: gerechnet mit 4.260,48, uebernehmen_argumente mit dem Ist 3.660, Hinweis ist_beim_uebernehmen');
+  ok(uI.uebernehmen_argumente.nettokaltmiete_monat === 3660 && !uI.ist_beim_uebernehmen, 'v7370 Gegenprobe: mit dem Ist gerechnet, nichts korrigiert');
+  /* quickcheck_uebernehmen: auch wenn Claude die Miete mit Neuvermietung schickt, steht in der Rückfrage das Ist und die Wohnungen gehen mit */
+  const altIst = QM.istFuerUebernahme;
+  const EINH = [{ nr: '1', wfl: '60', ist: '500', status: 'vermietet' }, { nr: '5', wfl: '72', status: 'leer' }];
+  QM.istFuerUebernahme = async (c, vg, nkm) => Object.assign(QM.istAus(nkm, 3660, 600.48), { ist_liste_monat: 3660, vermietet: 7, leer: 1, einheiten: EINH });
+  const POOLalt = POOL._q; let schrieb = 0;
+  POOL._q = async (sql) => { if (/^\s*(INSERT\s+INTO\s+objects|UPDATE\s+objects)\b/i.test(sql)) schrieb++; return { rowCount: 0, rows: [] }; };
+  const uM = (await ruf('quickcheck_uebernehmen', Object.assign({}, uN.uebernehmen_argumente, { nettokaltmiete_monat: 4260.48, objektart: 'MFH' }))).structuredContent || {};
+  const uE = (await ruf('quickcheck_uebernehmen', Object.assign({}, uN.uebernehmen_argumente, { nettokaltmiete_monat: 3660, objektart: 'ETW' }))).structuredContent || {};
+  POOL._q = POOLalt; QM.istFuerUebernahme = altIst;
+  const fM = uM.vorschau ? uM.vorschau.felder || (uM.vorschau.ergebnis && uM.vorschau.ergebnis.felder) : uM.felder;
+  const txt = JSON.stringify(uM);
+  ok(schrieb === 0 && /"nkm":"3660"/.test(txt) && !/"nkm":"4260/.test(txt) && /2 Wohnungen aus der Mieterliste mit heutiger Miete, 1 leer/.test(txt) && /enthält die Neuvermietung der leeren Wohnung/.test(txt),
+    'v7370 quickcheck_uebernehmen (Rückfrage) mit 4.260,48: Feld nkm 3.660, Wohnungen mit Ist und Leerstand, nichts geschrieben') || console.log('        ' + txt.slice(0, 600));
+  ok(!/Wohnungen aus der Mieterliste/.test(JSON.stringify(uE)) && /"nkm":"3660"/.test(JSON.stringify(uE)), 'v7370 Gegenprobe ETW: keine Einheiten (wie die App), Miete bleibt');
+
+  /* einlesen_uebernehmen: Wohnungen mit Ist und Leerstand aus der Mieterliste, nie in ETW/EFH und nie über erfasste Einheiten */
+  const DAT = [{ typ: 'mietaufstellung', einheiten_liste: [{ nr: 'WE 1', wfl_m2: 60, kaltmiete_eur: 500, status: 'vermietet' }, { nr: '2', wfl_m2: 72, status: 'leer' }, { nr: 'S1', nutzung: 'Stellplatz', kaltmiete_eur: 40 }] }];
+  const eF = QM.einheitenFuerUebernahme(DAT, 'MFH', null);
+  ok(!!eF && eF.length === 2 && eF[0].nr === '1' && eF[0].ist === '500' && eF[1].status === 'leer' && !eF[1].ist && QM.einheitenFuerUebernahme(DAT, 'ETW', null) === null
+    && QM.einheitenFuerUebernahme(DAT, 'MFH', { _mfh: { einheiten: [{ nr: '1' }] } }) === null && /einheitenFuerUebernahme\(e\.dateien/.test(fs.readFileSync(B('services/mcp/dokumente.js'), 'utf8')),
+    'v7370 einlesen_uebernehmen: Wohnungen mit Ist und Leerstand (Stellplatz nicht), Gegenproben ETW und schon erfasste Einheiten');
+  /* Zielbild festlegen: Vorschlag aus der Mietleiter, geschrieben in die Felder der App */
+  const ZB = require(B('services/mcp/zielbild.js'));
+  const OID = 'aaaaaaaa-1111-4111-8111-111111111111';
+  const DATA = { str: 'Musterweg', hnr: '1', plz: '33602', ort: 'Bielefeld', objart: 'MFH', nkm: '950',
+    _mfh: { einheiten: [{ nr: '1', wfl: '60', ist: '500', status: 'vermietet' }, { nr: '2', wfl: '72', status: 'leer' }, { nr: '3', wfl: '50', ist: '450', status: 'vermietet', mv_art: 'staffel' }], gebaeude: {} } };
+  const ZEILEN = [{ index: 0, nr: '1', status: 'vermietet', art: 'wohnen', wfl_m2: 60, ist_monat: 500, zulaessig: { monat: 575, wirksam_ab: '2027-03', grund: 'kappung' }, ziel: { qm: 10.5, monat: 630, herkunft: 'Vergleichsmiete plus 10 %' } },
+    { index: 1, nr: '2', status: 'leer', art: 'wohnen', wfl_m2: 72, ist_monat: 0, zulaessig: {}, ziel: { qm: 9.9, monat: 712.8 } },
+    { index: 2, nr: '3', status: 'vermietet', art: 'wohnen', wfl_m2: 50, ist_monat: 450, zulaessig: { monat: 450, grund: 'vertrag', text: 'Staffelmiete – der Vertrag bestimmt' }, ziel: { qm: 10, monat: 500 } }];
+  let geschrieben = null, ver = 3;
+  ZB._setzeDeps({ rechnen: async () => ({ o: { id: OID, objektnummer: '2026-0099', version: ver, data: JSON.parse(JSON.stringify(DATA)) }, zeilen: ZEILEN, mfh: true }),
+    query: async (sql, p) => { if (/^UPDATE objects/.test(sql) && p[3] === ver) { geschrieben = JSON.parse(p[2]); return { rowCount: 1 }; } return { rowCount: 0 }; },
+    appLink: () => 'https://app.staging.dealpilot.immo/x' });
+  const ctxZ = { userId: 'u1', basis: 'https://app.staging.dealpilot.immo' };
+  const v1 = await ZB.zielbild_festlegen(ctxZ, { id: OID });
+  ok(v1.nicht_ausgefuehrt && !geschrieben && v1.vorschau.summe.ist_monat === 950 && v1.vorschau.summe.soll_monat === 1025 && v1.vorschau.summe.ziel_monat === Math.round((630 + 712.8 + 500) * 100) / 100
+    && /Soll 1\.025 €/.test(v1.bestaetigungsfrage) && !/[–;]/.test(JSON.stringify(v1.vorschau.wohnungen)),
+    'v7370 zielbild_festlegen ohne Ja: Rückfrage Ist 950, Soll 1.025, Zielbild ' + (v1.vorschau && v1.vorschau.summe.ziel_monat) + ', nichts geschrieben, ohne Gedankenstrich');
+  const v2 = await ZB.zielbild_festlegen(ctxZ, { id: OID, bestaetigt: true, _version: 3 });
+  const eh = geschrieben && geschrieben._mfh.einheiten;
+  ok(v2.ok && eh && eh[0].soll === '575' && eh[0].soll_ab === '2027-03' && eh[0].ziel_qm === '10,5' && eh[0].ziel_wann === 'bei Mieterwechsel' && eh[0].ist === '500'
+    && eh[1].soll === undefined && eh[1].ziel_qm === '9,9' && eh[1].status === 'leer' && eh[2].soll === undefined && eh[2].ziel_qm === '10' && geschrieben.zb_aktiv === true && geschrieben.nkm === '950',
+    'v7370 nach dem Ja: je Wohnung soll, soll_ab, ziel_qm, ziel_wann in _mfh.einheiten, leer nur Zielbild, Staffel ohne Soll, Ist und nkm unverändert, zb_aktiv');
+  /* dieselben Felder liest die App: Kern sollFuer (e.soll, e.soll_ab), potenzial.js modell (e.ziel_qm, e.ziel_wann), storage.js FIELDS (zb_*) */
+  const KERN = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'mietpotenzial-kern.js'), 'utf8'), POTJ = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'potenzial.js'), 'utf8'),
+    STO = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'storage.js'), 'utf8');
+  ok(/var eigen = zahl\(e\.soll\);/.test(KERN) && /e\.soll_ab \|\| ''/.test(KERN) && /zielBremseFuer\(e\.ziel_qm/.test(POTJ) && /ziel_wann: e\.ziel_wann \|\| ''/.test(POTJ)
+    && /'zb_soll_qm','zb_soll_ab','zb_vgl_qm','zb_ziel_qm','zb_ziel_wann'/.test(STO) && /'zb_aktiv'/.test(STO),
+    'v7370 die geschriebenen Felder sind die, die App, Potenzialanalyse und PDFs lesen (Kern sollFuer, potenzial.js modell, storage.js FIELDS)');
+  const fg = ZB.festgelegtAus(geschrieben);
+  ok(!!fg && fg.summe.soll_monat === 1025 && fg.wohnungen[0].soll_monat === 575 && fg.wohnungen[1].ziel_monat === 712.8 && fg.aktiv === true, 'v7370 festgelegtAus liest dasselbe zurück (objekt_zielbild)');
+  geschrieben = null;
+  const v3 = await ZB.zielbild_festlegen(ctxZ, { id: OID, bestaetigt: true, _version: 2 });
+  ok(!v3.ok && !geschrieben && /geändert/.test(v3.hinweis), 'v7370 Gegenprobe: Stand der Rückfrage veraltet, nichts geschrieben');
+  const v4 = await ZB.zielbild_festlegen(ctxZ, { id: OID, wohnungen: [{ nr: '1', ziel_qm: 11, soll_monat: 560 }] });
+  const w1 = v4.vorschau && v4.vorschau.wohnungen[0];
+  ok(!!w1 && w1.neu.ziel_qm === 11 && w1.neu.soll_monat === 560 && w1.herkunft.ziel === 'eigene Angabe' && w1.alt.soll_monat == null, 'v7370 eigene Werte je Wohnung gehen vor (Herkunft eigene Angabe)');
+  const v5 = await ZB.zielbild_festlegen(ctxZ, { id: OID, wohnungen: [{ nr: '2', soll_monat: 600 }, { nr: '1', ziel_qm: 100 }] });
+  ok(v5.bestaetigbar === false && /nur für vermietete/.test(v5.hinweis) && /zwischen 2 und 60/.test(v5.hinweis), 'v7370 Gegenprobe: Soll für leere Wohnung und Zielmiete 100 €/m² abgewiesen');
+  /* Einzelobjekt: zb_*-Felder */
+  ZB._setzeDeps({ rechnen: async () => ({ o: { id: OID, version: 1, data: { wfl: '70', nkm: '560', plz: '33602', ort: 'Bielefeld' } }, zeilen: [{ index: null, nr: null, status: 'vermietet', art: 'wohnen', wfl_m2: 70, ist_monat: 560,
+    zulaessig: { monat: 644, wirksam_ab: '2027-01', grund: 'kappung' }, ziel: { qm: 10.2, monat: 714 } }], mfh: false }),
+    query: async (sql, p) => { geschrieben = JSON.parse(p[2]); return { rowCount: 1 }; }, appLink: () => 'x' });
+  await ZB.zielbild_festlegen(ctxZ, { id: OID, bestaetigt: true, _version: 1 });
+  ok(geschrieben && geschrieben.zb_soll_qm === '9,2' && geschrieben.zb_soll_ab === '2027-01' && geschrieben.zb_ziel_qm === '10,2' && geschrieben.zb_ziel_wann === 'bei Mieterwechsel' && geschrieben.nkm === '560' && !geschrieben._mfh,
+    'v7370 Einzelobjekt: zb_soll_qm 9,2 (644 / 70 m²), zb_soll_ab, zb_ziel_qm, zb_ziel_wann, nkm unverändert');
+  ZB._setzeDeps();
+  /* Anbindung: Werkzeug in tools/list mit Pflichtfeldern der Bestätigung, quickcheck_uebernehmen bietet es an */
+  const T2 = await rpc('tools/list');
+  const zt = (T2.result.tools || []).find((t) => t.name === 'zielbild_festlegen');
+  ok(!!zt && zt.inputSchema.properties.bestaetigt && /Wann nehmen/.test(zt.description) && /Wann nicht/.test(zt.description), 'v7370 zielbild_festlegen in tools/list (schreibend, Bestätigung, Wann nehmen und Wann nicht)');
+  ok(/naechster_schritt: \{ werkzeug: 'zielbild_festlegen'/.test(fs.readFileSync(B('services/mcp/visuell.js'), 'utf8')), 'v7370 quickcheck_uebernehmen bietet zielbild_festlegen als nächsten Schritt an');
+  QC._setzeDeps(Object.assign({}, basisDeps));
 }
 
 function schemaFehler(s, x, pfad) {

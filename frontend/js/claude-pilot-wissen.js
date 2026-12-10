@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 155,
- "eintraege": 100,
+ "werkzeuge": 156,
+ "eintraege": 101,
  "rubriken": [
   {
    "id": "ansichten",
@@ -1683,6 +1683,26 @@ window.DpClaudePilotWissen = {
     "objekt_zielbild"
    ],
    "worte": "zielbild strategie soll ist potenzial optimieren halten hebel mietpotenzial ziel"
+  },
+  {
+   "id": "zielbild_festlegen",
+   "rubriken": [
+    "aendern",
+    "rechnen"
+   ],
+   "frage": "Kann Claude das Zielbild meines Objekts festlegen?",
+   "antwort": "Ja. Der Quick-Check zeigt neben dem Ist zwei Szenarien: was mit den heutigen Mietern möglich ist und was bei Neuvermietung denkbar ist, je mit Miete, Cashflow, Rendite und Zielkaufpreis. Übernommen wird immer das Ist. Danach schlägt Claude je Wohnung Soll und Zielbild vor, den Bestand als Soll und die Neuvermietung als Zielbild, und speichert sie nach deinem Ja im Reiter Miete.",
+   "sagen": "Leg für das neue Objekt Soll und Zielbild fest.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "zielbild_festlegen"
+   ],
+   "worte": "zielbild festlegen soll szenario szenarien bestand neuvermietung moeglich denkbar uebernehmen ist zustand"
   },
   {
    "id": "objekt_steuer",

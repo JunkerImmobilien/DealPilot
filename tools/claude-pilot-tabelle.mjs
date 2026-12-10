@@ -346,6 +346,11 @@ export const EINTRAEGE = [
     antwort: 'Ja. Claude zeigt je Objekt die Miete heute, nach der Mieterhöhung und im Zielbild, dazu Rendite, DSCR und Wert je Stufe und die Hebel Miete, Anschlussfinanzierung und Kosten. Im Bestand heißt es halten und optimieren, ohne Kaufempfehlung. Rechnet DealPilot eine Miete als Investor hoch, sagt Claude das dazu.',
     sagen: 'Zeig mir Ist, Soll und Zielbild von Objekt 2026-001.', werkzeuge: ['objekt_zielbild'],
     worte: 'zielbild strategie soll ist potenzial optimieren halten hebel mietpotenzial ziel' },
+  /* v7370 · Szenarien im Quick-Check, Zielbild festlegen (backend/src/services/mcp/zielbild.js), Marcel 10.12.2026 */
+  { id: 'zielbild_festlegen', rubriken: ['aendern', 'rechnen'], frage: 'Kann Claude das Zielbild meines Objekts festlegen?',
+    antwort: 'Ja. Der Quick-Check zeigt neben dem Ist zwei Szenarien: was mit den heutigen Mietern möglich ist und was bei Neuvermietung denkbar ist, je mit Miete, Cashflow, Rendite und Zielkaufpreis. Übernommen wird immer das Ist. Danach schlägt Claude je Wohnung Soll und Zielbild vor, den Bestand als Soll und die Neuvermietung als Zielbild, und speichert sie nach deinem Ja im Reiter Miete.',
+    sagen: 'Leg für das neue Objekt Soll und Zielbild fest.', werkzeuge: ['zielbild_festlegen'],
+    worte: 'zielbild festlegen soll szenario szenarien bestand neuvermietung moeglich denkbar uebernehmen ist zustand' },
   { id: 'objekt_steuer', rubriken: ['steuer', 'ansichten'], frage: 'Zeigt Claude die Anlage V meines Objekts?',
     antwort: 'Ja. Claude zeigt die Anlage V eines Jahres von den Einnahmen bis zum Ergebnis, die Steuerwirkung, den Verlauf über alle Jahre, die AfA, ob das Objekt privat oder in einer Gesellschaft gehalten wird und die Frist der 15-Prozent-Grenze. Allgemeine Information, keine Steuerberatung.',
     sagen: 'Zeig mir die Steuer von Objekt 2026-001 mit Anlage V.', werkzeuge: ['objekt_steuer'],

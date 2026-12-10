@@ -1062,6 +1062,8 @@ async function einlesen_uebernehmen(ctx, a) {
   const su = sonderumlagenVorschlag(e.dateien || [], { objart: werte.objart || (ziel && ziel.d.objart) || '', mea: werte.mea || (ziel && ziel.d.mea) || '',
     weg_su_alt: ziel && ziel.d.weg_su ? ziel.d.weg_su : '', kaufdat: (ziel && ziel.d.kaufdat) || '', uebergang: (ziel && ziel.d.wirtschaftlicher_uebergang) || '' });
   if (hgV && hgV.hinweise.length) vorschau.hausgeld_hinweise = hgV.hinweise;
+  { const eV = require('./qcMieten').einheitenFuerUebernahme(e.dateien || [], werte.objart || (ziel && ziel.d.objart) || '', ziel ? ziel.d : null);   /* v7370 */
+    if (eV) vorschau.wohnungen = eV.length + ' Wohnungen aus der Mieterliste mit heutiger Miete (Ist)' + (eV.some((x) => x.status === 'leer') ? ', leere bleiben leer' : ''); }
   if (su) vorschau.sonderumlagen = { alt: su.alt, neu: su.neu, hinweise: su.hinweise.length ? su.hinweise : undefined,
     feld: 'Sonderumlagen im Reiter Bewirtschaftung (Cashflow im Jahr der Fälligkeit, Steuer nur als Vorschlag)' };
   if (a.bestaetigt !== true) {
@@ -1096,6 +1098,16 @@ async function einlesen_uebernehmen(ctx, a) {
       suGeschrieben = su.neu;
     } catch (err) { suGeschrieben = { fehler: 'Sonderumlagen nicht gespeichert' }; }
   }
+  /* v7370 · Ist je Wohnung (heutige Miete, Leerstand) aus der Mieterliste als _mfh.einheiten wie die App, nur in ein Objekt ohne Einheiten */
+  let wohnungenGeschrieben;
+  const einhIst = objektId ? require('./qcMieten').einheitenFuerUebernahme(e.dateien || [], werte.objart || (ziel && ziel.d.objart) || '', ziel ? ziel.d : null) : null;
+  if (einhIst) {
+    try {
+      await d.query("UPDATE objects SET data = COALESCE(data, '{}'::jsonb) || jsonb_build_object('_mfh', $3::jsonb), version = version + 1, updated_at = NOW() WHERE id = $1 AND user_id = $2",
+        [objektId, userId, JSON.stringify({ einheiten: einhIst, gebaeude: {} })]);
+      wohnungenGeschrieben = einhIst.length + ' Wohnungen aus der Mieterliste mit heutiger Miete' + (einhIst.some((x) => x.status === 'leer') ? ', leere bleiben leer' : '');
+    } catch (err) { wohnungenGeschrieben = 'Wohnungen nicht gespeichert'; }
+  }
   /* Originale ins Objekt */
   const ins = await dateienInsObjekt(userId, dateien, objektId);   /* v7300 · Zwischenspeicher in die Ablage des Objekts, Ordner nach Art und Jahr */
   const abgelegt = ins.abgelegt, ablageFehler = ins.fehler;
@@ -1109,6 +1121,8 @@ async function einlesen_uebernehmen(ctx, a) {
     uebersprungen: uebersprungen.length ? uebersprungen : undefined, abgelegt: abgelegt, ablage_fehler: ablageFehler.length ? ablageFehler : undefined,
     sonderumlagen: suGeschrieben || undefined, sonderumlagen_hinweise: su && su.hinweise.length ? su.hinweise : undefined,
     hausgeld_hinweise: hgV && hgV.hinweise.length ? hgV.hinweise : undefined,
+    wohnungen: wohnungenGeschrieben,   /* v7370 */
+    naechster_schritt: { werkzeug: 'zielbild_festlegen', arguments: { id: objektId }, frage: 'Soll ich Soll und Zielbild festlegen (Bestand als Soll, Neuvermietung als Zielbild)? Zuerst zeige ich dir den Vorschlag.' },   /* v7370 */
     kennzahlen_neu: kennzahlen,
     hinweis: 'Übernommen. Die Kennzahlen oben sind mit den Kernen der App neu gerechnet (nicht gespeichert, die App rechnet beim Öffnen). '
       + 'Mietverträge je Einheit, Hausgeld-Aufteilung und Belegposten ordnet der Nutzer in DealPilot zu.' };

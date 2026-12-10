@@ -310,7 +310,13 @@ async function objekt_zielbild(ctx, a) {
   if (!sb || sb.ok === false) return { ok: false, art: 'zielbild', hinweis: (sb && sb.hinweis) || 'Steckbrief nicht ladbar.' };
   let m = null, stand = null;
   try { const bz = await D.bauzins(); if (bz && bz.quelle !== 'unavailable') { m = D.matrix(bz, [ltvStufe(z.data._kpis_ltv)]); stand = m.stand; } } catch (e) { m = null; }
-  return zielbildAus(z, sb, m, { basis: ctx.basis, heute: D.heute(), zinsStand: stand });
+  const out = zielbildAus(z, sb, m, { basis: ctx.basis, heute: D.heute(), zinsStand: stand });
+  /* v7370 · das festgelegte Soll und Zielbild direkt aus den Feldern (zielbild_festlegen bzw. Reiter Miete). Der gespeicherte Stand der
+     Potenzialanalyse (_potenzial) kann älter sein, bis die App das Objekt neu rechnet. */
+  try { const f = require('./zielbild').festgelegtAus(z.data || {}); if (f) out.festgelegt = f; } catch (e) { /* nur Auskunft */ }
+  if (out.festgelegt) out.hinweis += ' Unter festgelegt steht das im Objekt festgelegte Soll und Zielbild je Wohnung (direkt aus den Feldern), wörtlich nennen.';
+  else if (out.knoepfe) out.knoepfe.push({ titel: 'Zielbild festlegen', nachricht: 'Leg für Objekt ' + (out.objektnummer || z.id) + ' Soll und Zielbild fest (zielbild_festlegen, id ' + z.id + ').' });
+  return out;
 }
 
 /* ══ STEUER ═══════════════════════════════════════════════════════════════ */
@@ -442,6 +448,12 @@ function zielbildMd(e) {
   if (e.hebel.length) t.push('**Hebel**\n' + e.hebel.map((h) => '- ' + h.bereich + ': ' + h.text + (h.markt ? ' ' + h.markt : '')).join('\n'));
   if (e.steuer && e.steuer.erklaerung) t.push('**Steuer:** ' + (e.steuer.halter && e.steuer.halter !== 'Privat' ? e.steuer.halter + ', ' : '') + e.steuer.steuerart + '. ' + e.steuer.erklaerung);
   if (e.exit && e.exit.exit && e.exit.exit.length) t.push('**Exit** (' + e.exit.quelle + ')\n' + e.exit.exit.map((x) => '- ' + x.frage + ': ' + x.antwort).join('\n'));
+  if (e.festgelegt) {   /* v7370 */
+    const f = e.festgelegt, eu = (x) => (x == null ? '' : eur(x));
+    t.push('**Festgelegt im Objekt** (' + f.herkunft + ')\n\n' + tab(['Wohnung', 'Ist', 'Soll', 'ab', 'Zielbild', 'wann'], f.wohnungen.map((w) => [w.nr || 'Objekt', w.status === 'leer' ? 'leer' : eu(w.ist_monat),
+      eu(w.soll_monat), w.soll_ab ? w.soll_ab.slice(5, 7) + '/' + w.soll_ab.slice(0, 4) : '', w.ziel_monat != null ? eu(w.ziel_monat) + ' (' + String(w.ziel_qm).replace('.', ',') + ' €/m²)' : '', w.ziel_wann || ''])
+      .concat([['Summe', eu(f.summe.ist_monat), eu(f.summe.soll_monat), '', eu(f.summe.ziel_monat), '']])));
+  }
   const fm = fehltMd(e); if (fm) t.push(fm);
   if (e.link) t.push('[Reiter Miete öffnen](' + e.link + ')');
   return t.join('\n\n');

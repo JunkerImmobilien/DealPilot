@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-10T10:34:31.000Z",
+ "erzeugt_am": "2026-12-10T10:57:06.951Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "19b0aec335cbaa76",
-  "index-html": "f27028e4a461bca3",
+  "index-html": "0c5ae474b72583e7",
   "grest": "81f3fb0a4de3a6cf",
   "config": "c61bf428ee40137f"
  },
@@ -6236,10 +6236,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 100,
+     "claude": 101,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 411,
+     "eintraege": 412,
      "rubriken": 20
     },
     "rubriken": [
@@ -6792,6 +6792,7 @@
          "c-was_waere_wenn",
          "c-hebel",
          "c-copilot",
+         "c-zielbild_festlegen",
          "c-wohnung_bewerten"
         ]
        },
@@ -6811,6 +6812,7 @@
          "c-partner_anmerkung",
          "c-partner_uebergeben",
          "c-partner_einladen",
+         "c-zielbild_festlegen",
          "c-mieterhoehung_schreiben",
          "c-bestaetigung",
          "c-loeschen"
@@ -9198,6 +9200,19 @@
       "sagen": "Zeig mir Ist, Soll und Zielbild von Objekt 2026-001.",
       "m": [
        "ansicht"
+      ]
+     },
+     {
+      "id": "c-zielbild_festlegen",
+      "r": "claude",
+      "frage": "Kann Claude das Zielbild meines Objekts festlegen?",
+      "a": "Ja. Der Quick-Check zeigt neben dem Ist zwei Szenarien: was mit den heutigen Mietern möglich ist und was bei Neuvermietung denkbar ist, je mit Miete, Cashflow, Rendite und Zielkaufpreis. Übernommen wird immer das Ist. Danach schlägt Claude je Wohnung Soll und Zielbild vor, den Bestand als Soll und die Neuvermietung als Zielbild, und speichert sie nach deinem Ja im Reiter Miete.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "zielbild festlegen soll szenario szenarien bestand neuvermietung moeglich denkbar uebernehmen ist zustand",
+      "sagen": "Leg für das neue Objekt Soll und Zielbild fest.",
+      "m": [
+       "fragt"
       ]
      },
      {
@@ -15984,7 +15999,7 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "e478a7bdef4e032f",
+  "hilfe_gesamt": "4861ab4dfa3a93ac",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",

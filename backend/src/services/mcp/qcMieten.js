@@ -149,6 +149,7 @@ async function fuerQuickcheck(ctx, vorgangId, eingaben) {
     mieten_je_wohnung: { werkzeug: 'mietpotenzial_objekt', arguments: { einlesen_vorgang: vorgangId }, text: 'Tabelle, Balken und CSV je Wohnung' } };
   out.teile = teileAus(r.karten);   /* v7330 · Bestand und Neuvermietung getrennt, an QcAuswertung.mietpotenzial (o.wohnungen) */
   const nkm = eingaben && Number(eingaben.nettokaltmiete_monat);
+  out.ist_uebernahme = istAus(nkm, s.ist_monat, plus);   /* v7370 · was beim Übernehmen als Ist gilt (nie die Neuvermietung der leeren Wohnung) */
   if (leer.length && plus > 0 && nkm > 0) {
     /* Nur anbieten, wenn die Nettokaltmiete des Quick-Checks die leere Einheit nicht schon enthält (Ist der Mieterliste) */
     const enthalten = Math.abs(nkm - s.ist_monat) > 1 && nkm >= s.ist_monat + plus - 1;
@@ -161,4 +162,49 @@ async function fuerQuickcheck(ctx, vorgangId, eingaben) {
   return out;
 }
 
-module.exports = { objektAusVorgang, einheitenAus, zeileHalten, schnitt, fuerQuickcheck, teileAus, teileFuerDaten, FELDER, _setzeDeps };
+/** v7370 · Ist beim Übernehmen. Marcel 10.12.2026: „wenn man es übernimmt das normale der ist zustand übernommen wird“.
+ *  Nach „Neu rechnen“ (v7310) trägt die Nettokaltmiete des Quick-Checks die Neuvermietung der leeren Einheiten (Lindenallee 14:
+ *  3.660 + 600,48 = 4.260,48 €), und quickcheck_uebernehmen schrieb sie als Ist. Liegt die Miete um genau diesen Betrag über der
+ *  Ist-Miete der Mieterliste, gilt die Miete ohne ihn (Stellplatz, Küche und Sonstiges, die in der Liste nicht stehen, bleiben drin).
+ *  Rein, ohne Datenbank. nkm = Miete des Quick-Checks, istListe = Ist der vermieteten Wohnungen, plusLeer = Neuvermietung der leeren. */
+function istAus(nkm, istListe, plusLeer) {
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const de = (x) => Number(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (!(nkm > 0)) return { monat: null, korrigiert: false };
+  if (!(plusLeer > 0) || !(istListe > 0)) return { monat: r2(nkm), korrigiert: false };
+  const ohne = r2(nkm - plusLeer);
+  if (Math.abs(nkm - istListe) > 1 && nkm >= istListe + plusLeer - 1 && ohne >= istListe - 1) {
+    return { monat: ohne, korrigiert: true, mit_neuvermietung_monat: r2(nkm), neuvermietung_leer_monat: r2(plusLeer),
+      text: 'Die Nettokaltmiete von ' + de(nkm) + ' € enthält die Neuvermietung der leeren Wohnung (' + de(plusLeer) + ' €). Übernommen wird das Ist: '
+        + de(ohne) + ' € im Monat, die leere Wohnung bleibt leer.' };
+  }
+  return { monat: r2(nkm), korrigiert: false };
+}
+
+/** v7370 · Für quickcheck_uebernehmen: Ist-Miete und Wohnungen (Format der App, _mfh.einheiten) aus der Mieterliste des Vorgangs.
+ *  Nichts gespeichert. null, wenn der Vorgang keine gehaltene Mieterliste hat. */
+async function istFuerUebernahme(ctx, vorgangId, nkm) {
+  const MP = require('./mietpotenzial');
+  const r = await MP.rechnenVorgang(ctx, vorgangId);
+  if (!r || !r.karten) return null;
+  const s = schnitt(r.karten);
+  const plus = Math.round(r.karten.filter((k) => k.leerstand).reduce((a, k) => a + (k.leerstand.monat || 0), 0) * 100) / 100;
+  const ist = istAus(Number(nkm), s.ist_monat, plus);
+  const einheiten = (r.o && r.o.data && r.o.data._mfh && Array.isArray(r.o.data._mfh.einheiten)) ? r.o.data._mfh.einheiten : [];
+  return Object.assign({}, ist, { ist_liste_monat: s.ist_monat, vermietet: s.vermietet, leer: s.leer, einheiten: einheiten });
+}
+
+/** v7370 · Wohnungen mit Ist und Leerstand aus der Mieterliste eines Vorgangs fürs Übernehmen (einlesen_uebernehmen), Format der App.
+ *  Nur bei Objektarten mit Einheiten (ETW, EFH, DHH, RH nicht, wie object-actions.js) und nur, wenn das Ziel noch keine Einheiten führt
+ *  (erfasste Einheiten werden nie überschrieben). Rein. */
+function einheitenFuerUebernahme(dateien, objart, zielDaten) {
+  if (/^(ETW|EFH|DHH|RH)$/i.test(String(objart || '').trim())) return null;
+  const alt = zielDaten && _json(zielDaten._mfh);
+  if (alt && Array.isArray(alt.einheiten) && alt.einheiten.length) return null;
+  const ml = (Array.isArray(dateien) ? dateien : []).filter((x) => x && x.typ === 'mietaufstellung' && Array.isArray(x.einheiten_liste) && x.einheiten_liste.length);
+  if (!ml.length) return null;
+  const e = einheitenAus(ml[0].einheiten_liste);
+  return e.length ? e : null;
+}
+
+module.exports = { objektAusVorgang, einheitenAus, zeileHalten, schnitt, fuerQuickcheck, teileAus, teileFuerDaten, istAus, istFuerUebernahme, einheitenFuerUebernahme, FELDER, _setzeDeps };

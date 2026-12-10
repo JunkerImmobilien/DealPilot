@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/quickcheck-v7340.html';   /* v7340 · So gerechnet nennt die Zielrendite und ihre Herkunft · v7330 · Mietpotenzial bei Leerstand getrennt (Bestand, Neuvermietung leer, zusammen) · v7320a · So gerechnet ohne Doppelung bei den eigenen Angaben · v7320 · beides zusammen · v7300 · So gerechnet (Herkunft, Annahmen, Marktpreisindikation, Löschdatum) · v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
+const UI_URI = 'ui://dealpilot/quickcheck-v7370.html';   /* v7370 · Karte Szenarien (Ist, Bestand möglich, Neuvermietung denkbar) und Ist beim Übernehmen · v7340 · So gerechnet nennt die Zielrendite und ihre Herkunft · v7330 · Mietpotenzial bei Leerstand getrennt (Bestand, Neuvermietung leer, zusammen) · v7320a · So gerechnet ohne Doppelung bei den eigenen Angaben · v7320 · beides zusammen · v7300 · So gerechnet (Herkunft, Annahmen, Marktpreisindikation, Löschdatum) · v7310 · Leerstand aus der Mieterliste, Neu rechnen, Mieten je Wohnung · v7140 · Unterlagen dazu hochladen · v7130 · Ja/Nein-Karte zur Marktpreisindikation · v6170 · Ansicht kennzeichnet die angenommene Miete */
 const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
 
 const rk = () => require('../rechenkerne');
@@ -73,7 +73,8 @@ const STANDARD = {
     if (!r.rowCount) return { gefunden: false };
     let d = r.rows[0].data; if (typeof d === 'string') d = JSON.parse(d);
     return { gefunden: true, objektnummer: r.rows[0].seq_no || null, vw: require('../objektRechnung').verkehrswertAus(d || {}),
-      lageklasse: d && d.lageklasse ? String(d.lageklasse).toUpperCase().charAt(0) : null };   /* v7340 · wie OBJ2QC lageklasse → qc_lageklasse */
+      lageklasse: d && d.lageklasse ? String(d.lageklasse).toUpperCase().charAt(0) : null,   /* v7340 · wie OBJ2QC lageklasse → qc_lageklasse */
+      potenzial: potenzialGespeichert(d) };   /* v7370 · Ertragswert je Stufe aus der gespeicherten Potenzialanalyse (Stufe 3) */
   },
   faktorOhne: async (uid) => {
     try {
@@ -412,13 +413,15 @@ async function quickcheck_auswertung(ctx, args, opt) {
   const sc = scoreBei(i, knkPct);
   if (!sc || sc.score == null) return { ok: false, art: 'quickcheck', hinweis: 'Der Rechenkern ist gerade nicht ladbar.' };
 
-  /* Kaufpreis für Cashflow null: dieselbe Suche, mit dem, was beim Eintragen passiert (EK nach Knopf, Zins nach Beleihung) */
-  const kpCf0 = QA.kpCf0(i, {
-    score: (j) => scoreBei(j, knkPct),
+  /* Kaufpreis für Cashflow null: dieselbe Suche, mit dem, was beim Eintragen passiert (EK nach Knopf, Zins nach Beleihung).
+     v7370 · die Optionen an einer Stelle, auch für die Szenarien (dieselbe Suche mit der Miete des Szenarios) */
+  const cf0Opt = (scoreFn) => ({
+    score: scoreFn,
     knkBei: (x) => (knkEigen != null && knkEigen >= 0 ? knkEigen / 100 : knkAus(x).summe / 100),
     ekBei: ekEigen == null ? (x, knk) => (beleihung === 'voll' ? 0 : Math.max(0, Math.round(x * (1 + knk) - x * Number(beleihung) / 100))) : null,
     zinsBei: zinsAuto ? (x, j, knk) => { const e = zahl(String(j.ek)), dl = Math.max(0, x * (1 + knk) + Math.max(0, zahl(j.san) || 0) - e); const z = zinsAusMarkt(bz, bindung, dl / x * 100);
       return z != null ? de((Math.round(z * 100) / 100).toFixed(2)) : null; } : null });
+  const kpCf0 = QA.kpCf0(i, cf0Opt((j) => scoreBei(j, knkPct)));
 
   /* v7230 · Marcel 09.12.2026: „Wie hoch darf der Kaufpreis sein für Cashflow 0 oder einen Zielwert?“ Dieselbe Suche wie
      kpCf0 (QcAuswertung.kpCf0, echte Rechnung mit EK nach Knopf und Zins nach Beleihung), nur gegen den Zielwert verschoben:
@@ -428,11 +431,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
   if (cfZiel != null && cfZiel >= -5000 && cfZiel <= 20000) {
     const verschoben = (j) => { const r = scoreBei(j, knkPct); return r && r.kpi ? Object.assign({}, r, { kpi: Object.assign({}, r.kpi, { cfMon: r.kpi.cfMon - cfZiel }) }) : r; };
     const heute = sc.kpi && sc.kpi.cfMon;
-    const kpZ = cfZiel === 0 ? kpCf0 : QA.kpCf0(i, { score: verschoben,
-      knkBei: (x) => (knkEigen != null && knkEigen >= 0 ? knkEigen / 100 : knkAus(x).summe / 100),
-      ekBei: ekEigen == null ? (x, knk) => (beleihung === 'voll' ? 0 : Math.max(0, Math.round(x * (1 + knk) - x * Number(beleihung) / 100))) : null,
-      zinsBei: zinsAuto ? (x, j, knk) => { const e = zahl(String(j.ek)), dl = Math.max(0, x * (1 + knk) + Math.max(0, zahl(j.san) || 0) - e); const z = zinsAusMarkt(bz, bindung, dl / x * 100);
-        return z != null ? de((Math.round(z * 100) / 100).toFixed(2)) : null; } : null });
+    const kpZ = cfZiel === 0 ? kpCf0 : QA.kpCf0(i, cf0Opt(verschoben));
     kpZiel = { ziel_cashflow_monat: cfZiel, cashflow_heute_monat: heute != null ? Math.round(heute) : null,
       kaufpreis: kpZ != null ? kpZ : null,
       erreicht_schon: heute != null && heute >= cfZiel,
@@ -457,7 +456,10 @@ async function quickcheck_auswertung(ctx, args, opt) {
   const mieteAngenommen = opt && opt.mieteAngenommen ? opt.mieteAngenommen : mieteVorgang;   /* v6130/v6170 · akquise.js bzw. gespeichert am Akquise-Vorgang */
   if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
   const erg0 = ergebnisBauen({ akqVorgang, a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, zielrendite, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
-    bestand: !!(opt && opt.bestand), mieteAngenommen, mietVorgang });
+    bestand: !!(opt && opt.bestand), mieteAngenommen, mietVorgang, istUebernahme: mv && mv.gelesen ? mv.ist_uebernahme : null });
+  /* v7370 · zwei Szenarien neben dem Ist (Bestand möglich, Neuvermietung denkbar), dieselben Kerne mit der Miete des Szenarios */
+  erg0.szenarien = szenarienAus({ QA, Q: K.QcHeuristik, i, mp, D, kp, san: zahl(a.sanierung) || 0, sc, knkPct, scoreBei, cf0Opt,
+    pot: vwObj && vwObj.potenzial ? vwObj.potenzial : null, objektId: objektId, bestandObjekt: !!(opt && opt.bestand) });
   /* marktvergleich-2 · woran das Urteil den Preis misst, mit dem fertigen Satz (wörtlich übernehmen) */
   if (objektId) {
     erg0.eingaben.objekt_id = objektId;
@@ -467,6 +469,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
       urteil_gegen: u.kern && u.kern.urteil_basis ? u.kern.urteil_basis : null, kaufpreis_zum_verkehrswert: vgl ? vgl.satz : null };
   }
   if (kpZiel) erg0.kaufpreis_fuer_cashflow = kpZiel;   /* v7230 */
+  if (mv && mv.gelesen && mv.ist_uebernahme && mv.ist_uebernahme.korrigiert) erg0.ist_beim_uebernehmen = mv.ist_uebernahme;   /* v7370 */
   /* v7310 · Leerstand im Quick-Check selbst erkennen (Mieterliste des Vorgangs, Satz aus dem Kern wie mietpotenzial_objekt) */
   if (mietVorgang && _deps.mietenVorgang) {
     if (mv && mv.gelesen) {
@@ -494,6 +497,80 @@ async function quickcheck_auswertung(ctx, args, opt) {
     } else if (bl && bl.hinweis) erg0.baulasten_hinweis = bl.hinweis;
   }
   return erg0;
+}
+
+/** v7370 · gespeicherte Potenzialanalyse eines Objekts (potenzial.js zusammenfassung, mit Stufe 3): nur die Werte, die die Szenarien
+ *  als Potenzialwert zeigen. Rein. */
+function potenzialGespeichert(d) {
+  let p = d && d._potenzial; if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+  const z = p && p.zusammenfassung;
+  if (!z || !z.stufen) return null;
+  const w = (k) => (z.stufen[k] && z.stufen[k].ertragswert != null && Number(z.stufen[k].ertragswert) > 0 ? Math.round(Number(z.stufen[k].ertragswert)) : null);
+  const nv = z.neuvermietung && Number(z.neuvermietung.wert) > 0 ? Math.round(Number(z.neuvermietung.wert)) : null;
+  if (z.ertragswert_gesperrt || (w('bestand') == null && w('mieterhoehung') == null && nv == null)) return { stand: z.stand || null, gesperrt: !!z.ertragswert_gesperrt };
+  return { stand: z.stand || null, ist: w('bestand'), bestand: w('mieterhoehung'), neuvermietung: nv };
+}
+
+/** v7370 · Marcel 10.12.2026: „das man es bewerten kann dann auch mit dem bestand was möglich ist und was bei neuvermietung möglich ist“.
+ *  KEINE eigene Rechnung: je Szenario dieselben Kerne wie das Ist, nur mit der Miete des Szenarios.
+ *    Bestand (möglich)       = mp.nkm_3j aus QcAuswertung.mietpotenzial (die Miete von Zielkaufpreis Stufe 2)
+ *    Neuvermietung (denkbar) = teile.alle_neu_monat bzw. mp.neu.monat, jeweils plus Stellplatz, Küche, Sonstiges
+ *  Kennzahlen aus QcAuswertung.score, Rendite-Zielpreis aus QcHeuristik.zielKaufpreisZweistufig (gedeckelt am Marktwert wie Stufe 2),
+ *  Kaufpreis für Cashflow null aus QcAuswertung.kpCf0. Score, Urteil und Verkehrswert bleiben beim Ist (Regel 19.10.2026). */
+function szenarienAus(o) {
+  const { QA, Q, i, mp, D, kp, san, sc } = o;
+  if (!mp || !(mp.nkm_heute > 0) || !sc || !sc.kpi) return null;
+  const e0 = (x) => Math.round(x).toLocaleString('de-DE') + ' €';
+  const zus = mp.zusatz > 0 ? mp.zusatz : 0;
+  const kenn = (miete) => {
+    const iS = Object.assign({}, i, { nkm: de(r2(miete)) });
+    const r = o.scoreBei(iS, o.knkPct);
+    const k = r && r.kpi ? r.kpi : {};
+    let zk = null;
+    try { zk = Q.zielKaufpreisZweistufig({ kp: kp, nkm: mp.nkm_heute, nkmZul: miete, san: san, zielBmr: D.zielBmr, marktwert: D.marktwert,
+      cfMon: D.cfMon, dscr: D.dscr, darlehen: D.darlehen, annuitaetPct: D.annuitaetPct, kpCf0: D.kpCf0 }); } catch (e) { zk = null; }
+    let cf0 = null;
+    try { cf0 = QA.kpCf0(iS, o.cf0Opt((j) => o.scoreBei(j, o.knkPct))); } catch (e) { cf0 = null; }
+    const rz = zk && zk.nach3 != null ? (zk.nach3 >= kp ? kp : Math.floor(zk.nach3 / 1000) * 1000) : null;
+    return { miete_monat: r2(miete), miete_jahr: Math.round(miete * 12), plus_monat: r2(miete - mp.nkm_heute),
+      plus_pct: mp.nkm_heute > 0 ? Math.round((miete / mp.nkm_heute - 1) * 1000) / 10 : null,
+      cashflow_monat: k.cfMon != null ? Math.round(k.cfMon) : null, bruttorendite_pct: k.bmr != null ? r2(k.bmr) : null,
+      nettorendite_pct: k.nmr != null ? r2(k.nmr) : null, dscr: k.dscr != null ? r2(k.dscr) : null,
+      zielkaufpreis: { rendite_ziel: rz, rendite_ziel_text: rz == null ? null : (rz >= kp ? 'kein Nachlass nötig' : 'Nachlass ' + e0(kp - rz) + ' (' + Math.round((1 - rz / kp) * 100) + ' %)'),
+        cashflow_null: cf0 != null ? cf0 : null } };
+  };
+  const ist = { titel: 'Ist heute', art: 'ist', miete_monat: r2(mp.nkm_heute), miete_jahr: Math.round(mp.nkm_heute * 12),
+    cashflow_monat: sc.kpi.cfMon != null ? Math.round(sc.kpi.cfMon) : null, bruttorendite_pct: sc.kpi.bmr != null ? r2(sc.kpi.bmr) : null,
+    nettorendite_pct: sc.kpi.nmr != null ? r2(sc.kpi.nmr) : null, dscr: sc.kpi.dscr != null ? r2(sc.kpi.dscr) : null,
+    herkunft: 'deine Nettokaltmiete, damit rechnen Score, Urteil und Prüfsteine' };
+  const bM = mp.nkm_3j > 0 ? mp.nkm_3j : mp.nkm_heute;
+  const bestand = Object.assign({ titel: 'Bestand, möglich mit den heutigen Mietern', art: 'bestand', zeitpunkt: 'in drei Jahren' }, kenn(bM), {
+    herkunft: mp.teile ? (mp.teile.bestand && mp.teile.bestand.quelle === 'wohnungen' ? 'je Wohnung aus der Mieterliste (Kappungsgrenze, Sperrfrist, Staffel und Index), ' : 'vermietete Fläche nach Kappungsgrenze und Vergleichsmiete, ')
+        + 'die leere Wohnung mit Neuvermietung'
+      : (mp.leer ? 'die Miete im Feld ist schon die Marktmiete, keine Erhöhung im Bestand gerechnet'
+        : (mp.zul && mp.zul.miete_monat > 0 ? 'zulässig nach § 558 BGB, Kappungsgrenze' + (mp.kapp && mp.kapp.pct != null ? ' ' + mp.kapp.pct + ' %' : '') + ' und Vergleichsmiete' : 'keine Vergleichsmiete, Bestand wie heute')),
+    nutzt: 'dieselbe Miete wie Zielkaufpreis Stufe 2' });
+  let nM = null, nHer = null;
+  if (mp.teile && mp.teile.alle_neu_monat > 0) { nM = mp.teile.alle_neu_monat + zus; nHer = 'jede Wohnung mit dem Satz bei Neuvermietung aus der Mietleiter'; }
+  else if (mp.neu && mp.neu.monat > 0) { nM = mp.neu.monat + zus; nHer = (mp.neu.text || 'Satz bei Neuvermietung') + (mp.neu.qm ? ', ' + String(mp.neu.qm).replace('.', ',') + ' €/m²' : ''); }
+  let neu;
+  if (nM == null) neu = { titel: 'Neuvermietung aller Einheiten', art: 'neuvermietung', entfaellt: true, grund: 'Ohne Vergleichsmiete bzw. Marktmiete kennt DealPilot keinen Satz bei Neuvermietung.' };
+  else if (nM <= bM + 0.5) neu = { titel: 'Neuvermietung aller Einheiten', art: 'neuvermietung', entfaellt: true, miete_monat: r2(nM), grund: 'Bei Neuvermietung läge die Miete nicht über dem Bestand.' };
+  else neu = Object.assign({ titel: 'Neuvermietung aller Einheiten', art: 'neuvermietung', zeitpunkt: 'bei Mieterwechsel' }, kenn(nM),
+    { herkunft: nHer + (zus > 0 ? ', plus Stellplatz, Küche und Sonstiges' : ''), hochrechnung: true });
+  const p = o.pot;
+  let ew;
+  if (p && (p.ist != null || p.bestand != null || p.neuvermietung != null)) {
+    ist.ertragswert = p.ist; bestand.ertragswert = p.bestand; if (!neu.entfaellt) neu.ertragswert = p.neuvermietung;
+    ew = { enthalten: true, stand: p.stand, text: 'Ertragswert als Potenzialwert aus der gespeicherten Potenzialanalyse des Objekts' + (p.stand ? ' vom ' + String(p.stand).split('-').reverse().join('.') : '')
+      + ' (Stufe Bestand, Mieterhöhung und Neuvermietung). Indikativ, kein Verkehrswert.' };
+  } else ew = { enthalten: false, text: o.objektId ? (p && p.gesperrt ? 'Der Ertragswert ist am Objekt gesperrt (Potenzialanalyse ohne amtliche Grundlage).'
+      : 'Am Objekt liegt keine Potenzialanalyse mit Marktbericht Stufe 3, deshalb kein Ertragswert je Szenario. In DealPilot im Reiter Miete rechnen.')
+    : 'Ohne gespeichertes Objekt kein Ertragswert je Szenario (dafür braucht es den Marktbericht Stufe 3 am Objekt).' };
+  return { version: 'v7370', ist: ist, bestand: bestand, neuvermietung: neu, ertragswert: ew,
+    score_bleibt: 'Score, Urteil und Prüfsteine bleiben beim Ist. Die Szenarien zeigen, was mit der Miete möglich bzw. denkbar ist.',
+    hochrechnung: neu.entfaellt ? null : require('./strategie').HOCHRECHNUNG,
+    uebernehmen: 'Übernommen wird immer das Ist. Bestand und Neuvermietung lassen sich danach als Soll und Zielbild festlegen (zielbild_festlegen).' };
 }
 
 /** v7340 · Zielrendite mit Herkunft (Lageklasse und Ziel), für die Annahmen und die Karte „So gerechnet“ */
@@ -573,7 +650,8 @@ function ergebnisBauen(x) {
     entfaellt: entfaellt,
     links: links.filter((l, n) => links.findIndex((m) => m.url === l.url) === n),
     /* Für quickcheck_uebernehmen / quickcheck_zuordnen (Parameter von schnellcheck) */
-    uebernehmen_argumente: { kaufpreis: kp, nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), wohnflaeche: zahl(a.wohnflaeche), plz: i.plz, ort: i.ort,
+    /* v7370 · übernommen wird das Ist, nie die Miete mit Neuvermietung der leeren Wohnung (qcMieten.istAus) */
+    uebernehmen_argumente: { kaufpreis: kp, nettokaltmiete_monat: x.istUebernahme && x.istUebernahme.korrigiert ? x.istUebernahme.monat : zahl(a.nettokaltmiete_monat), wohnflaeche: zahl(a.wohnflaeche), plz: i.plz, ort: i.ort,
       objektart: i.objektart || undefined, baujahr: i.bj ? Number(i.bj) : undefined, zins: zins, tilgung: tilg,
       bewirtschaftung_nicht_umlagefaehig_jahr: k.nulY != null ? k.nulY : undefined, lageklasse: lk || undefined, akquise_vorgang: akqVorgang || undefined,
       strasse: i.str || undefined, hausnummer: i.hnr || undefined, einlesen_vorgang: x.mietVorgang && x.mietVorgang !== akqVorgang ? x.mietVorgang : undefined },
@@ -622,6 +700,21 @@ function _tab(kopf, zeilen) {
   const z = (x) => String(x == null ? '' : x).replace(/\|/g, '/').replace(/\n+/g, ' ');
   return '| ' + kopf.map(z).join(' | ') + ' |\n|' + kopf.map(() => '---').join('|') + '|\n' + zeilen.map((r) => '| ' + r.map(z).join(' | ') + ' |').join('\n');
 }
+/** v7370 · Szenarien als Tabelle: Ist, Bestand (möglich), Neuvermietung (denkbar) */
+function szenarienMd(z, eu, pc) {
+  const sp = [z.ist, z.bestand, z.neuvermietung].filter((x) => x && !x.entfaellt);
+  const f = (x, k) => (x[k] == null ? '' : k === 'dscr' ? String(x[k]).replace('.', ',') : /pct$/.test(k) ? pc(x[k]) : eu(x[k]));
+  const zk = (x, k) => (x.zielkaufpreis && x.zielkaufpreis[k] != null ? eu(x.zielkaufpreis[k]) : '');
+  const zeilen = [['Miete im Monat'].concat(sp.map((x) => f(x, 'miete_monat'))), ['Cashflow im Monat'].concat(sp.map((x) => f(x, 'cashflow_monat'))),
+    ['Bruttorendite'].concat(sp.map((x) => f(x, 'bruttorendite_pct'))), ['DSCR'].concat(sp.map((x) => f(x, 'dscr'))),
+    ['Zielkaufpreis Rendite-Ziel'].concat(sp.map((x) => (x.art === 'ist' ? '' : zk(x, 'rendite_ziel')))), ['Kaufpreis für Cashflow null'].concat(sp.map((x) => (x.art === 'ist' ? '' : zk(x, 'cashflow_null'))))];
+  if (z.ertragswert && z.ertragswert.enthalten) zeilen.push(['Ertragswert (Potenzial)'].concat(sp.map((x) => f(x, 'ertragswert'))));
+  let t = '**Szenarien: was mit der Miete möglich ist**\n\n' + _tab(['', ].concat(sp.map((x) => x.titel + (x.zeitpunkt ? ' (' + x.zeitpunkt + ')' : ''))), zeilen) + '\n\n'
+    + sp.filter((x) => x.herkunft).map((x) => '- ' + x.titel + ': ' + x.herkunft).join('\n');
+  if (z.neuvermietung && z.neuvermietung.entfaellt) t += '\n- ' + z.neuvermietung.titel + ' entfällt: ' + z.neuvermietung.grund;
+  t += '\n\n' + z.ertragswert.text + ' ' + z.score_bleibt + (z.hochrechnung ? ' ' + z.hochrechnung : '') + ' ' + z.uebernehmen;
+  return t;
+}
 function markdown(e) {
   if (!e || e.ok === false) {
     if (e && e.rueckfrage) return '## Quick-Check: Angaben fehlen\n\n' + (e.fragen || []).map((f) => '- ' + f).join('\n') + '\n\n' + (e.hinweis || '');
@@ -652,6 +745,8 @@ function markdown(e) {
   if (v && v.offerte) t += '**Kaufpreisofferte: ' + eu(v.offerte.preis) + '** (' + eu(v.offerte.nachlass_eur) + ' unter dem Angebot)\n'
     + v.offerte.begruendung.map((x) => '- ' + x).join('\n') + '\n\n**Schreiben an den Makler (Entwurf, unverbindlich)**\n\n' + v.offerte.text + '\n\n';
   else if (v && v.offerte_grund) t += '**Offerte:** ' + v.offerte_grund + '\n\n';
+  if (e.szenarien) t += szenarienMd(e.szenarien, eu, pc) + '\n\n';   /* v7370 */
+  if (e.ist_beim_uebernehmen && e.ist_beim_uebernehmen.text) t += '**Beim Übernehmen:** ' + e.ist_beim_uebernehmen.text + '\n\n';
   if (e.kaufpreis_fuer_cashflow) t += '**Kaufpreis für ' + e.kaufpreis_fuer_cashflow.ziel_cashflow_monat + ' € Cashflow im Monat:** ' + e.kaufpreis_fuer_cashflow.text + '\n\n';   /* v7230 */
   if (e.leerstand && e.leerstand.length) t += '**Leerstand**\n' + e.leerstand.map((x) => '- ' + x.text + (x.frage ? ' ' + x.frage : '')).join('\n') + '\n\n';   /* v7310 */
   if (e.mieten_je_wohnung && e.mieten_je_wohnung.schnitt_text) t += '**Mieten je Wohnung:** ' + e.mieten_je_wohnung.schnitt_text + ' Tabelle, Balken und CSV: mietpotenzial_objekt mit einlesen_vorgang.\n\n';
@@ -680,7 +775,11 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   zielrendite: { type: ['object', 'null'], properties: { pct: N, lageklasse: S, lageklasse_herkunft: S, ziel_herkunft: S, text: S } },   /* v7340 */
   kaufpreis_fuer_cashflow: { type: ['object', 'null'] },   /* v7230 */
   leerstand: { type: ['array', 'null'] }, mieten_je_wohnung: { type: ['object', 'null'] },   /* v7310 */
-  baulasten: { type: ['array', 'null'] }, baulasten_hinweis: S   /* v7350 */
+  baulasten: { type: ['array', 'null'] }, baulasten_hinweis: S,   /* v7350 */
+  /* v7370 · Ist, Bestand (möglich), Neuvermietung (denkbar), Ist beim Übernehmen */
+  szenarien: { type: ['object', 'null'], properties: { version: S, ist: { type: 'object', properties: { titel: S, art: S, miete_monat: N, cashflow_monat: N, bruttorendite_pct: N, nettorendite_pct: N, dscr: N, ertragswert: N, herkunft: S, entfaellt: { type: 'boolean' }, grund: S } }, bestand: { type: 'object', properties: { titel: S, art: S, miete_monat: N, cashflow_monat: N, bruttorendite_pct: N, nettorendite_pct: N, dscr: N, ertragswert: N, herkunft: S, entfaellt: { type: 'boolean' }, grund: S } }, neuvermietung: { type: 'object', properties: { titel: S, art: S, miete_monat: N, cashflow_monat: N, bruttorendite_pct: N, nettorendite_pct: N, dscr: N, ertragswert: N, herkunft: S, entfaellt: { type: 'boolean' }, grund: S } },
+    ertragswert: { type: 'object', properties: { enthalten: { type: 'boolean' }, stand: S, text: S } }, score_bleibt: S, hochrechnung: S, uebernehmen: S } },
+  ist_beim_uebernehmen: { type: ['object', 'null'], properties: { monat: N, korrigiert: { type: 'boolean' }, text: S } }
 } };
 
 const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung', uri: UI_URI,
@@ -689,7 +788,9 @@ const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck
     + 'Grenze, die greift, angesetzte Miete mit Mietspiegel, Kappung und Mietpreisbremse, Mietpotenzial, Dafür und Dagegen, Kennzahlen, Teilscores, '
     + 'Annahmen. Dieselben Kerne wie die App. Pflicht wie im Quick-Check: Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ, Ort, Hausgeld und nicht umlagefähiger '
     + 'Anteil, fehlt etwas, kommt eine Rückfrage. Zustand keine_angabe: Zustand und Modernisierung entfallen. Nichts wird gespeichert, mit geänderten Annahmen erneut aufrufen. '
-    + 'verhandlung trägt Urteil, Zielkaufpreis (Stufe 1 und 2), Verhandlungsspanne und, wenn der Kern verhandeln lässt, eine Kaufpreisofferte mit Schreiben an den Makler.',
+    + 'verhandlung trägt Urteil, Zielkaufpreis (Stufe 1 und 2), Verhandlungsspanne und, wenn der Kern verhandeln lässt, eine Kaufpreisofferte mit Schreiben an den Makler. '
+    + 'szenarien (v7370): Ist heute, Bestand (möglich mit den heutigen Mietern, zulässig in drei Jahren) und Neuvermietung (denkbar, bei Mieterwechsel) je mit Miete, Cashflow, Rendite, DSCR, '
+    + 'Zielkaufpreis und, wenn am Objekt gespeichert, Ertragswert. Score und Urteil bleiben beim Ist. quickcheck_uebernehmen übernimmt immer das Ist, danach zielbild_festlegen.',
   parameter: PARAMETER, ausgabe: AUSGABE };
 
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-quickcheck', title: 'DealPilot Quick-Check', mimeType: 'text/html;profile=mcp-app',
@@ -697,5 +798,5 @@ const RESSOURCE = { uri: UI_URI, name: 'dealpilot-quickcheck', title: 'DealPilot
 let _html = null;
 function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 
-module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, mietspiegelZu, _deps: () => _deps, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER,
+module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, _potenzialGespeichert: potenzialGespeichert, szenarienAus, mietspiegelZu, _deps: () => _deps, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER,
   karteAusBericht, marktwertAusKarte, ARTEN, vergleichsmiete };

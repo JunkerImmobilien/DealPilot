@@ -89,6 +89,7 @@ const ARGS = {
   immometrica_abruf_automatik: [{ an: true }, { an: false }],   /* v6240 */
   mieterhoehung_eintragen: [{ id: ID1, auf: 650 }, { id: ID1, auf: 660 }],   /* v6240 */
   mieterhoehung_schreiben: [{ id: ID1, einheit: '1' }, { id: ID1, einheit: '2' }],   /* v6510 */
+  zielbild_festlegen: [{ id: ID1 }, { id: ID1, wohnungen: [{ nr: '1', ziel_qm: 11 }] }],   /* v7370 */
   einrichtung_speichern: [{ antworten: { anlegerprofil: 'vor' } }, { antworten: { anlegerprofil: 'ren' } }],   /* v6370 */
   jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }],   /* v6050c */
   partner_anmerkung_schreiben: [{ stand_id: ID1, text: 'Bitte den Kaufvertrag nachreichen' }, { stand_id: ID1, text: 'Bitte den Mietvertrag nachreichen' }],   /* v6520 */
