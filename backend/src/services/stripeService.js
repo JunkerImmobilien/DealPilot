@@ -136,6 +136,17 @@ async function createCheckoutSession({ userId, email, name, priceId, successUrl,
   if (ER.couponId() && ER.giltFuer(planId, billingInterval)) {
     const neukunde = await ER.istNeukunde(userId, { query: require('../db/pool').query, stripe, stripeCustomerId: customer.id });
     rabatt = ER.entscheiden({ planId, intervall: billingInterval, neukunde, promo });
+    /* Fehlt der Coupon im Stripe-Konto (z. B. Live vor tools/stripe-erstjahr-coupon-anlegen.mjs --live), darf der Kauf
+       nicht abbrechen: ohne Rabatt weiter, Stripe zeigt dem Kunden vor dem Bezahlen den vollen Preis. Laut im Protokoll. */
+    if (rabatt.coupon) {
+      try {
+        const c = await stripe.coupons.retrieve(rabatt.coupon);
+        if (!c || c.valid === false) throw new Error('ungueltig');
+      } catch (e) {
+        console.error('[erstjahr-rabatt] Coupon ' + rabatt.coupon + ' fehlt oder ist ungueltig, Checkout ohne Rabatt: ' + e.message);
+        rabatt = promo ? { promotion_code: promo.id } : {};
+      }
+    }
   }
   const promoId = rabatt.promotion_code || null;
 
