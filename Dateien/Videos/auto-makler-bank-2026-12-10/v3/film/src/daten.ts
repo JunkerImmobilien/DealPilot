@@ -1,3 +1,9 @@
+// v3b (10.12.2026, Marcel „ja“): Testhaus auf Staging geändert, Gewerke nicht modernisiert (mod_punkte 0, RND 50), leere Wohnung 5 als boG
+//   (6 Monate Mietausfall 3.003 € + Herrichtung 10.000 €), ablauf-v3e.cjs und einheit5-bog.cjs. Neuer Bericht 711 Stufe 3: Ertragswert 910.000 €
+//   (1.757 €/m², vorläufig 922.141 € minus boG 13.003 €, LZS 2,8 % Stufe A, RND 50). Beleihungswert steht nicht im Bericht, kommt nicht ins Bild.
+//   Zielkaufpreis gemessen (ablauf-v3f.cjs, quickcheck_auswertung Miete 4.260 € = Wohnung 5 zu 8,34 €/m² neu vermietet): Rendite-Ziel B-Lage
+//   852.000 € (6 % brutto). Beim Zuschlag 852.000 €: Darlehen 852.000 €, Eigenkapital 97.298 €, Zins 4,65 %. Ertragswert über Kaufpreis 58.000 €.
+//   Zielbild-Ertragswert 1.035.000 € (Investment Case vom alten Stand) fällt aus dem Bild: anderer Objektstand, eine Größe, eine Quelle.
 // Werbefilm „Vom Auto bis zur Bank“ v3 (10.12.2026). NEU in v3: Marktbericht Stufe 3, Bericht 709 (Staging, Testkonto, Objekt 2026-044,
 //   ablauf-v3b.cjs): vorläufiger Ertragswert 940.000 € (1.815 €/m², führend Ertragswert, LZS Stufe A, BRW 245 €/m² zum 1.1.2026).
 //   Er ersetzt im ganzen Film den Ertragswert heute (v2: 920.000 € aus dem Investment Case). Zielbild 1.035.000 € bleibt aus dem Investment Case
@@ -20,28 +26,28 @@ export const D = {
   adresse: 'Lindenallee 14, 32049 Herford',
   kurz: 'LINDENALLEE 14',
   angebot: '1.090.000 €',
-  zielkaufpreis: '864.000 €',
-  zuschlag: '864.000 €',
+  zielkaufpreis: '852.000 €',
+  zuschlag: '852.000 €',
   score: 23, stufe: 'KRITISCH',
   sprach: 'Mach mir mal schnell einen Quick-Check von dem Objekt und sag mir, welches Potenzial es hat, welchen Zielkaufpreis ich anstreben sollte und welche Argumente ich bei der Besichtigung bringen kann.',
-  botschaft: 'Ich rechne mit dem Bestand. B-Lage, 6 % Ziel, das ergibt 864.000 €.',
+  botschaft: 'Wohnung 5 neu vermietet, B-Lage, 6 % Ziel, das ergibt 852.000 €.',
   dateien: ['Exposé', 'Mietaufstellung', 'Grundbuchauszug', 'Teilungserklärung', 'Energieausweis und Flurkarte', 'WEG-Protokoll 2024', 'WEG-Protokoll 2025',
     'Wirtschaftsplan 2026', 'Baulastenauskunft', 'Marktbericht', 'Mietvertrag WE 1', 'Mietvertrag WE 3', 'Mietvertrag WE 6', 'WEG-Protokoll 2026', 'Wirtschaftsplan 2027'],
 };
 
 // Argumente im Treppenhaus, alle aus „Unterlagen geprüft“ (Lauf 4) bzw. dem Quick-Check (Lauf 2)
 export const ARGUMENTE = [
-  { t: 'Zielkaufpreis', w: '864.000 €', gold: true },
+  { t: 'Zielkaufpreis', w: '852.000 €', gold: true },
   { t: 'Sonderumlage Fassade und Fenster', w: '63.400 € · 2027' },
   { t: 'Rücklage', w: '5.060 €' },
   { t: 'Baulasten', w: '2 schwer' },
   { t: 'Wohnung 5', w: 'leer' },
 ];
 
-// Bankgespräch: Ertragswert heute aus Bericht 709 (Stufe 3), Zielbild aus dem Investment Case S. 8, objekt_zielbild (Miete), Lauf 5 (Finanzierung beim Zuschlag)
+// Bankgespräch: Ertragswert aus Bericht 711 (Stufe 3), Differenz zum Zuschlag, Finanzierung aus ablauf-v3f.cjs (852.000 €), objekt_zielbild (Miete), Lauf 5 (Finanzierung beim Zuschlag)
 export const BANK = {
-  ankauf: '864.000 €',
-  bestand: '940.000 €', zielbild: '1.035.000 €',
+  ankauf: '852.000 €',
+  bestand: '910.000 €', reserve: '+58.000 €',
   miete: { ist: 3660, soll: 3723, ziel: 4387 },
-  darlehen: '864.000 €', eigenkapital: '98.582 €', zins: '4,65 %',
+  darlehen: '852.000 €', eigenkapital: '97.298 €', zins: '4,65 %',
 };

@@ -30,9 +30,9 @@ const HINWEIS: Record<string, string> = {
   quickKurz: 'Quick-Check, Lage B, Ziel 6 % brutto. Zielkaufpreis ist ein Verhandlungsrahmen, kein Wert.',
   miete: 'Zulässige Miete nach Kappung und Vergleichsmiete je Wohnung. Orientierung, keine Rechtsberatung.',
   mpi: 'Marktpreisindikation ohne angelegtes Objekt, aus Angeboten abgeleitet. Indikativ, kein Gutachten.',
-  stufe3: 'Marktbericht Stufe 3 zum Beispielhaus, Testkonto. Indikative Wertermittlung, kein Gutachten nach § 194 BauGB.',
-  bank: 'Ertragswert heute aus dem Marktbericht Stufe 3, Zielbild aus dem Investment Case. Indikativ, kein Gutachten. Finanzierung mit den Annahmen des Quick-Checks beim Zuschlag. Nachbeleihung nur nach Bewertung und Entscheidung der Bank, keine Zusage.',
-  bankKurz: 'Investment Case des Beispielhauses, Ertragswert indikativ. Nachbeleihung nur nach Entscheidung der Bank.',
+  stufe3: 'Marktbericht Stufe 3 zum Beispielhaus, Testkonto, Annahmen: Gewerke nicht modernisiert, Leerstand Wohnung 5 abgezogen. Indikative Wertermittlung, kein Gutachten nach § 194 BauGB.',
+  bank: 'Ertragswert aus dem Marktbericht Stufe 3, indikativ, kein Gutachten. Finanzierung mit den Annahmen des Quick-Checks beim Zuschlag. Die Bank bewertet selbst, keine Zusage.',
+  bankKurz: 'Investment Case des Beispielhauses, Ertragswert indikativ. Die Bank bewertet selbst, keine Zusage.',
 };
 
 // Schlüsselbilder [Bild, y in CSS-px der Ansicht], gemessen am Ansichts-DOM (render-lauf.mjs, Abschnitte über getBoundingClientRect)
@@ -45,8 +45,10 @@ const K_MIETE: [number, number][] = [[0, 1290], [60, 1290], [195, 1430]];
 // v3: Ansichten MPI (Bericht 708) und Stufe 3 (Bericht 709) sind VOR dem Abschnitt „Einschätzung“ abgeschnitten (public/a-mpi.png 3760 px,
 // a-stufe3.png 4380 px hoch). Grund: 708 zeigt dort einen internen Modus-Hinweis, 709 nennt eine zweite Marktpreisindikation (790.000 €),
 // die im Film nicht vorkommt (eine Größe, eine Quelle). Sichtbar im Telefon sind rund 805 CSS-px.
-const K_MPI: [number, number][] = [[0, 0], [70, 0], [150, 700]];
-const K_STUFE3: [number, number][] = [[0, 0], [60, 0], [140, 947]];
+// v3b: a-mpi-v3b.png ohne den Block „Wertspanne: Nur ein Wert, keine Spanne“ (px 3130 bis 3310 herausgeschnitten, 3580 px hoch), die Spanne steht in „Die Verfahren“
+const K_MPI: [number, number][] = [[0, 0], [70, 0], [150, 627]];
+// v3b: Bericht 711 (Testhaus geändert), a-stufe3-v3b.png 4480 px hoch, ebenfalls vor „Einschätzung“ abgeschnitten (sie nennt die Marktpreisindikation von 711)
+const K_STUFE3: [number, number][] = [[0, 0], [60, 0], [140, 987]];
 
 const teil = (x: Eintrag, d: number): React.ReactNode => {
   switch (x.id) {
@@ -58,8 +60,8 @@ const teil = (x: Eintrag, d: number): React.ReactNode => {
     case 'unterlagen': return <AnsichtSzene src="a-unterlagen.png" keys={K_UNTERLAGEN} kicker="UNTERLAGEN GEPRÜFT" status="DealPilot prüft 15 Dateien" dauer={d} reaktion={P.rUnterlagen} />;
     case 'unterlagenKurz': return <AnsichtSzene src="a-unterlagen.png" keys={K_UNTERLAGEN_KURZ} kicker="15 DATEIEN GEPRÜFT" dauer={d} reaktion={P.rUnterlagen} />;
     case 'quick': return <AnsichtSzene src="a-quickcheck.png" keys={K_QUICK} kicker="QUICK-CHECK" dauer={d} reaktion={P.rQuick} />;
-    case 'mpi': return <AnsichtSzene src="a-mpi.png" keys={K_MPI} kicker="MARKTPREISINDIKATION" dauer={d} reaktion={P.rMpi} />;
-    case 'stufe3': return <AnsichtSzene src="a-stufe3.png" keys={K_STUFE3} kicker="MARKTBERICHT STUFE 3" dauer={d} reaktion={P.rStufe3} />;
+    case 'mpi': return <AnsichtSzene src="a-mpi-v3b.png" keys={K_MPI} kicker="MARKTPREISINDIKATION" dauer={d} reaktion={P.rMpi} fuss="SPANNE 685.000 BIS 915.000 €" />;
+    case 'stufe3': return <AnsichtSzene src="a-stufe3-v3b.png" keys={K_STUFE3} kicker="MARKTBERICHT STUFE 3" dauer={d} reaktion={P.rStufe3} />;
     case 'aussteigen': return <Aussteigen p={P.aussteigen} />;
     case 'quickKurz': return <AnsichtSzene src="a-quickcheck.png" keys={K_QUICK_KURZ} kicker="QUICK-CHECK" dauer={d} reaktion={P.rQuick} />;
     case 'miete': return <AnsichtSzene src="a-miete.png" keys={K_MIETE} kicker="MIETPOTENZIAL JE WOHNUNG" dauer={d} reaktion={P.rMiete} />;
@@ -67,7 +69,7 @@ const teil = (x: Eintrag, d: number): React.ReactNode => {
     case 'botschaft': return <Botschaft dauer={d} />;
     case 'treppe': return <Treppe p={P.treppe} vorschlag={VOR.treppe || undefined} p2={P.treppeNah} wechsel={Math.round(8.6 * FPS)} />;
     case 'zuschlag': return <Zuschlag p={P.zuschlag} dauer={d} />;
-    case 'bank': return <Bank p={P.bankNah} vorschlag={VOR.bank || undefined} p2={P.bankHoert} wechsel={Math.round(8.0 * FPS)} karteAb={Math.round(4.6 * FPS)} />;
+    case 'bank': return <Bank p={P.bankNah} vorschlag={VOR.bank || undefined} p2={P.bankHoert} wechsel={Math.round(6.6 * FPS)} karteAb={Math.round(4.6 * FPS)} />;
     case 'bankKurz': return <Bank p={P.bankHoert} kurz karteAb={4} />;
     case 'schluss': return <Schluss dauer={d} />;
     case 'outro': return <Outro dauer={d} />;

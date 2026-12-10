@@ -1,5 +1,5 @@
 {
- "_": "Zeitplan „Vom Auto bis zur Bank“ v3: Szene, Dauer s, Sprechtakes [take, Einsatz s, Untertitel im Bild, Sprecher], Geräusch, Platz (KI-Clip mit Marcel), reaktion = Marcel als Bild-im-Bild neben der Ansicht. Marcel: Stimmklon, Wortlaut in Drehbuch.md. Maklerin: Helena, Bank: Alistair (Higgsfield elevenlabs_v4, Vorlagestimmen). Keine Musik.",
+ "_": "Zeitplan „Vom Auto bis zur Bank“ v3: Szene, Dauer s, Sprechtakes [take, Einsatz s, Untertitel im Bild, Sprecher], Geräusch, Platz (KI-Clip mit Marcel), reaktion = Marcel als Bild-im-Bild neben der Ansicht. Marcel: Stimmklon, Wortlaut in Drehbuch.md. Maklerin: Helena, Bank: Alistair (Higgsfield elevenlabs_v4, Vorlagestimmen). Keine Musik. v3b (10.12.2026): kein Clip mit fahrendem Auto, m-mund und m-tippen durch Clips im geparkten Auto ersetzt. v3b-Zahlen (10.12.): Bericht 711 Ertragswert 910.000, Zielkaufpreis 852.000 gemessen, Takes *b neu, b1b bei 6,9 s (Wechsel 6,6 s).",
  "texte": {
   "mist": "Ach Mist, gar nicht vorbereitet. Und gleich schon der Besichtigungstermin. Mal schnell im DealPilot die Unterlagen prüfen.",
   "sprach": "Mach mir mal schnell einen Quick-Check von dem Objekt und sag mir, welches Potenzial es hat, welchen Zielkaufpreis ich anstreben sollte und welche Argumente ich bei der Besichtigung bringen kann.",
@@ -16,7 +16,13 @@
   "mb3": "Und der Marktbericht Stufe 3: vorläufiger Ertragswert 940.000 Euro, nach ImmoWertV.",
   "pb": "Marktpreisindikation 765.000, Ertragswert 940.000. Ich rechne mit dem Bestand, B-Lage, sechs Prozent. Mein Zielkaufpreis: 864.000.",
   "uk": "Sonderumlage 63.400 Euro, und zwei schwere Baulasten.",
-  "pk": "Mein Zielkaufpreis: 864.000 Euro."
+  "pk": "Mein Zielkaufpreis: 864.000 Euro.",
+  "mb3b": "Und der Marktbericht Stufe 3: Ertragswert 910.000 Euro, nach ImmoWertV.",
+  "pbb": "Marktpreisindikation 765.000, Ertragswert 910.000. Mit Wohnung fünf neu vermietet, B-Lage, sechs Prozent. Mein Zielkaufpreis: 852.000.",
+  "pkb": "Mein Zielkaufpreis: 852.000 Euro.",
+  "trb": "Fassade und Fenster kommen 2027, 63.400 Euro Sonderumlage. Die Rücklage reicht dafür nicht, dazu zwei schwere Baulasten und eine leere Wohnung. Neu vermietet gerechnet: 852.000 Euro.",
+  "bkb": "Der Ertragswert liegt mit 910.000 Euro über dem Kaufpreis. Passt das für die Finanzierung?",
+  "b1b": "Sauber gerechnet. Den Wert prüfen wir mit unserer eigenen Bewertung."
  },
  "vorschlaege": {
   "treppe": null,
@@ -29,14 +35,15 @@
    "bild": "Fahrersitz, Blick durch die Seitenscheibe auf das MFH (Baujahr 1996, Staffelgeschoss, Flachdach), die Maklerin geht hinein. Kennzeichen nicht lesbar."
   },
   "tippen": {
-   "clip": "m-tippen.mp4",
+   "clip": "c-tippen-v3b.mp4",
    "titel": "Marcel tippt aufs Handy",
-   "bild": "Nahaufnahme im Auto, Daumen auf dem Display, Display abgewandt."
+   "bild": "v3b: im GEPARKTEN Auto vor dem Haus, tippt, Display abgewandt (v2-Clip m-tippen ersetzt).",
+   "ab": 1.5
   },
   "mund": {
-   "clip": "m-mund.mp4",
+   "clip": "c-mund-v3b.mp4",
    "titel": "Handy vor dem Mund",
-   "bild": "Marcel hält das Handy zum Mund und tippt sichtbar auf das Mikrofon."
+   "bild": "v3b: im GEPARKTEN Auto, Motor aus, Handy am Mund (v2-Clip m-mund ersetzt: dort fuhr das Auto)."
   },
   "treppe": {
    "clip": "m-treppe.mp4",
@@ -74,9 +81,11 @@
    "bild": "Durch die Frontscheibe, liest, schaut auf, nickt."
   },
   "rMpi": {
-   "clip": "m-tippen.mp4",
+   "clip": "c-tippen-v3b.mp4",
    "titel": "Marcel tippt",
-   "bild": "Daumen auf dem Display, Display abgewandt."
+   "bild": "Daumen auf dem Display, Display abgewandt.",
+   "ab": 1.5,
+   "rate": 0.75
   },
   "rMiete": {
    "clip": "c-reaktion1-1.mp4",
@@ -143,7 +152,7 @@
   },
   {
    "id": "unterlagen",
-   "s": 12.0,
+   "s": 12,
    "toene": [
     [
      "unt",
@@ -194,7 +203,7 @@
    "s": 7.4,
    "toene": [
     [
-     "mb3",
+     "mb3b",
      0.5,
      true
     ]
@@ -203,10 +212,10 @@
   },
   {
    "id": "preisband",
-   "s": 13.0,
+   "s": 13,
    "toene": [
     [
-     "pb",
+     "pbb",
      0.5,
      true
     ]
@@ -222,7 +231,7 @@
    "s": 17.2,
    "toene": [
     [
-     "tr",
+     "trb",
      0.4,
      true
     ]
@@ -247,13 +256,13 @@
    "s": 12.4,
    "toene": [
     [
-     "bk",
+     "bkb",
      0.3,
      true
     ],
     [
-     "b1",
-     8.3,
+     "b1b",
+     6.9,
      true,
      "BANK"
     ]
@@ -325,7 +334,7 @@
    "s": 4.2,
    "toene": [
     [
-     "pk",
+     "pkb",
      0.4,
      true
     ]

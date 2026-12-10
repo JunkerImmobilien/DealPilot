@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- preisband-v3b.html (10.12.2026) · Werbefilm v3b, nach Marcels Rückmeldung: die GANZE Spanne der Marktpreisindikation (Bericht 708,
+     685.000 bis 915.000 €, Mitte 765.000 €) als Band, darauf Angebot 1.090.000 € (weit darüber), Ertragswert 910.000 € (Marktbericht Stufe 3,
+     Bericht 711, v3b) und Zielkaufpreis 852.000 € (Quick-Check, Wohnung 5 neu vermietet, 6 %). Botschaft: verhandelt wird in Richtung Ertragswert.
+     ?f=45 eigenes Layout 1080×1350 für die Anzeige 4:5. Zahlen nur hier eintragen, Herkunft in Drehbuch.md. -->
+<html lang="de"><head><meta charset="utf-8"><style>
+@font-face{font-family:SG;src:url('SpaceGrotesk-Bold.ttf')}@font-face{font-family:IN;src:url('Inter-Medium.ttf')}@font-face{font-family:JB;src:url('JetBrainsMono-Medium.ttf')}
+html,body{margin:0;width:1080px;height:1920px;background:#050505;color:#FDFCFA;font-family:IN;overflow:hidden}
+body{background:radial-gradient(ellipse 70% 40% at 50% 30%,rgba(201,168,76,.14),rgba(201,168,76,0) 70%),#050505;position:relative}
+.q,.q body{height:1350px}
+.a{position:absolute;width:100%;text-align:center}
+.k{font-family:JB;font-size:24px;letter-spacing:7px;color:#C9A84C}
+.h{font-family:SG;font-size:68px;line-height:1.05;letter-spacing:-.03em}.h span{color:#3FA56C}
+.u{font-size:27px;line-height:1.4;color:#A8A196;left:90px;right:90px;width:auto}
+.u em{font-style:normal;color:#FDFCFA}
+.el{position:absolute}
+.pin{position:absolute;width:260px;margin-left:-130px;text-align:center}
+.pin b{display:block;font-family:SG;font-size:38px}.pin i{display:block;font-style:normal;font-family:JB;font-size:17px;letter-spacing:2px;color:#A8A196;margin-top:4px}
+.st{width:3px;margin:8px auto;background:currentColor}
+.f{left:60px;right:60px;width:auto;font-size:19px;line-height:1.4;color:#A8A196}
+</style></head><body>
+<script>if(location.search.indexOf('f=45')>=0)document.documentElement.className='q';</script>
+<script>
+const Q=document.documentElement.className==='q';
+const MIN=650000,MAX=1130000,L=110,W=860,x=v=>L+(v-MIN)/(MAX-MIN)*W;
+const eu=v=>v.toLocaleString('de-DE')+' €';
+const add=(h)=>document.body.insertAdjacentHTML('beforeend',h);
+const Y=Q?{k:46,h:100,u:262,ax:610,ar:1000,f:1236}:{k:150,h:220,u:400,ax:860,ar:1250,f:1488};
+add(`<div class="a k" style="top:${Y.k}px">PREIS · BEISPIELOBJEKT LINDENALLEE 14</div>`);
+add(`<div class="a h" style="top:${Y.h}px">Verhandelt wird<br><span>in Richtung Ertragswert.</span></div>`);
+add(`<div class="a u" style="top:${Y.u}px">Der Kaufpreis bewegt sich meist in der Spanne der Marktpreisindikation, <em>oft über dem Ertragswert.</em></div>`);
+const A=Y.ax;
+/* Achse und Spanne */
+add(`<div class="el" style="left:${L}px;width:${W}px;top:${A}px;height:10px;border-radius:5px;background:rgba(255,255,255,.08)"></div>`);
+add(`<div class="el" style="left:${x(685000)}px;width:${x(915000)-x(685000)}px;top:${A-9}px;height:28px;border-radius:14px;background:rgba(201,168,76,.28);border:2px solid rgba(232,204,122,.75);box-sizing:border-box"></div>`);
+add(`<div class="el" style="left:${x(685000)}px;width:${x(915000)-x(685000)}px;top:${A-132}px;text-align:center;font-family:JB;font-size:18px;letter-spacing:3px;color:#E8CC7A">SPANNE MARKTPREISINDIKATION</div>`);
+add(`<div class="pin" style="left:${x(685000)}px;top:${A-96}px;color:#E8CC7A"><b style="font-size:32px">${eu(685000)}</b><div class="st" style="height:42px"></div></div>`);
+add(`<div class="pin" style="left:${x(915000)}px;top:${A-96}px;color:#E8CC7A"><b style="font-size:32px">${eu(915000)}</b><div class="st" style="height:42px"></div></div>`);
+/* Mitte */
+add(`<div class="el" style="left:${x(765000)-1}px;top:${A-9}px;width:3px;height:28px;background:#FDFCFA"></div>`);
+/* Angebot über der Spanne */
+add(`<div class="pin" style="left:${x(1090000)}px;top:${A-150}px;color:#D8564C"><b>${eu(1090000)}</b><i>ANGEBOT</i><div class="st" style="height:62px"></div></div>`);
+/* unter der Achse */
+const unten=(v,f,t,u,top,h)=>add(`<div class="pin" style="left:${x(v)}px;top:${A+24}px;color:${f}"><div class="st" style="height:${h}px"></div><b>${eu(v)}</b><i>${t}</i>${u?`<i>${u}</i>`:''}</div>`);
+unten(765000,'#FDFCFA','MITTE','',0,18);
+unten(852000,'#E8CC7A','ZIELKAUFPREIS','B-LAGE, 6 %',0,150);
+unten(910000,'#3FA56C','ERTRAGSWERT','STUFE 3',0,18);
+/* Verhandlungspfeil vom Angebot zum Zielkaufpreis */
+const ay=Y.ar, x1=x(1090000), x2=x(852000)+18;
+add(`<svg class="el" style="left:0;top:${ay-20}px" width="1080" height="40"><defs><marker id="m" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto"><path d="M10,1 L2,6 L10,11" fill="none" stroke="#E8CC7A" stroke-width="2.5"/></marker></defs><line x1="${x1}" y1="20" x2="${x2}" y2="20" stroke="#E8CC7A" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#m)"/></svg>`);
+add(`<div class="el" style="left:${x2+20}px;width:${x1-x2-20}px;top:${ay-48}px;text-align:center;font-family:JB;font-size:17px;letter-spacing:3px;color:#E8CC7A">VERHANDLUNG</div>`);
+add(`<div class="a f" style="top:${Y.f}px">Werte aus DealPilot für das Beispielobjekt (Lage B, Ziel 6 % brutto). Marktpreisindikation und Ertragswert indikativ, kein Gutachten. Zielkaufpreis ist ein Verhandlungsrahmen, kein Wert.</div>`);
+</script>
+</body></html>

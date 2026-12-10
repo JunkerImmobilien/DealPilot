@@ -245,7 +245,8 @@ export const Reaktion: React.FC<{ p: Platz }> = ({ p }) => {
     </div>
   );
 };
-export const AnsichtSzene: React.FC<{ src: string; keys: [number, number][]; kicker: string; status?: string; dauer: number; reaktion?: Platz }> = ({ src, keys, kicker, status, reaktion }) => {
+// v3b: fuss = Pille unter dem Telefon (z. B. die ganze Spanne der Marktpreisindikation)
+export const AnsichtSzene: React.FC<{ src: string; keys: [number, number][]; kicker: string; status?: string; dauer: number; reaktion?: Platz; fuss?: string }> = ({ src, keys, kicker, status, reaktion, fuss }) => {
   const f = useCurrentFrame(); const { W, hoch } = useMass(); const R = status ? 22 : 0;
   const e = interpolate(f, [R, R + 18], [0, 1], { ...CL, easing: raus });
   const T = useTelefon(); const SK = 0.78;
@@ -261,6 +262,8 @@ export const AnsichtSzene: React.FC<{ src: string; keys: [number, number][]; kic
       </Telefon>
       </AbsoluteFill>
       {reaktion && reaktion.clip && <Reaktion p={reaktion} />}
+      {fuss && <div style={{ position: 'absolute', top: hoch ? 1196 : 880, width: W, display: 'flex', justifyContent: 'center', ...ein(f, 40, 20, 12) }}>
+        <div style={{ fontFamily: F.mono, fontSize: 26, letterSpacing: 3, color: C.obsidian, background: RUNWAY, borderRadius: 30, padding: '10px 26px' }}>{fuss}</div></div>}
       {hoch && <div style={{ position: 'absolute', top: 84, width: '100%', textAlign: 'center', fontFamily: F.mono, fontSize: 22, letterSpacing: 6, color: C.goldHell, ...ein(f, 0, 18, 8) }}>{kicker}</div>}
     </Grund>
   );
@@ -274,7 +277,7 @@ export const Preisband: React.FC<{ dauer: number }> = () => {
     <AbsoluteFill style={{ background: C.obsidian }}>
       {/* v3: 4:5 hat ein eigenes Bild (preisband-45.png, preisband.html?f=45), v2 schnitt dort oben an */}
       <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, ...ein(f, 0, 20, 0), transform: `scale(${s})`, transformOrigin: '50% 45%' }}>
-        <Img src={staticFile(hoch ? 'preisband.png' : 'preisband-45.png')} style={{ width: W, display: 'block' }} />
+        <Img src={staticFile(hoch ? 'preisband-v3b.png' : 'preisband-v3b-45.png')} style={{ width: W, display: 'block' }} />
       </div>
     </AbsoluteFill>
   );
@@ -290,14 +293,14 @@ export const Botschaft: React.FC<{ dauer: number }> = () => {
           <Status text="Claude schreibt" f={f} a={0} b={16} />
           <div style={{ alignSelf: 'flex-start', maxWidth: '94%', ...ein(f, 18, 18, 12) }}>
             <div style={{ fontFamily: F.body, fontSize: 25, lineHeight: 1.45, color: C.creme }}>
-              Ich rechne mit dem Bestand. B-Lage, 6 % Ziel, das ergibt <span style={{ color: C.goldHell, fontWeight: 700 }}>864.000 €</span>.
+              Wohnung 5 neu vermietet, B-Lage, 6 % Ziel, das ergibt <span style={{ color: C.goldHell, fontWeight: 700 }}>852.000 €</span>.
             </div>
           </div>
           <div style={{ ...ein(f, 34, 18, 10) }}>
             <Karte style={{ padding: '18px 20px', borderRadius: 20 }}>
-              <div style={{ fontFamily: F.mono, fontSize: 14, letterSpacing: 2, color: C.grau }}>ZIELKAUFPREIS · BESTAND IN 3 JAHREN</div>
-              <div style={{ fontFamily: F.display, fontWeight: 700, fontSize: 52, color: C.goldHell, marginTop: 6 }}>864.000 €</div>
-              <div style={{ fontFamily: F.body, fontSize: 18, color: C.grau, marginTop: 4 }}>Angebot 1.090.000 € · Miete in 3 Jahren 4.323 €</div>
+              <div style={{ fontFamily: F.mono, fontSize: 14, letterSpacing: 2, color: C.grau }}>ZIELKAUFPREIS · RENDITE-ZIEL B-LAGE</div>
+              <div style={{ fontFamily: F.display, fontWeight: 700, fontSize: 52, color: C.goldHell, marginTop: 6 }}>852.000 €</div>
+              <div style={{ fontFamily: F.body, fontSize: 18, color: C.grau, marginTop: 4 }}>Angebot 1.090.000 € · Miete 4.260 € mit Wohnung 5</div>
             </Karte>
           </div>
         </div>
@@ -368,15 +371,15 @@ export const Bank: React.FC<{ p: Platz; kurz?: boolean; vorschlag?: string; p2?:
           </div>
           <div style={{ marginTop: 10 * k }}>
             {zeile('Ankauf (Zuschlag)', BANK.ankauf, KA + 6, C.goldHell)}
-            {zeile('Ertragswert heute · Marktbericht Stufe 3', BANK.bestand, KA + 14)}
-            {zeile('Ertragswert Zielbild · Investment Case', BANK.zielbild, KA + 22, C.gruen)}
+            {zeile('Ertragswert · Marktbericht Stufe 3', BANK.bestand, KA + 14)}
+            {zeile('Ertragswert über Kaufpreis', BANK.reserve, KA + 22, C.gruen)}
             {!kurz && zeile('Miete Ist · Soll · Zielbild', `${euro(BANK.miete.ist)} · ${euro(BANK.miete.soll)} · ${euro(BANK.miete.ziel)}`, KA + 30)}
             {!kurz && zeile('Finanzierung', `${BANK.darlehen} Darlehen, ${BANK.zins}`, KA + 38)}
           </div>
         </Karte>
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 * k }}>
           <div style={{ fontFamily: F.mono, fontSize: 20 * k, letterSpacing: 3, color: C.goldHell, background: 'rgba(12,11,9,0.85)', border: '1.5px solid rgba(201,168,76,0.6)',
-            borderRadius: 30, padding: `${10 * k}px ${22 * k}px`, ...ein(f, nach, 20, 10) }}>NACHBELEIHUNG MÖGLICH · KEINE ZUSAGE</div>
+            borderRadius: 30, padding: `${10 * k}px ${22 * k}px`, ...ein(f, nach, 20, 10) }}>WERTRESERVE · KEINE BANKZUSAGE</div>
         </div>
       </div>
       {vorschlag && <Vorschlag text={vorschlag} sprecher="MARCEL" a={60} bis={200} />}
