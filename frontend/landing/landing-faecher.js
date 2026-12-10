@@ -1015,11 +1015,24 @@
       var st = $('.n6-pdf-stapel', host); if (st) st.style.transform = '';
       var z = $('.n6-pdf-seite b', host); if (z) z.textContent = '1';
     }
+    /* landing-start-4 · Marcel 10.12.2026: am Handy liegt das PDF UNTER der Karte (CSS landing-start.css, ≤ 980 px).
+       Schaut der Besucher gerade auf die Bühne, holt ein sanfter Bildlauf das PDF ins Bild (block nearest: nur so weit wie
+       nötig). Ist die Bühne nicht im Bild, wird nichts bewegt. Am Desktop steht das PDF neben der Karte, dort nie. */
+    function ergebnisInsBild() {
+      if (!ergPlatz || !window.matchMedia || !matchMedia('(max-width: 980px)').matches) return;
+      var r = buehne.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+      if (r.bottom <= 0 || r.top >= h) return;
+      setTimeout(function () {
+        if (!buehne.classList.contains('erg-an')) return;
+        try { ergPlatz.scrollIntoView({ block: 'nearest', behavior: ruhig ? 'auto' : 'smooth' }); } catch (e) { ergPlatz.scrollIntoView(false); }
+      }, 650);
+    }
     function ergebnisAn(nr) {
       if (!ergPlatz) return Promise.resolve();
       return ergebnisBauen().then(function () {
         if (nr !== lauf || !ergSeiten || !ergSeiten.length) return;
         ergebnisZeigen(true);
+        ergebnisInsBild();
         var el = $('.n6-pdf-erg', ergPlatz);
         return anim(el, [{ transform: 'translateY(24px) scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 800, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'none' })
           .then(function () { return warte(600); })

@@ -2,14 +2,7 @@
    Berichtsseiten der Startbahn. Nur Tokens aus dp2.css (Whitelabel-Pflicht), Statusfarben bleiben fest. */
 
 /* ── Hero: amtliche Datenpunkte ───────────────────────────────────────── */
-.hero-amtlich{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:18px 0 0;padding:9px 14px;max-width:600px;
-  border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--gd) 11%,transparent),transparent);color:var(--mdk);font:500 14px/1.35 var(--body)}
-.hero-amtlich b{font:700 17px/1.2 var(--disp);color:var(--gdh);letter-spacing:-.01em}
-.hero-amtlich .ha-p{width:8px;height:8px;border-radius:50%;background:var(--grnh);box-shadow:0 0 0 4px rgba(91,217,142,.16);flex:0 0 auto}
-.hero-amtlich .ha-z{margin-left:4px;padding-left:12px;border-left:1px solid var(--line);font:600 10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ddk)}
-.hero-amtlich + .hbeleg{margin-top:16px}
-@media(max-width:1179.98px){.hero-amtlich .ha-z{flex-basis:100%;border-left:0;margin-left:0;padding-left:18px}}
-@media(max-width:620px){.hero-amtlich{font-size:13px;padding:10px 12px}.hero-amtlich b{font-size:15.5px}}
+/* landing-start-4 · Zeile .hero-amtlich gestrichen (Million stand doppelt), die Kachel in .hbeleg bleibt. Regeln entfernt. */
 
 /* ── PDF-Schau ────────────────────────────────────────────────────────── */
 .n6-pdf{display:flex;flex-direction:column;background:#2b2a27;border:1px solid rgba(0,0,0,.4);box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.04) inset;
@@ -84,4 +77,13 @@
 @media(max-width:980px){.n6-sb .n6-karte{grid-column:1;grid-row:2}.n6-erg-satz{max-width:640px}}
 /* Höhe fest wie .n6-sb .n6-ablage (520, am Handy 470): sonst zieht der Seitenstapel die Gitterzeile auf (gemessen 6.000 px) */
 @media(max-width:620px){.n6-erg-pdf{height:470px}}
+/* landing-start-4 · Marcel 10.12.2026: am Handy erschien das PDF ÜBER der Karte, wer auf die Karte schaut, sah es nicht.
+   Einspaltig (≤ 980 px, Karte in Zeile 2) liegt es jetzt in Zeile 3 UNTER der Karte. Vor dem Ergebnis ohne Höhe und ohne
+   Abstand (margin-top hebt den Gitterabstand auf), damit die Bühne nicht leer wächst; mit .erg-an klappt es auf. Die Karte
+   bleibt stehen, nur was darunter liegt rückt. Am Desktop unverändert (Spalte 1, Zeile 1). */
+@media(max-width:980px){
+  .n6-erg-pdf{grid-row:3;height:0;margin-top:-26px;transition:opacity .6s ease,visibility 0s linear .6s,height .6s var(--e-weich),margin-top .6s var(--e-weich)}
+  .n6-sb-buehne.erg-an .n6-erg-pdf{height:520px;margin-top:0;transition:opacity .6s ease,visibility 0s,height .6s var(--e-weich),margin-top .6s var(--e-weich)}
+}
+@media(max-width:620px){.n6-sb-buehne.erg-an .n6-erg-pdf{height:470px}}
 @media (prefers-reduced-motion: reduce){.n6-pdf-stapel{transform:none!important}.n6-pdf-fenster{overflow-y:auto}}
