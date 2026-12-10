@@ -814,7 +814,7 @@ window.DpClaudePilotWissen = {
     "ansichten"
    ],
    "frage": "Kann ich Unterlagen hochladen?",
-   "antwort": "Ja. Claude gibt dir einen Link auf eine DealPilot-Seite, dort wählst du bis zu 10 Dateien, etwa Exposé, Mietverträge, Wirtschaftsplan oder Energieausweis. DealPilot liest sie aus, Claude zeigt dir die Werte mit Datei und Seite und übernimmt sie nach deinem Ja. Die Originale landen in der Ablage. Der Link gilt 30 Minuten und einmal.",
+   "antwort": "Ja. Claude gibt dir einen Link auf eine DealPilot-Seite, dort wählst du bis zu 15 Dateien, etwa Exposé, Mietverträge, Wirtschaftsplan oder Energieausweis. DealPilot liest sie aus, Claude zeigt dir die Werte mit Datei und Seite und übernimmt sie nach deinem Ja. Die Originale liegen bis dahin im Zwischenspeicher und kommen mit der Übernahme in die Ablage des Objekts, ohne Übernahme löscht DealPilot sie nach 7 Tagen. Der Link gilt 30 Minuten und einmal.",
    "sagen": "Ich will Unterlagen für die Lindenallee hochladen.",
    "kosten": "Das Einlesen zählt wie in der App auf dein monatliches Kontingent für Dokument-Auswertungen.",
    "hub": false,

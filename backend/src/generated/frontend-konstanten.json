@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-10T07:18:28.146Z",
+ "erzeugt_am": "2026-12-10T07:30:35.084Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "19b0aec335cbaa76",
-  "index-html": "fd9b0f819622aa75",
+  "index-html": "80709b2040653b48",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -8643,7 +8643,7 @@
       "id": "c-hochladen",
       "r": "claude",
       "frage": "Kann ich Unterlagen hochladen?",
-      "a": "Ja. Claude gibt dir einen Link auf eine DealPilot-Seite, dort wählst du bis zu 10 Dateien, etwa Exposé, Mietverträge, Wirtschaftsplan oder Energieausweis. DealPilot liest sie aus, Claude zeigt dir die Werte mit Datei und Seite und übernimmt sie nach deinem Ja. Die Originale landen in der Ablage. Der Link gilt 30 Minuten und einmal.",
+      "a": "Ja. Claude gibt dir einen Link auf eine DealPilot-Seite, dort wählst du bis zu 15 Dateien, etwa Exposé, Mietverträge, Wirtschaftsplan oder Energieausweis. DealPilot liest sie aus, Claude zeigt dir die Werte mit Datei und Seite und übernimmt sie nach deinem Ja. Die Originale liegen bis dahin im Zwischenspeicher und kommen mit der Übernahme in die Ablage des Objekts, ohne Übernahme löscht DealPilot sie nach 7 Tagen. Der Link gilt 30 Minuten und einmal.",
       "q": "claude",
       "vorschau": "mcp",
       "worte": "hochladen upload datei dateien unterlagen mietvertrag einlesen uebernehmen wirtschaftsplan energieausweis teilungserklaerung schicken senden",
@@ -15984,7 +15984,7 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "61b584743673d038",
+  "hilfe_gesamt": "e478a7bdef4e032f",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",
