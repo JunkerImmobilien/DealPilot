@@ -111,8 +111,8 @@
     /* Doppelseite: Deckblatt allein, danach 2 und 3, 4 und 5 … */
     if (d) n = n <= 1 ? 1 : (n % 2 === 0 ? n : n - 1);
     n = Math.max(1, Math.min(doc.n, n));
+    seite = n;   /* sofort, damit ein schneller zweiter Klick von hier weiterzählt */
     var weiter = function () {
-      seite = n;
       setzeBild(b1, n);
       setzeBild(b2, d && n > 1 ? n + 1 : 0);
       if (d && n === 1) b2.classList.add('leer');
