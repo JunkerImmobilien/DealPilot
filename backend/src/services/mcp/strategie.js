@@ -51,7 +51,8 @@ const STEUER_HINWEIS = 'Allgemeine Information, keine Steuerberatung.';
 const FEHLT = 'fehlt, in DealPilot eintragen';
 
 /** Der EINE Satz zur Investoren-Hochrechnung der Miete (Marcel 07.12.2026, Wortlaut seines Auftrags). */
-const HOCHRECHNUNG = 'Hochrechnung als Investor: Oberwert des Mietspiegels bzw. Neuvermietung mit Mietpreisbremse +10 %, rechtlich durchsetzbar meist eher der Mittelwert.';
+/* v7290 · Marcel 10.12.2026: kein Urteil, was rechtlich durchsetzbar ist, nur wie DealPilot rechnet */
+const HOCHRECHNUNG = 'Hochrechnung als Investor: DealPilot rechnet im Bestand mit dem Oberwert der Vergleichsmiete (Kappungsgrenze und Sperrfrist beachtet), bei Neuvermietung mit dem Oberwert, mit Mietpreisbremse mit der Vergleichsmiete plus 10 %. Die Rechnung mit dem Mittelwert steht daneben.';
 /** Abgleich mit dem Netz: nur als Vergleich, nie als Wert (Regel 11 und 17 der Anleitung). */
 const ABGLEICH_ZINS = 'Die DealPilot-Zahl ist maßgeblich. Weitere Marktzinsen aus dem Netz nur zum Vergleich nennen, gekennzeichnet als externe Quelle mit Stand.';
 const ABGLEICH_MIETE = 'Die Miete aus DealPilot (Mietspiegel bzw. DealPilot-Näherung) ist maßgeblich. Mieten aus dem Netz nur als Vergleich nennen, nie als Wert übernehmen.';

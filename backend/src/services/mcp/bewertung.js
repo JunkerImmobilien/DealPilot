@@ -337,7 +337,7 @@ function mietvergleichAus(m, zensus, wfl, wunsch, lage, angebot, nurOrt) {
   const ag = angebot && angebot.verfuegbar && zahl(angebot.median_eur_qm) > 0 ? angebot : null;
   if (ag) {
     const km = zahl(ag.umkreis_m) > 0 ? String(r2(ag.umkreis_m / 1000)).replace('.', ',') + ' km' : null;
-    const sp = zahl(ag.q25_eur_qm) > 0 && zahl(ag.q75_eur_qm) > 0 ? 'mittlere Hälfte ' + String(r2(ag.q25_eur_qm)).replace('.', ',') + ' bis ' + String(r2(ag.q75_eur_qm)).replace('.', ',') + ' €/m²' : null;
+    const sp = zahl(ag.q25_eur_qm) > 0 && zahl(ag.q75_eur_qm) > 0 ? 'Mittlere Hälfte ' + String(r2(ag.q25_eur_qm)).replace('.', ',') + ' bis ' + String(r2(ag.q75_eur_qm)).replace('.', ',') + ' €/m²' : null;
     zeilen.push({ art: 'markt', titel: 'Aktueller Marktdurchschnitt (Angebotsmieten)', eur_qm: r2(ag.median_eur_qm), eur_monat: wfl > 0 ? r2(ag.median_eur_qm * wfl) : null,
       stufe: 'aktueller Marktdurchschnitt', spanne: sp ? { unten_eur_qm: r2(ag.q25_eur_qm), oben_eur_qm: r2(ag.q75_eur_qm) } : null,
       hinweis: ['Median aus ' + (ag.anzahl || 'mehreren') + ' Angeboten' + (km ? ' im Umkreis von ' + km : '') + (nurOrt ? ' um die Ortsmitte' : ''), sp,

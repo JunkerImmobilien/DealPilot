@@ -216,7 +216,13 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   function eur(x) { x = zahl(x); return x == null ? 'offen' : x.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €'; }
   function pct(x) { x = zahl(x); return x == null ? 'offen' : x.toFixed(2).replace('.', ',') + ' %'; }
   function z2(x) { x = zahl(x); return x == null ? 'offen' : x.toFixed(2).replace('.', ','); }
-  function setzen(el, h) { if (el) el.innerHTML = h; }   /* die EINZIGE Stelle, die HTML setzt: nur aus esc-Bausteinen */
+  function setzen(el, h) {   /* die EINZIGE Stelle, die HTML setzt: nur aus esc-Bausteinen */
+    if (!el) return;
+    el.innerHTML = h;
+    /* v7290 · Marcel 10.12.2026: ein Knopf, der ein Objekt voraussetzt, läuft ohne Objekt ins Leere (Quick-Check, Akquise-Vorgang).
+       Knöpfe ohne Ziel fallen weg: leerer App-Link, Werkzeug-Knopf mit leerer Objekt-ID. */
+    if (el.querySelectorAll) Array.prototype.forEach.call(el.querySelectorAll('button[data-link=""],button[data-tool][data-id=""]'), function (b) { if (b.parentNode) b.parentNode.removeChild(b); });
+  }
   function wq(o, f) { return o && o.wert != null ? f(o.wert) : 'offen'; }
   function stufeWort(s) { return s && s.versal ? s.versal : ''; }
 

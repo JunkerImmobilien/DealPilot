@@ -107,7 +107,7 @@ ok(rr && rr.contents[0].mimeType === 'text/html;profile=mcp-app' && /<!doctype h
 const hf = htmlFehler(html);
 ok(!hf.length, 'Ansicht ohne externe Skripte, Schriften, Adressen, ohne Fremdmarke' + (hf.length ? ': ' + hf.join(', ') : ''));
 ok(/ui\/initialize/.test(html) && /ui\/notifications\/tool-result/.test(html) && /tools\/call/.test(html) && /ui\/open-link/.test(html) && /size-changed/.test(html), 'Ansicht spricht ui/initialize, tool-result, tools/call, ui/open-link, size-changed');
-ok(/function esc\(/.test(html) && (html.match(/innerHTML\s*=/g) || []).length === 1 && /function setzen\(el, h\) \{ if \(el\) el\.innerHTML = h; \}/.test(html)
+ok(/function esc\(/.test(html) && (html.match(/innerHTML\s*=/g) || []).length === 1 && /function setzen\(el, h\) \{[^\n]*\n\s*if \(!el\) return;\n\s*el\.innerHTML = h;/.test(html)   /* v7290 · setzen() entfernt danach Knöpfe ohne Ziel */
   && !/setzen\([^,]+,\s*e\.(hinweis|adresse|text|frage)\s*\)/.test(html) && !/setzen\([^,]+,\s*(j|x|d)\.(error|name|grund)/.test(html),
   'Ansicht setzt Texte nur maskiert ein (eine innerHTML-Stelle in setzen(), nie ein roher Text aus dem Ergebnis oder vom Server)');
 ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'unbekannte Ressource: Fehler');

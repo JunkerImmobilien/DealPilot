@@ -193,7 +193,7 @@ const WERKZEUGE = [
     parameter: { type: 'object', properties: {
       id: { type: 'string', description: 'Objekt-UUID aus objekte_liste' },
       einheit: { type: 'string', maxLength: 20, description: 'Nummer der Wohnung (bei mehreren Wohnungen Pflicht)' },
-      stufe: { type: 'string', enum: ['mittel', 'oben'], description: 'mittel (Vorgabe, rechtlich meist durchsetzbar) oder oben (braucht eine Begründung mit Ausstattung, Lage, Zustand)' },
+      stufe: { type: 'string', enum: ['mittel', 'oben'], description: 'mittel (Vorgabe) oder oben (braucht eine Begründung mit Ausstattung, Lage, Zustand)' },
       zugang: { type: 'string', maxLength: 10, description: 'Tag, an dem der Mieter das Schreiben erhält (TT.MM.JJJJ), ohne Angabe in drei Tagen' },
       absender: { type: 'string', enum: ['halter', 'profil'], description: 'Absender: halter (Gesellschaft bzw. Halter des Objekts mit Anschrift aus den Mandanten, Vorgabe, wenn hinterlegt) oder profil (Einstellungen › Profil)' } },
       required: ['id'], additionalProperties: false } }

@@ -91,7 +91,12 @@ const qc = { _deps: () => ({ faktorOhne: async () => null }) };
 let KERNE = () => K;
 M._setzeDeps({ query: query, qc: () => qc, ags: async (d) => (String(d.plz) === '32609' ? '05770016' : '05711000'),
   msRoute: async () => ({ werte: { oben: 9.1, mittel: 8.2 } }), kerne: () => KERNE(), heute: () => HEUTE, appLink: (c, w) => 'https://app.staging.dealpilot.immo/?obj=' + w.obj });
-MP._setzeDeps({ query: query, appLink: (c, w) => 'https://app.staging.dealpilot.immo/?obj=' + w.obj });
+/* v7290 · Ort und Vergleich fest (die echte Zusammenstellung prüft L), Download wie im Werkzeug */
+const OV = { ort: { kappungsgrenze: { pct: 15 }, mietpreisbremse: { gilt: false, bis: null }, mietspiegel: { art: 'einfach', text: 'einfacher Mietspiegel (§ 558c BGB)' } },
+  karten: [{ art: 'zensus', titel: 'Zensus 2022, fortgeschrieben', eur_qm: 6.9, wert_text: '6,9 €/m²', herkunft: 'Bestandsmieten laut Zensus 2022' }] };
+const DLS = [];
+MP._setzeDeps({ query: query, appLink: (c, w) => 'https://app.staging.dealpilot.immo/?obj=' + w.obj, ortsvergleich: async () => OV,
+  download: (u, puf, name, mime) => { DLS.push({ u, puf, name, mime }); return { token: 'tok' + DLS.length, gueltig_bis: '2026-12-10T12:00:00Z' }; } });
 const BASIS = 'https://app.staging.dealpilot.immo';
 const ctx = (u) => ({ userId: u || U1, zugangId: 7, kanal: 'mcp', basis: BASIS, merkeObjekt() {} });
 const z = { user_id: U1, zugang_id: 7, kanal: 'mcp', zustand: {} };
@@ -217,7 +222,8 @@ const tx = texte(r).concat(texte(p)).filter((t) => STRICH.test(t));
 ok(!tx.length, 'ohne „–“, „—“ und „;“' + (tx.length ? ': ' + tx[0].slice(0, 120) : ''));
 ok(!STRICH.test(MP.markdown(r)) && !STRICH.test(MP.markdown(p)), 'Text ohne „–“ und „;“');
 ok(!STRICH.test(t1.description) && !STRICH.test(t2.description), 'Beschreibungen ohne „–“ und „;“');
-const QUELLEN = /ImmobilienScout|Immowelt|Sprengnetter|PriceHubble|ImmoMetrica|Zensus|Destatis/i;
+/* v7290 · Zensus 2022 fortgeschrieben ist amtliche Statistik und wird als Herkunft genannt (Marcel 10.12.2026, Nachtrag B.1), Anbieter nie */
+const QUELLEN = /ImmobilienScout|Immowelt|Sprengnetter|PriceHubble|ImmoMetrica|Destatis/i;
 const html = fs.readFileSync(B('services/mcp/ui/mietpotenzial.html'), 'utf8');
 ok(!QUELLEN.test(JSON.stringify(r) + JSON.stringify(p) + MP.markdown(r) + html.replace(/<!--[\s\S]*?-->/g, '')), 'keine Datenquellen-Namen');
 ok(!/\d+,\d\d\s*€\s*(im|pro|\/)\s*Monat.{0,20}(Paket|Abo)|Kontingent kostet/i.test(html + t1.description + t2.description), 'keine Produktpreise');
@@ -382,6 +388,50 @@ ok(MP.farbe({ status: 'vermietet', art: 'wohnen', ist_monat: 1000, potenzial_mon
   const vorher = SCHREIB.length;
   const direkt = await M.mieterhoehung_eintragen(ctx(), { id: DORF, auf: 720, bestaetigt: true });
   ok(direkt.ok === true && SCHREIB.length === vorher + 1, 'Gegenprobe: das Werkzeug selbst schreibt mit bestaetigt:true, geschützt wird es allein vom Tor in aufrufen() (G oben)');
+}
+
+console.log('L  v7290: Ort, Vergleich mit Herkunft, Stufen je Wohnung, Leerstand, CSV, Knopf');
+{
+  const OVm = require(B('services/mcp/ortsvergleich.js'));
+  r = await MP.mietpotenzial_objekt(ctx(), { id: MFH });
+  ok(r.ort && r.ort.kappungsgrenze.pct === 15 && r.ort.mietpreisbremse.gilt === false && r.ort.mietspiegel.art === 'einfach' && r.vergleich.length === 1, 'Ergebnis trägt was am Ort gilt und die Vergleichskarten');
+  const w1 = r.einheiten[0];
+  ok(w1.stufen && w1.stufen.ist_qm === 7 && w1.stufen.mittel_qm === 8.2 && w1.stufen.oberwert_qm === 9.1 && w1.stufen.maximum_qm > 0 && /Kappungsgrenze/.test(w1.grund_text), 'Stufen je Wohnung fertig: Ist, Mittel, Oberwert, Maximum, Grund in Worten');
+  const w2 = r.einheiten[1];
+  ok(w2.leerstand && /ist leer/.test(w2.leerstand.text) && /neu rechnen\?$/.test(w2.leerstand.frage) && r.leerstand && r.leerstand.length === 1 && r.leerstand[0].einheit === w2.nr, 'Leerstand erkannt, Hinweis und Frage zum Neurechnen');
+  ok(r.einheiten.filter((k) => k.status !== 'leer').every((k) => !k.leerstand), 'Gegenprobe: vermietete Wohnungen ohne Leerstandshinweis');
+  ok(r.download && /\/mcp\/datei\/tok\d+$/.test(r.download.link) && DLS.length && /text\/csv/.test(DLS[DLS.length - 1].mime), 'CSV je Wohnung als Download-Link (15 Minuten)');
+  const csv = DLS[DLS.length - 1].puf.toString('utf8');
+  ok(csv.charCodeAt(0) === 0xFEFF && /"Einheit";"Lage";"Wohnfläche m²"/.test(csv) && /"Wohnung 1";"EG links";60;/.test(csv) && csv.indexOf(MIETER) < 0, 'CSV: Kopf, eine Zeile je Wohnung, deutsches Format, kein Mietername');
+  ok(/Was am Ort gilt/.test(MP.markdown(r)) && /\| Einheit \| Ist €\/m² \| Mittel \| Oberwert \| Maximum \| Grund \|/.test(MP.markdown(r)) && /Tabelle je Wohnung als CSV/.test(MP.markdown(r)), 'Text: Ort, Stufen-Tabelle, CSV-Link');
+  const d3 = dom(); d3.win.__mietpotenzialZeigen(r); const h3 = d3.app.innerHTML;
+  ok(/Was am Ort gilt/.test(h3) && /Kappung 15 %/.test(h3) && /keine Mietpreisbremse/.test(h3) && /einfacher Mietspiegel/.test(h3) && /Zensus 2022, fortgeschrieben/.test(h3), 'Ansicht: Ortskopf oben, Vergleichskarten darunter');
+  ok(/Oberwert 9,10/.test(h3) && /Maximum/.test(h3) && /b-max/.test(h3) && /Neu rechnen mit/.test(h3) && /Tabelle als CSV herunterladen/.test(h3), 'Ansicht: Balken je Wohnung, Leerstand mit Knopf, CSV-Knopf');
+  ok(/data-l="https:\/\/app\.staging/.test(h3) && !/<a href="https:\/\/app\.staging/.test(h3), 'App-Sprung als Knopf über die Brücke, kein Anker');
+  const ohne = Object.assign({}, r, { id: null }); const d4 = dom(); d4.win.__mietpotenzialZeigen(ohne);
+  ok(!/Reiter Miete in DealPilot öffnen/.test(d4.app.innerHTML), 'Gegenprobe: ohne Objekt-ID kein Knopf in die App');
+  const alles = texte(r).join(' ') + ' ' + MP.markdown(r) + ' ' + h3;
+  ok(!/durchsetzbar|eher der Mittelwert|vorsichtige? Wert/i.test(alles), 'kein Urteil über Durchsetzbarkeit, nur wie DealPilot rechnet');
+  /* echte Zusammenstellung mit festen Antworten */
+  const rufe = [];
+  OVm._setzeDeps({ ags: async () => ({ ags: '05758012' }), mbJson: async (pfad, q) => { rufe.push(pfad);
+    if (pfad === '/schnell/ort') return { mietpreisbremse: { gilt: false }, kappung: { pct: 20 }, einwohner: { gebiet: 'Herford' } };
+    if (pfad === '/zensus/fortgeschrieben') return { available: true, qm: 6.71, etikett: 'Gemeinde' };
+    if (pfad === '/geocode') return { lat: 52.11, lon: 8.67 };
+    if (pfad === '/markt/angebotsmiete') return { verfuegbar: true, median_eur_qm: 7.31, q25_eur_qm: 6.5, q75_eur_qm: 8.2, anzahl: 69, umkreis_m: 2000 };
+    return null; } });
+  const ov = await OVm.ortsvergleich({ plz: '32052', ort: 'Herford', str: 'Musterallee', hnr: '1', objart: 'MFH', baujahr: 1965 }, r.einheiten);
+  const art = ov.karten.map((k) => k.art).join(',');
+  ok(ov.ort.kappungsgrenze.pct === 20 && ov.ort.mietpreisbremse.gilt === false && /frei vereinbar/.test(ov.ort.mietpreisbremse.text) && ov.ort.gemeinde === 'Herford', 'Ort: Kappung 20 %, keine Bremse, frei vereinbar');
+  ok(art === 'vergleichsmiete,zensus,markt,erlaubt', 'Karten: Vergleichsmiete, Zensus, Marktdurchschnitt, was du nehmen darfst (' + art + ')');
+  ok(ov.karten.every((k) => k.herkunft && k.herkunft.length > 8), 'jede Karte trägt ihre Herkunft');
+  const kt = JSON.stringify(ov);
+  ok(!/scout|immowelt|geomap|immometrica|pricehubble|sprengnetter|realestatepilot/i.test(kt) && !STRICH.test(kt.replace(/\\u[0-9a-f]{4}/g, '')), 'keine Anbieter, kein Gedankenstrich, kein Semikolon');
+  ok(/Aktueller Marktdurchschnitt/.test(kt) && /69 Angeboten/.test(kt) && /Mittlere Hälfte|mittlere Hälfte/.test(kt), 'Angebotsmarkt als aktueller Marktdurchschnitt mit Anzahl');
+  ok(OVm.mietspiegelArt('qualifizierter Mietspiegel 2025').art === 'qualifiziert' && OVm.mietspiegelArt('DealPilot-Näherung (Stufe N)').art === 'keiner', 'Art des Mietspiegels aus der Herkunft');
+  OVm._setzeDeps({ ags: async () => ({ ags: '05758012' }), mbJson: async (pfad) => (pfad === '/markt/angebotsmiete' ? { verfuegbar: false } : (pfad === '/geocode' ? { lat: 1, lon: 1 } : null)) });
+  const ov2 = await OVm.ortsvergleich({ plz: '32052', ort: 'Herford' }, r.einheiten);
+  ok(ov2.karten.find((k) => k.art === 'markt').eur_qm === null && !ov2.karten.some((k) => k.art === 'zensus'), 'Gegenprobe: ohne Angebote kein Marktwert, ohne Zensus keine Zensuskarte');
 }
 
 /* ── M · --live NUR Staging, im Container (tools/mcp-mietpotenzial-pruefen.live.cjs per stdin), Demokonto videoreihe, Objekt 2026-039 ── */

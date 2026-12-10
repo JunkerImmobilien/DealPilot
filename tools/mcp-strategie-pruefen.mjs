@@ -246,8 +246,8 @@ console.log('D  Hochrechnung');
   const aw = lies('backend/src/services/mcp/ui/auswertung.html'), eg = lies('backend/src/services/mcp/ui/eingabe.html'), sg = lies('backend/src/services/mcp/ui/strategie.html');
   ok(/st\.hochrechnung \?/.test(aw) && /b\.hochrechnung \?/.test(aw) && /e\.hochrechnung_miete \?/.test(aw) && /m\.hochrechnung \?/.test(aw), 'Ansicht Steckbrief und Cockpit: Kennzahlen je Stufe, Ist und Soll, Mietentwicklung, Soll-Miete');
   ok(/e\.hochrechnung\) h \+= /.test(eg) && /e\.hochrechnung \? '<div class="hoch">'/.test(sg), 'Ansicht Mietleiter und Zielbild zeigen den Satz');
-  ok(/Oberwert des Mietspiegels bzw\. Neuvermietung mit Mietpreisbremse \+10 %, rechtlich durchsetzbar meist eher der Mittelwert\./.test(SG.HOCHRECHNUNG), 'der Satz im Wortlaut von Marcels Auftrag');
-  const stellen = ['backend/src/services/mcp/visuell.js', 'backend/src/services/mcp/jahr.js', 'backend/src/services/mcp/mietspiegel.js', 'backend/src/services/mcp/mieterhoehung.js'].filter((p) => /Oberwert des Mietspiegels bzw/.test(lies(p)));
+  ok(/im Bestand mit dem Oberwert der Vergleichsmiete/.test(SG.HOCHRECHNUNG) && /plus 10 %/.test(SG.HOCHRECHNUNG) && !/durchsetzbar|eher der Mittelwert/i.test(SG.HOCHRECHNUNG), 'der Satz sagt nur, wie DealPilot rechnet (v7290: kein Urteil zur Durchsetzbarkeit)');
+  const stellen = ['backend/src/services/mcp/visuell.js', 'backend/src/services/mcp/jahr.js', 'backend/src/services/mcp/mietspiegel.js', 'backend/src/services/mcp/mieterhoehung.js'].filter((p) => /im Bestand mit dem Oberwert der Vergleichsmiete/.test(lies(p)));
   ok(!stellen.length, 'EINE Stelle des Satzes (strategie.js), keine Kopie' + (stellen.length ? ': ' + stellen.join(', ') : ''));
 }
 

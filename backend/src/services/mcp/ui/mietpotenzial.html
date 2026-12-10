@@ -47,6 +47,15 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;lette
 .balken{display:grid;grid-template-columns:78px minmax(0,1fr);gap:3px 8px;align-items:center;font-size:11.5px;color:var(--tx2)}
 .balken .b{height:9px;border-radius:5px;background:var(--fl2);border:1px solid var(--rand);overflow:hidden}.balken .b i{display:block;height:100%}
 .b-ist{background:#8d8676}.b-zul{background:var(--gold)}.b-neu{background:var(--gruen);opacity:.55}
+/* v7290 · was am Ort gilt, Vergleichskarten, Stufen je Wohnung */
+.ortkopf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ortkopf .chip{border:1px solid var(--gold-lo);border-radius:999px;padding:4px 10px;font:600 11px "JetBrains Mono",monospace;background:#050505;color:#E8CC7A}
+.ortkopf .chip.aus{border-color:var(--rand);background:var(--fl2);color:var(--tx)}
+.vgl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:12px}
+.vgl .vk{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px 12px;min-width:0}.vgl .vk.erlaubt{border-left:4px solid var(--gruen)}
+.vgl .vk b{display:block;font-size:12px}.vgl .vk .w{font:600 14px "Space Grotesk",sans-serif;margin:3px 0}.vgl .vk .h{font-size:11px;color:var(--tx2)}
+.b-mit{background:#b7ad97}.b-ob{background:var(--gold-lo)}.b-max{background:var(--gruen)}
+.leer-hinweis{border:1px dashed var(--gold-lo);border-radius:10px;padding:8px 10px;font-size:12px}
+
 .klein{color:var(--tx2);font-size:12px;overflow-wrap:anywhere}
 button{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:6px 12px;cursor:pointer;min-height:34px}
 button:hover{border-color:var(--gold)}button:disabled{opacity:.5;cursor:default}
@@ -86,6 +95,28 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
   var FARBE = { hoch: 'hohes Potenzial', mittel: 'Potenzial', gering: 'geringes Potenzial', keins: 'ausgeschöpft', leer: 'leer', gewerbe: 'Gewerbe' };
   function kopf(titel, sagen, ctx) { return '<div class="marke"><i></i>DealPilot · ' + esc(ctx || 'Mietpotenzial') + '</div><div class="kopf"><h1>' + esc(titel) + '</h1></div>' + (sagen ? '<p class="sagen">' + esc(sagen) + '</p>' : ''); }
   function kachel(l, v, kl) { return '<div class="kachel ' + (kl || '') + '"><div class="lab">' + esc(l) + '</div><div class="v">' + esc(v) + '</div></div>'; }
+  /* v7290 · was am Ort gilt (Kappung, Bremse, Mietspiegel) und die Vergleichskarten, jede mit Herkunft */
+  function ortHtml(e) {
+    var o = e.ort || {}, c = [], h = '';
+    if (o.kappungsgrenze) c.push('<span class="chip">Kappung ' + esc(o.kappungsgrenze.pct) + ' % in 3 Jahren</span>');
+    if (o.mietpreisbremse) c.push('<span class="chip' + (o.mietpreisbremse.gilt ? '' : ' aus') + '">' + esc(o.mietpreisbremse.gilt ? 'Mietpreisbremse' + (o.mietpreisbremse.bis ? ' bis ' + o.mietpreisbremse.bis : '') : 'keine Mietpreisbremse') + '</span>');
+    if (o.mietspiegel) c.push('<span class="chip aus">' + esc(o.mietspiegel.text) + '</span>');
+    if (c.length) h += '<div class="lab">Was am Ort gilt</div><div class="ortkopf">' + c.join('') + '</div>';
+    if ((e.vergleich || []).length) h += '<div class="vgl">' + e.vergleich.map(function (v) {
+      return '<div class="vk ' + esc(v.art) + '"><b>' + esc(v.titel) + '</b><div class="w">' + esc(v.wert_text) + '</div><div class="h">' + esc(v.herkunft) + '</div></div>'; }).join('') + '</div>';
+    return h;
+  }
+  /* v7290 · je Wohnung Ist gegen Mittel, Oberwert und Maximum in €/m² */
+  function stufenHtml(k) {
+    var st = k.stufen; if (!st) return '';
+    var m = Math.max(st.ist_qm || 0, st.mittel_qm || 0, st.oberwert_qm || 0, st.maximum_qm || 0);
+    var b = function (x, kl) { var p = m > 0 && x > 0 ? Math.max(2, Math.round(x / m * 100)) : 0; return '<div class="b"><i class="' + kl + '" style="width:' + p + '%"></i></div>'; };
+    return '<div class="balken"><span>Ist ' + (st.ist_qm != null ? esc(zahl(st.ist_qm, 2)) : 'leer') + '</span>' + b(st.ist_qm, 'b-ist')
+      + (st.mittel_qm ? '<span>Mittel ' + esc(zahl(st.mittel_qm, 2)) + '</span>' + b(st.mittel_qm, 'b-mit') : '')
+      + (st.oberwert_qm ? '<span>Oberwert ' + esc(zahl(st.oberwert_qm, 2)) + '</span>' + b(st.oberwert_qm, 'b-ob') : '')
+      + (st.maximum_qm ? '<span>Maximum ' + esc(zahl(st.maximum_qm, 2)) + '</span>' + b(st.maximum_qm, 'b-max') : '') + '</div>'
+      + '<div class="klein">€/m². Maximum: ' + esc(st.maximum_text || '') + (k.grund_text ? '. ' + esc(k.grund_text) : '') + '</div>';
+  }
   function investor(e) { return '<div class="investor"><b class="tag">INVESTOR</b><div>' + esc(e.kennzeichnung || '') + ' ' + esc(e.rechtlich || '') + '</div></div>'; }
   function dialog(text, knoepfe) {
     var d = document.createElement('div'); d.className = 'dlg';
@@ -115,7 +146,8 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     var bar = function (x, kl) { var p = max > 0 && x > 0 ? Math.max(2, Math.round(x / max * 100)) : 0; return '<div class="b"><i class="' + kl + '" style="width:' + p + '%"></i></div>'; };
     var h = kopf((e.objektnummer ? 'Nr. ' + e.objektnummer + ' · ' : '') + (e.adresse || ''), (e.mfh ? s.einheiten + ' Einheiten, ' : '') + s.mit_potenzial + ' mit Potenzial nach § 558 BGB, ' + s.jetzt_moeglich + ' jetzt möglich.');
     h += '<div class="karte"><div class="kacheln">' + kachel('Potenzial im Monat', '+' + eur(s.potenzial_monat), 'gruen') + kachel('Potenzial im Jahr', '+' + eur(s.potenzial_jahr), 'gruen')
-      + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Heute gesamt', eur(s.ist_monat) + ' /Monat') + kachel('Vorsichtig (Mittelwert)', '+' + eur(s.vorsichtig_monat) + ' /Monat') + '</div></div>';
+      + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Heute gesamt', eur(s.ist_monat) + ' /Monat') + kachel('Mit dem Mittelwert', '+' + eur(s.vorsichtig_monat) + ' /Monat') + '</div></div>';
+    h += ortHtml(e);
     h += investor(e);
     h += '<div class="raster">' + ks.map(function (k, i) {
       var v = k.vergleichsmiete || {}, n = k.neuvermietung, vo = k.vorsichtig;
@@ -124,12 +156,13 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
         ['Kappungsgrenze', k.kappung_pct != null ? k.kappung_pct + ' % in 3 Jahren' : '·'],
         ['Frühester Termin', k.termin_text || (k.status === 'leer' ? 'ab Neuvermietung' : 'keine Erhöhung offen')],
         ['Zulässig jetzt', k.zulaessig_monat != null ? eur2(k.zulaessig_monat) + (k.zulaessig_qm ? ' · ' + qm(k.zulaessig_qm) : '') : '·']];
-      if (vo) zeilen.push(['Vorsichtig (Mittelwert)', eur2(vo.monat) + ' · +' + eur(vo.plus_monat)]);
+      if (vo) zeilen.push(['Mit dem Mittelwert', eur2(vo.monat) + ' · +' + eur(vo.plus_monat)]);
       if (n) zeilen.push(['Neuvermietung (Investor)', eur2(n.monat) + ' · +' + eur(n.plus_monat)]);
       return '<div class="einheit ' + esc(k.farbe) + '"><h3>' + esc(k.titel) + (k.lage ? '<span class="klein">' + esc(k.lage) + '</span>' : '') + (k.wfl_m2 ? '<span class="klein">' + zahl(k.wfl_m2) + ' m²</span>' : '')
         + '<span class="pill ' + esc(k.farbe) + '">' + esc(FARBE[k.farbe] || '') + '</span>' + (k.jetzt_moeglich ? '<span class="pill jetzt">JETZT</span>' : '') + (k.vorgemerkt ? '<span class="pill jetzt">' + (k.vorgemerkt.auf != null ? 'VORGEMERKT' : 'OHNE ERHÖHUNG') + '</span>' : '') + '</h3>'
         + '<div class="pot"><span class="v">' + (k.potenzial_monat > 0.01 ? '+' + eur(k.potenzial_monat) : '0 €') + '</span><span class="klein">im Monat' + (k.potenzial_monat > 0.01 ? ', +' + eur(k.potenzial_jahr) + ' im Jahr' + (k.potenzial_pct != null ? ' (+' + zahl(k.potenzial_pct, 1) + ' %)' : '') : '') + '</span></div>'
-        + '<div class="balken"><span>Heute</span>' + bar(k.ist_monat, 'b-ist') + '<span>Zulässig</span>' + bar(k.zulaessig_monat, 'b-zul') + (n ? '<span>Neuvermietung</span>' + bar(n.monat, 'b-neu') : '') + '</div>'
+        + stufenHtml(k)
+        + (k.leerstand ? '<div class="leer-hinweis">' + esc(k.leerstand.text) + (k.leerstand.frage ? ' <button data-f="' + i + '">Neu rechnen mit ' + esc(qm(k.leerstand.satz_qm)) + '</button>' : '') + '</div>' : '')
         + '<div class="zeilen">' + zeilen.map(function (z) { return '<span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span>'; }).join('') + '</div>'
         + '<div class="klein">' + esc(v.herkunft || '') + (k.begruendung ? '. ' + esc(k.begruendung) : '') + '</div>'
         + (k.vorgemerkt ? '<div class="klein"><b>' + esc(k.vorgemerkt.text || '') + '</b></div>' : '')
@@ -138,8 +171,16 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
         + '</div>';
     }).join('') + '</div>';
     h += '<p class="klein" style="margin-top:12px">' + esc(e.offen || '') + '</p>';
-    if (e.link) h += '<p class="klein"><a href="' + esc(e.link) + '" target="_blank" rel="noopener">Reiter Miete in DealPilot öffnen</a></p>';
+    /* v7290 · Knöpfe statt Anker (ein Anker öffnet im Chat-Fenster nichts), App-Sprung nur mit Objekt */
+    var kn = [];
+    if (e.download && e.download.link) kn.push('<button data-l="' + esc(e.download.link) + '">Tabelle als CSV herunterladen</button>');
+    if (e.link && e.id) kn.push('<button data-l="' + esc(e.link) + '">Reiter Miete in DealPilot öffnen</button>');
+    if (kn.length) h += '<div class="knoepfe">' + kn.join('') + '</div>';
     app.innerHTML = h;
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-l]'), function (bt) { bt.onclick = function () { oeffnen(bt.getAttribute('data-l')); }; });
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-f]'), function (bt) {
+      bt.onclick = function () { var k = ks[Number(bt.getAttribute('data-f'))]; bt.disabled = true; nachricht('Ja, rechne ' + (k.titel || 'die leere Einheit') + ' mit ' + qm(k.leerstand.satz_qm) + ' bei Neuvermietung neu.'); };
+    });
     Array.prototype.forEach.call(app.querySelectorAll('button[data-i]'), function (bt) {
       bt.onclick = function () { var k = ks[Number(bt.getAttribute('data-i'))]; setzen(e.id, k, e.adresse, bt); };
     });
@@ -207,7 +248,7 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     if (nurJetzt) l = l.filter(function (k) { return k.jetzt_moeglich; });
     var h = kopf('Mietpotenzial im Portfolio', s.einheiten_mit_potenzial + ' Einheiten mit Potenzial in ' + (e.objekte_gerechnet || 0) + ' Objekten im Bestand, ' + s.jetzt_moeglich + ' jetzt möglich.', 'Portfolio');
     h += '<div class="karte"><div class="kacheln">' + kachel('Potenzial im Monat', '+' + eur(s.potenzial_monat), 'gruen') + kachel('Potenzial im Jahr', '+' + eur(s.potenzial_jahr), 'gruen')
-      + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Vorsichtig (Mittelwert)', '+' + eur(s.vorsichtig_monat) + ' /Monat') + '</div></div>';
+      + kachel('Jetzt möglich', '+' + eur(s.jetzt_monat) + ' /Monat') + kachel('Mit dem Mittelwert', '+' + eur(s.vorsichtig_monat) + ' /Monat') + '</div></div>';
     h += investor(e);
     h += '<div class="werkzeuge"><span class="lab">Sortieren</span><button data-s="potenzial" class="' + (sortierung === 'potenzial' ? 'an' : '') + '">nach Potenzial</button><button data-s="termin" class="' + (sortierung === 'termin' ? 'an' : '') + '">nach Termin</button>'
       + '<label><input type="checkbox" id="jetzt"' + (nurJetzt ? ' checked' : '') + '> nur jetzt möglich</label></div>';
