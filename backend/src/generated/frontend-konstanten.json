@@ -1,12 +1,12 @@
 {
- "erzeugt_am": "2026-12-10T08:23:49.925Z",
+ "erzeugt_am": "2026-12-10T10:33:39.141Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "19b0aec335cbaa76",
-  "index-html": "3382deeb4374eb70",
+  "index-html": "d999a20bf007b01b",
   "grest": "81f3fb0a4de3a6cf",
-  "config": "babe97d5f61dfbd1"
+  "config": "c61bf428ee40137f"
  },
  "daten": {
   "objektarten": {
@@ -5060,7 +5060,7 @@
   "landing_fragen": [
    {
     "frage": "Was kostet der Einstieg?",
-    "antwort": "Nichts. Das Free-Paket ist dauerhaft kostenlos, und die ersten vier Wochen läuft jedes neue Konto mit dem vollen Pro-Umfang, ohne Zahlungsdaten, ohne Kündigung.\nIn diesen vier Wochen hast du 5 Marktpreisindikationen, 3 erweiterte und 1 Wertermittlung nach ImmoWertV. Danach wird daraus automatisch Free: ein Objekt, eine Marktpreisindikation im Monat, PDFs mit Wasserzeichen. Nicht genutzte Bewertungen aus der Testphase verfallen.\nWer mehr braucht, wechselt monatlich kündbar. Wer nicht, bleibt auf Free."
+    "antwort": "Nichts. Das Free-Paket ist dauerhaft kostenlos, und die ersten vier Wochen läuft jedes neue Konto mit dem vollen Pro-Umfang, ohne Kündigung.\nIn diesen vier Wochen hast du 5 Marktpreisindikationen, 3 erweiterte und 1 Wertermittlung nach ImmoWertV. Danach wird daraus automatisch Free: ein Objekt, eine Marktpreisindikation im Monat, PDFs mit Wasserzeichen. Nicht genutzte Bewertungen aus der Testphase verfallen.\nWer mehr braucht, wechselt monatlich kündbar. Wer nicht, bleibt auf Free."
    },
    {
     "frage": "Wie lange dauert es, bis ich eine belastbare Zahl sehe?",
@@ -5092,7 +5092,7 @@
    },
    {
     "frage": "Sind die Werte amtlich oder geschätzt?",
-    "antwort": "Jede Zahl trägt ihre Herkunft: Quelle, Jahrgang, Stichtag. Konkret:\n- Kaufpreisaufteilung: BMF-Arbeitshilfe mit Stand März 2026\n- Restnutzungsdauer: Anlage 2 ImmoWertV, sechs Verfahren\n- Bodenrichtwerte: die amtlichen Portale aller 16 Länder\n- Liegenschaftszinssatz und Sachwertfaktor: die Gutachterausschüsse, mit Link, Jahrgang und Stichtag\n- Marktzinsen: amtliche Pfandbrief-Zinsstruktur\nWo keine amtliche Angabe vorliegt, erscheint kein Wert, sondern der zuständige Ausschuss und der Link auf seine Quelle. Wir erfinden keine Zahl, und wir nehmen auch nicht den Nachbarkreis oder ein Landesmittel."
+    "antwort": "Jede Zahl trägt ihre Herkunft: Quelle, Jahrgang, Stichtag. Konkret:\n- Kaufpreisaufteilung: BMF-Arbeitshilfe mit Stand März 2026\n- Restnutzungsdauer: Anlage 2 ImmoWertV, sechs Verfahren\n- Bodenrichtwerte: die amtlichen Portale aller 16 Länder\n- Liegenschaftszinssatz und Sachwertfaktor: die Gutachterausschüsse, mit Link, Jahrgang und Stichtag\n- Marktzinsen: amtliche Pfandbrief-Zinsstruktur\nWo keine amtliche Angabe vorliegt, erfinden wir keine Zahl. Du siehst dann den zuständigen Ausschuss und den Link auf seine Quelle. Einzige Ausnahme ist der Liegenschaftszinssatz: damit der Ertragswert rechnet, setzt DealPilot dort einen abgeleiteten Wert ein, weist ihn im Bericht als solchen aus und zeigt dir den Weg zum örtlichen Zinssatz."
    },
    {
     "frage": "Sind die Marktzinsen wirklich live?",
@@ -15990,6 +15990,6 @@
   "detailgrad": "d507c1c4e1aab346",
   "hilfe": "d5a4b661cba3f850",
   "bewertung": "4f86143f3f771f5d",
-  "landing_fragen": "c95130eb227eb91e"
+  "landing_fragen": "ef7fe0bc5517c1f0"
  }
 }

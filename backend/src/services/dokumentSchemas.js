@@ -356,6 +356,11 @@ const SCHEMATA = {
          Streitpunkte mit Datum und Betrag)“. Jeder Tagesordnungspunkt mit Ergebnis und Betrag; beschluesse_wichtig bleibt für ältere Leser */
       '  "beschluesse": [{"top": string|null (TOP-Nummer), "titel": string (kurz, was beschlossen oder abgestimmt wurde), "ergebnis": "angenommen"|"abgelehnt"|"vertagt"|"zur Kenntnis", "betrag_eur": number|null (Betrag der ganzen Gemeinschaft, wenn genannt), "frist": string|null (Datum oder Jahr der Umsetzung)}] (ALLE Tagesordnungspunkte mit Abstimmung, nicht nur die wichtigen),',
       '  "geplante_sanierungen": [{"gewerk": string, "jahr": number, "kosten_geschaetzt_eur": number, "status": "beschlossen"|"geplant"|"angeboten"|"erledigt"|null}],',
+      /* v7360 · Befund Videodreh 10.12.: das Flachdach aus den Protokollen 2024/2025 stand weiter als hohes Risiko, obwohl das Protokoll 2026
+         (TOP 2) es als abgeschlossen und abgenommen fuehrt. Abgeschlossene Massnahmen und Ruecklagenstaende mit Stichtag, damit DealPilot
+         ueber die Dateien abgleichen kann (mcp/dokumente.js massnahmenAbgleich) */
+      '  "massnahmen_abgeschlossen": [{"gewerk": string (Bauteil bzw. Gewerk, z. B. Flachdach, Fassade, Fenster, Heizung, Keller), "titel": string (kurz), "abgeschlossen_am": string|null DD.MM.JJJJ (Datum der Abnahme bzw. Fertigstellung), "kosten_eur": number|null (Schlussrechnung bzw. tatsaechliche Gesamtkosten der ganzen Gemeinschaft, eine Entnahme aus der Ruecklage allein ist KEINE Gesamtkosten), "fundstelle": string|null (TOP bzw. Abschnitt)}] (nur Massnahmen, die laut DIESEM Dokument abgeschlossen, abgenommen oder erledigt sind),',
+      '  "ruecklage_staende": [{"stichtag": string DD.MM.JJJJ, "betrag_eur": number, "voraussichtlich": boolean (true bei geplantem bzw. voraussichtlichem Stand), "fundstelle": string|null (TOP bzw. Abschnitt)}] (jeder genannte Stand der Erhaltungsruecklage der ganzen Gemeinschaft mit seinem Stichtag),',
       /* v3016 · Marcel 28.10.2026: „WEG Protokolle sollen ausgewertet werden und die
          wichtigsten Punkte rausgezogen werden und risiken beschrieben werden" */
       '  "art": "Protokoll"|"Einladung"|"Wirtschaftsplan"|"Jahresabrechnung",',
@@ -598,6 +603,12 @@ const SCHEMATA = {
       '  "einzel": null | {"hausgeld_monat_eur": number, "kosten_jahr_eur": number, "umlagefaehig_jahr_eur": number, "nicht_umlagefaehig_jahr_eur": number (OHNE Ruecklagenzufuehrung), "ruecklage_zufuehrung_jahr_eur": number, "verwaltung_jahr_eur": number},',
       '  "ruecklage_stand_eur": number|null (Stand der Erhaltungsruecklage der Gemeinschaft),',
       '  "ruecklage_entnahmen": [{"zweck": string, "betrag_eur": number}] (Entnahmen aus der Ruecklage im Jahr, z. B. fuer Reparaturen),',
+      '  "dokument_datum": string|null DD.MM.JJJJ (Datum des Dokuments, v7360),',
+      /* v7360 · Befund Videodreh 10.12.: das Flachdach aus den Protokollen 2024/2025 stand weiter als hohes Risiko, obwohl das Protokoll 2026
+         (TOP 2) es als abgeschlossen und abgenommen fuehrt. Abgeschlossene Massnahmen und Ruecklagenstaende mit Stichtag, damit DealPilot
+         ueber die Dateien abgleichen kann (mcp/dokumente.js massnahmenAbgleich) */
+      '  "massnahmen_abgeschlossen": [{"gewerk": string (Bauteil bzw. Gewerk, z. B. Flachdach, Fassade, Fenster, Heizung, Keller), "titel": string (kurz), "abgeschlossen_am": string|null DD.MM.JJJJ (Datum der Abnahme bzw. Fertigstellung), "kosten_eur": number|null (Schlussrechnung bzw. tatsaechliche Gesamtkosten der ganzen Gemeinschaft, eine Entnahme aus der Ruecklage allein ist KEINE Gesamtkosten), "fundstelle": string|null (TOP bzw. Abschnitt)}] (nur Massnahmen, die laut DIESEM Dokument abgeschlossen, abgenommen oder erledigt sind),',
+      '  "ruecklage_staende": [{"stichtag": string DD.MM.JJJJ, "betrag_eur": number, "voraussichtlich": boolean (true bei geplantem bzw. voraussichtlichem Stand), "fundstelle": string|null (TOP bzw. Abschnitt)}] (jeder genannte Stand der Erhaltungsruecklage der ganzen Gemeinschaft mit seinem Stichtag),',
       '  "sonderumlagen": [{"zweck": string, "betrag_gesamt_eur": number, "betrag_einheit_eur": number|null, "jahr": number, "faellig": string|null DD.MM.JJJJ, "raten": [{"faellig": string|null DD.MM.JJJJ, "jahr": number|null, "betrag_gesamt_eur": number|null, "betrag_einheit_eur": number|null}]}] (in Raten faellig: jede Rate einzeln in "raten", sonst "raten" leer; v3211),',
       '  "abrechnungsergebnis_eur": number|null (nur Jahresabrechnung: Nachzahlung positiv, Guthaben negativ),',
       '  "positionen": [{"bezeichnung": string, "betrag_gesamt_eur": number|null, "betrag_einheit_eur": number|null, "umlagefaehig": true|false|null}]',
@@ -870,6 +881,43 @@ const BINSEN = /vollvermiet|alle (einheiten|wohnungen) (sind )?vermietet|keine l
 const AUSTAUSCHPFLICHT = /austauschpflicht|austausch-?pflicht|betriebsverbot|§\s*72(\s*abs\.?\s*\d+)?\s*geg|geg\s*§\s*72/i;
 const AUSTAUSCH_GRUND = 'Austauschpflicht fuer alte Heizkessel (§ 72 GEG) seit 29.07.2026 aufgehoben (GModG, BGBl. 2026 I Nr. 226)';
 const FEHLENDES = /\b(unklar|nicht angegeben|nicht ersichtlich|keine angabe|nicht erkennbar|inkonsistent)/i;
+/* v7360 · Befund Videodreh 10.12.: „Grundschuld <Bank>“ stand als Risiko „hoch“ (Kosten 650.000 €) in der Risikoliste. Eine eingetragene
+   Grundschuld (Abt. III) ist beim Ankauf normal: sie wird geloescht bzw. abgeloest, das regelt der Kaufvertrag. Kein Objektrisiko, sondern
+   ein Hinweis, und ohne Glaeubiger (kein Bankname im Kundentext). Zwangs- und Arresthypotheken bleiben ein Risiko. */
+const GRUNDSCHULD = /grundschuld|hypothek|grundpfandrecht/i;
+const GRUNDSCHULD_ECHT_RISIKO = /zwang|arrest|vollstreck|insolven|sicherungshypothek/i;
+function istGrundschuldRisiko(r) {
+  const satz = [r && r.titel, r && r.beschreibung].join(' ');
+  return GRUNDSCHULD.test(String(r && r.titel || '')) && !GRUNDSCHULD_ECHT_RISIKO.test(satz);
+}
+function _euroText(v) { return Math.round(v).toLocaleString('de-DE') + ' €'; }
+function grundschuldHinweis(betrag) {
+  const b = Number(betrag);
+  return { titel: 'Grundschuld eingetragen', schwere: 'niedrig', hinweis: true, grundschuld: true,
+    beschreibung: (b > 0 ? 'In Abteilung III ist eine Grundschuld über ' + _euroText(b) + ' eingetragen. ' : 'In Abteilung III ist eine Grundschuld eingetragen. ')
+      + 'Beim Ankauf üblich, kein Objektrisiko: Löschung bzw. Ablöse im Kaufvertrag regeln.',
+    fundstelle: 'Abteilung III' };
+}
+/* Summe der Grundschulden aus der Auslese (grundschulden_gesamt_eur, sonst Abt. III), sonst aus dem Text des KI-Risikos */
+function _grundschuldBetrag(ext, r) {
+  const g = Number(ext && ext.grundschulden_gesamt_eur);
+  if (g > 0) return g;
+  const a3 = ext && Array.isArray(ext.abt_iii) ? ext.abt_iii.reduce(function (s, x) { const n = Number(x && x.betrag_eur); return s + (n > 0 ? n : 0); }, 0) : 0;
+  if (a3 > 0) return a3;
+  const k = Number(r && r.kosten_eur);
+  return k > 0 ? k : null;
+}
+/** Grundschuld-Risiken der KI → EIN Hinweis ohne Glaeubiger. Liegt eine Grundschuld laut Auslese vor (Grundbuch), steht der Hinweis auch dann da,
+    wenn die KI sie nicht als Risiko genannt hat. Liefert die neue Liste. */
+function grundschuldAlsHinweis(risiken, ext, mitAuslese) {
+  const liste = Array.isArray(risiken) ? risiken : [];
+  const gs = liste.filter(istGrundschuldRisiko);
+  const rest = liste.filter(function (r) { return !istGrundschuldRisiko(r); });
+  const betrag = _grundschuldBetrag(ext, gs[0]);
+  const auslese = mitAuslese && ext && (Number(ext.grundschulden_gesamt_eur) > 0 || (Array.isArray(ext.abt_iii) && ext.abt_iii.length));
+  return gs.length || auslese ? rest.concat([grundschuldHinweis(betrag)]) : rest;
+}
+
 function risikenPruefen(ext, text, jetzt) {
   const aus = { behalten: [], verworfen: [] };
   if (!ext || !Array.isArray(ext.risiken)) return aus;
@@ -887,6 +935,7 @@ function risikenPruefen(ext, text, jetzt) {
     if (grund) aus.verworfen.push({ titel: r.titel || '', grund: grund });
     else aus.behalten.push(r);
   });
+  aus.behalten = grundschuldAlsHinweis(aus.behalten, ext, false);   /* v7360 */
   return aus;
 }
 
@@ -911,7 +960,10 @@ function auswertungRisikenPruefen(ausw, doks, jetzt) {
     else if (AUSTAUSCHPFLICHT.test(satz)) grund = AUSTAUSCH_GRUND;
     if (grund) out.verworfen.push({ titel: r.titel || '', grund: grund }); else bleiben.push(r);
   });
-  if (out.verworfen.length) {
+  /* v7360 · Grundschuld ist ein Hinweis ohne Glaeubiger, kein Risiko */
+  const umgestellt = bleiben.some(istGrundschuldRisiko);
+  if (umgestellt) { const neu = grundschuldAlsHinweis(bleiben, null, false); bleiben.length = 0; neu.forEach(function (x) { bleiben.push(x); }); }
+  if (out.verworfen.length || umgestellt) {
     ausw.risiken = bleiben;
     ausw.risiken_text = bleiben.slice().sort(function (a, b) { return (SCH[a.schwere] == null ? 3 : SCH[a.schwere]) - (SCH[b.schwere] == null ? 3 : SCH[b.schwere]); })
       .map(function (r) { const s = String(r.beschreibung || '').split(/(?<=\.)\s/)[0]; return '– ' + (r.titel || 'Risiko') + ': ' + s + (r.quelle ? ' (' + r.quelle + ')' : ''); }).join('\n');
@@ -926,6 +978,7 @@ module.exports = {
   weitereTypen,   /* v3016 */
   baueprompt,
   risikenPruefen,   /* v5610dk */
+  grundschuldAlsHinweis, istGrundschuldRisiko, grundschuldHinweis,   /* v7360 */
   auswertungRisikenPruefen,   /* v5610dk */
   typenListe: function () {
     return Object.keys(DOKUMENT_TYPEN).map(function (id) {

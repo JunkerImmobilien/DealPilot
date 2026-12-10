@@ -203,6 +203,46 @@ const w2 = await AK.akquise_expose(ctx, { einlesen_vorgang: VID });
 ok(w2 && w2.ok === false && /übernommen/.test(w2.hinweis || ''), 'einlesen_vorgang „uebernommen“: abgewiesen');
 POOL._q = async () => ({ rowCount: 0, rows: [] });
 
+console.log('6b · v7360 Unterlagen-Kette einlesen_stand → akquise_expose: Erledigtes und Grundschuld (erfundene Musterdaten)');
+{
+  const SCH = require(B('services/dokumentSchemas.js'));
+  /* wie leseEine es am Vorgang hält: Grundbuch mit Grundschuld (Risiko aus der KI, nach risikenPruefen), drei Protokolle, Wirtschaftsplan */
+  const gb = SCH.risikenPruefen({ grundschulden_gesamt_eur: 400000, risiken: [{ titel: 'Grundschuld Musterbank Süd', schwere: 'hoch', kosten_eur: 400000,
+    zitat: 'Grundschuld 400.000 EUR Musterbank Süd', beschreibung: 'Grundschuld der Musterbank Süd über 400.000 EUR.' }] }, 'Abt. III Grundschuld 400.000 EUR Musterbank Süd');
+  const dateienV = [
+    { nr: 3, name: 'gb.pdf', art: 'Grundbuchauszug', typ: 'grundbuch', gelesen: true, risiken: SCH.grundschuldAlsHinweis(gb.behalten, { grundschulden_gesamt_eur: 400000 }, true) },
+    { nr: 6, name: 'p24.pdf', art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '12.06.2024',
+      risiken: [{ titel: 'Erwartete Flachdachsanierung', schwere: 'hoch', jahr: 2026, beschreibung: 'Kosten fallen 2026 an.' }] },
+    { nr: 7, name: 'p25.pdf', art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '18.06.2025',
+      risiken: [{ titel: 'Flachdachsanierung beschlossen', schwere: 'hoch', kosten_eur: 92000, jahr: 2026, beschreibung: 'Kosten fallen 2026 an.' }] },
+    { nr: 14, name: 'p26.pdf', art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '17.06.2026',
+      massnahmen_erledigt: DOK.massnahmenAus({ massnahmen_abgeschlossen: [{ gewerk: 'Flachdach', titel: 'Flachdachsanierung', abgeschlossen_am: '28.05.2026', kosten_eur: 91240, fundstelle: 'TOP 2' }] }),
+      ruecklage_staende: DOK.ruecklageAus({ ruecklage_staende: [{ stichtag: '31.05.2026', betrag_eur: 5060, fundstelle: 'TOP 3' }] }) },
+    { nr: 15, name: 'wp27.pdf', art: 'Wirtschaftsplan', typ: 'hausgeld', gelesen: true, datum: '20.11.2026',
+      ruecklage_staende: DOK.ruecklageAus({ ruecklage_staende: [{ stichtag: '31.12.2026', betrag_eur: 10660, voraussichtlich: true }] }) }
+  ];
+  DOK._setzeDeps(null);
+  const ue = await DOK.uebersicht('u-pruefer', { id: VID, status: 'fertig', ergebnis: { dateien: dateienV, felder: [] } }, null);
+  const dd = ue.daten_aus_dokumenten;
+  ok(!dd.dateien.some((x) => (x.risiken || []).some((r) => /flachdach/i.test(r.titel))) && dd.dateien[1].risiken_erledigt[0].erledigt_am === '28.05.2026'
+    && dd.erledigte_massnahmen[0].kosten_eur === 91240 && dd.ruecklage.length === 2,
+    'einlesen_stand: Flachdach je Datei als erledigt (28.05.2026, 91.240 €), Rücklage zu zwei Stichtagen');
+  const U = AK.unterlagenAuswertung(dd.dateien);
+  ok(!U.risiken.some((r) => r.schwere === 'hoch' && /dach|grundschuld/i.test(r.titel)) && U.erledigte_massnahmen[0].herkunft === 'Datei 14 (WEG-Protokoll), TOP 2'
+    && U.ruecklage[0].betrag_eur === 5060 && U.ruecklage[1].betrag_eur === 10660 && U.ruecklage[1].voraussichtlich,
+    'akquise_expose: kein hohes Risiko Flachdach oder Grundschuld, erledigt mit Herkunft, Rücklage 5.060 € und voraussichtlich 10.660 €');
+  const gh = U.risiken.find((r) => r.grundschuld);
+  ok(gh && gh.schwere === 'niedrig' && gh.hinweis && /Löschung bzw\. Ablöse im Kaufvertrag/.test(gh.beschreibung), 'Grundschuld nur als Hinweis „Löschung bzw. Ablöse im Kaufvertrag regeln“');
+  const alles = texte(ue).concat(texte(U));
+  ok(!alles.some((s) => /Musterbank/.test(s)), 'kein Bankname in einlesen_stand und akquise_expose, obwohl das KI-Risiko ihn im Titel trug');
+  ok(strichSemi(texte(U)).length === 0 && portale(alles).length === 0, 'Unterlagen-Texte ohne „–“, „;“ und Portalnamen');
+  /* Gegenprobe: ohne Protokoll 2026 bleibt das Flachdach ein hohes Risiko */
+  const ue2 = await DOK.uebersicht('u-pruefer', { id: VID, status: 'fertig', ergebnis: { dateien: dateienV.slice(0, 3), felder: [] } }, null);
+  const U2 = AK.unterlagenAuswertung(ue2.daten_aus_dokumenten.dateien);
+  ok(U2.risiken.filter((r) => r.schwere === 'hoch' && /flachdach/i.test(r.titel)).length === 2 && !U2.erledigte_massnahmen.length,
+    'Gegenprobe: ohne jüngeres Protokoll bleibt das Flachdach hohes Risiko');
+}
+
 console.log('6 · Kundentexte: kein Portalname, kein „–“, kein „;“');
 const AHTML = fs.readFileSync(B('services/mcp/ui/akquise.html'), 'utf8');
 const ohneKommentar = AHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<style[\s\S]*?<\/style>/g, '');

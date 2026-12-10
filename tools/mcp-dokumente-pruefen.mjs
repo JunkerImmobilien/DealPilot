@@ -306,6 +306,88 @@ ok(/vorschau\.sperre\('mcp'\)/.test(lies('backend/src/services/mcp/dokumente.js'
   ok(!/[–;]/.test(u.text + u1.text + bl.risiken.map((r) => r.titel + r.beschreibung).join(' ')), 'v7350 Texte ohne – und ;');
 }
 
+/* ── v7360 · Erledigtes ist kein offenes Risiko, Grundschuld nur Hinweis (Befund Videodreh 10.12., erfundene Musterdaten) ── */
+{
+  D._setzeDeps(null);
+  const S = require(B('services/dokumentSchemas.js'));
+  const AK = require(B('services/mcp/akquise.js'));
+  const heute = new Date('2026-12-10T12:00:00Z');
+  /* Musterpaket wie Lindenallee 14: Protokoll 2024 (Dach erwartet), 2025 (Dach beschlossen), 2026 (abgenommen), Wirtschaftsplan 2027 */
+  const P24 = { nr: 6, art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '12.06.2024',
+    risiken: [{ titel: 'Erwartete Flachdachsanierung', schwere: 'hoch', jahr: 2026, beschreibung: 'Sanierung für 2025/2026 erwartet. Kosten fallen 2026 an.' },
+      { titel: 'Feuchtigkeit im Keller', schwere: 'mittel', beschreibung: 'Feuchte Wand im Kellerraum.' }] };
+  const P25 = { nr: 7, art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '18.06.2025',
+    risiken: [{ titel: 'Sanierung Flachdach beschlossen', schwere: 'hoch', kosten_eur: 92000, jahr: 2026, beschreibung: 'Ausführung April/Mai 2026, Kosten fallen 2026 an.' },
+      { titel: 'Fassadensanierung angekündigt', schwere: 'mittel', kosten_eur: 24500, beschreibung: 'Nach der Dachsanierung.' }],
+    ruecklage_staende: [{ stichtag: '31.12.2024', betrag_eur: 48300 }], weitere_angaben: [{ angabe: 'Instandhaltungsrücklage', wert: 48300 }],
+    sonderumlagen: [{ zweck: 'Sonderumlage für Flachdachsanierung', betrag_gesamt_eur: 42000, jahr: 2026, faellig: '01.03.2026', status: 'beschlossen' }] };
+  const P26 = { nr: 14, art: 'WEG-Protokoll', typ: 'weg_protokoll', gelesen: true, datum: '17.06.2026',
+    risiken: [{ titel: 'Geringe Rücklage nach Sanierungen', schwere: 'hoch', jahr: 2026, beschreibung: 'Nach Entnahme für die Dachsanierung nur 5.060 €.' }],
+    massnahmen_erledigt: D.massnahmenAus({ massnahmen_abgeschlossen: [{ gewerk: 'Flachdach', titel: 'Flachdachsanierung', abgeschlossen_am: '28.05.2026', kosten_eur: 91240, fundstelle: 'TOP 2' }] }),
+    ruecklage_staende: D.ruecklageAus({ ruecklage_staende: [{ stichtag: '31.12.2025', betrag_eur: 50300, fundstelle: 'TOP 1' }, { stichtag: '31.05.2026', betrag_eur: 5060, fundstelle: 'TOP 3' }] }) };
+  const W27 = { nr: 15, art: 'Wirtschaftsplan', typ: 'hausgeld', gelesen: true, datum: '20.11.2026',
+    massnahmen_erledigt: D.massnahmenAus({ massnahmen_abgeschlossen: [{ gewerk: 'Flachdach', titel: 'Entnahme Flachdachsanierung', abgeschlossen_am: '28.05.2026', kosten_eur: null }] }),
+    ruecklage_staende: D.ruecklageAus({ ruecklage_staende: [{ stichtag: '31.12.2025', betrag_eur: 50300 }, { stichtag: '31.12.2026', betrag_eur: 10660, voraussichtlich: true }] }) };
+  const paket = [P24, P25, P26, W27];
+  const m = D.massnahmenAbgleich(paket);
+  const offen = [].concat(...m.dateien.map((x) => x.risiken));
+  ok(!offen.some((r) => /dach/i.test(r.titel) && !/r(ue|ü)cklage/i.test(r.titel)) && m.dateien[0].risiken_erledigt[0].erledigt_am === '28.05.2026'
+    && m.dateien[1].risiken_erledigt[0].kosten_eur === 91240 && /TOP 2/.test(m.dateien[0].risiken_erledigt[0].herkunft),
+    'v7360 Flachdach aus den Protokollen 2024 und 2025 erledigt am 28.05.2026, Kosten 91.240 €, Herkunft Datei 14 TOP 2 (kein offenes Risiko)');
+  ok(m.erledigt.length === 1 && m.erledigt[0].herkunft === 'Datei 14 (WEG-Protokoll), TOP 2' && m.erledigt[0].auch_laut[0] === 'Datei 15 (Wirtschaftsplan)'
+    && m.erledigt[0].frueher_als_risiko.join('|') === 'Datei 6 (WEG-Protokoll)|Datei 7 (WEG-Protokoll)',
+    'v7360 eine Maßnahme je Gewerk über die Dateien, Herkünfte gesammelt, frühere Risiko-Dateien genannt');
+  ok(m.ruecklage.length === 2 && m.ruecklage[0].stichtag === '31.05.2026' && m.ruecklage[0].betrag_eur === 5060 && !m.ruecklage[0].voraussichtlich
+    && m.ruecklage[1].stichtag === '31.12.2026' && m.ruecklage[1].betrag_eur === 10660 && m.ruecklage[1].voraussichtlich === true,
+    'v7360 Rücklage zu beiden Stichtagen: 5.060 € am 31.05.2026, voraussichtlich 10.660 € am 31.12.2026 (ältere Stände fallen weg)');
+  ok(offen.some((r) => r.titel === 'Geringe Rücklage nach Sanierungen') && offen.some((r) => /Fassade/.test(r.titel)) && offen.some((r) => /Keller/.test(r.titel)),
+    'v7360 Gegenprobe: Rücklagen-Risiko aus dem jüngeren Protokoll, Fassade (nicht abgeschlossen) und Keller (ohne Abschluss) bleiben offen');
+  const vorher = D.massnahmenAbgleich([P24, Object.assign({}, P26, { datum: '17.06.2023', massnahmen_erledigt: D.massnahmenAus({ massnahmen_abgeschlossen: [{ gewerk: 'Flachdach', titel: 'Flachdachsanierung', abgeschlossen_am: '28.05.2023', kosten_eur: 91240 }] }) })]);
+  ok(vorher.dateien[0].risiken.length === 2 && !vorher.dateien[0].risiken_erledigt,
+    'v7360 Gegenprobe: Abschluss VOR dem Risiko-Dokument (Dach 2023 erledigt, 2024 neu undicht) bleibt Risiko');
+  const zweiG = D.massnahmenAbgleich([{ nr: 1, art: 'WEG-Protokoll', typ: 'weg_protokoll', datum: '01.06.2024', risiken: [{ titel: 'Dach und Fassade sanierungsbedürftig', schwere: 'hoch' }] }, P26]);
+  ok(zweiG.dateien[0].risiken.length === 1, 'v7360 Gegenprobe: Risiko mit zwei Bauteilen bleibt, wenn nur eins erledigt ist');
+  const recht = D.massnahmenAbgleich([{ nr: 3, art: 'Grundbuchauszug', typ: 'grundbuch', datum: '01.01.2024', risiken: [{ titel: 'Leitungsrecht Gas- und Wasserleitung', schwere: 'mittel' }] },
+    { nr: 9, art: 'WEG-Protokoll', typ: 'weg_protokoll', datum: '01.06.2026', massnahmen_erledigt: D.massnahmenAus({ massnahmen_abgeschlossen: [{ gewerk: 'Leitungen', titel: 'Strangsanierung', abgeschlossen_am: '01.05.2026' }] }) }]);
+  ok(recht.dateien[0].risiken.length === 1, 'v7360 Gegenprobe: Rechte aus dem Grundbuch werden nie „erledigt“ (Strangsanierung ≠ Leitungsrecht)');
+  ok(JSON.stringify(D.massnahmenAbgleich(m.dateien).dateien.map((x) => [x.risiken.length, (x.risiken_erledigt || []).length])) === JSON.stringify(m.dateien.map((x) => [x.risiken.length, (x.risiken_erledigt || []).length])),
+    'v7360 Abgleich doppelt gerufen (Übersicht, dann akquise_expose) bleibt gleich');
+  /* akquise_expose: Zusammenfassung */
+  const u = AK.unterlagenAuswertung(paket, { heute });
+  ok(!u.risiken.some((r) => /flachdach/i.test(r.titel)) && u.risiken_erledigt.length === 2 && u.erledigte_massnahmen[0].abgeschlossen_am === '28.05.2026'
+    && /Erledigt: Flachdachsanierung, abgeschlossen und abgenommen am 28\.05\.2026, Kosten 91\.240 €, laut Datei 14 \(WEG-Protokoll\), TOP 2\./.test(u.text)
+    && /Erhaltungsrücklage der Gemeinschaft: 5\.060 € zum 31\.05\.2026 \(laut Datei 14 \(WEG-Protokoll\), TOP 3\), voraussichtlich 10\.660 € zum 31\.12\.2026/.test(u.text)
+    && !/Risiko: [^.]*Flachdach/.test(u.text),
+    'v7360 akquise_expose: Flachdach als erledigt mit Abnahme und Schlussrechnung, Rücklage zu beiden Stichtagen, kein Flachdach-Risiko im Text');
+  ok(!u.weitere_angaben.some((w) => /rücklage/i.test(w.angabe)) && u.sonderumlagen[0].vergangen && /abgeschlossen und abgenommen am 28\.05\.2026/.test(u.sonderumlagen[0].massnahme),
+    'v7360 alter Rücklagenstand 48.300 € fällt aus den weiteren Angaben, vergangene Dach-Umlage nennt den Abschluss');
+  const ohne = AK.unterlagenAuswertung([P24, P25], { heute });
+  ok(ohne.risiken.filter((r) => /flachdach/i.test(r.titel)).length === 2 && !ohne.erledigte_massnahmen.length && ohne.ruecklage.length === 1 && ohne.ruecklage[0].betrag_eur === 48300 && !/Erledigt/.test(ohne.text),
+    'v7360 Gegenprobe: ohne Protokoll 2026 bleibt das Flachdach Risiko, Rücklage nur 48.300 € zum 31.12.2024, nichts erledigt');
+  /* Grundschuld */
+  const gs = S.risikenPruefen({ risiken: [{ titel: 'Grundschuld Musterbank Nord', schwere: 'hoch', kosten_eur: 650000, zitat: 'Grundschuld 650.000 EUR Musterbank Nord',
+    beschreibung: 'Eine Grundschuld der Musterbank Nord über 650.000 EUR.' }, { titel: 'Wegerecht', schwere: 'mittel', zitat: 'Geh- und Fahrrecht', beschreibung: 'Wegerecht.' }],
+  grundschulden_gesamt_eur: 650000 }, 'Abt. III Grundschuld 650.000 EUR Musterbank Nord. Abt. II Geh- und Fahrrecht.');
+  const h = gs.behalten.find((r) => r.grundschuld);
+  ok(h && h.schwere === 'niedrig' && h.hinweis === true && h.titel === 'Grundschuld eingetragen' && !h.kosten_eur && !h.zitat
+    && /650\.000 €/.test(h.beschreibung) && /Löschung bzw\. Ablöse im Kaufvertrag regeln/.test(h.beschreibung) && !/Musterbank/.test(JSON.stringify(gs.behalten)),
+    'v7360 Grundschuld: Hinweis „niedrig“, ohne Banknamen und ohne Kosten, Löschung bzw. Ablöse im Kaufvertrag');
+  ok(gs.behalten.some((r) => r.titel === 'Wegerecht' && r.schwere === 'mittel'), 'v7360 Gegenprobe: Wegerecht bleibt Risiko');
+  const zw = S.risikenPruefen({ risiken: [{ titel: 'Zwangssicherungshypothek', schwere: 'hoch', zitat: 'Zwangssicherungshypothek', beschreibung: 'Aus Vollstreckung.' }] }, 'Zwangssicherungshypothek');
+  ok(zw.behalten[0].schwere === 'hoch' && !zw.behalten[0].grundschuld, 'v7360 Gegenprobe: Zwangssicherungshypothek bleibt Risiko „hoch“');
+  ok(S.grundschuldAlsHinweis([], { abt_iii: [{ betrag_eur: 200000 }, { betrag_eur: 50000 }] }, true)[0].beschreibung.indexOf('250.000 €') > 0
+    && S.grundschuldAlsHinweis([], {}, true).length === 0,
+    'v7360 Grundbuch mit Abt. III ohne KI-Risiko: Hinweis mit Summe, ohne Grundschuld kein Hinweis');
+  const ausw = { risiken: [{ titel: 'Grundschuld Musterbank Nord', schwere: 'hoch', beschreibung: 'Grundschuld der Musterbank Nord.' }], risiken_text: 'alt' };
+  S.auswertungRisikenPruefen(ausw, []);
+  ok(ausw.risiken[0].grundschuld && !/Musterbank/.test(ausw.risiken_text + JSON.stringify(ausw.risiken)), 'v7360 Gesamtauswertung der App: Grundschuld als Hinweis, Text ohne Banknamen');
+  ok(!/[–;]/.test(u.text + h.beschreibung + JSON.stringify(u.risiken_erledigt)), 'v7360 Texte ohne – und ;');
+  /* Schema: die KI wird nach abgeschlossenen Maßnahmen und Rücklagenständen gefragt */
+  const sch = (t) => S.SCHEMATA[t].schema.join('\n');
+  ok(/massnahmen_abgeschlossen/.test(sch('weg_protokoll')) && /ruecklage_staende/.test(sch('weg_protokoll')) && /massnahmen_abgeschlossen/.test(sch('hausgeld'))
+    && /ruecklage_staende/.test(sch('hausgeld')) && /dokument_datum/.test(sch('hausgeld')), 'v7360 Schemata WEG-Protokoll und Wirtschaftsplan fragen Abschluss und Rücklage je Stichtag');
+}
+
 /* ── B · --live ── */
 if (process.argv.includes('--live')) {
   const server = 'root@116.203.214.11';
