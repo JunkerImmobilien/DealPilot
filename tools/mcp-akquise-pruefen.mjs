@@ -138,8 +138,12 @@ async function query(sql, p) {
   return { rows: [], rowCount: 0 };
 }
 const ABLAGE = { ordnerAus: require(B('services/dateiAblage.js')).ordnerAus,
-  ablegen: async (uid, o) => { const z = { id: uuid(), user_id: uid, ordner: o.ordner, name: o.name, sha256: require('crypto').createHash('sha256').update(o.puffer).digest('hex'), object_id: o.objectId || null };
+  ablegen: async (uid, o) => { const z = { id: uuid(), user_id: uid, ordner: o.ordner, name: o.name, sha256: require('crypto').createHash('sha256').update(o.puffer).digest('hex'), object_id: o.zwischen ? null : (o.objectId || null),
+    quelle: o.zwischen ? 'zwischen' : (o.quelle || 'upload'), meta: o.meta || {} };
     DB.dateien.push(z); return z; },
+  /* v7300 · Zwischenspeicher nachgebaut wie dateiAblage.zwischenUebernehmen: nur quelle zwischen, Ordner nach Art */
+  zwischenUebernehmen: async (uid, id, o) => { const z = DB.dateien.find((x) => x.id === id && x.user_id === uid && x.quelle === 'zwischen'); if (!z) return null;
+    z.object_id = o.objectId; z.ordner = o.ordner || 'Sonstiges'; z.quelle = 'claude'; return z; },
   aendern: async (uid, id, o) => { const z = DB.dateien.find((x) => x.id === id && x.user_id === uid); if (!z) return null; if (o.ordner) z.ordner = o.ordner; if (o.objectId !== undefined) z.object_id = o.objectId; return z; } };
 const BOT = { aufrufe: [] };
 DOK._setzeDeps({ query: query, pdfText: async (b) => pdfText(b), ocrPdf: async () => ({ roh: '' }), ocrBild: async () => ({ text: '' }),
@@ -203,8 +207,8 @@ ok(r1.ok && r1.vorgang && DB.einlesen.get(r1.vorgang).status === 'fertig', 'Vorg
 ok(r1.eckdaten.kaufpreis_eur === 245000 && r1.eckdaten.nettokaltmiete_monat_eur === 820 && r1.eckdaten.wohnflaeche_m2 === 72.5 && r1.eckdaten.baujahr === 1985 && r1.eckdaten.objektart === 'ETW',
   'Eckdaten aus dem Exposé: 245.000 Euro, 820 Euro Miete, 72,5 m², Baujahr 1985, ETW');
 ok(r1.eckdaten.adresse === 'Musterweg 7, 12345 Beispielstadt', 'Anschrift: ' + r1.eckdaten.adresse);
-ok(r1.datei.ablage === 'abgelegt' && r1.datei.ordner === 'Akquise' && DB.dateien.length === 1 && DB.dateien[0].ordner === 'Akquise' && DB.dateien[0].object_id === null,
-  'Original in der Ablage, Ordner Akquise, noch ohne Objekt');
+ok(r1.datei.ablage === 'zwischengespeichert' && DB.dateien.length === 1 && DB.dateien[0].quelle === 'zwischen' && DB.dateien[0].object_id === null,
+  'v7300 · Original im Zwischenspeicher (quelle zwischen), noch ohne Objekt, nicht in der Ablage');
 ok(DB.einlesen.get(r1.vorgang).ergebnis.akquise && DB.einlesen.get(r1.vorgang).ergebnis.akquise.vorgang_ref === 'mail-4711' && r1.quelle === 'Akquise-Postfach', 'quelle und vorgang_ref am Vorgang gemerkt');
 ok(!r1.fehlende_felder.includes('nicht_umlagefaehig_prozent') && Array.isArray(r1.quickcheck.annahmen) && r1.quickcheck.annahmen.some((x) => /nicht umlagefähig/.test(x)) && !r1.quickcheck.hausgeld_geschaetzt,
   'v7170 (Marcel 09.12., hob v6130 „nichts angenommen“ auf): fehlender nicht umlagefähiger Anteil wird wie in der App angenommen und an der Karte genannt, Hausgeld laut Exposé bleibt (' + JSON.stringify(r1.quickcheck.annahmen) + ')');
@@ -257,7 +261,7 @@ e = (await W.aufrufen(zH, 'akquise_anlegen', { vorgang: r3.vorgang }, BASIS)).er
 const e4 = (await W.aufrufen(zH, 'akquise_anlegen', e.naechster_aufruf.arguments, BASIS)).ergebnis;
 ok(e4.ok === true && BOT.aufrufe.length === 1 && BOT.aufrufe[0].name === 'objekt_anlegen' && BOT.aufrufe[0].a.felder.kp === '245000' && e4.status === 'In Prüfung',
   'mit Token: genau einmal angelegt (objekt_anlegen), Status In Prüfung');
-ok(DB.dateien[0].object_id === e4.objekt_id && DB.dateien[0].ordner === 'Akquise', 'Exposé hängt am neuen Objekt (Ordner Akquise bleibt)');
+ok(DB.dateien[0].object_id === e4.objekt_id && DB.dateien[0].ordner === 'Exposé' && DB.dateien[0].quelle === 'claude', 'v7300 · Exposé liegt nach der Übernahme in der Ablage des Objekts, Ordner nach Art (Exposé)');
 const e5 = (await W.aufrufen(zH, 'akquise_anlegen', e.naechster_aufruf.arguments, BASIS)).ergebnis;
 ok(e5.ok !== true && BOT.aufrufe.length === 1, 'derselbe Token ein zweites Mal: nicht ausgeführt');
 /* objekt_anlegen true: Rückfrage gleich mit, nichts geschrieben; ohne mcp_schreiben keine */
@@ -314,7 +318,7 @@ async function abruf(antwort, lookup, args) {
   return { r: r, aufrufe: HTTPS.aufrufe };
 }
 let x = await abruf({ teile: [EXPOSE] });
-ok(x.r.ok && x.r.eckdaten.kaufpreis_eur === 245000 && x.aufrufe === 1 && x.r.datei.ordner === 'Akquise', 'datei_url: abgeholt (ein Aufruf), gelesen, abgelegt');
+ok(x.r.ok && x.r.eckdaten.kaufpreis_eur === 245000 && x.aufrufe === 1 && x.r.datei.ablage === 'zwischengespeichert', 'datei_url: abgeholt (ein Aufruf), gelesen, im Zwischenspeicher');
 x = await abruf({ teile: [EXPOSE] }, (h, cb) => cb(null, [{ address: '10.1.2.3', family: 4 }]));
 ok(!x.r.ok && x.r.code === 'SSRF' && x.aufrufe === 1 && !DB.dateien.length, 'Host löst auf ein internes Netz auf (DNS): abgewiesen, nichts abgelegt');
 x = await abruf({ teile: [EXPOSE] }, (h, cb) => cb(null, [{ address: '116.203.214.11', family: 4 }, { address: '127.0.0.1', family: 4 }]));
@@ -505,7 +509,7 @@ ok(aj1.akquise_vorgang === j1.vorgang && qj1.miete && qj1.miete.angenommen && /^
 const qj1b = await QCM.quickcheck_auswertung(ctx(), Object.assign({}, aj1, { nettokaltmiete_monat: 520 }));
 ok(qj1b.miete && !qj1b.miete.angenommen && qj1b.annahmen[0] !== mj1.text, 'Ansicht mit eigener Miete (520 €): keine Kennzeichnung mehr');
 const htmlQ = QCM.uiHtml();
-ok(/m\.angenommen \? '<small class="angen">' \+ esc\(m\.angenommen\.hinweis\)/.test(htmlQ) && /\.miete \.v small\.angen\{/.test(htmlQ) && /quickcheck-v7(?:140|310)\.html/.test(QCM.UI_URI),
+ok(/m\.angenommen \? '<small class="angen">' \+ esc\(m\.angenommen\.hinweis\)/.test(htmlQ) && /\.miete \.v small\.angen\{/.test(htmlQ) && /quickcheck-v7(?:140|310|320)\.html/.test(QCM.UI_URI),
   'Ansicht (quickcheck.html) zeigt die Kennzeichnung, neue Ressource ' + QCM.UI_URI);
 /* J1b · zweiter Aufruf derselben Anschrift: wiederverwendete Indikation, kein Abruf */
 const j1b = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });

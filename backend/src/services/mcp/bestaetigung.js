@@ -159,6 +159,18 @@ async function _vorschauVorgaben(ctx, a) {
   return { ergebnis: { wuerde_setzen: setzen, abgewiesen: abgewiesen.length ? abgewiesen : undefined } };
 }
 
+/* v7300 · Marcel 10.12.2026 („alles kommt doppelt“): unterlagen_hochladen lief durch das Tor. Der erste Aufruf zeigte die Ansicht mit der
+   Rückfrage („Auswertung wird geladen“), erst der zweite das Hochladen. Ohne jahr schreibt das Werkzeug nur einen Vorgang und legt die
+   Dateien in den Zwischenspeicher (nicht in die Ablage, nicht ins Objekt). Übernommen wird erst mit einlesen_uebernehmen, akquise_anlegen
+   oder quickcheck_uebernehmen, und die behalten ihr Ja. Deshalb hier ohne Rückfrage, als Lese-Aufruf (nur_lesen, nur bei ok).
+   MIT jahr legt die Verarbeitung die Originale direkt in die Ablage des Objekts: das bleibt statisch mit Ja. */
+async function _vorschauHochladen(ctx, a, w) {
+  if (a && a.jahr != null) return { ergebnis: null };
+  const r = await w.fn(ctx, _ohne(a));
+  if (r && r.ok === true) return { abbruch: Object.assign(r, { nur_lesen: true }) };
+  return { abbruch: r };
+}
+
 const VORSCHAU = {
   objekt_anlegen: _vorschauObjektAnlegen,
   felder_aendern: _vorschauFelderAendern,
@@ -169,7 +181,7 @@ const VORSCHAU = {
   einlesen_uebernehmen: 'fn',
   quickcheck_uebernehmen: 'fn',
   quickcheck_zuordnen: 'fn',
-  unterlagen_hochladen: 'statisch',
+  unterlagen_hochladen: _vorschauHochladen,   /* v7300 · ohne jahr kein Ja (nur Zwischenspeicher), mit jahr wie bisher statisch */
   jahresabschluss_festschreiben: 'fn',   /* v6030 · ohne bestaetigt nur die Rückfrage mit Objekt, Jahr und Schritten */
   jahresabgleich_gefuehrt: 'fn',   /* v6050c · ohne antworten nur lesen (geht unverändert zurück), mit antworten Rückfrage alt/neu */
   einrichtung_speichern: 'fn'   /* v6370 · ohne bestaetigt nur die Rückfrage mit alt und neu (services/mcp/einrichtung.js) */

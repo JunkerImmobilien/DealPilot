@@ -30,6 +30,12 @@ const MB = 1024 * 1024;
    Kunden eines Partners haben ihren eigenen Plan (Lizenz) und damit ihr eigenes Kontingent. */
 const GRENZE_JE_PLAN = { free: 0, starter: 500 * MB, investor: 1024 * MB, pro: 3072 * MB, partner: 5120 * MB };
 const FRIST_TAGE = 90;
+/* v7300 · Zwischenspeicher (Marcel 10.12.2026, freigegeben): Unterlagen aus Claude (unterlagen_hochladen) liegen bis zur Übernahme als
+   Objekt NICHT sichtbar in der Ablage, sondern mit quelle 'zwischen' ohne Objekt. Sie zählen nicht zum Speicher des Plans und stehen in
+   keiner Liste. Erst die Übernahme (zwischenUebernehmen) legt sie ins Objekt, Ordner nach Art, Jahr aus meta. Ohne Übernahme löscht der
+   Takt mcpZwischen sie nach 7 Tagen (services/mcp/dokumente.js zwischenAufraeumen). */
+const ZWISCHEN = 'zwischen';
+const SICHTBAR = "COALESCE(quelle, '') NOT IN ('objektfoto', 'zwischen')";
 
 function _schluessel() {
   const k = String(process.env.DATEI_SCHLUESSEL || '').trim();
@@ -77,7 +83,7 @@ async function stand(userId) {
   let plan = 'free';
   try { const eff = await require('./subscriptionService').getEffectivePlan(userId); if (eff && eff.plan_id) plan = String(eff.plan_id); } catch (e) {}
   const grenze = GRENZE_JE_PLAN[plan] != null ? GRENZE_JE_PLAN[plan] : GRENZE_JE_PLAN.free;
-  const r = await query("SELECT COALESCE(SUM(groesse), 0)::bigint AS belegt, COUNT(*)::int AS anzahl FROM dateien WHERE user_id = $1 AND deleted_at IS NULL AND quelle IS DISTINCT FROM 'objektfoto'", [userId]);  /* v3310: Objektfotos zählen nicht */
+  const r = await query("SELECT COALESCE(SUM(groesse), 0)::bigint AS belegt, COUNT(*)::int AS anzahl FROM dateien WHERE user_id = $1 AND deleted_at IS NULL AND " + SICHTBAR, [userId]);  /* v3310: Objektfotos zählen nicht */
   const belegt = Number(r.rows[0].belegt) || 0;
   let frist = null;
   try { const f = await query('SELECT frist_am FROM dateien_fristen WHERE user_id = $1', [userId]); if (f.rowCount) frist = f.rows[0].frist_am; } catch (e) {}
@@ -125,12 +131,23 @@ async function ablegen(userId, opts) {
   if (!bereit()) throw fehler(503, 'Die Ablage ist auf diesem Server noch nicht eingerichtet.');
   if (!Buffer.isBuffer(puffer) || !puffer.length) throw fehler(400, 'Leere Datei.');
   if (puffer.length > MAX_DATEI) throw fehler(413, 'Datei größer als 20 MB.');
-  if (!(await _objektGehoert(userId, opts.objectId))) throw fehler(403, 'Objekt gehört nicht zu diesem Konto.');
+  if (opts.zwischen !== true && !(await _objektGehoert(userId, opts.objectId))) throw fehler(403, 'Objekt gehört nicht zu diesem Konto.');   /* v7300 · Zwischenspeicher ohne Objekt */
   const sha = crypto.createHash('sha256').update(puffer).digest('hex');
   /* dieselbe Datei im selben Ordner desselben Objekts nicht doppelt ablegen */
   const meta0 = Object.assign({}, opts.meta || {});
   const jm = jahrAusMeta(meta0); if (jm) meta0.jahr = jm;
   const ordner = ordnerSauber(opts.ordner) || (module.exports.ordnerAus || ordnerAus)(meta0.art || opts.art);
+  if (opts.zwischen === true) {   /* v7300 · Zwischenspeicher: ohne Objekt, ohne Dublettenabgleich (macht der Vorgang), zählt nicht zum Plan */
+    const schl = crypto.randomBytes(16).toString('hex');
+    await _schreiben(userId, schl, puffer);
+    try {
+      const r = await query(
+        'INSERT INTO dateien (user_id, object_id, ordner, name, mime, groesse, sha256, ablage_schluessel, quelle, meta) VALUES ($1,NULL,$2,$3,$4,$5,$6,$7,$8,$9) '
+        + 'RETURNING id, user_id, object_id, ordner, name, mime, groesse, sha256, quelle, meta, created_at',
+        [userId, ordner, nameSauber(opts.name), String(opts.mime || 'application/octet-stream').slice(0, 120), puffer.length, sha, schl, ZWISCHEN, JSON.stringify(meta0)]);
+      return r.rows[0];
+    } catch (e) { await _entfernen(userId, schl); throw e; }
+  }
   const dup = await query('SELECT id, user_id, object_id, ordner, name, mime, groesse, sha256, quelle, meta, created_at FROM dateien WHERE user_id = $1 AND sha256 = $2 AND ordner = $3 AND object_id IS NOT DISTINCT FROM $4 AND deleted_at IS NULL LIMIT 1',
     [userId, sha, ordner, opts.objectId || null]);
   if (dup.rowCount) return Object.assign({ doppelt: true }, dup.rows[0]);
@@ -151,10 +168,10 @@ async function ablegen(userId, opts) {
 
 async function liste(userId, objectId) {
   const args = [userId];
-  let w = "user_id = $1 AND deleted_at IS NULL AND quelle IS DISTINCT FROM 'objektfoto'";   /* v3310: Objektfotos nicht in der Liste */
-  if (objectId === null) w += ' AND object_id IS NULL';
-  else if (objectId) { args.push(objectId); w += ' AND object_id = $2'; }
-  const r = await query('SELECT d.id, d.object_id, d.ordner, d.name, d.mime, d.groesse, d.sha256, d.quelle, d.meta, d.created_at, d.updated_at, o.name AS objekt_name FROM dateien d LEFT JOIN objects o ON o.id = d.object_id WHERE ' + w.replace(/(^|AND )(user_id|deleted_at|quelle|object_id)/g, '$1d.$2') + ' ORDER BY d.ordner, d.name', args);
+  let w = "d.user_id = $1 AND d.deleted_at IS NULL AND " + SICHTBAR.replace('(quelle', '(d.quelle');   /* v3310: Objektfotos, v7300: Zwischenspeicher nicht in der Liste */
+  if (objectId === null) w += ' AND d.object_id IS NULL';
+  else if (objectId) { args.push(objectId); w += ' AND d.object_id = $2'; }
+  const r = await query('SELECT d.id, d.object_id, d.ordner, d.name, d.mime, d.groesse, d.sha256, d.quelle, d.meta, d.created_at, d.updated_at, o.name AS objekt_name FROM dateien d LEFT JOIN objects o ON o.id = d.object_id WHERE ' + w + ' ORDER BY d.ordner, d.name', args);
   return r.rows.map((z) => Object.assign(z, { jahr: jahrVon(z) }));
 }
 
@@ -226,7 +243,7 @@ async function fristLauf(opt) {
   const jetzt = opt.jetzt ? new Date(opt.jetzt) : new Date();
   const erg = { geprueft: 0, neu: 0, aufgehoben: 0, geloescht_konten: 0, geloescht_dateien: 0 };
   const args = [];
-  let w = "deleted_at IS NULL AND quelle IS DISTINCT FROM 'objektfoto'";
+  let w = "deleted_at IS NULL AND " + SICHTBAR;
   if (opt.nurNutzer) { args.push(opt.nurNutzer); w += ' AND user_id = $1'; }
   const nutzer = await query('SELECT DISTINCT user_id FROM dateien WHERE ' + w, args);
   for (const z of nutzer.rows) {
@@ -247,7 +264,7 @@ async function fristLauf(opt) {
       continue;
     }
     if (new Date(f.rows[0].frist_am) <= jetzt) {
-      const r = await query("SELECT id FROM dateien WHERE user_id = $1 AND deleted_at IS NULL AND quelle IS DISTINCT FROM 'objektfoto'", [z.user_id]);
+      const r = await query('SELECT id FROM dateien WHERE user_id = $1 AND deleted_at IS NULL AND ' + SICHTBAR, [z.user_id]);
       if (!opt.trocken) {
         for (const d of r.rows) { if (await loeschen(z.user_id, d.id)) erg.geloescht_dateien++; }
         await query('DELETE FROM dateien_fristen WHERE user_id = $1', [z.user_id]);
@@ -293,9 +310,33 @@ async function plattenWarnung(opt) {
   return { gewarnt: true, stand: p, an };
 }
 
+/** v7300 · Datei aus dem Zwischenspeicher ins Objekt (Übernahme): Plan mit Ablage und freier Speicher nötig, Ordner nach Art. */
+async function zwischenUebernehmen(userId, id, opts) {
+  opts = opts || {};
+  const fehler = (st, t) => { const e = new Error(t); e.status = st; return e; };
+  const r0 = await query('SELECT id, groesse, meta FROM dateien WHERE id = $1 AND user_id = $2 AND quelle = $3 AND deleted_at IS NULL', [id, userId, ZWISCHEN]);
+  if (!r0.rowCount) return null;
+  if (!(await _objektGehoert(userId, opts.objectId))) throw fehler(403, 'Objekt gehört nicht zu diesem Konto.');
+  const s = await stand(userId);
+  if (!s.darf_ablegen) throw fehler(403, 'Die Dokumentenablage gibt es ab dem Plan Starter.');
+  if (Number(r0.rows[0].groesse) > s.frei_bytes) throw fehler(507, 'Speicher voll (Plan ' + s.plan + ').');
+  const meta = r0.rows[0].meta || {};
+  const ordner = ordnerSauber(opts.ordner) || (module.exports.ordnerAus || ordnerAus)(meta.art);
+  const r = await query("UPDATE dateien SET object_id = $3, ordner = $4, quelle = 'claude', updated_at = NOW() WHERE id = $1 AND user_id = $2 AND quelle = $5 AND deleted_at IS NULL "
+    + 'RETURNING id, object_id, ordner, name, mime, groesse, quelle, meta, created_at', [id, userId, opts.objectId || null, ordner, ZWISCHEN]);
+  return r.rows[0] ? Object.assign(r.rows[0], { jahr: jahrVon(r.rows[0]) }) : null;
+}
+/** v7300 · Datei aus dem Zwischenspeicher löschen (Zeile markiert, Datei vom Laufwerk). Nur quelle 'zwischen'. */
+async function zwischenLoeschen(userId, id) {
+  const r = await query('UPDATE dateien SET deleted_at = NOW() WHERE id = $1 AND user_id = $2 AND quelle = $3 AND deleted_at IS NULL RETURNING ablage_schluessel', [id, userId, ZWISCHEN]);
+  if (!r.rowCount) return false;
+  await _entfernen(userId, r.rows[0].ablage_schluessel);
+  return true;
+}
+
 /** Konto gelöscht: alle Dateien vom Laufwerk (die Zeilen löscht die Kaskade). */
 async function kontoLeeren(userId) {
   try { await fs.promises.rm(path.join(BASIS, String(userId)), { recursive: true, force: true }); return true; } catch (e) { return false; }
 }
 
-module.exports = { ordnerAus, jahrAusMeta, ORDNER, loeschenGruppe, ablegen, liste, holen, aendern, loeschen, loeschenJahr, fristLauf, fristMail, plattenStand, plattenWarnung, jahrVon, FRIST_TAGE, stand, kontoLeeren, bereit, ordnerSauber, nameSauber, GRENZE_JE_PLAN, MAX_DATEI, _lesen, _schreiben, _entfernen };
+module.exports = { ZWISCHEN, SICHTBAR, zwischenUebernehmen, zwischenLoeschen, ordnerAus, jahrAusMeta, ORDNER, loeschenGruppe, ablegen, liste, holen, aendern, loeschen, loeschenJahr, fristLauf, fristMail, plattenStand, plattenWarnung, jahrVon, FRIST_TAGE, stand, kontoLeeren, bereit, ordnerSauber, nameSauber, GRENZE_JE_PLAN, MAX_DATEI, _lesen, _schreiben, _entfernen };

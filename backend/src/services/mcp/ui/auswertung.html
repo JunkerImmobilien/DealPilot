@@ -201,7 +201,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
 </style>
 </head>
 <body>
-<div class="w" id="app"><div class="marke"><i></i>DealPilot</div><div class="leer" id="inhalt">Auswertung wird geladen.</div></div>
+<div class="w" id="app"><div class="marke"><i></i>DealPilot</div><div class="leer" id="inhalt">DealPilot wird geladen.</div></div>
 <script>
 (function () {
   'use strict';
@@ -865,7 +865,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
 
   /* ── Hochladen im Fenster: Adresse und Schlüssel nur aus _meta (stand.hoch), Rückfall ist der Link ── */
   function hochladenHtml(e) {
-    var h = stand.hoch, max = (h && h.max_dateien) || 10, mb = (h && h.max_mb) || 20;
+    var h = stand.hoch, max = (h && h.max_dateien) || 15, mb = (h && h.max_mb) || 20;
     var kopf = '<div class="karte"><div class="lab">Unterlagen hochladen</div><h2 style="margin-top:2px">' + esc(e.ziel && e.ziel.name ? e.ziel.name : 'Neues Objekt') + (e.jahr ? ' · ' + esc(e.jahr) : '') + '</h2>';
     var fuss = '<div class="hinweis">' + esc(e.ablage || 'Die Dateien landen in der DealPilot-Ablage, Ordner nach Art.') + '</div>'
       + '<div class="knopfe"><button data-link="' + esc(e.link) + '">Stattdessen die Hochlade-Seite öffnen</button></div></div>';
@@ -879,7 +879,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   function hochladen(b) {
     var h = stand.hoch, inp = document.getElementById('dp-datei');
     var dateien = (inp && inp.files ? Array.prototype.slice.call(inp.files) : []).concat(stand.gezogen || []);   /* v6400 · gewählt und gezogen */
-    var typen = { 'application/pdf': 1, 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 }, max = (h && h.max_dateien) || 10, mb = (h && h.max_mb) || 20;
+    var typen = { 'application/pdf': 1, 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 }, max = (h && h.max_dateien) || 15, mb = (h && h.max_mb) || 20;
     if (!dateien.length) return hochStand('<div class="meldung fehler">Bitte zuerst Dateien wählen.</div>');
     if (dateien.length > max) return hochStand('<div class="meldung fehler">Höchstens ' + esc(max) + ' Dateien.</div>');
     var falsch = dateien.filter(function (f) { return !typen[f.type] || f.size > mb * 1024 * 1024; });
@@ -898,13 +898,31 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     var h = stand.hoch;
     fetch(h.url, { headers: { 'X-DP-Fenster': h.schluessel }, credentials: 'omit', mode: 'cors' }).then(function (r) { return r.json(); }).then(function (j) {
       var fe = j.fortschritt || {}, fertig = j.status === 'fertig' || j.status === 'fehler';
-      var li = (j.dateien || []).map(function (d) { return '<li><span>' + esc(d.name) + '</span><span>' + esc(d.dublette ? 'schon vorhanden' : (d.art || '') + (d.ordner ? ' · ' + d.ordner : '') + (d.ablage === 'abgelegt' ? ' · abgelegt' : d.grund ? ' · ' + d.grund : '')) + '</span></li>'; }).join('');
-      hochStand('<div class="meldung' + (j.status === 'fehler' ? ' fehler' : '') + '">' + esc(fertig ? (j.status === 'fehler' ? 'Die Auslese ist abgebrochen.' : 'Fertig gelesen und abgelegt.') : 'Liest ' + (fe.fertig || 0) + ' von ' + (fe.gesamt || '?') + ' …') + '</div>' + (li ? '<ul class="dl">' + li + '</ul>' : '')
-        + (fertig ? '<div class="knopfe"><button data-nachricht="1">Im Chat weitermachen</button></div>' : ''));
+      var li = (j.dateien || []).map(function (d) { return '<li><span>' + esc(d.name) + '</span><span>' + esc(d.dublette ? 'schon vorhanden' : (d.art || '') + (d.ordner && d.ablage !== 'zwischengespeichert' ? ' · ' + d.ordner : '') + (d.ablage === 'abgelegt' ? ' · abgelegt' : d.ablage === 'zwischengespeichert' ? ' · gelesen' : d.grund ? ' · ' + d.grund : '')) + '</span></li>'; }).join('');
+      var zw = (j.dateien || []).some(function (d) { return d.ablage === 'zwischengespeichert'; });
+      hochStand('<div class="meldung' + (j.status === 'fehler' ? ' fehler' : '') + '">' + esc(fertig ? (j.status === 'fehler' ? 'Die Auslese ist abgebrochen.' : zw ? 'Fertig gelesen. Die Dateien liegen im Zwischenspeicher, bis du sie als Objekt übernimmst.' : 'Fertig gelesen und abgelegt.') : 'Liest ' + (fe.fertig || 0) + ' von ' + (fe.gesamt || '?') + ' …') + '</div>' + (li ? '<ul class="dl">' + li + '</ul>' : '')
+        + (fertig ? '<div id="dp-weiter"></div>' : ''));
+      if (fertig && j.status !== 'fehler') weiterImChat();
+      else if (fertig) setzen(document.getElementById('dp-weiter'), '<div class="knopfe"><button data-nachricht="1">Im Chat weitermachen</button></div>');
       if (!fertig && n < 90) setTimeout(function () { abfragen(n + 1); }, 2000);
     }, function () { if (n < 90) setTimeout(function () { abfragen(n + 1); }, 4000); });
   }
 
+  /* v7300 · Marcel 10.12.2026: nach dem Hochladen nicht „tippe hochladen“, sondern von selbst weiter. Der Klick auf Hochladen ist die
+     Handlung des Nutzers. Die Nachricht geht genau einmal je Vorgang in den Chat, wie ein Knopf der Ansicht. Hochladen und Einlesen
+     schreiben nichts ins Objekt, übernommen wird weiter nur mit Ja. Klappt das Senden nicht, bleibt der Knopf. */
+  function weiterText() {
+    var w = stand.hoch && stand.hoch.weiter;
+    return (w && w.nachricht) || ('Ich habe die Unterlagen hochgeladen' + (stand.vorgang ? ' (Vorgang ' + stand.vorgang + ')' : '') + '. Zeig mir mit einlesen_stand, was DealPilot gelesen hat.');
+  }
+  function weiterImChat() {
+    var z = document.getElementById('dp-weiter'); if (!z) return;
+    if (stand.weiterGesendet) { setzen(z, '<div class="hinweis">Weiter im Chat.</div>'); return; }
+    stand.weiterGesendet = true;
+    setzen(z, '<div class="hinweis">Geht im Chat weiter …</div>'); melden();
+    Promise.resolve(nachricht(weiterText())).then(function () { setzen(document.getElementById('dp-weiter'), '<div class="hinweis">Weiter im Chat.</div>'); melden(); },
+      function () { stand.weiterGesendet = false; setzen(document.getElementById('dp-weiter'), '<div class="knopfe"><button data-nachricht="1">Im Chat weitermachen</button></div>'); melden(); });
+  }
   function zeigen(e, meta, eigen) {
     if (e && e.art === 'hochladen' && e.vorgang) stand.vorgang = e.vorgang;
     if (meta && meta['dealpilot/hochladen'] && typeof meta['dealpilot/hochladen'] === 'object') stand.hoch = meta['dealpilot/hochladen'];
@@ -994,7 +1012,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
         function () { b.disabled = false; if (ersatz) nachricht(ersatz).catch(function () {}); });
     };
     if (b.getAttribute('data-datei')) return hochladen(b);
-    if (b.getAttribute('data-nachricht')) return nachricht('Ich habe die Unterlagen hochgeladen' + (stand.vorgang ? ' (Vorgang ' + stand.vorgang + ')' : '') + '. Zeig mir mit einlesen_stand, was DealPilot gelesen hat.').catch(function () {});
+    if (b.getAttribute('data-nachricht')) { b.disabled = true; stand.weiterGesendet = true; return nachricht(weiterText()).catch(function () { b.disabled = false; stand.weiterGesendet = false; }); }
     if (b.getAttribute('data-nachher')) { var na = null; try { na = JSON.parse(b.getAttribute('data-nachher')); } catch (x) { na = null; }
       if (na && na.name) { stand.ziel = b.getAttribute('data-ziel') || null; return lauf(werkzeug(na.name, na.arguments || {}), 'Ja, bitte ausführen.'); } return; }
     if (b.getAttribute('data-hoch')) { stand.ziel = b.getAttribute('data-hoch'); var hj = b.getAttribute('data-jahr');

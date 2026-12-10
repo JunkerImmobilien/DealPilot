@@ -270,7 +270,7 @@ ul.dl li span:last-child{color:var(--tx2);text-align:right}
   function hochZiel(h) { var z = document.getElementById('ja-hoch'); if (z) { z.innerHTML = h; melden(); } return z; }
   function hochFenster(meta, sc) {
     stand.hoch = meta; stand.dateien = []; stand.vorgang = sc && sc.vorgang;
-    var max = meta.max_dateien || 10, mb = meta.max_mb || 20;
+    var max = meta.max_dateien || 15, mb = meta.max_mb || 20;
     hochZiel('<div class="drop" id="ja-drop"><b>Belege hierher ziehen</b><div>oder <label>Dateien auswählen<input type="file" id="ja-datei" multiple accept="application/pdf,image/jpeg,image/png,image/webp"></label></div>'
       + '<div class="det">bis ' + esc(max) + ' Dateien, PDF, JPG, PNG oder WEBP, je höchstens ' + esc(mb) + ' MB. DealPilot nimmt Namen und Kontodaten heraus, bevor etwas an den Chat geht.</div></div>'
       + '<ul class="dl" id="ja-liste"></ul><div class="knoepfe"><button class="p" type="button" data-a="hoch-los" disabled>Hochladen</button>'
@@ -282,7 +282,7 @@ ul.dl li span:last-child{color:var(--tx2);text-align:right}
     inp.addEventListener('change', function () { dazu(inp.files); });
   }
   function dazu(fl) {
-    var max = (stand.hoch && stand.hoch.max_dateien) || 10, mb = (stand.hoch && stand.hoch.max_mb) || 20, neu = Array.prototype.slice.call(fl || []), weg = [];
+    var max = (stand.hoch && stand.hoch.max_dateien) || 15, mb = (stand.hoch && stand.hoch.max_mb) || 20, neu = Array.prototype.slice.call(fl || []), weg = [];
     neu.forEach(function (f) { if (!TYPEN[f.type] || f.size > mb * 1024 * 1024) weg.push(f.name); else if (stand.dateien.length < max) stand.dateien.push(f); else weg.push(f.name); });
     var l = document.getElementById('ja-liste');
     if (l) l.innerHTML = stand.dateien.map(function (f) { return '<li><span>' + esc(f.name) + '</span><span>' + esc((f.size / 1024 / 1024).toFixed(1).replace('.', ',')) + ' MB</span></li>'; }).join('');

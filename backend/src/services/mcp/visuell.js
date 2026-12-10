@@ -24,7 +24,7 @@ const { query } = require('../../db/pool');
 /* v6030 · neuer Inhalt = neuer Name (Regel 5): Investor-Score in zwei Teilen, Steuerverlauf, Cockpit, Jahresabschluss, Hochladen
    v6050 · Steckbrief im Stil des Investment-Case-PDFs mit Gesamtbewertung und Marktberichten, Ansicht marktbericht_anzeigen */
 const UI_URI = 'ui://dealpilot/auswertung-v6400.html';   /* v6190 · Kopf des Steckbriefs nach Breite der Ansicht */
-const HOCH_URI = 'ui://dealpilot/hochladen-v6400.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
+const HOCH_URI = 'ui://dealpilot/hochladen-v7300.html';   /* v7300 · ein Hochladen ohne Rückfrage, weiter von selbst */   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'auswertung.html');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -585,8 +585,12 @@ async function quickcheck_uebernehmen(ctx, a) {
   const su = g && g.sonderumlagen ? g.sonderumlagen : null;
   const suZeigen = su ? { alt: su.alt, neu: su.neu, hinweise: su.hinweise.length ? su.hinweise : undefined } : undefined;
   const hgHinweise = g && g.hausgeld_hinweise && g.hausgeld_hinweise.length ? g.hausgeld_hinweise : undefined;
+  /* v7300 · Unterlagen des Vorgangs im Zwischenspeicher: gehen bei der Übernahme in die Ablage des neuen Objekts (Ordner nach Art und Jahr) */
+  let zwDateien = [];
+  if (a.akquise_vorgang) zwDateien = await require('./dokumente').vorgangDateien(ctx.userId, a.akquise_vorgang).catch(() => []);
+  const ablageText = zwDateien.length ? zwDateien.length + ' Datei(en) aus dem Zwischenspeicher gehen in die Ablage des neuen Objekts, Ordner nach Art und Jahr' : undefined;
   if (a.bestaetigt !== true) {
-    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder, aus_unterlagen: ausUnterlagen, abweichend_in_unterlagen: abweichend, sonderumlagen: suZeigen, hausgeld_hinweise: hgHinweise,
+    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder, aus_unterlagen: ausUnterlagen, abweichend_in_unterlagen: abweichend, sonderumlagen: suZeigen, hausgeld_hinweise: hgHinweise, ablage: ablageText,
       regel: g ? 'Eckdaten aus dem Quick-Check bleiben, weitere Felder aus den Unterlagen mit Fundstelle (alt leer, neu laut Unterlage).' : undefined,
       hinweis: 'Noch NICHTS angelegt. Frag den Nutzer, ob DealPilot mit diesen Feldern ein neues Objekt anlegen soll, und rufe erst nach seinem Ja '
         + 'quickcheck_uebernehmen mit denselben Angaben und bestaetigt:true auf. Prozentangaben zur Bewirtschaftung werden nicht übernommen.' };
@@ -600,7 +604,12 @@ async function quickcheck_uebernehmen(ctx, a) {
     try { await require('../../db/pool').query("UPDATE objects SET data = COALESCE(data, '{}'::jsonb) || jsonb_build_object('weg_su', $3::text), version = version + 1, updated_at = NOW() WHERE id = $1 AND user_id = $2",
       [e.id, ctx.userId, su.weg_su_neu]); suGeschrieben = su.neu; } catch (err) { suGeschrieben = { fehler: 'Sonderumlagen nicht gespeichert' }; }
   }
-  return Object.assign({ art: 'aktion', aktion: 'angelegt', aus_unterlagen: ausUnterlagen, sonderumlagen: suGeschrieben, hausgeld_hinweise: hgHinweise }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
+  let abgelegt;
+  if (e.ok && e.id && zwDateien.length) {
+    try { const ins = await require('./dokumente').dateienInsObjekt(ctx.userId, zwDateien, e.id); abgelegt = { dateien: ins.abgelegt, fehler: ins.fehler.length ? ins.fehler : undefined };
+      await require('./dokumente').vorgangUebernommen(ctx.userId, a.akquise_vorgang, e.id); } catch (err) { abgelegt = { fehler: ['Ablage nicht möglich'] }; }
+  }
+  return Object.assign({ art: 'aktion', aktion: 'angelegt', aus_unterlagen: ausUnterlagen, sonderumlagen: suGeschrieben, hausgeld_hinweise: hgHinweise, abgelegt: abgelegt }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
 }
 
 async function quickcheck_zuordnen(ctx, a) {

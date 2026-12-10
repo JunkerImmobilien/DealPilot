@@ -98,7 +98,7 @@
   'use strict';
   var link = null;
   try { link = new URLSearchParams(String(location.hash || '').replace(/^#/, '')).get('t'); } catch (e) { link = null; }
-  var MAX = 10, MB = 20, gewaehlt = [];
+  var MAX = 15, MB = 20, gewaehlt = [];   /* v7300 · 15 Dateien, der Server sagt die Grenze ohnehin mit */
   var ERLAUBT = { 'application/pdf': 1, 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 };
   function $(id) { return document.getElementById(id); }
   function zeig(id) { ['s-laden', 's-anmelden', 's-waehlen', 's-lesen', 's-meldung'].forEach(function (s) { $(s).hidden = s !== id; }); }

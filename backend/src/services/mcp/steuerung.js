@@ -353,6 +353,12 @@ async function nachbereiten(ctx, name, args, erg) {
       });
       const h = erg.marktpreisindikation && erg.marktpreisindikation.status === 'aus' ? await mpiHinweis(ctx.userId, 'akquise') : null;
       if (h) erg.einstellung_mpi = h;
+      /* v7300 · im Connector nach dem Hochladen: Fall und Pipeline sind gebucht, die Auswertung kommt erst mit der Wahl (bewertung_frage).
+         Hier nur das Nötigste, damit Claude nicht schon eine zweite Auswertung schreibt (Marcel 10.12.2026: „kommt doppelt“). */
+      if (erg.bewertung_frage && ctx.kanal !== 'hub') {
+        erg.quickcheck = { gerechnet: !!(erg.quickcheck && erg.quickcheck.gerechnet), zeigen: 'erst nach der Wahl Grobeinschätzung, mit quickcheck_auswertung (eine Ansicht)' };
+        ['urteil', 'zielkaufpreis', 'verhandlungsspanne', 'offerte', 'offerte_grund', 'preis_passt', 'gesamturteil', 'links', 'chancen_und_risiken'].forEach((k) => { delete erg[k]; });
+      }
     } else if (name === 'akquise_anlegen' && erg.ok === true && erg.objekt_id && args && args.vorgang) {
       const id = await P.objektAngelegt(ctx.userId, { vorgang: args.vorgang }, erg.objekt_id);
       if (id) erg.pipeline_id = id;
@@ -367,7 +373,11 @@ async function nachbereiten(ctx, name, args, erg) {
         const h = await mpiHinweis(ctx.userId, 'quickcheck');
         if (h) erg.einstellung_mpi = h;
       }
-      if (args && args.akquise_vorgang) { const u = await ausExpose(ctx.userId, args.akquise_vorgang); if (u) erg.aus_unterlagen = u; }
+      if (args && args.akquise_vorgang) {
+        const u = await ausExpose(ctx.userId, args.akquise_vorgang); if (u) erg.aus_unterlagen = u;
+        /* v7300 · Löschdatum der Unterlagen im Quick-Check (Zwischenspeicher, 7 Tage ohne Übernahme) */
+        try { const lo = await require('./dokumente').loeschung(ctx.userId, args.akquise_vorgang); if (lo) erg.unterlagen_loeschung = lo; } catch (e) { /* Komfort */ }
+      }
     } else if (name === 'objekt_steckbrief' && erg.ok !== false) {
       const id = erg.id || (erg.objekt && erg.objekt.id) || (args && args.id);
       const u = UUID.test(String(id || '')) ? await ausUnterlagen(ctx.userId, id) : null;

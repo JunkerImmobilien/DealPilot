@@ -96,7 +96,7 @@ ok(!/Allow-Credentials/.test(fr.replace(/Access-Control-Allow-Credentials fehlt 
 ok(/fenster_hash = \$1/.test(quelle) && /sha\(ft\)/.test(quelle) && !/fenster = \$/.test(quelle), 'Schlüssel nur als SHA-256 gespeichert');
 const getAntwort = fr.slice(fr.indexOf("r.get('/'"), fr.indexOf("r.post('/dateien'"));
 ok(!/vorschlaege\b(?!\s*\|\|\s*\[\]\)\.length)/.test(getAntwort.replace(/\(x\.vorschlaege \|\| \[\]\)\.length/g, '')) && !/felder:\s*e\.felder|weitere|risiken/.test(getAntwort), 'Stand an die Ansicht: nur Name, Art, Ordner, Zahl der Felder, keine gelesenen Werte');
-ok(D.MAX_BYTES === 20 * 1024 * 1024 && D.MAX_DATEIEN === 10, 'Größe 20 MB je Datei, 10 Dateien (wie die App)');
+ok(D.MAX_BYTES === 20 * 1024 * 1024 && D.MAX_DATEIEN === 15, 'Größe 20 MB je Datei, 15 Dateien (v7300, Marcel 10.12.2026)');
 
 console.log('D  unterlagen_hochladen: Adresse und Schlüssel nur in _meta');
 {

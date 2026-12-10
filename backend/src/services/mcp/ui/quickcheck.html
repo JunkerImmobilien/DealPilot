@@ -258,6 +258,30 @@ button:disabled{opacity:.55;cursor:default}
     return '<div class="kpis">' + z.map(function (x) { return '<div class="kpi"><div class="lab">' + esc(x[0]) + '</div><div class="v ' + (x[2] || '') + '">' + esc(x[1]) + '</div></div>'; }).join('') + '</div>';
   }
 
+  /* v7300 · Marcel 10.12.2026 (Punkt 5): Transparenz. Wie gerechnet wurde, welche Werte aus den Unterlagen kommen (mit Datei und Seite),
+     was Annahme ist und ob eine Marktpreisindikation enthalten ist. Dazu das Löschdatum der Unterlagen im Zwischenspeicher. */
+  var NAME = { kaufpreis: 'Kaufpreis', nettokaltmiete_monat: 'Kaltmiete', wohnflaeche: 'Wohnfläche', plz: 'PLZ', ort: 'Ort', hausgeld_monat: 'Hausgeld bzw. Bewirtschaftung',
+    nicht_umlagefaehig_prozent: 'nicht umlagefähig', strasse: 'Straße', hausnummer: 'Hausnummer', objektart: 'Objektart', baujahr: 'Baujahr', einheiten: 'Wohnungen',
+    zustand: 'Zustand', sanierung: 'Sanierung', lageklasse: 'Lageklasse', beleihung: 'Beleihung', eigenkapital: 'Eigenkapital', zins: 'Zins', tilgung: 'Tilgung',
+    kaufnebenkosten_prozent: 'Kaufnebenkosten', makler_prozent: 'Makler', leerstand_prozent: 'Leerstand', miete_stellplatz_monat: 'Stellplatz', miete_kueche_monat: 'Küche', miete_sonstiges_monat: 'Sonstige Miete' };
+  function herkunft(e) {
+    var u = e.aus_unterlagen && e.aus_unterlagen.felder ? e.aus_unterlagen.felder : [];
+    var eig = (e.eigene || []).filter(function (k) { return NAME[k]; }).map(function (k) { return NAME[k]; });
+    var mp = e.marktpreisindikation;
+    var h = '<p class="fuss" style="color:var(--tx)">Gerechnet mit demselben Quick-Check wie in der App: Kaufpreis plus Kaufnebenkosten ergeben die Gesamtinvestition, '
+      + 'die Miete abzüglich Leerstand und nicht umlagefähiger Kosten die Rendite, nach dem Kapitaldienst der Cashflow. Der Score fasst die Teilscores zusammen.</p>';
+    h += '<div class="lab" style="margin-top:10px">Aus den Unterlagen</div>' + (u.length
+      ? '<ul class="l">' + u.slice(0, 40).map(function (f) { return '<li>' + esc(f.wort || f.feld) + ': ' + esc(f.wert == null ? '' : f.wert) + ' <small>' + esc([f.datei, f.seite != null ? 'Seite ' + f.seite : ''].filter(Boolean).join(', ')) + '</small></li>'; }).join('') + '</ul>'
+      : '<div class="fuss">Keine Werte aus Unterlagen in dieser Auswertung.</div>');
+    if (eig.length) h += '<div class="lab" style="margin-top:10px">Deine Angaben</div><div class="fuss" style="color:var(--tx)">' + esc(eig.join(', ')) + '</div>';
+    h += '<div class="lab" style="margin-top:10px">Annahmen von DealPilot</div><div class="fuss" style="color:var(--tx)">' + esc(e.annahmen && e.annahmen.length ? e.annahmen.length + ' Annahmen, einzeln unter Annahmen aufgeführt.' : 'Keine, alle Werte sind Angaben.') + '</div>';
+    h += '<div class="lab" style="margin-top:10px">Marktpreisindikation</div><div class="fuss" style="color:var(--tx)">' + esc(mp && mp.spanne
+      ? 'Enthalten: Marktspanne ' + eu(mp.spanne.unten) + ' bis ' + eu(mp.spanne.oben) + ', Mitte ' + eu(mp.spanne.mitte) + '.'
+      : 'Nicht enthalten. Die Auswertung rechnet ohne Marktspanne.') + '</div>';
+    if (e.unterlagen_loeschung && e.unterlagen_loeschung.text) h += '<p class="fuss">' + esc(e.unterlagen_loeschung.text) + '</p>';
+    return h;
+  }
+
   /* ── Hauptansicht ── */
   var GROSS = {};
   function zeigen(e) {
@@ -276,7 +300,8 @@ button:disabled{opacity:.55;cursor:default}
       teil: ['Teilscores · ' + Math.round(s.score) + ' Punkte', function (g) { return teilscores(e.teilscores, g) + (s.deckel ? '<p class="fuss">Grenze: ' + esc(s.deckel) + '</p>' : ''); }],
       cf: ['Cashflow im Jahr', function (g) { return cashflowJahr(k.cashflow_teile_jahr, g); }],
       kpi: ['Kennzahlen', function () { return kennzahlen(k); }],
-      pc: ['Dafür und dagegen', function () { return dafuerDagegen(e); }]
+      pc: ['Dafür und dagegen', function () { return dafuerDagegen(e); }],
+      herk: ['So gerechnet', function () { return herkunft(e); }]   /* v7300 */
     };
     var lk = s.lageklasse;
     var h = kopfzeile(e)
@@ -293,6 +318,7 @@ button:disabled{opacity:.55;cursor:default}
       + karte('pc', 'Dafür und dagegen', GROSS.pc[1](), e.mietpotenzial ? '' : '')
       + karte('kpi', 'Kennzahlen', GROSS.kpi[1](), 'breit')
       + karte('ann', 'Annahmen', annahmen(e), 'breit', true)
+      + karte('herk', 'So gerechnet', GROSS.herk[1](), 'breit')
       + '</div>'
       + leerKarte(e)
       + mpiKarte(e)
@@ -460,7 +486,7 @@ button:disabled{opacity:.55;cursor:default}
       h += '<section class="tafel" role="tabpanel" data-tafel="' + r[0] + '"' + (r[0] === start ? '' : ' hidden') + '>';
       if (r[2]) h += '<p class="pfl">Ohne diese Angaben rechnet der Quick-Check nicht.</p>';
       else if (r[0] !== 'unterlagen') h += '<p class="pfl opt">Freiwillig. Jede Angabe macht das Ergebnis genauer.</p>';
-      if (r[0] === 'unterlagen') h += '<p class="pfl opt">Exposé, Mieterliste, Energieausweis oder Protokolle der Eigentümerversammlung: DealPilot liest sie aus, schwärzt Namen vor der KI und hält die Werte am Vorgang. Der Quick-Check rechnet weiter mit deinen Angaben, bis du die Werte übernimmst.</p>'
+      if (r[0] === 'unterlagen') h += '<p class="pfl opt">Exposé, Mieterliste, Energieausweis oder Protokolle der Eigentümerversammlung: DealPilot liest sie aus, schwärzt Namen vor der KI und hält die Werte am Vorgang. Die Dateien liegen bis zur Übernahme als Objekt im Zwischenspeicher, ohne Übernahme löscht DealPilot sie nach 7 Tagen.</p>'
         + '<div class="knopfe"><button type="button" data-unterlagen="1">Unterlagen hochladen</button></div>';
       h += '<div class="mgrid">' + r[3].map(function (f) { return feldHtml(f, ein, eig, fl); }).join('') + '</div></section>';
     });

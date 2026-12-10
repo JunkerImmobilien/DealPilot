@@ -232,7 +232,7 @@ const BILDEN = {
   akquise_expose(e) {
     if (e.ok !== true) return e.hinweis ? _ersteSaetze(e.hinweis, 2) : null;
     const k = e.eckdaten || {}, q = e.quickcheck || {};
-    const s1 = 'Das Exposé ' + (k.adresse ? 'für ' + k.adresse + ' ' : '') + 'ist eingelesen' + (e.datei && e.datei.ablage === 'abgelegt' ? ' und im Ordner Akquise abgelegt' : '');
+    const s1 = 'Das Exposé ' + (k.adresse ? 'für ' + k.adresse + ' ' : '') + 'ist eingelesen' + (e.datei && e.datei.ablage === 'abgelegt' ? ' und im Ordner Akquise abgelegt' : e.datei && e.datei.ablage === 'zwischengespeichert' ? ' und bis zur Entscheidung im Zwischenspeicher der Akquise' : '');
     /* v6130 · „Score 41, Solide. Zielkaufpreis 228.000 Euro, also 17.000 Euro unter dem Angebot. Ich schlage eine Offerte über 228.000 Euro vor.“
        Gebildet aus urteil, zielkaufpreis, verhandlungsspanne und offerte des Ergebnisses (mcp/offerte.js satz) */
     let s2 = null;

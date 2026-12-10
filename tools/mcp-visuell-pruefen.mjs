@@ -92,7 +92,7 @@ ok(NAMEN.every((x) => mein[x]), 'tools/list: alle sechs Werkzeuge (Pro)');
 ok(NAMEN.every((x) => mein[x] && mein[x].outputSchema && mein[x].outputSchema.type === 'object'), 'jedes mit outputSchema');
 ok(['objekt_steckbrief', 'objekte_vergleich', 'score_detail'].every((x) => mein[x]._meta.ui.resourceUri === V.UI_URI && mein[x]._meta['openai/outputTemplate'] === V.UI_URI), 'Ansicht verknüpft (_meta.ui.resourceUri, Alias openai/outputTemplate)');
 /* v6090 · quickcheck_auswertung hat eine eigene Ansicht (services/mcp/quickcheck.js), Gleichheit mit der App prüft tools/mcp-quickcheck-pruefen.mjs */
-ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v7310.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v7310.html', 'Quick-Check mit eigener Ansicht (v6170)');
+ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v7320.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v7320.html', 'Quick-Check mit eigener Ansicht (v6170, v7320)');
 ok(['quickcheck_uebernehmen', 'quickcheck_zuordnen'].every((x) => mein[x].annotations.readOnlyHint === false && mein[x].inputSchema.properties.bestaetigt), 'Schreibwerkzeuge: nicht readOnly, mit bestaetigt');
 ok(['objekt_steckbrief', 'score_detail'].every((x) => mein[x].annotations.readOnlyHint === true), 'Lesewerkzeuge readOnly');
 const free = (await rpc('tools/list', {}, 'u2')).result.tools.map((t) => t.name);
@@ -144,7 +144,7 @@ ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'u
   for (const r of rlUi) { const x = await rpc('resources/read', { uri: r.uri }); if (!(x.result && x.result.contents && x.result.contents[0].text)) rlUnlesbar.push(r.uri); }
   ok(rlUi.length >= 5 && !rlUnlesbar.length, 'jede ui://-Adresse aus resources/list ist lesbar (' + rlUi.length + ')' + (rlUnlesbar.length ? ': ' + rlUnlesbar.join(', ') : ''));
   /* ältere Namen, die in Claude-Zwischenspeichern stehen können (gemessen: auswertung-v5970, auswertung-v6030; dazu die Umbenennungen) */
-  const ALT = { 'ui://dealpilot/auswertung-v5970.html': V.UI_URI, 'ui://dealpilot/auswertung-v6030.html': V.UI_URI, 'ui://dealpilot/hochladen-v6030.html': V.HOCH_URI, 'ui://dealpilot/auswertung-v6050c.html': V.UI_URI, 'ui://dealpilot/hochladen-v6050c.html': V.HOCH_URI,
+  const ALT = { 'ui://dealpilot/auswertung-v5970.html': V.UI_URI, 'ui://dealpilot/auswertung-v6030.html': V.UI_URI, 'ui://dealpilot/hochladen-v6030.html': V.HOCH_URI, 'ui://dealpilot/auswertung-v6050c.html': V.UI_URI, 'ui://dealpilot/hochladen-v6050c.html': V.HOCH_URI, 'ui://dealpilot/hochladen-v6400.html': V.HOCH_URI, 'ui://dealpilot/quickcheck-v7140.html': mitUi.find((t) => t.name === 'quickcheck_auswertung')._meta.ui.resourceUri,
     'ui://dealpilot/quickcheck-v6090.html': mitUi.find((t) => t.name === 'quickcheck_auswertung')._meta.ui.resourceUri,
     'ui://dealpilot/marktbericht-v6199.html': require(B('services/mcp/marktbericht.js')).UI_URI,   /* v6200 · neuer Stamm marktbericht */
     'ui://dealpilot/tagesplan-v6140.html': TP.UI_URI, 'ui://dealpilot/tagesplan-v6160.html': TP.UI_URI, 'ui://dealpilot/postfach-v6160.html': PF.UI_URI };

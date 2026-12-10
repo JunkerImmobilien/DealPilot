@@ -40,7 +40,7 @@ async function objektPruefen(userId, objekt) {
 
 async function liste(userId) {
   const e = await q()('SELECT pfad, object_id FROM ablage_ordner WHERE user_id = $1 ORDER BY pfad', [userId]);
-  const d = await q()("SELECT DISTINCT ordner FROM dateien WHERE user_id = $1 AND deleted_at IS NULL AND quelle IS DISTINCT FROM 'objektfoto'", [userId]);
+  const d = await q()("SELECT DISTINCT ordner FROM dateien WHERE user_id = $1 AND deleted_at IS NULL AND COALESCE(quelle, '') NOT IN ('objektfoto', 'zwischen')", [userId]);
   return {
     eigene: e.rows.filter((r) => !r.object_id).map((r) => r.pfad),   /* Allgemein, wie bisher */
     eigene_objekt: e.rows.map((r) => ({ objekt: r.object_id || null, pfad: r.pfad })),   /* v6470 · alle, mit Objekt */
@@ -74,7 +74,7 @@ async function umbenennen(userId, von, nach, objekt) {
   }
   for (const x of eltern(b)) await q()('INSERT INTO ablage_ordner (user_id, pfad, object_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [userId, x, objekt || null]);
   /* Dateien des Teilbaums: nur im gewählten Objekt (ohne Objekt-Angabe alle Objekte dieses Kontos, wie bisher) */
-  const d = await q()("SELECT id, ordner, object_id FROM dateien WHERE user_id = $1 AND deleted_at IS NULL AND quelle IS DISTINCT FROM 'objektfoto'", [userId]);
+  const d = await q()("SELECT id, ordner, object_id FROM dateien WHERE user_id = $1 AND deleted_at IS NULL AND COALESCE(quelle, '') NOT IN ('objektfoto', 'zwischen')", [userId]);
   let n = 0;
   for (const r of d.rows) {
     if (!teilbaum(a, r.ordner) || !trifft(objekt, r.object_id)) continue;
@@ -90,7 +90,7 @@ async function loeschen(userId, pfad, opt) {
   if (!p) { const e = new Error('Ordner fehlt.'); e.status = 400; throw e; }
   await objektPruefen(userId, opt.objekt);
   /* kundenstand-ok: listet die DATEIEN des Nutzers (d.user_id), objects nur fuer den Namen (v6530) */
-  const d = await q()("SELECT d.id, d.name, d.ordner, d.object_id, o.name AS objekt_name FROM dateien d LEFT JOIN objects o ON o.id = d.object_id WHERE d.user_id = $1 AND d.deleted_at IS NULL AND d.quelle IS DISTINCT FROM 'objektfoto'", [userId]);
+  const d = await q()("SELECT d.id, d.name, d.ordner, d.object_id, o.name AS objekt_name FROM dateien d LEFT JOIN objects o ON o.id = d.object_id WHERE d.user_id = $1 AND d.deleted_at IS NULL AND COALESCE(d.quelle, '') NOT IN ('objektfoto', 'zwischen')", [userId]);
   const drin = d.rows.filter((r) => teilbaum(p, r.ordner) && trifft(opt.objekt, r.object_id));
   if (drin.length && !opt.mitDateien) return { geloescht: false, leer: false, dateien: drin.map((r) => ({ id: r.id, name: r.name, ordner: r.ordner, objekt_name: r.objekt_name || null })) };
   let n = 0;

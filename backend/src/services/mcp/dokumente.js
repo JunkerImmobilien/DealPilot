@@ -34,7 +34,7 @@ const crypto = require('crypto');
 
 const LINK_MS = 30 * 60 * 1000;
 const VORGANG_TAGE = 7;
-const MAX_DATEIEN = 10;
+const MAX_DATEIEN = 15;                       /* v7300 · Marcel 10.12.2026: 15 statt 10 je Hochladen */
 const MAX_BYTES = 20 * 1024 * 1024;            /* wie die Ablage (dateiAblage.MAX_DATEI) */
 const MAX_LINKS_STUNDE = 10;
 const MAX_TEXT = 60000;                        /* Zeichen an die KI je Dokument */
@@ -388,8 +388,73 @@ function abgleich(felder, daten, objart) {
 }
 
 /* ── Datenbank ───────────────────────────────────────────────────────── */
+/* v7300 · Zwischenspeicher (Marcel 10.12.2026): ein Vorgang und seine Dateien im Zwischenspeicher leben 7 Tage. Länger nur, solange ein
+   Akquise-Fall mit diesem Exposé offen ist (entscheidung leer). Ab „verworfen“ laufen die 7 Tage ab der Entscheidung. Übernommene Dateien
+   liegen im Objekt (quelle 'claude') und sind hiervon nicht betroffen. Läuft im Takt mcpZwischen (index.js, takt()) und beim Anlegen eines Links. */
+const BEHALTEN_SQL = 'EXISTS (SELECT 1 FROM akquise_pipeline p WHERE p.user_id = e.user_id AND p.expose_vorgang = e.id '
+  + "AND (p.entscheidung IS NULL OR (p.entscheidung = 'verwerfen' AND p.updated_at > NOW() - INTERVAL '" + VORGANG_TAGE + " days')))";
+async function zwischenAufraeumen(opt) {
+  opt = opt || {};
+  const d = deps(), aus = { vorgaenge: 0, dateien: 0 };
+  let behalten = BEHALTEN_SQL;
+  try { await d.query('SELECT 1 FROM akquise_pipeline LIMIT 0'); } catch (e) { behalten = 'false'; }   /* ohne Akquise-Tabelle: nichts behalten */
+  /* 1 · abgelaufene Vorgänge ohne offenen Akquise-Fall: erst ihre Dateien im Zwischenspeicher, dann die Zeile */
+  const alt = await d.query("SELECT e.id, e.user_id FROM mcp_einlesen e WHERE e.created_at < NOW() - INTERVAL '" + VORGANG_TAGE + " days' AND NOT " + behalten + ' LIMIT 500');
+  for (const v of alt.rows) {
+    const f = await d.query("SELECT id FROM dateien WHERE user_id = $1 AND quelle = 'zwischen' AND deleted_at IS NULL AND meta->>'mcp_vorgang' = $2", [v.user_id, String(v.id)]);
+    for (const x of f.rows) { if (!opt.trocken && await d.ablage.zwischenLoeschen(v.user_id, x.id)) aus.dateien++; }
+    if (!opt.trocken) await d.query('DELETE FROM mcp_einlesen WHERE id = $1 AND user_id = $2', [v.id, v.user_id]);
+    aus.vorgaenge++;
+  }
+  /* 2 · verwaiste Dateien im Zwischenspeicher (Vorgang schon weg), älter als die Frist */
+  const waise = await d.query("SELECT x.id, x.user_id FROM dateien x WHERE x.quelle = 'zwischen' AND x.deleted_at IS NULL AND x.created_at < NOW() - INTERVAL '" + VORGANG_TAGE + " days' "
+    + "AND NOT EXISTS (SELECT 1 FROM mcp_einlesen e WHERE e.id::text = x.meta->>'mcp_vorgang' AND e.user_id = x.user_id) LIMIT 500");
+  for (const x of waise.rows) { if (!opt.trocken && await d.ablage.zwischenLoeschen(x.user_id, x.id)) aus.dateien++; }
+  return aus;
+}
 async function _aufraeumen() {
-  try { await deps().query("DELETE FROM mcp_einlesen WHERE created_at < NOW() - INTERVAL '" + VORGANG_TAGE + " days'"); } catch (e) { /* Komfort */ }
+  try { await zwischenAufraeumen(); } catch (e) { /* Komfort, der Takt räumt sonst */ }
+}
+/* v7300 · Löschdatum der Unterlagen eines Vorgangs für Claude und die Ansicht: { am: 'TT.MM.JJJJ', text } oder { offen: true, text }.
+   Übernommene Vorgänge: null (die Dateien liegen im Objekt). */
+function _datumDe(t) { return new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }); }
+async function loeschung(userId, vorgangId) {
+  if (!UUID.test(String(vorgangId || ''))) return null;
+  const d = deps();
+  const r = await d.query('SELECT id, created_at, status FROM mcp_einlesen WHERE id = $1 AND user_id = $2', [vorgangId, userId]);
+  if (!r.rowCount || r.rows[0].status === 'uebernommen') return null;
+  let fall = null;
+  try { const p = await d.query('SELECT entscheidung, updated_at FROM akquise_pipeline WHERE user_id = $1 AND expose_vorgang = $2 ORDER BY updated_at DESC LIMIT 1', [userId, vorgangId]); fall = p.rows[0] || null; } catch (e) { fall = null; }
+  if (fall && !fall.entscheidung) return { offen: true, text: 'Die Unterlagen liegen im Zwischenspeicher, solange der Akquise-Fall offen ist. Erst die Übernahme als Objekt legt sie in die Ablage.' };
+  const basis = fall && fall.entscheidung === 'verwerfen' ? new Date(fall.updated_at) : new Date(r.rows[0].created_at);
+  const am = _datumDe(basis.getTime() + VORGANG_TAGE * 864e5);
+  return { am: am, text: 'Die Unterlagen liegen im Zwischenspeicher und werden am ' + am + ' gelöscht, wenn du sie nicht als Objekt übernimmst. In der Ablage stehen sie erst nach der Übernahme.' };
+}
+/* v7300 · Einträge eines Vorgangs mit Datei im Zwischenspeicher bzw. in der Ablage ohne Objekt (für quickcheck_uebernehmen) */
+async function vorgangDateien(userId, vorgangId) {
+  const v = await _vorgang(userId, vorgangId);
+  if (!v || v.status === 'uebernommen') return [];
+  const e = typeof v.ergebnis === 'string' ? JSON.parse(v.ergebnis) : (v.ergebnis || {});
+  return (e.dateien || []).filter((x) => x.datei_id && (x.ablage === 'zwischengespeichert' || x.ablage === 'abgelegt'));
+}
+async function vorgangUebernommen(userId, vorgangId, objektId) {
+  await deps().query("UPDATE mcp_einlesen SET status = 'uebernommen', uebernommen_am = NOW(), uebernommen_objekt = $3, updated_at = NOW() WHERE id = $1 AND user_id = $2 AND status <> 'uebernommen'",
+    [vorgangId, userId, objektId]);
+}
+/* v7300 · Dateien eines Vorgangs ins Objekt (Übernahme): Zwischenspeicher in die Ablage des Objekts, Ordner nach Art, Jahr aus der Unterlage.
+   Ältere Vorgänge (Datei schon in der Ablage ohne Objekt) werden wie bisher nur dem Objekt zugeordnet. */
+async function dateienInsObjekt(userId, eintraege, objektId) {
+  const d = deps(), abgelegt = [], fehler = [];
+  for (const x of eintraege || []) {
+    if (!x || !x.datei_id || (x.ablage !== 'zwischengespeichert' && x.ablage !== 'abgelegt')) continue;
+    try {
+      const z = x.ablage === 'zwischengespeichert'
+        ? await d.ablage.zwischenUebernehmen(userId, x.datei_id, { objectId: objektId, ordner: d.ablage.ordnerAus(x.typ === 'beleg' ? 'Rechnung' : (x.art || '')) })
+        : await d.ablage.aendern(userId, x.datei_id, { objectId: objektId });
+      if (z) abgelegt.push(x.name + ' → ' + (z.ordner || 'Sonstiges') + (z.jahr ? ', ' + z.jahr : '')); else fehler.push(x.name);
+    } catch (e) { fehler.push(x.name + (e && e.status === 403 ? ' (Plan ohne Ablage)' : e && e.status === 507 ? ' (Speicher voll)' : '')); }
+  }
+  return { abgelegt, fehler };
 }
 async function _vorgang(userId, id) {
   if (!UUID.test(String(id || ''))) return null;
@@ -494,7 +559,7 @@ async function verarbeiten(vorgang, dateien) {
       /* kundenstand-ok: sucht eine DATEI des Nutzers per Pruefsumme (d.user_id), objects nur fuer den Namen (v6530) */
       try {
         const x = await d.query('SELECT d.id, d.name, d.object_id, o.name AS objekt_name FROM dateien d LEFT JOIN objects o ON o.id = d.object_id '
-          + 'WHERE d.user_id = $1 AND d.sha256 = $2 AND d.deleted_at IS NULL LIMIT 1', [userId, s]);
+          + "WHERE d.user_id = $1 AND d.sha256 = $2 AND d.deleted_at IS NULL AND d.quelle IS DISTINCT FROM 'zwischen' LIMIT 1", [userId, s]);   /* v7300 · nur die sichtbare Ablage */
         if (x.rowCount) dublette = { datei_id: x.rows[0].id, name: x.rows[0].name, objekt_id: x.rows[0].object_id, objekt: x.rows[0].objekt_name || null };
       } catch (e) { /* ohne Ablage-Tabelle keine Dublettenprüfung */ }
     }
@@ -512,9 +577,10 @@ async function verarbeiten(vorgang, dateien) {
       try {
         /* v6030 · Jahresabschluss (Vorgang mit Objekt UND Jahr): Original gleich ins Objekt, Jahr vorbelegt, wenn das Dokument keins nennt */
         const direkt = vorgang.jahr != null && vorgang.ziel_objekt ? vorgang.ziel_objekt : null;
-        const z = await d.ablage.ablegen(userId, { puffer: f.puffer, name: f.name, mime: f.mime, objectId: direkt, quelle: 'claude',
+        /* v7300 · sonst in den Zwischenspeicher (nicht sichtbar in der Ablage), erst die Übernahme als Objekt legt sie ab */
+        const z = await d.ablage.ablegen(userId, { puffer: f.puffer, name: f.name, mime: f.mime, objectId: direkt, quelle: 'claude', zwischen: !direkt,
           ordner: d.ablage.ordnerAus(r.typ === 'beleg' ? 'Rechnung' : (r.art || '')), meta: { art: r.art || 'Unterlage', jahr: r.jahr || (vorgang.jahr != null ? vorgang.jahr : undefined), mcp_vorgang: vorgang.id } });
-        eintrag.datei_id = z.id; eintrag.ordner = z.ordner; eintrag.ablage = z.doppelt ? 'dublette' : 'abgelegt';
+        eintrag.datei_id = z.id; eintrag.ordner = z.ordner; eintrag.ablage = z.doppelt ? 'dublette' : (direkt ? 'abgelegt' : 'zwischengespeichert');
       } catch (e) { eintrag.ablage = 'nicht_abgelegt'; eintrag.ablage_grund = _text(e && e.message, 200); }
     }
     delete eintrag.nicht_ablegen;
@@ -581,15 +647,29 @@ async function unterlagen_hochladen(ctx, a) {
   if (!l.ok) return l;
   /* v6030 · Hochladen direkt in der Ansicht im Chat: Adresse und Schlüssel NUR in _meta (bekommt die Ansicht, nicht das Modell) */
   if (l.fenster) ctx.uiMeta = Object.assign({}, ctx.uiMeta || {}, { hochladen: { url: String(ctx.basis || '').replace(/\/+$/, '') + '/api/v1/mcp-einlesen/fenster',
-    schluessel: l.fenster, max_dateien: MAX_DATEIEN, max_mb: MAX_BYTES / 1024 / 1024, typen: Object.keys(MIME) } });
+    schluessel: l.fenster, max_dateien: MAX_DATEIEN, max_mb: MAX_BYTES / 1024 / 1024, typen: Object.keys(MIME),
+    /* v7300 · Marcel 10.12.2026: nach dem Hochladen geht es von selbst weiter, der Klick in der Ansicht ist die Handlung des Nutzers */
+    weiter: weiterText(l.id, l.ziel, l.jahr) } });
+  const am = l.jahr != null && l.ziel ? null : _datumDe(deps().jetzt() + VORGANG_TAGE * 864e5);
   return { ok: true, art: 'hochladen', vorgang: l.id, jahr: l.jahr != null ? l.jahr : undefined, im_fenster: !!l.fenster, link: ctx.basis + '/mcp-hochladen.html#t=' + l.token, gueltig_bis: l.gueltig_bis, einmalig: true,
     ziel: l.ziel ? { id: l.ziel.id, name: l.ziel.name } : 'neues Objekt (oder später ein bestehendes wählen)',
     erlaubt: 'bis ' + MAX_DATEIEN + ' Dateien je Link, PDF, JPG, PNG oder WEBP, je höchstens 20 MB. Gescannte Seiten liest DealPilot per Texterkennung.',
-    ablage: l.jahr != null && l.ziel ? 'Die Originale liegen danach in der Ablage dieses Objekts, Ordner nach Art, Jahr ' + l.jahr + '.' : 'Die Originale liegen danach in der Ablage, Ordner nach Art, bis zur Übernahme ohne Objekt.',
-    hinweis: (l.fenster ? 'Zeigt der Chat die DealPilot-Ansicht, kann der Nutzer die Dateien direkt dort wählen. Sonst ' : '')
+    ablage: l.jahr != null && l.ziel ? 'Die Originale liegen danach in der Ablage dieses Objekts, Ordner nach Art, Jahr ' + l.jahr + '.'
+      : 'Die Originale liegen bis zur Übernahme als Objekt im Zwischenspeicher, nicht in der Ablage. Ohne Übernahme löscht DealPilot sie am ' + am + '.',
+    loeschung: am ? { am: am } : undefined,
+    weiter: weiterText(l.id, l.ziel, l.jahr),
+    hinweis: (l.fenster ? 'Zeigt der Chat die DealPilot-Ansicht, wählt der Nutzer die Dateien direkt dort. Nach dem Hochladen schickt die Ansicht selbst die Nachricht zum Weitermachen, '
+        + 'bitte den Nutzer also nicht, etwas zu tippen. Ohne Ansicht: ' : '')
       + 'Gib dem Nutzer den Link. Er öffnet ihn in DealPilot (angemeldet), wählt die Dateien und kommt danach hierher zurück. '
-      + 'Dann einlesen_stand mit dem Vorgang aufrufen. Der Link gilt 30 Minuten und nur einmal. Die Originale liegen danach in seiner Ablage. '
+      + 'Dann weiter wie unter weiter beschrieben. Der Link gilt 30 Minuten und nur einmal. Hochladen und Einlesen schreiben nichts in ein Objekt. '
       + 'Angehängte Dateien aus dem Chat kann DealPilot nicht direkt empfangen.' };
+}
+/* v7300 · der nächste Schritt nach dem Hochladen: zum Objekt einlesen_stand, ohne Objekt (Quick-Check, Akquise) akquise_expose */
+function weiterText(vorgang, ziel, jahr) {
+  if (ziel) return { werkzeug: 'einlesen_stand', arguments: { vorgang: vorgang },
+    nachricht: 'Ich habe die Unterlagen hochgeladen (Vorgang ' + vorgang + '). Zeig mir mit einlesen_stand, was DealPilot gelesen hat' + (jahr != null ? ', für den Jahresabschluss ' + jahr : '') + '.' };
+  return { werkzeug: 'akquise_expose', arguments: { einlesen_vorgang: vorgang },
+    nachricht: 'Ich habe die Unterlagen hochgeladen (Vorgang ' + vorgang + '). Lies sie mit akquise_expose (einlesen_vorgang ' + vorgang + ') aus, sag mir, was vorliegt und was fehlt, und frag mich einmal, welche Bewertung ich will.' };
 }
 async function einlesen_stand(ctx, a) {
   const v = await _vorgang(ctx.userId, a && a.vorgang);
@@ -597,7 +677,9 @@ async function einlesen_stand(ctx, a) {
   if (v.status === 'wartet') return { ok: true, vorgang: v.id, status: 'wartet', link_gueltig: new Date(v.link_bis).getTime() > deps().jetzt(),
     hinweis: new Date(v.link_bis).getTime() > deps().jetzt() ? 'Der Nutzer hat noch nichts hochgeladen.' : 'Der Link ist abgelaufen, ohne dass etwas hochgeladen wurde. Neuen Link mit unterlagen_hochladen erzeugen.' };
   if (a.id && !UUID.test(String(a.id))) return { ok: false, hinweis: 'id ist keine Objekt-Kennung.' };
-  return Object.assign({ ok: true }, await uebersicht(ctx.userId, v, a.id || null));
+  const u = await uebersicht(ctx.userId, v, a.id || null);
+  const lo = await loeschung(ctx.userId, v.id).catch(() => null);
+  return Object.assign({ ok: true }, u, lo ? { unterlagen_loeschung: lo } : {});
 }
 
 /* Objektgrenze des Plans, dieselbe Regel wie mcpWerkzeuge._objektGrenze / requireUnderLimit('objects') */
@@ -728,11 +810,11 @@ async function einlesen_uebernehmen(ctx, a) {
     ist: ziel ? ziel.d : {}, halten: a.hausgeld_halten });
   const hgFund = {};
   if (hgV) hgV.schreiben.forEach((z) => { if (werte[z.feld] == null) { werte[z.feld] = z.neu; hgFund[z.feld] = z; } });
-  const dateien = (e.dateien || []).filter((x) => x.datei_id && x.ablage === 'abgelegt');
+  const dateien = (e.dateien || []).filter((x) => x.datei_id && (x.ablage === 'abgelegt' || x.ablage === 'zwischengespeichert'));
   const vorschau = { ziel: ziel ? { id: ziel.id, name: ziel.name } : 'neues Objekt', wuerde_schreiben: Object.keys(werte).map((k) => hgFund[k]
     ? { feld: k, wort: hgFund[k].wort, wert: werte[k], anzeige: hgFund[k].anzeige, fundstelle: hgFund[k].fundstelle }
     : { feld: k, wort: nachFeld[k].wort, wert: werte[k], ueberschreibt: nachFeld[k].im_objekt != null ? nachFeld[k].im_objekt : undefined }),
-    nicht_ueberschrieben: konflikte, uebersprungen: uebersprungen, ablage: dateien.map((x) => x.name + ' → Ordner ' + (x.ordner || 'Sonstiges')) };
+    nicht_ueberschrieben: konflikte, uebersprungen: uebersprungen, ablage: dateien.map((x) => x.name + ' → Ordner ' + (x.ordner || 'Sonstiges') + ' im Objekt') };
   /* v7260 · Sonderumlagen aus WEG-Protokoll bzw. Wirtschaftsplan über die Kette der App (sonderumlagenAus → uebernehmen → #weg_su) */
   const su = sonderumlagenVorschlag(e.dateien || [], { objart: werte.objart || (ziel && ziel.d.objart) || '', mea: werte.mea || (ziel && ziel.d.mea) || '',
     weg_su_alt: ziel && ziel.d.weg_su ? ziel.d.weg_su : '', kaufdat: (ziel && ziel.d.kaufdat) || '', uebergang: (ziel && ziel.d.wirtschaftlicher_uebergang) || '' });
@@ -772,11 +854,8 @@ async function einlesen_uebernehmen(ctx, a) {
     } catch (err) { suGeschrieben = { fehler: 'Sonderumlagen nicht gespeichert' }; }
   }
   /* Originale ins Objekt */
-  const abgelegt = [], ablageFehler = [];
-  for (const x of dateien) {
-    try { const z = await d.ablage.aendern(userId, x.datei_id, { objectId: objektId }); if (z) abgelegt.push(x.name); else ablageFehler.push(x.name); }
-    catch (err) { ablageFehler.push(x.name); }
-  }
+  const ins = await dateienInsObjekt(userId, dateien, objektId);   /* v7300 · Zwischenspeicher in die Ablage des Objekts, Ordner nach Art und Jahr */
+  const abgelegt = ins.abgelegt, ablageFehler = ins.fehler;
   await d.query("UPDATE mcp_einlesen SET status = 'uebernommen', uebernommen_am = NOW(), uebernommen_objekt = $2, updated_at = NOW(), "
     + "ergebnis = ergebnis || jsonb_build_object('uebernommen', $3::jsonb) WHERE id = $1", [v.id, objektId, JSON.stringify(geschrieben)]);
   let kennzahlen = null;
@@ -822,9 +901,11 @@ const WERKZEUGE = [
   { name: 'unterlagen_hochladen', stufe: 'schreiben', fn: unterlagen_hochladen, titel: 'Unterlagen hochladen (Link)',
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     beschreibung: 'Erzeugt einen Link (30 Minuten, einmal nutzbar, nur für dieses Konto) auf eine DealPilot-Seite, auf der der Nutzer Exposé, '
-      + 'Mietverträge, Wirtschaftsplan, Protokolle, Grundbuch, Energieausweis, Darlehensvertrag, Rechnungen usw. hochlädt (bis 10 Dateien, PDF oder Foto, je 20 MB). '
-      + 'DealPilot erkennt die Art, liest aus und legt die Originale in die Ablage. Nutze es, wenn der Nutzer Unterlagen einlesen will: im Chat angehängte '
-      + 'Dateien erreichen DealPilot nicht. Mit id für ein bestehendes Objekt, mit neu:true für ein neues. Danach einlesen_stand.',
+      + 'Mietverträge, Wirtschaftsplan, Protokolle, Grundbuch, Energieausweis, Darlehensvertrag, Rechnungen usw. hochlädt (bis 15 Dateien, PDF oder Foto, je 20 MB). '
+      + 'DealPilot erkennt die Art und liest aus. Die Originale liegen bis zur Übernahme als Objekt im Zwischenspeicher (nicht in der Ablage, ohne Übernahme nach 7 Tagen gelöscht). '
+      + 'Ohne jahr keine Rückfrage, das Hochladen schreibt nichts ins Objekt. Nach dem Hochladen schickt die Ansicht selbst die Nachricht zum Weitermachen. '
+      + 'Nutze es, wenn der Nutzer Unterlagen einlesen will: im Chat angehängte '
+      + 'Dateien erreichen DealPilot nicht. Mit id für ein bestehendes Objekt (danach einlesen_stand), mit neu:true für ein neues oder einen Quick-Check (danach akquise_expose mit einlesen_vorgang).',
     parameter: { type: 'object', properties: { id: OBJ, neu: { type: 'boolean', description: 'true: Unterlagen für ein neues Objekt' },
       jahr: { type: 'integer', description: 'Steuerjahr der Unterlagen (Jahresabschluss), nur mit id. Die Originale gehen dann gleich in die Ablage dieses Objekts mit diesem Jahr' } }, additionalProperties: false } },
   { name: 'einlesen_stand', stufe: 'lesen', fn: einlesen_stand, titel: 'Einlese-Vorgang lesen',
@@ -980,7 +1061,7 @@ function fensterRouter() {
   return r;
 }
 
-module.exports = { sonderumlagenVorschlag, hausgeldVorschlagDateien, fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
+module.exports = { vorgangDateien, vorgangUebernommen, zwischenAufraeumen, loeschung, dateienInsObjekt, weiterText, VORGANG_TAGE, sonderumlagenVorschlag, hausgeldVorschlagDateien, fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
   schreibwert, gleich, meaProzent, anweisungsVerdacht, seiteVon, artBestimmen, vorschlaegeEiner, zusammenfuehren, abgleich, dateiPruefen,
   leseEine, textAus /* v6340 · auch services/ablageVorschlag.js */, verarbeiten, uebersicht, linkAnlegen, linkLesen, linkEinloesen, tokenForm, sha,
   unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen, _setzeDeps };

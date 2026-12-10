@@ -203,7 +203,7 @@ ok(h0e && h0e.bestaetigung_noetig === true && einlesen.length === 0, 'unterlagen
 const h1 = await ruf(h0e.naechster_aufruf.name, h0e.naechster_aufruf.arguments);
 const H = h1.structuredContent, M = h1._meta && h1._meta['dealpilot/hochladen'];
 ok(H && H.ok && H.art === 'hochladen' && H.im_fenster === true && H.jahr === VJ && einlesen.length === 1 && FHASH.jahr === VJ, 'mit Bestätigung: Vorgang mit Jahr, Hochladen im Fenster möglich');
-ok(M && M.url === BASIS + '/api/v1/mcp-einlesen/fenster' && /^[A-Za-z0-9_-]{40,60}$/.test(M.schluessel) && M.max_dateien === 10 && M.max_mb === 20, 'Fenster-Adresse, Schlüssel, Grenzen (10 Dateien, 20 MB) in _meta');
+ok(M && M.url === BASIS + '/api/v1/mcp-einlesen/fenster' && /^[A-Za-z0-9_-]{40,60}$/.test(M.schluessel) && M.max_dateien === 15 && M.max_mb === 20, 'Fenster-Adresse, Schlüssel, Grenzen (15 Dateien, 20 MB) in _meta');
 const sichtbar = JSON.stringify(H) + h1.content.map((c) => c.text).join('');
 ok(M && sichtbar.indexOf(M.schluessel) < 0 && /Hochlade-Seite öffnen/.test(h1.content[0].text), 'Schlüssel weder im Text noch im structuredContent, Link als Rückfall im Text');
 ok(/landen|Ablage/.test(H.ablage) && /Jahr/.test(H.ablage), 'Hinweis: Originale in der Ablage des Objekts mit Jahr');

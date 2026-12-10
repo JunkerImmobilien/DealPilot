@@ -689,6 +689,19 @@ async function start() {
     console.error('✗ Einzel-Check-Takt konnte nicht starten:', e.message);
   }
 
+  /* v7300 · Zwischenspeicher der Claude-Unterlagen (Marcel 10.12.2026): Vorgaenge ohne Uebernahme samt Dateien nach 7 Tagen loeschen,
+     offene Akquise-Faelle behalten ihre Dateien, ab verworfen laufen 7 Tage. Unter takt('mcpZwischen'), stuendlich. */
+  try {
+    const _mcpZwischen = require('./utils/taktSperre').takt('mcpZwischen', function () {
+      return require('./services/mcp/dokumente').zwischenAufraeumen().then(function (n) { if (n && (n.vorgaenge || n.dateien)) console.log('[mcp-zwischen] ' + n.vorgaenge + ' Vorgaenge, ' + n.dateien + ' Dateien geloescht'); })
+        .catch(function (e) { console.error('[mcp-zwischen] Loeschen fehlgeschlagen:', e.message); });
+    });
+    setTimeout(_mcpZwischen, 5 * 60 * 1000);
+    setInterval(_mcpZwischen, 60 * 60 * 1000);
+  } catch (e) {
+    console.error('✗ Zwischenspeicher-Takt konnte nicht starten:', e.message);
+  }
+
   /* landing-zaehlen-3 · Landing-Zaehlung: Einzelereignisse (landing_events) nach 12 Monaten loeschen, vorher den
      Wochenstand anlegen. Unter takt('landingLoeschen'), taeglich. */
   try {
