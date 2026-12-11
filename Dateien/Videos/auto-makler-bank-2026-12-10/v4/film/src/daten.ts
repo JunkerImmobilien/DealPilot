@@ -31,15 +31,17 @@ export const D = {
   score: 23, stufe: 'KRITISCH',
   sprach: 'Mach mir mal schnell einen Quick-Check von dem Objekt und sag mir, welches Potenzial es hat, welchen Zielkaufpreis ich anstreben sollte und welche Argumente ich bei der Besichtigung bringen kann.',
   botschaft: 'Wohnung 5 neu vermietet, B-Lage, 6 % Ziel, das ergibt 852.000 €.',
-  dateien: ['Exposé', 'Mietaufstellung', 'Grundbuchauszug', 'Teilungserklärung', 'Energieausweis und Flurkarte', 'WEG-Protokoll 2024', 'WEG-Protokoll 2025',
-    'Wirtschaftsplan 2026', 'Baulastenauskunft', 'Marktbericht', 'Mietvertrag WE 1', 'Mietvertrag WE 3', 'Mietvertrag WE 6', 'WEG-Protokoll 2026', 'Wirtschaftsplan 2027'],
+  /* v5u (11.12.2026, Marcel „ja 1“): Haus NICHT aufgeteilt, ein Grundbuchblatt, keine WEG. Unterlagen Dateien/Testunterlagen/Lindenallee 14 ungeteilt (Film v5) */
+  dateien: ['Exposé', 'Mietaufstellung', 'Grundbuchauszug', 'Angebote Fassade und Fenster', 'Energieausweis und Flurkarte', 'Instandhaltung 2012 bis 2026',
+    'Betriebskostenabrechnung 2025', 'Bewirtschaftungskosten 2025', 'Baulastenauskunft', 'Marktbericht', 'Mietvertrag WE 1', 'Mietvertrag WE 3', 'Mietvertrag WE 6',
+    'Gebäudeversicherung 2026', 'Wohnflächenberechnung'],
 };
 
-// Argumente im Treppenhaus, alle aus „Unterlagen geprüft“ (Lauf 4) bzw. dem Quick-Check (Lauf 2)
+// Argumente im Treppenhaus, aus „Unterlagen geprüft“ (Lauf v5u, 11.12.2026, Staging v7450a: Angebot Fassade und Fenster 63.400 €,
+//   Ausführung Sommer 2027, 4 Baulasten davon 2 schwer, Wohnung 5 leer) bzw. dem Quick-Check (Zielkaufpreis 852.000 €, unverändert)
 export const ARGUMENTE = [
   { t: 'Zielkaufpreis', w: '852.000 €', gold: true },
-  { t: 'Sonderumlage Fassade und Fenster', w: '63.400 € · 2027' },
-  { t: 'Rücklage', w: '5.060 €' },
+  { t: 'Angebot Fassade und Fenster', w: '63.400 € · 2027' },
   { t: 'Baulasten', w: '2 schwer' },
   { t: 'Wohnung 5', w: 'leer' },
 ];

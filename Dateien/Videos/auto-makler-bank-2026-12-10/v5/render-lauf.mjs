@@ -54,5 +54,8 @@ fs.writeFileSync(praefix + '.innertext', await js(`${V}.body.innerText`) || '');
 const rects = await js(`(()=>{const d=${V};let best=d.body,n=0;d.querySelectorAll('*').forEach(e=>{if(e.children.length>n&&e.getBoundingClientRect().height>1000){n=e.children.length;best=e}});
 return [...best.children].map(e=>{const r=e.getBoundingClientRect();return {y:Math.round(r.top),h:Math.round(r.height),x:Math.round(r.left),w:Math.round(r.width),t:(e.innerText||'').trim().split('\\n')[0].slice(0,60)}}).filter(r=>r.h>20)})()`);
 fs.writeFileSync(praefix + '.karten.json', JSON.stringify(rects, null, 1));
+/* 11.12.: dazu jede Karte (section.karte) mit Überschrift, für Ansichten mit Raster (Unterlagen geprüft) */
+const sek = await js(`[...${V}.querySelectorAll('section, .kachel')].map(e=>{const r=e.getBoundingClientRect();return {y:Math.round(r.top),h:Math.round(r.height),t:(e.innerText||'').trim().split('\\n')[0].slice(0,50)}})`);
+fs.writeFileSync(praefix + '.abschnitte.json', JSON.stringify(sek));
 console.log(s.name, 'hoehe', h);
 ws.close(); ch.kill(); web.close(); process.exit(0);

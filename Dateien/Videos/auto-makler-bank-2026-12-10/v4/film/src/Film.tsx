@@ -41,8 +41,9 @@ const HINWEIS: Record<string, string> = {
 };
 
 // Schlüsselbilder [Bild, y in CSS-px der Ansicht], gemessen am Ansichts-DOM (render-lauf.mjs, Abschnitte über getBoundingClientRect)
-const K_UNTERLAGEN: [number, number][] = [[0, 0], [45, 0], [75, 2180], [125, 2180], [150, 2650], [190, 2650], [215, 4318], [250, 4318], [278, 4620]];
-const K_UNTERLAGEN_KURZ: [number, number][] = [[0, 0], [30, 0], [55, 2180], [95, 2180], [118, 4318], [156, 4420]];
+/* v5u (11.12.2026, Haus nicht aufgeteilt): Lage aus a-unterlagen-v5u.abschnitte.json (CSS-px): Risiken 347, Kommende Belastungen 1787, Baulasten 1930, Argumente 2797 */
+const K_UNTERLAGEN: [number, number][] = [[0, 0], [45, 0], [75, 330], [110, 330], [140, 1770], [195, 1770], [222, 2780], [255, 2780], [278, 2900]];
+const K_UNTERLAGEN_KURZ: [number, number][] = [[0, 0], [30, 0], [55, 1770], [95, 1770], [118, 2780], [156, 2880]];
 const K_QUICK: [number, number][] = [[0, 0], [55, 0], [80, 1230], [128, 1230], [156, 2690], [240, 2860]];
 const K_QUICK_KURZ: [number, number][] = [[0, 0], [48, 0], [72, 1230], [126, 1260]];
 // Ab Wohnung 1: der Kopf der Ansicht nennt eine amtliche Statistik beim Namen (y 560 bis 700), der bleibt aus dem Bild.
@@ -68,8 +69,8 @@ const teil = (x: Eintrag, d: number): React.ReactNode => {
     case 'autoHook': return <Auto p={P.auto} hook />;
     case 'hochladen': return <Hochladen p={P.tippen} dauer={d} />;
     case 'sprach': return <Sprach p={P.mund} dauer={d} T0={wortNr(x, 'sprach', 0)} T1={ende(x, 'sprach')} />;
-    case 'unterlagen': return <AnsichtSzene src="a-unterlagen.png" keys={K_UNTERLAGEN} kicker="UNTERLAGEN GEPRÜFT" status="DealPilot prüft 15 Dateien" dauer={d} reaktion={P.rUnterlagen} />;
-    case 'unterlagenKurz': return <AnsichtSzene src="a-unterlagen.png" keys={K_UNTERLAGEN_KURZ} kicker="15 DATEIEN GEPRÜFT" dauer={d} reaktion={P.rUnterlagen} />;
+    case 'unterlagen': return <AnsichtSzene src="a-unterlagen-v5u.png" keys={K_UNTERLAGEN} kicker="UNTERLAGEN GEPRÜFT" status="DealPilot prüft 15 Dateien" dauer={d} reaktion={P.rUnterlagen} />;
+    case 'unterlagenKurz': return <AnsichtSzene src="a-unterlagen-v5u.png" keys={K_UNTERLAGEN_KURZ} kicker="15 DATEIEN GEPRÜFT" dauer={d} reaktion={P.rUnterlagen} />;
     case 'quick': return <AnsichtSzene src="a-quickcheck.png" keys={K_QUICK} kicker="QUICK-CHECK" dauer={d} reaktion={P.rQuick} />;
     case 'mpi': return <AnsichtSzene src="a-mpi-v3b.png" keys={K_MPI} kicker="MARKTPREISINDIKATION" dauer={d} reaktion={P.rMpi} fuss="SPANNE 685.000 BIS 915.000 €" />;
     case 'stufe3': return <AnsichtSzene src="a-stufe3-v4.png" keys={K_STUFE3_V4} kicker="MARKTBERICHT STUFE 3" dauer={d} reaktion={P.rStufe3} />;

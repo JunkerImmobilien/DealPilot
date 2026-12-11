@@ -7,24 +7,24 @@
   "b1": "Möglich. Wenn der Wert dann steht, bewerten wir neu.",
   "v11": "Vom Auto bis zur Bank. Mit DealPilot.",
   "t8": "Erst prüfen, dann boarden. Mehr auf www.dealpilot.immo.",
-  "tr": "Fassade und Fenster kommen 2027, 63.400 Euro Sonderumlage. Die Rücklage reicht dafür nicht, dazu zwei schwere Baulasten und eine leere Wohnung. Mit dem Bestand gerechnet: 864.000 Euro.",
+  "tr": "Fassade und Fenster stehen 2027 an, das Angebot liegt bei 63.400 Euro. Dazu zwei schwere Baulasten und eine leere Wohnung. Mit dem Bestand gerechnet: 864.000 Euro.",
   "bk": "Im Zielbild liegt der Ertragswert bei 1.035.000 Euro. Wäre dann eine Nachbeleihung möglich?",
-  "unt": "Okay, im WEG-Protokoll steht eine Sonderumlage für Fassade und Fenster, 63.400 Euro, fällig 2027. Die Rücklage ist dünn, und es gibt zwei schwere Baulasten.",
+  "unt": "Okay, für Fassade und Fenster liegt ein Angebot über 63.400 Euro vor, Ausführung 2027. Und es gibt zwei schwere Baulasten.",
   "qc": "Beim Angebotspreis von 1,09 Millionen ist der Deal kritisch. 23 Punkte, nur vier Prozent brutto.",
   "mpi": "Dazu die Marktpreisindikation: 765.000 Euro, Spanne 685.000 bis 915.000.",
   "mie": "Im Bestand kann ich bei zwei Wohnungen sofort erhöhen, und die leere Wohnung bringt bei Neuvermietung mehr.",
   "mb3": "Und der Marktbericht Stufe 3: vorläufiger Ertragswert 940.000 Euro, nach ImmoWertV.",
   "pb": "Marktpreisindikation 765.000, Ertragswert 940.000. Ich rechne mit dem Bestand, B-Lage, sechs Prozent. Mein Zielkaufpreis: 864.000.",
-  "uk": "Sonderumlage 63.400 Euro, und zwei schwere Baulasten.",
+  "uk": "Fassade und Fenster stehen an, Angebot 63.400 Euro. Und zwei schwere Baulasten.",
   "pk": "Mein Zielkaufpreis: 864.000 Euro.",
   "mb3b": "Und der Marktbericht Stufe 3: Ertragswert 910.000 Euro, nach ImmoWertV.",
   "pbb": "Marktpreisindikation 765.000, Ertragswert 910.000. Mit Wohnung fünf neu vermietet, B-Lage, sechs Prozent. Mein Zielkaufpreis: 852.000.",
   "pkb": "Mein Zielkaufpreis: 852.000 Euro.",
-  "trb": "Fassade und Fenster kommen 2027, 63.400 Euro Sonderumlage. Die Rücklage reicht dafür nicht, dazu zwei schwere Baulasten und eine leere Wohnung. Neu vermietet gerechnet: 852.000 Euro.",
+  "trb": "Fassade und Fenster stehen 2027 an, das Angebot liegt bei 63.400 Euro. Dazu zwei schwere Baulasten und eine leere Wohnung. Neu vermietet gerechnet: 852.000 Euro.",
   "bkb": "Der Ertragswert liegt mit 910.000 Euro über dem Kaufpreis. Passt das für die Finanzierung?",
   "b1b": "Sauber gerechnet. Den Wert prüfen wir mit unserer eigenen Bewertung.",
-  "d1": "Ich habe die Unterlagen gelesen. 2027 kommen Fassade und Fenster, 63.400 Euro Sonderumlage. Die Rücklage hat nur 5.060 Euro.",
-  "d2c": "Das stimmt. Die Eigentümer haben das so beschlossen.",
+  "d1": "Ich habe die Unterlagen gelesen. 2027 müssen Fassade und Fenster gemacht werden, das Angebot liegt bei 63.400 Euro.",
+  "d2c": "Das stimmt. Das Angebot hat der Eigentümer schon eingeholt.",
   "d3s": "Dazu zwei schwere Baulasten. Aufstocken geht nicht, und Stellplätze können wegfallen. Und Wohnung fünf steht seit September leer.",
   "d4c": "Verstehe. Und was bieten Sie?",
   "d5s": "Neu vermietet gerechnet: 852.000 Euro.",
@@ -268,7 +268,7 @@
   },
   {
    "id": "dialog",
-   "s": 30.0,
+   "s": 30,
    "toene": [
     [
      "d1",
@@ -279,14 +279,14 @@
     ],
     [
      "d2c",
-     11.0,
+     11,
      true,
      "MAKLERIN",
      true
     ],
     [
      "d3s",
-     15.0,
+     15,
      true,
      null,
      true
@@ -310,11 +310,11 @@
   },
   {
    "id": "handschlag",
-   "s": 9.0,
+   "s": 9,
    "toene": [
     [
      "m2c",
-     0.0,
+     0,
      true,
      "MAKLERIN",
      true
@@ -335,7 +335,7 @@
     ],
     [
      "k2c",
-     12.0,
+     12,
      true,
      "BANK",
      true
@@ -352,7 +352,7 @@
   },
   {
    "id": "raus",
-   "s": 5.0,
+   "s": 5,
    "toene": [
     [
      "s1",
@@ -364,7 +364,7 @@
   },
   {
    "id": "outro",
-   "s": 7.0,
+   "s": 7,
    "toene": [
     [
      "s2",
@@ -429,7 +429,7 @@
    "toene": [
     [
      "m2k",
-     0.0,
+     0,
      true,
      "MAKLERIN",
      true
@@ -443,7 +443,7 @@
    "toene": [
     [
      "k3s",
-     0.0,
+     0,
      true,
      null,
      true
