@@ -247,7 +247,26 @@ export const Reaktion: React.FC<{ p: Platz }> = ({ p }) => {
   );
 };
 // v3b: fuss = Pille unter dem Telefon (z. B. die ganze Spanne der Marktpreisindikation)
-export const AnsichtSzene: React.FC<{ src: string; keys: [number, number][]; kicker: string; status?: string; dauer: number; reaktion?: Platz; fuss?: string }> = ({ src, keys, kicker, status, reaktion, fuss }) => {
+/* v5 · Fassung 2 (Marcel 11.12.2026 „nimm b“, Vorschau vorschau-v5.html ?v=2): die echte Ansicht im Telefon wird abgedunkelt,
+   davor eine große Karte mit den drei Zahlen des Moments. Sie bewegt sich mit dem Telefon (gleiche Verschiebung wie die Ansicht). */
+export type ZahlKarte = { ab: number; k: string; z: React.ReactNode; t: string; zl: string; zw: React.ReactNode };
+const KarteGross: React.FC<{ c: ZahlKarte; f: number }> = ({ c, f }) => {
+  const T = useTelefon(); const u = T.PB / 860;
+  return (
+    <div style={{ position: 'absolute', left: T.links - 30 * u, width: T.PB + 60 * u, top: T.top + T.PH * 0.30, background: '#FBF6E9', color: C.obsidian,
+      borderRadius: 36 * u, padding: `${50 * u}px ${56 * u}px`, boxShadow: '0 30px 90px rgba(0,0,0,.7)', boxSizing: 'border-box', ...ein(f, c.ab, 16, 30) }}>
+      <div style={{ fontFamily: F.mono, fontSize: 26 * u, letterSpacing: 3.5 * u, color: '#8a7a4c' }}>{c.k}</div>
+      <div style={{ fontFamily: F.display, fontWeight: 700, fontSize: 118 * u, lineHeight: 1.05, margin: `${14 * u}px 0 ${6 * u}px` }}>{c.z}</div>
+      <div style={{ fontFamily: F.body, fontSize: 37 * u, lineHeight: 1.35, color: '#2b2b2b' }}>{c.t}</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 20 * u, borderTop: `2px solid #e5dcc4`, paddingTop: 24 * u, marginTop: 28 * u }}>
+        <span style={{ fontFamily: F.body, fontSize: 33 * u, color: '#444' }}>{c.zl}</span>
+        <b style={{ fontFamily: F.display, fontSize: 62 * u, whiteSpace: 'nowrap' }}>{c.zw}</b>
+      </div>
+    </div>
+  );
+};
+
+export const AnsichtSzene: React.FC<{ src: string; keys: [number, number][]; kicker: string; status?: string; dauer: number; reaktion?: Platz; fuss?: string; karte?: ZahlKarte }> = ({ src, keys, kicker, status, reaktion, fuss, karte }) => {
   const f = useCurrentFrame(); const { W, hoch } = useMass(); const R = status ? 22 : 0;
   const e = interpolate(f, [R, R + 18], [0, 1], { ...CL, easing: raus });
   const T = useTelefon(); const SK = 0.78;
@@ -257,10 +276,12 @@ export const AnsichtSzene: React.FC<{ src: string; keys: [number, number][]; kic
       <AbsoluteFill style={reaktion && reaktion.clip ? { transform: `translateX(${dx}px) scale(${SK})`, transformOrigin: `50% ${T.top}px` } : undefined}>
       <Telefon eingabe={false}>
         {status && f < R + 10 && <div style={{ padding: 22 }}><Status text={status} f={f} a={0} b={R} /></div>}
-        <div style={{ position: 'absolute', inset: 0, opacity: e, transform: `translateY(${(1 - e) * 40}px)` }}>
+        <div style={{ position: 'absolute', inset: 0, opacity: e, transform: `translateY(${(1 - e) * 40}px)`,
+          filter: karte ? `brightness(${1 - 0.62 * interpolate(f, [karte.ab, karte.ab + 12], [0, 1], CL)}) blur(${2 * interpolate(f, [karte.ab, karte.ab + 12], [0, 1], CL)}px)` : undefined }}>
           <Ansicht src={src} keys={keys.map(([a, y]) => [a + R, y] as [number, number])} />
         </div>
       </Telefon>
+      {karte && <KarteGross c={karte} f={f} />}
       </AbsoluteFill>
       {reaktion && reaktion.clip && <Reaktion p={reaktion} />}
       {fuss && <div style={{ position: 'absolute', top: hoch ? 1196 : 880, width: W, display: 'flex', justifyContent: 'center', ...ein(f, 40, 20, 12) }}>

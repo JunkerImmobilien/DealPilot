@@ -8,7 +8,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { ladeSchriften, CL } from './theme';
 import { Untertitel, Hinweis } from './teile';
-import { Start, Auto, Hochladen, Sprach, AnsichtSzene, Preisband, Botschaft, Treppe, Zuschlag, Bank, Schluss, Outro, Platz, Aussteigen, Raus, Gespraech, BankV4 } from './szenen2';
+import { Start, Auto, Hochladen, Sprach, AnsichtSzene, ZahlKarte, Preisband, Botschaft, Treppe, Zuschlag, Bank, Schluss, Outro, Platz, Aussteigen, Raus, Gespraech, BankV4 } from './szenen2';
 import PLAN from './plan.json';
 import WOERTER from './woerter.json';
 
@@ -28,7 +28,7 @@ const ende = (x: Eintrag, take: string) => { const ww = WW[take]; return Math.ro
 const HINWEIS: Record<string, string> = {
   unterlagen: 'Beispielhaus, fiktive Testunterlagen. Ansicht „Unterlagen geprüft“ aus DealPilot, im Film gescrollt.',
   unterlagenKurz: 'Beispielhaus, fiktive Testunterlagen. Ansicht aus DealPilot.',
-  quick: 'Quick-Check mit 100 % Finanzierung zum Marktzins, Lage B, Ziel 6 % brutto. Zielkaufpreis ist ein Verhandlungsrahmen, kein Wert.',
+  quick: 'Quick-Check mit 80 % Finanzierung zu 4,20 % Zins, Lage B, Ziel 6 % brutto. Zielkaufpreis ist ein Verhandlungsrahmen, kein Wert.',
   quickKurz: 'Quick-Check, Lage B, Ziel 6 % brutto. Zielkaufpreis ist ein Verhandlungsrahmen, kein Wert.',
   miete: 'Zulässige Miete nach Kappung und Vergleichsmiete je Wohnung. Orientierung, keine Rechtsberatung.',
   mpi: 'Marktpreisindikation ohne angelegtes Objekt, aus Angeboten abgeleitet. Indikativ, kein Gutachten.',
@@ -60,6 +60,15 @@ const K_STUFE3: [number, number][] = [[0, 0], [60, 0], [140, 987]];
 const K_STUFE3_V4: [number, number][] = [[0, 0], [60, 0], [140, 983]];
 const K_NEU: [number, number][] = [[0, 1860], [150, 1860], [185, 1240], [400, 1240]];
 const K_NEU_KURZ: [number, number][] = [[0, 1240]];
+/* v5 · Fassung 2: Zahlenkarten aus Lauf v5a (Staging, Testkonto, 80 % Finanzierung, 4,20 %, Ziel 6 %, Lage B), Ansichten v5/ansichten/q1, q2
+   als a-q1-v5.png, a-q2-v5.png. q1: Ersteinschätzung oben (y 126), q2: Zielkaufpreis-Karte bei y 1221. */
+const ROT = '#B8625C', GOLD = '#b8932f';
+const KQ = (ab: number): ZahlKarte => ({ ab, k: 'ERSTEINSCHÄTZUNG', z: <><span style={{ color: ROT }}>30</span> <span style={{ fontSize: '0.54em' }}>KRITISCH</span></>,
+  t: 'Rendite 4,0 % statt 6 % Ziel', zl: 'Cashflow bei 80 % Finanzierung', zw: <span style={{ color: ROT }}>−1.059 €</span> });
+const KN = (ab: number): ZahlKarte => ({ ab, k: 'ZIELKAUFPREIS · 6 % BRUTTO', z: <span style={{ color: GOLD }}>852.000 €</span>,
+  t: 'Miete 4.260 € im Monat, Wohnung 5 neu vermietet', zl: 'Cashflow null erst bei', zw: '966.000 €' });
+const K_Q1: [number, number][] = [[0, 0]];
+const K_Q2: [number, number][] = [[0, 0], [40, 0], [80, 1180]];
 const BANKZEIT = { aufteil: 7.0, pille: 17.6 };
 
 const teil = (x: Eintrag, d: number): React.ReactNode => {
@@ -71,11 +80,11 @@ const teil = (x: Eintrag, d: number): React.ReactNode => {
     case 'sprach': return <Sprach p={P.mund} dauer={d} T0={wortNr(x, 'sprach', 0)} T1={ende(x, 'sprach')} />;
     case 'unterlagen': return <AnsichtSzene src="a-unterlagen-v5u.png" keys={K_UNTERLAGEN} kicker="UNTERLAGEN GEPRÜFT" status="DealPilot prüft 15 Dateien" dauer={d} reaktion={P.rUnterlagen} />;
     case 'unterlagenKurz': return <AnsichtSzene src="a-unterlagen-v5u.png" keys={K_UNTERLAGEN_KURZ} kicker="15 DATEIEN GEPRÜFT" dauer={d} reaktion={P.rUnterlagen} />;
-    case 'quick': return <AnsichtSzene src="a-quickcheck.png" keys={K_QUICK} kicker="QUICK-CHECK" dauer={d} reaktion={P.rQuick} />;
+    case 'quick': return <AnsichtSzene src="a-q1-v5.png" keys={K_Q1} kicker="QUICK-CHECK · ANGEBOT 1,09 MIO. €" dauer={d} reaktion={P.rQuick} karte={KQ(45)} />;
     case 'mpi': return <AnsichtSzene src="a-mpi-v3b.png" keys={K_MPI} kicker="MARKTPREISINDIKATION" dauer={d} reaktion={P.rMpi} fuss="SPANNE 685.000 BIS 915.000 €" />;
     case 'stufe3': return <AnsichtSzene src="a-stufe3-v4.png" keys={K_STUFE3_V4} kicker="MARKTBERICHT STUFE 3" dauer={d} reaktion={P.rStufe3} />;
-    case 'neu': return <AnsichtSzene src="a-qc-neu.png" keys={K_NEU} kicker="NEU GERECHNET · MIT MIETPOTENZIAL" dauer={d} reaktion={P.rMiete} />;
-    case 'neuKurz': return <AnsichtSzene src="a-qc-neu.png" keys={K_NEU_KURZ} kicker="ZIELKAUFPREIS" dauer={d} />;
+    case 'neu': return <AnsichtSzene src="a-q2-v5.png" keys={K_Q2} kicker="NEU GERECHNET · MIT MIETPOTENZIAL" dauer={d} reaktion={P.rMiete} karte={KN(110)} />;
+    case 'neuKurz': return <AnsichtSzene src="a-q2-v5.png" keys={[[0, 1180]]} kicker="ZIELKAUFPREIS" dauer={d} karte={KN(14)} />;
     case 'dialog': return <Gespraech p={P.dialog} kicker="BESICHTIGUNG" />;
     // Pille „Zuschlag“ erst, wenn die Maklerin ihn ausspricht (Clip: „Sie bekommen den Zuschlag“ ab 7,5 s)
     case 'handschlag': return <Zuschlag p={P.handschlag} dauer={d} ab={Math.round(7.4 * FPS)} />;
@@ -85,7 +94,7 @@ const teil = (x: Eintrag, d: number): React.ReactNode => {
     case 'bankV4Kurz': return <BankV4 p={P.bankV4Kurz} kurz karteAb={2} aufteilAb={Math.round(1.4 * FPS)} karteBis={Math.round(5.6 * FPS)} pilleAb={Math.round(5.8 * FPS)} />;
     case 'raus': return <Raus p={P.raus} />;
     case 'aussteigen': return <Aussteigen p={P.aussteigen} />;
-    case 'quickKurz': return <AnsichtSzene src="a-quickcheck.png" keys={K_QUICK_KURZ} kicker="QUICK-CHECK" dauer={d} reaktion={P.rQuick} />;
+    case 'quickKurz': return <AnsichtSzene src="a-q1-v5.png" keys={K_Q1} kicker="QUICK-CHECK · ANGEBOT 1,09 MIO. €" dauer={d} reaktion={P.rQuick} karte={KQ(36)} />;
     case 'miete': return <AnsichtSzene src="a-miete.png" keys={K_MIETE} kicker="MIETPOTENZIAL JE WOHNUNG" dauer={d} reaktion={P.rMiete} />;
     case 'preisband': return <Preisband dauer={d} />;
     case 'botschaft': return <Botschaft dauer={d} />;
