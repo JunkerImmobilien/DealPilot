@@ -149,11 +149,13 @@ async function f(roh,sign){const ts=String(Math.floor(Date.now()/1000));const sh
 const h={'Content-Type':'application/json'};if(sign){h['X-Evalion-Key-Id']=k;h['X-Evalion-Timestamp']=ts;h['X-Evalion-Content-SHA256']=sha;
 h['X-Evalion-Signature']=c.createHmac('sha256',s).update(['POST',p,ts,sha].join('\\n')).digest('base64');}
 const r=await fetch('http://localhost:'+(process.env.PORT||3000)+p,{method:'POST',headers:h,body:roh});const j=await r.json().catch(()=>null);return r.status+' '+(j&&j.code);}
-(async()=>{console.log('OHNE '+await f('{}',false));console.log('LEER '+await f('{}',true));})();`;
+(async()=>{console.log('OHNE '+await f('{}',false));console.log('LEER '+await f('{}',true));console.log('IPS '+(process.env.HOMEPAGE_EVALION_IPS?'gesetzt':'leer'));})();`;
   let aus = '';
   try { aus = execFileSync('ssh', [H, 'docker exec -i dealpilot-backend node -'], { input: skript, encoding: 'utf8', timeout: 60000 }); } catch (e) { aus = String(e.stdout || '') + String(e.message); }
   ok(/OHNE 401 authentication_failed/.test(aus), 'Staging: ohne Unterschrift 401 (' + aus.trim().split('\n')[0] + ')');
-  ok(/LEER 400 validation_failed/.test(aus), 'Staging: {} mit Unterschrift 400 (' + (aus.trim().split('\n')[1] || '') + ')');
+  /* Mit Adressliste wird auch der Aufruf aus dem Container (127.0.0.1) abgewiesen: dann ist 401 das Richtige. */
+  if (/IPS gesetzt/.test(aus)) ok(/LEER 401 authentication_failed/.test(aus), 'Staging mit Adressliste: {} aus dem Container trotz Unterschrift 401 (' + (aus.trim().split('\n')[1] || '') + ')');
+  else ok(/LEER 400 validation_failed/.test(aus), 'Staging: {} mit Unterschrift 400 (' + (aus.trim().split('\n')[1] || '') + ')');
 }
 
 console.log((rot ? 'ROT' : 'GRUEN') + ' homepage-evalion: ' + gruen + ' gruen, ' + rot + ' rot');
