@@ -352,6 +352,41 @@ console.log('    MFH, Baujahr 1980, Stichtag 16.10.2026, GND 80, 4 Punkte\n');
         'unser Leitwert: ' + S.leitwertAn(r, false).verfahren + ' ' + n2(S.leitwertAn(r, false).final_rnd));
 }
 
+/* =====================================================================
+   6. Weihestraße, Löhne — ETW 1. OG (26HOE05072, 16.11.2026)
+   =====================================================================
+   Baujahr 1920, Kernsanierung 1994, fiktives Baujahr 1978 (Abschlag 10 %
+   Kernsanierung plus 10 % verbliebene Altsubstanz), Stichtag 15.10.2026,
+   GND 80, 0 Modernisierungspunkte (alle Gewerke über 20 Jahre zurück).
+       linear              32 Jahre
+       Punktraster (PRM)   32 Jahre
+       technisch           14 Jahre (Bauteilanalyse, Referenz-Lebensdauern)
+       Ergebnis            23 Jahre = Mittel aus 14 und 32 (Kap. 5)
+   Wie Minden (Abschnitt 5) MITTELT dieses Gutachten. Unsere Abbildung:
+   fiktives Baujahr 1978 als Baujahr, alle Gewerke `veraltet` (letzte
+   Erneuerung ca. 1996, 30 Jahre zurück). Unser technischer Weg ergibt
+   16, die Bauteilanalyse 14 — andere Methode, Abstand 2 Jahre.
+   Bewusst NICHT angeglichen: unser Leitwert nimmt das Niedrigere (16),
+   das Gutachten das Mittel (23). Entscheidung bei Marcel (11.12.2026). */
+console.log('\n6 · WEIHESTRASSE, LÖHNE — ETW   (26HOE05072)');
+console.log('    Bj 1920, fiktiv 1978, Stichtag 15.10.2026, GND 80, 0 Punkte\n');
+{
+  const r = K.calcAll({
+    baujahr: 1978, stichtag: '2026-10-15', gnd: 80, modPoints: 0,
+    gewerkeBewertung: gew('veraltet', {})
+  });
+  pruef('Alter am Stichtag (fiktiv) = 48 Jahre', r.input.alter === 48, r.input.alter);
+  pruef('linear = 32 Jahre wie im Gutachten', n2(r.methods.linear.restnutzungsdauer) === 32,
+        r.methods.linear.restnutzungsdauer);
+  pruef('Anlage 2 ergibt gerundet die 32 Jahre des Gutachtens',
+        Math.round(r.methods.punktraster.restnutzungsdauer) === 32, n2(r.methods.punktraster.restnutzungsdauer));
+  pruef('technisch höchstens 3 Jahre neben der Bauteilanalyse (14)',
+        Math.abs(r.methods.technisch.restnutzungsdauer - 14) <= 3, n2(r.methods.technisch.restnutzungsdauer));
+  pruef('Mittel aus Bauteilanalyse 14 und Anlage 2 = 23 wie im Gutachten',
+        Math.round((14 + Math.round(r.methods.punktraster.restnutzungsdauer)) / 2) === 23,
+        'unser Leitwert: ' + S.leitwertAn(r, false).verfahren + ' ' + n2(S.leitwertAn(r, false).final_rnd));
+}
+
 console.log('\n' + (fehler
   ? 'FEHLER: ' + fehler
   : 'Unser Rechenkern liefert dieselben Zahlen wie die Gutachten.'));

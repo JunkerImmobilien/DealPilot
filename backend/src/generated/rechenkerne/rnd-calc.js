@@ -516,7 +516,10 @@
     const formula = fmtNum2(rndBasis) + ' Jahre - ' + fmtNum2(abzugVeraltet) + ' Jahre + '
                   + fmtNum2(aufschlagErneuert) + ' Jahre + '
                   + fmtNum2(aufschlagGehoben) + ' Jahre = ' + fmtNum2(rnd) + ' Jahre'
-                  + (gedeckelt ? ' (gedeckelt auf 0,90 x GND = ' + fmtNum2(technischMax) + ')' : '');
+                  /* v7480 · Text nennt den Deckel, der wirklich griff (seit v7470 kann es GND - Alter sein). */
+                  + (gedeckelt ? (technischMax > gnd * 0.90
+                      ? ' (gedeckelt auf GND - Alter = ' + fmtNum2(technischMax) + ')'
+                      : ' (gedeckelt auf 0,90 x GND = ' + fmtNum2(technischMax) + ')') : '');
 
     return {
       method: 'technisch',
@@ -524,7 +527,8 @@
       /* v2074 - Deckung der Bewertung: ohne sie sieht ein Ergebnis aus
          Annahmen genauso aus wie eines aus Angaben. */
       anteil_unbewertet_pct: round2(pctUnbewertet),
-      gedeckelt_auf_90_prozent: gedeckelt,
+      gedeckelt_auf_90_prozent: gedeckelt && !(technischMax > gnd * 0.90),
+      gedeckelt_auf: gedeckelt ? (technischMax > gnd * 0.90 ? 'gnd_minus_alter' : 'gnd_90') : null,
       anteil_veraltet_pct: round2(pctVeraltet),
       anteil_standard_pct: round2(pctStandard),
       anteil_erneuert_pct: round2(pctErneuert),
