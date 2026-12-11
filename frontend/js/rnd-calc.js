@@ -712,7 +712,22 @@
     const modellFuehrt = punktraster.restnutzungsdauer > 0;
     const technikKuerzt = modellFuehrt
       && recommendedNachSchaden != null && recommendedNachSchaden < punktraster.restnutzungsdauer - 0.005;
-    if (technikKuerzt) {
+    /* v7490 · Marcel 11.12.2026 („ja top“ auf den Vorschlag Mittelwert): Kuerzt die Technik, gilt
+       der MITTELWERT aus technischer Alterswertminderung und Modellergebnis, wie die Gutachten
+       Minden (26HOE03330: 22 und 36 -> 29) und Loehne (26HOE05072: 14 und 32 -> 23). Vorher (v2976)
+       das Niedrigere, wie Am Markt 18 und Am Markt 9. Wer die alte Regel braucht, gibt
+       leitwertRegel: 'niedriger' mit. Ohne kuerzende Technik aendert sich nichts. */
+    const leitwertRegel = input && input.leitwertRegel === 'niedriger' ? 'niedriger' : 'mittel';
+    if (technikKuerzt && leitwertRegel === 'mittel') {
+      final = (recommendedNachSchaden + punktraster.restnutzungsdauer) / 2;
+      verfahren = 'mittelwert';
+      finalSource = 'Mittelwert aus technischer Alterswertminderung ('
+        + round2(recommendedNachSchaden) + ' Jahre'
+        + (applySchadensAbschlag && schadensInfo.gesamtAbschlag_pct > 0
+           ? ', mit Schadensabschlag -' + schadensInfo.gesamtAbschlag_pct + ' %' : '')
+        + ') und Modellergebnis nach Anlage 2 mit ' + modPoints + ' Punkten ('
+        + round2(punktraster.restnutzungsdauer) + ' Jahre)';
+    } else if (technikKuerzt) {
       final = recommendedNachSchaden;
       verfahren = 'technisch';
       finalSource = (applySchadensAbschlag && schadensInfo.gesamtAbschlag_pct > 0
@@ -887,6 +902,7 @@
       final_source: finalSource,
       /* v3.1.0-GRENZ */
       verfahren: verfahren,
+      leitwert_regel: technikKuerzt ? leitwertRegel : null,
       reelle_rnd: reell,
       grenzen: grenzen,
       plausibilitaet: {
@@ -1622,7 +1638,7 @@
 
   // EXPORT
   global.DealPilotRND = {
-    VERSION: '3.1.0',   /* v3.1.0-GRENZ */
+    VERSION: '3.2.0',   /* v3.1.0-GRENZ · 3.2.0 = v7490 Mittelwert-Regel */
     MOD_ELEMENTS: MOD_ELEMENTS,
     GEWERKE: GEWERKE,
     GEWERKE_VORLAGE: GEWERKE_VORLAGE,   /* v2995 */

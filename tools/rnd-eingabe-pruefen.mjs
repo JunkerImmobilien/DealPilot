@@ -213,7 +213,13 @@ const rOhne = RND.calcAll({ baujahr: 1962, stichtag: '2026-10-10', gnd: 80, modP
 pruef('ohne Gewerke traegt das Modell', rOhne.verfahren, 'punktraster');
 const rMod = RND.calcAll({ baujahr: 1962, stichtag: '2026-10-10', gnd: 80, modPoints: 11,
   gewerkeBewertung: alleGrade('veraltet'), schaeden: [] });
-pruef('veraltete Gewerke kuerzen', rMod.verfahren, 'technisch');
+/* v7490 · Seit Marcel 11.12.2026 gilt bei kuerzender Technik der Mittelwert aus Technik und Modell. */
+pruef('veraltete Gewerke kuerzen (Mittelwert aus Technik und Modell)', rMod.verfahren, 'mittelwert');
+pruef('Mittelwert liegt genau zwischen Technik und Modell',
+  Math.abs(rMod.final_rnd - (rMod.methods.technisch.restnutzungsdauer + rMod.methods.punktraster.restnutzungsdauer) / 2) < 0.01, true);
+const rNied = RND.calcAll({ baujahr: 1962, stichtag: '2026-10-10', gnd: 80, modPoints: 11,
+  gewerkeBewertung: alleGrade('veraltet'), schaeden: [], leitwertRegel: 'niedriger' });
+pruef('alte Regel auf Wunsch (leitwertRegel niedriger) = technisch', rNied.verfahren, 'technisch');
 pruef('Technik nie ueber dem Modell', rMod.final_rnd <= rMod.methods.punktraster.restnutzungsdauer + 0.005, true);
 if (rMod.methods.technisch == null) { fehler++; console.log('  FEHLT  technisch muss erhalten bleiben'); }
 else console.log('  ok     technisch bleibt ausgewiesen = ' + rMod.methods.technisch.restnutzungsdauer);

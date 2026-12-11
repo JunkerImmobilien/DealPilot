@@ -288,6 +288,11 @@ function rndAusObjekt(daten) {
 /** Der AfA-Vergleich: was eine kuerzere Restnutzungsdauer steuerlich
  *  bringt. Erwartet { gebaeudeanteil, rnd, grenzsteuersatz,
  *  standardAfaSatz, gutachterkosten, abzinsung }. */
+/* hp-rnd-1 (v7490) · der Kern selbst und die GND-Tabelle, fuer services/homepageRnd.js (Spanne und
+   Punkte der Homepage rechnen mit DIESEM Kern, keinem zweiten). */
+function rndKern() { return _oder_wirf().DealPilotRND; }
+function rndGndTabelle() { return _oder_wirf().DealPilotRND_GND; }
+
 function rndAfaVergleich(eingabe) {
   return _oder_wirf().DealPilotRND.calcAfaVergleich(eingabe || {});
 }
@@ -470,7 +475,7 @@ module.exports = {
   grestBasis,                  /* v3006c */
   weitereDarlehen, weitereDarlehenListe, weitereDarlehenRate,   /* v3215 · W-17 */
   heuristikTeil,               /* v1936 — stufensatz / kennzahlenAmpel / kategorien */
-  rnd, rndAusObjekt, rndAfaVergleich,   /* v2071 — Restnutzungsdauer */
+  rnd, rndAusObjekt, rndAfaVergleich, rndKern, rndGndTabelle,   /* rndKern/rndGndTabelle: hp-rnd-1 */   /* v2071 — Restnutzungsdauer */
   vorhanden, herkunft,
   /* nur fuer tools/rechenkerne-spiegeln.mjs — damit der Stub einmal da ist */
   _fensterStub: fensterStub, _GEBRAUCHT: GEBRAUCHT

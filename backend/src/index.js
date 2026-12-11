@@ -74,6 +74,9 @@ app.use('/api/v1/webhooks/stripe', stripeWebhookRoutes);
 /* hp-evalion-1 · Homepage -> Ersteinschaetzung des Gutachterpartners, eigene Unterschrift (HMAC) statt Sitzung.
    VOR express.json: die Unterschrift haengt an den exakten Rohbytes. Schutz in services/homepageEvalion.js. */
 app.use('/api/v1/remaining-useful-life/initial-assessment-requests', require('./routes/homepageEvalion'));
+/* hp-rnd-1 (v7490) · Restnutzungsdauer fuer den Homepage-Server, gleicher Schutz wie oben, kein Kontingent.
+   VOR express.json (Rohbytes) und vor /api/v1/rechenkerne (dort gilt die Sitzung). */
+app.use('/api/v1/rechenkerne/rnd/homepage', require('./routes/homepageRnd'));
 
 // ── Body parsing ────────────────────────────────────
 // Big limit because photos are stored as base64 inside data

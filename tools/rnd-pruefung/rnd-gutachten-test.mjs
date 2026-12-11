@@ -167,7 +167,12 @@ console.log('    ETW, Baujahr 1994, Stichtag 06.05.2024, GND 70\n');
 
   /* Der Leitwert: Das Gutachten sagt ausdrücklich, dass das technische
      Verfahren führt und die anderen beiden stützen. */
-  const nach = S.leitwertAn(r, false);
+  /* v7490 · Seit Marcel 11.12.2026 rechnet der Kern mit dem MITTELWERT aus Technik und Modell
+     (wie Minden und Loehne). Dieses Gutachten laesst die Technik fuehren - das bildet die
+     alte Regel leitwertRegel 'niedriger' weiter genau ab. Der neue Leitwert steht daneben. */
+  const nach = S.leitwertAn(K.calcAll({ baujahr: 1994, stichtag: '2024-05-06', gnd: 70, modPoints: 0,
+    gewerkeBewertung: gew('veraltet', { technik: 'erneuert' }), leitwertRegel: 'niedriger' }), false);
+  console.log('  INFO    unser Leitwert nach Marcels Regel (Mittelwert)       ' + S.leitwertAn(r, false).final_rnd);
   pruef('bei uns führt ebenfalls das technische Verfahren',
         nach.verfahren === 'technisch', nach.verfahren + ' → ' + nach.final_rnd);
   pruef('und liefert die reelle Restnutzungsdauer des Gutachtens (26)',
@@ -204,8 +209,11 @@ console.log('    ETW, Baujahr 1998, Stichtag 31.07.2024, GND 70, nie modernisier
         n2(r.methods.technisch.alterswertminderung_pct) + ' %');
   /* Die reelle RND des Gutachtens (26) ist eine sachverständige Korrektur
      „aufgrund der Substanz vor Ort" - kein Rechenweg, deshalb nicht geprüft. */
-  pruef('Endwert = 22,00 Jahre (technisch kürzt das Modell 44)',
-        n2(r.final_rnd) === 22, r.final_rnd);
+  /* v7490 · alte Regel (das Niedrigere) wie dieses Gutachten, der Mittelwert daneben. */
+  pruef('Endwert mit Regel niedriger = 22,00 Jahre wie im Gutachten',
+        n2(K.calcAll({ baujahr: 1998, stichtag: '2024-07-31', gnd: 70, modPoints: 0,
+          gewerkeBewertung: gew('veraltet'), leitwertRegel: 'niedriger' }).final_rnd) === 22, '');
+  console.log('  INFO    unser Leitwert nach Marcels Regel (Mittelwert)       ' + r.final_rnd);
   /* v2976 · Laut Gutachten ist die Heizung vor 10-15 Jahren erneuert. Wer dafür 1 Punkt
      gibt, darf keinen Sprung bekommen: v2975 gab 44 statt 22. Kein Gutachtenwert -
      das Gutachten vergibt den Punkt nicht -, deshalb nur die Grenze geprüft. */
@@ -382,6 +390,8 @@ console.log('    Bj 1920, fiktiv 1978, Stichtag 15.10.2026, GND 80, 0 Punkte\n')
         Math.round(r.methods.punktraster.restnutzungsdauer) === 32, n2(r.methods.punktraster.restnutzungsdauer));
   pruef('technisch höchstens 3 Jahre neben der Bauteilanalyse (14)',
         Math.abs(r.methods.technisch.restnutzungsdauer - 14) <= 3, n2(r.methods.technisch.restnutzungsdauer));
+  pruef('unser Leitwert (Mittelwert, v7490) höchstens 2 Jahre neben dem Gutachten (23)',
+        Math.abs(r.final_rnd - 23) <= 2, r.final_rnd);
   pruef('Mittel aus Bauteilanalyse 14 und Anlage 2 = 23 wie im Gutachten',
         Math.round((14 + Math.round(r.methods.punktraster.restnutzungsdauer)) / 2) === 23,
         'unser Leitwert: ' + S.leitwertAn(r, false).verfahren + ' ' + n2(S.leitwertAn(r, false).final_rnd));
