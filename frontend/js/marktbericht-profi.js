@@ -496,7 +496,7 @@
           ((obj && obj.photos) || []).length ? Promise.resolve(null) : karte(lat, lon, 15, 1000, 800),
           zonenListe(lat, lon, 16, 1200, 620).catch(function () { return null; }),
           window.DealPilotPdfLogo ? DealPilotPdfLogo.fuerMarke(b).catch(function () { return null; }) : Promise.resolve(null),
-          _wer ? beleihungLaden(id, (obj && obj.data && obj.data.erbbauzins_bestehen_bleibt) || null) : Promise.resolve(null)   /* v6850 · Beleihungswert nach BelWertV zu genau diesem Bericht */
+          (_wer && ((window.DealPilotConfig && DealPilotConfig.beleihungswert) || {}).imPdf !== false) ? beleihungLaden(id, (obj && obj.data && obj.data.erbbauzins_bestehen_bleibt) || null) : Promise.resolve(null)   /* v6850 · Beleihungswert nach BelWertV zu genau diesem Bericht */
         ]).then(function (z) {
           return { id: id, p: p, md: rep.report_md || p.report_md || '', erstellt: rep.created_at || null,
             obj: obj, fotos: (obj && obj.photos) || [], karteNah: z[0], karteFern: z[1], karteTitel: z[2], brwZonen: z[3], logo: z[4], marke: b, belw: z[5] };

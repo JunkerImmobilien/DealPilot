@@ -1244,6 +1244,7 @@
   var VERF_NAME = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', vergleichswert_irw: 'Vergleichswert (Immobilienrichtwert)' };
   function belwLaden(rid) {
     if (!rid) return Promise.resolve(null);
+    if (((window.DealPilotConfig && DealPilotConfig.beleihungswert) || {}).imPdf === false) return Promise.resolve(null);   /* Marcel 11.12.2026: PDFs ohne BelWertV */
     var cfg = (window.DealPilotConfig && DealPilotConfig.beleihungswert) || {};
     return window.Auth.apiCall('/marktbericht/beleihungswert', { method: 'POST', body: { report_id: rid, erbbauzins_bestehen_bleibt: feld('erbbauzins_bestehen_bleibt') || null /* v7100 */, parameter: { mindestzins: cfg.mindestzins || null, rendite_30j: cfg.rendite_30j || null } } })
       .then(function (j) { return (j && j.bericht && j.bericht.verfuegbar) ? j.bericht : null; }).catch(function () { return null; });
@@ -1305,12 +1306,13 @@
       var ebz = da(EB.teile && EB.teile.zinsVertragEur) !== null ? EB.teile.zinsVertragEur : zahlAus('erbbauzins');
       wl.push(['Wert des Erbbaurechts', B.eur(EB.erbbaurechtswert), { det: '§ 50 ImmoWertV' + (ebz ? ', Erbbauzins laut Vertrag ' + B.eur(ebz) + ' im Jahr' : '') + '. Beleihungsobjekt ist das Erbbaurecht, Restlaufzeit, Erbbauzins und Heimfall prüft die Bank im Vertrag.' }]);
     }
+    var bwAus = ((window.DealPilotConfig && DealPilotConfig.beleihungswert) || {}).imPdf === false;   /* Marcel 11.12.2026: PDFs ohne BelWertV */
     if (bel !== null) wl.push(['Beleihungswert, indikativ', B.eur(bel), { art: 'ende', det: 'nach § 4 Abs. 2 BelWertV für selbst genutztes Wohneigentum' + (da(BW.verhaeltnis_zum_verkehrswert_pct) !== null ? ', ' + B.zahl(BW.verhaeltnis_zum_verkehrswert_pct, 1) + ' % des Verkehrswerts' : '') + '. Indikativ, keine Beleihungswertermittlung der Bank.' }]);
-    else wl.push(['Beleihungswert, indikativ', '–', { det: BW && !BW.eigennutzung ? 'Der Marktbericht kennt die Eigennutzung nicht. Nach einem neuen Bericht Stufe 3 steht hier der Wert nach § 4 Abs. 2 BelWertV.' : 'Ohne Marktbericht Stufe 3 kein Beleihungswert.' }]);
+    else if (!bwAus) wl.push(['Beleihungswert, indikativ', '–', { det: BW && !BW.eigennutzung ? 'Der Marktbericht kennt die Eigennutzung nicht. Nach einem neuen Bericht Stufe 3 steht hier der Wert nach § 4 Abs. 2 BelWertV.' : 'Ohne Marktbericht Stufe 3 kein Beleihungswert.' }]);
     var bwRw = BW && BW.rechenweg && BW.rechenweg.ergebnis && Array.isArray(BW.rechenweg.ergebnis.zeilen) ? B.staffel(BW.rechenweg.ergebnis.zeilen, BW.rechenweg.ergebnis.fundstellen) : '';
     var bwSw = BW && BW.rechenweg && BW.rechenweg.sach && Array.isArray(BW.rechenweg.sach.zeilen) ? B.staffel(BW.rechenweg.sach.zeilen, BW.rechenweg.sach.fundstellen) : '';
     var bwH = BW && BW.hinweise && BW.hinweise.length ? '<ul>' + BW.hinweise.map(function (h) { return '<li>' + B.esc(klar(h)) + '</li>'; }).join('') + '</ul>' : '';
-    add('Wert und Beleihungswert', 'Verkehrswert mit Herkunft, Erbbaurecht, Beleihungswert indikativ nach BelWertV', B.liste(wl)
+    add(bwAus ? 'Wert' : 'Wert und Beleihungswert', bwAus ? 'Verkehrswert mit Herkunft, Erbbaurecht' : 'Verkehrswert mit Herkunft, Erbbaurecht, Beleihungswert indikativ nach BelWertV', B.liste(wl)
       + (bel !== null ? '<div class="hinweis">Indikativ, keine Beleihungswertermittlung der Bank. So ungefähr rechnet eine Bank, die nach der Beleihungswertermittlungsverordnung bewertet. Den Beleihungswert setzt die Bank selbst fest.</div>' : '')
       + (bwSw ? '<h3>Sachwert nach BelWertV</h3>' + bwSw : '') + (bwRw ? '<h3>Beleihungswert</h3>' + bwRw : '') + bwH);
     _knapp = true;
@@ -1351,8 +1353,8 @@
     Sx.push(inhaltSeite(c, B, TT.concat([['Quellen und Hinweise', 'Quellen, Methodik, Hinweise', 'Q', 'anh']])));
     P.forEach(function (p, i) { Sx.push(mark(B.seite(c, p[0], B.abschnitt('Abschnitt ' + (i + 1), p[0]) + p[1]), 'a' + (i + 1))); });
     var quellen = ['Der Verkehrswert folgt der ImmoWertV mit den Daten des zuständigen Gutachterausschusses, wo sie vorliegen (DealPilot-Marktbericht Stufe 3).',
-      'Der Beleihungswert ist ein indikativer Check nach der Beleihungswertermittlungsverordnung (§ 4 Abs. 2 bei Eigennutzung), keine Beleihungswertermittlung der Bank und kein Gutachten nach § 5 BelWertV.',
       'Die Restschuld rechnet der Tilgungsplan der App aus den Angaben je Darlehen, Monat für Monat, ohne Sondertilgungen.'];
+    if (!bwAus) quellen.splice(1, 0, 'Der Beleihungswert ist ein indikativer Check nach der Beleihungswertermittlungsverordnung (§ 4 Abs. 2 bei Eigennutzung), keine Beleihungswertermittlung der Bank und kein Gutachten nach § 5 BelWertV.');
     ((P3 && P3.cross_check && P3.cross_check.quellen_nachweis) || []).forEach(function (x) { if (x && x.vermerk) quellen.push((x.kennzahlen ? x.kennzahlen.join(', ') + ': ' : '') + x.vermerk); });
     if (info.karte) quellen.push('Kartengrundlage: © OpenStreetMap-Mitwirkende.');
     Sx.push(mark(B.seite(c, 'Quellen', B.abschnitt('Anhang', 'Quellen und Hinweise') + '<div class="block"><h3>Quellen und Methodik</h3><ul>'
