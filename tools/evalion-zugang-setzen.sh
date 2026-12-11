@@ -34,8 +34,11 @@ done
 [ -n "$url" ] && [ -n "$kid" ] && [ -n "$sec" ] || { echo "ABBRUCH: es fehlen Zeilen (BASE_URL, KEY_ID und SECRET noetig)"; exit 2; }
 case "$url" in https://*) ;; *) echo "ABBRUCH: BASE_URL muss mit https:// beginnen"; exit 2 ;; esac
 host="$(printf '%s' "$url" | sed -E 's#^https://([^/:]+).*#\1#')"
+# Marcel 11.12.2026: „bitte trag dort erst die test key id und secret ein ... test reicht, weil ich ja eh selber einreiche“.
+# Die Test-Adresse auf Prod nur mit ERLAUBE_TEST=1 beim Aufruf, sonst Abbruch.
 if [ "$(hostname -I 2>/dev/null | grep -c '157.90.117.167' || true)" != "0" ] && printf '%s' "$host" | grep -qiE 'staging|test|sandbox'; then
-  echo "ABBRUCH: auf Prod keine Test-Adresse des Partners ($host)"; exit 2
+  if [ "${ERLAUBE_TEST:-0}" = "1" ]; then echo "HINWEIS: Prod nutzt die TESTUMGEBUNG des Partners ($host), ausdruecklich erlaubt"
+  else echo "ABBRUCH: auf Prod keine Test-Adresse des Partners ($host), ausser mit ERLAUBE_TEST=1"; exit 2; fi
 fi
 [ "${#sec}" -ge 32 ] || { echo "ABBRUCH: Secret kuerzer als 32 Zeichen, bitte Zeile pruefen"; exit 2; }
 case "$sec" in *' '*|*'"'*|*"'"*) echo "ABBRUCH: Secret enthaelt Leerzeichen oder Anfuehrungszeichen, bitte pruefen"; exit 2 ;; esac
