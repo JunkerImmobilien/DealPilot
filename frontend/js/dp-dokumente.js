@@ -136,7 +136,14 @@
   }
 
   /* ── gemeinsame Seitenstuecke der Investment-Familie ─────────────── */
+  /* ic-pruef-1 · Marcel 11.12.2026 („die angaben müssen stimmen“): Jahr 1 mischte zwei Stände. Zinsen, Tilgung und Bewirtschaftung
+     waren die rechnerische Jahresrate, Cashflow und Steuer die Zeile des laufenden Jahres (K.heute, v3314a): 39.420 − 9.651 − 15.300
+     − 4.250 ergab nicht die gezeigten +10.122 €. Jetzt kommen im Bestand alle Zeilen aus derselben Jahreszeile (_dpKpisHeute) und die
+     Spalte heißt wie in der App „Heute (Jahr)“ (pdf.js _dpPdfJahr1). */
+  function kHeute(K) { return (typeof window._dpKpisHeute === 'function') ? window._dpKpisHeute(K) : K; }
+  function j1Titel() { return typeof window._dpPdfJahr1 === 'function' ? window._dpPdfJahr1(false) : 'Jahr 1'; }
   function dreiPhasen(K, B) {
+    K = kHeute(K);
     var sp = function (k, t, cls, w) {
       return '<div class="phase ' + cls + '"><h4>' + t + '</h4><table><tbody>'
         + [['Kaltmiete / Jahr', B.eur(w.nkm)], ['− Bewirtschaftung', B.eur(w.bwk)], ['− Zinsen', B.eur(w.zins)], ['− Tilgung', B.eur(w.tilg)],
@@ -145,7 +152,7 @@
         + '</tbody></table></div>';
     };
     return '<div class="drei3">'
-      + sp(1, 'Jahr 1', 'p1', { nkm: K.nkm_j, bwk: K.bwk_cf, zins: K.zins_j, tilg: K.tilg_j, cfop: K.cf_op, st: (K.cf_ns || 0) - (K.cf_op || 0), cfns: K.cf_ns })
+      + sp(1, j1Titel(), 'p1', { nkm: K.nkm_j, bwk: K.bwk_cf, zins: K.zins_j, tilg: K.tilg_j, cfop: K.cf_op, st: (K.cf_ns || 0) - (K.cf_op || 0), cfns: K.cf_ns })
       + sp(2, 'Ende Zinsbindung', 'p2', { nkm: K.nkm_ezb, bwk: K.bwk_cf_ezb, zins: K.zins_ezb, tilg: K.tilg_ezb, cfop: K.cf_op_ezb, st: (K.cf_ns_ezb || 0) - (K.cf_op_ezb || 0), cfns: K.cf_ns_ezb })
       + sp(3, 'Anschluss', 'p3', { nkm: K.nkm_an, bwk: K.bwk_cf_an, zins: K.zins_an, tilg: K.tilg_an, cfop: K.cf_op_an, st: (K.cf_ns_an || 0) - (K.cf_op_an || 0), cfns: K.cf_ns_an })
       + '</div>';
@@ -344,6 +351,7 @@
   }
   /* Kette wie pdf-investment-bank.js: Steuer als Differenz der Cashflows (v2461), Bausparrate (v3029) */
   function ertragKette(K, B) {
+    K = kHeute(K);   /* ic-pruef-1 · dieselbe Jahreszeile wie die Phasen */
     var st = (da(K.cf_op) === null || da(K.cf_ns) === null) ? null : K.cf_ns - K.cf_op;
     return B.liste([
       ['Warmmiete / Jahr (NKM + NK-Vorauszahlungen)', B.eur(K.warm_j)],
@@ -385,34 +393,41 @@
   function steuerVerlauf(B) {
     var R = (St().cfRows || []).filter(function (r) { return isFinite(Number(r.cfop_y)) && isFinite(Number(r.cfns_y)); });
     if (R.length < 3) return '';
-    var j = function (r) { return Number(r.cal || r.y); }, voll = R.slice(1);   /* das Kaufjahr ist meist ein Teiljahr */
-    var erst = voll.filter(function (r) { return Number(r.tax_y) < 0; });
-    var ab = voll.filter(function (r) { return Number(r.tax_y) > 0; })[0] || null;
+    var j = function (r) { return Number(r.cal || r.y); };
+    /* ic-pruef-1 · Marcel 11.12.2026: der Text sagte „in den ersten Jahren Erstattung … im ersten vollen Jahr (2028) … ab 2026 kehrt sich
+       das um“, die Tabelle zeigte 2025 bis 2027 Steuer, 2028 bis 2030 Erstattung, ab 2031 wieder Steuer. Jetzt beschreibt er die Abschnitte
+       mit gleichem Vorzeichen in ihrer Reihenfolge, mit Jahren und Summe aus derselben Jahresrechnung. tax_y < 0 = Erstattung. */
+    var art = function (r) { var t = Number(r.tax_y) || 0; return t < -0.5 ? 'e' : (t > 0.5 ? 's' : '0'); };
+    var laeufe = [];
+    R.forEach(function (r) { var a = art(r), l = laeufe[laeufe.length - 1]; if (l && l.a === a) { l.bis = r; l.sum += Number(r.tax_y) || 0; } else laeufe.push({ a: a, von: r, bis: r, sum: Number(r.tax_y) || 0 }); });
+    var spanne = function (l) { return j(l.von) === j(l.bis) ? String(j(l.von)) : j(l.von) + ' bis ' + j(l.bis); };
     var S = [];
-    if (erst.length) {
-      var e1 = erst[0];
-      S.push('In den ersten Jahren liegt der Cashflow nach Steuern über dem vor Steuern. Abschreibung und Zinsen sind höher als der Mietüberschuss, das steuerliche Ergebnis der Immobilie ist negativ und senkt die übrige Steuerlast, im ersten vollen Jahr ('
-        + j(e1) + ') um rund ' + B.eur(Math.abs(Number(e1.tax_y))) + '.');
-    }
-    if (ab) S.push('Ab ' + j(ab) + ' kehrt sich das um. Mit jeder Tilgung sinken die Zinsen, die Miete steigt, das Ergebnis wird positiv und es fällt Steuer an. Ab dann liegt der Cashflow nach Steuern unter dem vor Steuern.');
+    laeufe.slice(0, 4).forEach(function (l, i) {
+      if (l.a === 'e') S.push(spanne(l) + ': Abschreibung und Zinsen sind höher als der Mietüberschuss, das steuerliche Ergebnis der Immobilie ist negativ und senkt die übrige Steuerlast'
+        + (l.von === l.bis ? ' um rund ' : ', zusammen um rund ') + B.eur(Math.abs(l.sum)) + '. Der Cashflow nach Steuern liegt über dem vor Steuern.');
+      else if (l.a === 's') S.push(spanne(l) + ': das steuerliche Ergebnis ist positiv, es ' + (l.von === l.bis ? 'fallen rund ' : 'fallen zusammen rund ') + B.eur(l.sum) + ' Steuern an. Der Cashflow nach Steuern liegt unter dem vor Steuern.'
+        + (i > 0 && laeufe[i - 1].a === 'e' ? ' Mit jeder Tilgung sinken die Zinsen und die Miete steigt, deshalb wird das Ergebnis wieder positiv.' : ''));
+      else S.push(spanne(l) + ': keine nennenswerte Steuerwirkung.');
+    });
     var sprung = null;
     for (var i = 1; i < R.length; i++) { var d = Number(R[i].cfop_y) - Number(R[i - 1].cfop_y); if (d > 1500 && (!sprung || d > sprung.d)) sprung = { r: R[i], d: d }; }
     if (sprung) S.push('Im Jahr ' + j(sprung.r) + ' steigt der Cashflow sprunghaft um rund ' + B.eur(sprung.d) + '. Die Zinsbindung endet, die Anschlussfinanzierung rechnet mit Zins und Tilgung aus den Annahmen im Anhang auf die kleinere Restschuld, die Rate sinkt.');
-    var summe = voll.reduce(function (s, r) { return s + (Number(r.tax_y) || 0); }, 0);
-    if (voll.length > 4) S.push('Über ' + voll.length + ' Jahre (' + j(voll[0]) + ' bis ' + j(voll[voll.length - 1]) + ') ' + (summe < 0 ? 'bringt die Immobilie zusammen rund ' + B.eur(Math.abs(summe)) + ' Steuererstattung.' : 'fallen zusammen rund ' + B.eur(summe) + ' Steuern an.'));
+    /* ic-pruef-1 · Summe über alle Jahre der Tabelle, wie „Steuerlast (kumuliert)“ in Projektion und Vermögen (bis hier ohne das erste Jahr) */
+    var summe = R.reduce(function (s, r) { return s + (Number(r.tax_y) || 0); }, 0);
+    if (R.length > 4) S.push('Über ' + R.length + ' Jahre (' + j(R[0]) + ' bis ' + j(R[R.length - 1]) + ') ' + (summe < 0 ? 'bringt die Immobilie zusammen rund ' + B.eur(Math.abs(summe)) + ' Steuererstattung.' : 'fallen zusammen rund ' + B.eur(summe) + ' Steuern an.'));
     return S.length ? '<div class="block"><h3>Was der Verlauf zeigt</h3><ul>' + S.map(function (s) { return '<li>' + B.esc(s) + '</li>'; }).join('') + '</ul></div>' : '';
   }
   function steuerWirkung(K, B) {
     return '<div class="block"><h3>Steuerliche Wirkung</h3>' + B.liste([['Abschreibung (AfA) / Jahr', B.eur(K.afa)], ['Zu versteuerndes Ergebnis', B.eurS(K.zve_immo)],
       ['Persönlicher Grenzsteuersatz', B.pct(zahlAus('grenz'), 2)]]) + '</div>';
   }
-  function phasenVoll(K, B) {
+  function phasenVoll(K, B, ohneCf) {   /* ic-pruef-1 · ohneCf: Cashflow je Phase steht schon in „Finanzierung und Anschluss“ */
     K = (typeof window._dpKpisHeute === 'function') ? window._dpKpisHeute(K) : K;   /* v3314a · N157: Spalte heute = Steuerjahr */
     var S = St(), j1 = typeof window._dpPdfJahr1 === 'function' ? window._dpPdfJahr1(false) : 'Jahr 1', bindj = zahlAus('d1_bindj');
     var kopf = ['', j1, 'Ende Zinsbindung', 'Anschluss'];
     var stD = function (v, n) { return (da(v) === null || da(n) === null) ? null : B.eurS(n - v); };
     var bsv = (K.bspar_j || 0) > 0.5 || (K.bspar_ezb || 0) > 0.5 || (K.bspar_an || 0) > 0.5;
-    var h = '<div class="block"><h3>Cashflow je Phase</h3><p class="sub">' + B.esc(j1 + ' · Ende der Zinsbindung' + (bindj ? ' (nach ' + B.zahl(bindj, 0) + ' Jahren)' : '') + ' · Anschlussfinanzierung mit dem angenommenen Zins.') + '</p>'
+    var h = ohneCf ? '' : '<div class="block"><h3>Cashflow je Phase</h3><p class="sub">' + B.esc(j1 + ' · Ende der Zinsbindung' + (bindj ? ' (nach ' + B.zahl(bindj, 0) + ' Jahren)' : '') + ' · Anschlussfinanzierung mit dem angenommenen Zins.') + '</p>'
       + tab(B, kopf, [
         { w: ['Kaltmiete / Jahr', B.eur(K.nkm_j), B.eur(K.nkm_ezb), B.eur(K.nkm_an)] },
         { w: ['Bewirtschaftung (nicht umlagef.)', B.eur(K.bwk_cf), B.eur(K.bwk_cf_ezb), B.eur(K.bwk_cf_an)] },
@@ -437,7 +452,11 @@
     }
     var PT = S.phaseTable;
     if (PT && PT.now && PT.ezb && PT.an) {
-      var pz = function (f, g) { return [PT.now, PT.ezb, PT.an].map(function (p) { return g(p[f]); }); };
+      /* ic-pruef-1 · im Bestand ist die Spalte „Heute“: Restschuld, Wert und Eigenkapital der Zeile des laufenden Jahres, LTV darauf.
+         Bis hier standen dort die Werte beim Kauf (Darlehen 425.000 € auf den Kaufpreis, 85,9 %) unter der Überschrift des laufenden Jahres. */
+      var PN = PT.now, hr = K.heute && (St().cfRows || [])[K.heute.idx];
+      if (hr && hr.wert_y > 0 && isFinite(hr.rs)) PN = Object.assign({}, PT.now, { rs: hr.rs, wert: hr.wert_y, eq: hr.eq_y, ltv: hr.rs / hr.wert_y * 100 });
+      var pz = function (f, g) { return [PN, PT.ezb, PT.an].map(function (p) { return g(p[f]); }); };
       h += '<div class="block"><h3>Rendite und Vermögen je Phase</h3>' + tab(B, kopf, [
         { w: ['Bruttomietrendite'].concat(pz('bmy', function (v) { return B.pct(v, 2); })) },
         { w: ['Nettomietrendite'].concat(pz('nmy', function (v) { return B.pct(v, 2); })) },
@@ -617,20 +636,25 @@
     if (!A) return '';
     return A.art === 'ertragswert' ? ' (Haus als Ganzes, führend)' : ' (stützend)';
   }
-  function wertZielbild(K, B, WZ, PD, kurz, bank) {
+  /* ic-pruef-1 · Marcel 11.12.2026 („nichts wirklich doppelt außer der Bereich soll was anderes aussagen“): in der Kombi standen
+     „Werte je Verfahren“ samt Grafik, die Miettabelle des Wertpotenzials, die Stufen und die Kernaussagen zweimal bzw. dreimal.
+     opt.ohneVerfahren / ohneMiete / ohneStufen / ohneKern lassen den Teil weg, den ein anderer Abschnitt schon zeigt,
+     opt.mitSpannen setzt die Grafik der Spannen zur Tabelle (Abschnitt Wert, Verfahren und Rechenweg). */
+  function wertZielbild(K, B, WZ, PD, kurz, bank, opt) {
     if (!WZ && !PD) return '';
+    opt = opt || {};
     var h = '', kp = (WZ && WZ.kaufpreis) || K.kp;
-    if (WZ && WZ.verfahren && WZ.verfahren.length) {
+    if (WZ && WZ.verfahren && WZ.verfahren.length && !opt.ohneVerfahren) {
       h += '<h3>Werte je Verfahren</h3>' + (WZ.stand ? '<p class="sub">' + B.esc(WZ.stand) + '</p>' : '')
         + tab(B, ['Verfahren', 'von', 'Wert', 'bis', 'zum Kaufpreis'], WZ.verfahren.map(function (v) {
           return { w: [v.name + (v.sub ? ' · ' + v.sub : '') + (v.fuehrend ? ' · führend' : ''), B.eur(v.unten), B.eur(v.mitte), B.eur(v.oben), kp ? B.eurS(v.mitte - kp) : '–'], art: v.fuehrend ? 'ende' : '' };
         }).concat([{ w: ['Kaufpreis', '', B.eur(kp), '', ''], art: 'summe' }]));
-      if (!kurz) h += wertSpannen(WZ.verfahren, kp, B);
+      if (!kurz || opt.mitSpannen) h += wertSpannen(WZ.verfahren, kp, B);
     }
     var PZ = window.DpPotenzial;
     if (PD && !kurz) {
-      h += '<h3>Wertpotenzial</h3>' + (PD.satz_bank ? '<p>' + B.esc(klar(PD.satz_bank)) + '</p>' : '');
-      if (PD.art === 'mfh' && PD.wohnungen && PD.wohnungen.length) {
+      if (!opt.ohneMiete) h += '<h3>Wertpotenzial</h3>' + (PD.satz_bank ? '<p>' + B.esc(klar(PD.satz_bank)) + '</p>' : '');
+      if (!opt.ohneMiete && PD.art === 'mfh' && PD.wohnungen && PD.wohnungen.length) {
         h += PD.hat_ziel === false
           ? tab(B, ['WE', 'm²', 'Ist €/M', 'Mieterhöhung'], PD.wohnungen.map(function (w) { return [w.we, B.zahl(w.wfl, 0), w.ist, w.soll]; }), 'dicht')
           : tab(B, ['WE', 'm²', 'Ist €/M', 'Mieterhöhung', 'Ziel €/M', 'Maßnahmen'], PD.wohnungen.map(function (w) { return [w.we, B.zahl(w.wfl, 0), w.ist, w.soll, w.ziel, w.massnahmen]; }), 'dicht');
@@ -674,13 +698,13 @@
           /* v3332 · PD.fuss traegt den Aufteilungshinweis schon (potenzial.js pdfDaten) - er stand zweimal da */
           + (_knapp ? fussKnapp(B, PD) : '<p class="det">' + B.esc(klar(PD.fuss || '')) + '</p>') + '</div>';
       }
-    } else if (WZ && WZ.stufen && WZ.stufen.length) {
+    } else if (WZ && WZ.stufen && WZ.stufen.length && !opt.ohneStufen) {
       h += '<h3>Ertragswert je Stufe</h3>' + tab(B, ['Stufe', 'Ertragswert', 'Maßnahmen', 'Marktpreisindikation'], WZ.stufen.map(function (s) { return [s.titel, B.eur(s.wert), s.kosten ? B.eur(s.kosten) : '–', s.mpi != null ? B.eur(s.mpi) : '–']; }));
     }
     if (WZ) {
       if (WZ.ausblick && !_knapp) h += '<div class="hinweis">' + B.esc(klar(WZ.ausblick)) + '</div>';
       (WZ.stau || []).forEach(function (s) { h += '<p><b>Sanierungsstau ' + B.esc(s.titel) + ':</b> ' + B.esc(klar(s.satz)) + '</p>'; });
-      if (WZ.kern && WZ.kern.length) h += '<div class="block"><h3>Kernaussagen</h3>' + B.liste(WZ.kern.map(function (k) { return [k.titel, k.wert_text || '', { det: k.text ? klar(k.text) : '' }]; })) + '</div>';
+      if (WZ.kern && WZ.kern.length && !opt.ohneKern) h += '<div class="block"><h3>Kernaussagen</h3>' + B.liste(WZ.kern.map(function (k) { return [k.titel, k.wert_text || '', { det: k.text ? klar(k.text) : '' }]; })) + '</div>';
       /* v3180c · Bankfassung ohne die Erklaertexte des Marktberichts (Methodik) - die Zahlen stehen in den Tabellen darueber */
       if (!kurz && !bank) (WZ.texte || []).forEach(function (t) { h += '<div class="block"><h3>' + B.esc(t.h) + '</h3>' + t.p.map(function (x) { return '<p>' + B.esc(klar(x)) + '</p>'; }).join('') + '</div>'; });
       /* v3180c · die Kennzeichnung steht schon im Fuss der Stufen-Tabelle (PD.fuss) - nicht zweimal */
@@ -1474,7 +1498,7 @@
 
     /* 5 · Wert und Rechenweg */
     _knapp = true;
-    try { var rw = rechenweg(B, P3, !kombi); add(rw ? 'Wert, Verfahren und Rechenweg' : 'Wert und Verfahren', rw ? 'Werte je Verfahren, Wert je Stufe, Ertrags- und Sachwert Zeile für Zeile' : 'Werte je Verfahren und Wert je Stufe', wertZielbild(K, B, WZo, PD, true, bankF) + (rw ? '<h3 style="break-before:page;page-break-before:always">Rechenweg</h3>' + rw : ''), 1); } finally { _knapp = false; }
+    try { var rw = rechenweg(B, P3, !kombi); add(rw ? 'Wert, Verfahren und Rechenweg' : 'Wert und Verfahren', rw ? 'Werte je Verfahren, Wert je Stufe, Ertrags- und Sachwert Zeile für Zeile' : 'Werte je Verfahren und Wert je Stufe', wertZielbild(K, B, WZo, PD, true, bankF, kombi ? { ohneStufen: true, mitSpannen: true, ohneKern: true } : null) + (rw ? '<h3 style="break-before:page;page-break-before:always">Rechenweg</h3>' + rw : ''), 1); } finally { _knapp = false; }
 
     /* 6 · Rendite und Steuer (nicht in der Bankfassung) */
     if (!bankF && kapAn('ekrendite')) add('EK-Rendite und Hebel', 'Vier Stufen, Hebel in beide Richtungen', ekRenditeSeite(B, K), 1);
@@ -1485,12 +1509,12 @@
       _knapp = true;
       try {
         var smK = stressMatrix(B);
-        if (kapAn('finanzierung')) add('Investition, Finanzierung und Belastungsprobe', 'Investition, Darlehen, Phasen im Einzelnen, DSCR je Zins- und Mietszenario', finanzierungVoll(K, B, false) + '<h3>Phasen im Einzelnen</h3>' + phasenVoll(K, B) + (smK || ''), 2);
+        if (kapAn('finanzierung')) add('Investition, Finanzierung und Belastungsprobe', 'Investition, Darlehen, Phasen im Einzelnen, DSCR je Zins- und Mietszenario', finanzierungVoll(K, B, false) + '<h3>Phasen im Einzelnen</h3>' + phasenVoll(K, B, true) + (smK || ''), 2);
         var kz12 = kennzahlen12(K, B, SC).replace(/<div class="hi"><div class="l">Deal Score<\/div><div class="v">[^<]*<\/div>(<div class="s">[^<]*<\/div>)?<\/div>/, '');
         if (kapAn('cashflow')) add(mlB ? 'Einheiten, Ertrag und Cashflow je Jahr' : 'Ertrag, Kennzahlen und Cashflow je Jahr', (mlB ? 'Mieterliste, ' : '') + 'von der Warmmiete zum Cashflow, Bewirtschaftung, alle Kennzahlen, ' + (St().cfRows || []).length + ' Jahre als Tabelle', mlB + ertragKette(K, B) + bewirtschaftungDetail(K, B) + '<h3>Alle Kennzahlen</h3>' + kz12 + '<h3>Cashflow je Jahr</h3>' + cfJahre(B), 2);
         if (kapAn('projektion')) add('Projektion und Vermögen', 'Wert, Restschuld, Eigenkapital, Zuwachs, Exit', vermoegenVoll(K, B), 2);
         /* Wertüberleitung ohne erzwungenen Seitenumbruch, damit „Wert je Wohnung“ nicht allein auf einer Seite steht */
-        if (kapAn('wertdetail')) add('Wert und Zielbild im Detail', 'Wert je Wohnung, Wertüberleitung, Kennzahlen je Stufe', wertZielbild(K, B, WZo, PD, false, false).replace('<h3 style="break-before:page;page-break-before:always">Wertüberleitung', '<h3 style="break-inside:avoid;margin-top:6mm">Wertüberleitung'), 2);
+        if (kapAn('wertdetail')) add('Wert und Zielbild im Detail', 'Wert je Wohnung, Wertüberleitung, Kennzahlen je Stufe, wie sich die Werte zusammensetzen', wertZielbild(K, B, WZo, PD, false, false, { ohneVerfahren: true, ohneMiete: true, ohneKern: true }).replace('<h3 style="break-before:page;page-break-before:always">Wertüberleitung', '<h3 style="break-inside:avoid;margin-top:6mm">Wertüberleitung'), 2);
       } finally { _knapp = false; }
     }
 

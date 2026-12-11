@@ -458,7 +458,7 @@
       unten: null, mitte: T.wert, oben: null, fuehrend: false, zusaetzlich: true, abw_zur_mpi_pct: rund1(abw(T.wert, mw)) });
     W.aufteilung = { wert: T.wert, summe: T.summe, bezeichnung: T.bezeichnung || null, n: n, kosten: a.kosten > 0 ? a.kosten : 0 };   /* v3334a · kosten fehlte: Potenzialanalyse schrieb „nach 0 € Aufteilungskosten“ (Westerfeldstr. 146, richtig 10.800 €) */
     W.klartext = 'In Wohnungseigentum aufgeteilt: maßgebend ist der Wert des Hauses als Ganzes. Zusätzlich angegeben ist der Wert nach Aufteilung, '
-      + n + ' Wohnungen einzeln über den Vergleichswert bewertet, zusammen ' + eur(T.wert) + (T.vollstaendig ? '' : ' (unvollständig)') + '. '
+      + n + ' Wohnungen einzeln bewertet (' + String(T.bezeichnung || 'Vergleichswert').replace(/\s*\(indikativ, aus Angebotspreisen abgeleitet\)/, ', indikativ aus Angebotspreisen') + ')' + (a.kosten > 0 ? ' und um die Aufteilungskosten gemindert' : '') + ', zusammen ' + eur(T.wert)   /* ic-pruef-1 · nannte immer „über den Vergleichswert“, auch beim Ertragswert ersatzweise */ + (T.vollstaendig ? '' : ' (unvollständig)') + '. '
       + String(W.klartext || '');
     return W;
   }

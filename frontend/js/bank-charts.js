@@ -497,14 +497,21 @@ if (!window._wlc) {
     // Vorher: dscrArr[dscrArr.length-1] = Jahr 10 = noch in Zinsbindung → identisch zu dscrEzb.
     // Frontend Bild 7 zeigt Anschluss DSCR 1,22 (mit kalk. 5 % Anschlusszins), PDF zeigte 1,43.
     var dscrEnd;
-    if (state.kpis && typeof state.kpis.cf_op_an === 'number' &&
-        typeof state.kpis.zins_an === 'number' && typeof state.kpis.tilg_an === 'number') {
-      var nkmAn = state.kpis.nkm_an + (state.ze || 0);   // NKM + zus. Einnahmen
-      var sdAn  = state.kpis.zins_an + state.kpis.tilg_an + (state.kpis.bspar_an || 0);
-      dscrEnd = sdAn > 0 ? nkmAn / sdAn : dscrArr[dscrArr.length - 1];
-    } else {
-      dscrEnd = dscrArr[dscrArr.length - 1];   // Fallback
-    }
+    /* ic-pruef-1 · Marcel 11.12.2026 (Investment-PDF Westerallee): „Anschluss 1,94, steigend +27 %“ neben der Phasentabelle mit 1,46.
+       Hier stand (nkm_an + ze) / Kapitaldienst: ohne die nicht umlagefähige Bewirtschaftung und mit den Zusatzeinnahmen doppelt
+       (nkm_an enthält sie schon, ze ist dazu der MONATSwert). Jetzt über den DSCR-Kern wie jede Jahreszeile, aus denselben
+       Phasenwerten (kpis *_ezb / *_an) wie die Tabelle „Kennzahlen je Phase“. */
+    var _K = state.kpis || {}, _zeJ = (typeof _K.ze_ezb === 'number') ? _K.ze_ezb : (state.ze || 0) * 12;
+    var _dscrPhase = function (nkm, bwkCf, zins, tilg, bspar) {
+      var kd = (zins || 0) + (tilg || 0) + (bspar || 0);
+      if (!(kd > 0) || typeof nkm !== 'number') return null;
+      if (window.Dscr && typeof window.Dscr.compute === 'function') return window.Dscr.compute({ nkm_j: nkm - _zeJ, ze_j: _zeJ, zins_j: zins || 0, tilg_j: tilg || 0, bsv_j: bspar || 0, bwk_cf: bwkCf || 0 }).netto;
+      return (nkm - (bwkCf || 0)) / kd;
+    };
+    var _dEzb = _dscrPhase(_K.nkm_ezb, _K.bwk_cf_ezb, _K.zins_ezb, _K.tilg_ezb, _K.bspar_ezb);
+    if (_dEzb != null && isFinite(_dEzb)) dscrEzb = _dEzb;
+    var _dAn = _dscrPhase(_K.nkm_an, _K.bwk_cf_an, _K.zins_an, _K.tilg_an, _K.bspar_an);
+    dscrEnd = (_dAn != null && isFinite(_dAn)) ? _dAn : dscrArr[dscrArr.length - 1];
     // V63.83: ltvToday wie Frontend — = kpis.ltv (vor 1. Tilgung), nicht ltvArr[0] (nach 1. Tilgung)
     // Frontend Bild zeigt 84,4 %, PDF zeigte 83,5 % — durch Tilgung im 1. Jahr.
     var ltvToday = (state.kpis && typeof state.kpis.ltv === 'number') ? state.kpis.ltv : ltvArr[0];
@@ -523,6 +530,9 @@ if (!window._wlc) {
     var ltvWort = _ltvHeuteJahr ? 'LTV heute' : 'Start-LTV';
     var ltvEzb = ltvArr[_ezbIdx(state, bindj, ltvArr.length)] || ltvArr[ltvArr.length - 1];   /* v2833 */
     var ltvEnd = ltvArr[ltvArr.length - 1];
+    /* ic-pruef-1 · „Anschluss“ war das letzte Jahr der Projektion (2040), die Phasentabelle nennt den Beginn des Anschlusses.
+       Beide Benches jetzt aus derselben Phasentabelle wie die Tabelle „Rendite und Vermögen je Phase“. */
+    try { var _PT = state.phaseTable; if (_PT && _PT.ezb && isFinite(_PT.ezb.ltv) && _PT.an && isFinite(_PT.an.ltv)) { ltvEzb = _PT.ezb.ltv; ltvEnd = _PT.an.ltv; } } catch (ePT) {}
 
     // V63.73: Cockpit-Daten global verfügbar für PDF-Direkt-Render
     try {
