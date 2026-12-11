@@ -1,0 +1,238 @@
+{
+  "anfrage": {
+    "baujahr": 1978,
+    "stichtag": "2026-10-15",
+    "objektart": "etw",
+    "bauteile": {
+      "heizung": {
+        "zeitraum": "10bis15",
+        "umfang": "ganz"
+      },
+      "baeder": {
+        "zeitraum": "ueber20",
+        "umfang": "teilweise"
+      }
+    },
+    "afa": {
+      "gebaeudeanteil": 200000,
+      "grenzsteuersatz": 0.42,
+      "gutachterkosten": 1500
+    },
+    "external_ref": "pruefung-staging"
+  },
+  "antwort": {
+    "status": "ok",
+    "kern": {
+      "name": "restnutzungsdauer",
+      "version": "3.2.0",
+      "leitwert_regel": "mittel",
+      "herkunft": null
+    },
+    "eingabe_verwendet": {
+      "baujahr": 1978,
+      "stichtag": "2026-10-15",
+      "gnd": 80,
+      "modPoints": 1,
+      "gewerkeBewertung": {
+        "dach": "veraltet",
+        "fenster": "veraltet",
+        "leitungen": "veraltet",
+        "heizung": "veraltet",
+        "aussenwand": "veraltet",
+        "baeder": "veraltet",
+        "decken": "veraltet",
+        "grundriss": "veraltet",
+        "technik": "veraltet"
+      },
+      "schaeden": [],
+      "applySchadensAbschlag": false,
+      "kernsaniert": false
+    },
+    "objektart": {
+      "schluessel": "etw",
+      "bezeichnung": "Eigentumswohnung",
+      "gnd": 80
+    },
+    "kernsanierung": {
+      "ja": false
+    },
+    "modernisierungspunkte": {
+      "gesamt": 1,
+      "roh": 1.3,
+      "je_bauteil": {
+        "dach": {
+          "zeitraum": "keine",
+          "umfang": "ganz",
+          "hoechst": 4,
+          "punkte": 0
+        },
+        "fenster": {
+          "zeitraum": "keine",
+          "umfang": "ganz",
+          "hoechst": 2,
+          "punkte": 0
+        },
+        "leitungen": {
+          "zeitraum": "keine",
+          "umfang": "ganz",
+          "hoechst": 2,
+          "punkte": 0
+        },
+        "heizung": {
+          "zeitraum": "10bis15",
+          "umfang": "ganz",
+          "hoechst": 2,
+          "punkte": 1.2
+        },
+        "aussenwand": {
+          "zeitraum": "keine",
+          "umfang": "ganz",
+          "hoechst": 4,
+          "punkte": 0
+        },
+        "baeder": {
+          "zeitraum": "ueber20",
+          "umfang": "teilweise",
+          "hoechst": 2,
+          "punkte": 0.1
+        },
+        "innenausbau": {
+          "zeitraum": "keine",
+          "umfang": "ganz",
+          "hoechst": 2,
+          "punkte": 0
+        },
+        "grundriss": {
+          "zeitraum": "keine",
+          "umfang": "ganz",
+          "hoechst": 2,
+          "punkte": 0
+        }
+      }
+    },
+    "zustand_herkunft": "abgeleitet",
+    "spanne": {
+      "ok": true,
+      "von": 22,
+      "bis": 28,
+      "mitte": 25,
+      "leitwert": 25.28,
+      "verfahren": "mittelwert",
+      "afa_von_pct": 3.57,
+      "afa_bis_pct": 4.55,
+      "anker_greift": false,
+      "anker_jahre": 24,
+      "widerspruch": false,
+      "vergleichssatz_pct": 2,
+      "schwelle_jahre": 50,
+      "lohnt": "ja"
+    },
+    "ergebnis": {
+      "final_rnd": 25.28,
+      "verfahren": "mittelwert",
+      "final_source": "Mittelwert aus technischer Alterswertminderung (18.56 Jahre) und Modellergebnis nach Anlage 2 mit 1 Punkten (32 Jahre)",
+      "obergrenze": 32,
+      "verfahren_einzeln": {
+        "linear": 32,
+        "anlage2": 32,
+        "technisch": 18.56
+      },
+      "grenzen": [],
+      "plausibilitaet": {
+        "mindest_30_prozent": 24,
+        "unterschritten": false,
+        "afa_satz_pct": 3.96
+      },
+      "pruefung": {
+        "erforderlich": false,
+        "grund": null,
+        "uebernahme_gesperrt": false,
+        "loest_die_sperre": "input.reelleRND (sachverständig, mit Begründung)",
+        "basis_rnd_jahre": 32,
+        "hinweis": null
+      }
+    },
+    "gutachtendaten": null,
+    "hinweis_gutachtendaten": "Gutachtendaten (rnd-gutachtendaten.js) liefert diese Schnittstelle noch nicht, getrennt klaeren.",
+    "afa_vergleich": {
+      "ok": true,
+      "annahmen": {
+        "gebaeudeanteil": 200000,
+        "grenzsteuersatz": 0.42,
+        "standardAfaSatz": 0.02,
+        "gutachterkosten": 1500,
+        "abzinsung": 0.03
+      },
+      "bei_bis": {
+        "valid": true,
+        "input": {
+          "gebaeudeanteil": 200000,
+          "rnd": 28,
+          "grenzsteuersatz_pct": 42,
+          "standardAfaSatz_pct": 2,
+          "gutachterkosten": 1500,
+          "abzinsung_pct": 3
+        },
+        "afa_standard": {
+          "satz_pct": 2,
+          "jahresbetrag": 4000,
+          "steuerersparnis_jahr": 1680
+        },
+        "afa_kurz": {
+          "satz_pct": 3.57,
+          "jahresbetrag": 7142.86,
+          "steuerersparnis_jahr": 3000
+        },
+        "mehr_afa_jahr": 3142.86,
+        "steuerersparnis_jahr": 1320,
+        "steuerersparnis_barwert": 13066.32,
+        "haltedauer": 50,
+        "haltedauer_vorgabe": true,
+        "verkauf_steuerpflichtig": false,
+        "mehr_afa_bis_verkauf": 0,
+        "rueckholung_23": 0,
+        "barwert_rente_rnd_alt": 24768.62,
+        "gutachterkosten": 1500,
+        "netto_vorteil": 11566.32,
+        "roi_factor": 7.71,
+        "ampel": "gruen",
+        "empfehlung": "Gutachten lohnt sich klar. Hohe Steuerersparnis erwartbar"
+      },
+      "bei_von": {
+        "valid": true,
+        "input": {
+          "gebaeudeanteil": 200000,
+          "rnd": 22,
+          "grenzsteuersatz_pct": 42,
+          "standardAfaSatz_pct": 2,
+          "gutachterkosten": 1500,
+          "abzinsung_pct": 3
+        },
+        "afa_standard": {
+          "satz_pct": 2,
+          "jahresbetrag": 4000,
+          "steuerersparnis_jahr": 1680
+        },
+        "afa_kurz": {
+          "satz_pct": 4.55,
+          "jahresbetrag": 9090.91,
+          "steuerersparnis_jahr": 3818.18
+        },
+        "mehr_afa_jahr": 5090.91,
+        "steuerersparnis_jahr": 2138.18,
+        "steuerersparnis_barwert": 17624.04,
+        "haltedauer": 50,
+        "haltedauer_vorgabe": true,
+        "verkauf_steuerpflichtig": false,
+        "mehr_afa_bis_verkauf": 0,
+        "rueckholung_23": 0,
+        "barwert_rente_rnd_alt": 34076.03,
+        "gutachterkosten": 1500,
+        "netto_vorteil": 16124.04,
+        "roi_factor": 10.75,
+        "ampel": "gruen",
+        "empfehlung": "Gutachten lohnt sich klar. Hohe Steuerersparnis erwartbar"
+      }
+    }
+  }
+}
