@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- vorschau-v5.html (11.12.2026) · Werbefilm „Vom Auto bis zur Bank“ v5: drei Fassungen, wie die App-Ansichten im Film übersichtlicher
+     werden. Ein Bild 1080 × 1920 je Aufruf: ?v=1|2|3&s=a|b|c. Quelle der Ansichten: Lauf v5a (Staging, Testkonto, 80 % Beleihung),
+     Bilder q1/q2/q3.png aus render-lauf.mjs (Skala 2,5, Breite 420 CSS-px), Kartenlage aus q*.karten.json. Nur Vorschau, kein Film. -->
+<html lang="de"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:SG;src:url('file:///G:/Meine%20Ablage/DealPilot/Werbung/2026-12-10%20Auto-Makler-Bank/v4/arbeit/public/SpaceGrotesk-Bold.ttf')}
+@font-face{font-family:IN;src:url('file:///G:/Meine%20Ablage/DealPilot/Werbung/2026-12-10%20Auto-Makler-Bank/v4/arbeit/public/Inter.ttf')}
+@font-face{font-family:JB;src:url('file:///G:/Meine%20Ablage/DealPilot/Werbung/2026-12-10%20Auto-Makler-Bank/v4/arbeit/public/JetBrainsMono-Medium.ttf')}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#050505;color:#FDFCFA;font-family:IN}
+.bild{position:relative;width:1080px;height:1920px;background:radial-gradient(1200px 900px at 50% 20%,#1a1712,#050505 70%)}
+.kicker{position:absolute;top:150px;left:0;right:0;text-align:center;font:600 34px JB;letter-spacing:.18em;color:#C9A84C}
+.unter{position:absolute;bottom:120px;left:80px;right:80px;text-align:center;font:600 46px IN;line-height:1.3;text-shadow:0 2px 8px #000}
+.fass{position:absolute;bottom:36px;left:0;right:0;text-align:center;font:500 24px JB;color:#777;letter-spacing:.1em}
+.ausschnitt{overflow:hidden;position:relative}
+.ausschnitt img{position:absolute;left:0;top:0}
+.telefon{position:absolute;left:50%;transform:translateX(-50%);top:220px;width:860px;height:1390px;border-radius:70px;background:#0b0b0a;
+  border:14px solid #1d1c1a;box-shadow:0 30px 90px #000,0 0 0 2px #333;overflow:hidden}
+.ring{outline:6px solid #E8CC7A;outline-offset:6px;border-radius:24px;box-shadow:0 0 60px rgba(201,168,76,.55)}
+.karte{position:absolute;left:70px;right:70px;background:#FBF6E9;color:#050505;border-radius:36px;padding:54px 60px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.karte .k{font:600 26px JB;letter-spacing:.14em;color:#8a7a4c}
+.karte .z{font:700 120px SG;line-height:1.05;margin:14px 0 6px}
+.karte .t{font:500 38px IN;line-height:1.35;color:#2b2b2b}
+.zeile{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #e5dcc4;padding-top:26px;margin-top:30px}
+.zeile b{font:700 64px SG}
+.zeile span{font:500 34px IN;color:#444}
+.rot{color:#B8625C}.gruen{color:#3FA56C}.gold{color:#b8932f}
+.pille{display:inline-block;font:700 30px JB;letter-spacing:.12em;padding:10px 22px;border-radius:40px;color:#fff}
+.dim{filter:brightness(.38) blur(2px)}
+.stapel{position:absolute;left:60px;right:60px;top:260px;display:flex;flex-direction:column;gap:40px;align-items:center}
+</style></head><body>
+<div class="bild" id="bild"></div>
+<script>
+const P = 'file:///G:/Meine%20Ablage/DealPilot/Werbung/2026-12-10%20Auto-Makler-Bank/v5/ansichten/';
+const q = new URLSearchParams(location.search); const V = q.get('v') || '1', S = q.get('s') || 'a';
+// Ausschnitt [x, y, b, h] in CSS-px der Ansicht (420 breit), auf Zielbreite w skaliert. Bild ist 2,5-fach (1050 px breit).
+const aus = (src, x, y, b, h, w, kl) => { const k = w / b; return `<div class="ausschnitt ${kl || ''}" style="width:${w}px;height:${Math.round(h * k)}px">
+  <img src="${P + src}" style="width:${Math.round(420 * k)}px;transform:translate(${-Math.round(x * k)}px,${-Math.round(y * k)}px)"></div>`; };
+// Szenen: a = Angebot 1,09 Mio. (q1), b = neu gerechnet mit 4.260 € Miete (q2), c = Kauf bei 852.000 € (q3)
+const SZ = {
+  a: { bild: 'q1.png', kicker: 'QUICK-CHECK · ANGEBOT 1,09 MIO. €', satz: 'Beim Angebotspreis ist der Deal kritisch.',
+       kopf: [16, 126, 388, 344], fokus: [16, 482, 388, 416],
+       karte: `<div class="k">ERSTEINSCHÄTZUNG</div><div class="z"><span class="rot">30</span> <span style="font-size:64px">KRITISCH</span></div>
+         <div class="t">Rendite 4,0 % statt 6 % Ziel</div>
+         <div class="zeile"><span>Cashflow bei 80 % Finanzierung</span><b class="rot">−1.059 €</b></div>` },
+  b: { bild: 'q2.png', kicker: 'NEU GERECHNET · MIT MIETPOTENZIAL', satz: 'Wohnung 5 vermietet: Zielkaufpreis 852.000 €.',
+       kopf: [16, 126, 388, 344], fokus: [16, 1221, 388, 294],
+       karte: `<div class="k">ZIELKAUFPREIS · 6 % BRUTTO</div><div class="z gold">852.000 €</div>
+         <div class="t">Miete 4.260 € im Monat, Wohnung 5 neu vermietet</div>
+         <div class="zeile"><span>Cashflow null erst bei</span><b>966.000 €</b></div>` },
+  c: { bild: 'q3.png', kicker: 'QUICK-CHECK · KAUF FÜR 852.000 €', satz: 'Gekauft für 852.000 €. Der Cashflow ist positiv.',
+       kopf: [16, 126, 388, 140], fokus: [16, 610, 388, 378],
+       karte: `<div class="k">ERSTEINSCHÄTZUNG</div><div class="z"><span class="gold">69</span> <span style="font-size:64px">SOLIDE</span></div>
+         <div class="t">80 % finanziert · 4,20 % Zins · 1,5 % Tilgung</div>
+         <div class="zeile"><span>Cashflow im Monat</span><b class="gruen">+433 €</b></div>` },
+};
+const s = SZ[S]; let h = `<div class="kicker">${s.kicker}</div>`;
+if (V === '1') {        // Fassung 1: Telefon, nur die zwei wichtigen Karten der echten Ansicht, groß
+  h += `<div class="telefon"><div style="padding:40px 26px;display:flex;flex-direction:column;align-items:center;gap:34px">
+    ${aus(s.bild, ...s.kopf, 620)}${aus(s.bild, ...s.fokus, 620, 'ring')}</div></div>`;
+} else if (V === '2') { // Fassung 2: echte Ansicht abgedunkelt im Telefon, davor eine große Karte mit den drei Zahlen
+  h += `<div class="telefon"><div class="dim" style="padding:26px">${aus(s.bild, 0, 0, 420, 1500, 780)}</div></div>
+    <div class="karte" style="top:640px">${s.karte}</div>`;
+} else {                // Fassung 3: ohne Telefon, nur die eine entscheidende Karte der echten Ansicht, groß und mit Goldrand
+  h += `<div class="stapel" style="top:330px">${aus(s.bild, ...s.fokus, 960, 'ring')}</div>`;
+}
+h += `<div class="unter">${s.satz}</div><div class="fass">FASSUNG ${V} · VORSCHAU, KEIN FILM</div>`;
+document.getElementById('bild').innerHTML = h;
+</script></body></html>
