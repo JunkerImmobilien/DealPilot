@@ -269,7 +269,9 @@ function unterlagenAuswertung(dateien, opt) {
      desselben Betrags deckt, zählt nicht doppelt. Als Risiko: ab 20.000 € hoch, sonst mittel, mit Betrag, Ausführung und Datei. */
   angebote.forEach((a) => {
     if (belastungen.some((b) => b.betrag_gesamt_eur && Math.abs(b.betrag_gesamt_eur - a.brutto_eur) < 1)) return;
-    const was = a.titel || (a.gewerke.length ? a.gewerke.join(' und ') : 'Sanierung');
+    /* „Angebote Fassade und Fenster, Lindenallee 14“ (Staging-Lauf 11.12.) → „Fassade und Fenster“: Wort Angebot und Anschrift am Ende weg */
+    const was = String(a.titel || '').replace(/^\s*(kosten)?angebote?\s+((f(ue|ü)r|zu[mr]?)\s+)?/i, '').replace(/,\s*[^,]*\d+\s*[a-z]?\s*$/i, '').trim()
+      || (a.gewerke.length ? a.gewerke.join(' und ') : 'Sanierung');
     const jahr = (/(20\d\d)/.exec(String(a.ausfuehrung || '')) || [])[1];
     belastungen.push({ art: 'angebot', zweck: was, betrag_gesamt_eur: a.brutto_eur, jahr: jahr ? Number(jahr) : undefined, ausfuehrung: a.ausfuehrung || undefined,
       herkunft: a.datei, auch_laut: [], als_risiko: true });
