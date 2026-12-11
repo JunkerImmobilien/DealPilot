@@ -99,7 +99,8 @@
   var doc = null, seite = 1;
   var schmal = window.matchMedia ? matchMedia('(max-width:700px)') : { matches: false };
   function doppel() { return !schmal.matches && !V.classList.contains('voll-einzeln'); }
-  function src(n) { return doc.praefix + n + '.webp'; }
+  var BSP_STAND = 'bsp-2026-12-11a';   /* landing-bsp-stand · gleich wie landing-faecher.js, bei jedem Austausch der Beispiele hochziehen */
+  function src(n) { return doc.praefix + n + '.webp?v=' + BSP_STAND; }
   function setzeBild(blatt, n) {
     var img = blatt.querySelector('img');
     if (!n || n > doc.n) { blatt.classList.add('leer'); return; }

@@ -591,6 +591,10 @@
     var m = /[?&]bsp=([a-z0-9_-]+)/i.exec(location.search), frei = /(^|\.)staging\.|^localhost$|^127\./.test(location.hostname);
     return 'medien/beispiele/' + (m && frei ? m[1] + '/' : '');
   })();
+  /* landing-bsp-stand · Marcel 11.12.2026 („oben ist auch immer noch ein marktbericht drin mit der belwertv“): die Seitenbilder
+     und PDFs tragen keinen Buster, der Server schickt kein Cache-Control - der Browser zeigte die alten Seiten weiter.
+     Bei jedem Austausch der Beispiele unter medien/beispiele/ BSP_STAND hochziehen. */
+  var BSP_STAND = 'bsp-2026-12-11a';
   var BSP_DOK = {
     marktbericht: { datei: 'beispiel-marktbericht', art: 'Marktbericht Stufe 3', titel: 'Westerallee 146 · Beispiel' },
     investment: { datei: 'beispiel-investment-case', art: 'Investment-PDF', titel: 'Westerallee 146 · Beispiel' }
@@ -603,7 +607,7 @@
     seitenCache[datei] = new Promise(function (ok) {
       (function n(i) {
         if (i > max) return ok(urls);
-        var u = BSP + datei + '-seite-' + i + '.webp', img = new Image();
+        var u = BSP + datei + '-seite-' + i + '.webp?v=' + BSP_STAND, img = new Image();
         img.onload = function () { if (img.naturalWidth > 50) { urls.push(u); n(i + 1); } else ok(urls); };
         img.onerror = function () { ok(urls); };
         img.decoding = 'async'; img.src = u;
@@ -612,7 +616,7 @@
     return seitenCache[datei];
   }
   function pdfSchauHtml(dok, seiten, klasse) {
-    return '<a class="n6-pdf ' + (klasse || '') + '" href="' + BSP + dok.datei + '.pdf" target="_blank" rel="noopener" aria-label="' + esc(dok.art) + ', ' + esc(dok.titel) + ', als PDF öffnen">'
+    return '<a class="n6-pdf ' + (klasse || '') + '" href="' + BSP + dok.datei + '.pdf?v=' + BSP_STAND + '" target="_blank" rel="noopener" aria-label="' + esc(dok.art) + ', ' + esc(dok.titel) + ', als PDF öffnen">'
       + '<span class="n6-pdf-kopf"><span class="n6-pdf-ico" aria-hidden="true">PDF</span><span class="n6-pdf-name"><b>' + esc(dok.art) + '</b><small>' + esc(dok.titel) + '</small></span>'
       + '<span class="n6-pdf-seite" aria-hidden="true">Seite <b>1</b> / ' + seiten.length + '</span></span>'
       + '<span class="n6-pdf-fenster"><span class="n6-pdf-stapel">' + seiten.map(function (u, i) { return '<img src="' + u + '" alt="" width="909" height="1287" decoding="async"' + (i > 1 ? ' loading="lazy"' : '') + '>'; }).join('') + '</span></span>'
