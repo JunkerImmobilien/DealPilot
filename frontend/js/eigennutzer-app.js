@@ -403,7 +403,7 @@
           + (L ? '<p>' + (L.quote != null ? 'Rate und alle Wohnkosten liegen bei <b>' + pz(L.quote, 0) + '</b> vom Netto. ' + ampelPill(L.ampel) : 'Netto eintragen, dann rechnen wir die Belastung. Gut tragbar bis 40 %, knapp bis 50 %.') + '</p>'
             + '<table class="eig-tab">' + (L.aufstellung || []).map(function (x) { return zeile((x.teil ? '&nbsp;&nbsp;' : '') + esc(String(x.l).replace(/ \(.*\)$/, '')), x.herkunft ? esc(x.herkunft) : '', eur(x.eur), x.summe); }).join('') + '</table>' : '')
           + '<p class="eig-hinweis">Bleibt nur auf dieser Seite. Wird nicht gespeichert und nicht übertragen.</p>')
-        + (B && B.belw && B.belw.verfuegbar ? karte('Für die Bank', kz('Beleihungswert, indikativ', eur(B.belw.beleihungswert), 'nach § 4 Abs. 2 BelWertV für selbst genutztes Wohneigentum' + (B.belw.auslauf_pct != null ? ', Auslauf ' + pz(B.belw.auslauf_pct, 0) : '')) + (B.belw.hinweise || []).map(function (t) { return '<p class="eig-hinweis">' + esc(t) + '</p>'; }).join('')) : '')
+        + (B && B.belw && B.belw.verfuegbar && ((window.DealPilotConfig && DealPilotConfig.beleihungswert) || {}).imPdf !== false /* belw-aus-2 · Marcel 11.12.2026: BelWertV raus, bis der Kern nachgeprüft ist */ ? karte('Für die Bank', kz('Beleihungswert, indikativ', eur(B.belw.beleihungswert), 'nach § 4 Abs. 2 BelWertV für selbst genutztes Wohneigentum' + (B.belw.auslauf_pct != null ? ', Auslauf ' + pz(B.belw.auslauf_pct, 0) : '')) + (B.belw.hinweise || []).map(function (t) { return '<p class="eig-hinweis">' + esc(t) + '</p>'; }).join('')) : '')
         + '</div><div class="eig-unter">Darlehen · Reiter Finanzierung</div>';
     }
     if (k === 'kaufen') {

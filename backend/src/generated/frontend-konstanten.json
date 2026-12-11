@@ -1,12 +1,12 @@
 {
- "erzeugt_am": "2026-12-11T09:33:06.022Z",
+ "erzeugt_am": "2026-12-11T09:41:08.320Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "19b0aec335cbaa76",
-  "index-html": "a0deaea68c99c4c4",
+  "storage": "82e170a08ab5da6d",
+  "index-html": "9143f199d0204115",
   "grest": "81f3fb0a4de3a6cf",
-  "config": "b07e69cd198dcde6"
+  "config": "a0e1196408f8172a"
  },
  "daten": {
   "objektarten": {

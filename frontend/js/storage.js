@@ -4159,6 +4159,7 @@ function _bxEur(x) { return (x == null || !isFinite(x)) ? '–' : Math.round(x).
 function _bxPct(x, d) { var k = d == null ? 1 : d; return (x == null || !isFinite(x)) ? '–' : Number(x).toLocaleString('de-DE', { minimumFractionDigits: k, maximumFractionDigits: k }) + ' %'; }
 async function _bxBelwLaden(modal, objects, rows) {
   var box = modal && modal.querySelector('#bx-belw'); if (!box) return;
+  if (((window.DealPilotConfig && DealPilotConfig.beleihungswert) || {}).imPdf === false) { box.innerHTML = ''; return; }   /* belw-aus-2 · Marcel 11.12.2026: BelWertV raus, bis der Kern nachgeprüft ist */
   var lauf = ++_bxBelwLauf;
   var refs = objects.map(function (o) { return o && o.id; }).filter(function (x) { return x && /^[A-Za-z0-9_.:-]{1,80}$/.test(String(x)); });
   if (!refs.length || !window.Auth || typeof Auth.apiCall !== 'function' || !(Auth.isApiMode && Auth.isApiMode())) { box.innerHTML = ''; return; }
