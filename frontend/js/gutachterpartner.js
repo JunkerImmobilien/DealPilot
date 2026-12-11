@@ -385,8 +385,8 @@
       + '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Bestätigen</h3>'
       + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="daten"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-daten"> Meine Angaben dürfen zur Beauftragung an Junker Solution und den beauftragten Gutachter übermittelt werden. '
       + '<a href="https://junker-immobilien.io/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></label><div class="gp-fehler"></div></div>'
-      /* PLATZHALTER fuer Marcel: eine eigene Widerrufsbelehrung gibt es auf junker-immobilien.io noch nicht (gemessen 16.11.2026) */
-      + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="widerruf"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-widerruf"> Ich habe die Widerrufsbelehrung zur Kenntnis genommen <i>[Platzhalter, Text von Junker Immobilien folgt]</i>.</label><div class="gp-fehler"></div></div>'
+      /* v7460 · Marcel 11.12.2026: „dann nimm die zeile raus widerrufsbelehrung“. Hier stand ein Häkchen mit Platzhalter, ein
+         eigener Text liegt nicht vor (gutachten.org sperrt Abrufe, die Partner-API nennt keinen). Kommt der Text, Zeile zurück. */
       + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="kosten"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-kosten"> Ich beauftrage das Gutachten <b>kostenpflichtig</b><span> zum oben genannten Endpreis. ' + esc(pl.zahlung || '') + '</span></label><div class="gp-fehler"></div></div>'
       + '<p class="gp-herk" style="margin:6px 0 0">' + esc(pl.steuer || '') + ' ' + esc(pl.skonto_vorkasse || '') + '</p>';
   }
@@ -413,7 +413,7 @@
   function kundePflicht(k) { return !!KUNDE_PFLICHT[k] || (zahlart() === 'vorkasse' && (k === 'hnr' || k === 'telefon')); }
   function kundeLesen() { var k = {}; KUNDE.forEach(function (x) { var e = el('gp-k-' + x[0]); if (e) k[x[0]] = String(e.value || '').trim(); }); return k; }
   function auswahlLesen() { var b = document.querySelector('#gp-bes input:checked'); return { besichtigung: b ? b.value : 'keine', express: !!(el('gp-express') && el('gp-express').checked), rabattcode: el('gp-code') ? el('gp-code').value.trim() : '', zahlart: zahlart() }; }
-  function zustimmungenLesen() { var z = {}; ['daten', 'widerruf', 'kosten'].forEach(function (k) { var e = el('gp-z-' + k); z[k] = !!(e && e.checked); }); return z; }
+  function zustimmungenLesen() { var z = {}; ['daten', 'kosten'].forEach(function (k) { var e = el('gp-z-' + k); z[k] = !!(e && e.checked); }); return z; }
   var _preisTakt = null;
   function preisRechnen() {
     if (st.art !== 'voll' || !el('gp-preis')) return;
@@ -590,7 +590,7 @@
     if (st.art === 'voll') {
       KUNDE.forEach(function (k) { var box = document.querySelector('#gp-overlay [data-kunde="' + k[0] + '"]'); if (!box) return; var leer = !String((el('gp-k-' + k[0]) || {}).value || '').trim();
         var muss = kundePflicht(k[0]) && leer; box.classList.toggle('gp-fehlt', muss); var t = box.querySelector('[data-fehlt]'); if (t) t.hidden = !muss; });
-      ['daten', 'widerruf', 'kosten'].forEach(function (k) { var box = document.querySelector('#gp-overlay [data-zust="' + k + '"]'); if (box) box.classList.toggle('gp-fehlt', !(el('gp-z-' + k) || {}).checked); });
+      ['daten', 'kosten'].forEach(function (k) { var box = document.querySelector('#gp-overlay [data-zust="' + k + '"]'); if (box) box.classList.toggle('gp-fehlt', !(el('gp-z-' + k) || {}).checked); });
       preisRechnen();
     }
     if (st.reiterListe && el('gp-zaehler')) zaehlerSetzen(offeneJeReiter());
@@ -659,7 +659,7 @@
   function auftragSenden(beauftragen) {
     var knopf = el('gp-weiter'), ent = el('gp-entwurf');
     var z = zustimmungenLesen();
-    if (beauftragen && !(z.daten && z.widerruf && z.kosten)) { reiterZeigen(st.reiterListe.length - 1); fehlerZeigen({ message: 'Bitte unten die drei Bestätigungen setzen.' }); return; }
+    if (beauftragen && !(z.daten && z.kosten)) { reiterZeigen(st.reiterListe.length - 1); fehlerZeigen({ message: 'Bitte unten die beiden Bestätigungen setzen.' }); return; }
     if (!z.daten) { reiterZeigen(st.reiterListe.length - 1); fehlerZeigen({ message: 'Ohne deine Zustimmung zur Übermittlung können wir den Auftrag nicht speichern.' }); return; }
     /* v3591 · gemessen: ein Auftrag mit 13 offenen Pflichtangaben ging als „bestellt“ durch - der Entwurf beim
        Partner nimmt Luecken an, das Absenden dort scheitert spaeter. Beauftragen erst, wenn alles gefuellt ist. */

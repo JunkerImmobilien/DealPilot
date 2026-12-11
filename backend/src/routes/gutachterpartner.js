@@ -292,9 +292,10 @@ router.post('/auftraege', async (req, res, next) => {
     }
     const kf = kundePruefen(kunde, ga.zahlartPruefen(b.auswahl) === 'vorkasse');
     if (kf.length) return res.status(400).json({ error: 'Bitte deine Angaben für die Rechnung vervollständigen.', code: 'validation_failed', felder: kf });
-    if (b.beauftragen === true && (z.kosten !== true || z.widerruf !== true)) {
-      return res.status(400).json({ error: 'Bitte die kostenpflichtige Beauftragung und die Widerrufsbelehrung bestätigen.', code: 'bestaetigung_fehlt',
-        felder: [z.kosten !== true ? { path: 'zustimmung.kosten', message: 'Bitte bestätigen.' } : null, z.widerruf !== true ? { path: 'zustimmung.widerruf', message: 'Bitte bestätigen.' } : null].filter(Boolean) });
+    /* v7460 · Marcel 11.12.2026: Zeile Widerrufsbelehrung raus (kein Text vorhanden), Pflicht ist nur noch die kostenpflichtige Beauftragung */
+    if (b.beauftragen === true && z.kosten !== true) {
+      return res.status(400).json({ error: 'Bitte die kostenpflichtige Beauftragung bestätigen.', code: 'bestaetigung_fehlt',
+        felder: [{ path: 'zustimmung.kosten', message: 'Bitte bestätigen.' }] });
     }
     if (!ga.auftraggeber()) return res.status(503).json({ error: 'Der Auftraggeber für gutachten.org ist noch nicht eingerichtet.', code: 'auftraggeber_fehlt' });
     let objekt = b.objekt_id && UUID.test(String(b.objekt_id)) ? String(b.objekt_id) : null;
