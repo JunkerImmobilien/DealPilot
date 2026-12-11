@@ -130,7 +130,7 @@
    "bild": "Hört zu, nickt, lächelt, Schulter des Beraters im Vordergrund."
   },
   "dialog": {
-   "clip": "c-dialog-v4.mp4",
+   "clip": "c-dialog-v5u-zuhoeren.mp4",
    "ton": true,
    "oben": 30,
    "titel": "Besichtigung",
@@ -209,7 +209,7 @@
   },
   {
    "id": "unterlagenKurz",
-   "s": 5.6,
+   "s": 7.4,
    "toene": [
     [
      "uk",
@@ -272,14 +272,14 @@
    "toene": [
     [
      "d1",
-     0.35,
+     0.4,
      true,
      null,
      true
     ],
     [
      "d2c",
-     11,
+     10.85,
      true,
      "MAKLERIN",
      true
@@ -389,7 +389,7 @@
   },
   {
    "id": "unterlagenKurz",
-   "s": 5.6,
+   "s": 7.4,
    "toene": [
     [
      "uk",
