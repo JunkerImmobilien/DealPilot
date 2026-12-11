@@ -169,7 +169,7 @@ const lp = lies(path.join(R, 'frontend', 'admin', 'js', 'admin-landing.js'));
 ok(/empfehlungen/.test(lp) && /wochen/.test(lp) && /alles=1/.test(lp), 'I6 Admin-Ansicht zeigt Empfehlungen, Wochenstand, seit Beginn');
 
 /* K · Gegenproben */
-ok(abschnittsFehler(startAbschnitte, LA.ABSCHNITTE.filter((a) => a.id !== 'live')).length > 0, 'K1 Gegenprobe: fehlender Abschnitt wird rot');
+ok(abschnittsFehler(startAbschnitte, LA.ABSCHNITTE.filter((a) => a.id !== 'daten')).length > 0, 'K1 Gegenprobe: fehlender Abschnitt wird rot');
 ok(abschnittsFehler([...startAbschnitte].reverse(), LA.ABSCHNITTE).length > 0, 'K2 Gegenprobe: falsche Reihenfolge wird rot');
 ok(datenschutz(tr.replace('utm_campaign)', 'utm_campaign, ip)'), bz, mig).length > 0, 'K3 Gegenprobe: IP im INSERT wird rot');
 ok(datenschutz(tr, bz + '\ndocument.cookie="x";', mig).length > 0, 'K4 Gegenprobe: Cookie im Skript wird rot');

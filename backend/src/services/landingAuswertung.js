@@ -23,13 +23,12 @@ const LOESCH_MONATE = 12;
    ein neuer Abschnitt ohne Eintrag hier ist rot. */
 const ABSCHNITTE = [
   { id: 'hero', name: 'Startbild' },
-  { id: 'n6-band', name: 'Bildband' },
+  { id: 'vb', name: 'Videoband' },   /* 11.12.2026 · das Videoband ersetzte den Bildband, die Liste stand noch auf n6-band (F1 rot, Ausrollen blockiert) */
   { id: 'dealcheck', name: 'Deal-Check' },
   { id: 'pricing', name: 'Preise' },
   { id: 'workflow', name: 'Ablauf' },
   { id: 'einlesen', name: 'Einlesen' },
   { id: 'claude', name: 'Claude und ChatGPT' },   /* landing-connector-1 legte den Abschnitt an, ohne ihn hier einzutragen (landing-zaehlen-pruefen F1 rot) */
-  { id: 'live', name: 'Live' },
   { id: 'daten', name: 'Daten' },
   { id: 'fuer-partner', name: 'Für Partner' },
   { id: 'partner', name: 'Partner' },
