@@ -55,9 +55,16 @@
     window.DpVorschau.frei('gutachten_org').then(function (frei) { return frei ? status() : null; }).then(function (s) {
       if (!s || !s.freigeschaltet || el('gp-lite')) return;
       var titel = s.konfiguriert ? '' : 'Die Anbindung an ' + MARKE + ' ist noch nicht eingerichtet.';
-      [['gp-lite', 'Ersteinschätzung (' + MARKE + ')', 'lite'], ['gp-voll', 'Gutachten beauftragen (' + MARKE + ')', 'voll']].forEach(function (k) {
+      /* gp-logo-1 · Marcel 11.12.2026: „kannst du bei den Buttons das Gutachten.org logo nehmen“. Statt „(gutachten.org)“
+         das offizielle Logo (dunkel, #0F172A) in einem weissen Feld, damit es auf hellen und dunklen Knoepfen lesbar ist.
+         Der volle Name bleibt als aria-label und title. */
+      [['gp-lite', 'Ersteinschätzung', 'lite'], ['gp-voll', 'Gutachten beauftragen', 'voll']].forEach(function (k) {
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn btn-outline btn-sm dpv-frei'; b.id = k[0]; b.textContent = k[1]; b.setAttribute('data-vorschau', 'gutachten_org');
+        b.type = 'button'; b.className = 'btn btn-outline btn-sm dpv-frei'; b.id = k[0]; b.setAttribute('data-vorschau', 'gutachten_org');
+        b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.gap = '7px';
+        b.innerHTML = '<span>' + k[1] + '</span><span class="gp-knopf-logo" style="display:inline-flex;align-items:center;background:#fff;border-radius:4px;padding:3px 6px;line-height:0">'
+          + '<img src="' + LOGO + '" alt="" style="height:10px;width:auto;display:block"></span>';
+        b.setAttribute('aria-label', k[1] + ' (' + MARKE + ')'); b.title = k[1] + ' über ' + MARKE;
         if (!s.konfiguriert) { b.disabled = true; b.title = titel; }
         b.onclick = function () { oeffnen(k[2]); };
         reihe.appendChild(b);
