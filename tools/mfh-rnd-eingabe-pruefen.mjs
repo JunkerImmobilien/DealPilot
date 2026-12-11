@@ -110,9 +110,11 @@ const rufe = (mfh.match(/(?<!function\s)\brndBasis\(\)/g) || []).length;
 melde(rufe === 1,
   'rndBasis() wird genau EINMAL gerufen, nicht je Einheit (Aufrufe: ' + rufe
   + ', Definition nicht gezaehlt)');
-melde(/rndFuer\(p\.punkte, basis\)/.test(mfh), 'rndFuer bekommt die Basis uebergeben');
-melde(/rnd: r \? r\.jahre : null/.test(mfh),
-  '`rnd` bleibt eine Zahl — die zwei Verbraucher (Z. 567/589) rechnen damit');
+/* v7470 · seit dem Umbau auf eine RND je Haus (hausRnd, mfh-einheiten.js) heisst der Aufruf rndFuer(punkte, rndBasis())
+   und der Verbraucher rndGew. Hier stand bis 11.12.2026 das Muster der alten Fassung je Einheit, der Pruefer war seitdem rot. */
+melde(/rndFuer\((p\.)?punkte, (basis|rndBasis\(\))\)/.test(mfh), 'rndFuer bekommt die Basis uebergeben');
+melde(/rndGew: hr && hr\.jahre > 0 \? hr\.jahre : 0/.test(mfh),
+  '`rndGew` bleibt eine Zahl (0 ohne Ergebnis), die Verbraucher rechnen damit');
 melde(/rndInfo/.test(mfh), 'Die Herkunft reist als rndInfo daneben mit');
 melde(/Notweg/.test(mfhRoh),
   'Der Notweg ohne collectData() ist als solcher BENANNT, nicht stillschweigend');
