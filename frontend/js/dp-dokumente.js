@@ -403,10 +403,10 @@
     var spanne = function (l) { return j(l.von) === j(l.bis) ? String(j(l.von)) : j(l.von) + ' bis ' + j(l.bis); };
     var S = [];
     laeufe.slice(0, 4).forEach(function (l, i) {
-      if (l.a === 'e') S.push(spanne(l) + ': Abschreibung und Zinsen sind höher als der Mietüberschuss, das steuerliche Ergebnis der Immobilie ist negativ und senkt die übrige Steuerlast'
+      if (l.a === 'e') S.push(spanne(l) + ': die Immobilie senkt die übrige Steuerlast'
         + (l.von === l.bis ? ' um rund ' : ', zusammen um rund ') + B.eur(Math.abs(l.sum)) + '. Der Cashflow nach Steuern liegt über dem vor Steuern.');
-      else if (l.a === 's') S.push(spanne(l) + ': das steuerliche Ergebnis ist positiv, es ' + (l.von === l.bis ? 'fallen rund ' : 'fallen zusammen rund ') + B.eur(l.sum) + ' Steuern an. Der Cashflow nach Steuern liegt unter dem vor Steuern.'
-        + (i > 0 && laeufe[i - 1].a === 'e' ? ' Mit jeder Tilgung sinken die Zinsen und die Miete steigt, deshalb wird das Ergebnis wieder positiv.' : ''));
+      else if (l.a === 's') S.push(spanne(l) + ': es ' + (l.von === l.bis ? 'fallen rund ' : 'fallen zusammen rund ') + B.eur(l.sum) + ' Steuern an. Der Cashflow nach Steuern liegt unter dem vor Steuern.'
+        );   /* ic-pruef-1 · keine Ursache behaupten, die hier nicht gerechnet ist (Abschreibung, Zinsen, Maßnahmen): nur was die Tabelle zeigt */
       else S.push(spanne(l) + ': keine nennenswerte Steuerwirkung.');
     });
     var sprung = null;
@@ -630,6 +630,18 @@
     var l = Object.keys(h); if (!l.length) return '';
     return '<p class="det">Herkunft: ' + B.esc(l.join(' · ')) + '</p>';
   }
+  /* ic-pruef-1 · Marcel 11.12.2026 („die angaben müssen stimmen“): der Bestand der Stufen (Ist-Miete je Wohnung im Band, neu gerechnet)
+     stand mit 745.000 € unter „führend“, der Marktbericht nennt 735.000 €. Beide sind richtig gerechnet, aber zwei Zahlen für denselben
+     Begriff ohne Satz sind ein Widerspruch. Weicht der Bestand um mehr als 1.000 € vom Ertragswert des Berichts ab, steht es hier. */
+  function abwBericht(B, PD, WZ) {
+    try {
+      var b = PD && PD.bruecke && Number(PD.bruecke.bestand);
+      var e = (WZ && WZ.verfahren || []).filter(function (v) { return /^Ertragswert/.test(v.name || ''); })[0];
+      if (!(b > 0) || !e || !(e.mitte > 0) || Math.abs(b - e.mitte) <= 1000) return '';
+      return '<p class="det">Der Bestand ist hier mit der Ist-Miete jeder Wohnung im Band zum heutigen Stand gerechnet und liegt deshalb bei ' + B.eur(b)
+        + '. Der Marktbericht nennt ' + B.eur(e.mitte) + ' als führenden Ertragswert. Maßgebend für den Wert ist der Marktbericht, die Stufen zeigen die Veränderung.</p>';
+    } catch (eA) { return ''; }
+  }
   function ewRolle() {
     /* v4580b · aufgeteilt: das Haus als Ganzes bleibt maßgebend (Marcel: „der Aufteilerwert steht nur daneben“) */
     var A = St().wert_anker;
@@ -690,7 +702,7 @@
           }
           var f = z.netto ? (z.w >= 0 ? ' pos' : ' neg') : '';
           return '<tr class="' + (z.netto ? 'ende' : z.summe ? 'summe' : '') + '"><td>' + B.esc(z.t) + (z.klein ? '<div class="det">' + B.esc(z.klein) + '</div>' : '') + '</td><td style="width:38%">' + bar + '</td><td class="r num' + f + '">' + B.esc(z.schritt ? B.eurS(z.w) : B.eur(z.w)) + '</td></tr>';
-        }).join('') + '</tbody></table><p class="det">Balken: Veränderung gegen die Zeile darüber, gemeinsame Skala um null. Potenzial netto = Ertragswert ' + (PD.bruecke.zielbild != null ? 'Zielbild' : 'nach Mieterhöhung') + ' minus Bestand minus Maßnahmenkosten.</p>';
+        }).join('') + '</tbody></table>' + abwBericht(B, PD, WZ) + '<p class="det">Balken: Veränderung gegen die Zeile darüber, gemeinsame Skala um null. Potenzial netto = Ertragswert ' + (PD.bruecke.zielbild != null ? 'Zielbild' : 'nach Mieterhöhung') + ' minus Bestand minus Maßnahmenkosten.</p>';
       }
       if (PD.kennzahlen && PD.kennzahlen.length) {
         h += '<div class="block"><h3>Kennzahlen je Stufe</h3>' + tab(B, ['Kennzahl'].concat(PD.spalten.map(function (k) { return PD.titel[k]; })),
