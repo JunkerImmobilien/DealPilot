@@ -71,6 +71,9 @@ app.use(cors({
 
 // ── Stripe Webhook (MUST be before express.json() - needs raw body) ──
 app.use('/api/v1/webhooks/stripe', stripeWebhookRoutes);
+/* hp-evalion-1 · Homepage -> Ersteinschaetzung des Gutachterpartners, eigene Unterschrift (HMAC) statt Sitzung.
+   VOR express.json: die Unterschrift haengt an den exakten Rohbytes. Schutz in services/homepageEvalion.js. */
+app.use('/api/v1/remaining-useful-life/initial-assessment-requests', require('./routes/homepageEvalion'));
 
 // ── Body parsing ────────────────────────────────────
 // Big limit because photos are stored as base64 inside data
