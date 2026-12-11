@@ -76,7 +76,7 @@ function pruefeUnterschrift(k, methode, pfad, kopf, rumpf, jetztS, ip) {
 }
 
 /* Inhalt nach Vertrag 0.2.0, nur die Pflichtform. Die Feinpruefung macht der Partner, sein 400 geht zurueck. */
-const OBEN = ['idempotencyKey', 'requester', 'property', 'requestDetails'];
+const OBEN = ['automaticRequestEmails', 'idempotencyKey', 'requester', 'property', 'requestDetails'];   /* automaticRequestEmails seit Vertrag 1.2.0 */
 function istObjekt(v) { return v != null && typeof v === 'object' && !Array.isArray(v); }
 function text(v, min, max) { return typeof v === 'string' && v.trim().length >= (min || 1) && v.length <= (max || 500); }
 
@@ -85,6 +85,7 @@ function pruefeInhalt(d) {
   const f = (path, message) => e.push({ path, message });
   if (!istObjekt(d)) { f('', 'Body must be a JSON object.'); return e; }
   Object.keys(d).forEach((k) => { if (OBEN.indexOf(k) < 0) f(k, 'Unknown property.'); });
+  if (d.automaticRequestEmails !== undefined && typeof d.automaticRequestEmails !== 'boolean') f('automaticRequestEmails', 'Must be a boolean.');
   if (!(typeof d.idempotencyKey === 'string' && /^[A-Za-z0-9._:-]{1,120}$/.test(d.idempotencyKey))) f('idempotencyKey', 'Required, 1 to 120 characters [A-Za-z0-9._:-].');
   const r = d.requester;
   if (!istObjekt(r)) f('requester', 'Required object.');

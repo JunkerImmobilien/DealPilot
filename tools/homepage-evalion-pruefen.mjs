@@ -83,6 +83,13 @@ try {
   const fremd = GUT(); fremd.extra = 1;
   r = await run(anfrage(fremd), { db: fakeDb(), weiter });
   ok(r.status === 400 && r.body.errors.some((e) => e.path === 'extra'), 'unbekanntes Feld oben -> 400');
+  /* hp-evalion-2 · Vertrag 1.2.0: automaticRequestEmails darf die Homepage mitschicken, nur als boolean */
+  const mailAus = GUT(); mailAus.automaticRequestEmails = false; let gesehen = null;
+  r = await run(anfrage(mailAus), { db: fakeDb(), weiter: async (d) => { gesehen = d; return ANTWORT(d); } });
+  ok(r.status === 201 && gesehen && gesehen.automaticRequestEmails === false, 'automaticRequestEmails:false wird angenommen und weitergereicht');
+  const mailText = GUT(); mailText.automaticRequestEmails = 'nein';
+  r = await run(anfrage(mailText), { db: fakeDb(), weiter });
+  ok(r.status === 400 && r.body.errors.some((e) => e.path === 'automaticRequestEmails'), 'automaticRequestEmails als Text -> 400');
   const jahr = GUT(); jahr.requestDetails.constructionYear = '1970';
   r = await run(anfrage(jahr), { db: fakeDb(), weiter });
   ok(r.status === 400, 'Baujahr als Text -> 400');
