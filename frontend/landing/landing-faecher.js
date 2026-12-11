@@ -594,7 +594,7 @@
   /* landing-bsp-stand · Marcel 11.12.2026 („oben ist auch immer noch ein marktbericht drin mit der belwertv“): die Seitenbilder
      und PDFs tragen keinen Buster, der Server schickt kein Cache-Control - der Browser zeigte die alten Seiten weiter.
      Bei jedem Austausch der Beispiele unter medien/beispiele/ BSP_STAND hochziehen. */
-  var BSP_STAND = 'bsp-2026-12-11a';
+  var BSP_STAND = 'bsp-2026-12-11b';
   var BSP_DOK = {
     marktbericht: { datei: 'beispiel-marktbericht', art: 'Marktbericht Stufe 3', titel: 'Westerallee 146 · Beispiel' },
     investment: { datei: 'beispiel-investment-case', art: 'Investment-PDF', titel: 'Westerallee 146 · Beispiel' }
