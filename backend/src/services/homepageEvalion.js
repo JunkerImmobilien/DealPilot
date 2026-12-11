@@ -154,7 +154,21 @@ async function bearbeiten(req, opts) {
   if (!r || !r.status) aus = fehler(502, 'processing_failed', 'Partner not reachable.');
   else aus = { status: r.status, body: r.body };
   const nr = aus.body && aus.body.data && aus.body.data.evalionRequestNumber || null;
-  try { await q.query('UPDATE homepage_evalion_anfragen SET status = $2, evalion_nr = $3, dauer_ms = $4 WHERE id = $1', [zeile, aus.status, nr, ms]); } catch (e) {}
+  /* v7450 · Marcel 11.12.2026: jede Anfrage durch unseren Kern. Gespeichert werden die Objektangaben ohne Personendaten,
+     die Spanne des Partners und das Ergebnis des RND-Kerns (services/rndAbgleich.js). Ein Fehler hier aendert die Antwort nie. */
+  let ein = null, erg = null, kern = null;
+  try {
+    const RA = opts.abgleich || require('./rndAbgleich');
+    ein = RA.eingabenHomepage(d);
+    erg = (aus.body && aus.body.data && aus.body.data.result) || null;
+    kern = RA.kernAusPartner(d);
+  } catch (e) { kern = { fehlt: 'Kern nicht rechenbar: ' + e.message }; }
+  try {
+    await q.query('UPDATE homepage_evalion_anfragen SET status = $2, evalion_nr = $3, dauer_ms = $4, eingaben = $5::jsonb, ergebnis = $6::jsonb, kern = $7::jsonb WHERE id = $1',
+      [zeile, aus.status, nr, ms, ein ? JSON.stringify(ein) : null, erg ? JSON.stringify(erg) : null, kern ? JSON.stringify(kern) : null]);
+  } catch (e) {
+    try { await q.query('UPDATE homepage_evalion_anfragen SET status = $2, evalion_nr = $3, dauer_ms = $4 WHERE id = $1', [zeile, aus.status, nr, ms]); } catch (e2) {}
+  }
   console.log('[homepage-evalion] idem=' + d.idempotencyKey + ' nr=' + (nr || '-') + ' status=' + aus.status + ' ms=' + ms);
   return aus;
 }

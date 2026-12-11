@@ -40,22 +40,22 @@
       /* v3196 · Messkabine 360 px: „Restnutzungsdauer-Gutachten anfragen“ (nowrap) 290 px in 275 px Box,
          von der Steuerkarte (overflow:hidden) 15 px abgeschnitten - die Knöpfe dürfen umbrechen. */
       '<div class="afa-rnd-knoepfe" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
-        '<button type="button" class="btn btn-outline btn-sm" id="afa-rnd-ermitteln">Restnutzungsdauer ermitteln</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" id="afa-rnd-anfragen">Restnutzungsdauer-Gutachten anfragen</button>' +   /* v3045 */
-        '<button type="button" class="btn btn-outline btn-sm" id="afa-rnd-letzte" hidden>Letzte Ermittlung übernehmen</button>' +
+        /* v7450 · Marcel 11.12.2026: „Restnutzungsdauergutachten anfragen“, „Restnutzungsdauer ermitteln“ und „Letzte Ermittlung
+           übernehmen“ raus. Die Reihe bleibt, in sie hängt gutachterpartner.js die beiden Knöpfe von gutachten.org. Der eigene
+           RND-Kern läuft weiter bei jeder Anfrage und Beauftragung mit (routes/gutachterpartner.js kernMessen, Abgleich rndAbgleich.js). */
       '</div>';
     (f || sel.parentNode).appendChild(box);
     /* v3045 · Marcel 29.10.2026: „es reicht, wenn man im Tab Steuern eigenen Satz auswählt und dann die
        Buttons Restnutzungsdauer ermitteln sieht. Die Anfrage darf auch gerne da drauf." - beide Knöpfe
        stehen in der Box, die mit „Eigenen Satz …" aufgeht (v3044 hatte sie dauerhaft sichtbar gemacht). */
-    el('afa-rnd-anfragen').onclick = function () { var D = window.DealPilotDealAction; if (D && D.openExpertWithRnd) D.openExpertWithRnd(); };
+    if (el('afa-rnd-anfragen')) el('afa-rnd-anfragen').onclick = function () { var D = window.DealPilotDealAction; if (D && D.openExpertWithRnd) D.openExpertWithRnd(); };
 
     sel.addEventListener('change', function () { if (sel.value === 'eigen') { box.hidden = false; letzteZeigen(); var e = el('afa_rnd_jahre'); if (e) e.focus(); } else if (!istEigen(sel.value)) box.hidden = true; });
     el('afa_rnd_jahre').addEventListener('input', function () { var r = zahl(this.value); if (r) { el('afa_eigen').value = fmt(100 / r, 2); anwenden(); } });
     el('afa_eigen').addEventListener('input', anwenden);
     el('afa_eigen_grundlage').addEventListener('input', anwenden);
-    el('afa-rnd-ermitteln').onclick = ermitteln;   /* v3044: Assistent im Übernehmen-Modus */
-    el('afa-rnd-letzte').onclick = function () {
+    if (el('afa-rnd-ermitteln')) el('afa-rnd-ermitteln').onclick = ermitteln;   /* v3044: Assistent im Übernehmen-Modus */
+    if (el('afa-rnd-letzte')) el('afa-rnd-letzte').onclick = function () {
       var r = window._lastRndResult && window._lastRndResult.result && window._lastRndResult.result.final_rnd;
       if (r) { el('afa_rnd_jahre').value = fmt(r, 0); el('afa_eigen').value = fmt(100 / r, 2); if (!el('afa_eigen_grundlage').value) el('afa_eigen_grundlage').value = 'RND-Ermittlung DealPilot (indikativ)'; anwenden(); }
     };

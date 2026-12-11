@@ -100,6 +100,54 @@ async function kernMessen(query, userId, objektId, eckdaten) {
   } catch (e) { return { fehlt: 'Kern nicht rechenbar: ' + e.message }; }
 }
 
+/* ── v7450 · Homepage-Anfragen durch den Kern (Marcel 11.12.2026: „jede anfrage mit den daten und auch jede beauftragung
+   danach durch unseren kern schieben und darauf abgleichen“) ─────────────────────────────────────────────────────────
+   Die Homepage schickt keine DealPilot-Objekte, sondern das Partnerformat. Hier die Umkehrung von
+   frontend/js/gutachterpartner-abbildung.js (MOD_STUFE, MOD_BAUTEIL, OBJART): Partnerwerte -> Felder des Objekts, die
+   der RND-Kern (rnd-calc.js mapDealPilotObject) liest. 10-15 und 15-20 Jahre fallen beide auf „10 - 20 Jahre“, die Stufe
+   des Objekts. Kernsanierung (renovation.hasRenovations = yes) setzt kein Gewerk, die Modernisierungsstufen gelten. */
+const MOD_ZURUECK = { fiveYears: '< 5 Jahre', fiveToTenYears: '5 - 10 Jahre', tenToFifteenYears: '10 - 20 Jahre',
+  fifteenToTwentyYears: '10 - 20 Jahre', moreThanTwentyYears: '> 20 Jahre', none: 'Keine/Nie' };
+const BAUTEIL_ZURUECK = { roof: 'dach', outsideInsulation: 'aussenwand', windowsAndExternalDoors: 'fenster', heatingSystem: 'heizung',
+  interior: 'innenausbau', bathroom: 'baeder', technicalEquipment: 'leitungen' };
+const ART_ZURUECK = { apartment: 'ETW', singleFamilyHouse: 'EFH', twoFamilyHouse: 'ZFH', semiDetachedHouse: 'DHH', townhouse: 'RH',
+  apartmentBuilding: 'MFH', residentialAndCommercialProperty: 'WGH', commercialProperty: 'GEW' };
+function objektAusPartner(d) {
+  d = d || {};
+  const p = d.property || {}, q = d.requestDetails || {}, m = q.modernizations || {}, o = {};
+  const bj = Number(q.constructionYear != null ? q.constructionYear : p.constructionYear);
+  if (isFinite(bj) && bj > 0) o.baujahr = String(bj);
+  if (ART_ZURUECK[p.type]) o.objart = ART_ZURUECK[p.type];
+  Object.keys(BAUTEIL_ZURUECK).forEach((k) => { const w = MOD_ZURUECK[m[k]]; if (w) o['mod_' + BAUTEIL_ZURUECK[k]] = w; });
+  const gr = m.floorPlan && MOD_ZURUECK[m.floorPlan.age]; if (gr) o.mod_grundriss = gr;
+  /* „none“ ist beim Partner eine Antwort. Der Kern liest acht Mal „Keine/Nie“ ohne mod_punkte als fehlende Angabe und
+     schaetzt nach dem Alter (rnd-calc.js v3660, gemessen 1967 MFH: 8 Punkte, 36,9 statt 0 Punkte). Deshalb hier ausdruecklich 0. */
+  const modW = Object.keys(o).filter((k) => /^mod_/.test(k)).map((k) => o[k]);
+  if (modW.length && modW.every((w) => w === 'Keine/Nie')) o.mod_punkte = '0';
+  const wfl = Number(q.livingSpace != null ? q.livingSpace : p.livingSpace); if (isFinite(wfl) && wfl > 0) o.wfl = String(wfl);
+  if (p.postalCode) o.plz = String(p.postalCode).slice(0, 10);
+  return o;
+}
+/** Objektangaben einer Homepage-Anfrage ohne Personendaten und ohne Freitext (Anschrift nur PLZ und Ort). */
+function eingabenHomepage(d) {
+  d = d || {};
+  const p = d.property || {}, q = JSON.parse(JSON.stringify(d.requestDetails || {}));
+  if (q.renovation && typeof q.renovation === 'object') delete q.renovation.description;
+  return { property: { type: p.type || null, postalCode: p.postalCode || null, city: p.city || null, country: p.country || null }, requestDetails: q };
+}
+function kernAusPartner(d, kerneOpt) {
+  try {
+    const kerne = kerneOpt || require('./rechenkerne');
+    const objekt = objektAusPartner(d);
+    if (!objekt.baujahr) return { fehlt: 'kein Baujahr' };
+    const k = kernRechnen(kerne, kerne.rndAusObjekt(objekt));
+    k.aus_partner = objekt;
+    k.version = (kerne.herkunft && kerne.herkunft().version) || null;
+    k.gemessen_am = new Date().toISOString();
+    return k;
+  } catch (e) { return { fehlt: 'Kern nicht rechenbar: ' + e.message }; }
+}
+
 /* ── Auswertung (rein, ohne DB) ─────────────────────────────────────────── */
 function median(a) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 function mittel(a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; }
@@ -147,7 +195,7 @@ function faelleBauen(roh) {
     /* Ersteinschaetzung: v6910 · ohne Mittelwert zaehlt die MITTE der Spanne (evalionClient.ergebnisNormal) */
     const n = ev.ergebnisNormal(e) || {};
     const partner = num(n.rnd_jahre);
-    const bj = num(ein.property && ein.property.constructionYear) || num(kEin.baujahr);
+    const bj = num(ein.property && ein.property.constructionYear) || num(tief(ein, 'constructionYear')) || num(kEin.baujahr);   /* v7450 · Homepage: requestDetails */
     return Object.assign(basis, { baujahr: bj, punkte: basis.kernPunkte, partner, partnerBasis: n.rnd_basis || null, spanne: e.finalRangeRUL || null,
       partnerAfa: e.annualDepreciation, technisch: e.technicalMethodResult, punktraster: e.pointGridMethodResult,
       diff: kern != null && partner != null ? kern - partner : null });
@@ -260,10 +308,15 @@ function alsPruefall(faelle) {
 }
 
 /* SQL fuer beide Typen (nur lesend). Ersteinschaetzung: v6900 Vertrag 0.2.0 ohne Mittelwert. */
-const SQL_FAELLE = "SELECT COALESCE(json_agg(json_build_object('typ', CASE WHEN formular = '" + LITE + "' THEN 'ersteinschaetzung' ELSE 'gutachten' END, "
-  + "'nr', request_number, 'zeit', created_at, 'objekt', objekt_id, 'umgebung', umgebung, 'ergebnis', ergebnis, 'eingaben', eingaben, 'kern', kern) ORDER BY created_at), '[]'::json) "
+/* v7450 · dazu die Ersteinschaetzungen der Homepage (homepage_evalion_anfragen, umgebung „homepage“, ohne Objekt) */
+const SQL_FAELLE = "SELECT COALESCE(json_agg(t.f ORDER BY t.zeit), '[]'::json) FROM ("
+  + "SELECT json_build_object('typ', CASE WHEN formular = '" + LITE + "' THEN 'ersteinschaetzung' ELSE 'gutachten' END, "
+  + "'nr', request_number, 'zeit', created_at, 'objekt', objekt_id, 'umgebung', umgebung, 'ergebnis', ergebnis, 'eingaben', eingaben, 'kern', kern) AS f, created_at AS zeit "
   + "FROM gutachter_anfragen WHERE (formular = '" + LITE + "' AND (ergebnis ? 'finalAverageRUL' OR ergebnis ? 'lowerBoundRUL')) "
-  + "OR (formular = '" + VOLL + "' AND ergebnis ? 'gutachten')";
+  + "OR (formular = '" + VOLL + "' AND ergebnis ? 'gutachten') "
+  + "UNION ALL SELECT json_build_object('typ', 'ersteinschaetzung', 'nr', evalion_nr, 'zeit', created_at, 'objekt', NULL, 'umgebung', 'homepage', "
+  + "'ergebnis', ergebnis, 'eingaben', eingaben, 'kern', kern) AS f, created_at AS zeit "
+  + "FROM homepage_evalion_anfragen WHERE ergebnis ? 'finalAverageRUL' OR ergebnis ? 'lowerBoundRUL') t";
 
-module.exports = { SCHWELLE_VORSCHLAG, SCHWELLE_JAHRE, VERFAHREN, SQL_FAELLE, werteGutachten, kernMessen, faelleBauen, auswerten,
+module.exports = { objektAusPartner, eingabenHomepage, kernAusPartner, SCHWELLE_VORSCHLAG, SCHWELLE_JAHRE, VERFAHREN, SQL_FAELLE, werteGutachten, kernMessen, faelleBauen, auswerten,
   vorschlaege, vorschlaegeGutachten, beobachtungenErsteinschaetzung, kachel, alsPruefall, bjGruppe, modGruppe, median, mittel, f1 };

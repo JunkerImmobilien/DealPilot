@@ -162,5 +162,28 @@ pruefe('Werkzeug liest nur (kein UPDATE/INSERT/DELETE, kein Schreiben)', !/\b(UP
 pruefe('Auswertung ändert den Kern nicht (kein Schreiben in Dateien, rnd-calc.js unberührt)', !/writeFile|rnd-calc\.js'/.test(svc));
 pruefe('Admin-UI: Kachel und Eintragen, Buster ab v7040', ui.includes('Kern gegen Gutachten (Maßstab)') && ui.includes("'/gutachten'") && /admin-gutachtenauftraege\.js\?v=v7(0[4-9]\d|[1-9]\d\d)/.test(lies('frontend/admin/index.html')));   /* v7180 · v7090 zog den Buster weiter, Aktualität prüft buster-ebenen */
 
+/* ── v7450 · Homepage-Anfragen durch den Kern ─────────────────────────────── */
+{
+  const N = 'none', alle = (w) => ({ roof: w, outsideInsulation: w, windowsAndExternalDoors: w, heatingSystem: w, interior: w, bathroom: w, technicalEquipment: w, floorPlan: { age: w } });
+  const anfrage = (m) => ({ property: { type: 'apartmentBuilding', streetName: 'Musterweg', streetNumber: '1', postalCode: '33613', city: 'Musterstadt' },
+    requester: { firstName: 'Erika', lastName: 'Muster', email: 'muster@example.test' }, owner: { lastName: 'Muster' }, agreement: { acceptTerms: true },
+    requestDetails: { constructionYear: 1967, modernizations: m, renovation: { hasRenovations: 'no', description: 'Freitext Muster' } } });
+  const o = RA.objektAusPartner(anfrage(Object.assign(alle(N), { roof: 'fiveYears', bathroom: 'tenToFifteenYears', heatingSystem: 'fifteenToTwentyYears' })));
+  pruefe('Homepage: Partnerformat → Objekt (Baujahr, MFH, Stufen wie gutachterpartner-abbildung.js)', o.baujahr === '1967' && o.objart === 'MFH'
+    && o.mod_dach === '< 5 Jahre' && o.mod_baeder === '10 - 20 Jahre' && o.mod_heizung === '10 - 20 Jahre' && o.mod_fenster === 'Keine/Nie' && o.mod_punkte === undefined);
+  const k0 = RA.kernAusPartner(anfrage(alle(N))), kLeer = RA.kernAusPartner(anfrage({})), kNeu = RA.kernAusPartner(anfrage(alle('fiveYears')));
+  pruefe('Homepage: achtmal „none“ = 0 Punkte (Antwort), nicht die Schätzung nach dem Alter', k0.eingabe && k0.eingabe.modPoints === 0 && kLeer.eingabe && kLeer.eingabe.modPoints > 0);
+  pruefe('Homepage: RND steigt mit der Modernisierung (none < leer/geschätzt < alles neu)', k0.final_rnd < kLeer.final_rnd && kLeer.final_rnd < kNeu.final_rnd);
+  pruefe('Homepage: ohne Baujahr kein Kernwert, nur Grund', RA.kernAusPartner({ requestDetails: { modernizations: {} } }).fehlt === 'kein Baujahr');
+  const ein = JSON.stringify(RA.eingabenHomepage(anfrage(alle(N))));
+  pruefe('Homepage: gespeicherte Angaben ohne Personendaten, Straße und Freitext', !/Erika|example\.test|Musterweg|Freitext|requester|owner|agreement/.test(ein) && /33613/.test(ein));
+  const f = RA.faelleBauen([{ typ: 'ersteinschaetzung', umgebung: 'homepage', ergebnis: { lowerBoundRUL: 20, upperBoundRUL: 24 }, eingaben: RA.eingabenHomepage(anfrage(alle(N))), kern: k0 }])[0];
+  pruefe('Homepage: Fall im Abgleich (Baujahr aus requestDetails, Mitte der Spanne, Differenz)', f.baujahr === 1967 && f.partner === 22 && Math.abs(f.diff - (k0.final_rnd - 22)) < 1e-9);
+  pruefe('Homepage: Abfrage liest beide Tabellen', /homepage_evalion_anfragen/.test(RA.SQL_FAELLE) && /gutachter_anfragen/.test(RA.SQL_FAELLE));
+  const hp = fs.readFileSync(pfad.join(WURZEL, 'backend/src/services/homepageEvalion.js'), 'utf8');
+  pruefe('Homepage: Durchreiche speichert eingaben, ergebnis, kern (Migration 154)', /kernAusPartner\(d\)/.test(hp) && /eingaben = \$5::jsonb, ergebnis = \$6::jsonb, kern = \$7::jsonb/.test(hp)
+    && fs.existsSync(pfad.join(WURZEL, 'backend/migrations/154_homepage_evalion_kern.sql')));
+}
+
 console.log('\n' + gruen + ' von ' + (gruen + rot) + ' Punkten grün');
 process.exit(rot ? 1 : 0);

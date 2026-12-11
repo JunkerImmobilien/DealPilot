@@ -25,7 +25,9 @@
   var A = function () { return window.DpGutachterAbbildung; };
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var MARKE = 'gutachten.org';
-  var LOGO = 'img/partner/gutachten-org.svg?v=v3580';
+  /* gp-logo-3 · Marcel 11.12.2026: „im modal oben … das aus der datei nehmen“: das Fachpartner-Banner aus der Vorlage von
+     gutachten.org (Grau-Grün, wie der Knopf H) statt des Website-Logos. */
+  var LOGO = 'img/partner/gutachten-org-fachpartner.svg?v=gp-logo-3';
   var _status = null, _statusLaeuft = null;
   var st = null;   /* Zustand des offenen Fensters */
 
@@ -157,8 +159,8 @@
       '#gp-overlay .gp-marke{font:700 17px "Space Grotesk","Inter",system-ui,sans-serif;color:#fff;letter-spacing:.3px}',
       '#gp-overlay .gp-marke b{color:var(--wl-e8cc7a, #E8CC7A);font-weight:700}',
       '#gp-overlay .gp-tag{margin-left:auto;font:700 10px "JetBrains Mono",monospace;letter-spacing:2px;color:var(--wl-c9a84c, #C9A84C)}',
-      '#gp-overlay .gp-logo{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:5px 9px}',
-      '#gp-overlay .gp-logo img{height:15px;width:auto;display:block}',
+      '#gp-overlay .gp-logo{display:inline-flex;align-items:center;background:none;border-radius:6px;padding:0;overflow:hidden}',
+      '#gp-overlay .gp-logo img{height:34px;width:auto;display:block}',
       'html:not(#gp-nie) #gp-overlay .gp-brand .gp-x{position:relative;background:#17130d !important;border:1.5px solid var(--wl-e8cc7a, #E8CC7A) !important;color:var(--wl-e8cc7a, #E8CC7A) !important;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer}',
       'html:not(#gp-nie) #gp-overlay .gp-brand .gp-x:hover{background:var(--wl-c9a84c, #C9A84C) !important;color:#1a1508 !important}',
       '#gp-overlay .gp-brand .gp-x::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,44px);height:max(100%,44px)}',
