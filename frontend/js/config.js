@@ -1058,6 +1058,10 @@ window.DealPilotConfig = (function() {
        nicht). Seit 01.01.2024 liegen beide Saetze an der Obergrenze des
        Korridors (nachgeprueft 06.12.2026 fuer 2027: unveraendert). Die Rendite steht als Gegenprobe daneben. */
     beleihungswert: {
+      /* Marcel 11.12.2026: „kannst du die pdfs ohne belwertv ausgeben?“ (Beispielbericht 344.000 € = 47 % des
+         Verkehrswerts kann so nicht passen, die Rechnung wird überarbeitet). false = kein BelWertV-Abschnitt und kein
+         Satz dazu in Marktbericht-PDF und Bankunterlage. Wieder true, wenn der Kern nachgeprüft ist. */
+      imPdf: false,
       mindestzins: {
         wohnen_pct: 5.5, gewerbe_pct: 6.5, gueltig_ab: '01.01.2024',
         quelle: 'BaFin, Bekanntgabe der Mindestkapitalisierungszinssätze nach § 12 Abs. 4 BelWertV',
