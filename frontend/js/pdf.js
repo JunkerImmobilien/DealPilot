@@ -778,6 +778,9 @@ function pN(n, d) { d = d || 1; var x = _pfZahl(n); return isNaN(x) ? '-' : x.to
        Detail- oder Einheiten-Modus rechnete (Fund 9). Jetzt der Modus, der
        wirklich rechnet (MietEntwicklung.getMode). */
 window._dpPdfJahr1 = function (lang) {
+  /* ic-pruef-1 · im Bestand rechnet die Spalte mit der Zeile des laufenden Jahres (State.kpis.heute, v3314a) - dann heißt sie wie in
+     der App „Heute (Jahr)“. Bis hier stand „Jahr 1 (2025)“ über den Werten von 2026. */
+  try { var _h = window.State && State.kpis && State.kpis.heute; if (_h && _h.jahr) return 'Heute (' + _h.jahr + ')'; } catch (eH) {}
   var c = null;
   try { c = window.State && State.cfRows && State.cfRows[0] ? Number(State.cfRows[0].cal) : null; } catch (e) {}
   var j = new Date().getFullYear();
