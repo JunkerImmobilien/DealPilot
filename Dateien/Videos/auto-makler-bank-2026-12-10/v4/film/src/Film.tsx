@@ -66,7 +66,7 @@ const ROT = '#B8625C', GOLD = '#b8932f';
 const KQ = (ab: number): ZahlKarte => ({ ab, k: 'ERSTEINSCHÄTZUNG', z: <><span style={{ color: ROT }}>30</span> <span style={{ fontSize: '0.54em' }}>KRITISCH</span></>,
   t: 'Rendite 4,0 % statt 6 % Ziel', zl: 'Cashflow bei 80 % Finanzierung', zw: <span style={{ color: ROT }}>−1.059 €</span> });
 const KN = (ab: number): ZahlKarte => ({ ab, k: 'ZIELKAUFPREIS · 6 % BRUTTO', z: <span style={{ color: GOLD }}>852.000 €</span>,
-  t: 'Miete 4.260 € im Monat, Wohnung 5 neu vermietet', zl: 'Cashflow null erst bei', zw: '966.000 €' });
+  t: 'Miete 4.260 € im Monat, Wohnung 5 neu vermietet' }); // Marcel 11.12.: Zeile „Cashflow null erst bei 966.000 €“ raus
 const K_Q1: [number, number][] = [[0, 0]];
 const K_Q2: [number, number][] = [[0, 0], [40, 0], [80, 1180]];
 const BANKZEIT = { aufteil: 7.0, pille: 17.6 };

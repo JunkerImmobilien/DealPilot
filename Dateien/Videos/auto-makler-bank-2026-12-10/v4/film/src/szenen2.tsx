@@ -249,7 +249,7 @@ export const Reaktion: React.FC<{ p: Platz }> = ({ p }) => {
 // v3b: fuss = Pille unter dem Telefon (z. B. die ganze Spanne der Marktpreisindikation)
 /* v5 · Fassung 2 (Marcel 11.12.2026 „nimm b“, Vorschau vorschau-v5.html ?v=2): die echte Ansicht im Telefon wird abgedunkelt,
    davor eine große Karte mit den drei Zahlen des Moments. Sie bewegt sich mit dem Telefon (gleiche Verschiebung wie die Ansicht). */
-export type ZahlKarte = { ab: number; k: string; z: React.ReactNode; t: string; zl: string; zw: React.ReactNode };
+export type ZahlKarte = { ab: number; k: string; z: React.ReactNode; t: string; zl?: string; zw?: React.ReactNode };
 const KarteGross: React.FC<{ c: ZahlKarte; f: number }> = ({ c, f }) => {
   const T = useTelefon(); const u = T.PB / 860;
   return (
@@ -258,10 +258,10 @@ const KarteGross: React.FC<{ c: ZahlKarte; f: number }> = ({ c, f }) => {
       <div style={{ fontFamily: F.mono, fontSize: 26 * u, letterSpacing: 3.5 * u, color: '#8a7a4c' }}>{c.k}</div>
       <div style={{ fontFamily: F.display, fontWeight: 700, fontSize: 118 * u, lineHeight: 1.05, margin: `${14 * u}px 0 ${6 * u}px` }}>{c.z}</div>
       <div style={{ fontFamily: F.body, fontSize: 37 * u, lineHeight: 1.35, color: '#2b2b2b' }}>{c.t}</div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 20 * u, borderTop: `2px solid #e5dcc4`, paddingTop: 24 * u, marginTop: 28 * u }}>
+      {c.zl && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 20 * u, borderTop: `2px solid #e5dcc4`, paddingTop: 24 * u, marginTop: 28 * u }}>
         <span style={{ fontFamily: F.body, fontSize: 33 * u, color: '#444' }}>{c.zl}</span>
         <b style={{ fontFamily: F.display, fontSize: 62 * u, whiteSpace: 'nowrap' }}>{c.zw}</b>
-      </div>
+      </div>}
     </div>
   );
 };
