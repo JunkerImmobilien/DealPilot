@@ -44,6 +44,20 @@
     return _statusLaeuft;
   }
 
+  /* gp-logo-2 · Stil des Partnerknopfs (Variante H), Statusfarben bleiben unberührt */
+  var ZEICHEN = 'img/partner/gutachten-org-zeichen.svg?v=gp-logo-2';
+  function knopfStil() {
+    if (el('gp-knopf-stil')) return;
+    var st = document.createElement('style'); st.id = 'gp-knopf-stil';
+    st.textContent = '#afa-eigen-box button.gp-knopf{display:inline-flex!important;align-items:stretch!important;padding:0!important;border:0!important;border-radius:6px!important;overflow:hidden;cursor:pointer;background:#fff!important;box-shadow:inset 0 0 0 1px #cfd6d4!important;text-align:left;font-family:Inter,sans-serif;min-height:0!important;transition:transform .12s,box-shadow .12s}'
+      + '#afa-eigen-box button.gp-knopf:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 0 0 1px #9fb0ad,0 3px 10px rgba(0,0,0,.12)!important}'
+      + '#afa-eigen-box button.gp-knopf:disabled{opacity:.55;cursor:not-allowed}'
+      + '#afa-eigen-box .gp-zeichen{width:38px;height:38px;flex:0 0 auto;display:block}#afa-eigen-box .gp-zeichen img{width:38px;height:38px;display:block}'
+      + '#afa-eigen-box .gp-txt{display:flex;flex-direction:column;justify-content:center;padding:0 13px 0 10px;line-height:1.15;color:#40524F!important}'
+      + '#afa-eigen-box .gp-txt b{font-size:12.5px;font-weight:700;color:#40524F!important}#afa-eigen-box .gp-txt span{font-size:12px;color:#40524F!important}';
+    document.head.appendChild(st);
+  }
+
   /* ── Knoepfe in die RND-Box (js/afa-eigen.js) ───────────────────── */
   function einbauen() {
     var reihe = document.querySelector('#afa-eigen-box .afa-rnd-knoepfe');
@@ -55,15 +69,14 @@
     window.DpVorschau.frei('gutachten_org').then(function (frei) { return frei ? status() : null; }).then(function (s) {
       if (!s || !s.freigeschaltet || el('gp-lite')) return;
       var titel = s.konfiguriert ? '' : 'Die Anbindung an ' + MARKE + ' ist noch nicht eingerichtet.';
-      /* gp-logo-1 · Marcel 11.12.2026: „kannst du bei den Buttons das Gutachten.org logo nehmen“. Statt „(gutachten.org)“
-         das offizielle Logo (dunkel, #0F172A) in einem weissen Feld, damit es auf hellen und dunklen Knoepfen lesbar ist.
-         Der volle Name bleibt als aria-label und title. */
-      [['gp-lite', 'Ersteinschätzung', 'lite'], ['gp-voll', 'Gutachten beauftragen', 'voll']].forEach(function (k) {
+      /* gp-logo-2 · Marcel 11.12.2026: „vlt ist auch das eckige logo der button. mit anfrage und beauftragung“, aus der Demo
+         „H ist super“. Der ganze Knopf ist das Partnerzeichen: links das Haus-Zeichen (Vorlage von gutachten.org, Grau-Grün),
+         rechts „Gutachten.org“ und die Handlung. Eigene Klasse statt .btn (.sec button:not(…) setzt sonst Grund und Rand). */
+      knopfStil();
+      [['gp-lite', 'Ersteinschätzung anfragen', 'lite'], ['gp-voll', 'Gutachten beauftragen', 'voll']].forEach(function (k) {
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn btn-outline btn-sm dpv-frei'; b.id = k[0]; b.setAttribute('data-vorschau', 'gutachten_org');
-        b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.gap = '7px';
-        b.innerHTML = '<span>' + k[1] + '</span><span class="gp-knopf-logo" style="display:inline-flex;align-items:center;background:#fff;border-radius:4px;padding:3px 6px;line-height:0">'
-          + '<img src="' + LOGO + '" alt="" style="height:10px;width:auto;display:block"></span>';
+        b.type = 'button'; b.className = 'btn-clean gp-knopf dpv-frei'; b.id = k[0]; b.setAttribute('data-vorschau', 'gutachten_org');
+        b.innerHTML = '<span class="gp-zeichen"><img src="' + ZEICHEN + '" alt=""></span><span class="gp-txt"><b>Gutachten.org</b><span>' + k[1] + '</span></span>';
         b.setAttribute('aria-label', k[1] + ' (' + MARKE + ')'); b.title = k[1] + ' über ' + MARKE;
         if (!s.konfiguriert) { b.disabled = true; b.title = titel; }
         b.onclick = function () { oeffnen(k[2]); };
