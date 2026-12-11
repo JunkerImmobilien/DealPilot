@@ -520,7 +520,9 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
     <p>Exposé, Darlehensvertrag, Marktbericht, Energieausweis, Grundbuch, Wirtschaftsplan, Mieterliste und Objektfotos.
       DealPilot liest alles aus, setzt jeden Wert an seine Stelle, rechnet den Score und legt dir am Ende das Investment-PDF hin.</p></div>
   <div class="n6-zaehler" aria-hidden="true"></div>
-  <div class="n6-sb-buehne"><div class="n6-ablage"></div><div class="n6-erg-pdf"></div><div class="n6-karte"></div></div>
+  <!-- landing-start-5 · Marcel 11.12.2026: „die animation sollte bleiben, das pdf darunter klein als link“. Ohne .n6-erg-pdf
+       bleibt die Bühne bei den Unterlagen (landing-faecher.js ergebnisAn läuft ohne Platz leer), das PDF nur über den Satz darunter. -->
+  <div class="n6-sb-buehne"><div class="n6-ablage"></div><div class="n6-karte"></div></div>
   <p class="n6-sb-stand" aria-live="polite"></p>
   <p class="n6-erg-satz">Score, Rendite, Finanzierung, Steuer und Wert auf wenigen Seiten: <a data-erg-pdf href="medien/beispiele/beispiel-investment-case.pdf" target="_blank" rel="noopener">das ganze Beispiel als PDF ansehen →</a></p>
   <div class="n6-sb-fuss"><span class="n6-bu">Beispiel: das Mehrfamilienhaus aus dem Investment-PDF, mit veränderten Werten. Nach jeder Unterlage rechnet der Rechenkern von DealPilot neu, der Score startet ab 70 % der 24 Kennzahlen. Gewichtung nach dem Profil Lage-Fokus.</span>
