@@ -152,11 +152,18 @@ async function zahlungMerken(query, rid, d) {
 
 /* Vereinbarung beim vollstaendigen Gutachten: Vorgabe Zahlung nach Erhalt (Rechnung an Junker Solution), v6980 Vorkasse waehlbar */
 const BESICHTIGUNG_PARTNER = { keine: 'none', aussen: 'onSiteInspection', innen_aussen: 'interiorExteriorOnSiteInspection' };
+/* Partnercode zum Kundencode (DEALPILOT5 -> Junker5), sonst null. Unbekannte Codes gehen nie an den Partner. */
+function partnerRabattcode(auswahl) {
+  const roh = String((auswahl && auswahl.rabattcode) || '').trim().toUpperCase();
+  const c = roh ? preisliste().codes[roh] : null;
+  return c && c.partner_code ? c.partner_code : null;
+}
 function vereinbarungFuerPartner(auswahl) {
   const b = BESICHTIGUNG_PARTNER[(auswahl && auswahl.besichtigung) || 'keine'] || 'none';
-  return { desiredProducts: 'noAssessment', paymentType: ZAHLARTEN[zahlartPruefen(auswahl)], addonService: b, taxPlausibilityCheckService: 'none',
+  const pc = partnerRabattcode(auswahl);
+  return Object.assign({ desiredProducts: 'noAssessment', paymentType: ZAHLARTEN[zahlartPruefen(auswahl)], addonService: b, taxPlausibilityCheckService: 'none',
     leadSource: 'other', leadSourceDetails: 'DealPilot', acceptPrivacy: true, acceptTerms: true, acceptServiceWithdrawalTerms: true,
-    generalComments: (auswahl && auswahl.express ? 'Expresszuschlag beauftragt (Fertigstellung binnen einer Woche). ' : '') + 'Beauftragt über Junker Immobilien (DealPilot).' };
+    generalComments: (auswahl && auswahl.express ? 'Expresszuschlag beauftragt (Fertigstellung binnen einer Woche). ' : '') + 'Beauftragt über Junker Immobilien (DealPilot).' }, pc ? { discountCode: pc } : {});
 }
 
 /* Mail an Marcel. Nie echte Mails von Staging: dort nur an reservierte Testadressen. */
@@ -190,6 +197,6 @@ async function benachrichtigen(auftrag) {
   } catch (e) { return { status: 'fehler', an, fehler: e.message }; }
 }
 
-module.exports = { preisliste, beauftragungAktiv, preisBerechnen, auftraggeber, requesterFuerPartner, vereinbarungFuerPartner, BESICHTIGUNG_PARTNER,
+module.exports = { preisliste, beauftragungAktiv, preisBerechnen, auftraggeber, requesterFuerPartner, vereinbarungFuerPartner, partnerRabattcode, BESICHTIGUNG_PARTNER,
   ZAHLARTEN, vorkasseAktiv, zahlartPruefen, requesterKunde, zahlungsStand, NACH_ZAHLUNG, zahlungFortschreiben, zahlungMerken,
   benachrichtigen, istTestadresse, istStaging, mailEmpfaenger };

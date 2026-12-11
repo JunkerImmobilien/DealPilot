@@ -37,7 +37,9 @@ const VORLAEUFIG = {
   mengenrabatt: [{ ab: 25, pct: 20 }, { ab: 10, pct: 15 }, { ab: 5, pct: 10 }],
   /* Rabattcodes (Marcel 16.11.2026). Gross-/Kleinschreibung egal. Nicht mit Mengenrabatt kombiniert:
      der hoehere gilt (vorlaeufig, Marcel kann anders entscheiden). */
-  codes: { JUNKER5: { pct: 5, text: 'Rabattcode Junker5' } },
+  /* Marcel 11.12.2026: der Kunde gibt DEALPILOT5 ein (Junker5 nimmt DealPilot nicht mehr an), an den Partner geht
+     im Feld agreement.discountCode der Partnercode Junker5 (partner_code). Die Zuordnung steht nur hier im Backend. */
+  codes: { DEALPILOT5: { pct: 5, text: 'Rabattcode DealPilot5', partner_code: 'Junker5' } },
   /* Bezug des Rabatts: Honorar = Grundpreis + Zubuchungen (Seite sagt es nicht eindeutig — Rueckfrage an Marcel) */
   rabatt_bezug: 'Honorar einschließlich Zubuchungen',
   zahlung: 'Zahlung auf Rechnung nach Erhalt des Gutachtens.',

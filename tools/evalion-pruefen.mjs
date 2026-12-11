@@ -160,7 +160,7 @@ const BEWUSST_LEER = {
   'agreement.generalComments': 'Freitext', 'requester.acceptPrivacy': 'Zustimmung nur durch den Nutzer', 'requester.acceptTerms': 'Zustimmung nur durch den Nutzer',
   /* v6900 · neu in Revision 2026-12-01.2 */
   'files': 'Datei wählt der Nutzer', 'frontViewPhoto': 'Foto wählt der Nutzer', 'agreement.acceptOffer': 'Vereinbarung setzt das Backend (Zustimmung des Nutzers im Bestellschritt)',
-  'agreement.acceptInitialAssessmentMarketingConsent': 'Werbeeinwilligung nie vorbelegt', 'agreement.discountCode': 'Rabatt rechnet Junker Immobilien selbst (Rabattcode im Bestellschritt)'
+  'agreement.acceptInitialAssessmentMarketingConsent': 'Werbeeinwilligung nie vorbelegt', 'agreement.discountCode': 'Partnercode setzt das Backend aus dem Kundencode (DEALPILOT5 → Junker5)'
 };
 const OBJ_TEST = { objart: 'MFH', str: 'Ravensberger Weg', hnr: '38', plz: '33719', ort: 'Bielefeld', baujahr: '1978', wfl: '606', einheiten: '8', nhk_geschosse: '1',
   nhk_dach: '3', eq_floor: 'TEPPICH_LAMINAT', eq_windows: 'ZWEIFACHVERGLASUNG', eq_roof: 'DACHPFANNEN', eq_heating: 'ZENTRALHEIZUNG', eq_bath: 'MIT_FENSTER',
@@ -301,11 +301,15 @@ pruefe('Preisstufen an allen Grenzen (150/151 … 2500/2501, Dezimalfläche)', f
 pruefe('Fläche fehlt → kein Preis', GA.preisBerechnen({}).fehler === 'flaeche_fehlt' && GA.preisBerechnen({ flaeche: 0 }).fehler === 'flaeche_fehlt');
 const z1 = GA.preisBerechnen({ flaeche: 120, besichtigung: 'aussen' }), z2 = GA.preisBerechnen({ flaeche: 120, besichtigung: 'innen_aussen', express: true });
 pruefe('Zubuchungen: Außen +199, Innen+Außen +499, Express +299', z1.endpreis === 1150 && z2.endpreis === 951 + 499 + 299 && GA.preisBerechnen({ flaeche: 120, besichtigung: 'quatsch' }).endpreis === 951, z1.endpreis + ' / ' + z2.endpreis);
-const j5 = GA.preisBerechnen({ flaeche: 200, besichtigung: 'aussen', rabattcode: ' junker5 ' });
-pruefe('Junker5: −5 % auf das Honorar (Groß-/Kleinschreibung egal)', j5.rabatt && j5.rabatt.pct === 5 && j5.rabatt.betrag === 63.45 && j5.endpreis === 1205.55, JSON.stringify(j5.rabatt) + ' ' + j5.endpreis);
+const j5 = GA.preisBerechnen({ flaeche: 200, besichtigung: 'aussen', rabattcode: ' dealpilot5 ' });
+pruefe('DealPilot5: −5 % auf das Honorar (Groß-/Kleinschreibung egal)', j5.rabatt && j5.rabatt.pct === 5 && j5.rabatt.betrag === 63.45 && j5.endpreis === 1205.55, JSON.stringify(j5.rabatt) + ' ' + j5.endpreis);
 const uc = GA.preisBerechnen({ flaeche: 200, rabattcode: 'GRATIS100' });
 pruefe('ungültiger Code: freundliche Meldung, normaler Preis', uc.code_ungueltig === true && /nicht bekannt/.test(uc.code_text) && uc.endpreis === 1070 && !uc.rabatt);
-const mg = GA.preisBerechnen({ flaeche: 200, rabattcode: 'Junker5', anzahl: 10 });
+const jk = GA.preisBerechnen({ flaeche: 200, rabattcode: 'Junker5' });
+pruefe('Junker5 gibt der Kunde nicht ein (Partnercode, Marcel 11.12.)', jk.code_ungueltig === true && !jk.rabatt);
+const vbDp = GA.vereinbarungFuerPartner({ rabattcode: 'DealPilot5' }), vbOhne = GA.vereinbarungFuerPartner({}), vbFalsch = GA.vereinbarungFuerPartner({ rabattcode: 'GRATIS100' }), vbJ = GA.vereinbarungFuerPartner({ rabattcode: 'junker5' });
+pruefe('Partner bekommt discountCode Junker5 nur bei DealPilot5', vbDp.discountCode === 'Junker5' && !('discountCode' in vbOhne) && !('discountCode' in vbFalsch) && !('discountCode' in vbJ), JSON.stringify([vbDp.discountCode, vbOhne.discountCode, vbFalsch.discountCode, vbJ.discountCode]));
+const mg = GA.preisBerechnen({ flaeche: 200, rabattcode: 'DealPilot5', anzahl: 10 });
 pruefe('Mengenrabatt ab 5/10/25 → 10/15/20 %, nicht kombiniert (höherer gilt)', mg.rabatt.art === 'menge' && mg.rabatt.pct === 15 && mg.code_nicht_kombiniert === true
   && GA.preisBerechnen({ flaeche: 200, anzahl: 4 }).rabatt === null && GA.preisBerechnen({ flaeche: 200, anzahl: 25 }).rabatt.pct === 20);
 const envAlt = {}; const AG = { FIRMA: 'Muster Solution (Test)', VORNAME: 'Max', NACHNAME: 'Muster', STRASSE: 'Musterweg', HNR: '1', PLZ: '12345', ORT: 'Musterstadt', EMAIL: 'auftrag@muster.test', TELEFON: '+49 000 000' };
