@@ -178,7 +178,9 @@ function liteZuDirekt(data, idem) {
   const det = { constructionYear: p.constructionYear };
   if (d.modernizations) det.modernizations = d.modernizations;
   if (d.renovation) det.renovation = d.renovation;
-  return { idempotencyKey: idem, requester: rq, property: pr, requestDetails: det };
+  /* hp-evalion-2 · Marcel 11.12.2026: Vertrag 1.2.0 kennt automaticRequestEmails. false = keine automatische Mail des
+     Partners an Junker Solution (Ergebnis, Folge-Mails). Das Ergebnis steht in DealPilot, die Mail kam doppelt. */
+  return { automaticRequestEmails: false, idempotencyKey: idem, requester: rq, property: pr, requestDetails: det };
 }
 /** Fehlerpfad der Direct-API -> Pfad im Lite-Formular */
 function pfadVonDirekt(p) {
@@ -233,8 +235,9 @@ const P = '/api/v1/partner';
 const enc = encodeURIComponent;
 const api = {
   formular: (formType, ifNoneMatch) => aufruf('GET', P + '/forms/' + enc(formType), { ifNoneMatch }),
-  anlegen: (formType, data, idem, version) => aufruf('POST', P + '/requests',
-    { json: { form: Object.assign({ type: formType }, version ? { version } : {}), data: data || {} }, idempotencyKey: idem }),
+  /* hp-evalion-2 · mails === false setzt automaticRequestEmails:false (Vertrag 1.2.0, nur beim Anlegen, danach unveraenderlich) */
+  anlegen: (formType, data, idem, version, mails) => aufruf('POST', P + '/requests',
+    { json: Object.assign(mails === false ? { automaticRequestEmails: false } : {}, { form: Object.assign({ type: formType }, version ? { version } : {}), data: data || {} }), idempotencyKey: idem }),
   lesen: (id) => aufruf('GET', P + '/requests/' + enc(id)),
   aendern: (id, data, etag) => aufruf('PATCH', P + '/requests/' + enc(id), { mergePatch: { data: data || {} }, ifMatch: etag }),
   dateiHochladen: (id, etag, felder, datei, idem) => aufruf('POST', P + '/requests/' + enc(id) + '/files',

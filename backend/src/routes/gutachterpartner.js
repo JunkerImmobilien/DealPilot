@@ -387,7 +387,8 @@ router.post('/anfragen', async (req, res, next) => {
     }
     const data = mitAuftraggeber(b.art, b.data && typeof b.data === 'object' && !Array.isArray(b.data) ? b.data : {}, b.auswahl);
     if (b.art === 'lite' && b.absenden === true && ev.liteWegDirekt()) return liteDirekt(req, res, objekt, data);
-    const r = await ev.api.anlegen(formType, data, ev.idemSchluessel('dp-anlegen'));
+    /* hp-evalion-2 · Ersteinschaetzung (lite) ohne automatische Mails des Partners, das Gutachten (voll) braucht sie (Zahlung, Termine) */
+    const r = await ev.api.anlegen(formType, data, ev.idemSchluessel('dp-anlegen'), undefined, b.art === 'lite' ? false : undefined);
     await protokoll(req.user.id, 'anlegen', r, r.body && r.body.data && r.body.data.requestId);
     if (!r.ok) return fehler(res, r);
     const d = r.body.data;
