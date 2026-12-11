@@ -197,8 +197,9 @@ const leer = RND.calcTechnisch(28, 80, {}, null, null);
 pruef('ohne Angabe = Basis 52', leer.restnutzungsdauer, 52);
 pruef('unbewertet wird ausgewiesen', leer.anteil_unbewertet_pct, 100);
 
-/* c) Der Deckel 0,90 x GND */
-const hoch = RND.calcTechnisch(5, 80, alleGrade('gehoben'), null, null);
+/* c) Der Deckel 0,90 x GND, nie unter GND - Alter (v7470, wie Anlage 2 seit v2974) */
+pruef('junges Haus: Deckel kuerzt nicht unter GND - Alter (Alter 5 -> 75)', RND.calcTechnisch(5, 80, alleGrade('gehoben'), null, null).restnutzungsdauer, 75);
+const hoch = RND.calcTechnisch(20, 80, alleGrade('gehoben'), null, null);
 if (hoch.restnutzungsdauer > 80 * 0.90 + 0.01) {
   fehler++; console.log('  FEHLT  Deckel 0,90 x GND greift nicht: ' + hoch.restnutzungsdauer);
 } else console.log('  ok     Deckel 0,90 x GND = ' + hoch.restnutzungsdauer + ' (max 72)');

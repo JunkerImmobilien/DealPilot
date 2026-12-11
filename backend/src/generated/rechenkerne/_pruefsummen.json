@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-12-10T14:24:37.999Z",
+ "erzeugt_am": "2026-12-11T15:07:15.389Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",
@@ -35,18 +35,18 @@
   "dealscore2.js": "5bab795044d9e38d2b0b08810ba7637d9df3566d86632be90094c13d04425403",
   "modernisierung-herkunft.js": "840050cf122a1e28ae7c5638ffa45609b9432f7548c89f66f5d6e7628827bf26",
   "rnd-gnd-table.js": "ed1df0eab13887a1c971f26e129924063b2665e0d33d249843c11f9cac206fb0",
-  "rnd-calc.js": "d85d19e34d5d013911e77457a8873de445a50b2c3222ad67f68ca3157b4ea808",
+  "rnd-calc.js": "77c181148682a1b54dc4a749468add9742c01b183b4d4df02028cc4a3e1a6ec0",
   "gnotkg.js": "d439b1cf178a7fa5c55a1428fb62ca90de5267d6aec0d9eb7ab9dc2ec152c83e",
   "eigennutzer-kern.js": "3bcc551338f8abebd06a249a47b28c4b919b4361be94c6d538de53cc25a16c5f",
   "schwellen.js": "fca22be953f6fb84a331ba152a75018cefeb5f9e28eda1988ddb8f4fa6c948fe",
   "lage-profil.js": "504efbb5b9bdbf60125e4619713c4806b96d1470432d4ddb8feab473f87da9eb",
   "qc-score-weg.js": "edd456d6775cd6226e0cea21df833d9a450d6fc7f041ff4b16e0f33b65050eed",
-  "mietpotenzial-kern.js": "53522487a59e0cfdf84f15644d87f6a1b90cce0ed7f280576ad6d71ad1f8be98",
-  "qc-auswertung.js": "ce97da0dd55f47789f1cb2ccdacbd62ef2ac27c8b7173c045c31e78e4cedea5a",
-  "marktbericht-profi-daten.js": "c0e43d14536c7d1bf84c9eb17bbd3654b22f26820ac7a90b364e607909b4aa0d",
+  "mietpotenzial-kern.js": "4861e10d1385c42b6e84510bfd6a2aa7a616a0f4421d72ad444f3e7cac5b73c7",
+  "qc-auswertung.js": "a30a432666c0dfcc9311bb9ca72b0d30fb38afdc283c46e5415b4d8630508ca1",
+  "marktbericht-profi-daten.js": "1aa6f344d5a28c65ee6b99a43f760f0d079ddb89a613b3046047fde79ba98a57",
   "ueberfuehrung-kern.js": "b1803dc3e692068006b4f95a801821ddbb04bdd13503110312696f2b592b7a23",
   "hilfe-suche-kern.js": "e3a09ac22bda38322aaed5784cc18a5e2159ba5eed942a39101109e0d3f42fc0",
-  "hausgeld-engine.js": "0d43a99eb15a12cd92e3dc87726b0a4704029995e39237083e1c9640e00d01ba",
+  "hausgeld-engine.js": "1cb203ccfccc49e092a6763c244675925176de84d0b93b2fbd39f3ef7c7e2018",
   "bwk-profil.js": "a6c2daa93ece3f93cb81dc77804c092b287a76745199492ecb0043b5ef2d6f35"
  },
  "daten": {

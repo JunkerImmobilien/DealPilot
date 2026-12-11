@@ -489,7 +489,9 @@
     let rnd = rndBasis - abzugVeraltet + aufschlagStandard + aufschlagErneuert + aufschlagGehoben;
     /* v2074: Obergrenze 0,90 x GND - was eine Kernsanierung nach
        Anlage 2 nicht erreicht, erreicht ein Gebaeude ohne sie nicht. */
-    const technischMax = gnd * 0.90;
+    /* v7470 · Wie der Deckel der Anlage 2 (v2974): er begrenzt die Streckung, er kuerzt nie unter
+       GND - Alter. Bj 2020, GND 80: 72 statt 74 J. (gefunden beim Abgleich mit dem Homepage-Kern 11.12.2026). */
+    const technischMax = Math.max(gnd * 0.90, gnd - (Number.isFinite(alter) ? alter : gnd));
     const gedeckelt = rnd > technischMax;
     rnd = Math.max(0, Math.min(rnd, technischMax, gnd));
 
