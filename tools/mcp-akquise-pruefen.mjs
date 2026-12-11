@@ -597,10 +597,26 @@ ok(!ohneStrich(T.replace('Euro.', 'Euro – ')), 'Gegenprobe: „–“ im Schre
   const an1 = V.antwort('akquise_expose', JSON.parse(JSON.stringify(r1)), {});
   ok(/^## Unterlagen geprüft/.test(an1.content[0].text) && an1.structuredContent.vorgang === r1.vorgang && an1.content.length === 2,
     'v7390 Antwort von akquise_expose: Text „Unterlagen geprüft“, danach das JSON, structuredContent für die Ansicht');
-  ok(V.ANSICHT_FUER.akquise_expose === UL.UI_URI && /unterlagen-v7390\.html$/.test(UL.UI_URI) && V.ressourceLesen(UL.UI_URI, 'https://app.test'),
+  ok(V.ANSICHT_FUER.akquise_expose === UL.UI_URI && /unterlagen-v7450\.html$/.test(UL.UI_URI) && V.ressourceLesen(UL.UI_URI, 'https://app.test'),
     'v7390 neue Ressource ' + UL.UI_URI + ' an akquise_expose, lesbar');
   ok(/Ansicht „Unterlagen geprüft“ zeigt offene Risiken/.test(r1.hinweis) && sauberKunde(UL.markdown(Object.assign({}, r1, { hinweis: '' }))),
     'v7390 Hinweis an Claude nennt die Ansicht, Text der Ansicht ohne „–“ und „;“');
+}
+
+/* ── v7450 · Sanierungsangebot als kommende Belastung (Haus nicht aufgeteilt), Marcel 11.12.2026 ── */
+{
+  console.log('v7450  Angebot einer Maßnahme ohne WEG');
+  const an = { nr: 4, art: 'Sanierungsangebot / Kostenvoranschlag', typ: 'sanierungsangebot', angebot: { titel: 'Fassade und Fenster', gewerke: ['Fassade', 'Fenster'], ausfuehrung: '2027', brutto_eur: 63400 } };
+  const u = AK.unterlagenAuswertung([{ nr: 1, art: 'Exposé', typ: 'expose' }, an]).geprueft;
+  ok(u.weg === false, 'ohne WEG-Unterlage: weg false (Ansicht zeigt „ungeteilt“ statt Rücklage)');
+  ok(u.belastungen.length === 1 && u.belastungen[0].art === 'angebot' && u.belastungen[0].betrag_gesamt_eur === 63400 && u.belastungen[0].jahr === 2027, 'Angebot 63.400 € 2027 steht unter kommenden Belastungen');
+  ok(!/Gemeinschaft|Sonderumlage/.test(JSON.stringify(u.belastungen) + JSON.stringify(u.argumente)), 'kein Wort von Gemeinschaft oder Sonderumlage');
+  ok(u.argumente.some((x) => /Angebot Fassade und Fenster: 63\.400 €/.test(x.text)), 'Argument nennt Angebot und Betrag');
+  ok(u.zaehler.risiken === 0, 'Angebot zählt nicht zusätzlich als offenes Risiko (nur unter Belastungen)');
+  const w = AK.unterlagenAuswertung([{ nr: 2, art: 'WEG-Protokoll', typ: 'weg_protokoll', sonderumlagen: [{ zweck: 'Sonderumlage Fassade', betrag_gesamt_eur: 63400, jahr: 2027, status: 'beschlossen' }] }, an]).geprueft;
+  ok(w.weg !== false && w.belastungen.length === 1 && !w.belastungen[0].art, 'Gegenprobe WEG: Umlage desselben Betrags, Angebot nicht doppelt');
+  const k = AK.unterlagenAuswertung([{ nr: 4, art: 'Sanierungsangebot', typ: 'sanierungsangebot' }]).geprueft;
+  ok(k.belastungen.length === 0, 'Gegenprobe: Angebot ohne Betrag ergibt keine Belastung');
 }
 
 /* ── H · --live ── */

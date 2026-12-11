@@ -277,8 +277,8 @@ console.log('6c · v7390 Kette einlesen_stand → akquise_expose: Grundschuld tr
   ok(AK.unterlagenAuswertung(ue3.daten_aus_dokumenten.dateien).risiken.some((r) => /Fassadensanierung/.test(r.titel)), 'Gegenprobe: ohne jüngeren Beschluss bleibt die Fassadensanierung offen');
   /* Ansicht: tools/list trägt die Ressource, resources/read liefert sie, Text mit Abschnitten */
   const t = V.listeErgaenzen([{ name: 'akquise_expose', description: 'x' }])[0];
-  ok(t._meta && t._meta.ui && t._meta.ui.resourceUri === UL.UI_URI && t._meta['openai/outputTemplate'] === UL.UI_URI && /^ui:\/\/dealpilot\/unterlagen-v7390\.html$/.test(UL.UI_URI),
-    'akquise_expose zeigt die Ansicht ui://dealpilot/unterlagen-v7390.html (tools/list)');
+  ok(t._meta && t._meta.ui && t._meta.ui.resourceUri === UL.UI_URI && t._meta['openai/outputTemplate'] === UL.UI_URI && /^ui:\/\/dealpilot\/unterlagen-v7450\.html$/.test(UL.UI_URI),
+    'akquise_expose zeigt die Ansicht ui://dealpilot/unterlagen-v7450.html (tools/list)');
   const rr = V.ressourceLesen(UL.UI_URI, 'https://app.test');
   ok(rr && rr.contents[0].mimeType === 'text/html;profile=mcp-app' && /Unterlagen geprüft/.test(rr.contents[0].text) && /dp-stil-js/.test(rr.contents[0].text)
     && V.RESSOURCEN.some((r) => r.uri === UL.UI_URI), 'Ressource gelistet und lesbar, mit DealPilot-Stil');

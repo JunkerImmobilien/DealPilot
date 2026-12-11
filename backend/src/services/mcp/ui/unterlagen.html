@@ -93,8 +93,11 @@ details summary{cursor:pointer}
   }
   function belastungen(g) {
     var a = g.belastungen || [];
-    if (!a.length) return karte('Kommende Belastungen', 0, '<div class="leer">Keine kommende Sonderumlage in den Unterlagen.</div>');
+    if (!a.length) return karte('Kommende Belastungen', 0, '<div class="leer">' + (g.weg === false ? 'Keine anstehende Maßnahme in den Unterlagen.' : 'Keine kommende Sonderumlage in den Unterlagen.') + '</div>');
     return karte('Kommende Belastungen', a.length, '<ul class="p">' + a.map(function (b) {
+      /* v7450 · Angebot einer Maßnahme (Haus ohne WEG): trägt der Eigentümer, keine Gemeinschaft */
+      if (b.art === 'angebot') return '<li class="hoch"><div class="zeile"><span class="t">' + esc(b.zweck) + '</span><span class="betrag">' + eur(b.betrag_gesamt_eur) + '</span></div>'
+        + '<div class="b"><span class="pille mittel">Angebot</span> ' + (b.ausfuehrung ? 'Ausführung ' + esc(b.ausfuehrung) + ', ' : '') + 'trägt der Eigentümer</div>' + her(b) + '</li>';
       var st = /beschlossen/i.test(b.status || '') ? 'hoch' : 'mittel';
       var raten = b.raten && b.raten.length > 1 ? '<ul class="raten">' + b.raten.map(function (r, i) {
         return '<li><span>Rate ' + (i + 1) + (r.faellig ? ', fällig am ' + esc(r.faellig) : (r.jahr ? ', ' + esc(r.jahr) : '')) + '</span><b>' + (r.betrag_gesamt_eur ? eur(r.betrag_gesamt_eur) : 'Betrag offen') + '</b></li>';
@@ -158,11 +161,11 @@ details summary{cursor:pointer}
       + '<p class="sub">Was die Unterlagen belegen, je Punkt mit Datei. Erledigtes und durch jüngere Beschlüsse Überholtes steht getrennt.</p>'
       + '<div class="kacheln">'
       + '<div class="kachel' + (z.risiken_hoch ? ' rot' : '') + '"><div class="lab">Offene Risiken</div><div class="v">' + (z.risiken || 0) + '</div><div class="u">' + (z.risiken_hoch || 0) + ' davon hoch</div></div>'
-      + '<div class="kachel' + (z.belastungen ? ' gold' : '') + '"><div class="lab">Belastungen</div><div class="v">' + (z.belastungen === 1 && g.belastungen[0].betrag_gesamt_eur ? eur(g.belastungen[0].betrag_gesamt_eur) : (z.belastungen || 0)) + '</div><div class="u">' + (z.belastungen === 1 ? 'Sonderumlage ' + esc(g.belastungen[0].jahr || '') : 'kommende Sonderumlagen') + '</div></div>'
-      + '<div class="kachel"><div class="lab">Rücklage</div><div class="v">' + (rl ? eur(rl.betrag_eur) : 'offen') + '</div><div class="u">' + (rl ? 'zum ' + esc(rl.stichtag) : 'nicht in den Unterlagen') + '</div></div>'
+      + '<div class="kachel' + (z.belastungen ? ' gold' : '') + '"><div class="lab">Belastungen</div><div class="v">' + (z.belastungen === 1 && g.belastungen[0].betrag_gesamt_eur ? eur(g.belastungen[0].betrag_gesamt_eur) : (z.belastungen || 0)) + '</div><div class="u">' + (z.belastungen === 1 ? (g.belastungen[0].art === 'angebot' ? 'Angebot ' : 'Sonderumlage ') + esc(g.belastungen[0].jahr || g.belastungen[0].ausfuehrung || '') : (g.weg === false ? 'anstehende Maßnahmen' : 'kommende Sonderumlagen')) + '</div></div>'
+      + (g.weg === false ? '<div class="kachel"><div class="lab">Eigentum</div><div class="v">ungeteilt</div><div class="u">keine WEG, keine Rücklage</div></div>' : '<div class="kachel"><div class="lab">Rücklage</div><div class="v">' + (rl ? eur(rl.betrag_eur) : 'offen') + '</div><div class="u">' + (rl ? 'zum ' + esc(rl.stichtag) : 'nicht in den Unterlagen') + '</div></div>')
       + '<div class="kachel' + (z.baulasten_schwer ? ' rot' : '') + '"><div class="lab">Baulasten</div><div class="v">' + (z.baulasten || 0) + '</div><div class="u">' + (z.baulasten_schwer || 0) + ' davon schwer</div></div>'
       + '</div>';
-    h += '<div class="raster">' + risiken(g) + belastungen(g) + ruecklage(g) + baulasten(g) + erledigt(g) + hinweise(g) + argumente(g) + '</div>';
+    h += '<div class="raster">' + risiken(g) + belastungen(g) + (g.weg === false ? '' : ruecklage(g)) + baulasten(g) + erledigt(g) + hinweise(g) + argumente(g) + '</div>';
     var bf = e.bewertung_frage;
     if (bf && bf.optionen && bf.optionen.length) {
       h += '<section class="karte" style="margin-top:12px"><h3>Wie weiter?</h3><div class="b">' + esc(bf.frage) + '</div><div class="knoepfe">'

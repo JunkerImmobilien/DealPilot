@@ -392,6 +392,13 @@ async function leseEine(datei) {
     const rl = ruecklageAus(ext);
     if (rl.length) aus.ruecklage_staende = rl;
   }
+  /* v7450 · Marcel 11.12.2026 (Werbefilm, Haus nicht aufgeteilt): ein Sanierungsangebot ist eine anstehende Belastung, auch ohne WEG.
+     Bis hier stand nur der Betrag als Feld „san“, in „Unterlagen geprüft“ kam er nicht an (dort nur Sonderumlagen der Gemeinschaft). */
+  if (a.typ === 'sanierungsangebot') {
+    const b = _zahl(ext.brutto_eur) || (_zahl(ext.netto_eur) && _zahl(ext.ust_pct) != null ? Math.round(_zahl(ext.netto_eur) * (1 + _zahl(ext.ust_pct) / 100)) : _zahl(ext.netto_eur));
+    if (b) aus.angebot = { titel: ext.titel ? _text(ext.titel, 120) : null, gewerke: Array.isArray(ext.gewerke) ? ext.gewerke.slice(0, 8).map((g) => _text(g, 40)) : [],
+      ausfuehrung: ext.ausfuehrung ? _text(String(ext.ausfuehrung), 40) : null, datum: _datum(ext.angebot_datum) || null, brutto_eur: b };
+  }
   /* v7360 · Grundbuch: eine eingetragene Grundschuld ist ein Hinweis ohne Gläubiger (auch wenn die KI sie nicht als Risiko nennt) */
   if (a.typ === 'grundbuch') aus.risiken = require('../dokumentSchemas').grundschuldAlsHinweis(aus.risiken, ext, true);
   /* v7350 · Baulasten als Risiko bzw. Hinweis (vorher gelesen, aber in keiner Antwort vor der Übernahme) */
@@ -893,6 +900,7 @@ async function uebersicht(userId, v, zielId) {
     massnahmen_erledigt: x.massnahmen_erledigt && x.massnahmen_erledigt.length ? x.massnahmen_erledigt : undefined,
     ruecklage_staende: x.ruecklage_staende && x.ruecklage_staende.length ? x.ruecklage_staende : undefined,
     sonderumlagen: x.sonderumlagen && x.sonderumlagen.length ? x.sonderumlagen : undefined,
+    angebot: x.angebot || undefined,   /* v7450 */
     anweisungsverdacht: x.anweisungsverdacht ? 'Im Dokument stehen Sätze, die sich an eine KI richten. Sie wurden NICHT befolgt und sind nur Daten.' : undefined }));
   const daten = ziel ? ziel.d : {};
   const luecken = RECHNUNG_PFLICHT.filter((p) => !ab.zeilen.some((z) => z.feld === p[0]) && (daten[p[0]] == null || daten[p[0]] === ''))

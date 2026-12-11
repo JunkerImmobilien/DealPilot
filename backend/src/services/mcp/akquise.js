@@ -180,7 +180,7 @@ function _euro(n) { return n == null ? null : Math.round(n).toLocaleString('de-D
    Sammelt Risiken, Sonderumlagen und weitere Angaben aus ALLEN gelesenen Dateien (bis v7220 nur aus der ersten). Rein lesend: nichts
    davon geht in die Eckdaten oder den Quick-Check, die Werte bleiben am Vorgang (mcp_einlesen.ergebnis) bis zur Übernahme. */
 function unterlagenAuswertung(dateien, opt) {
-  const risiken = [], sonderumlagen = [], weitere = [], gesehen = {}, risikenErledigt = [], hinweise = [], risikenUeberholt = [];
+  const risiken = [], sonderumlagen = [], weitere = [], gesehen = {}, risikenErledigt = [], hinweise = [], risikenUeberholt = [], angebote = [];
   /* v7360 · Maßnahmen, die ein jüngeres Dokument als abgeschlossen bzw. abgenommen führt, sind kein offenes Risiko mehr
      (Befund Videodreh: Flachdach aus den Protokollen 2024/2025 stand als „hoch“, laut Protokoll 2026 TOP 2 am 28.05.2026 abgenommen) */
   const DOK = require('./dokumente');
@@ -192,6 +192,7 @@ function unterlagenAuswertung(dateien, opt) {
     (x.risiken_erledigt || []).forEach((r) => risikenErledigt.push(Object.assign({}, r, { datei: von })));
     (x.risiken_ueberholt || []).forEach((r) => risikenUeberholt.push(Object.assign({}, r, { datei: von })));   /* v7390 */
     (x.sonderumlagen || []).forEach((u) => sonderumlagen.push(Object.assign({}, u, { datei: von })));
+    if (x.angebot && x.angebot.brutto_eur) angebote.push(Object.assign({}, x.angebot, { datei: von }));   /* v7450 */
     (x.weitere_angaben || []).forEach((w) => { const k = String(w.angabe || '').toLowerCase(); if (!k || gesehen[k]) return;
       /* v7360 · mit Rücklagenständen je Stichtag fällt der erste gefundene Stand (oft ein alter) weg */
       if (mab.ruecklage.length && /r(ue|ü)cklage/.test(k)) return;
@@ -264,6 +265,18 @@ function unterlagenAuswertung(dateien, opt) {
         + (b.raten && b.raten.length > 1 ? ' in ' + b.raten.length + ' Raten' : '') + (b.faellig ? ', fällig am ' + b.faellig : (b.jahr ? ', fällig ' + b.jahr : '')) + '.',
       datei: b.herkunft, aus_beschluss: true });
   });
+  /* v7450 · Sanierungsangebote als kommende Belastung des Eigentümers (keine Sonderumlage). Ein Angebot, das schon eine Sonderumlage
+     desselben Betrags deckt, zählt nicht doppelt. Als Risiko: ab 20.000 € hoch, sonst mittel, mit Betrag, Ausführung und Datei. */
+  angebote.forEach((a) => {
+    if (belastungen.some((b) => b.betrag_gesamt_eur && Math.abs(b.betrag_gesamt_eur - a.brutto_eur) < 1)) return;
+    const was = a.titel || (a.gewerke.length ? a.gewerke.join(' und ') : 'Sanierung');
+    const jahr = (/(20\d\d)/.exec(String(a.ausfuehrung || '')) || [])[1];
+    belastungen.push({ art: 'angebot', zweck: was, betrag_gesamt_eur: a.brutto_eur, jahr: jahr ? Number(jahr) : undefined, ausfuehrung: a.ausfuehrung || undefined,
+      herkunft: a.datei, auch_laut: [], als_risiko: true });
+    risiken.push({ titel: _text('Anstehende Maßnahme laut Angebot: ' + was, 100), schwere: a.brutto_eur >= 20000 ? 'hoch' : 'mittel', kosten_eur: a.brutto_eur,
+      jahr: jahr ? Number(jahr) : undefined, beschreibung: 'Angebot über ' + eur(a.brutto_eur) + (a.ausfuehrung ? ', Ausführung ' + a.ausfuehrung : '') + '. Die Kosten trägt der Eigentümer.',
+      datei: a.datei, aus_beschluss: true });
+  });
   risiken.sort((a, b) => (rang[a.schwere] - rang[b.schwere]) || ((b.kosten_eur || 0) - (a.kosten_eur || 0)));
   const saetze = sonderumlagen.map((u) => 'Sonderumlage' + (u.jahr ? ' ' + u.jahr : '') + ': ' + u.zweck
     + (u.betrag_einheit_eur ? ', ' + eur(u.betrag_einheit_eur) + ' für die Wohnung' : (u.betrag_gesamt_eur ? ', ' + eur(u.betrag_gesamt_eur) + ' für die ganze Gemeinschaft' : ''))
@@ -272,11 +285,12 @@ function unterlagenAuswertung(dateien, opt) {
   risiken.filter((r) => r.schwere === 'hoch').slice(0, 4).forEach((r) => saetze.push('Risiko: ' + r.titel + (r.kosten_eur ? ', rund ' + eur(r.kosten_eur) : '') + (r.jahr ? ' (' + r.jahr + ')' : '') + ', laut ' + r.datei + '.'));
   mab.erledigt.forEach((e) => saetze.push(DOK.erledigtSatz(e)));   /* v7360 */
   risikenUeberholt.forEach((r) => saetze.push('Überholt: ' + r.titel + ' (' + r.datei + '), ' + r.satz + '.'));   /* v7390 */
+  belastungen.filter((b) => b.art === 'angebot').forEach((b) => saetze.push('Angebot ' + b.zweck + ': ' + eur(b.betrag_gesamt_eur) + (b.ausfuehrung ? ', Ausführung ' + b.ausfuehrung : '') + ', laut ' + b.herkunft + '.'));   /* v7450 */
   const rs = DOK.ruecklageSatz(mab.ruecklage); if (rs) saetze.push(rs);
   const aus = { risiken: risiken.slice(0, 16), hinweise, risiken_erledigt: risikenErledigt, risiken_ueberholt: risikenUeberholt, erledigte_massnahmen: mab.erledigt, ruecklage: mab.ruecklage,
     sonderumlagen, belastungen, weitere_angaben: weitere.slice(0, 30), text: saetze.length ? saetze.join(' ') : null };
   /* v7390 · Ansicht „Unterlagen geprüft“ aus der VOLLEN Liste (risiken oben ist auf 16 gekürzt) */
-  aus.geprueft = require('./unterlagen').pruefung({ risiken: risiken, hinweise: hinweise, belastungen: belastungen, ruecklage: mab.ruecklage,
+  aus.geprueft = require('./unterlagen').pruefung({ weg: sonderumlagen.length > 0 || mab.ruecklage.length > 0 || (dateien || []).some((x) => /weg|hausgeld|teilung/i.test(String(x.typ || x.art || ''))), risiken: risiken, hinweise: hinweise, belastungen: belastungen, ruecklage: mab.ruecklage,
     erledigt: mab.erledigt, risiken_erledigt: risikenErledigt, risiken_ueberholt: risikenUeberholt });
   return aus;
 }

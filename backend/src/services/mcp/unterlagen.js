@@ -4,7 +4,7 @@
  *
  * Befund aus dem echten Staging-Lauf mit den 15 Testunterlagen (10.12.2026): akquise_expose lieferte Risiken, Sonderumlagen, Rücklage,
  * Baulasten, Erledigtes und Hinweise nur als Text bzw. JSON, ohne Ansicht. Hier entsteht daraus EIN Block `unterlagen_geprueft` und die
- * Ansicht ui://dealpilot/unterlagen-v7390.html (ui/unterlagen.html, Karten wie die übrigen Ansichten, Herkunft je Punkt):
+ * Ansicht ui://dealpilot/unterlagen-v7450.html (ui/unterlagen.html, Karten wie die übrigen Ansichten, Herkunft je Punkt):
  *   · offene Risiken nach Schwere (ohne Baulasten, ohne die Sonderumlage, die als Belastung steht)
  *   · kommende Belastungen (Sonderumlagen mit Betrag, Fälligkeit bzw. Raten, Status, Herkunft)
  *   · Erhaltungsrücklage zu den Stichtagen
@@ -19,7 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/unterlagen-v7390.html';
+const UI_URI = 'ui://dealpilot/unterlagen-v7450.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'unterlagen.html');
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-unterlagen', title: 'DealPilot Unterlagen geprüft', mimeType: UI_MIME,
@@ -36,6 +36,7 @@ const ersterSatz = (t) => { const s = ohne(t); const m = /^(.{20,220}?[.!?])(\s|
 const UMLAGE = /umlage/i, RUECKLAGE = /r(ue|ü)cklage/i;
 
 function _belastungText(b) {
+  if (b.art === 'angebot') return (b.betrag_gesamt_eur ? eur(b.betrag_gesamt_eur) + ' laut Angebot' : 'Betrag nicht genannt') + (b.ausfuehrung ? ', Ausführung ' + b.ausfuehrung : '');   /* v7450 */
   const raten = Array.isArray(b.raten) && b.raten.length > 1
     ? ' in ' + b.raten.length + ' Raten (' + b.raten.map((r) => (r.betrag_gesamt_eur ? eur(r.betrag_gesamt_eur) + ' ' : '') + (r.faellig ? 'am ' + r.faellig : (r.jahr ? r.jahr : 'Termin offen'))).join(', ') + ')'
     : (b.faellig ? ', fällig am ' + b.faellig : (b.jahr ? ', fällig ' + b.jahr : ''));
@@ -53,7 +54,7 @@ function pruefung(o) {
     .sort((a, b) => (RANG[a.schwere] - RANG[b.schwere]) || ((b.kosten_eur || 0) - (a.kosten_eur || 0)));
   const baulasten = alle.filter((r) => r.baulast).map((r) => ({ titel: ohne(r.titel), schwere: r.schwere, beschreibung: r.beschreibung ? ohne(r.beschreibung) : undefined,
     herkunft: her(r) })).sort((a, b) => RANG[a.schwere] - RANG[b.schwere]);
-  const belastungen = (o.belastungen || []).map((b) => ({ zweck: ohne(b.zweck), betrag_gesamt_eur: b.betrag_gesamt_eur || undefined, betrag_einheit_eur: b.betrag_einheit_eur || undefined,
+  const belastungen = (o.belastungen || []).map((b) => ({ art: b.art === 'angebot' ? 'angebot' : undefined, ausfuehrung: b.ausfuehrung || undefined, zweck: ohne(b.zweck), betrag_gesamt_eur: b.betrag_gesamt_eur || undefined, betrag_einheit_eur: b.betrag_einheit_eur || undefined,
     jahr: b.jahr || undefined, faellig: b.faellig || undefined, raten: b.raten || undefined, status: b.status || undefined, herkunft: b.herkunft,
     auch_laut: b.auch_laut && b.auch_laut.length ? b.auch_laut : undefined, text: _belastungText(b) }));
   const ruecklage = (o.ruecklage || []).map((r) => ({ stichtag: r.stichtag, betrag_eur: r.betrag_eur, voraussichtlich: r.voraussichtlich || undefined, herkunft: r.herkunft }));
@@ -66,7 +67,8 @@ function pruefung(o) {
 
   /* Argumente: nur aus belegten Punkten oben, je mit Herkunft. Kein Betrag, der nicht dort steht. */
   const argumente = [];
-  belastungen.forEach((b) => argumente.push({ art: 'Verhandlung', herkunft: b.herkunft,
+  belastungen.forEach((b) => argumente.push(b.art === 'angebot' ? { art: 'Verhandlung', herkunft: b.herkunft,   /* v7450 */
+    text: 'Angebot ' + b.zweck + ': ' + b.text + '. Die Kosten trägt nach dem Kauf der Käufer, im Kaufpreis berücksichtigen.' } : { art: 'Verhandlung', herkunft: b.herkunft,
     text: 'Sonderumlage ' + (/beschlossen/i.test(String(b.status || '')) ? 'beschlossen' : 'angekündigt') + ': ' + b.zweck.replace(/^sonderumlage\s+(f(ue|ü)r|zur?)\s+/i, '') + ', ' + b.text
       + '. Klären, wer sie nach dem Übergang trägt, und im Kaufpreis bzw. im Kaufvertrag berücksichtigen.' }));
   const rlIst = ruecklage.find((r) => !r.voraussichtlich);
@@ -75,7 +77,7 @@ function pruefung(o) {
     argumente.push({ art: 'Verhandlung', herkunft: rlIst.herkunft,
       text: 'Erhaltungsrücklage ' + eur(rlIst.betrag_eur) + ' zum ' + rlIst.stichtag
         + (ruecklage.some((r) => r.voraussichtlich) ? ', voraussichtlich ' + ruecklage.filter((r) => r.voraussichtlich).map((r) => eur(r.betrag_eur) + ' zum ' + r.stichtag).join(', ') : '')
-        + (belastungen.length === 1 && belastungen[0].betrag_gesamt_eur ? '. Dem steht die Sonderumlage von ' + eur(belastungen[0].betrag_gesamt_eur) + ' gegenüber'
+        + (belastungen.length === 1 && belastungen[0].betrag_gesamt_eur && !belastungen[0].art ? '. Dem steht die Sonderumlage von ' + eur(belastungen[0].betrag_gesamt_eur) + ' gegenüber'
           : (belastungen.length > 1 ? '. Dem stehen ' + belastungen.length + ' kommende Sonderumlagen gegenüber' : ''))
         + '. Nach weiteren geplanten Maßnahmen und der Höhe der Zuführung fragen.' });
   }
@@ -91,7 +93,7 @@ function pruefung(o) {
     text: 'Grundschuld eingetragen: Löschung bzw. Ablöse im Kaufvertrag regeln.' }));
 
   const n = (a) => a.length;
-  return { titel: 'Unterlagen geprüft', risiken_offen, belastungen, ruecklage, baulasten, erledigt, ueberholt, hinweise, argumente: argumente.slice(0, 8),
+  return { titel: 'Unterlagen geprüft', weg: o.weg === false ? false : undefined, risiken_offen, belastungen, ruecklage, baulasten, erledigt, ueberholt, hinweise, argumente: argumente.slice(0, 8),
     zaehler: { risiken_hoch: risiken_offen.filter((r) => r.schwere === 'hoch').length, risiken: n(risiken_offen), belastungen: n(belastungen),
       baulasten: n(baulasten),
       baulasten_schwer: baulasten.filter((b) => b.schwere === 'hoch').length, erledigt: n(erledigt), ueberholt: n(ueberholt), hinweise: n(hinweise) },
