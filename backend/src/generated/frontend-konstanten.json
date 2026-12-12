@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-12T18:34:47.536Z",
+ "erzeugt_am": "2026-12-12T18:49:50.452Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "82e170a08ab5da6d",
-  "index-html": "27b4199d61aa1646",
+  "index-html": "110f17e76c64d8d0",
   "grest": "81f3fb0a4de3a6cf",
   "config": "a0e1196408f8172a"
  },
@@ -16045,7 +16045,7 @@
    ]
   },
   "prompt_fragen": {
-   "version": "v7720",
+   "version": "v7730",
    "ziel_rueckfall": 6,
    "start": "Zeig mir, was ich mit {marke} fragen kann.",
    "aufteilung": "Zeig mir auch, was eine Aufteilung in Eigentumswohnungen bringen würde. Den Haken dafür setzt du erst nach meinem Ja.",
@@ -16241,12 +16241,13 @@
      "k": "Alle Wohnungen mit heutiger und zulässiger Miete, sortiert nach Potenzial.",
      "werkzeuge": [
       "mietpotenzial_portfolio",
-      "mietspiegel"
+      "mietspiegel",
+      "mieterhoehung_berechnen"
      ],
      "zeilen": [
       "Wo steckt in meinem Bestand Mietpotenzial? Liste mir alle Wohnungen mit heutiger und zulässiger Miete nach § 558 BGB, sortiert nach Potenzial im Jahr.",
       "Was geht jetzt sofort, und was erst ab wann?",
-      "Gib mir am Ende die Summe je Objekt."
+      "Gib mir am Ende die Summe je Objekt und sag je Objekt, wie der Cashflow nach der nächsten zulässigen Erhöhung aussieht."
      ]
     },
     {
@@ -16949,7 +16950,7 @@
  },
  "inhalt": {
   "feld_erklaerungen": "d11822bae4e3cd25",
-  "prompt_fragen": "edbadb261d5447cd",
+  "prompt_fragen": "2c685e6136ed6b90",
   "hilfe_gesamt": "6d0433cdb056f6a6",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",

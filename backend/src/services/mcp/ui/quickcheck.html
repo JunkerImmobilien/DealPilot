@@ -59,6 +59,10 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;lette
 .spz{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);font-variant-numeric:tabular-nums}
 details.mehr summary{cursor:pointer;color:var(--gold-lo);font-size:12px}
 /* Zielkaufpreis */
+.ub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.ub-b{border:1px solid var(--rand,#e6dcc4);border-radius:10px;padding:10px 12px;min-width:0}
+.ub-z{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}.ub-z b{text-align:right;white-space:nowrap}.ub-z span{min-width:0}.ub-g{font:600 20px "Space Grotesk",sans-serif;margin:4px 0;overflow-wrap:anywhere}.ub-k{font-size:16px}
+.ub-z.ub-gr{font-weight:700}.ub-z.ub-gr span::after{content:" · greift";color:var(--gold-lo,#b8932f);font-weight:600}
+.ub-s{font-size:12.5px;color:var(--tx2);margin:4px 0}.ub-s.klein{font-size:11.5px;margin-top:0}.ub-l{margin:4px 0 0 16px;padding:0;font-size:12.5px}.ub-b .lab{display:block}.ub-b .knopf{margin-top:6px}
 .ziel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
 .zk{border:1px solid var(--rand);border-radius:11px;padding:9px 12px;background:var(--fl2)}
 .zk.greift{border-color:var(--gold);background:var(--fl);box-shadow:0 0 0 1px var(--gold) inset}
@@ -196,6 +200,27 @@ button:disabled{opacity:.55;cursor:default}
       return '<div class="pz"><span class="dot ' + esc(p.ampel) + '"></span><b>' + esc(p.titel) + '</b><span class="w">' + esc(p.wert) + (p.unter ? '<small>' + esc(p.unter) + '</small>' : '') + '</span>'
         + '<span class="u">' + esc(p.text) + (p.spanne ? spanne(p.spanne) : '') + (p.mehr ? '<details class="mehr"><summary>Annahme je Gewerk</summary>' + esc(p.mehr) + '</details>' : '') + '</span></div>';
     }).join('');
+  }
+  /* v7730 · Marcel 12.12.2026: „können wir es kaufen oder nicht, wo müssen wir hin“: Finanzierung, warum der Zielkaufpreis (Lageklasse),
+     vermietet ja oder nein, Küche und Stellplatz als Zusatzmiete (Küche laut Mietspiegel, sonst Frage), offene Fragen */
+  function ueberblick(u) {
+    if (!u) return '';
+    var f = u.finanzierung || {}, z = u.zielkaufpreis, v = u.vermietung || {}, ur = u.urteil || {};
+    var zeile = function (a, b) { return b == null || b === '' ? '' : '<div class="ub-z"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; };
+    var h = '<div class="ub">'
+      + '<div class="ub-b"><span class="lab">Finanzierung</span>' + zeile('Eigenkapital', f.eigenkapital != null ? eu(f.eigenkapital) : '') + zeile('Darlehen', f.darlehen != null ? eu(f.darlehen) : '')
+      + zeile('Zins / Tilgung', f.zins_pct != null ? zl(f.zins_pct) + ' % / ' + zl(f.tilgung_pct) + ' %' : '') + zeile('Rate im Monat', f.rate_monat != null ? eu(f.rate_monat) : '')
+      + zeile('DSCR', f.dscr != null ? zl(f.dscr) : '') + '<p class="ub-s">' + esc(f.satz || '') + '</p></div>'
+      + '<div class="ub-b"><span class="lab">Zielkaufpreis und warum</span>' + (z ? '<div class="ub-g">' + eu(z.betrag) + '</div>'
+        + (z.nachlass_eur ? '<p class="ub-s">' + eu(z.nachlass_eur) + ' unter dem Angebot</p>' : '')
+        + (z.grenzen || []).map(function (g) { return '<div class="ub-z' + (g.greift ? ' ub-gr' : '') + '"><span>' + esc(g.titel) + '</span><b>' + eu(g.betrag) + '</b></div>'; }).join('') + '<ul class="ub-l">' + (z.warum || []).map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '<p class="ub-s">nicht gerechnet</p>') + '</div>'
+      + '<div class="ub-b"><span class="lab">Vermietung</span><div class="ub-g ub-k">' + esc({ vermietet: 'Vermietet', leer: 'Leer', teilweise: 'Teilweise vermietet', eigennutzung: 'Selbst genutzt' }[v.status] || 'Offen') + '</div><p class="ub-s">' + esc(v.text || '') + '</p>';
+    if (u.zusatzmiete) h += u.zusatzmiete.map(function (x) { return zeile(x.titel, x.eur_monat != null ? eu(x.eur_monat) + ' im Monat' : 'Betrag offen') + '<p class="ub-s klein">' + esc(x.herkunft || '') + '</p>'; }).join('');
+    if (u.wirkung) h += '<p class="ub-s">' + esc(u.wirkung.satz) + (u.wirkung.cashflow_monat != null ? ' Cashflow dann ' + eu(u.wirkung.cashflow_monat) + ' im Monat.' : '') + '</p>'
+      + '<button type="button" class="p" data-ubsag="Rechne den Quick-Check bitte mit der Zusatzmiete von ' + esc(Math.round(u.wirkung.plus_monat)) + ' € im Monat neu.">Mit Zusatzmiete rechnen</button>';
+    h += '</div><div class="ub-b ub-u"><span class="lab">Kaufen oder nicht</span><div class="ub-g ub-k">' + esc(ur.wort || '') + '</div><p class="ub-s">' + esc(ur.wohin || '') + '</p>'
+      + (u.fragen && u.fragen.length ? '<span class="lab" style="margin-top:8px">Noch offen</span><ul class="ub-l">' + u.fragen.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
+    return h;
   }
   function zielkp(z) {
     if (!z) return '<div class="fuss">Kein Zielkaufpreis gerechnet.</div>';
@@ -361,6 +386,7 @@ button:disabled{opacity:.55;cursor:default}
       + '<div><span class="lab">Ersteinschätzung · ' + esc(s.stufe ? s.stufe.versal : s.label) + '</span><h1>' + esc(s.ueberschrift) + '</h1><p>' + esc(s.begruendung) + '</p></div>'
       + '<div class="lage"><span class="lab">Lageklasse</span><div class="seg" role="group" aria-label="Lageklasse">' + ['A', 'B', 'C'].map(function (x) { return '<button type="button" data-lage="' + x + '" class="' + (x === lk ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div><small>' + esc(s.ziel_text || '') + '</small></div></section>'
       + '<div class="raster">'
+      + (e.ueberblick ? karte('ueb', e.ueberblick.titel || 'Kaufen oder nicht? Der Überblick', ueberblick(e.ueberblick), 'breit', true) : '')   /* v7730 */
       + karte('pruef', 'Prüfsteine', GROSS.pruef[1](), 'zwei')
       + karte('teil', GROSS.teil[0], GROSS.teil[1](false))
       + karte('ziel', GROSS.ziel[0], GROSS.ziel[1](), 'zwei')
@@ -649,6 +675,7 @@ button:disabled{opacity:.55;cursor:default}
     if (b.getAttribute('data-schliessen')) return zu();
     if (b.getAttribute('data-gross')) { var g = GROSS[b.getAttribute('data-gross')]; if (g) auf('<h2>' + esc(g[0]) + '</h2>' + g[1](true), true); return; }
     if (b.getAttribute('data-maske')) return maske([]);
+    if (b.getAttribute('data-ubsag')) { b.disabled = true; return Promise.resolve(nachricht(b.getAttribute('data-ubsag'))).catch(function () { b.disabled = false; }); }   /* v7730 */
     if (b.getAttribute('data-neu')) return neuRechnen();   /* v7420 */
     if (b.getAttribute('data-reiter')) return reiterZeigen(b.getAttribute('data-reiter'));   /* v7240 */
     if (b.getAttribute('data-hilfe')) { var hp = document.getElementById('hilfe-' + b.getAttribute('data-hilfe')); if (hp) { hp.hidden = !hp.hidden; b.setAttribute('aria-expanded', String(!hp.hidden)); } return; }

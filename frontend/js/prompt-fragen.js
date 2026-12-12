@@ -33,7 +33,7 @@
   var W = typeof window !== 'undefined' ? window : this;
 
   var D = {
-    VERSION: 'v7720',
+    VERSION: 'v7730',
     ZIEL_RUECKFALL: 6,   /* Prozent brutto, wie ZIEL_BMR_RUECKFALL in qc-heuristik.js */
     START: 'Zeig mir, was ich mit {marke} fragen kann.',
     GRUPPEN: [
@@ -108,11 +108,11 @@
           'Welche drei Objekte ziehen den Schnitt runter, und warum?',
           'Und was steht bei mir als Nächstes an, mit Fälligkeit?'] },
       { id: 'mietpotenzial', g: 'bestand', b: 'Wohnungen mit Miete', kosten: 'kostenlos', t: 'Wo steckt Mietpotenzial im Bestand?', k: 'Alle Wohnungen mit heutiger und zulässiger Miete, sortiert nach Potenzial.',
-        werkzeuge: ['mietpotenzial_portfolio', 'mietspiegel'],
+        werkzeuge: ['mietpotenzial_portfolio', 'mietspiegel', 'mieterhoehung_berechnen'],   /* v7730 · Marcel 12.12.: „wenn wir die nächste Erhöhung haben, ob es sich dann rechnet“ */
         zeilen: [
           'Wo steckt in meinem Bestand Mietpotenzial? Liste mir alle Wohnungen mit heutiger und zulässiger Miete nach § 558 BGB, sortiert nach Potenzial im Jahr.',
           'Was geht jetzt sofort, und was erst ab wann?',
-          'Gib mir am Ende die Summe je Objekt.'] },
+          'Gib mir am Ende die Summe je Objekt und sag je Objekt, wie der Cashflow nach der nächsten zulässigen Erhöhung aussieht.'] },
       { id: 'cashflow', g: 'bestand', b: 'Objekte im Bestand', kosten: 'kostenlos', t: 'Cashflow-Hebel im Portfolio', k: 'Die stärksten Stellschrauben über alle Objekte, mit Betrag im Monat.',
         werkzeuge: ['cashflow_hebel_portfolio', 'cashflow_hebel'],
         zeilen: [

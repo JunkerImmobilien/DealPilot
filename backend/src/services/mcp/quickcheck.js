@@ -163,6 +163,7 @@ const PARAMETER = { type: 'object', additionalProperties: false, properties: {  
   miete_stellplatz_monat: { type: 'number', description: 'davon Stellplatz oder Garage im Monat in Euro (Mietvergleich nur mit der Wohnungsmiete)' },
   miete_kueche_monat: { type: 'number', description: 'davon Küche im Monat in Euro' },
   miete_sonstiges_monat: { type: 'number', description: 'davon Sonstiges im Monat in Euro' },
+  ...require('./qcZusatz').PARAMETER_ZUSATZ,
   akquise_vorgang: { type: 'string', description: 'v6130 · vorgang aus akquise_expose: nimmt die dort gespeicherte Marktpreisindikation (Marktspanne) mit, kostet nichts' },
   marktbericht_report_id: { type: ['integer', 'string'], description: 'v7130 · report_id einer eigenen Marktpreisindikation (aus marktpreis_ohne_objekt_abrufen nach dem Ja des Nutzers): die Marktspanne kommt in die Auswertung, nichts wird erneut verbraucht' },
   cashflow_ziel_monat: { type: 'number', description: 'v7230 · gewünschter Cashflow vor Steuern im Monat in Euro (z. B. 0 oder 200): DealPilot sucht den Kaufpreis, bei dem er erreicht wird, mit derselben Rechnung wie der Kaufpreis für Cashflow null' },
@@ -458,6 +459,8 @@ async function quickcheck_auswertung(ctx, args, opt) {
   if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
   const erg0 = ergebnisBauen({ akqVorgang, a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, zielrendite, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
     bestand: !!(opt && opt.bestand), mieteAngenommen, mietVorgang, istUebernahme: mv && mv.gelesen ? mv.ist_uebernahme : null });
+  /* v7730 · Überblick „kaufen oder nicht“: Finanzierung, warum der Zielkaufpreis, Vermietung, Küche und Stellplatz (mcp/qcZusatz.js) */
+  if (!(opt && opt.bestand)) { try { erg0.ueberblick = await require('./qcZusatz').zusatz(ctx, Object.assign({}, argsRoh, { plz: i.plz, ort: i.ort, strasse: i.str || undefined, hausnummer: i.hnr || undefined, objektart: i.objektart, baujahr: i.bj }), erg0); } catch (e) { erg0.ueberblick = null; } }
   /* v7420 · was die Ansicht beim Neurechnen („Annahmen ändern“, Lageklasse) wieder mitschickt: Angaben, die kein Feld der Maske sind.
      Vorher fielen sie weg, und mit dem Akquise-Vorgang verschwand die Marktspanne aus dem Ergebnis. */
   erg0.weiter_argumente = {};
@@ -739,6 +742,13 @@ function markdown(e) {
   t += _tab(['Prüfstein', 'Ampel', 'Wert', 'Erläuterung'], e.pruefsteine.map((p) => [p.titel, p.ampel, p.wert + (p.unter ? ' (' + p.unter + ')' : ''), p.text])) + '\n\n';
   if (e.zielkaufpreis) t += '**' + e.zielkaufpreis.titel + '**\n\n' + _tab(['Grenze', 'Preis', ''], e.zielkaufpreis.karten.map((c) => [c.titel + (c.greift ? ' (greift)' : ''), c.wert, c.unter])
     .concat(e.zielkaufpreis.zweite_stufe ? [[e.zielkaufpreis.zweite_stufe.titel, e.zielkaufpreis.zweite_stufe.wert, e.zielkaufpreis.zweite_stufe.unter]] : [])) + '\n\n' + e.zielkaufpreis.hinweis + '\n\n';
+  if (e.ueberblick) {   /* v7730 */
+    const u = e.ueberblick, vm = u.vermietung || {};
+    t += '**Kaufen oder nicht:** ' + ((u.urteil && u.urteil.wort) || '') + (u.urteil && u.urteil.wohin ? '. ' + u.urteil.wohin : '') + '\n\n'
+      + '**Finanzierung:** ' + ((u.finanzierung && u.finanzierung.satz) || '') + '\n\n**Vermietung:** ' + (vm.text || '') + '\n\n'
+      + (u.zusatzmiete ? u.zusatzmiete.map((x) => '- ' + x.titel + ': ' + (x.eur_monat != null ? eu(x.eur_monat) + ' im Monat' : 'Betrag offen') + ' (' + x.herkunft + ')').join('\n') + '\n\n' : '')
+      + (u.wirkung ? u.wirkung.satz + '\n\n' : '') + (u.fragen ? '**Noch offen:**\n' + u.fragen.map((q) => '- ' + q).join('\n') + '\n\n' : '');
+  }
   if (e.miete) t += '**Angesetzte Miete:** ' + e.miete.wert + (e.miete.angenommen ? ' (' + e.miete.angenommen.hinweis + ')' : '') + (e.miete.zeilen.length ? ' (' + e.miete.zeilen.join(', ') + ')' : '') + '. ' + e.miete.text + (e.miete.potenzial_text ? ' ' + e.miete.potenzial_text : '')
     + (e.miete.recht.length ? '\n\n' + e.miete.recht.join(' · ') + '.' : '') + '\n\n';
   if (e.mietpotenzial) t += '**Mietpotenzial:** ' + e.mietpotenzial.balken.map((b) => b.titel + ' ' + b.wert + (b.plus ? ' (' + b.plus + ')' : '')).join(' · ') + '. ' + e.mietpotenzial.text + '\n\n'
@@ -797,7 +807,10 @@ const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck
   beschreibung: 'Quick-Check aus Eckdaten mit derselben Auswertung wie im Quick-Check der App: Ersteinschätzung mit Score und Stufe, Prüfsteine '
     + '(Preis gegen Marktspanne, Zustand und Modernisierung, Rendite gegen das Ziel der Lageklasse, Finanzierung trägt sich), Zielkaufpreis mit der '
     + 'Grenze, die greift, angesetzte Miete mit Mietspiegel, Kappung und Mietpreisbremse, Mietpotenzial, Dafür und Dagegen, Kennzahlen, Teilscores, '
-    + 'Annahmen. Dieselben Kerne wie die App. Pflicht wie im Quick-Check: Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ, Ort, Hausgeld und nicht umlagefähiger '
+    + 'Annahmen, dazu ein Überblick „Kaufen oder nicht“ (v7730): Finanzierung, warum der Zielkaufpreis mit allen Grenzen, vermietet ja oder nein (vermietet), '
+    + 'Küche und Stellplatz als Zusatzmiete (einbaukueche: Zuschlag laut Mietspiegel des Orts, sonst Frage, stellplaetze: Miete nur aus der Anzeige, sonst Frage, nie geschätzt; '
+    + 'eingerechnet erst nach Bestätigung, Score unverändert). Bilder der Anzeige siehst du dir selbst an (offener Tab oder eingefügt), übernimm nur, was zu sehen ist. '
+    + 'Dieselben Kerne wie die App. Pflicht wie im Quick-Check: Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ, Ort, Hausgeld und nicht umlagefähiger '
     + 'Anteil, fehlt etwas, kommt eine Rückfrage. Zustand keine_angabe: Zustand und Modernisierung entfallen. Nichts wird gespeichert, mit geänderten Annahmen erneut aufrufen. '
     + 'verhandlung trägt Urteil, Zielkaufpreis (Stufe 1 und 2), Verhandlungsspanne und, wenn der Kern verhandeln lässt, eine Kaufpreisofferte mit Schreiben an den Makler. '
     + 'szenarien (v7370): Ist heute, Bestand (möglich mit den heutigen Mietern, zulässig in drei Jahren) und Neuvermietung (denkbar, bei Mieterwechsel) je mit Miete, Cashflow, Rendite, DSCR, '
