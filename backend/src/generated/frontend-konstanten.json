@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-12T12:53:49.019Z",
+ "erzeugt_am": "2026-12-12T13:00:46.271Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "82e170a08ab5da6d",
-  "index-html": "b105190cc615541d",
+  "index-html": "ac0c8d9e9b39fdf1",
   "grest": "81f3fb0a4de3a6cf",
   "config": "a0e1196408f8172a"
  },
@@ -16064,10 +16064,10 @@
     {
      "id": "quickcheck",
      "g": "ankauf",
-     "b": "Exposé-Text oder die Zahlen",
+     "b": "Exposé, Unterlagen, ImmoMetrica oder die Zahlen",
      "kosten": "kostenlos",
-     "t": "Quick-Check: Exposé grob einschätzen",
-     "k": "Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé, in zwei Minuten.",
+     "t": "Quick-Check: Angebot grob einschätzen",
+     "k": "Score, Urteil, Zielkaufpreis und Verhandlungsspanne, in zwei Minuten. Marktbericht auf Wunsch danach.",
      "werkzeuge": [
       "quickcheck_gefuehrt",
       "unterlagen_hochladen",
@@ -16351,7 +16351,7 @@
   }
  },
  "inhalt": {
-  "prompt_fragen": "8effb7ccfdde607f",
+  "prompt_fragen": "b58fd9b91b60f40a",
   "hilfe_gesamt": "6d0433cdb056f6a6",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",

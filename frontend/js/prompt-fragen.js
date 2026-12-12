@@ -51,7 +51,7 @@
        welcher Marktbericht, ImmoMetrica, Markt und Lage), Bestand (Portfolio, Mietpotenzial, Cashflow-Hebel, Soll-Ist), Jahr und
        Steuer (Jahresabgleich, Steuer). Mieterhöhung und Rangliste fallen weg. */
     FRAGEN: [
-      { id: 'quickcheck', g: 'ankauf', b: 'Exposé-Text oder die Zahlen', kosten: 'kostenlos', t: 'Quick-Check: Exposé grob einschätzen', k: 'Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé, in zwei Minuten.',
+      { id: 'quickcheck', g: 'ankauf', b: 'Exposé, Unterlagen, ImmoMetrica oder die Zahlen', kosten: 'kostenlos', t: 'Quick-Check: Angebot grob einschätzen', k: 'Score, Urteil, Zielkaufpreis und Verhandlungsspanne, in zwei Minuten. Marktbericht auf Wunsch danach.',
         werkzeuge: ['quickcheck_gefuehrt', 'unterlagen_hochladen', 'expose_text_einlesen', 'immometrica_angebote', 'quickcheck_auswertung', 'schnellcheck', 'marktbericht_preis'],
         zeilen: [
           'Mach mit mir einen Quick-Check für ein Angebot. Frag mich zuerst, woher die Zahlen kommen: Exposé oder Unterlagen hochladen, Exposé-Text einfügen, ein Angebot aus ImmoMetrica oder ich gebe sie selbst ein.',
