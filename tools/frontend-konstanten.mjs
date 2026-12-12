@@ -134,7 +134,9 @@ const INHALT_QUELLEN = {
   'videothek': path.join(FE, 'landing', 'assets', 'videothek', 'videos.json'),
   /* v7600 · die fertigen Fragen für Claude und ChatGPT (Start › „Mit Claude oder ChatGPT prüfen“), EINE Quelle für App und Connector
      (services/mcp/fragenAuswahl.js, Werkzeug fragen_auswahl). Geerntet werden nur die Daten, die Füllfunktion hat das Backend selbst. */
-  'prompt-fragen': path.join(FE, 'js', 'prompt-fragen.js')
+  'prompt-fragen': path.join(FE, 'js', 'prompt-fragen.js'),
+  /* v7700 · Erklärung je Eingabefeld (Hover der App) auch für die geführte Eingabe im Connector (services/mcp/gefuehrt.js) */
+  'feld-erklaerungen': path.join(FE, 'js', 'data', 'feld-erklaerungen.js')
 };
 
 function inhaltSumme(wert) {
@@ -428,7 +430,18 @@ function ernte() {
       gruppen: PF.GRUPPEN, start_karte: PF.START_KARTE, sprache: PF.SPRACHE }));   /* v7670 */
   }
 
+  /* ── 11 · v7700 · Feld-Erklärungen (feld-erklaerungen.js) ── */
+  {
+    const fe = { console: { log() {}, warn() {} } }; fe.window = fe;
+    ladeModul(INHALT_QUELLEN['feld-erklaerungen'], vm.createContext(fe));
+    const FE2 = fe.DpFeldErklaerungen;
+    if (!FE2 || !FE2.texte || Object.keys(FE2.texte).length < 100) throw new Error('DpFeldErklaerungen nicht erreichbar oder zu dünn');
+    const tx = {}; Object.keys(FE2.texte).forEach((k) => { const v = FE2.texte[k]; if (v && v.text) tx[k] = v.par ? { text: v.text, par: v.par } : { text: v.text }; });
+    ergebnis.daten.feld_erklaerungen = { stand: FE2.stand, texte: tx };
+  }
+
   ergebnis.inhalt = {
+    feld_erklaerungen: inhaltSumme(ergebnis.daten.feld_erklaerungen),
     prompt_fragen: inhaltSumme(ergebnis.daten.prompt_fragen),
     hilfe_gesamt: inhaltSumme(ergebnis.daten.hilfe_gesamt),
     anlegerprofile: inhaltSumme(ergebnis.daten.anlegerprofile),

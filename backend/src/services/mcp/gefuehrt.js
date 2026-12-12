@@ -23,7 +23,45 @@
  *       beantwortet mit „weiß ich nicht“, es wird nichts angenommen.
  *     · danach die Kennzahlen aus denselben Kernen wie die App (flowBerechnung, ohne Speichern), mit den Antworten.
  * ═══════════════════════════════════════════════════════════════════════════ */
+/* v7700 · Marcel 12.12.2026: „im MCP bei der geführten Eingabe sind keine Hilfen und ich möchte vlt auch währenddessen Sachen
+   fragen … auch eine Adressprüfung wäre gut“.
+   · Hilfe je Feld: die Erklärung der App (frontend/js/data/feld-erklaerungen.js, geerntet nach generated/frontend-konstanten.json
+     daten.feld_erklaerungen), HILFE unten bleibt als Vorrang für die Kurztexte der Führung.
+   · Zwischenfragen: der Hinweis sagt Claude, Fragen zwischendurch zu beantworten (Feldhilfe, hilfe_suchen) und danach mit
+     demselben Schritt weiterzumachen. Die Ansicht hat je Feld „Was heißt das?“ und den Satz, dass man jederzeit fragen kann.
+   · Adressprüfung: kommen Straße, PLZ oder Ort neu, sucht DealPilot die Anschrift (derselbe Geocoder wie Marktbericht und
+     wohnung_bewerten). gefunden, abweichend (mit Vorschlag) oder nicht gefunden. Übernommen wird nichts von selbst. */
+function _erklaerung(id) {
+  try {
+    const k = require('../../generated/frontend-konstanten.json');
+    const t = k && k.daten && k.daten.feld_erklaerungen && k.daten.feld_erklaerungen.texte;
+    return (t && t[id]) || null;
+  } catch (e) { return null; }
+}
+function _norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/ß/g, 'ss').replace(/str\.?(\s|$)/g, 'strasse$1').replace(/[^a-z0-9äöü]/g, ''); }
+async function adressePruefen(d) {
+  const str = String(d.str || '').trim(), hnr = String(d.hnr || '').trim(), plz = String(d.plz || '').trim(), ort = String(d.ort || '').trim();
+  if (!str || !(plz || ort)) return null;
+  let g = null;
+  try { g = await deps().mbJson('/geocode', { address: [str + (hnr ? ' ' + hnr : ''), [plz, ort].filter(Boolean).join(' ')].join(', ') }); } catch (e) { g = null; }
+  const eing = { str, hnr: hnr || undefined, plz: plz || undefined, ort: ort || undefined };
+  if (!g || !g.components) return { status: 'nicht_gefunden', eingabe: eing, hinweis: 'Die Anschrift wurde nicht gefunden. Bitte Straße, Hausnummer, PLZ und Ort prüfen. Ohne gefundene Anschrift fehlen später Bodenrichtwert und Lage.' };
+  const c = g.components || {};
+  const gef = { str: c.street || undefined, hnr: c.house_number || undefined, plz: c.postcode || undefined, ort: c.city || undefined };
+  const abw = [];
+  if (gef.plz && plz && String(gef.plz) !== plz) abw.push('plz');
+  if (gef.ort && ort && _norm(gef.ort) !== _norm(ort) && !_norm(gef.ort).includes(_norm(ort)) && !_norm(ort).includes(_norm(gef.ort))) abw.push('ort');
+  if (gef.str && _norm(gef.str) !== _norm(str)) abw.push('str');
+  if (!gef.str) abw.push('str');
+  if (hnr && !gef.hnr) abw.push('hnr');
+  if (!abw.length) return { status: 'gefunden', eingabe: eing, gefunden: gef, hinweis: 'Anschrift gefunden.' };
+  return { status: 'abweichend', eingabe: eing, gefunden: gef, abweichend: abw,
+    vorschlag: gef.str ? { str: gef.str, hnr: gef.hnr || hnr || undefined, plz: gef.plz || plz || undefined, ort: gef.ort || ort || undefined } : undefined,
+    hinweis: 'Die gefundene Anschrift weicht ab (' + abw.map((x) => ({ str: 'Straße', hnr: 'Hausnummer', plz: 'PLZ', ort: 'Ort' })[x]).join(', ') + '). Frag den Nutzer, ob der Vorschlag stimmt. Übernehmen nur nach seinem Ja, als Antworten in objekt_gefuehrt.' };
+}
+
 const STANDARD = {
+  mbJson: async (pfad, q) => { const r = await require('../../routes/marktbericht').mbHolen(pfad, q); return r && r.status === 200 ? r.data : null; },
   query: (...a) => require('../../db/pool').query(...a),
   get fuehrung() { return require('../fuehrungService'); },
   get vorgaben() { return require('../botVorgabenService'); },
@@ -174,7 +212,9 @@ function _fragen(b, d, erg, mitVorschlag, objektId) {
     const x = { feld: id, bezeichnung: f.label || id, einheit: einheit(f) };
     if (f.kind === 'select' && f.optionen) x.erlaubte_werte = f.optionen.map((o) => ({ wert: o.wert, text: o.text || o.wert }));
     if (f.kind === 'checkbox' || f.kind === 'bool') x.erlaubte_werte = [{ wert: true, text: 'ja' }, { wert: false, text: 'nein' }];
-    if (HILFE[id]) x.hilfe = HILFE[id];
+    const erk = _erklaerung(id);
+    if (HILFE[id] || erk) x.hilfe = HILFE[id] || erk.text;
+    if (erk && erk.par) x.rechtsgrundlage = erk.par;
     if (F.gefuellt(d, id)) x.steht_auf = d[id];
     if (vom[id] != null) x.vorgabe_aus_profil = vom[id];
     if (vor[id]) x.vorschlag = vor[id];
@@ -260,6 +300,11 @@ async function objekt_gefuehrt(ctx, a) {
   /* v6240 · Ansicht (ui://dealpilot/eingabe-…): alle Schritte der App-Reihenfolge mit Stand, fehlende Pflichtschritte, Stufe des Scores
      aus ScoreTier (gespiegelt, dieselbe Kette wie die Objektkarte). Nichts Neues gerechnet. */
   aus.art = 'gefuehrt';
+  /* v7700 · Adressprüfung, sobald Straße, Hausnummer, PLZ oder Ort in dieser Runde kommen */
+  if (['str', 'hnr', 'plz', 'ort'].some((k) => gueltig[k] != null) || a.adresse_pruefen === true) {
+    try { const ap = await adressePruefen(d); if (ap) aus.adresse_pruefung = ap; } catch (e) { /* ohne Prüfung */ }
+  }
+  aus.zwischenfragen = 'Du kannst jederzeit dazwischen fragen, auch per Diktat: was ein Feld bedeutet, wo du eine Zahl findest oder wie DealPilot damit rechnet. Danach geht es an derselben Stelle weiter.';
   if (!obj && a.nutzung === 'eigen') aus.nutzung = 'eigen';   /* v6370 */
   try {
     const alle = F.luecken({ objart: d.objart }, { modus: 'anlegen' });
@@ -282,6 +327,9 @@ async function objekt_gefuehrt(ctx, a) {
     + (mitVorschlag && obj ? 'Für Schätzvorschläge gibt es feld_vorschlag (nur belegte Ableitungen). ' : '')
     + (!obj && aus.speichern && aus.speichern.bestaetigung_noetig ? 'Nach dem Anlegen objekt_gefuehrt mit der neuen id aufrufen: dann stehen die gespeicherten Kennzahlen da und die restlichen Schritte. ' : '')
     + (!obj && a.nutzung === 'eigen' ? 'Das Objekt wird als selbst genutzt angelegt, nutzung eigen bei jedem Aufruf mitschicken. ' : '')
+    + 'Fragt der Nutzer zwischendurch etwas (was ein Feld bedeutet, wo er eine Zahl findet, wie DealPilot rechnet), beantworte es mit der hilfe des Feldes '
+    + 'bzw. mit hilfe_suchen und mach danach mit demselben Schritt weiter, die bisherigen Antworten bleiben. '
+    + (aus.adresse_pruefung && aus.adresse_pruefung.status !== 'gefunden' ? 'Adressprüfung: ' + aus.adresse_pruefung.hinweis + ' ' : '')
     + 'Score-Stufe wörtlich übernehmen.';
   return aus;
 }
@@ -300,6 +348,7 @@ const WERKZEUGE = [
       antworten: { type: 'object', description: 'Feld zu Antwort, z. B. {"kp": "189000", "nkm": "720", "objart": "ETW"}. Ohne id ALLE bisherigen Antworten mitschicken' },
       ueberspringen: { type: 'array', items: { type: 'string', maxLength: 40 }, maxItems: 30, description: 'Schritte (schritt aus der Antwort), die der Nutzer nicht beantworten kann' },
       schritt: { type: 'string', maxLength: 40, description: 'einen bestimmten Schritt zeigen statt des nächsten offenen' },
+      adresse_pruefen: { type: 'boolean', description: 'v7700 · die Anschrift (Straße, Hausnummer, PLZ, Ort) auch ohne neue Antwort prüfen' },
       jetzt_anlegen: { type: 'boolean', description: 'ohne id: das Objekt schon vor dem Ende der Pflichtblöcke anlegen (Rückfrage kommt mit)' },
       nutzung: { type: 'string', enum: ['vermieten', 'eigen'], description: 'v6370 · ohne id: eigen legt das Objekt als selbst genutzt an (wie die Wahl im Start der App, nur mit Freigabe des Eigennutzer-Modus)' } },
       additionalProperties: false } }

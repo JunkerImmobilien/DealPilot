@@ -48,7 +48,7 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;lette
 .dot{width:11px;height:11px;border-radius:50%;border:2px solid #B5AEA3;align-self:center}
 .dot.gruen{background:var(--gruen);border:0}.dot.gelb{background:var(--gold);border:0}.dot.rot{background:var(--rot);border:0}
 .pz b{font:600 14px/1.3 "Space Grotesk",sans-serif}
-.pz .w{font:600 14px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
+.pz .w{font:600 14px "Space Grotesk",sans-serif;text-align:right;overflow-wrap:anywhere;min-width:0}
 .pz .w small{display:block;font:500 11px Inter,sans-serif;color:var(--tx2)}
 .pz .u{grid-column:2/-1;font-size:12.5px;color:var(--tx2)}
 .sp{position:relative;height:9px;margin:10px 6px 4px;border-radius:5px;background:var(--fl2)}
@@ -69,7 +69,7 @@ details.mehr summary{cursor:pointer;color:var(--gold-lo);font-size:12px}
 .zk2 b{font:600 14px "Space Grotesk",sans-serif;white-space:nowrap}.zk2 small{grid-column:1/-1;color:var(--tx2)}
 /* Miete */
 .miete{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:start}
-.miete .v{font:600 18px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
+.miete .v{font:600 18px "Space Grotesk",sans-serif;text-align:right;overflow-wrap:anywhere;min-width:0}
 .miete .v small{display:block;font:500 12px Inter,sans-serif;color:var(--tx2)}
 .miete .fuss{grid-column:1/-1}
 .miete .v small.angen{color:var(--gold-lo);font-weight:600;white-space:normal;max-width:260px;margin-left:auto}
@@ -84,9 +84,9 @@ details.mehr summary{cursor:pointer;color:var(--gold-lo);font-size:12px}
 .tsw{font:700 15px "Space Grotesk",sans-serif;text-align:right}
 .ts.gross .tsn{font-size:16px}.ts.gross .tsb{height:18px}.ts.gross .tsw{font-size:20px}
 /* Kennzahlen */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
 .kpi{background:var(--fl2);border:1px solid var(--rand);border-radius:11px;padding:8px 11px;min-width:0}
-.kpi .v{font:600 16px "Space Grotesk",Inter,sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font:600 16px "Space Grotesk",Inter,sans-serif;margin-top:2px;overflow-wrap:anywhere;line-height:1.25}   /* v7700 · umbrechen statt abschneiden (Marcel: „Werte stehen über den Rand“) */
 .kpi .v.rot{color:var(--rot)}.kpi .v.gruen{color:var(--gruen)}
 /* Dafür / Dagegen */
 .pc{display:grid;grid-template-columns:1fr;gap:10px}

@@ -48,6 +48,11 @@ button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--
 .feld{display:grid;gap:4px;margin-bottom:10px}
 .feld label{font-weight:600;font-size:13px}
 .feld small{color:var(--tx2);font-size:12px}
+.fh{font-size:12.5px;color:var(--tx2)}.fh summary{cursor:pointer;color:var(--gold,#b8932f);font-weight:600;min-height:28px;display:flex;align-items:center}
+.fh p{margin:4px 0 6px;line-height:1.45;overflow-wrap:anywhere}.fh .par{font-family:"JetBrains Mono",monospace;font-size:11px}
+.fh-frag{font-size:12px;padding:6px 10px;min-height:32px}.fh-frag.solo{justify-self:start;background:none;border:0;color:var(--gold,#b8932f);font-weight:600;padding:4px 0}
+.zwf{font-size:12.5px;color:var(--tx2);margin:8px 2px 0;line-height:1.45}
+.adr.gefunden{border-left:3px solid #3FA56C}.adr.abweichend{border-left:3px solid #C9A84C}.adr.nicht_gefunden{border-left:3px solid #B8625C}
 input,select{font:14px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);border-radius:9px;padding:7px 10px;background:var(--fl);color:var(--tx);width:100%;max-width:420px;min-height:36px}
 input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
 .abgew{border-left:3px solid var(--rot);padding:4px 10px;margin:6px 0;font-size:13px}
@@ -135,6 +140,15 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     if (e.bestaetigung_noetig && e.naechster_aufruf) {
       h += '<div class="karte"><h2>Speichern?</h2><p>' + esc(e.frage || '') + '</p><div class="knoepfe"><button class="p" id="speichern">Speichern</button><button id="nicht">Noch nicht</button></div></div>';
     }
+    var ap = e.adresse_pruefung;   /* v7700 */
+    if (ap) {
+      var adrTxt = function (x) { x = x || {}; return [[x.str, x.hnr].filter(Boolean).join(' '), [x.plz, x.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '); };
+      h += '<div class="karte adr ' + esc(ap.status) + '"><div class="lab">Adressprüfung</div><h2 style="margin-top:4px">'
+        + esc(ap.status === 'gefunden' ? 'Anschrift gefunden' : (ap.status === 'abweichend' ? 'Meintest du diese Anschrift?' : 'Anschrift nicht gefunden')) + '</h2>'
+        + '<p>' + esc(ap.status === 'nicht_gefunden' ? ap.hinweis : adrTxt(ap.gefunden)) + '</p>'
+        + (ap.status === 'abweichend' ? '<p class="klein">Eingegeben: ' + esc(adrTxt(ap.eingabe)) + '</p>' + (ap.vorschlag ? '<div class="knoepfe"><button class="p" type="button" id="adrja">Ja, übernehmen</button><button type="button" id="adrnein">Nein, so lassen</button></div>' : '') : '')
+        + '</div>';
+    }
     if (e.schritt) {
       var s = e.schritt;
       h += '<div class="karte"><div class="lab">' + esc((s.etappe_name || 'Etappe ' + s.etappe) + (s.pflicht ? ' · Pflicht' : '')) + '</div><h2 style="margin-top:4px">' + esc(s.frage || s.schritt) + '</h2><div id="frm" role="group">'
@@ -143,9 +157,14 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
           var platz = q.vorgabe_aus_profil != null ? 'Vorgabe ' + q.vorgabe_aus_profil : (q.vorschlag && q.vorschlag.wert != null ? 'Vorschlag ' + q.vorschlag.wert : '');
           var feld = q.erlaubte_werte ? '<select id="' + esc(id) + '" data-feld="' + esc(q.feld) + '"><option value="">bitte wählen</option>' + q.erlaubte_werte.map(function (w) { return '<option value="' + esc(w.wert) + '"' + (String(w.wert) === String(wert) ? ' selected' : '') + '>' + esc(w.text || w.wert) + '</option>'; }).join('') + '</select>'
             : '<input id="' + esc(id) + '" data-feld="' + esc(q.feld) + '" value="' + esc(wert) + '" placeholder="' + esc(platz) + '" inputmode="' + (/Euro|Prozent|m²|Anzahl|Jahr/.test(q.einheit) ? 'decimal' : 'text') + '">';
-          return '<div class="feld"><label for="' + esc(id) + '">' + esc(q.bezeichnung) + '</label>' + feld + '<small>' + esc(q.einheit) + (q.hilfe ? ' · ' + q.hilfe : '') + '</small></div>';
+          /* v7700 · Hilfe je Feld zum Aufklappen, dazu „Frag Claude dazu“ (Zwischenfrage, danach geht es an derselben Stelle weiter) */
+          var hilfe = q.hilfe ? '<details class="fh"><summary>Was heißt das?</summary><p>' + esc(q.hilfe) + (q.rechtsgrundlage ? ' <span class="par">' + esc(q.rechtsgrundlage) + '</span>' : '') + '</p>'
+            + '<button type="button" class="fh-frag" data-frage="' + esc(q.bezeichnung) + '">Dazu fragen</button></details>'
+            : '<button type="button" class="fh-frag solo" data-frage="' + esc(q.bezeichnung) + '">Was heißt das?</button>';
+          return '<div class="feld"><label for="' + esc(id) + '">' + esc(q.bezeichnung) + '</label>' + feld + '<small>' + esc(q.einheit) + '</small>' + hilfe + '</div>';
         }).join('') + (s.nur_in_der_app ? '<p class="klein">' + esc(s.nur_in_der_app) + '</p>' : '')
-        + '<div class="knoepfe"><button class="p" type="button" id="weiterknopf">Weiter</button><button type="button" id="skip">Weiß ich nicht, überspringen</button></div></div></div>';
+        + '<div class="knoepfe"><button class="p" type="button" id="weiterknopf">Weiter</button><button type="button" id="skip">Weiß ich nicht, überspringen</button></div></div>'
+        + (e.zwischenfragen ? '<p class="zwf">' + esc(e.zwischenfragen) + '</p>' : '') + '</div>';
     }
     var k = e.kennzahlen;
     if (k && k.gerechnet) {
@@ -181,6 +200,13 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
       else if (e.objekt_id) aufruf('objekt_gefuehrt', { id: e.objekt_id });
       else dialog((r && (r.hinweis || r.frage)) || 'Gespeichert.');
     }); };
+    Array.prototype.forEach.call(document.querySelectorAll('.fh-frag'), function (b) { b.onclick = function () {
+      b.disabled = true; nachricht('Erklär mir kurz das Feld „' + b.getAttribute('data-frage') + '“ in DealPilot: was gehört hinein und wo finde ich den Wert? Danach mach mit der geführten Eingabe an derselben Stelle weiter.');
+    }; });
+    var aj = document.getElementById('adrja');
+    if (aj && e.adresse_pruefung && e.adresse_pruefung.vorschlag) aj.onclick = function () { var v = e.adresse_pruefung.vorschlag, ant = {}; ['str', 'hnr', 'plz', 'ort'].forEach(function (k) { if (v[k]) ant[k] = v[k]; }); weiter(ant, null); };
+    var an = document.getElementById('adrnein');
+    if (an) an.onclick = function () { an.closest('.karte').remove(); };
     var ni = document.getElementById('nicht');
     if (ni) ni.onclick = function () { ni.closest('.karte').remove(); };
   }

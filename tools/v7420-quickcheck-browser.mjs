@@ -155,7 +155,7 @@ async function aendern(felder) {
 try {
   /* A · Score-Kreis */
   const stufeF = erst.ersteinschaetzung.stufe.farbe;
-  for (const thema of ['light', 'dark']) for (const b of [1280, 390]) {
+  for (const thema of ['light', 'dark']) for (const b of [1280, 390, 340]) {
     const t = thema === 'dark' ? 'dunkel' : 'hell';
     await laden(thema, b);
     const r = await js(RINGE) || [];
@@ -169,6 +169,12 @@ try {
        fill/stroke mit var(). Ohne diesen Punkt bliebe die Gegenprobe in Chrome grün, obwohl der Kreis anderswo leer ist. */
     const va = await js(`[...${D}.querySelectorAll('svg *')].filter(e=>/var\\(/.test((e.getAttribute('stroke')||'')+(e.getAttribute('fill')||''))).map(e=>e.tagName+' '+(e.getAttribute('stroke')||e.getAttribute('fill')))`);
     ok(Array.isArray(va) && !va.length, t + ' ' + b + ' px · kein var() in einem SVG-Attribut fill/stroke' + (va && va.length ? ' · ' + va.length + ' Stellen, z. B. ' + va.slice(0, 3).join(', ') : ''));
+    /* v7700 · Marcel 12.12.2026: „die Karten … werden im MCP nicht richtig angezeigt, die Werte stehen über den Rand“. Kein sichtbares
+       Element ragt über seine Karte hinaus, kein Wert wird abgeschnitten (scrollWidth > clientWidth), auch bei 340 px (schmale Chatspalte). */
+    const ueber = await js(`(()=>{const d=${D};const out=[];d.querySelectorAll('.karte *').forEach(e=>{const k=e.closest('.karte');if(!k||e.closest('svg'))return;const r=e.getBoundingClientRect(),kr=k.getBoundingClientRect();if(!r.width||!r.height)return;
+      if(r.right>kr.right+1||r.left<kr.left-1)out.push('raus '+e.tagName+'.'+String(e.className).split(' ')[0]+' '+(e.textContent||'').trim().slice(0,24));
+      else if(e.children.length===0&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible')out.push('abgeschnitten '+e.tagName+'.'+String(e.className).split(' ')[0]+' '+(e.textContent||'').trim().slice(0,24));});return [...new Set(out)].slice(0,8)})()`);
+    ok(Array.isArray(ueber) && !ueber.length, t + ' ' + b + ' px · kein Wert über dem Kartenrand oder abgeschnitten' + (ueber && ueber.length ? ' · ' + ueber.join(' | ') : ''));
     await foto('quickcheck-' + t + '-' + b, b);
   }
   /* Alle fünf Stufen: Farbe aus ScoreTier, auch Score 0 (Kreis leer, aber Spur da) */
