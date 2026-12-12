@@ -170,6 +170,8 @@
       '</div>' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">' +
         '<button type="button" class="btn btn-outline btn-sm" id="bmf-boden-rnd-rechnen">Restnutzungsdauer berechnen</button>' +
+        /* v7530 · Gutachten.org-Knoepfe (js/gutachterpartner.js knoepfeIn), nur mit Freigabe 'gutachten_org' */
+        '<span id="bmf-boden-gp" style="display:inline-flex;gap:8px;flex-wrap:wrap"></span>' +
         '<div id="bmf-boden-rnd-info" style="font-size:11.5px;color:#8A8272;line-height:1.45;flex:1 1 320px">Steht eine Spanne, rechnet das PDF jedes Jahr darin einzeln durch.</div>' +
       '</div>' +
       '<div style="' + zwi + '">Ausgabe</div>' +
@@ -177,6 +179,7 @@
       '<div id="bmf-boden-klausel" style="margin-top:14px"></div>' +
       '<div id="bmf-boden-zusatz"></div>';
     vorlage.parentNode.appendChild(p);
+    try { if (window.DpGutachterpartner && window.DpGutachterpartner.knoepfeIn) window.DpGutachterpartner.knoepfeIn(el('bmf-boden-gp'), '-bmf'); } catch (e) {}
 
     /* v1495-reste: das Feld fuer sofort abzugsfaehige Kosten ist weg. */
     var f = el('bmf-boden-pct'), gr = el('bmf-boden-grund');

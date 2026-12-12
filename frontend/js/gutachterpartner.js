@@ -51,12 +51,12 @@
   function knopfStil() {
     if (el('gp-knopf-stil')) return;
     var st = document.createElement('style'); st.id = 'gp-knopf-stil';
-    st.textContent = '#afa-eigen-box button.gp-knopf{display:inline-flex!important;align-items:stretch!important;padding:0!important;border:0!important;border-radius:6px!important;overflow:hidden;cursor:pointer;background:#fff!important;box-shadow:inset 0 0 0 1px #cfd6d4!important;text-align:left;font-family:Inter,sans-serif;min-height:0!important;transition:transform .12s,box-shadow .12s}'
-      + '#afa-eigen-box button.gp-knopf:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 0 0 1px #9fb0ad,0 3px 10px rgba(0,0,0,.12)!important}'
-      + '#afa-eigen-box button.gp-knopf:disabled{opacity:.55;cursor:not-allowed}'
-      + '#afa-eigen-box .gp-zeichen{width:38px;height:38px;flex:0 0 auto;display:block}#afa-eigen-box .gp-zeichen img{width:38px;height:38px;display:block}'
-      + '#afa-eigen-box .gp-txt{display:flex;flex-direction:column;justify-content:center;padding:0 13px 0 10px;line-height:1.15;color:#40524F!important}'
-      + '#afa-eigen-box .gp-txt b{font-size:12.5px;font-weight:700;color:#40524F!important}#afa-eigen-box .gp-txt span{font-size:12px;color:#40524F!important}';
+    st.textContent = ':is(#afa-eigen-box,#bmf-boden-gp) button.gp-knopf{display:inline-flex!important;align-items:stretch!important;padding:0!important;border:0!important;border-radius:6px!important;overflow:hidden;cursor:pointer;background:#fff!important;box-shadow:inset 0 0 0 1px #cfd6d4!important;text-align:left;font-family:Inter,sans-serif;min-height:0!important;transition:transform .12s,box-shadow .12s}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp) button.gp-knopf:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 0 0 1px #9fb0ad,0 3px 10px rgba(0,0,0,.12)!important}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp) button.gp-knopf:disabled{opacity:.55;cursor:not-allowed}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp) .gp-zeichen{width:38px;height:38px;flex:0 0 auto;display:block}:is(#afa-eigen-box,#bmf-boden-gp) .gp-zeichen img{width:38px;height:38px;display:block}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp) .gp-txt{display:flex;flex-direction:column;justify-content:center;padding:0 13px 0 10px;line-height:1.15;color:#40524F!important}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp) .gp-txt b{font-size:12.5px;font-weight:700;color:#40524F!important}:is(#afa-eigen-box,#bmf-boden-gp) .gp-txt span{font-size:12px;color:#40524F!important}';
     document.head.appendChild(st);
   }
 
@@ -64,12 +64,19 @@
   function einbauen() {
     var reihe = document.querySelector('#afa-eigen-box .afa-rnd-knoepfe');
     if (!reihe) return false;
-    if (el('gp-lite')) return true;
+    return knoepfeIn(reihe, '');
+  }
+  /* v7530 · Marcel 12.12.2026: dieselben Knoepfe auch im BMF-Modal neben „Restnutzungsdauer berechnen“
+     (js/bmf-bodenabschlag.js, Behaelter #bmf-boden-gp). endung haelt die IDs je Ort eindeutig. */
+  function knoepfeIn(reihe, endung) {
+    if (!reihe) return false;
+    endung = endung || '';
+    if (el('gp-lite' + endung)) return true;
     /* v3600 · Vorschau-Funktion 'gutachten_org' (js/vorschau.js, Liste backend/src/services/vorschau-funktionen.json):
        ohne Freigabe keine Knoepfe - die Routen antworten dann ohnehin 403. */
     if (!window.DpVorschau) return true;
     window.DpVorschau.frei('gutachten_org').then(function (frei) { return frei ? status() : null; }).then(function (s) {
-      if (!s || !s.freigeschaltet || el('gp-lite')) return;
+      if (!s || !s.freigeschaltet || el('gp-lite' + endung)) return;
       var titel = s.konfiguriert ? '' : 'Die Anbindung an ' + MARKE + ' ist noch nicht eingerichtet.';
       /* gp-logo-2 · Marcel 11.12.2026: „vlt ist auch das eckige logo der button. mit anfrage und beauftragung“, aus der Demo
          „H ist super“. Der ganze Knopf ist das Partnerzeichen: links das Haus-Zeichen (Vorlage von gutachten.org, Grau-Grün),
@@ -77,7 +84,7 @@
       knopfStil();
       [['gp-lite', 'Ersteinschätzung anfragen', 'lite'], ['gp-voll', 'Gutachten beauftragen', 'voll']].forEach(function (k) {
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn-clean gp-knopf dpv-frei'; b.id = k[0]; b.setAttribute('data-vorschau', 'gutachten_org');
+        b.type = 'button'; b.className = 'btn-clean gp-knopf dpv-frei'; b.id = k[0] + endung; b.setAttribute('data-vorschau', 'gutachten_org');
         b.innerHTML = '<span class="gp-zeichen"><img src="' + ZEICHEN + '" alt=""></span><span class="gp-txt"><b>Gutachten.org</b><span>' + k[1] + '</span></span>';
         b.setAttribute('aria-label', k[1] + ' (' + MARKE + ')'); b.title = k[1] + ' über ' + MARKE;
         if (!s.konfiguriert) { b.disabled = true; b.title = titel; }
@@ -807,5 +814,5 @@
     if (ok) { schliessen(); if (typeof window.toast === 'function') window.toast('Restnutzungsdauer ' + n + ' Jahre übernommen. Für das Finanzamt braucht es ein Gutachten.'); }
   }
 
-  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, _mitNull: mitNull, _unsereAfa: unsereAfa, _rndJahre: rndJahre, _rndHerkunft: rndHerkunft, _partnerAfaText: partnerAfaText, _rndZusatz: rndZusatz, _zahlungText: zahlungText, _statText: statText, _REITER: REITER };
+  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, knoepfeIn: knoepfeIn, _mitNull: mitNull, _unsereAfa: unsereAfa, _rndJahre: rndJahre, _rndHerkunft: rndHerkunft, _partnerAfaText: partnerAfaText, _rndZusatz: rndZusatz, _zahlungText: zahlungText, _statText: statText, _REITER: REITER };
 })();
