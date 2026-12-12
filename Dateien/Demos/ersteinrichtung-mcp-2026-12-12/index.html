@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO · Ersteinrichtung mit Claude oder ChatGPT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Farben wie in der Marke, Gold als var(--wl-…) wie in onboarding.js (Whitelabel-Pflicht) */
+  :root{--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font:15px/1.5 Inter,system-ui,sans-serif;color:#1b1815;background:var(--creme)}
+
+  /* ── Die App dahinter, nur angedeutet ───────────────────────── */
+  .app{display:flex;height:100vh;overflow:hidden}
+  .app aside{width:232px;flex:0 0 232px;background:#050505;padding:22px 16px;color:#bdb6a6}
+  .app .logo{font:700 20px 'Space Grotesk',sans-serif;color:#e9e4d8;margin:0 8px 22px}
+  .app .logo b{background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .app .nav{padding:9px 10px;border-radius:9px;font-size:14px}
+  .app .nav.akt{background:#15130f;color:#fff;box-shadow:inset 2px 0 0 var(--wl-c9a84c,#C9A84C)}
+  .app main{flex:1;padding:30px 40px}
+  .app .ph{height:16px;border-radius:6px;background:#EEE8DA;margin:0 0 12px}
+  .app .kart{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+  .app .kart div{height:150px;border-radius:14px;background:#fff;border:1px solid #EDE6D4}
+  .demoband{position:fixed;top:12px;right:14px;font:600 11px 'JetBrains Mono',monospace;letter-spacing:1px;color:#fff;background:#8a6d1f;padding:5px 10px;border-radius:6px;z-index:5}
+
+  /* ── Das Einrichtungsfenster: Mass und Look aus onboarding.js _stil() ── */
+  .dpo-ov{position:fixed;inset:0;z-index:100;background:rgba(5,5,5,.34);display:flex;align-items:center;justify-content:center;padding:18px}
+  .dpo-kasten{background:#FDFCFA;border-radius:18px;width:min(760px,100%);max-height:min(92vh,860px);display:flex;flex-direction:column;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);overflow:hidden}
+  .dpo-kopf{background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f));padding:13px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .dpo-marke{font:700 15px 'Space Grotesk',sans-serif;color:#1a1508}
+  .dpo-schritte{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+  .dpo-pkt{display:flex;align-items:center;gap:5px;font:9.5px 'JetBrains Mono',monospace;letter-spacing:.6px;text-transform:uppercase;color:rgba(26,21,8,.5)}
+  .dpo-pkt i{width:7px;height:7px;border-radius:50%;background:rgba(26,21,8,.25)}
+  .dpo-pkt.an{color:#1a1508;font-weight:700}.dpo-pkt.an i{background:#1a1508}
+  .dpo-pkt.fertig{color:rgba(26,21,8,.75)}.dpo-pkt.fertig i{background:rgba(26,21,8,.6)}
+  .dpo-zu{order:3;flex:0 0 32px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:#17130d;border:1.5px solid var(--wl-e8cc7a,rgba(232,204,122,.8));color:var(--wl-e8cc7a,#E8CC7A);border-radius:9px;cursor:pointer;padding:0}
+  .dpo-leib{padding:22px 24px;overflow-y:auto;flex:1 1 auto;min-height:0}
+  .dpo-leib h2{font:700 21px 'Space Grotesk',sans-serif;margin:0 0 10px}
+  .dpo-vor{font-size:13.5px;line-height:1.6;color:#55504a;margin:0 0 16px}
+  .dpo-fuss{font-size:11.5px;line-height:1.55;color:#7A7370;margin:12px 0 0}
+  .dpo-fuss-leiste{display:flex;align-items:center;gap:10px;padding:13px 20px;border-top:1px solid #EDE7DA;background:#FBF9F4}
+  .dpo-fuss-r{margin-left:auto;display:flex;gap:8px}
+  .dpo-b{font:600 13px Inter,sans-serif;border-radius:10px;padding:10px 16px;cursor:pointer;border:1.5px solid transparent;text-decoration:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .dpo-b-still{background:transparent;color:#6b6358;border-color:#E2DBCB}
+  .dpo-b-gold{background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f));color:#1a1508}
+  .dpo-b-dunkel{background:#17130d;color:var(--wl-e8cc7a,#E8CC7A);border-color:#17130d}
+  .dpo-b[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* ── Neu: Wahlkarten „Wie willst du einrichten?“ ───────────── */
+  .wahl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .wk{position:relative;text-align:left;background:#fff;border:1.5px solid #E7E2D6;border-radius:14px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit}
+  .wk.an{border-color:var(--wl-b8932f,#b8932f);box-shadow:0 0 0 3px color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 22%,transparent)}
+  .wk .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#F6F1E3;color:var(--wl-b8932f,#b8932f);margin-bottom:4px}
+  .wk .n{font:700 16px 'Space Grotesk',sans-serif}
+  .wk .u{font-size:12.5px;line-height:1.55;color:#55504a}
+  .wk ul{margin:6px 0 0;padding-left:17px;font-size:12px;line-height:1.65;color:#6b6358}
+  .wk .pill{position:absolute;top:14px;right:14px;font:600 9.5px 'JetBrains Mono',monospace;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:20px;background:#17130d;color:var(--wl-e8cc7a,#E8CC7A)}
+  .wk .pill.std{background:#F1ECDF;color:#6b6358}
+  .wk .dauer{font:600 10.5px 'JetBrains Mono',monospace;color:var(--wl-b8932f,#b8932f);letter-spacing:.4px;margin-top:auto;padding-top:8px}
+
+  /* ── Verbinden ────────────────────────────────────────────── */
+  .tabs{display:inline-flex;background:#F1ECDF;border-radius:11px;padding:4px;margin:0 0 14px}
+  .tab{font:600 13px Inter,sans-serif;border:0;background:transparent;padding:8px 18px;border-radius:8px;cursor:pointer;color:#6b6358}
+  .tab.an{background:#fff;color:#1b1815;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .schr{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+  .schr li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;background:#fff;border:1px solid #EAE3D2;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;color:#3f3a33}
+  .schr li::before{counter-increment:s;content:"0" counter(s);font:700 12px 'JetBrains Mono',monospace;color:var(--wl-b8932f,#b8932f);background:#F6F1E3;border-radius:8px;height:30px;display:flex;align-items:center;justify-content:center}
+  .schr b{color:#1b1815}
+  .adr{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .adr code{font:600 12.5px 'JetBrains Mono',monospace;background:#F6F3EC;border:1px solid #E6E1D6;border-radius:7px;padding:6px 9px}
+  .mini{font:600 11.5px Inter,sans-serif;border:1px solid #D9CFB6;background:#fff;border-radius:7px;padding:5px 9px;cursor:pointer;color:#4a443a}
+  .hinweis{background:#F6F2E6;border:1px solid #E8E1CE;border-radius:10px;padding:10px 13px;font-size:12px;line-height:1.6;color:#4a453f;margin-top:12px}
+  .status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #EAE3D2;background:#fff;border-radius:12px;padding:12px 14px;margin:16px 0 0}
+  .punkt{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+  .status.nein .punkt{background:var(--rot);box-shadow:0 0 0 4px rgba(184,98,92,.15)}
+  .status.ja .punkt{background:var(--gruen);box-shadow:0 0 0 4px rgba(63,165,108,.15)}
+  .status .was{font-weight:600;font-size:13.5px}
+  .status .wo{color:#7a7368;font-size:12px}
+  .status .rechts{margin-left:auto}
+  .status>div:not(.rechts){flex:1 1 220px;min-width:0}
+  .link{color:var(--wl-b8932f,#b8932f);font-weight:600;font-size:12.5px;text-decoration:none}
+
+  /* ── Absprung ─────────────────────────────────────────────── */
+  .sprung{margin-top:18px;border:1.5px solid var(--wl-c9a84c,#C9A84C);border-radius:14px;background:var(--karte);padding:16px}
+  .sprung h3{font:700 15.5px 'Space Grotesk',sans-serif;margin:0 0 6px}
+  .prompt{position:relative;background:#fff;border:1px solid #E6DDC6;border-radius:10px;padding:11px 13px;font:12px/1.6 'JetBrains Mono',monospace;color:#3f3a33;white-space:pre-wrap;max-height:150px;overflow:hidden;margin:10px 0 12px}
+  .prompt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(transparent,#fff)}
+  .prompt.offen{max-height:none}.prompt.offen::after{display:none}
+  .knoepfe{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  /* ── Zurück mit Stand ─────────────────────────────────────── */
+  .stand{display:grid;gap:8px;margin:0}
+  .zeile{display:grid;grid-template-columns:22px 150px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid #EAE3D2;border-radius:11px;padding:10px 13px;font-size:13px}
+  .zeile .ok{width:20px;height:20px;border-radius:50%;background:var(--gruen);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .zeile .off{width:20px;height:20px;border-radius:50%;border:1.5px dashed #C9BFA8}
+  .zeile .k{color:#7a7368;font-size:12px}
+  .zeile .w{font-weight:600}
+  .zeile .her{font:10.5px 'JetBrains Mono',monospace;color:#8a8278;white-space:nowrap}
+  .abschn{font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--wl-b8932f,#b8932f);margin:18px 0 8px}
+  .aus{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .ak{background:#fff;border:1.5px solid #E7E2D6;border-radius:11px;padding:10px 12px;font-size:12.5px;cursor:pointer;text-align:left;font-family:inherit}
+  .ak b{display:block;font:700 13.5px 'Space Grotesk',sans-serif}
+  .ak.an{border-color:var(--wl-b8932f,#b8932f);box-shadow:0 0 0 3px color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 22%,transparent)}
+  .weiter-start{display:flex;gap:14px;align-items:center;margin-top:18px;background:#17130d;color:#e9e4d8;border-radius:14px;padding:14px}
+  .weiter-start img{width:150px;height:94px;object-fit:cover;object-position:top left;border-radius:8px;border:1px solid #3a342a;flex:0 0 auto}
+  .weiter-start b{font:700 14.5px 'Space Grotesk',sans-serif;color:#fff;display:block;margin-bottom:3px}
+  .weiter-start span{font-size:12.5px;line-height:1.55;color:#c8c0ae}
+  .gelb{background:#FFF7E0;border:1px solid #EBD9A2;border-radius:12px;padding:13px 15px;font-size:13px;line-height:1.6;color:#4a3f1c}
+
+  /* interne Notiz (kein Kundentext) */
+  .intern{margin-top:16px;border:1.5px dashed #C9A84C;background:#FFFBEA;border-radius:10px;padding:9px 12px;font-size:11.5px;line-height:1.55;color:#6b5a1c}
+  .intern b{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px}
+
+  .demo-wahl{position:fixed;left:12px;bottom:12px;z-index:200;display:flex;gap:6px;flex-wrap:wrap;background:#17130d;padding:7px;border-radius:10px}
+  .demo-wahl a{font:600 11px 'JetBrains Mono',monospace;color:#E8CC7A;text-decoration:none;padding:4px 8px;border-radius:6px}
+  .demo-wahl a.an{background:#C9A84C;color:#17130d}
+  body.bild .demo-wahl{display:none}
+
+  /* ── Handy: der Kasten füllt den Schirm (wie .dpo-ov unter 900 px) ── */
+  @media (max-width:900px){
+    .app aside{display:none}
+    .dpo-ov{padding:0;align-items:stretch}
+    .dpo-kasten{border-radius:0;max-height:none;height:100%;width:100%}
+    .dpo-kopf{padding:11px 14px;gap:8px}
+    .dpo-schritte{order:4;width:100%;margin-left:0;gap:10px}
+    .dpo-zu{margin-left:auto;width:44px;height:44px;flex-basis:44px}
+    .dpo-leib{padding:18px 16px}
+    .dpo-leib h2{font-size:19px}
+    .wahl{grid-template-columns:1fr}
+    .wk{padding:15px}
+    .wk ul{display:none}
+    .zeile{grid-template-columns:22px 1fr;row-gap:2px}
+    .zeile .w{grid-column:2}.zeile .her{grid-column:2}
+    .aus{grid-template-columns:1fr 1fr 1fr}
+    .ak{padding:8px}.ak span{display:none}
+    .weiter-start img{display:none}
+    .dpo-fuss-leiste{padding:11px 14px}
+    .dpo-b{padding:10px 13px}
+    .tabs{display:flex}.tab{flex:1}
+    .nur-breit{display:none}
+    .status .rechts{margin-left:0;width:100%}.status .rechts .dpo-b{width:100%;justify-content:center}
+    .status>div:not(.rechts){flex:1 1 0}
+  }
+</style>
+</head>
+<body>
+<div class="demoband">DEMO · 12.12.2026</div>
+<div class="app" aria-hidden="true">
+  <aside><div class="logo">Deal<b>Pilot</b></div>
+    <div class="nav akt">Start</div><div class="nav">Objekte</div><div class="nav">Quick-Check</div><div class="nav">Portfolio</div><div class="nav">Einstellungen</div></aside>
+  <main><div class="ph" style="width:220px;height:26px"></div><div class="ph" style="width:420px"></div><div class="kart"><div></div><div></div><div></div></div></main>
+</div>
+
+<div class="dpo-ov" id="ov">
+  <div class="dpo-kasten" role="dialog" aria-modal="true" aria-labelledby="titel">
+    <div class="dpo-kopf">
+      <div class="dpo-marke">DealPilot</div>
+      <button type="button" class="dpo-zu" id="zu" aria-label="Schließen" title="Schließen, beim nächsten Start geht es hier weiter">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div class="dpo-schritte" id="pkte"></div>
+    </div>
+    <div class="dpo-leib"><h2 id="titel"></h2><div id="inhalt"></div></div>
+    <div class="dpo-fuss-leiste" id="fuss"></div>
+  </div>
+</div>
+
+<div class="demo-wahl" id="dw"></div>
+
+<script>
+/* ═══ DEMO · keine App-Logik. Zustände über ?z=auswahl|verbinden|verbunden|zurueck|leer, &ki=claude|chatgpt ═══ */
+const q = new URLSearchParams(location.search);
+let z = q.get('z') || 'auswahl';
+let ki = q.get('ki') === 'chatgpt' ? 'chatgpt' : 'claude';
+let wahl = 'ki';
+if (q.get('bild')) document.body.classList.add('bild');
+
+const ADRESSE = 'https://app.dealpilot.immo/mcp';
+const KI = { claude: 'Claude', chatgpt: 'ChatGPT' };
+
+/* Der Einrichtungs-Prompt. Ruft die echten Werkzeuge einrichtung_gefuehrt und einrichtung_speichern
+   (backend/src/services/mcp/einrichtung.js:840 und :853) mit ihrem echten Ablauf: alle Antworten zurückgeben,
+   ueberspringen, eine Rückfrage mit alt und neu, naechster_aufruf erst nach dem Ja. */
+const PROMPT = [
+  'Richte bitte mein DealPilot ein. Ich habe mich gerade neu angemeldet.',
+  '',
+  'So gehst du vor:',
+  '1. Ruf das DealPilot-Werkzeug einrichtung_gefuehrt ohne Antworten auf und zeig mir kurz, welche Schritte es gibt und was schon steht.',
+  '2. Stell mir immer nur den aktuellen Schritt, mit den Karten bzw. Fragen, Einheiten und erlaubten Werten, die das Werkzeug liefert. Erklär kurz, wofür der Wert gut ist. Schätz nichts und nimm keinen Wert an.',
+  '3. Nach jeder Antwort rufst du einrichtung_gefuehrt wieder auf, immer mit ALLEN meinen bisherigen Antworten. Sage ich „weiß ich nicht“ oder „später“, kommt der Schritt in ueberspringen.',
+  '4. Sind alle Schritte durch, zeig mir die Zusammenfassung mit alt und neu und frag mich, ob du speichern sollst. Erst nach meinem ausdrücklichen Ja sendest du genau den naechster_aufruf.',
+  '5. Aussehen, Rundgang, Logo, Steuernummer und alle Zugangsdaten mache ich in der App. Nenn mir dafür nur den Link, frag nie nach Passwörtern.',
+  '6. Zum Schluss sag mir, dass ich zurück in DealPilot auf „Stand prüfen“ klicken soll.',
+  '',
+  'Findest du kein Werkzeug einrichtung_gefuehrt, sag mir, dass DealPilot in diesem Chat nicht verbunden ist, und hör dort auf.'
+].join('\n');
+const url = (k) => (k === 'claude' ? 'https://claude.ai/new?q=' : 'https://chatgpt.com/?q=') + encodeURIComponent(PROMPT);
+
+const SCHR = {
+  claude: [
+    'Öffne <b>claude.ai</b> am Rechner und geh auf <b>Einstellungen › Connectors</b>. Wähle <b>Eigenen Connector hinzufügen</b>.',
+    'Trag als Name <b>DealPilot</b> ein und diese Adresse:<div class="adr"><code>' + ADRESSE + '</code><button class="mini" data-kopie>Adresse kopieren</button></div>',
+    'Klick auf <b>Verbinden</b>. DealPilot öffnet sich, du liest, was Claude darf, und bestätigst mit <b>Zugriff erlauben</b>. Danach bist du zurück in Claude.'
+  ],
+  chatgpt: [
+    'Öffne <b>chatgpt.com</b> im Browser am Rechner. Geh links auf <b>Plugins</b>, klick auf das <b>Plus</b> und wähle <b>Add custom MCP server</b>.',
+    'Trag als Name <b>DealPilot</b> ein, als Anmeldung <b>OAuth</b> und diese Adresse:<div class="adr"><code>' + ADRESSE + '</code><button class="mini" data-kopie>Adresse kopieren</button></div>',
+    'DealPilot öffnet sich. Lies die Details und klick auf <b>Zugriff erlauben</b>. Im Chat wählst du danach über das <b>Plus</b> im Eingabefeld <b>DealPilot</b> aus.'
+  ]
+};
+
+const ICON_APP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h5M8 16h8"/></svg>';
+const ICON_KI = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg>';
+
+function punkte(akt) {
+  const P = z === 'auswahl'
+    ? ['Weg', 'Aussehen', 'Daten', 'Finanzierung', 'Steuer', 'Bewertung', 'Detailgrad', 'Hilfe']
+    : ['Weg', 'Verbinden', 'Einrichten', 'Fertig'];
+  return P.map((p, i) => '<span class="dpo-pkt' + (i === akt ? ' an' : (i < akt ? ' fertig' : '')) + '"><i></i>' + p + '</span>').join('');
+}
+
+function statusZeile(ja) {
+  if (ja) return '<div class="status ja"><span class="punkt"></span><div><div class="was">Verbunden mit ' + KI[ki] + '</div>'
+    + '<div class="wo">seit heute 10:42 · Getrennt wird jederzeit unter Einstellungen › Konto</div></div></div>';
+  return '<div class="status nein"><span class="punkt"></span><div><div class="was">Noch nicht verbunden</div>'
+    + '<div class="wo">Wir sehen noch keine Verbindung von ' + KI[ki] + ' mit deinem Konto.</div></div>'
+    + '<div class="rechts"><button class="dpo-b dpo-b-dunkel" data-pruefen>Ich bin verbunden, prüfen</button></div></div>';
+}
+
+const ANSICHT = {
+  auswahl() {
+    return { pkt: 0, titel: 'Wie willst du einrichten?', html:
+      '<p class="dpo-vor">Bevor du loslegst, stellen wir einmal ein, womit DealPilot rechnet: Finanzierung, Steuer, Bewertung und wie viele Felder du siehst. '
+      + 'Beide Wege landen in <b>denselben Einstellungen</b>. Du kannst alles später unter <b>Einstellungen</b> ändern.</p>'
+      + '<div class="wahl">'
+      + '<button class="wk' + (wahl === 'app' ? ' an' : '') + '" data-wahl="app"><span class="pill std">Bisher</span><span class="ic">' + ICON_APP + '</span>'
+      +   '<span class="n">Hier in DealPilot</span><span class="u">Sieben kurze Schritte in diesem Fenster, mit Kacheln und Vorschlagswerten.</span>'
+      +   '<ul><li>Aussehen, Deine Daten, Finanzierung</li><li>Steuer, Bewertung, Detailgrad</li><li>Hilfe und Rundgang</li></ul>'
+      +   '<span class="dauer">RUND 3 MINUTEN</span></button>'
+      + '<button class="wk' + (wahl === 'ki' ? ' an' : '') + '" data-wahl="ki"><span class="pill">Neu</span><span class="ic">' + ICON_KI + '</span>'
+      +   '<span class="n">Mit Claude oder ChatGPT</span><span class="u">Dein Assistent fragt dich im Chat Schritt für Schritt, du antwortest in eigenen Worten. Gespeichert wird erst nach deinem Ja.</span>'
+      +   '<ul><li>Verbinden in drei Schritten</li><li>Einrichtung im Chat, mit Erklärung zu jedem Wert</li><li>Aussehen und Rundgang danach hier</li></ul>'
+      +   '<span class="dauer">RUND 5 MINUTEN · AB PAKET INVESTOR</span></button>'
+      + '</div>'
+      + '<p class="dpo-fuss">Danach ist DealPilot auch gleich mit deinem Assistenten verbunden. Auf der Startseite warten dann fertige Fragen, etwa zu Portfolio, Mietpotenzial und Steuer.</p>',
+      fuss: '<span></span><div class="dpo-fuss-r"><button class="dpo-b dpo-b-gold" data-geh="' + (wahl === 'ki' ? 'verbinden' : 'app') + '">Weiter</button></div>' };
+  },
+  verbinden(ja) {
+    return { pkt: 1, titel: 'DealPilot mit deinem Assistenten verbinden', html:
+      '<p class="dpo-vor">Einmal am Rechner einrichten. Danach steht DealPilot auch in der App des Assistenten auf dem Handy bereit.</p>'
+      + '<div class="tabs"><button class="tab' + (ki === 'claude' ? ' an' : '') + '" data-ki="claude">Claude</button><button class="tab' + (ki === 'chatgpt' ? ' an' : '') + '" data-ki="chatgpt">ChatGPT</button></div>'
+      + '<ol class="schr">' + SCHR[ki].map((s) => '<li><span>' + s + '</span></li>').join('') + '</ol>'
+      + (ki === 'chatgpt' ? '<div class="hinweis">In privaten ChatGPT-Tarifen lässt OpenAI eigene Connectoren meist nur lesen. Dann kann ChatGPT dich durch die Einrichtung führen, speichern musst du aber hier in DealPilot. Mit Claude geht beides.</div>' : '')
+      + statusZeile(ja)
+      + '<p class="dpo-fuss">Ausführlich mit Bildern: <a class="link" href="https://dealpilot.immo/claude-chatgpt.html" target="_blank" rel="noopener">So verbindest du DealPilot</a></p>',
+      fuss: '<button class="dpo-b dpo-b-still" data-geh="auswahl">Zurück</button><div class="dpo-fuss-r">'
+        + '<button class="dpo-b dpo-b-gold" data-geh="verbunden"' + (ja ? '' : ' disabled title="Erst verbinden, dann prüfen"') + '>Weiter</button></div>' };
+  },
+  verbunden() {
+    return { pkt: 2, titel: 'Verbunden. Jetzt einrichten', html:
+      statusZeile(true).replace('class="status ja"', 'class="status ja" style="margin-top:0"')
+      + '<div class="sprung"><h3>Einrichtung in ' + KI[ki] + ' starten</h3>'
+      + '<p class="dpo-vor" style="margin:0">' + KI[ki] + ' öffnet sich in einem neuen Tab, die Bitte steht schon im Eingabefeld. Du schickst sie selbst ab. '
+      + (ki === 'chatgpt' ? 'Wähle vorher über das <b>Plus</b> im Eingabefeld <b>DealPilot</b> aus. ' : '')
+      + 'Dieses Fenster bleibt offen.</p>'
+      + '<div class="prompt" id="pr">' + PROMPT.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>'
+      + '<div class="knoepfe"><a class="dpo-b dpo-b-gold" href="' + url(ki) + '" target="_blank" rel="noopener">In ' + KI[ki] + ' starten ↗</a>'
+      + '<button class="dpo-b dpo-b-still" data-kopie-prompt>Bitte kopieren</button>'
+      + '<button class="dpo-b dpo-b-still" data-ganz>Ganz lesen</button></div></div>'
+      + '<p class="dpo-fuss">Im Chat fragt ' + KI[ki] + ' nacheinander: Deine Daten für die PDFs, Anlegerprofil, Steuer, Bewertung und Detailgrad. Am Ende zeigt ' + KI[ki] + ' dir alt und neu und speichert erst nach deinem Ja.</p>'
+      + '<div class="intern"><b>INTERN · KEIN KUNDENTEXT</b><br>Knopf öffnet <code>' + (ki === 'claude' ? 'claude.ai/new?q=' : 'chatgpt.com/?q=') + '…</code> (' + url(ki).length + ' Zeichen). Ein Einbetten von Claude oder ChatGPT im Fenster geht nicht (beide sperren das Einrahmen). Stand kommt zurück über <code>GET /api/v1/user-settings/browser_vorgaben</code> und <code>/stammdaten</code>, beim Zurückkehren in den Tab (<code>visibilitychange</code>).</div>',
+      fuss: '<button class="dpo-b dpo-b-still" data-geh="verbinden">Zurück</button><div class="dpo-fuss-r">'
+        + '<button class="dpo-b dpo-b-still nur-breit" data-geh="app">Doch hier einrichten</button>'
+        + '<button class="dpo-b dpo-b-gold" data-geh="zurueck"><span class="nur-breit">Fertig eingerichtet?</span> Stand prüfen</button></div>' };
+  },
+  zurueck() {
+    const Z = [
+      ['Deine Daten', 'Mustername · Musterstraße 12, 12345 Musterstadt', 'aus ' + KI[ki] + ' · 10:51'],
+      ['Anlegerprofil', 'Ausgewogen', 'aus ' + KI[ki] + ' · 10:53'],
+      ['Steuer', 'Zusammenveranlagung · Kirchensteuer 9 % · Grenzsteuersatz 42 %', 'aus ' + KI[ki] + ' · 10:55'],
+      ['Bewertung', 'Ausgewogen', 'aus ' + KI[ki] + ' · 10:55'],
+      ['Detailgrad', 'Fortgeschritten', 'aus ' + KI[ki] + ' · 10:56']
+    ];
+    return { pkt: 3, titel: 'Angekommen. Das steht jetzt in DealPilot', html:
+      '<p class="dpo-vor">' + KI[ki] + ' hat deine Einrichtung um 10:56 gespeichert. Die Werte gelten ab sofort für neue Objekte und Quick-Checks. Ändern kannst du alles unter <b>Einstellungen</b>.</p>'
+      + '<div class="stand">' + Z.map((r) => '<div class="zeile"><span class="ok">✓</span><span class="k">' + r[0] + '</span><span class="w">' + r[1] + '</span><span class="her">' + r[2] + '</span></div>').join('') + '</div>'
+      + '<div class="abschn">Zwei Dinge noch hier, sie gehören zum Gerät</div>'
+      + '<div class="aus"><button class="ak an"><b>Aktenmappe</b><span>Standard</span></button><button class="ak"><b>Kanzlei</b><span>ruhig, hell</span></button><button class="ak"><b>Tower</b><span>dunkel, dicht</span></button></div>'
+      + '<div class="aus" style="grid-template-columns:1fr 1fr;margin-top:9px"><button class="ak"><b>Rundgang starten</b><span>zwei Minuten durch die App</span></button><button class="ak an"><b>Nein, danke</b><span>jederzeit über das Hilfe-Symbol</span></button></div>'
+      + '<div class="weiter-start"><img src="../prompt-auswahl-2026-12-12/desktop-verbunden.png" alt=""><div><b>Weiter auf der Startseite</b><span>Dort warten fertige Fragen für ' + KI[ki] + ': Portfolio, Mietpotenzial, Mieterhöhung, Steuer und mehr. Ein Klick, und ' + KI[ki] + ' rechnet mit deinen Objekten.</span></div></div>'
+      + '<p class="dpo-fuss">Beispielwerte in dieser Demo.</p>',
+      fuss: '<button class="dpo-b dpo-b-still" data-geh="verbunden">Zurück</button><div class="dpo-fuss-r">'
+        + '<button class="dpo-b dpo-b-still" data-geh="zurueck">Neu laden</button>'
+        + '<button class="dpo-b dpo-b-gold" data-geh="start">Zur Startseite</button></div>' };
+  },
+  leer() {
+    return { pkt: 3, titel: 'Noch nichts angekommen', html:
+      '<div class="gelb">' + KI[ki] + ' hat bisher nichts in DealPilot gespeichert. Gespeichert wird erst, wenn du am Ende der Einrichtung im Chat <b>Ja</b> sagst. '
+      + 'Ist der Chat noch offen, mach dort weiter und klick danach hier noch einmal auf <b>Stand prüfen</b>.</div>'
+      + '<div class="stand" style="margin-top:14px">'
+      + ['Deine Daten', 'Anlegerprofil', 'Steuer', 'Bewertung', 'Detailgrad'].map((k) => '<div class="zeile"><span class="off"></span><span class="k">' + k + '</span><span class="w" style="font-weight:400;color:#8a8278">noch offen</span><span class="her"></span></div>').join('')
+      + '</div>'
+      + '<p class="dpo-fuss">Klappt es im Chat nicht, richtest du DealPilot einfach hier ein. Was ' + KI[ki] + ' schon gespeichert hat, ist dann vorbelegt.</p>',
+      fuss: '<button class="dpo-b dpo-b-still" data-geh="verbunden">Zurück zum Chat-Start</button><div class="dpo-fuss-r">'
+        + '<button class="dpo-b dpo-b-still" data-geh="app">Hier einrichten</button>'
+        + '<button class="dpo-b dpo-b-gold" data-geh="zurueck">Stand prüfen</button></div>' };
+  }
+};
+
+function zeichne() {
+  const a = z === 'verbinden' ? ANSICHT.verbinden(false) : ANSICHT[z]();
+  document.getElementById('pkte').innerHTML = punkte(a.pkt);
+  document.getElementById('titel').textContent = a.titel;
+  document.getElementById('inhalt').innerHTML = a.html;
+  document.getElementById('fuss').innerHTML = a.fuss;
+  document.getElementById('dw').innerHTML = ['auswahl', 'verbinden', 'verbunden', 'zurueck', 'leer']
+    .map((s) => '<a href="?z=' + s + '&ki=' + ki + '" class="' + (s === z ? 'an' : '') + '">' + s + '</a>').join('');
+}
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('button,a'); if (!t) return;
+  if (t.dataset.wahl) { wahl = t.dataset.wahl; zeichne(); return; }
+  if (t.dataset.ki) { ki = t.dataset.ki; zeichne(); return; }
+  if (t.hasAttribute('data-pruefen')) { z = 'verbunden'; zeichne(); return; }   /* Demo: in der App GET /api/v1/mcp-zugaenge */
+  if (t.hasAttribute('data-ganz')) { document.getElementById('pr').classList.toggle('offen'); return; }
+  if (t.hasAttribute('data-kopie')) { navigator.clipboard && navigator.clipboard.writeText(ADRESSE); t.textContent = 'Kopiert'; return; }
+  if (t.hasAttribute('data-kopie-prompt')) { navigator.clipboard && navigator.clipboard.writeText(PROMPT); t.textContent = 'Kopiert'; return; }
+  if (t.dataset.geh) {
+    const g = t.dataset.geh;
+    if (g === 'app') { alert('Demo: hier läuft das bisherige Einrichtungsfenster weiter (onboarding.js, Schritt Aussehen).'); return; }
+    if (g === 'start') { location.href = '../prompt-auswahl-2026-12-12/index.html?s=ja'; return; }
+    z = g; zeichne();
+  }
+});
+/* Schließen nur über × oder Esc, nie per Klick daneben (Marcel 24.11.) */
+document.getElementById('zu').onclick = () => { document.getElementById('ov').style.display = 'none'; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('ov').style.display = 'none'; });
+zeichne();
+</script>
+</body>
+</html>

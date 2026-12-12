@@ -197,6 +197,7 @@
       + '<input type="file" id="dps-input" multiple accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="display:none">'
       + '<div class="dps-status" id="dps-status" aria-live="polite"></div></div>'
       + '<div class="dps-titel2">Oder direkt</div><div class="dps-raster">' + k + '</div>'
+      + '<section id="dps-prompts" aria-label="Mit Claude oder ChatGPT prüfen"></section>'   /* v7590 · gefüllt von DpPromptAuswahl.einsetzen() (prompt-auswahl.js) */
       + '<div class="dps-titel2">Verbindungen und Einstellungen</div><div class="dps-raster2">' + k2 + '</div>'
       + '<div class="dps-titel2">Lernen</div><div class="dps-raster2 dps-lernen">' + k3 + '</div>'
       + (z.length ? '<div class="dps-titel2">Zuletzt bearbeitet</div><div class="dps-zuletzt">' + z.map(function (o) {
@@ -796,6 +797,8 @@
          marktbericht-view.js es beim Öffnen ihres Arbeitsbereichs tun. */
       try { if (document.body.classList.contains('qc-standalone-active') && typeof window.exitQuickCheckMode === 'function') window.exitQuickCheckMode(); } catch (e) {}
       box.innerHTML = html(); verdrahten(box); vtFuellen(box);
+      /* v7590 · Marcel 12.12.2026 „1. ja … 5. für alle“: eigener Block mit acht fertigen Fragen für Claude und ChatGPT, für alle Konten */
+      try { if (window.DpPromptAuswahl && DpPromptAuswahl.einsetzen) DpPromptAuswahl.einsetzen(el('dps-prompts')); } catch (e) {}
       if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) { if (!f || !window.DpMcpApps) return; ['claude', 'chatgpt'].forEach(function (k) { var c = box.querySelector('[data-dps="' + k + '"]'); if (c) c.hidden = false; }); });   /* v6250 · ChatGPT dazu */
       box.classList.add('an'); offen = true;
       document.documentElement.setAttribute('data-dp-start', '1');
