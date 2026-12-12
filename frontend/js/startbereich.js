@@ -182,7 +182,6 @@
       + karte2('verb', 'Verbindungen', 'Claude, ChatGPT, Makler-Hub, ViVi, Telegram, API und mehr mit Stand.', 'data-dps="verbindungen"');
     var k3 = karte2('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"')
       + karte2('hilfe', 'Hilfe', 'Themen, Prozess-Atlas und der Pilot auf F1.', 'data-dps="hilfe"');
-    var z = zuletzt();
     return '<div class="dps-in">'
       + '<div class="dps-eye">Pre-Flight · Start</div>'
       + '<h2>Womit willst du starten?</h2>'
@@ -202,9 +201,7 @@
       + '<section class="dps-vt" id="dps-vt" hidden aria-label="Einstiegsvideos"></section>'   /* v6260 · gefüllt von vtFuellen() */
       + '<div class="dps-titel2">Objekte</div><div class="dps-raster">' + k + '</div>'
       + '<div class="dps-titel2">Verbindungen und Einstellungen</div><div class="dps-raster2">' + k2 + '</div>'
-      + (z.length ? '<div class="dps-titel2">Zuletzt bearbeitet</div><div class="dps-zuletzt">' + z.map(function (o) {
-          return '<button type="button" class="dps-z" data-dps-key="' + esc(o.key) + '"><span>' + esc(o.text) + '</span>' + (o.seq ? '<i>' + esc(o.seq) + '</i>' : '') + '</button>';
-        }).join('') + '</div>' : '')
+      /* v7660 · Marcel 12.12.2026: „wir können unter Start das zuletzt bearbeitet rausnehmen“. Die Objekte stehen links in der Liste. */
       + '<div class="dps-titel2">Lernen und Videos</div><div class="dps-raster2 dps-lernen">' + k3 + '</div>'
       + '<p class="dps-fuss">Unterlagen für ein Objekt, das es schon gibt? Öffne das Objekt und nutze <b>Belege, Unterlagen und Rechnungen</b>. '
       + '<button type="button" data-dps="leer">Ohne Auswahl weiter</button></p>'
@@ -845,8 +842,16 @@
   }
   function angemeldet() { try { return !!(window.Auth && typeof Auth.isLoggedIn === 'function' && Auth.isLoggedIn()); } catch (e) { return false; } }
   var geprueft = false;
+  /* v7660 · Marcel 12.12.2026: „beim Laden zeigt die App oft das alte UI und auch Tab Objekt oder Quickcheck“. Gemessen:
+     bis zum Start (load + 1,8 s) stand der Reiter „Objekt & Fotos“ sichtbar da. Der Kopf von index.html setzt deshalb
+     html[data-dp-start-wartet] und blendet Reiter und Arbeitsfläche aus (visibility, Layout bleibt). Aufgehoben wird er
+     hier, sobald entschieden ist, ob der Start kommt, spätestens nach 6 s im Kopf selbst. */
+  function wartenAus() { try { document.documentElement.removeAttribute('data-dp-start-wartet'); } catch (e) {} }
   function beimStart() {
     if (geprueft) return;
+    try { beimStartEntscheiden(); } finally { wartenAus(); }
+  }
+  function beimStartEntscheiden() {
     if (!angemeldet() || sonderaufruf()) { geprueft = true; return; }
     if (window._currentObjKey) { geprueft = true; return; }
     /* Quick-Check-Modus, Cockpit oder Tabelle schon offen? Dann nicht dazwischen */
@@ -858,6 +863,7 @@
   window.addEventListener('load', function () { setTimeout(beimStart, 1800); });
   /* Kommt doch noch ein Objekt (Deep-Link, Übernahme), weg mit dem Start */
   window.addEventListener('dp:object-ready', function () {
+    wartenAus();   /* v7660 · ein Objekt kommt: sofort zeigen */
     if (!offen) return;
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
