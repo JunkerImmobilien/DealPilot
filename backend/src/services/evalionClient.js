@@ -29,6 +29,32 @@ const crypto = require('crypto');
 
 const LEER_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 const FORMULARE = { lite: 'remaining-useful-life-lite', voll: 'remaining-useful-life' };
+/* v7540 · Marcel 12.12.2026 („auch gutachten anfragen in dem modal sollte umgestellt werden“): Kaufpreisaufteilung beim
+   Partner. EIN Formular purchase-price-allocation (Version 4, gemessen 12.12.2026 auf Staging, nur lesend: submissionCapabilities
+   initialAssessment + fullRequest, metadata.submission.resultMode „none“). Was gewollt ist, entscheidet agreement.orderChoice:
+     kpa-lite = Ersteinschaetzung (initialAssessment), kpa = Gutachten (fullCalculation).
+   Beide Arten fuehren denselben Formulartyp. Die Art einer gespeicherten Zeile steht deshalb in ergebnis.bestellung
+   (artVonZeile), die RND-Zeilen bleiben unveraendert lite/voll. */
+FORMULARE['kpa-lite'] = 'purchase-price-allocation';
+FORMULARE.kpa = 'purchase-price-allocation';
+const KPA_FORMULAR = 'purchase-price-allocation';
+const KPA_BESTELLUNG = { 'kpa-lite': 'initialAssessment', kpa: 'fullCalculation' };
+function istKpa(art) { return art === 'kpa-lite' || art === 'kpa'; }
+/** Art einer Zeile aus gutachter_anfragen: 'lite' | 'voll' (wie bisher) | 'kpa-lite' | 'kpa'. */
+function artVonZeile(z) {
+  if (!z) return 'voll';
+  if (z.formular === FORMULARE.lite) return 'lite';
+  if (z.formular === KPA_FORMULAR) return z.ergebnis && z.ergebnis.bestellung === KPA_BESTELLUNG['kpa-lite'] ? 'kpa-lite' : 'kpa';
+  return 'voll';
+}
+/** Ergebnis einer KPA-Anfrage: ein Format beschreibt der Partner (noch) nicht. Roh durchreichen, nur die eigenen
+   Vermerke (bestellung, zahlung, weg, ms, kunden_mail) heraus, nichts abgeleitet. Leer = null. */
+function ergebnisKpa(e) {
+  if (!e || typeof e !== 'object') return null;
+  const r = Object.assign({}, e);
+  ['bestellung', 'zahlung', 'weg', 'ms', 'kunden_mail'].forEach((k) => { delete r[k]; });
+  return Object.keys(r).length ? r : null;
+}
 const ZEITLIMIT_MS = 30000;
 
 function konfig() {
@@ -248,4 +274,5 @@ const api = {
 };
 
 module.exports = { konfig, FORMULARE, LEER_SHA256, sha256Hex, kanonisch, signieren, signaturKoepfe, multipart, idemSchluessel,
-  neutral, fehlerText, aufruf, api, liteWegDirekt, liteZuDirekt, pfadVonDirekt, GEWERBE_SCHLUESSEL, ergebnisNormal, kundenMail };
+  neutral, fehlerText, aufruf, api, liteWegDirekt, liteZuDirekt, pfadVonDirekt, GEWERBE_SCHLUESSEL, ergebnisNormal, kundenMail,
+  KPA_FORMULAR, KPA_BESTELLUNG, istKpa, artVonZeile, ergebnisKpa };

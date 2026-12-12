@@ -330,6 +330,15 @@
     }
   }
 
+  /* v7540 · Werte dieses Fensters für das Formular Kaufpreisaufteilung bei gutachten.org (js/gutachterpartner.js kpaDatenDazu):
+     Kaufpreis und Anschaffungsnebenkosten aus basis(), Bodenrichtwert und Grundstücksfläche aus der Arbeitshilfe. Nur Zahlen, nichts geschätzt. */
+  window._dpKpaGutachtenWerte = function () {
+    var B = null; try { B = basis(); } catch (e) {}
+    function z(ids) { for (var i = 0; i < ids.length; i++) { var v = zahl(el(ids[i]) && el(ids[i]).value); if (v != null && v > 0) return v; } return null; }
+    return { kp: B && B.kp > 0 ? B.kp : null, nk: B && B.nk > 0 ? Math.round(B.nk * 100) / 100 : null, brw: z(['bmf_brw', 'brw']), gsfl: z(['bmf_gsfl', 'gsfl']) };
+  };
+  var _gpKpa = null;   /* v7540 · Weg zu gutachten.org frei? (Vorschau, Freischaltung, Anbindung) einmal je Seite gefragt */
+
   /* Die Ausgaben als Karten - dieselben Wege wie in der Deal-Aktion (bmf-ausgabe.js). */
   function ausgabeZeichnen(bereit) {
     var host = el('bmf-boden-ausgabe'); if (!host) return;
@@ -369,6 +378,24 @@
           if (window.toast) window.toast('Anfrage nicht geladen.');
         }
       });
+    });
+    /* v7540 · Marcel 12.12.2026: „auch gutachten anfragen in dem modal sollte umgestellt werden“. Wie bei der Restnutzungsdauer
+       geht die Anfrage an gutachten.org: zwei Knöpfe (Ersteinschätzung, Gutachten) im Partnerstil. Ohne Vorschau, ohne
+       Freischaltung oder ohne eingerichtete Anbindung bleibt die bisherige Anfrage an DealPilot (openExpert). */
+    var gpK = host.querySelector('[data-ausgabe="gutachten"]');
+    if (!bereit || !gpK || !window.DpGutachterpartner || typeof DpGutachterpartner.verfuegbar !== 'function') return;
+    (_gpKpa || (_gpKpa = DpGutachterpartner.verfuegbar())).then(function (frei) {
+      if (!frei) { _gpKpa = null; return; }
+      if (!gpK.isConnected || el('bmf-boden-gp-kpa')) return;
+      var karte = document.createElement('div');
+      karte.setAttribute('data-ausgabe-gp', 'gutachten');
+      karte.style.cssText = 'text-align:left;padding:12px 14px;border:1px solid #E6E0D3;border-radius:12px;background:#FFFFFF;display:flex;flex-direction:column;gap:6px;min-height:96px';
+      karte.innerHTML = '<span style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font:600 14px/1.3 Inter,sans-serif;color:#1a1814">Gutachten anfragen</b>' +
+        '<span style="font:700 10px/1 \'JetBrains Mono\',monospace;letter-spacing:.06em;padding:4px 7px;border-radius:6px;background:var(--wl-c9a84c, #C9A84C);color:#050505">Partner</span></span>' +
+        '<span style="font-size:12px;line-height:1.45;color:#6B6356">Kaufpreisaufteilung durch einen Sachverständigen von gutachten.org. Objekt und Berechnung gehen mit.</span>' +
+        '<div id="bmf-boden-gp-kpa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px"></div>';
+      gpK.parentNode.replaceChild(karte, gpK);
+      DpGutachterpartner.knoepfeIn(el('bmf-boden-gp-kpa'), '-bmf', 'kpa');
     });
   }
 

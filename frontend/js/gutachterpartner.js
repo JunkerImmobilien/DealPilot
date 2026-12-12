@@ -51,12 +51,12 @@
   function knopfStil() {
     if (el('gp-knopf-stil')) return;
     var st = document.createElement('style'); st.id = 'gp-knopf-stil';
-    st.textContent = ':is(#afa-eigen-box,#bmf-boden-gp) button.gp-knopf{display:inline-flex!important;align-items:stretch!important;padding:0!important;border:0!important;border-radius:6px!important;overflow:hidden;cursor:pointer;background:#fff!important;box-shadow:inset 0 0 0 1px #cfd6d4!important;text-align:left;font-family:Inter,sans-serif;min-height:0!important;transition:transform .12s,box-shadow .12s}'
-      + ':is(#afa-eigen-box,#bmf-boden-gp) button.gp-knopf:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 0 0 1px #9fb0ad,0 3px 10px rgba(0,0,0,.12)!important}'
-      + ':is(#afa-eigen-box,#bmf-boden-gp) button.gp-knopf:disabled{opacity:.55;cursor:not-allowed}'
-      + ':is(#afa-eigen-box,#bmf-boden-gp) .gp-zeichen{width:38px;height:38px;flex:0 0 auto;display:block}:is(#afa-eigen-box,#bmf-boden-gp) .gp-zeichen img{width:38px;height:38px;display:block}'
-      + ':is(#afa-eigen-box,#bmf-boden-gp) .gp-txt{display:flex;flex-direction:column;justify-content:center;padding:0 13px 0 10px;line-height:1.15;color:#40524F!important}'
-      + ':is(#afa-eigen-box,#bmf-boden-gp) .gp-txt b{font-size:12.5px;font-weight:700;color:#40524F!important}:is(#afa-eigen-box,#bmf-boden-gp) .gp-txt span{font-size:12px;color:#40524F!important}';
+    st.textContent = ':is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) button.gp-knopf{display:inline-flex!important;align-items:stretch!important;padding:0!important;border:0!important;border-radius:6px!important;overflow:hidden;cursor:pointer;background:#fff!important;box-shadow:inset 0 0 0 1px #cfd6d4!important;text-align:left;font-family:Inter,sans-serif;min-height:0!important;transition:transform .12s,box-shadow .12s}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) button.gp-knopf:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 0 0 1px #9fb0ad,0 3px 10px rgba(0,0,0,.12)!important}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) button.gp-knopf:disabled{opacity:.55;cursor:not-allowed}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) .gp-zeichen{width:38px;height:38px;flex:0 0 auto;display:block}:is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) .gp-zeichen img{width:38px;height:38px;display:block}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) .gp-txt{display:flex;flex-direction:column;justify-content:center;padding:0 13px 0 10px;line-height:1.15;color:#40524F!important}'
+      + ':is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) .gp-txt b{font-size:12.5px;font-weight:700;color:#40524F!important}:is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) .gp-txt span{font-size:12px;color:#40524F!important}';
     document.head.appendChild(st);
   }
 
@@ -68,21 +68,26 @@
   }
   /* v7530 · Marcel 12.12.2026: dieselben Knoepfe auch im BMF-Modal neben „Restnutzungsdauer berechnen“
      (js/bmf-bodenabschlag.js, Behaelter #bmf-boden-gp). endung haelt die IDs je Ort eindeutig. */
-  function knoepfeIn(reihe, endung) {
+  /* v7540 · gruppe 'kpa': dieselben zwei Knoepfe fuer die Kaufpreisaufteilung (BMF-Fenster, Karte „Gutachten anfragen“),
+     Arten kpa-lite (Ersteinschaetzung) und kpa (Gutachten). Ohne gruppe: Restnutzungsdauer wie bisher. */
+  var KNOEPFE = { rnd: [['gp-lite', 'Ersteinschätzung anfragen', 'lite'], ['gp-voll', 'Gutachten beauftragen', 'voll']],
+    kpa: [['gp-kpa-lite', 'Ersteinschätzung anfragen', 'kpa-lite'], ['gp-kpa', 'Gutachten beauftragen', 'kpa']] };
+  function knoepfeIn(reihe, endung, gruppe) {
     if (!reihe) return false;
     endung = endung || '';
-    if (el('gp-lite' + endung)) return true;
+    var liste = KNOEPFE[gruppe === 'kpa' ? 'kpa' : 'rnd'], erster = liste[0][0];
+    if (el(erster + endung)) return true;
     /* v3600 · Vorschau-Funktion 'gutachten_org' (js/vorschau.js, Liste backend/src/services/vorschau-funktionen.json):
        ohne Freigabe keine Knoepfe - die Routen antworten dann ohnehin 403. */
     if (!window.DpVorschau) return true;
     window.DpVorschau.frei('gutachten_org').then(function (frei) { return frei ? status() : null; }).then(function (s) {
-      if (!s || !s.freigeschaltet || el('gp-lite' + endung)) return;
+      if (!s || !s.freigeschaltet || el(erster + endung)) return;
       var titel = s.konfiguriert ? '' : 'Die Anbindung an ' + MARKE + ' ist noch nicht eingerichtet.';
       /* gp-logo-2 · Marcel 11.12.2026: „vlt ist auch das eckige logo der button. mit anfrage und beauftragung“, aus der Demo
          „H ist super“. Der ganze Knopf ist das Partnerzeichen: links das Haus-Zeichen (Vorlage von gutachten.org, Grau-Grün),
          rechts „Gutachten.org“ und die Handlung. Eigene Klasse statt .btn (.sec button:not(…) setzt sonst Grund und Rand). */
       knopfStil();
-      [['gp-lite', 'Ersteinschätzung anfragen', 'lite'], ['gp-voll', 'Gutachten beauftragen', 'voll']].forEach(function (k) {
+      liste.forEach(function (k) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'btn-clean gp-knopf dpv-frei'; b.id = k[0] + endung; b.setAttribute('data-vorschau', 'gutachten_org');
         b.innerHTML = '<span class="gp-zeichen"><img src="' + ZEICHEN + '" alt=""></span><span class="gp-txt"><b>Gutachten.org</b><span>' + k[1] + '</span></span>';
@@ -94,6 +99,14 @@
     });
     return true;
   }
+  /* v7540 · Steht der Weg zum Partner offen? Vorschau frei, Konto freigeschaltet UND Anbindung eingerichtet.
+     Das BMF-Fenster faellt sonst auf die bisherige Anfrage an DealPilot zurueck (deal-action.js openExpert). */
+  function verfuegbar() {
+    if (!window.DpVorschau || !hatToken()) return Promise.resolve(false);
+    return window.DpVorschau.frei('gutachten_org').then(function (frei) { return frei ? status() : null; })
+      .then(function (s) { return !!(s && s.freigeschaltet && s.konfiguriert); }).catch(function () { return false; });
+  }
+  function istKpa(art) { return art === 'kpa-lite' || art === 'kpa'; }
   function start() { if (!einbauen()) setTimeout(start, 600); }
   window.addEventListener('dp:object-ready', function () { setTimeout(einbauen, 300); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
@@ -106,6 +119,20 @@
     var o = { mod: {} };
     OBJEKT_FELDER.forEach(function (k) { o[k] = wert(k); });
     ['dach', 'fenster', 'leitungen', 'heizung', 'aussenwand', 'baeder', 'innenausbau', 'grundriss'].forEach(function (k) { var v = wert('mod_' + k); if (v) o.mod[k] = v; });
+    if (st && istKpa(st.art)) kpaDatenDazu(o);
+    return o;
+  }
+  /* v7540 · Kaufpreisaufteilung: Kaufpreis, Miete, MEA, Grundstueck, Bodenrichtwert, Stellplaetze aus dem Objekt. Was das BMF-Fenster
+     selbst rechnet (Kaufpreis und Nebenkosten aus Schritt Anschaffungskosten, Bodenrichtwert und Grundstueck aus der Arbeitshilfe),
+     geht vor (window._dpKpaGutachtenWerte, js/bmf-bodenabschlag.js). Ein RND-Gutachten von gutachten.org zu diesem Objekt
+     (versandt oder abgeschlossen) beantwortet die Frage nach einem vorhandenen Gutachten. */
+  var KPA_FELDER = ['kp', 'nkm', 'mea', 'gsfl', 'brw', 'garagen', 'stellpl_aussen', 'stellplatz_miete_monat', 'inv_stellplatz'];
+  function kpaDatenDazu(o) {
+    KPA_FELDER.forEach(function (k) { o[k] = wert(k); });
+    var b = null; try { b = typeof window._dpKpaGutachtenWerte === 'function' ? window._dpKpaGutachtenWerte() : null; } catch (e) {}
+    if (b) ['kp', 'nk', 'gsfl', 'brw'].forEach(function (k) { if (b[k] != null && isFinite(b[k])) o[k] = String(b[k]); });
+    var oid = objektId();
+    if ((st.alleAnfragen || []).some(function (a) { return a.art === 'voll' && (!oid || a.objekt_id === oid) && /^(appraisalSent|closed)$/.test(a.status || ''); })) o.rnd_gutachten = 'partner';
     return o;
   }
   function nutzerDaten() {
@@ -139,6 +166,21 @@
       { kurz: 'Eigentümer', titel: 'Eigentümer', gruppen: ['owner'] },
       /* v3590: Bestellung bei Junker Immobilien (Preis, Kunde, Zustimmungen); die Vereinbarung beim Partner setzt das Backend */
       { kurz: 'Bestellung', titel: 'Bestellung und Preis', gruppen: ['agreement', 'requester'], letzter: true }   /* v6900: requester setzt das Backend */
+    ],
+    /* v7540 · Kaufpreisaufteilung (Formular purchase-price-allocation, Gruppen gemessen 12.12.2026); agreement und requester setzt das Backend */
+    'kpa-lite': [
+      { kurz: 'Objekt', titel: 'Objekt, Kaufpreis und Miete', gruppen: ['property', 'propertyDetails'] },
+      { kurz: 'Grundstück', titel: 'Grundstück und Stellplätze', gruppen: ['plotDetails', 'additionalLandAreas', 'standardLandValueDeterminationRequested', 'parkingSpaces'] },
+      { kurz: 'Modernisierung', titel: 'Modernisierung und Instandsetzung', gruppen: ['modernizations', 'repairAndInvestment'] },
+      { kurz: 'Unterlagen', titel: 'Unterlagen und Eigentümer', gruppen: ['documents', 'owner'] },
+      { kurz: 'Absenden', titel: 'Ersteinschätzung anfordern', gruppen: ['agreement', 'requester'], letzter: true }
+    ],
+    kpa: [
+      { kurz: 'Objekt', titel: 'Objekt, Kaufpreis und Miete', gruppen: ['property', 'propertyDetails'] },
+      { kurz: 'Grundstück', titel: 'Grundstück und Stellplätze', gruppen: ['plotDetails', 'additionalLandAreas', 'standardLandValueDeterminationRequested', 'parkingSpaces'] },
+      { kurz: 'Modernisierung', titel: 'Modernisierung und Instandsetzung', gruppen: ['modernizations', 'repairAndInvestment'] },
+      { kurz: 'Unterlagen', titel: 'Unterlagen und Eigentümer', gruppen: ['documents', 'owner'] },
+      { kurz: 'Bestellung', titel: 'Bestellung', gruppen: ['agreement', 'requester'], letzter: true }
     ]
   };
   /* Gruppen, die keine Zuordnung haben (neue Gruppe des Partners), kommen in den vorletzten Reiter */
@@ -157,6 +199,9 @@
     var s = document.createElement('style'); s.id = 'gp-stil';
     s.textContent = [
       '#gp-overlay [hidden]{display:none !important}',
+      /* v7540 · ueber dem BMF-Fenster (#bmfOverlay z-index 9999, bmf-modal.css): nicht auf die Reihenfolge im DOM verlassen */
+      'html:not(#gp-nie) #gp-overlay.rnd-wiz-overlay{z-index:10010}',
+      '#gp-overlay .gp-roh{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--hub-sunk,#EFEBE3);font:11.5px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}',
       /* v3989 · F24 Gesamt-Flow 22.11.2026: „Objektbeschreibung“ stand doppelt. Das versteckte Feld (Gewerbe, visibleWhen) trug [hidden],
          rnd-styles.css „html:not(#rnd-nie) .rnd-wiz-overlay.rnd-hub .rnd-wiz-field{display:flex !important}“ war spezifischer (1 ID + 3 Klassen schlagen 1 ID + 1 Attribut). */
       'html:not(#gp-nie) #gp-overlay .rnd-wiz-field[hidden]{display:none !important}',
@@ -205,12 +250,16 @@
     schliessen();
     stilEinmal();
     var titel = art === 'lite' ? 'Ersteinschätzung der Restnutzungsdauer' : 'Restnutzungsdauer-Gutachten beauftragen';
+    /* v7540 · Kaufpreisaufteilung */
+    var kick = { lite: 'RESTNUTZUNGSDAUER · ERSTEINSCHÄTZUNG', 'kpa-lite': 'KAUFPREISAUFTEILUNG · ERSTEINSCHÄTZUNG', kpa: 'KAUFPREISAUFTEILUNG · GUTACHTEN' }[art] || 'RESTNUTZUNGSDAUER · GUTACHTEN';
+    if (art === 'kpa-lite') titel = 'Ersteinschätzung zur Kaufpreisaufteilung';
+    if (art === 'kpa') titel = 'Gutachten zur Kaufpreisaufteilung beauftragen';
     var o = document.createElement('div'); o.id = 'gp-overlay'; o.className = 'rnd-wiz-overlay rnd-hub';
     o.innerHTML = '<div class="rnd-wiz-modal" role="dialog" aria-modal="true" aria-label="' + esc(titel) + '">'
       /* v6980 · Boarding-Rahmen wie die übrigen DealPilot-Fenster (modal-boarding-skin.js, Berichtsliste v6690), Marcel 08.12.2026 */
       + '<div class="rnd-wiz-header gp-kopf"><div class="gp-brand"><span class="gp-marke">Deal<b>Pilot</b></span><span class="gp-tag">PRE-FLIGHT · BOARDING</span>'
       + '<span class="gp-logo"><img src="' + LOGO + '" alt="' + MARKE + '"></span><button type="button" class="rnd-wiz-close gp-x" id="gp-zu" aria-label="Schließen">&times;</button></div>'
-      + '<div class="gp-hero"><div class="gp-kick">' + (art === 'lite' ? 'RESTNUTZUNGSDAUER · ERSTEINSCHÄTZUNG' : 'RESTNUTZUNGSDAUER · GUTACHTEN') + '</div>'
+      + '<div class="gp-hero"><div class="gp-kick">' + kick + '</div>'
       + '<div class="rnd-wiz-title"><h2 id="gp-titel">' + esc(titel) + '</h2><p class="rnd-wiz-sub" id="gp-sub">Gutachten durch ' + MARKE + '</p></div></div></div>'
       + '<div class="rnd-wiz-progress rnd-hub-leiste"><div class="rnd-wiz-steps rnd-hub-schritte" id="gp-schritte"></div>'
       + '<div class="rnd-hub-balken"><div class="rnd-wiz-progress-bar" id="gp-balken"></div></div></div>'
@@ -287,7 +336,7 @@
     Promise.all([
       api('/formular/' + art),
       api('/anfragen' + (oid ? '?objekt=' + oid : '')).catch(function () { return { anfragen: [] }; }),
-      (art === 'voll' && oid) ? window.Auth.apiCall('/dateien?objekt=' + oid).catch(function () { return { dateien: [] }; }) : Promise.resolve({ dateien: [] }),
+      ((art === 'voll' || istKpa(art)) && oid) ? window.Auth.apiCall('/dateien?objekt=' + oid).catch(function () { return { dateien: [] }; }) : Promise.resolve({ dateien: [] }),
       art === 'voll' ? api('/preise').catch(function () { return {}; }) : Promise.resolve({})
     ]).then(function (r) {
       st.preisliste = (r[3] && r[3].preisliste) || null; if (r[3] && r[3].beauftragt_ueber) st.ueber = r[3].beauftragt_ueber;
@@ -295,7 +344,9 @@
       st.def = (r[0] && r[0].data) || null;
       st.unterlagen = (r[2] && r[2].dateien) || [];
       if (!st.def || !st.def.ui) { inhalt.innerHTML = '<section class="rnd-hub-karte"><p class="gp-fehler">Das Formular von ' + MARKE + ' ist gerade nicht lesbar.</p></section>'; return; }
-      zeichnen(inhalt, (r[1] && r[1].anfragen || []).filter(function (a) { return !oid || a.objekt_id === oid; }));
+      st.alleAnfragen = (r[1] && r[1].anfragen) || [];
+      /* v7540 · je Fenster nur die eigene Sorte: Restnutzungsdauer (lite, voll) oder Kaufpreisaufteilung (kpa-lite, kpa) */
+      zeichnen(inhalt, st.alleAnfragen.filter(function (a) { return (!oid || a.objekt_id === oid) && istKpa(a.art) === istKpa(art); }));
     }).catch(function (e) {
       inhalt.innerHTML = '<section class="rnd-hub-karte"><p class="gp-fehler">' + N((e && e.message) || 'Fehler') + '</p></section>';
     });
@@ -305,9 +356,9 @@
     if (!liste.length) return '';
     return '<section class="rnd-hub-karte" id="gp-liste"><h3 class="rnd-hub-h">Bisherige Anfragen zu diesem Objekt (' + liste.length + ')</h3>'
       + liste.map(function (a) {
-        var r = a.result || {};
+        var r = istKpa(a.art) ? {} : (a.result || {});   /* v7540 · KPA: keine Restnutzungsdauer, Rückmeldung roh unter „Stand abrufen“ */
         return '<div class="gp-zeile" data-rid="' + esc(a.request_id) + '">'
-          + '<span>' + esc(datum(a.created_at)) + ' · ' + (a.art === 'lite' ? 'Ersteinschätzung' : 'Gutachten') + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</span>'
+          + '<span>' + esc(datum(a.created_at)) + ' · ' + (a.art === 'lite' || a.art === 'kpa-lite' ? 'Ersteinschätzung' : 'Gutachten') + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</span>'
           + '<span class="gp-herk" data-gp="stat">' + esc(statText(a)) + '</span>'
           + (rndJahre(r) ? '<b>' + zahl(rndJahre(r)) + ' Jahre' + (r.rnd_basis === 'mitte' ? ' (Mitte ' + esc(spanneText(r)) + ')' : '') + ' · AfA ' + zahl(unsereAfa(rndJahre(r)), 2) + ' %</b>' : '')
           + '<span style="flex:1"></span>'
@@ -361,7 +412,9 @@
   }
 
   /* v3590 · diese Partnerfelder setzt das Backend (Junker Solution als Anfragender, Vereinbarung beim Gutachten) */
-  function vomServer(p) { return /^requester\./.test(p) || (st.art === 'voll' && /^agreement\./.test(p)); }
+  function vomServer(p) { return /^requester\./.test(p) || ((st.art === 'voll' || istKpa(st.art)) && /^agreement\./.test(p)); }   /* v7540 · KPA: Vereinbarung (orderChoice) aus der Art */
+  /* v7540 · Bestellart mit Kundenangaben und Bestätigungen: RND-Gutachten (voll) und Gutachten zur Kaufpreisaufteilung (kpa) */
+  function mitBestellung() { return st.art === 'voll' || st.art === 'kpa'; }
   /* v6900 · versteckte Felder des Partners (Geokodierung: latitude, longitude, formattedAddress …, inputType „hidden“, hidden: true)
      erscheinen nicht als leere Eingabe. Gemessen 08.12.2026: sie standen als „Breitengrad“, „Längengrad“ … im Reiter Objekt. */
   function verdeckt(f) { return !!(f && (f.hidden === true || f.inputType === 'hidden')); }
@@ -396,6 +449,22 @@
          eigener Text liegt nicht vor (gutachten.org sperrt Abrufe, die Partner-API nennt keinen). Kommt der Text, Zeile zurück. */
       + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="kosten"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-kosten"> Ich beauftrage das Gutachten <b>kostenpflichtig</b><span> zum oben genannten Endpreis. ' + esc(pl.zahlung || '') + '</span></label><div class="gp-fehler"></div></div>'
       + '<p class="gp-herk" style="margin:6px 0 0">' + esc(pl.steuer || '') + ' ' + esc(pl.skonto_vorkasse || '') + '</p>';
+  }
+  /* v7540 · Bestellung Gutachten Kaufpreisaufteilung. Eine Preisliste gibt es dafür noch nicht (Preise entscheidet Marcel):
+     kein Betrag, keine Zubuchungen, kein Rabattcode. Junker Immobilien nennt den Preis vor der Bearbeitung, erst dann geht der
+     Auftrag an gutachten.org (Backend: nie automatisch abgesendet). Kundentext ohne Gedankenstrich und Semikolon. */
+  function bestellungKpaHtml() {
+    var ueber = esc(st.ueber || 'Junker Immobilien');
+    return '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Leistung</h3>'
+      + '<p class="gp-herk" style="margin:0 0 8px">Gutachten zur Kaufpreisaufteilung durch ' + MARKE + ', beauftragt über ' + ueber + '.</p>'
+      + '<div id="gp-preis" class="gp-herk"><b>Preis auf Anfrage.</b> ' + ueber + ' nennt dir den Preis, bevor das Gutachten in Auftrag geht.</div></section>'
+      + '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Deine Angaben für die Rechnung</h3><div class="rnd-wiz-grid rnd-hub-felder">'
+      + KUNDE.map(function (k) { return '<div class="rnd-wiz-field" data-kunde="' + k[0] + '"><label for="gp-k-' + k[0] + '">' + esc(k[1]) + '</label><input type="' + k[2] + '" id="gp-k-' + k[0] + '"><div class="gp-fehlt-t" data-fehlt hidden>fehlt, bitte ergänzen</div><div class="gp-fehler"></div></div>'; }).join('')
+      + '</div></section>'
+      + '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Bestätigen</h3>'
+      + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="daten"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-daten"> Meine Angaben dürfen zur Beauftragung an Junker Solution und den beauftragten Gutachter übermittelt werden. '
+      + '<a href="https://junker-immobilien.io/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></label><div class="gp-fehler"></div></div>'
+      + '<div class="rnd-wiz-field rnd-wiz-col-2" data-zust="kosten"><label class="rnd-wiz-checkbox"><input type="checkbox" id="gp-z-kosten"> Ich möchte das Gutachten zur Kaufpreisaufteilung beauftragen<span>. ' + ueber + ' nennt mir vorher den Preis.</span></label><div class="gp-fehler"></div></div>';
   }
   /* v6980 · Zahlungsart (Marcel 08.12.2026: „soll der Kunde dann auswählen können“). Vorgabe „Nach Erhalt“.
      Vorkasse läuft über gutachten.org: die Partner-API liefert keinen Zahlungslink (gemessen 26DP04230), der Partner
@@ -461,7 +530,11 @@
         html += (st.art === 'lite'
           ? '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Ersteinschätzung</h3><div class="gp-kosten">Die Ersteinschätzung ist <b>kostenlos</b>. Sie wird über ' + esc(st.ueber || 'Junker Immobilien')
             + ' bei ' + MARKE + ' angefragt, das Ergebnis erscheint hier in wenigen Sekunden. Eine Ersteinschätzung ist kein Gutachten.</div>'
-          : bestellungHtml())
+          /* v7540 · KPA: Ersteinschätzung laut Formular kostenfrei (orderChoice initialAssessment), Ergebnis nicht sofort (resultMode none) */
+          : st.art === 'kpa-lite'
+          ? '<section class="rnd-hub-karte"><h3 class="rnd-hub-h">Ersteinschätzung</h3><div class="gp-kosten">Die Ersteinschätzung zur Kaufpreisaufteilung ist <b>kostenlos</b>. Sie wird über ' + esc(st.ueber || 'Junker Immobilien')
+            + ' bei ' + MARKE + ' angefragt. Das Ergebnis kommt nicht sofort, ' + esc(st.ueber || 'Junker Immobilien') + ' meldet sich bei dir. Den Stand siehst du hier unter „Stand abrufen“. Eine Ersteinschätzung ist kein Gutachten.</div>'
+          : st.art === 'kpa' ? bestellungKpaHtml() : bestellungHtml())
           + '<div id="gp-allgemein" class="gp-fehler" style="margin-top:8px"></div><div id="gp-ergebnis" style="margin-top:10px"></div></section>';
       }
       html += '</div>';
@@ -491,17 +564,17 @@
     });
     el('gp-zurueck').onclick = function () { reiterZeigen(st.reiter - 1); };
     el('gp-weiter').onclick = function () { if (st.reiter < st.reiterListe.length - 1) reiterZeigen(st.reiter + 1); else if (st.fertig) schliessen(); else senden(true); };
-    var be = el('gp-entwurf'); be.hidden = st.art !== 'voll'; be.onclick = function () { senden(false); };
+    var be = el('gp-entwurf'); be.hidden = !mitBestellung(); be.onclick = function () { senden(false); };
     inhalt.querySelectorAll('[data-gp="stand"]').forEach(function (b) { b.onclick = function () { standAbrufen(b.closest('.gp-zeile').getAttribute('data-rid'), b); }; });
     inhalt.querySelectorAll('[data-gp="uebernehmen"]').forEach(function (b) { b.onclick = function () { uebernehmen(b.getAttribute('data-rnd'), b.getAttribute('data-datum'), b.getAttribute('data-zusatz')); }; });
-    if (st.art === 'voll') {
+    if (mitBestellung()) {
       var nu = nutzerDaten(), mk = {};
       try { mk = JSON.parse(localStorage.getItem(MERK_KUNDE) || '{}') || {}; } catch (e) {}
       var vorK = { firma: nu.firma, vorname: nu.vorname, nachname: nu.nachname, strasse: nu.str, hnr: nu.hnr, plz: nu.plz, ort: nu.ort, email: nu.email, telefon: nu.telefon };
       KUNDE.forEach(function (k) { var e = el('gp-k-' + k[0]); if (e) e.value = mk[k[0]] || vorK[k[0]] || ''; });
       ['gp-bes', 'gp-express', 'gp-code'].forEach(function (id) { var e = el(id); if (e) { e.addEventListener('change', preisRechnen); e.addEventListener('input', preisRechnen); } });
       if (el('gp-zahlart')) el('gp-zahlart').addEventListener('change', zahlartGeaendert);
-      preisRechnen();
+      if (st.art === 'voll') preisRechnen();
     }
     aktualisieren(); aktualisieren();
     reiterZeigen(0);
@@ -529,14 +602,14 @@
     el('gp-sub').textContent = 'Schritt ' + (st.reiter + 1) + ': ' + L[st.reiter].titel + ' · Gutachten durch ' + MARKE + ', beauftragt über ' + (st.ueber || 'Junker Immobilien');
     el('gp-zurueck').style.visibility = st.reiter > 0 ? 'visible' : 'hidden';
     /* v3581 · nach dem Ergebnis heisst der Knopf „Schließen“ — ein zweiter Klick legte sonst eine zweite Anfrage an */
-    el('gp-weiter').textContent = st.reiter < max ? 'Weiter →' : (st.fertig ? 'Schließen' : (st.art === 'lite' ? 'Ersteinschätzung anfordern' : 'Kostenpflichtig beauftragen'));
+    el('gp-weiter').textContent = st.reiter < max ? 'Weiter →' : (st.fertig ? 'Schließen' : (st.art === 'lite' || st.art === 'kpa-lite' ? 'Ersteinschätzung anfordern' : st.art === 'kpa' ? 'Beauftragung anfragen' : 'Kostenpflichtig beauftragen'));
     zaehlerSetzen(offen);
     var body = el('gp-inhalt'); if (body) body.scrollTop = 0;
   }
   function offeneJeReiter() {
     var o = (st.reiterListe || []).map(function () { return 0; });
     (st.felder || []).forEach(function (f, i) { var b = document.querySelector('#gp-overlay [data-i="' + i + '"]'); if (b && b.classList.contains('gp-fehlt')) o[f._reiter]++; });
-    if (st.art === 'voll' && o.length) o[o.length - 1] += document.querySelectorAll('#gp-overlay [data-kunde].gp-fehlt, #gp-overlay [data-zust].gp-fehlt').length;
+    if (mitBestellung() && o.length) o[o.length - 1] += document.querySelectorAll('#gp-overlay [data-kunde].gp-fehlt, #gp-overlay [data-zust].gp-fehlt').length;
     return o;
   }
   function zaehlerSetzen(offen) {
@@ -577,7 +650,11 @@
       if (f.inputType === 'file') return;
       var box = document.querySelector('#gp-overlay [data-i="' + i + '"]');
       if (box && box.hidden) return;
-      var v = eingabeLesen(f, i); if (v !== undefined) werte[A().feldPfad(f)] = v;
+      var v = eingabeLesen(f, i), pf = A().feldPfad(f);
+      /* v7540 · ein Pfad kann mehrfach vorkommen (Kaufpreisaufteilung: property.type je Kategorie eine Liste). Ein leeres Feld überschreibt kein gefülltes. */
+      if (v === undefined) return;
+      if ((v === '' || v === false) && werte[pf] !== undefined && werte[pf] !== '' && werte[pf] !== false) return;
+      werte[pf] = v;
     });
     return A().sammeln(st.def, werte);
   }
@@ -594,11 +671,11 @@
       var t = box.querySelector('[data-fehlt]'); if (t) { t.hidden = !muss; t.textContent = f.inputType === 'checkbox' ? 'bitte bestätigen' : 'fehlt, bitte ergänzen'; }
     });
     /* v3590 · Bestellung: Rechnungsangaben und Zustimmungen zaehlen im letzten Reiter */
-    if (st.art === 'voll') {
+    if (mitBestellung()) {
       KUNDE.forEach(function (k) { var box = document.querySelector('#gp-overlay [data-kunde="' + k[0] + '"]'); if (!box) return; var leer = !String((el('gp-k-' + k[0]) || {}).value || '').trim();
         var muss = kundePflicht(k[0]) && leer; box.classList.toggle('gp-fehlt', muss); var t = box.querySelector('[data-fehlt]'); if (t) t.hidden = !muss; });
       ['daten', 'kosten'].forEach(function (k) { var box = document.querySelector('#gp-overlay [data-zust="' + k + '"]'); if (box) box.classList.toggle('gp-fehlt', !(el('gp-z-' + k) || {}).checked); });
-      preisRechnen();
+      if (st.art === 'voll') preisRechnen();
     }
     if (st.reiterListe && el('gp-zaehler')) zaehlerSetzen(offeneJeReiter());
   }
@@ -680,7 +757,8 @@
     [knopf, ent].forEach(function (b) { if (b) b.disabled = true; });
     var alt = knopf.textContent; knopf.textContent = beauftragen ? 'wird beauftragt …' : 'wird gespeichert …';
     var hatDateien = st.felder.some(function (f) { var s = el('gp-f' + st.felder.indexOf(f)), d = el('gp-f' + st.felder.indexOf(f) + '-datei'); return f.inputType === 'file' && ((s && s.value) || (d && d.files && d.files[0])); });
-    var body = function (b) { return { objekt_id: objektId(), data: data, kunde: kunde, auswahl: auswahlLesen(), zustimmungen: z, request_id: st.rid, beauftragen: b }; };
+    /* v7540 · art kpa: Bestellung ohne Preis, das Backend gibt sie nie selbst an den Partner (Preis nennt Junker Immobilien vorher) */
+    var body = function (b) { var x = { objekt_id: objektId(), data: data, kunde: kunde, auswahl: auswahlLesen(), zustimmungen: z, request_id: st.rid, beauftragen: b }; if (st.art === 'kpa') x.art = 'kpa'; return x; };
     var schritt1 = (hatDateien || !beauftragen) ? api('/auftraege', { method: 'POST', body: body(false) }) : null;
     var p = schritt1 ? schritt1.then(function (r) { st.rid = r.auftrag.request_id; return beauftragen ? dateienHochladen().then(function () { return api('/auftraege', { method: 'POST', body: body(true) }); }) : r; })
       : api('/auftraege', { method: 'POST', body: body(true) });
@@ -691,8 +769,8 @@
       if (a.status === 'beauftragt' || a.status === 'bestellt') st.fertig = true;
       reiterZeigen(st.reiterListe.length - 1);
       el('gp-ergebnis').innerHTML = '<div class="gp-erg"><div class="gp-herk" style="text-transform:uppercase;letter-spacing:1.4px;font-weight:600">' + ({ beauftragt: 'Beauftragt', bestellt: 'Bestellt' }[a.status] || 'Entwurf gespeichert')
-        + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</div><div class="gp-zahl" style="font-size:22px;margin:4px 0">' + eurT(a.preis && a.preis.endpreis) + '</div>'
-        + '<p class="gp-herk" style="margin:0">' + (a.zahlart === 'vorkasse' && a.status === 'beauftragt' ? (a.zahlung === 'offen' ? '<span class="gp-zahlung-offen">Zahlung offen.</span> ' : '')
+        + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</div><div class="gp-zahl" style="font-size:22px;margin:4px 0">' + (a.preis && a.preis.endpreis != null ? eurT(a.preis.endpreis) : 'Preis auf Anfrage') + '</div>'
+        + '<p class="gp-herk" style="margin:0">' + (st.art === 'kpa' ? (a.status === 'bestellt' ? esc(st.ueber || 'Junker Immobilien') + ' hat deine Anfrage erhalten und nennt dir den Preis. Erst nach deiner Zusage geht das Gutachten an ' + MARKE + '.' : 'Du kannst den Entwurf später absenden.') : a.zahlart === 'vorkasse' && a.status === 'beauftragt' ? (a.zahlung === 'offen' ? '<span class="gp-zahlung-offen">Zahlung offen.</span> ' : '')
           + MARKE + ' schickt dir den Zahlungslink per E-Mail' + (a.zahlung_an ? ' an ' + esc(a.zahlung_an) : '') + '. Die Bearbeitung beginnt nach der Zahlung. Den Stand siehst du hier unter „Stand abrufen“.'
           : a.zahlart === 'vorkasse' && a.status === 'bestellt' ? 'Junker Immobilien hat deine Bestellung erhalten. Nach dem Absenden schickt dir ' + MARKE + ' den Zahlungslink per E-Mail.'
           : a.status === 'beauftragt' ? 'Der Auftrag ist bei ' + MARKE + ' eingegangen. Den Stand siehst du hier unter „Stand abrufen“. Die Rechnung kommt nach Erhalt des Gutachtens.' : a.status === 'bestellt' ? 'Junker Immobilien hat deine Bestellung erhalten und gibt sie an ' + MARKE + ' weiter. Die Rechnung kommt nach Erhalt des Gutachtens.' : 'Du kannst den Entwurf später beauftragen.') + '</p></div>';
@@ -709,11 +787,11 @@
   }
 
   function senden(absenden) {
-    if (st.art === 'voll') return auftragSenden(absenden);
+    if (mitBestellung()) return auftragSenden(absenden);   /* v7540 · auch Gutachten Kaufpreisaufteilung (art kpa) */
     var knopf = el('gp-weiter'), ent = el('gp-entwurf');
     var data = lesen();
     [knopf, ent].forEach(function (b) { if (b) b.disabled = true; });
-    var alt = knopf.textContent; knopf.textContent = st.art === 'lite' ? 'wird eingeschätzt …' : 'wird gesendet …';
+    var alt = knopf.textContent; knopf.textContent = st.art === 'lite' ? 'wird eingeschätzt …' : 'wird gesendet …';   /* kpa-lite: Ergebnis kommt später */
     var t0 = Date.now();
     var bestaetigt = st.art === 'voll' && !!(el('gp-kosten-ok') && el('gp-kosten-ok').checked);
     var hatDateien = st.felder.some(function (f) { return f.inputType === 'file'; });
@@ -758,6 +836,15 @@
     if (abgesendet && a.status && a.status !== 'draft') st.fertig = true;
     reiterZeigen(st.reiterListe.length - 1);
     var r = a.result || {};
+    /* v7540 · Ersteinschätzung Kaufpreisaufteilung: der Partner liefert kein Sofortergebnis (resultMode none). Was später zurückkommt,
+       zeigt das Fenster ungedeutet (kein Feld erfunden). */
+    if (st.art === 'kpa-lite') {
+      box.innerHTML = '<div class="gp-erg"><div class="gp-herk" style="text-transform:uppercase;letter-spacing:1.4px;font-weight:600">' + (abgesendet ? 'Anfrage gestellt' : 'Entwurf gespeichert') + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + (a.umgebung === 'test' ? ' · Testumgebung' : '') + '</div>'
+        + '<p class="gp-herk" style="margin:4px 0 0">Stand: ' + esc(STATUS_TEXT[a.status] || a.status || '') + '. Die Ersteinschätzung zur Kaufpreisaufteilung erstellt ' + MARKE + '. ' + esc(st.ueber || 'Junker Immobilien') + ' meldet sich mit dem Ergebnis bei dir. Den Stand rufst du hier über „Stand abrufen“ ab.</p>'
+        + rohHtml(a.result) + '</div>';
+      box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     if (st.art === 'lite') {
       if (rndJahre(r)) {
         box.innerHTML = ergebnisKarte(a, a.dauer_ms || ms);
@@ -789,6 +876,14 @@
     box.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
+  /* v7540 · Rückmeldung des Partners zur Kaufpreisaufteilung: Format nicht festgelegt, deshalb ungedeutet als Liste (Schlüssel: Wert) */
+  function rohHtml(res) {
+    if (!res || typeof res !== 'object' || !Object.keys(res).length) return '';
+    var zeilen = [];
+    (function lauf(o, pre) { Object.keys(o).forEach(function (k) { var v = o[k], n = pre ? pre + '.' + k : k;
+      if (v && typeof v === 'object' && !Array.isArray(v)) lauf(v, n); else zeilen.push(n + ': ' + (Array.isArray(v) ? JSON.stringify(v) : String(v))); }); })(res, '');
+    return '<div class="gp-herk" style="margin-top:8px">Rückmeldung von ' + MARKE + ' (wie übermittelt)</div><div class="gp-roh">' + esc(zeilen.join('\n')) + '</div>';
+  }
   function standAbrufen(rid, knopf) {
     if (knopf) { knopf.disabled = true; knopf.textContent = 'fragt ab …'; }
     api('/anfragen/' + encodeURIComponent(rid)).then(function (r) {
@@ -796,7 +891,8 @@
       var zeile = knopf && knopf.closest('.gp-zeile');
       if (zeile) {
         var sp = zeile.querySelector('[data-gp="stat"]'); if (sp) sp.textContent = statText(a);
-        if (rndJahre(res) && !zeile.querySelector('[data-gp="uebernehmen"]')) {
+        if (istKpa(a.art)) { var alt = zeile.parentNode && zeile.parentNode.querySelector('[data-roh="' + rid + '"]'); if (alt) alt.remove(); var rh = rohHtml(res); if (rh) zeile.insertAdjacentHTML('afterend', '<div data-roh="' + esc(rid) + '">' + rh + '</div>'); }
+        if (!istKpa(a.art) && rndJahre(res) && !zeile.querySelector('[data-gp="uebernehmen"]')) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'gp-knopf'; b.textContent = 'Als RND übernehmen';
           b.onclick = function () { uebernehmen(rndJahre(res), datum(a.updated_at), rndZusatz(res)); }; zeile.appendChild(b);
         }
@@ -814,5 +910,5 @@
     if (ok) { schliessen(); if (typeof window.toast === 'function') window.toast('Restnutzungsdauer ' + n + ' Jahre übernommen. Für das Finanzamt braucht es ein Gutachten.'); }
   }
 
-  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, knoepfeIn: knoepfeIn, _mitNull: mitNull, _unsereAfa: unsereAfa, _rndJahre: rndJahre, _rndHerkunft: rndHerkunft, _partnerAfaText: partnerAfaText, _rndZusatz: rndZusatz, _zahlungText: zahlungText, _statText: statText, _REITER: REITER };
+  window.DpGutachterpartner = { oeffnen: oeffnen, status: status, einbauen: einbauen, knoepfeIn: knoepfeIn, verfuegbar: verfuegbar, _mitNull: mitNull, _unsereAfa: unsereAfa, _rndJahre: rndJahre, _rndHerkunft: rndHerkunft, _partnerAfaText: partnerAfaText, _rndZusatz: rndZusatz, _zahlungText: zahlungText, _statText: statText, _REITER: REITER };
 })();

@@ -76,7 +76,26 @@ function requesterFuerPartner(a, art) {
     address: { streetName: a.strasse, streetNumber: a.hnr || '-', postalCode: a.plz, city: a.ort, country: 'DE' },
     phoneNumber: a.telefon, email: a.email };
   if (art === 'lite') Object.assign(r, { leadSource: 'other', leadSourceDetails: 'DealPilot', acceptPrivacy: true, acceptTerms: true });
+  /* v7540 · Kaufpreisaufteilung: der requester des Formulars kennt KEIN leadSource (additionalProperties false, gemessen 12.12.2026) */
+  if (art === 'kpa-lite' || art === 'kpa') Object.assign(r, { acceptPrivacy: true, acceptTerms: true });
   return r;
+}
+/* v7540 · Vereinbarung der Kaufpreisaufteilung (agreement, Formular purchase-price-allocation Version 4):
+   orderChoice entscheidet Ersteinschaetzung oder Gutachten. paymentType und acceptServiceWithdrawalTerms nur beim
+   Gutachten (sonst lehnt das Schema sie ab: „else: paymentType false“). Zahlung nach Erhalt (Rechnung an Junker Solution),
+   kein Rabattcode: fuer die Kaufpreisaufteilung ist keiner vereinbart. */
+function vereinbarungKpa(art) {
+  if (art === 'kpa') {
+    return { orderChoice: 'fullCalculation', paymentType: 'postPay', acceptTerms: true, acceptPrivacy: true, acceptServiceWithdrawalTerms: true,
+      generalComments: 'Beauftragt über Junker Immobilien (DealPilot).' };
+  }
+  return { orderChoice: 'initialAssessment', acceptTerms: true, acceptPrivacy: true, generalComments: 'Angefragt über Junker Immobilien (DealPilot).' };
+}
+/* v7540 · Fuer die Kaufpreisaufteilung gibt es noch KEINE Preisliste (Geld und Preise entscheidet Marcel). Die Bestellung
+   traegt deshalb keinen Betrag: Junker Immobilien nennt den Preis vor der Bearbeitung. Nie ein geratener Betrag. */
+function preisKpa() {
+  return { leistung: 'Gutachten zur Kaufpreisaufteilung', individuell: true, posten: [], honorar: null, rabatt: null, endpreis: null,
+    text: 'Preis auf Anfrage. Junker Immobilien nennt dir den Preis vor der Bearbeitung.' };
 }
 /* ── v6980 · Zahlungsart waehlbar (Marcel 08.12.2026: „soll der Kunde dann auswählen können“) ──────────
    Gemessen 08.12.2026 an der Testumgebung (26DP04230, prePay): nach dem Absenden status „awaitingPayment“,
@@ -185,18 +204,19 @@ async function benachrichtigen(auftrag) {
     'Anschrift: ' + [k.strasse, k.hnr].filter(Boolean).join(' ') + ', ' + [k.plz, k.ort].filter(Boolean).join(' '),
     'E-Mail: ' + (k.email || '–') + ' · Telefon: ' + (k.telefon || '–'), '',
     'Objekt: ' + (auftrag.objekt_text || '–'),
-    'Leistung: ' + (p.posten || []).map((x) => x.text + ' ' + eur(x.betrag)).join(' · '),
+    'Leistung: ' + (p.leistung && !(p.posten || []).length ? p.leistung : (p.posten || []).map((x) => x.text + ' ' + eur(x.betrag)).join(' · ')),   /* v7540 · KPA ohne Posten */
     p.rabatt ? 'Rabatt: ' + p.rabatt.text + ' −' + eur(p.rabatt.betrag) : 'Rabatt: –',
-    'Endpreis: ' + eur(p.endpreis) + ' (§ 19 UStG, keine USt)',
+    'Endpreis: ' + (p.endpreis == null ? 'noch offen, Preis bitte dem Kunden nennen (keine Preisliste für diese Leistung)' : eur(p.endpreis) + ' (§ 19 UStG, keine USt)'),
     'Express: ' + (auftrag.auswahl && auftrag.auswahl.express ? 'ja' : 'nein'),
     'Zahlung: ' + (zahlartPruefen(auftrag.auswahl) === 'vorkasse' ? 'Vorkasse direkt bei gutachten.org (Kunde ist Anfragender, Zahlungslink per Mail vom Partner, keine eigene Rechnung)' : 'nach Erhalt des Gutachtens (Rechnung Junker Immobilien)'),
     'gutachten.org Anfrage-Nr.: ' + (auftrag.request_number || '–'), 'Zeit: ' + new Date().toISOString()].join('\n');
   try {
-    await mailer.sendMail({ to: an, subject: 'Gutachtenauftrag ' + (auftrag.request_number || '') + ' · ' + eur(p.endpreis), text });
+    await mailer.sendMail({ to: an, subject: (p.leistung ? p.leistung + ' ' : 'Gutachtenauftrag ') + (auftrag.request_number || '') + ' · ' + (p.endpreis == null ? 'Preis offen' : eur(p.endpreis)), text });
     return { status: 'gesendet', an };
   } catch (e) { return { status: 'fehler', an, fehler: e.message }; }
 }
 
 module.exports = { preisliste, beauftragungAktiv, preisBerechnen, auftraggeber, requesterFuerPartner, vereinbarungFuerPartner, partnerRabattcode, BESICHTIGUNG_PARTNER,
+  vereinbarungKpa, preisKpa,
   ZAHLARTEN, vorkasseAktiv, zahlartPruefen, requesterKunde, zahlungsStand, NACH_ZAHLUNG, zahlungFortschreiben, zahlungMerken,
   benachrichtigen, istTestadresse, istStaging, mailEmpfaenger };

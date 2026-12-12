@@ -198,7 +198,9 @@
     UA: 'Ukraine', GB: 'Vereinigtes Königreich', VA: 'Vatikanstadt' };
   /* Unterfelder einer Liste (Eigentuemerdaten) */
   var UNTERFELD = { title: 'Anrede', companyName: 'Firmenname', firstName: 'Vorname', lastName: 'Nachname', streetName: 'Straße', streetNumber: 'Hausnummer',
-    postalCode: 'Postleitzahl', city: 'Ort', country: 'Land', phoneNumber: 'Telefonnummer', email: 'E-Mail-Adresse' };
+    postalCode: 'Postleitzahl', city: 'Ort', country: 'Land', phoneNumber: 'Telefonnummer', email: 'E-Mail-Adresse',
+    /* v7540 · Liste „Nicht rentierliche Grundstücksflächen“ (Kaufpreisaufteilung) */
+    plotSubArea: 'Teilfläche (m²)', nameOfSubPlot: 'Bezeichnung der Teilfläche', standardLandValue: 'Bodenwert je m²' };
 
   function tabelleFuer(pfad) {
     if (UEBERSETZUNG[pfad]) return UEBERSETZUNG[pfad];
@@ -224,7 +226,26 @@
     '5 - 10 Jahre': 'fiveToTenYears', '< 5 Jahre': 'fiveYears', 'Kernsanierung': 'fiveYears' };
   /* Bauteil beim Partner -> Feld in DealPilot (mod_*). Anlage 2: Leitungssysteme = technische Ausstattung. */
   var MOD_BAUTEIL = { roof: 'dach', outsideInsulation: 'aussenwand', windowsAndExternalDoors: 'fenster', heatingSystem: 'heizung',
-    interior: 'innenausbau', bathroom: 'baeder', technicalEquipment: 'leitungen' };
+    interior: 'innenausbau', bathroom: 'baeder', technicalEquipment: 'leitungen',
+    /* v7540 · Formular Kaufpreisaufteilung (purchase-price-allocation): dieselben Bauteile unter anderen Namen, Grundriss flach */
+    roofRenovation: 'dach', modernisationOfWindows: 'fenster', modernisationOfPiping: 'leitungen', modernisationOfHeating: 'heizung',
+    modernisationOfThermalInsulation: 'aussenwand', modernisationOfBathrooms: 'baeder', modernisationOfInteriorFinishes: 'innenausbau',
+    modernisationOfFloorPlan: 'grundriss' };
+  /* v7540 · Objektart im Formular Kaufpreisaufteilung: Kategorie (Wohnung, Gebaeude) und Art. Nur eindeutige Zuordnungen,
+     Gewerbe ohne passende Art bleibt fuer den Nutzer. WGH: Wohnanteil kennt DealPilot nicht, „ueber 50 %“ als Vorschlag (abgeleitet). */
+  var KPA_KATEGORIE = { ETW: 'apartment', EFH: 'building', ZFH: 'building', DHH: 'building', RH: 'building', MFH: 'building', WGH: 'building', BUERO: 'building', HOTEL: 'building' };
+  var KPA_TYP = { ETW: ['residentialProperty'], EFH: ['singleAndTwoFamilyHouses'], ZFH: ['singleAndTwoFamilyHouses'], DHH: ['singleAndTwoFamilyHouses'],
+    RH: ['singleAndTwoFamilyHouses'], MFH: ['multiFamilyHouses'], WGH: ['residentialAndCommercialBuildingsHighResidentialShareOver50'],
+    BUERO: ['officeBuildingsBanksAdministrativeBuildings'], HOTEL: ['hotelsAccommodationFacilitiesRestaurantsCateringFacilities'] };
+  /* Miteigentumsanteil in Prozent (Feld mea) -> Zaehler/Nenner: 7,06 % = 706/10.000 (gleichwertig, abgeleitet, bitte am Grundbuch pruefen) */
+  function meaBruch(mea) {
+    var p = _dezimal(mea); if (!(p > 0 && p <= 100)) return null;
+    var z4 = Math.round(p * 100);
+    if (Math.abs(z4 - p * 100) < 1e-6) return { zaehler: String(z4), nenner: '10000' };
+    return { zaehler: String(Math.round(p * 10000)), nenner: '1000000' };
+  }
+  /* Datum ISO -> TT.MM.JJJJ (das Feld des Partners ist Freitext, gelesen von einem Menschen) */
+  function datumDe(iso) { var m = _str(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1] : null; }
   /* Objektart: erste Option, die die Definition anbietet (Lite kennt kein ZFH/DHH/RH). */
   var OBJART = { ETW: ['apartment'], EFH: ['singleFamilyHouse'], ZFH: ['twoFamilyHouse', 'singleFamilyHouse'],
     DHH: ['semiDetachedHouse', 'singleFamilyHouse'], RH: ['townhouse', 'singleFamilyHouse'], MFH: ['apartmentBuilding'],
@@ -248,13 +269,47 @@
   }
   function _str(x) { return x == null ? '' : String(x).trim(); }
   function _zahl(x) { var s = _str(x); if (!s) return null; var n = Number(s.replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : null; }
+  /* v7540 · Prozent und Euro mit Nachkommastellen: „7.06“ ist 7,06 und nicht 706 (Punkt ist kein Tausender, wenn danach 1 oder 2 Stellen stehen) */
+  function _dezimal(x) { var s = _str(x); if (/^-?\d+\.\d{1,2}$/.test(s)) { var n = Number(s); return isFinite(n) ? n : null; } return _zahl(s); }
 
   /**
    * Regeln je Partnerfeld: Pfad-Muster -> function(objekt, nutzer, art, f) -> { wert, quelle, art: 'objekt'|'abgeleitet'|'konto' }
    * quelle nennt das DealPilot-Feld (fuer die Tabelle im Bericht und den Hinweis am Feld).
    */
   var REGELN = [
-    [/^property\.type$/, function (o, n, art, f, opts) { var k = OBJART[art]; var w = k && _wahl(opts, k); return w && { wert: w, quelle: 'objart', art: (k[0] === w ? 'objekt' : 'abgeleitet') }; }],
+    [/^property\.type$/, function (o, n, art, f, opts) {
+      var k = OBJART[art]; var w = k && _wahl(opts, k);
+      /* v7540 · Formular Kaufpreisaufteilung: andere Werte (Option der zur Kategorie sichtbaren Liste), RND-Formulare unveraendert */
+      if (w === undefined && KPA_TYP[art] && opts.length) { var kk = KPA_TYP[art]; w = _wahl(opts, kk); return w && { wert: w, quelle: 'objart', art: art === 'WGH' ? 'abgeleitet' : 'objekt' }; }
+      return w && { wert: w, quelle: 'objart', art: (k[0] === w ? 'objekt' : 'abgeleitet') };
+    }],
+    /* ── v7540 · Formular Kaufpreisaufteilung (purchase-price-allocation, Version 4) ── */
+    [/^property\.category$/, function (o, n, art) { var c = KPA_KATEGORIE[art]; return c ? { wert: c, quelle: 'objart', art: art === 'ETW' || art === 'MFH' || /^(EFH|ZFH|DHH|RH)$/.test(art) ? 'objekt' : 'abgeleitet' } : null; }],
+    [/^property\.propertyCoOwnershipShare(Numerator|Denominator)$/, function (o, n, art, f, opts, m) {
+      var b = meaBruch(o.mea); if (!b) return null;
+      return { wert: m[1] === 'Numerator' ? b.zaehler : b.nenner, quelle: 'mea (' + _str(o.mea) + ' %, als Bruch)', art: 'abgeleitet' };
+    }],
+    [/^propertyDetails\.livingSpace$/, function (o) { var w = _zahl(o.wfl); return w > 0 ? { wert: w, quelle: 'wfl', art: 'objekt' } : null; }],
+    [/^propertyDetails\.numberOfUnits$/, function (o, n, art) {
+      var e = _zahl(o.einheiten); if (e > 0) return { wert: Math.round(e), quelle: 'einheiten', art: 'objekt' };
+      var d = { EFH: 1, DHH: 1, RH: 1, ZFH: 2 }[art]; return d ? { wert: d, quelle: 'objart', art: 'abgeleitet' } : null;
+    }],
+    [/^propertyDetails\.numberOfFullFloors$/, function (o) { var g = GESCHOSSE[_str(o.nhk_geschosse)]; return g ? { wert: g.voll, quelle: 'nhk_geschosse', art: 'abgeleitet' } : null; }],
+    [/^propertyDetails\.basementOrSouterrain$/, function (o) { var g = GESCHOSSE[_str(o.nhk_geschosse)]; return g ? { wert: g.keller === 'fullBasement' ? 'basement' : 'noBasement', quelle: 'nhk_geschosse', art: 'abgeleitet' } : null; }],
+    [/^propertyDetails\.attic$/, function (o) { var v = { '1': 'expanded', '2': 'notDevelopedButDevelopable', '3': 'notAvailable' }[_str(o.nhk_dach)]; return v ? { wert: v, quelle: 'nhk_dach', art: 'abgeleitet' } : null; }],
+    [/^propertyDetails\.purchasePriceWithoutUtilCost$/, function (o) { var k = _zahl(o.kp); return k > 0 ? { wert: k, quelle: 'kp (Kaufpreis)', art: 'objekt' } : null; }],
+    [/^propertyDetails\.utilCost$/, function (o) { var k = _dezimal(o.nk); return k != null && k >= 0 && _str(o.nk) !== '' ? { wert: Math.round(k * 100) / 100, quelle: 'Anschaffungsnebenkosten (BMF-Rechner)', art: 'abgeleitet' } : null; }],
+    [/^propertyDetails\.monthlyNetBaseRent$/, function (o) { var k = _dezimal(o.nkm); return k > 0 ? { wert: k, quelle: 'nkm (Nettokaltmiete je Monat)', art: 'objekt' } : null; }],
+    [/^propertyDetails\.dateOfPurchaseContract$/, function (o) { var d = datumDe(o.kaufdat); return d ? { wert: d, quelle: 'kaufdat (Kaufdatum)', art: 'objekt' } : null; }],
+    [/^propertyDetails\.originalYearOfConstruction$/, function (o) { var bj = parseInt(_str(o.baujahr), 10); return bj >= 1800 && bj <= new Date().getFullYear() ? { wert: bj, quelle: 'baujahr', art: 'objekt' } : null; }],
+    /* Ein RND-Gutachten von gutachten.org zu diesem Objekt (versandt oder abgeschlossen) ist bekannt, sonst bleibt die Frage offen (nie „nein“ geraten) */
+    [/^propertyDetails\.existingRulAppraisal(ByEvalion)?$/, function (o) { return o.rnd_gutachten === 'partner' ? { wert: 'yes', quelle: 'Gutachten zur Restnutzungsdauer über gutachten.org', art: 'objekt' } : null; }],
+    [/^parkingSpaces\.numberOfOutdoorParkingSpaces$/, function (o) { var z = _zahl(o.stellpl_aussen); return z != null && z >= 0 ? { wert: Math.round(z), quelle: 'stellpl_aussen', art: 'objekt' } : null; }],
+    [/^parkingSpaces\.numberOfGarages$/, function (o) { var z = _zahl(o.garagen); return z != null && z >= 0 ? { wert: Math.round(z), quelle: 'garagen', art: 'objekt' } : null; }],
+    [/^parkingSpaces\.monthlyParkingSpaceRent$/, function (o) { var z = _dezimal(o.stellplatz_miete_monat); return z > 0 ? { wert: z, quelle: 'stellplatz_miete_monat', art: 'objekt' } : null; }],
+    [/^parkingSpaces\.parkingSpacesPurchasePrice$/, function (o) { var z = _dezimal(o.inv_stellplatz); return z > 0 ? { wert: z, quelle: 'inv_stellplatz (Kaufpreisanteil Stellplatz)', art: 'abgeleitet' } : null; }],
+    [/^plotDetails\.plotArea$/, function (o) { var z = _dezimal(o.gsfl); return z > 0 ? { wert: z, quelle: 'gsfl (Grundstücksfläche)', art: 'objekt' } : null; }],
+    [/^plotDetails\.standardLandValue$/, function (o) { var z = _dezimal(o.brw); return z > 0 ? { wert: z, quelle: 'brw (Bodenrichtwert je m²)', art: 'objekt' } : null; }],
     [/^property\.description$/, function (o, n, art, f, opts) {
       if (f.inputType === 'select') { var re = GEWERBE[art]; var x = re && opts.filter(function (q) { return re.test(q.value) || re.test(q.label); })[0]; return x && { wert: x.value, quelle: 'objart', art: 'abgeleitet' }; }
       if (art !== 'ETW') return null;
@@ -370,10 +425,30 @@
     var typ = s && s.type;
     if (f.inputType === 'checkbox') return !!roh;
     if (f.inputType === 'multiselect') return Array.isArray(roh) ? roh : (roh ? [roh] : []);
-    if (Array.isArray(roh)) return roh.length ? roh : undefined;   /* v3570: Liste (Eigentuemerdaten) */
+    if (Array.isArray(roh)) {   /* v3570: Liste (Eigentuemerdaten) */
+      if (!roh.length) return undefined;
+      /* v7540 · Zahlen in Listeneintraegen nach dem Schema der Eintraege (Teilflaechen der Kaufpreisaufteilung: plotSubArea, standardLandValue) */
+      var ip = s && s.items && s.items.properties;
+      if (!ip) return roh;
+      return roh.map(function (e) {
+        if (!e || typeof e !== 'object') return e;
+        var o = {};
+        Object.keys(e).forEach(function (k) {
+          var t = ip[k] && ip[k].type, v = e[k];
+          if ((t === 'number' || t === 'integer') && typeof v === 'string' && v.trim() !== '') {
+            var vs = v.trim(), n = /^-?\d+\.\d{1,2}$/.test(vs) ? Number(vs) : Number(vs.replace(/\./g, '').replace(',', '.'));
+            o[k] = isFinite(n) ? (t === 'integer' ? Math.round(n) : n) : v;
+          } else o[k] = v;
+        });
+        return o;
+      });
+    }
     if (roh === '' || roh == null) return undefined;
     if (f.inputType === 'number' || typ === 'integer' || typ === 'number') {
-      var n = Number(String(roh).replace(/\./g, '').replace(',', '.'));
+      /* v7540 · gemessen 12.12.2026: eine vorbelegte Zahl steht als „78.5“ im Feld und wurde hier zu 785 (Punkt als Tausender).
+         Eine Zahl bleibt Zahl, „78.5“ / „21430.50“ (ein oder zwei Stellen nach dem Punkt) ist ein Dezimalpunkt, „1.500“ bleibt 1500. */
+      var sr = String(roh).trim();
+      var n = typeof roh === 'number' ? roh : (/^-?\d+\.\d{1,2}$/.test(sr) ? Number(sr) : Number(sr.replace(/\./g, '').replace(',', '.')));
       if (!isFinite(n)) return roh;
       return typ === 'integer' ? Math.round(n) : n;
     }
@@ -422,7 +497,8 @@
 
   var API = { logik: logik, sichtbar: sichtbar, holen: holen, setzen: setzen, zeigerZuPunkt: zeigerZuPunkt, feldPfad: feldPfad,
     schemaAn: schemaAn, optionen: optionen, felder: felder, vorbelegen: vorbelegen, vorbelegenMitHerkunft: vorbelegenMitHerkunft, optionText: optionText, pflicht: pflicht, UEBERSETZUNG: UEBERSETZUNG, LAENDER: LAENDER, UNTERFELD: UNTERFELD, REGELN: REGELN, nameTeilen: nameTeilen, strasseTeilen: strasseTeilen,
-    wertAusEingabe: wertAusEingabe, sammeln: sammeln, fehlerZuordnen: fehlerZuordnen, neutral: neutral, MOD_STUFE: MOD_STUFE, MOD_BAUTEIL: MOD_BAUTEIL, OBJART: OBJART };
+    wertAusEingabe: wertAusEingabe, sammeln: sammeln, fehlerZuordnen: fehlerZuordnen, neutral: neutral, MOD_STUFE: MOD_STUFE, MOD_BAUTEIL: MOD_BAUTEIL, OBJART: OBJART,
+    KPA_TYP: KPA_TYP, KPA_KATEGORIE: KPA_KATEGORIE, meaBruch: meaBruch, datumDe: datumDe };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.DpGutachterAbbildung = API;
 })(typeof window !== 'undefined' ? window : this);

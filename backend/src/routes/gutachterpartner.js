@@ -6,6 +6,9 @@
    Marcel 16.11.2026. Zwei Wege aus dem Reiter Steuer (frontend/js/gutachterpartner.js):
      lite  = Ersteinschaetzung (remaining-useful-life-lite), Ergebnis beim Absenden sofort
      voll  = Gutachtenanfrage (remaining-useful-life), geht beim Partner in regulaere Bearbeitung
+   v7540 (Marcel 12.12.2026), Kaufpreisaufteilung aus dem BMF-Fenster, Formular purchase-price-allocation:
+     kpa-lite = Ersteinschaetzung (agreement.orderChoice initialAssessment) ueber POST /anfragen
+     kpa      = Gutachten (fullCalculation) nur ueber POST /auftraege { art:'kpa' }, ohne Preisliste, nie automatisch abgesendet
 
    GET    /gutachterpartner/status                  { freigeschaltet, konfiguriert, umgebung }
    GET    /gutachterpartner/formular/:art           Formulardefinition (lite|voll), 1 h im Speicher, ETag/304
@@ -94,6 +97,17 @@ function fehler(res, r, requestId) {
 /* Partner-Anfrage in DealPilot-Form (nur was die Oberflaeche braucht) */
 function sicht(d, zeile) {
   d = d || {};
+  /* v7540 · Kaufpreisaufteilung: Ergebnis roh (ev.ergebnisKpa), dazu die Art. RND-Anfragen bleiben, wie sie waren. */
+  const kpa = ((d.form && d.form.type) || (zeile && zeile.formular)) === ev.KPA_FORMULAR;
+  if (kpa) {
+    const s = sichtRnd(d, zeile);
+    s.result = ev.ergebnisKpa(d.result ? Object.assign({}, (zeile && zeile.ergebnis) || {}, d.result) : ((zeile && zeile.ergebnis) || null));
+    s.art = ev.artVonZeile(zeile || { formular: ev.KPA_FORMULAR });
+    return s;
+  }
+  return sichtRnd(d, zeile);
+}
+function sichtRnd(d, zeile) {
   return {
     request_id: d.requestId || (zeile && zeile.request_id) || null,
     request_number: d.requestNumber || (zeile && zeile.request_number) || null,
@@ -182,7 +196,8 @@ router.get('/anfragen', async (req, res, next) => {
       + 'FROM gutachter_anfragen WHERE user_id=$1' + (o ? ' AND objekt_id=$2' : '') + ' ORDER BY created_at DESC LIMIT 50',
       o ? [req.user.id, o] : [req.user.id]);
     res.json({ anfragen: r.rows.map((z) => ({ request_id: z.request_id, request_number: z.request_number,
-      art: z.formular === ev.FORMULARE.lite ? 'lite' : 'voll', umgebung: z.umgebung, status: z.status, result: ev.ergebnisNormal(z.ergebnis),   /* v6900b */
+      art: ev.artVonZeile(z), umgebung: z.umgebung, status: z.status,   /* v7540 · lite | voll wie bisher, dazu kpa-lite | kpa */
+      result: z.formular === ev.KPA_FORMULAR ? ev.ergebnisKpa(z.ergebnis) : ev.ergebnisNormal(z.ergebnis),   /* v6900b */
       zahlung: (z.ergebnis && z.ergebnis.zahlung && z.ergebnis.zahlung.stand) || null, zahlung_info: (z.ergebnis && z.ergebnis.zahlung) || null,   /* v7090 */
       objekt_id: z.objekt_id, created_at: z.created_at, updated_at: z.updated_at })) });
   } catch (e) { next(e); }
@@ -194,6 +209,9 @@ async function absenden(req, res, zeile) {
   /* Die vollstaendige Anfrage wird beim Partner ein kostenpflichtiger Auftrag - nur mit Bestaetigung. */
   /* v3590 · das vollstaendige Gutachten wird nur ueber die Bestellung beauftragt (POST /auftraege: Preis, Kunde, Zustimmungen) */
   if (voll) return res.status(400).json({ error: 'Das Gutachten wird über die Bestellung beauftragt.', code: 'ueber_bestellung', request_id: zeile.request_id });
+  /* v7540 · ebenso das Gutachten zur Kaufpreisaufteilung (orderChoice fullCalculation): nie ueber diesen Weg */
+  const kpaArt = zeile.formular === ev.KPA_FORMULAR ? ev.artVonZeile(zeile) : null;
+  if (kpaArt === 'kpa') return res.status(400).json({ error: 'Das Gutachten wird über die Bestellung beauftragt.', code: 'ueber_bestellung', request_id: zeile.request_id });
   if (voll && b.kostenpflichtig_bestaetigt !== true) {
     return res.status(400).json({ error: 'Bitte bestätigen, dass mit dem Absenden ein kostenpflichtiger Auftrag entsteht.', code: 'bestaetigung_fehlt', request_id: zeile.request_id });
   }
@@ -203,7 +221,9 @@ async function absenden(req, res, zeile) {
   /* v3580 · auch auf dem Formularweg: Eingaben und Kern zum Zeitpunkt des Absendens */
   try {
     const dd = (r.body && r.body.data) || {};
-    await query('UPDATE gutachter_anfragen SET eingaben=COALESCE(eingaben,$2::jsonb), kern=COALESCE(kern,$3::jsonb) WHERE request_id=$1',
+    /* v7540 · Kaufpreisaufteilung: nur die Eingaben, kein RND-Kern (der Abgleich gilt der Restnutzungsdauer) */
+    if (kpaArt) await query('UPDATE gutachter_anfragen SET eingaben=COALESCE(eingaben,$2::jsonb) WHERE request_id=$1', [zeile.request_id, JSON.stringify(eingabenOhnePerson(dd.data))]);
+    else await query('UPDATE gutachter_anfragen SET eingaben=COALESCE(eingaben,$2::jsonb), kern=COALESCE(kern,$3::jsonb) WHERE request_id=$1',
       [zeile.request_id, JSON.stringify(eingabenOhnePerson(dd.data)), JSON.stringify(await kernMessen(req.user.id, zeile.objekt_id))]);
   } catch (e) { /* Abgleich bricht das Absenden nicht */ }
   const neu = await zeileHolen(req.user.id, zeile.request_id);
@@ -246,6 +266,7 @@ function mitAuftraggeber(art, data, auswahl, kunde) {
   if (!a) return d;
   d.requester = ga.requesterFuerPartner(a, art);
   if (art === 'voll') d.agreement = ga.vereinbarungFuerPartner(auswahl || {});
+  if (ev.istKpa(art)) d.agreement = ga.vereinbarungKpa(art);   /* v7540 · Kaufpreisaufteilung: orderChoice aus der Art */
   /* v6980 · NUR bei Vorkasse ist der Kunde der Anfragende: der Partner schickt den Zahlungslink an den Anfragenden */
   if (art === 'voll' && ga.zahlartPruefen(auswahl) === 'vorkasse') { const rk = ga.requesterKunde(kunde); if (rk) d.requester = rk; }
   return d;
@@ -285,16 +306,19 @@ router.post('/auftraege', async (req, res, next) => {
   try {
     const b = req.body || {};
     const z = b.zustimmungen || {};
+    /* v7540 · art 'kpa' = Gutachten zur Kaufpreisaufteilung (BMF-Fenster). Ohne Preisliste: kein Betrag, nie automatisch an den
+       Partner abgesendet (Status „bestellt“, Marcel nennt den Preis und sendet selbst ab). Ohne art: RND-Gutachten wie bisher. */
+    const kpa = b.art === 'kpa';
     const kunde = {}; KUNDE_FELDER.forEach((k) => { if (b.kunde && b.kunde[k] != null) kunde[k] = String(b.kunde[k]).trim().slice(0, 200); });
     if (z.daten !== true) {
       return res.status(400).json({ error: 'Ohne deine Zustimmung zur Übermittlung können wir den Auftrag nicht annehmen.', code: 'zustimmung_fehlt',
         felder: [{ path: 'zustimmung.daten', message: 'Bitte der Übermittlung deiner Angaben zustimmen.' }] });
     }
-    const kf = kundePruefen(kunde, ga.zahlartPruefen(b.auswahl) === 'vorkasse');
+    const kf = kundePruefen(kunde, !kpa && ga.zahlartPruefen(b.auswahl) === 'vorkasse');
     if (kf.length) return res.status(400).json({ error: 'Bitte deine Angaben für die Rechnung vervollständigen.', code: 'validation_failed', felder: kf });
     /* v7460 · Marcel 11.12.2026: Zeile Widerrufsbelehrung raus (kein Text vorhanden), Pflicht ist nur noch die kostenpflichtige Beauftragung */
     if (b.beauftragen === true && z.kosten !== true) {
-      return res.status(400).json({ error: 'Bitte die kostenpflichtige Beauftragung bestätigen.', code: 'bestaetigung_fehlt',
+      return res.status(400).json({ error: kpa ? 'Bitte die Beauftragung bestätigen.' : 'Bitte die kostenpflichtige Beauftragung bestätigen.', code: 'bestaetigung_fehlt',
         felder: [{ path: 'zustimmung.kosten', message: 'Bitte bestätigen.' }] });
     }
     if (!ga.auftraggeber()) return res.status(503).json({ error: 'Der Auftraggeber für gutachten.org ist noch nicht eingerichtet.', code: 'auftraggeber_fehlt' });
@@ -307,19 +331,35 @@ router.post('/auftraege', async (req, res, next) => {
     const auswahl = { besichtigung: (b.auswahl && b.auswahl.besichtigung) || 'keine', express: !!(b.auswahl && b.auswahl.express === true),
       rabattcode: String((b.auswahl && b.auswahl.rabattcode) || '').trim().slice(0, 40) };
     auswahl.zahlart = ga.zahlartPruefen(b.auswahl);   /* v6980 · 'vorkasse' nur mit Schalter GUTACHTEN_VORKASSE_AKTIV */
+    if (kpa) Object.assign(auswahl, { besichtigung: 'keine', express: false, rabattcode: '', zahlart: 'nach_erhalt' });   /* v7540 · keine Zubuchungen */
     const daten = b.data && typeof b.data === 'object' ? b.data : {};
     const od = daten.objectDetails || {};
-    const preis = ga.preisBerechnen(Object.assign({ flaeche: od.propertyArea || od.propertyResidentialArea || b.flaeche }, auswahl));
-    if (preis.fehler) return res.status(400).json({ error: preis.text, code: preis.fehler, felder: [{ path: 'objectDetails.propertyArea', message: preis.text }] });
-    preis.quelle = ga.preisliste().quelle; preis.stand = ga.preisliste().stand; preis.vorlaeufig = !!ga.preisliste().vorlaeufig;
-    const partnerDaten = mitAuftraggeber('voll', daten, auswahl, kunde);
+    let preis;
+    if (kpa) preis = ga.preisKpa();
+    else {
+      preis = ga.preisBerechnen(Object.assign({ flaeche: od.propertyArea || od.propertyResidentialArea || b.flaeche }, auswahl));
+      if (preis.fehler) return res.status(400).json({ error: preis.text, code: preis.fehler, felder: [{ path: 'objectDetails.propertyArea', message: preis.text }] });
+      preis.quelle = ga.preisliste().quelle; preis.stand = ga.preisliste().stand; preis.vorlaeufig = !!ga.preisliste().vorlaeufig;
+    }
+    const partnerDaten = mitAuftraggeber(kpa ? 'kpa' : 'voll', daten, auswahl, kunde);
 
     /* Entwurf beim Partner: vorhandener (eigener) oder neuer */
     let zeile = b.request_id ? await zeileHolen(req.user.id, String(b.request_id)) : null;
+    if (zeile && (zeile.formular === ev.KPA_FORMULAR) !== kpa) zeile = null;   /* v7540 · nie ein RND-Entwurf mit KPA-Daten (und umgekehrt) */
     let r;
     if (zeile) {
       r = await mitFrischemEtag(req.user.id, zeile, 'aendern', (etag) => ev.api.aendern(zeile.request_id, partnerDaten, etag));
       if (!r.ok) return fehler(res, r, zeile.request_id);
+    } else if (kpa) {
+      r = await ev.api.anlegen(ev.FORMULARE.kpa, partnerDaten, ev.idemSchluessel('dp-kpa-auftrag'));
+      await protokoll(req.user.id, 'anlegen', r, r.body && r.body.data && r.body.data.requestId);
+      if (!r.ok) return fehler(res, r);
+      const d = r.body.data, k = ev.konfig();
+      await query('INSERT INTO gutachter_anfragen (user_id, objekt_id, formular, umgebung, request_id, request_number, status, etag, idem_submit, ergebnis) '
+        + 'VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) ON CONFLICT (request_id) DO NOTHING',
+        [req.user.id, objekt, ev.KPA_FORMULAR, k.umgebung, d.requestId, d.requestNumber || null, d.status || 'draft', r.etag || null, ev.idemSchluessel('dp-absenden'),
+         JSON.stringify({ bestellung: ev.KPA_BESTELLUNG.kpa })]);
+      zeile = await zeileHolen(req.user.id, d.requestId);
     } else {
       r = await ev.api.anlegen(ev.FORMULARE.voll, partnerDaten, ev.idemSchluessel('dp-auftrag'));
       await protokoll(req.user.id, 'anlegen', r, r.body && r.body.data && r.body.data.requestId);
@@ -331,11 +371,13 @@ router.post('/auftraege', async (req, res, next) => {
       zeile = await zeileHolen(req.user.id, d.requestId);
     }
     /* v3590 · verbindlich an gutachten.org nur mit Schalter GUTACHTEN_BEAUFTRAGUNG_AKTIV=true; sonst „bestellt“ (Marcel sendet ab) */
-    const anPartner = b.beauftragen === true && ga.beauftragungAktiv();
+    const anPartner = b.beauftragen === true && ga.beauftragungAktiv() && !kpa;   /* v7540 · KPA nie automatisch (kein Preis) */
     if (b.beauftragen === true) await query('UPDATE gutachter_anfragen SET kostenpflichtig_bestaetigt_at=NOW() WHERE request_id=$1', [zeile.request_id]);
     /* v7040 · Kern gegen fertiges Gutachten (Massstab, Marcel 08.12.2026): Eingaben (ohne Person) und Kern zum Zeitpunkt
        der Beauftragung festhalten. Das Ergebnis des Gutachtens traegt der Admin ein (services/rndAbgleich.js). */
-    if (b.beauftragen === true) {
+    if (b.beauftragen === true && kpa) {
+      try { await query('UPDATE gutachter_anfragen SET eingaben=COALESCE(eingaben,$2::jsonb) WHERE request_id=$1', [zeile.request_id, JSON.stringify(eingabenOhnePerson(daten))]); } catch (e) {}
+    } else if (b.beauftragen === true) {
       try {
         await query('UPDATE gutachter_anfragen SET eingaben=COALESCE(eingaben,$2::jsonb), kern=COALESCE(kern,$3::jsonb) WHERE request_id=$1',
           [zeile.request_id, JSON.stringify(eingabenOhnePerson(daten)), JSON.stringify(await kernMessen(req.user.id, objekt))]);
@@ -381,6 +423,8 @@ router.post('/anfragen', async (req, res, next) => {
     const b = req.body || {};
     const formType = ev.FORMULARE[b.art];
     if (!formType) return res.status(400).json({ error: 'art lite oder voll' });
+    /* v7540 · das Gutachten zur Kaufpreisaufteilung nur ueber die Bestellung (POST /auftraege mit art 'kpa') */
+    if (b.art === 'kpa') return res.status(400).json({ error: 'Das Gutachten wird über die Bestellung beauftragt.', code: 'ueber_bestellung' });
     let objekt = b.objekt_id && UUID.test(String(b.objekt_id)) ? String(b.objekt_id) : null;
     if (objekt) {
       const o = await query('SELECT 1 FROM objects WHERE id=$1 AND user_id=$2', [objekt, req.user.id]);
@@ -394,7 +438,12 @@ router.post('/anfragen', async (req, res, next) => {
     if (!r.ok) return fehler(res, r);
     const d = r.body.data;
     const k = ev.konfig();
-    await query('INSERT INTO gutachter_anfragen (user_id, objekt_id, formular, umgebung, request_id, request_number, status, etag, idem_submit) '
+    /* v7540 · Ersteinschaetzung Kaufpreisaufteilung: die Art steht in ergebnis.bestellung (ein Formulartyp fuer beide Arten) */
+    if (b.art === 'kpa-lite') await query('INSERT INTO gutachter_anfragen (user_id, objekt_id, formular, umgebung, request_id, request_number, status, etag, idem_submit, ergebnis) '
+      + 'VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) ON CONFLICT (request_id) DO NOTHING',
+      [req.user.id, objekt, formType, k.umgebung, d.requestId, d.requestNumber || null, d.status || 'draft', r.etag || null, ev.idemSchluessel('dp-absenden'),
+       JSON.stringify({ bestellung: ev.KPA_BESTELLUNG['kpa-lite'] })]);
+    else await query('INSERT INTO gutachter_anfragen (user_id, objekt_id, formular, umgebung, request_id, request_number, status, etag, idem_submit) '
       + 'VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (request_id) DO NOTHING',
       [req.user.id, objekt, formType, k.umgebung, d.requestId, d.requestNumber || null, d.status || 'draft', r.etag || null, ev.idemSchluessel('dp-absenden')]);
     const zeile = await zeileHolen(req.user.id, d.requestId);
@@ -419,7 +468,7 @@ router.patch('/anfragen/:rid', async (req, res, next) => {
   try {
     const zeile = await zeileHolen(req.user.id, req.params.rid);
     if (!zeile) return res.status(404).json({ error: 'Anfrage nicht gefunden' });
-    const data = mitAuftraggeber(zeile.formular === ev.FORMULARE.lite ? 'lite' : 'voll', (req.body && req.body.data && typeof req.body.data === 'object') ? req.body.data : {}, req.body && req.body.auswahl);
+    const data = mitAuftraggeber(ev.artVonZeile(zeile), (req.body && req.body.data && typeof req.body.data === 'object') ? req.body.data : {}, req.body && req.body.auswahl);
     const r = await mitFrischemEtag(req.user.id, zeile, 'aendern', (etag) => ev.api.aendern(zeile.request_id, data, etag));
     if (!r.ok) return fehler(res, r, zeile.request_id);
     res.json({ anfrage: sicht(r.body.data, await zeileHolen(req.user.id, zeile.request_id)) });

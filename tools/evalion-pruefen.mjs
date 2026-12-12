@@ -336,7 +336,7 @@ if (altApp === undefined) delete process.env.APP_URL; else process.env.APP_URL =
 if (altMail === undefined) delete process.env.GUTACHTEN_AUFTRAG_MAIL; else process.env.GUTACHTEN_AUFTRAG_MAIL = altMail;
 pruefe('keine echte Mail von Staging (info@ unterdrückt, Testadresse nie über SMTP)', m1.status === 'staging_unterdrueckt' && m2.status === 'testadresse_nicht_gesendet');
 delete process.env.GUTACHTEN_BEAUFTRAGUNG_AKTIV;
-pruefe('Schalter: verbindliches Absenden an gutachten.org Standard AUS (Status „bestellt“)', GA.beauftragungAktiv() === false && route.includes("const anPartner = b.beauftragen === true && ga.beauftragungAktiv();")
+pruefe('Schalter: verbindliches Absenden an gutachten.org Standard AUS (Status „bestellt“)', GA.beauftragungAktiv() === false && route.includes("const anPartner = b.beauftragen === true && ga.beauftragungAktiv() && !kpa;")
   && route.includes("(anPartner ? 'beauftragt' : 'bestellt')"));
 
 /* ── G v6900 · Vertrag 0.2.0 (08.12.2026): kein Mittelwert, Mail-Meldung des Partners ── */
@@ -367,7 +367,7 @@ pruefe('Gegenprobe: ungerundeter Mittelwert (34,5 statt 35) wird erkannt', unger
 pruefe('Mail-Meldung: nur boolean des Partners, sonst null (nie geraten)', ev.kundenMail({ customerEmailWillBeSentByEvalion: false }) === false
   && ev.kundenMail({ customerEmailWillBeSentByEvalion: true }) === true && ev.kundenMail({ customerEmailWillBeSentByEvalion: 'false' }) === null && ev.kundenMail({}) === null && ev.kundenMail(null) === null);
 pruefe('Direktweg hält kunden_mail je Anfrage fest, Lesen führt zusammen statt zu ersetzen', route.includes('kunden_mail: ev.kundenMail(d)') && route.includes('COALESCE(ergebnis,jsonb_build_object()) || $5::jsonb')
-  && route.includes('result: ev.ergebnisNormal(d.result') && route.includes('result: ev.ergebnisNormal(z.ergebnis)'));   /* v6900b: auch die Liste (gemessen: Zeile ohne Jahreszahl) */
+  && route.includes('result: ev.ergebnisNormal(d.result') && route.includes(': ev.ergebnisNormal(z.ergebnis)'));   /* v6900b: auch die Liste (gemessen: Zeile ohne Jahreszahl) */
 const direktRumpf = ev.liteZuDirekt({ requester: { email: 'a@b.test', firstName: 'A', lastName: 'B', title: 'company', companyName: 'C', phoneNumber: '+49 1' }, property: { type: 'apartment', constructionYear: 1998 } }, 'dp-x');
 pruefe('Formularweg: Ersteinschaetzung (lite) legt mit automaticRequestEmails false an, Gutachten (voll) ohne', route.includes("b.art === 'lite' ? false : undefined") && /mails === false \? \{ automaticRequestEmails: false \}/.test(require('fs').readFileSync(new URL('../backend/src/services/evalionClient.js', import.meta.url), 'utf8')));
 /* hp-evalion-2 · Vertrag 1.2.0 (gelesen 11.12.2026) kennt automaticRequestEmails, Marcel 11.12.: auf false (keine Mail des Partners) */
@@ -398,7 +398,7 @@ console.log('H  Zahlungsart Vorkasse/Nach Erhalt, Kunde als Anfragender nur bei 
   const vm = require('vm');
   /* echte Funktionen aus der Route (ohne DB): mitAuftraggeber und kundePruefen */
   const stueck = (anfang) => { const i = route.indexOf(anfang); return route.slice(i, route.indexOf('\n}', i) + 2); };
-  const routeFn = (quelle, name) => { const c = { ga: GA }; vm.createContext(c); vm.runInContext('const EMAIL_RX = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;\n' + quelle + '\nthis.f = ' + name + ';', c); return c.f; };
+  const routeFn = (quelle, name) => { const c = { ga: GA, ev }; vm.createContext(c);   /* v7540: mitAuftraggeber fragt ev.istKpa */ vm.runInContext('const EMAIL_RX = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;\n' + quelle + '\nthis.f = ' + name + ';', c); return c.f; };
   const mitAuftraggeber = routeFn(stueck('function mitAuftraggeber('), 'mitAuftraggeber');
   const kundePruefen = routeFn(stueck('function kundePruefen('), 'kundePruefen');
   const AGH = { FIRMA: 'Muster Solution (Test)', VORNAME: 'Max', NACHNAME: 'Muster', STRASSE: 'Musterweg', HNR: '1', PLZ: '12345', ORT: 'Musterstadt', EMAIL: 'auftrag@muster.test', TELEFON: '+49 000 000' };
@@ -495,7 +495,7 @@ console.log('H  Zahlungsart Vorkasse/Nach Erhalt, Kunde als Anfragender nur bei 
 
   pruefe('Route: Zahlungsart geprüft gespeichert (auswahl.zahlart), Antwort mit zahlart/zahlung/zahlung_an, GET /preise meldet vorkasse_aktiv, Liste mit customer_status/zahlung',
     route.includes('auswahl.zahlart = ga.zahlartPruefen(b.auswahl)') && route.includes("zahlart: auswahl.zahlart, zahlung: ga.zahlungsStand(pd, auswahl.zahlart)") && route.includes('vorkasse_aktiv: ga.vorkasseAktiv()')
-    && route.includes('customer_status: d.customerStatus || null') && route.includes("mitAuftraggeber('voll', daten, auswahl, kunde)"));
+    && route.includes('customer_status: d.customerStatus || null') && route.includes("mitAuftraggeber(kpa ? 'kpa' : 'voll', daten, auswahl, kunde)"));
   pruefe('Mail an Marcel nennt die Zahlungsart', fs.readFileSync(path.join(WURZEL, 'backend/src/services/gutachtenAuftrag.js'), 'utf8').includes("'Zahlung: ' + (zahlartPruefen(auftrag.auswahl) === 'vorkasse'"));
   pruefe('UI: Zahlungsart nur mit Schalter (st.vorkasse), Vorgabe „Nach Erhalt“ angehakt, Hinweis auf den Zahlungslink, Status „Zahlung offen“',
     ui.includes('if (!st.vorkasse) return') && ui.includes('value="nach_erhalt" checked') && !ui.includes('value="vorkasse" checked') && ui.includes('schickt dir den Zahlungslink per E-Mail')
@@ -524,6 +524,107 @@ console.log('H  Zahlungsart Vorkasse/Nach Erhalt, Kunde als Anfragender nur bei 
   const kaputt = klickDaneben(fensterQuelle.replace('if (e.target === o) e.stopPropagation();', 'if (e.target === o) schliessen();'));
   pruefe('Gegenprobe: schlösse der Hintergrund-Klick, würde es erkannt', kaputt.entfernt === true);
   pruefe('× und Esc schließen (gp-zu → schliessen, keydown Escape)', fensterQuelle.includes("el('gp-zu').onclick = schliessen;") && ui.includes("function escZu(e) { if (e.key === 'Escape' && el('gp-overlay')) schliessen(); }"));
+}
+
+/* ── K v7540 · Kaufpreisaufteilung (Formular purchase-price-allocation, Version 4, gelesen 12.12.2026) ── */
+console.log('K  Kaufpreisaufteilung: Arten kpa-lite/kpa, Abbildung, Vereinbarung, nie automatisch an den Partner, Fenster und BMF-Karte');
+{
+  const vm = require('vm');
+  const dK = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/live-definition-kpa.json'), 'utf8')).data;
+  pruefe('KPA-Definition abgelegt: ein Formular, Ersteinschätzung und Gutachten', dK && dK.metadata && JSON.stringify(dK.metadata.submissionCapabilities) === '["initialAssessment","fullRequest"]');
+  /* Backend: Arten und Zeilen */
+  pruefe('evalionClient: kpa-lite und kpa → purchase-price-allocation, RND-Formulare unverändert', ev.FORMULARE['kpa-lite'] === 'purchase-price-allocation' && ev.FORMULARE.kpa === 'purchase-price-allocation'
+    && ev.FORMULARE.lite === 'remaining-useful-life-lite' && ev.FORMULARE.voll === 'remaining-useful-life');
+  pruefe('artVonZeile: Bestellart aus ergebnis.bestellung, RND wie bisher', ev.artVonZeile({ formular: 'purchase-price-allocation', ergebnis: { bestellung: 'initialAssessment' } }) === 'kpa-lite'
+    && ev.artVonZeile({ formular: 'purchase-price-allocation', ergebnis: { bestellung: 'fullCalculation' } }) === 'kpa' && ev.artVonZeile({ formular: 'remaining-useful-life-lite' }) === 'lite'
+    && ev.artVonZeile({ formular: 'remaining-useful-life' }) === 'voll' && ev.istKpa('kpa') && ev.istKpa('kpa-lite') && !ev.istKpa('voll'));
+  const ek = ev.ergebnisKpa({ bestellung: 'initialAssessment', zahlung: 'x', weg: 'y', ms: 3, kunden_mail: 'a@b.test', irgendwas: { wert: 1 } });
+  pruefe('ergebnisKpa: interne Schlüssel raus, Rückmeldung des Partners roh (kein Feld erfunden)', JSON.stringify(ek) === '{"irgendwas":{"wert":1}}' && ev.ergebnisKpa({ bestellung: 'initialAssessment' }) === null);
+  const vL = GA.vereinbarungKpa('kpa-lite'), vV = GA.vereinbarungKpa('kpa'), agP = Object.keys(dK.schema.properties.agreement.properties);
+  pruefe('Vereinbarung Ersteinschätzung: initialAssessment ohne Zahlart und Widerruf (Schema: nur bei fullCalculation)', vL.orderChoice === 'initialAssessment' && !('paymentType' in vL) && !('acceptServiceWithdrawalTerms' in vL) && vL.acceptTerms === true && vL.acceptPrivacy === true);
+  pruefe('Vereinbarung Gutachten: fullCalculation, postPay, alle Schlüssel im Schema', vV.orderChoice === 'fullCalculation' && vV.paymentType === 'postPay' && Object.keys(vV).concat(Object.keys(vL)).every((k) => agP.includes(k)));
+  const ag2 = { FIRMA: 'Muster Solution (Test)', VORNAME: 'Max', NACHNAME: 'Muster', STRASSE: 'Musterweg', HNR: '1', PLZ: '12345', ORT: 'Musterstadt', EMAIL: 'auftrag@muster.test', TELEFON: '+49 000 000' }, alt2 = {};
+  Object.keys(ag2).forEach((k) => { alt2[k] = process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = ag2[k]; });
+  const rqK = GA.requesterFuerPartner(GA.auftraggeber(), 'kpa-lite'), rqR = GA.requesterFuerPartner(GA.auftraggeber(), 'lite'), rqP = Object.keys(dK.schema.properties.requester.properties);
+  Object.keys(ag2).forEach((k) => { if (alt2[k] === undefined) delete process.env['GUTACHTEN_AUFTRAGGEBER_' + k]; else process.env['GUTACHTEN_AUFTRAGGEBER_' + k] = alt2[k]; });
+  pruefe('Requester KPA: nur Schlüssel des Schemas (additionalProperties false), kein leadSource, Zustimmungen gesetzt', Object.keys(rqK).every((k) => rqP.includes(k)) && !('leadSource' in rqK) && rqK.acceptPrivacy === true && rqK.acceptTerms === true,
+    Object.keys(rqK).filter((k) => !rqP.includes(k)).join(','));
+  pruefe('Gegenprobe: der RND-Requester trüge leadSource und fiele am KPA-Schema durch', 'leadSource' in rqR && !Object.keys(rqR).every((k) => rqP.includes(k)));
+  const pk = GA.preisKpa();
+  pruefe('Preis KPA: kein Betrag geraten (Preis auf Anfrage), Text ohne Gedankenstrich und Semikolon', pk.endpreis === null && pk.honorar === null && pk.individuell === true && !/[–;]/.test(pk.text + pk.leistung));
+  pruefe('Route: Gutachten KPA geht nie automatisch an den Partner, nur über /auftraege, Absenden gesperrt', route.includes('&& ga.beauftragungAktiv() && !kpa;') && route.includes("if (kpaArt === 'kpa')")
+    && /b\.art === 'kpa'[\s\S]{0,200}ueber_bestellung/.test(route) && route.includes("ergebnis") && route.includes("bestellung: ev.KPA_BESTELLUNG['kpa-lite']") && route.includes('bestellung: ev.KPA_BESTELLUNG.kpa') && ev.KPA_BESTELLUNG.kpa === 'fullCalculation' && ev.KPA_BESTELLUNG['kpa-lite'] === 'initialAssessment');
+  pruefe('Route: KPA speichert keinen RND-Kern, Liste und Einzelsicht mit ergebnisKpa', route.includes('ev.ergebnisKpa(') && route.includes('ev.artVonZeile(z)'));
+  /* Abbildung am Formular, erfundene Objekte */
+  const KPA_BEWUSST_LEER = { 'property.apartmentDescription': 1, 'property.unitDescription': 1, files: 1, 'parkingSpaces.numberOfUndergroundParkingSpaces': 1,
+    'parkingSpaces.parkingCoOwnershipShareNumerator': 1, 'parkingSpaces.parkingCoOwnershipShareDenominator': 1, additionalLandAreas: 1, standardLandValueDeterminationRequested: 1,
+    'repairAndInvestment.repairAndInvestmentNeeds': 1, 'repairAndInvestment.commentsOnRequirements': 1, 'requester.acceptTerms': 1, 'requester.acceptPrivacy': 1, 'owner.ownerDetailsData': 1,
+    'agreement.orderChoice': 1, 'agreement.paymentType': 1, 'agreement.acceptTerms': 1, 'agreement.acceptPrivacy': 1, 'agreement.acceptServiceWithdrawalTerms': 1, 'agreement.generalComments': 1, 'agreement.discountCode': 1 };
+  const ohneK = []; A.felder(dK).forEach((g) => g.fields.forEach((f) => { const p = A.feldPfad(f); if (!(f.hidden === true || f.inputType === 'hidden') && !KPA_BEWUSST_LEER[p] && !A.REGELN.some((r) => r[0].test(p))) ohneK.push(p); }));
+  pruefe('KPA: jedes Eingabefeld hat eine Regel oder ist bewusst leer (Freitext, Unterlagen, Vereinbarung vom Server)', !ohneK.length, ohneK.join(' '));
+  const ETW_K = { objart: 'ETW', str: 'Musterweg', hnr: '5', plz: '12345', ort: 'Musterstadt', baujahr: '1972', wfl: '78,5', nhk_geschosse: '1', nhk_dach: '2', kp: '210000', nk: '21430.5', nkm: '650',
+    kaufdat: '2025-03-14', mea: '7,06', gsfl: '1200', brw: '180', garagen: '1', stellpl_aussen: '0', stellplatz_miete_monat: '40', inv_stellplatz: '8000', eig_struktur: 'allein', rnd_gutachten: 'partner',
+    mod: { dach: '> 20 Jahre', fenster: '10 - 20 Jahre', leitungen: 'Keine/Nie', heizung: '5 - 10 Jahre', aussenwand: 'Keine/Nie', baeder: '< 5 Jahre', innenausbau: 'Kernsanierung', grundriss: 'Keine/Nie' } };
+  const sammelnAus = (def, o) => { const v = A.vorbelegenMitHerkunft(def, o, {}); const w = {}; A.felder(def).forEach((g) => g.fields.forEach((f) => { const p = A.feldPfad(f), x = A.holen(v.data, p); if (x !== undefined) w[p] = String(x); })); return { v, s: A.sammeln(def, w) }; };
+  const e1 = sammelnAus(dK, ETW_K).s;
+  pruefe('ETW: Kategorie Wohnung, Art Wohnungseigentum, MEA 7,06 % = 706/10000', e1.property.category === 'apartment' && e1.property.type === 'residentialProperty'
+    && e1.property.propertyCoOwnershipShareNumerator === '706' && e1.property.propertyCoOwnershipShareDenominator === '10000', JSON.stringify(e1.property));
+  const pd = e1.propertyDetails || {};
+  pruefe('ETW: Wohnfläche 78,5 (nicht 785), Kaufpreis, Nebenkosten 21.430,50, Miete, Kaufdatum TT.MM.JJJJ, Baujahr', pd.livingSpace === 78.5 && pd.purchasePriceWithoutUtilCost === 210000 && pd.utilCost === 21430.5
+    && pd.monthlyNetBaseRent === 650 && pd.dateOfPurchaseContract === '14.03.2025' && pd.originalYearOfConstruction === 1972 && !('numberOfUnits' in pd), JSON.stringify(pd));
+  pruefe('ETW: Geschosse/Keller/Dach aus NHK, vorhandenes RND-Gutachten von gutachten.org', pd.numberOfFullFloors > 0 && pd.basementOrSouterrain === 'basement' && pd.attic === 'notDevelopedButDevelopable'
+    && pd.existingRulAppraisal === 'yes' && pd.existingRulAppraisalByEvalion === 'yes');
+  pruefe('ETW: Stellplätze, Grundstück, Bodenrichtwert', JSON.stringify(e1.parkingSpaces) === '{"numberOfOutdoorParkingSpaces":0,"numberOfGarages":1,"monthlyParkingSpaceRent":40,"parkingSpacesPurchasePrice":8000}'
+    && e1.plotDetails.plotArea === 1200 && e1.plotDetails.standardLandValue === 180, JSON.stringify([e1.parkingSpaces, e1.plotDetails]));
+  pruefe('ETW: acht Modernisierungen über dieselbe Stufenskala wie die Restnutzungsdauer', Object.keys(e1.modernizations || {}).length === 8 && e1.modernizations.roofRenovation === 'moreThanTwentyYears'
+    && e1.modernizations.modernisationOfWindows === 'fifteenToTwentyYears' && e1.modernizations.modernisationOfHeating === 'fiveToTenYears' && e1.modernizations.modernisationOfFloorPlan === 'none', JSON.stringify(e1.modernizations));
+  /* jeder vorbelegte Auswahlwert steht in den Optionen seines Feldes */
+  const optFehl = []; A.felder(dK).forEach((g) => g.fields.forEach((f) => { const p = A.feldPfad(f), w = A.holen(e1, p); if (w === undefined || !Array.isArray(f.options) || !f.options.length) return;
+    if (!A.sichtbar(f, e1)) return; if (!f.options.some((o) => String(o.value) === String(w))) optFehl.push(p + '=' + w); }));
+  pruefe('ETW: jeder vorbelegte Auswahlwert steht in den Optionen des sichtbaren Feldes', !optFehl.length, optFehl.join(' '));
+  const MFH_K = { objart: 'MFH', baujahr: '1958', wfl: '606,5', einheiten: '8', nhk_geschosse: '4', kp: '1.250.000', mea: '', gsfl: '980', brw: '320', eig_struktur: 'allein', mod: {} };
+  const e2 = sammelnAus(dK, MFH_K).s;
+  pruefe('MFH: Gebäude, Mehrfamilienhaus, 8 Einheiten, ohne MEA, ohne erfundene Modernisierung, ohne Gutachten-Angabe', e2.property.category === 'building' && e2.property.type === 'multiFamilyHouses'
+    && e2.propertyDetails.numberOfUnits === 8 && e2.propertyDetails.livingSpace === 606.5 && e2.propertyDetails.purchasePriceWithoutUtilCost === 1250000 && !('propertyCoOwnershipShareNumerator' in e2.property)
+    && !e2.modernizations && !('existingRulAppraisal' in e2.propertyDetails), JSON.stringify(e2));
+  const e3 = sammelnAus(dK, { objart: 'WGH' }).v;
+  pruefe('WGH: Wohnanteil über 50 % nur als Ableitung gekennzeichnet', e3.data.property.type === 'residentialAndCommercialBuildingsHighResidentialShareOver50' && e3.herkunft['property.type'].art === 'abgeleitet');
+  pruefe('MEA-Bruch: 7,06 → 706/10000, 33,333 → 333330/1000000, 0 und 120 → keiner', JSON.stringify(A.meaBruch('7,06')) === '{"zaehler":"706","nenner":"10000"}'
+    && JSON.stringify(A.meaBruch('33,333')) === '{"zaehler":"333330","nenner":"1000000"}' && A.meaBruch('0') === null && A.meaBruch('120') === null);
+  const tf = A.felder(dK).flatMap((g) => g.fields).find((f) => A.feldPfad(f) === 'additionalLandAreas');
+  const tl = tf ? A.wertAusEingabe(tf, [{ plotSubArea: '1.250', nameOfSubPlot: 'Garten', standardLandValue: '12,5' }], dK.schema) : null;
+  pruefe('Teilflächen-Liste: Zahlen nach dem Schema der Einträge (1.250 → 1250, 12,5 → 12.5)', tl && tl[0].plotSubArea === 1250 && tl[0].standardLandValue === 12.5 && tl[0].nameOfSubPlot === 'Garten', JSON.stringify(tl));
+  /* RND unverändert: dieselben Objekte am Lite-Formular wie vor v7540 */
+  const dLite = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools/evalion-beispiele/live-definition-lite.json'), 'utf8')).data;
+  const rl = A.vorbelegenMitHerkunft(dLite, ETW_K, {}).data;
+  pruefe('RND-Formular: keine KPA-Felder, Objektart wie bisher', JSON.stringify(rl).indexOf('purchasePrice') === -1 && JSON.stringify(rl).indexOf('CoOwnership') === -1 && rl.property && rl.property.type !== 'residentialProperty');
+  /* Gegenproben */
+  const sic = {}; ['roofRenovation', 'modernisationOfWindows', 'modernisationOfPiping', 'modernisationOfHeating', 'modernisationOfThermalInsulation', 'modernisationOfBathrooms', 'modernisationOfInteriorFinishes', 'modernisationOfFloorPlan']
+    .forEach((k) => { sic[k] = A.MOD_BAUTEIL[k]; delete A.MOD_BAUTEIL[k]; });
+  const g1 = sammelnAus(dK, ETW_K).s; Object.assign(A.MOD_BAUTEIL, sic);
+  pruefe('Gegenprobe: ohne die KPA-Bauteilnamen blieben die Modernisierungen leer', !g1.modernizations);
+  const sicT = A.KPA_TYP.ETW; delete A.KPA_TYP.ETW; const g2 = sammelnAus(dK, ETW_K).s; A.KPA_TYP.ETW = sicT;
+  pruefe('Gegenprobe: ohne KPA-Objektart bliebe die Art leer (RND-Werte passen nicht)', !g2.property.type);
+  /* Frontend */
+  const rb = ui.slice(ui.indexOf('var REITER = {'), ui.indexOf('function reiterBauen'));
+  const fehlG = A.felder(dK).map((g) => g.id).filter((id) => !rb.slice(rb.indexOf("'kpa-lite'")).includes("'" + id + "'"));
+  pruefe('Fenster: Reiter kpa-lite und kpa decken jede Gruppe des Formulars ab', rb.includes("'kpa-lite': [") && rb.includes('kpa: [') && !fehlG.length, fehlG.join(' '));
+  pruefe('Fenster: KPA-Knöpfe hinter Vorschau gutachten_org, verfuegbar() mit Freischaltung und Anbindung', ui.includes("kpa: [['gp-kpa-lite', 'Ersteinschätzung anfragen', 'kpa-lite'], ['gp-kpa', 'Gutachten beauftragen', 'kpa']]")
+    && /function verfuegbar\(\)[\s\S]{0,300}frei\('gutachten_org'\)[\s\S]{0,200}s\.freigeschaltet && s\.konfiguriert/.test(ui) && ui.includes('verfuegbar: verfuegbar'));
+  pruefe('Fenster über dem BMF-Fenster (z-index 10010 > 9999)', ui.includes('#gp-overlay.rnd-wiz-overlay{z-index:10010}') && /\.bmfmo-overlay\s*\{[^}]*z-index:\s*9999/.test(fs.readFileSync(path.join(WURZEL, 'frontend/css/bmf-modal.css'), 'utf8')));
+  pruefe('Fenster: Liste je Sorte (RND oder KPA), KPA ohne RND-Übernahme, Agreement vom Server', ui.includes('istKpa(a.art) === istKpa(art)') && ui.includes('!istKpa(a.art) && rndJahre(res)') && ui.includes("((st.art === 'voll' || istKpa(st.art)) && /^agreement\\./.test(p))"));
+  const bmf = fs.readFileSync(path.join(WURZEL, 'frontend/js/bmf-bodenabschlag.js'), 'utf8');
+  pruefe('BMF-Karte: gutachten.org mit Knöpfen, sonst weiter openExpert (Rückfall)', bmf.includes("DpGutachterpartner.knoepfeIn(el('bmf-boden-gp-kpa'), '-bmf', 'kpa')") && bmf.includes('DpGutachterpartner.verfuegbar()')
+    && bmf.includes("DealPilotDealAction.openExpert({ typ: 'kaufpreisaufteilung'") && bmf.includes('window._dpKpaGutachtenWerte = function'));
+  pruefe('Knopfstil gilt auch in der BMF-Karte', ui.includes(':is(#afa-eigen-box,#bmf-boden-gp,#bmf-boden-gp-kpa) button.gp-knopf'));
+  /* Kundentexte: echte Funktion bestellungKpaHtml und die Ersteinschätzungs-Texte, ohne Tags, ohne „–“ und „;“ */
+  const fq = ui.slice(ui.indexOf('function bestellungKpaHtml()'), ui.indexOf('\n  }', ui.indexOf('function bestellungKpaHtml()')) + 4);
+  const c = { esc: (x) => String(x), MARKE: 'gutachten.org', st: { ueber: 'Junker Immobilien' }, KUNDE: [['vorname', 'Vorname', 'text']] }; vm.createContext(c);
+  vm.runInContext(fq + '\nthis.t = bestellungKpaHtml();', c);
+  const txt = c.t.replace(/<[^>]*>/g, ' ');
+  const kpaLiteTxt = (ui.match(/Die Ersteinschätzung zur Kaufpreisaufteilung ist[^\n]*/) || [''])[0].replace(/<[^>]*>/g, ' ').replace(/' \+[^+]*\+ '/g, ' ');
+  const kartenTxt = (bmf.match(/Kaufpreisaufteilung durch einen Sachverständigen von gutachten\.org[^<]*/) || [''])[0];
+  pruefe('Kundentexte KPA ohne „–“ und „;“, Preis auf Anfrage, kein Betrag', txt.includes('Preis auf Anfrage') && !/[–;]/.test(txt) && !/\d+\s*€/.test(txt) && kpaLiteTxt && !/[–;]/.test(kpaLiteTxt) && kartenTxt && !/[–;]/.test(kartenTxt), txt.slice(0, 200));
 }
 
 /* ── D Live gegen die TEST-Umgebung ─────────────────────────────────── */
