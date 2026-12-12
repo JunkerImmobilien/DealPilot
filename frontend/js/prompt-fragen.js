@@ -22,31 +22,43 @@
      '{jahrzeile}'   eine ganze Zeile: JAHRZEILE.fest mit dem gewählten Jahr (Karte im Start), sonst JAHRZEILE.offen, dann fragt
                      der Assistent nach dem Jahr (Connector)
    START: der eine Starttext über dem Streifen, {marke} = Marke des Mandanten oder DealPilot.
-   Kundentext im Du, ohne „–“ und ohne „;“. Die Fragen nennen keine Marke. */
+   Kundentext im Du, ohne „–“ und ohne „;“. Die Fragen nennen keine Marke.
+
+   v7670 · Marcel 12.12.2026 zur Demo B: „ja und es fehlt dann auch was möchte ich machen also geführte Eingabe, ImmoMetrica und
+   welche Stufe vom Marktbericht. das muss einfach sein. und wir könnten ja auch bei Sprache dann sagen, dass man es direkt in den
+   Chat diktieren kann“. Dazu je Frage g (Gruppe aus GRUPPEN), b (was du brauchst), kosten (kurz, nie ein Preis). Die Reihenfolge
+   von FRAGEN ist die Anzeige: Quick-Check als Startkarte, dann Ankauf, Bestand, Jahr und Steuer. SPRACHE steht unter der Auswahl. */
 (function () {
   'use strict';
   var W = typeof window !== 'undefined' ? window : this;
 
   var D = {
-    VERSION: 'v7600',
+    VERSION: 'v7670',
     ZIEL_RUECKFALL: 6,   /* Prozent brutto, wie ZIEL_BMR_RUECKFALL in qc-heuristik.js */
     START: 'Zeig mir, was ich mit {marke} fragen kann.',
+    GRUPPEN: [
+      { id: 'ankauf', t: 'Ankauf prüfen', u: 'Ein Angebot auf dem Tisch' },
+      { id: 'bestand', t: 'Bestand im Blick', u: 'Deine Objekte nach dem Kauf' },
+      { id: 'jahr', t: 'Jahr und Steuer', u: 'Einmal im Jahr' }],
+    START_KARTE: 'quickcheck',
+    SPRACHE: 'Lieber sprechen? Tipp im Chat auf das Mikrofon und diktier deine Frage einfach. Das geht in Claude und in ChatGPT.',
     AUFTEILUNG: 'Zeig mir auch, was eine Aufteilung in Eigentumswohnungen bringen würde. Den Haken dafür setzt du erst nach meinem Ja.',
     JAHRE: 5,   /* Jahresabgleich: wählbar das Vorjahr und die vier davor, Vorgabe das Vorjahr */
     JAHRZEILE: { fest: 'Ich will den Jahresabgleich für {jahr} machen, für meine Objekte im Bestand.',
       offen: 'Ich will den Jahresabgleich für meine Objekte im Bestand machen. Frag mich zuerst nach dem Jahr, Vorschlag {vorjahr}, möglich sind {von} bis {vorjahr}.' },
     WER: { adresse_nr: 'mein Objekt {adresse} (Objektnummer {nr})', adresse: 'mein Objekt {adresse}', nr: 'mein Objekt mit der Objektnummer {nr}', leer: 'mein Objekt' },
-    /* Reihenfolge Marcel 12.12.2026 (über den Koordinator): Quick-Check vorne, dann genaue Prüfung, Jahresabgleich, Soll-Ist,
-       Steuer, Markt und Lage, danach Portfolio, Mietpotenzial, Cashflow-Hebel. Mieterhöhung und Rangliste fallen weg. */
+    /* Reihenfolge seit v7670 (Marcel 12.12.2026, Demo B „ja“): nach Gruppen. Ankauf (Quick-Check, genaue Prüfung, geführt,
+       welcher Marktbericht, ImmoMetrica, Markt und Lage), Bestand (Portfolio, Mietpotenzial, Cashflow-Hebel, Soll-Ist), Jahr und
+       Steuer (Jahresabgleich, Steuer). Mieterhöhung und Rangliste fallen weg. */
     FRAGEN: [
-      { id: 'quickcheck', t: 'Quick-Check: Exposé grob einschätzen', k: 'Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé, in zwei Minuten.',
+      { id: 'quickcheck', g: 'ankauf', b: 'Exposé-Text oder die Zahlen', kosten: 'kostenlos', t: 'Quick-Check: Exposé grob einschätzen', k: 'Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé, in zwei Minuten.',
         werkzeuge: ['expose_text_einlesen', 'quickcheck_gefuehrt', 'quickcheck_auswertung', 'schnellcheck'],
         zeilen: [
           'Mach mit mir einen Quick-Check für ein Angebot. Ich füge dir den Text des Exposés ein oder nenne dir die Zahlen.',
           'Frag mich nach den Angaben, die fehlen, statt sie zu schätzen.',
           'Gib mir Score, Urteil, den Zielkaufpreis für {ziel} Prozent brutto und die Verhandlungsspanne.',
           'Leg das Objekt erst nach meinem Ja an.'] },
-      { id: 'unterlagen', t: 'Genaue Prüfung mit allen Unterlagen', k: 'Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus deinen Unterlagen.',
+      { id: 'unterlagen', g: 'ankauf', b: 'Unterlagen als PDF', kosten: 'Marktbericht nur nach deinem Ja', t: 'Genaue Prüfung mit allen Unterlagen', k: 'Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus deinen Unterlagen.',
         werkzeuge: ['unterlagen_hochladen', 'einlesen_stand', 'akquise_expose', 'quickcheck_auswertung', 'score_detail', 'einlesen_uebernehmen', 'mietspiegel', 'mietpotenzial_objekt', 'potenzial_lesen', 'marktbericht_preis', 'marktbericht_abrufen', 'dokument_lesen', 'bank_uebersicht'],
         zeilen: [
           'Ich will ein Objekt mit allen Unterlagen prüfen. Gib mir den Link zum Hochladen, ich lade Exposé, Grundbuch, Baulasten, Energieausweis, Mietverträge und Angebote hoch. Lies danach alles komplett aus.',
@@ -55,50 +67,69 @@
           '{aufteilung}',
           'Zeig mir die Wertreserven und den Ertragswert nach ImmoWertV. Sag mir vorher, was das an Kontingent kostet, und leg das Objekt erst nach meinem Ja an.',
           'Sag mir den Zielkaufpreis für {ziel} Prozent brutto und gib mir die Argumente für die Besichtigung, die Verhandlung und die Bank.'] },
-      { id: 'jahresabgleich', t: 'Jahresabgleich', k: 'Ein Jahr je Objekt durchgehen: Miete, Wert, Belege, Steuer und Festschreiben.', jahr: true,
-        werkzeuge: ['objekte_liste', 'jahresabgleich_gefuehrt'],
+      { id: 'gefuehrt', g: 'ankauf', b: 'Angaben zum Objekt', kosten: 'kostenlos', t: 'Objekt geführt erfassen', k: 'Ich frage dich Block für Block nach den Angaben, wie die geführte Eingabe der App.',
+        werkzeuge: ['objekt_neu', 'objekt_gefuehrt', 'objekt_anlegen', 'felder_aendern', 'objekt_kennzahlen'],
         zeilen: [
-          '{jahrzeile}',
-          'Geh mit mir jedes Objekt im Bestand Schritt für Schritt durch: Miete, Wert, Haus und Belege, Steuer und Festschreiben.',
-          'Sag mir, welche Belege fehlen, und speichere erst nach meinem Ja.'] },
-      { id: 'sollist', t: 'Soll-Ist-Abgleich', k: 'Je Objekt im Bestand die Ankaufsplanung gegen heute, mit Differenz.',
-        werkzeuge: ['objekte_liste', 'soll_ist_lesen'],
+          'Leg mit mir ein Objekt Schritt für Schritt an, wie die geführte Eingabe der App.',
+          'Frag mich Block für Block nach den Angaben, zuerst Anschrift, Kaufpreis, Fläche und Miete, und schätze nichts selbst.',
+          'Wenn ich etwas nicht weiß, lass es offen und sag mir, wo ich es finde.',
+          'Leg das Objekt erst nach meinem Ja an und zeig mir danach Score und Kennzahlen.'] },
+      { id: 'marktbericht', g: 'ankauf', b: 'Objekt oder Adresse', kosten: 'Kontingent nur nach deinem Ja', t: 'Welcher Marktbericht passt zu mir?', k: 'Die drei Stufen in einfachen Worten, mit Preis. Du entscheidest.',
+        werkzeuge: ['objekte_liste', 'wohnung_bewerten', 'marktbericht_preis', 'marktbericht_abrufen', 'marktpreis_ohne_objekt', 'marktpreis_ohne_objekt_abrufen'],
         zeilen: [
-          'Mach mir einen Soll-Ist-Abgleich für meine Objekte im Bestand. Stell je Objekt die Planung beim Ankauf neben heute: Miete, Leerstand, Rendite, DSCR, Cashflow und Score.',
-          'Wo liege ich hinter dem Plan, und woran liegt es?',
-          'Ändere nichts, ich will es erst nur sehen.'] },
-      { id: 'steuer', t: 'Steuer je Jahr', k: 'Je Objekt Einnahmen, Werbungskosten, AfA und Ergebnis, dazu fehlende Belege.',
-        werkzeuge: ['objekte_liste', 'steuer_je_jahr', 'objekt_steuer', 'steuer_checkliste'],
+          'Ich will einen Marktbericht für [mein Objekt oder eine Adresse]. Erklär mir die drei Stufen in einfachen Worten: was bekomme ich, wofür brauche ich sie und was kostet sie an Kontingent.',
+          'Empfiehl mir eine Stufe für meinen Zweck und sag mir, welche Angaben dafür noch fehlen.',
+          'Ruf den Bericht erst ab, wenn du mir den Preis genannt hast und ich Ja sage.'] },
+      { id: 'immometrica', g: 'ankauf', b: 'ImmoMetrica verbunden', kosten: 'nutzt dein ImmoMetrica-Kontingent', t: 'Neue Angebote aus ImmoMetrica', k: 'Neue Angebote und Preissenkungen aus deinen Suchaufträgen, mit Rendite. Übernehmen nur nach deinem Ja.',
+        werkzeuge: ['immometrica_treffer', 'immometrica_angebote', 'immometrica_uebernehmen'],
         zeilen: [
-          'Wie sieht die Steuer für meine Objekte aus? Zeig mir je Objekt und Jahr Einnahmen, Werbungskosten mit Schuldzinsen und Erhaltung, AfA und das Ergebnis aus Vermietung und Verpachtung, zuerst das letzte abgeschlossene Jahr.',
-          'Was fehlt mir noch an Belegen oder Angaben?',
-          'Keine Steuerberatung, ich will nur die Zahlen sehen.'] },
-      { id: 'markt', t: 'Markt und Lage', k: 'Kauf- und Mietpreise je m², Vergleichsmiete und Lage für eine Adresse, kostenlos.',
+          'Was gibt es Neues in meinen ImmoMetrica-Suchaufträgen? Zeig mir die neuen Angebote und die Preissenkungen mit Kaufpreis, Fläche und Bruttorendite.',
+          'Welche drei passen am besten zu meiner Zielrendite von {ziel} Prozent brutto?',
+          'Übernimm ein Angebot erst nach meinem Ja als neues Objekt.'] },
+      { id: 'markt', g: 'ankauf', b: 'eine Adresse', kosten: 'kostenlos', t: 'Markt und Lage', k: 'Kauf- und Mietpreise je m², Vergleichsmiete und Lage für eine Adresse, kostenlos.',
         werkzeuge: ['wohnung_bewerten', 'mietspiegel', 'marktmiete', 'marktbericht_preis'],
         zeilen: [
           'Wie ist der Markt an dieser Adresse: [Straße, PLZ und Ort]? Zeig mir Kauf- und Mietpreise je m², die ortsübliche Vergleichsmiete und die Lage.',
           'Nimm dafür nur, was nichts kostet.',
           'Einen Marktbericht ruf erst ab, wenn du mir den Preis genannt hast und ich Ja sage.'] },
-      { id: 'portfolio', t: 'Wie steht mein Portfolio?', k: 'Vermögen, Cashflow und Projektion auf einen Blick, dazu was als Nächstes ansteht.',
+      { id: 'portfolio', g: 'bestand', b: 'Objekte im Bestand', kosten: 'kostenlos', t: 'Wie steht mein Portfolio?', k: 'Vermögen, Cashflow und Projektion auf einen Blick, dazu was als Nächstes ansteht.',
         werkzeuge: ['portfolio_lesen', 'objekte_rangliste', 'portfolio_todos'],
         zeilen: [
           'Wie steht mein Portfolio? Zeig mir die Vermögensbilanz, den Cashflow und die Projektion auf 1, 5 und 10 Jahre.',
           'Welche drei Objekte ziehen den Schnitt runter, und warum?',
           'Und was steht bei mir als Nächstes an, mit Fälligkeit?'] },
-      { id: 'mietpotenzial', t: 'Wo steckt Mietpotenzial im Bestand?', k: 'Alle Wohnungen mit heutiger und zulässiger Miete, sortiert nach Potenzial.',
+      { id: 'mietpotenzial', g: 'bestand', b: 'Wohnungen mit Miete', kosten: 'kostenlos', t: 'Wo steckt Mietpotenzial im Bestand?', k: 'Alle Wohnungen mit heutiger und zulässiger Miete, sortiert nach Potenzial.',
         werkzeuge: ['mietpotenzial_portfolio', 'mietspiegel'],
         zeilen: [
           'Wo steckt in meinem Bestand Mietpotenzial? Liste mir alle Wohnungen mit heutiger und zulässiger Miete nach § 558 BGB, sortiert nach Potenzial im Jahr.',
           'Was geht jetzt sofort, und was erst ab wann?',
           'Gib mir am Ende die Summe je Objekt.'] },
-      { id: 'cashflow', t: 'Cashflow-Hebel im Portfolio', k: 'Die stärksten Stellschrauben über alle Objekte, mit Betrag im Monat.',
+      { id: 'cashflow', g: 'bestand', b: 'Objekte im Bestand', kosten: 'kostenlos', t: 'Cashflow-Hebel im Portfolio', k: 'Die stärksten Stellschrauben über alle Objekte, mit Betrag im Monat.',
         werkzeuge: ['cashflow_hebel_portfolio', 'cashflow_hebel'],
         zeilen: [
           'Wie kann ich den Cashflow in meinem Portfolio steigern? Zeig mir die stärksten Hebel über alle Objekte, mit Betrag im Monat, und sag mir, wo ich anfangen soll.',
-          'Ändere nichts, ich will es erst nur sehen.'] }
+          'Ändere nichts, ich will es erst nur sehen.'] },
+      { id: 'sollist', g: 'bestand', b: 'Objekte mit Ankaufsplanung', kosten: 'kostenlos', t: 'Soll-Ist-Abgleich', k: 'Je Objekt im Bestand die Ankaufsplanung gegen heute, mit Differenz.',
+        werkzeuge: ['objekte_liste', 'soll_ist_lesen'],
+        zeilen: [
+          'Mach mir einen Soll-Ist-Abgleich für meine Objekte im Bestand. Stell je Objekt die Planung beim Ankauf neben heute: Miete, Leerstand, Rendite, DSCR, Cashflow und Score.',
+          'Wo liege ich hinter dem Plan, und woran liegt es?',
+          'Ändere nichts, ich will es erst nur sehen.'] },
+      { id: 'jahresabgleich', g: 'jahr', b: 'Objekte im Bestand', kosten: 'kostenlos', t: 'Jahresabgleich', k: 'Ein Jahr je Objekt durchgehen: Miete, Wert, Belege, Steuer und Festschreiben.', jahr: true,
+        werkzeuge: ['objekte_liste', 'jahresabgleich_gefuehrt'],
+        zeilen: [
+          '{jahrzeile}',
+          'Geh mit mir jedes Objekt im Bestand Schritt für Schritt durch: Miete, Wert, Haus und Belege, Steuer und Festschreiben.',
+          'Sag mir, welche Belege fehlen, und speichere erst nach meinem Ja.'] },
+      { id: 'steuer', g: 'jahr', b: 'Objekte im Bestand', kosten: 'kostenlos', t: 'Steuer je Jahr', k: 'Je Objekt Einnahmen, Werbungskosten, AfA und Ergebnis, dazu fehlende Belege.',
+        werkzeuge: ['objekte_liste', 'steuer_je_jahr', 'objekt_steuer', 'steuer_checkliste'],
+        zeilen: [
+          'Wie sieht die Steuer für meine Objekte aus? Zeig mir je Objekt und Jahr Einnahmen, Werbungskosten mit Schuldzinsen und Erhaltung, AfA und das Ergebnis aus Vermietung und Verpachtung, zuerst das letzte abgeschlossene Jahr.',
+          'Was fehlt mir noch an Belegen oder Angaben?',
+          'Keine Steuerberatung, ich will nur die Zahlen sehen.'] }
     ],
     /* Frage 1 für ein Objekt, das es schon gibt: kein Link zum Hochladen, die abgelegten Unterlagen lesen. */
-    OBJEKT: { id: 'objekt', t: 'Dieses Objekt prüfen', k: 'Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus den Unterlagen des Objekts.',
+    OBJEKT: { id: 'objekt', b: 'dieses Objekt', kosten: 'Marktbericht nur nach deinem Ja', t: 'Dieses Objekt prüfen', k: 'Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus den Unterlagen des Objekts.',
       werkzeuge: ['objekte_liste', 'objekt_lesen', 'objekt_unterlagen', 'dokument_lesen', 'score_detail', 'mietspiegel', 'mietpotenzial_objekt', 'potenzial_lesen', 'marktbericht_preis', 'marktbericht_abrufen', 'bank_uebersicht'],
       zeilen: [
         'Prüf {wer}. Such es in meinen Objekten und lies alle Unterlagen, die dort abgelegt sind.',

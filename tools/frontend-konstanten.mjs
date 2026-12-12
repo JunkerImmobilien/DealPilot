@@ -424,7 +424,8 @@ function ernte() {
     const PF = pf.DpPromptFragen;
     if (!PF || !Array.isArray(PF.FRAGEN) || PF.FRAGEN.length < 6 || !PF.OBJEKT) throw new Error('DpPromptFragen nicht erreichbar oder zu dünn');
     ergebnis.daten.prompt_fragen = JSON.parse(JSON.stringify({ version: PF.VERSION, ziel_rueckfall: PF.ZIEL_RUECKFALL, start: PF.START, aufteilung: PF.AUFTEILUNG,
-      jahre: PF.JAHRE, jahrzeile: PF.JAHRZEILE, wer: PF.WER, fragen: PF.FRAGEN, objekt: PF.OBJEKT }));
+      jahre: PF.JAHRE, jahrzeile: PF.JAHRZEILE, wer: PF.WER, fragen: PF.FRAGEN, objekt: PF.OBJEKT,
+      gruppen: PF.GRUPPEN, start_karte: PF.START_KARTE, sprache: PF.SPRACHE }));   /* v7670 */
   }
 
   ergebnis.inhalt = {

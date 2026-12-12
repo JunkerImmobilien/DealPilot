@@ -30,7 +30,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lesen = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const DATEI = { pa: 'frontend/js/prompt-auswahl.js', pf: 'frontend/js/prompt-fragen.js', fa: 'backend/src/services/mcp/fragenAuswahl.js',
   ui: 'backend/src/services/mcp/ui/start.html', er: 'backend/src/services/mcp/einrichtung.js' };
-const REIHE = ['quickcheck', 'unterlagen', 'jahresabgleich', 'sollist', 'steuer', 'markt', 'portfolio', 'mietpotenzial', 'cashflow'];
+/* v7670 · nach Gruppen, mit geführter Eingabe, Marktbericht-Stufe und ImmoMetrica (Marcel 12.12.2026) */
+const REIHE = ['quickcheck', 'unterlagen', 'gefuehrt', 'marktbericht', 'immometrica', 'markt', 'portfolio', 'mietpotenzial', 'cashflow', 'sollist', 'jahresabgleich', 'steuer'];
 const PFLICHT = { quickcheck: ['quickcheck_gefuehrt', 'quickcheck_auswertung', 'schnellcheck'], jahresabgleich: ['jahresabgleich_gefuehrt'], sollist: ['soll_ist_lesen'],
   steuer: ['objekt_steuer', 'steuer_je_jahr', 'steuer_checkliste'], markt: ['wohnung_bewerten', 'mietspiegel', 'marktmiete'] };
 
@@ -70,7 +71,8 @@ function ladeFA(quelle) {
 /* Daten wie tools/frontend-konstanten.mjs sie erntet */
 function datenAus(Q) {
   return JSON.parse(JSON.stringify({ version: Q.VERSION, ziel_rueckfall: Q.ZIEL_RUECKFALL, start: Q.START, aufteilung: Q.AUFTEILUNG,
-    jahre: Q.JAHRE, jahrzeile: Q.JAHRZEILE, wer: Q.WER, fragen: Q.FRAGEN, objekt: Q.OBJEKT }));
+    jahre: Q.JAHRE, jahrzeile: Q.JAHRZEILE, wer: Q.WER, fragen: Q.FRAGEN, objekt: Q.OBJEKT,
+    gruppen: Q.GRUPPEN, start_karte: Q.START_KARTE, sprache: Q.SPRACHE }));
 }
 
 async function pruefe(q, still) {
@@ -85,7 +87,7 @@ async function pruefe(q, still) {
 
   /* A */
   ok(Array.isArray(P.FRAGEN) && P.FRAGEN === Q.FRAGEN && P.OBJEKT_FRAGE === Q.OBJEKT, 'A  die App nimmt die Fragen aus prompt-fragen.js (dieselben Objekte)');
-  ok(P.FRAGEN.map((f) => f.id).join(',') === REIHE.join(','), 'A  neun Fragen in Marcels Reihenfolge (' + P.FRAGEN.map((f) => f.id).join(', ') + ')');
+  ok(P.FRAGEN.map((f) => f.id).join(',') === REIHE.join(','), 'A  ' + REIHE.length + ' Fragen in Marcels Reihenfolge (' + P.FRAGEN.map((f) => f.id).join(', ') + ')');
   for (const f of [...P.FRAGEN, P.OBJEKT_FRAGE]) {
     ok(f && f.t && f.k && Array.isArray(f.werkzeuge) && f.werkzeuge.length && Array.isArray(f.zeilen) && P.text(f).length > 40, 'A  ' + (f && f.id) + ': Titel, Nutzen, Werkzeuge, Text');
   }
@@ -132,13 +134,13 @@ async function pruefe(q, still) {
   ok(objt.includes('Musterweg 1, 12345 Musterstadt') && objt.includes('Objektnummer 2026-007'), 'A  Objekt-Frage trägt Anschrift und Objektnummer');
   ok(!/hochladen/i.test(objt) && /abgelegt/.test(objt), 'A  Objekt-Frage: kein Link zum Hochladen, liest die abgelegten Unterlagen');
   ok(/Aufteilung in Eigentumswohnungen/.test(P.text(P.FRAGEN[1])) && /Aufteilung in Eigentumswohnungen/.test(objt) && /nach meinem Ja/.test(objt), 'A  genaue Prüfung und Objekt-Frage nennen die Aufteilung mit Ja-Vorbehalt (v7570)');
-  ok(/Kontingent kostet/.test(P.text(P.FRAGEN[1])) && /Preis genannt hast und ich Ja sage/.test(P.text(P.FRAGEN[5])), 'A  Kontingent nur nach Preisansage und Ja (genaue Prüfung, Markt und Lage)');
+  ok(/Kontingent kostet/.test(P.text(P.FRAGEN[1])) && /Preis genannt hast und ich Ja sage/.test(P.text(P.FRAGEN.find((f) => f.id === 'markt'))), 'A  Kontingent nur nach Preisansage und Ja (genaue Prüfung, Markt und Lage)');
 
   /* J · Jahresabgleich */
   const iJ = P.FRAGEN.findIndex((f) => f.id === 'jahresabgleich');
   const kJ = P.karteHtml(P.FRAGEN[iJ], iJ, { stand: 'nein' }, P.zusammenhang());
   const opts = [...kJ.matchAll(/<option value="(\d{4})"( selected)?>/g)];
-  ok(/data-pa-jahr="2"/.test(kJ) && opts.length === 5 && opts.map((o) => +o[1]).join(',') === [0, 1, 2, 3, 4].map((x) => vorjahr - x).join(','), 'J  Karte Jahresabgleich mit Auswahlfeld, die letzten fünf Jahre (' + opts.map((o) => o[1]).join(', ') + ')');
+  ok(new RegExp('data-pa-jahr="' + iJ + '"').test(kJ) && opts.length === 5 && opts.map((o) => +o[1]).join(',') === [0, 1, 2, 3, 4].map((x) => vorjahr - x).join(','), 'J  Karte Jahresabgleich mit Auswahlfeld, die letzten fünf Jahre (' + opts.map((o) => o[1]).join(', ') + ')');
   ok(opts.filter((o) => o[2]).map((o) => +o[1]).join() === String(vorjahr) && P.text(P.FRAGEN[iJ]).includes('Jahresabgleich für ' + vorjahr), 'J  Vorgabe ist das Vorjahr ' + vorjahr + ', im Text eingesetzt');
   P.jahrSetzen(vorjahr - 3);
   ok(P.text(P.FRAGEN[iJ]).includes('Jahresabgleich für ' + (vorjahr - 3)) && /selected>/.test(P.karteHtml(P.FRAGEN[iJ], iJ, { stand: 'nein' }, P.zusammenhang())), 'J  gewähltes Jahr ' + (vorjahr - 3) + ' steht im Text');
@@ -221,7 +223,7 @@ async function pruefe(q, still) {
       jetzt: () => new Date() });
     const e1 = await FA.fragen_auswahl({ userId: 'u' }, {});
     const md1 = FA.markdown(e1);
-    ok(e1.ok && e1.art === 'fragen' && e1.fragen.length === N && e1.fragen.map((f) => f.id).join(',') === REIHE.join(','), 'M  fragen_auswahl: neun Fragen in derselben Reihenfolge');
+    ok(e1.ok && e1.art === 'fragen' && e1.fragen.length === N && e1.fragen.map((f) => f.id).join(',') === REIHE.join(','), 'M  fragen_auswahl: ' + REIHE.length + ' Fragen in derselben Reihenfolge');
     ok(/Antworte mit der Nummer\./.test(md1) && e1.fragen.every((f, i) => md1.includes('\n' + (i + 1) + '. **' + f.titel + '**') || md1.includes((i + 1) + '. **' + f.titel + '**')), 'M  ohne Ansicht: nummerierte Liste mit „Antworte mit der Nummer.“');
     ok(e1.fragen[0].text.includes('4 Prozent brutto') && e1.zielrendite.prozent === 4, 'M  Zielrendite aus den Einstellungen des Kontos (Lageklasse A mit 4 Prozent)');
     ok(e1.fragen.find((f) => f.id === 'jahresabgleich').jahr_fragen === true && /Frag mich zuerst nach dem Jahr/.test(e1.fragen.find((f) => f.id === 'jahresabgleich').text), 'M  Jahresabgleich: der Assistent fragt nach dem Jahr');
@@ -237,8 +239,21 @@ async function pruefe(q, still) {
     ok(!/Sprengnetter|PriceHubble|ImmobilienScout|Immowelt/i.test(kd), 'B  keine Datenquelle im Connector');
   }
   const ui = lesen(DATEI.ui), er = lesen(DATEI.er);
-  ok(/if \(a === 'fragen'\) return zeigeFragen\(e\)/.test(ui) && /class="fw" role="listitem" data-sag="' \+ esc\(f\.text\)/.test(ui), 'M  Ansicht: Auswahlliste, ein Knopf schickt den Wortlaut als Bitte (data-sag → ui/message)');
+  ok(/if \(a === 'fragen'\) return zeigeFragen\(e\)/.test(ui) && /role="listitem" data-sag="' \+ esc\(f\.text\)/.test(ui), 'M  Ansicht: Auswahlliste, ein Knopf schickt den Wortlaut als Bitte (data-sag → ui/message)');
   ok(/'fragen_auswahl'\]/.test(er) && /FA\.WERKZEUG/.test(er) && /fragen: true/.test(er) && /werkzeug: 'fragen_auswahl'/.test(er), 'M  registriert in einrichtung.js mit Ansicht, Art fragen, dealpilot_start weist darauf hin');
+
+  /* N · v7670 Gruppen, Startkarte, was du brauchst, Kosten, Diktieren */
+  {
+    const gid = (Q.GRUPPEN || []).map((g) => g.id);
+    ok(gid.join(',') === 'ankauf,bestand,jahr' && Q.FRAGEN.every((f) => gid.indexOf(f.g) >= 0 && f.b && f.kosten), 'N  jede Frage hat Gruppe, „Du brauchst“ und Kosten');
+    ok(Q.START_KARTE === 'quickcheck' && Q.FRAGEN[0].id === 'quickcheck', 'N  Quick-Check ist die Startkarte');
+    ok(['gefuehrt', 'marktbericht', 'immometrica'].every((i) => Q.FRAGEN.some((f) => f.id === i)), 'N  geführte Eingabe, welcher Marktbericht und ImmoMetrica sind da');
+    ok(/drei Stufen in einfachen Worten/.test(Q.fuellen(Q.FRAGEN.find((f) => f.id === 'marktbericht'), {})) && /Preis genannt hast und ich Ja sage/.test(Q.fuellen(Q.FRAGEN.find((f) => f.id === 'marktbericht'), {})), 'N  Marktbericht: Stufen einfach erklärt, Abruf nur nach Preis und Ja');
+    ok(/erst nach meinem Ja/.test(Q.fuellen(Q.FRAGEN.find((f) => f.id === 'immometrica'), {})) && /erst nach meinem Ja an/.test(Q.fuellen(Q.FRAGEN.find((f) => f.id === 'gefuehrt'), {})), 'N  ImmoMetrica und geführte Eingabe schreiben nur nach Ja');
+    ok(/Mikrofon/.test(Q.SPRACHE || '') && /diktier/.test(Q.SPRACHE || '') && /data-sprache/.test(lesen(DATEI.ui)) && /dppa-sprache/.test(q.pa), 'N  Diktier-Hinweis in der Ansicht und in der App');
+    const ga = [...Q.FRAGEN.map((f) => f.b + ' ' + f.kosten), ...Q.GRUPPEN.map((g) => g.t + ' ' + g.u), Q.SPRACHE].join('\n');
+    ok(!/[–;]/.test(ga) && !/\d+(,\d+)?\s*€|Euro\b/.test(ga), 'N  Gruppen, Hinweise und Diktier-Satz ohne „–“, „;“ und ohne Preis');
+  }
 
   /* B · Kundentext */
   const kunde = [...varianten, ...P.FRAGEN.map((f) => f.t + ' ' + f.k), P.OBJEKT_FRAGE.t, P.OBJEKT_FRAGE.k, P.startText(), Q.fuellen(P.FRAGEN[iJ], {}),
@@ -299,7 +314,7 @@ for (const r of rot) console.log('  ROT ' + r);
 /* Gegenproben: je ein Fehler in einer Kopie, der Prüfer muss rot werden */
 const GEGEN = [
   ['Gedankenstrich in Frage 7', 'pf', (t) => t.replace('Wie steht mein Portfolio? Zeig', 'Wie steht mein Portfolio – Zeig')],
-  ['Semikolon in Frage 9', 'pf', (t) => t.replace('Ändere nichts, ich will es erst nur sehen.\'] }\n    ]', 'Ändere nichts; ich will es erst nur sehen.\'] }\n    ]')],
+  ['Semikolon in einer Frage', 'pf', (t) => t.replace('Wo liege ich hinter dem Plan, und woran liegt es?', 'Wo liege ich hinter dem Plan; woran liegt es?')],
   ['Gold ohne Token', 'pa', (t) => t.replace('var(--wl-c9a84c,#C9A84C)', '#C9A84C')],
   ['rgba-Gold', 'pa', (t) => t.replace('rgba(5,5,5,.07)', 'rgba(201,168,76,.2)')],
   ['ohne Verbindung trotzdem Link', 'pa', (t) => t.replace("return s.stand === 'unbekannt' || s.stand === 'laedt' || s[wer] === true;", 'return true;')],
@@ -316,7 +331,7 @@ const GEGEN = [
   ['Raster statt Streifen', 'pa', (t) => t.replace('.dppa-streifen>.dppa-karte{flex:0 0 auto;', '.dppa-streifen>.dppa-karte{')],
   ['Pfeil am Rand aktiv', 'pa', (t) => t.replace('rechts: max > 2 && links < max - 2', 'rechts: true')],
   ['Connector füllt anders', 'fa', (t) => t.replace("if (D.aufteilung) raus.push(D.aufteilung); return;", 'return;')],
-  ['Connector ohne Nummernhinweis', 'fa', (t) => t.replace("t.push('Antworte mit der Nummer.');", '')],
+  ['Connector ohne Nummernhinweis', 'fa', (t) => t.replace("t.push('Antworte mit der Nummer.' + (e.sprache ? ' ' + e.sprache : ''));", '')],
   ['Steuer-Werkzeug fehlt', 'pf', (t) => t.replace("werkzeuge: ['objekte_liste', 'steuer_je_jahr', 'objekt_steuer', 'steuer_checkliste']", "werkzeuge: ['objekte_liste', 'steuer_je_jahr', 'objekt_steuer']")]
 ];
 let gegenRot = 0;

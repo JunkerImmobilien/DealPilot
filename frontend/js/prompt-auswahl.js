@@ -174,6 +174,7 @@
     + '.dppa-start-l h4{font:600 15px/1.25 "Space Grotesk",system-ui,sans-serif;margin:0 0 6px;color:#050505}'
     + '.dppa-start-l .dppa-prompt{margin:0}'
     + '.dppa-start-l p{margin:7px 0 0;font-size:12.5px;line-height:1.4;color:#6B6356}'
+    + '.dppa-start-l p.dppa-sprache{font-style:italic}'
     + '.dppa-start .dppa-knoepfe{margin:0;padding:0}'
     /* v7600 · Karten als EIN Streifen: eine Reihe, waagerecht scrollbar mit Einrasten, Pfeile links und rechts.
        Flex-Kinder in einem scrollenden Behälter schrumpfen sonst, statt zu scrollen (CLAUDE.md): flex:0 0 auto. */
@@ -288,7 +289,9 @@
       + statusHtml(s, m)
       /* v7600 · EIN Starttext: im Assistenten erscheint die Auswahl aller Fragen (Werkzeug fragen_auswahl) */
       + '<div class="dppa-start"><div class="dppa-start-l"><h4>Alle Fragen direkt im Assistenten</h4><div class="dppa-prompt">' + esc(st) + '</div>'
-      + '<p>Der Assistent zeigt dir die Fragen als Auswahl. Du tippst eine an, er führt sie aus.</p></div>'
+      + '<p>Der Assistent zeigt dir die Fragen als Auswahl. Du tippst eine an, er führt sie aus.</p>'
+      /* v7670 · Marcel 12.12.2026: „bei Sprache dann sagen, dass man es direkt in den Chat diktieren kann“ */
+      + (Q.SPRACHE ? '<p class="dppa-sprache">' + esc(Q.SPRACHE) + '</p>' : '') + '</div>'
       + '<div class="dppa-knoepfe">' + knopf('claude', st, s).replace('>Claude<', '>In Claude öffnen<') + knopf('chatgpt', st, s).replace('>ChatGPT<', '>In ChatGPT öffnen<')
       + '<button type="button" class="dppa-kn" data-pa="kopie-start">' + IC.kopie + 'Kopieren</button></div></div>'
       + '<div class="dppa-streifen-w"><button type="button" class="dppa-pfeil links" data-pa="zurueck" aria-label="Vorige Fragen" disabled>‹</button>'

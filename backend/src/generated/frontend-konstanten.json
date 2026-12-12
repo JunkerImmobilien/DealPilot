@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-12T10:56:23.413Z",
+ "erzeugt_am": "2026-12-12T12:17:28.323Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "82e170a08ab5da6d",
-  "index-html": "e8c78a6d433719f1",
+  "index-html": "b105190cc615541d",
   "grest": "81f3fb0a4de3a6cf",
   "config": "a0e1196408f8172a"
  },
@@ -16045,7 +16045,7 @@
    ]
   },
   "prompt_fragen": {
-   "version": "v7600",
+   "version": "v7670",
    "ziel_rueckfall": 6,
    "start": "Zeig mir, was ich mit {marke} fragen kann.",
    "aufteilung": "Zeig mir auch, was eine Aufteilung in Eigentumswohnungen bringen würde. Den Haken dafür setzt du erst nach meinem Ja.",
@@ -16063,6 +16063,9 @@
    "fragen": [
     {
      "id": "quickcheck",
+     "g": "ankauf",
+     "b": "Exposé-Text oder die Zahlen",
+     "kosten": "kostenlos",
      "t": "Quick-Check: Exposé grob einschätzen",
      "k": "Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé, in zwei Minuten.",
      "werkzeuge": [
@@ -16080,6 +16083,9 @@
     },
     {
      "id": "unterlagen",
+     "g": "ankauf",
+     "b": "Unterlagen als PDF",
+     "kosten": "Marktbericht nur nach deinem Ja",
      "t": "Genaue Prüfung mit allen Unterlagen",
      "k": "Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus deinen Unterlagen.",
      "werkzeuge": [
@@ -16107,52 +16113,70 @@
      ]
     },
     {
-     "id": "jahresabgleich",
-     "t": "Jahresabgleich",
-     "k": "Ein Jahr je Objekt durchgehen: Miete, Wert, Belege, Steuer und Festschreiben.",
-     "jahr": true,
+     "id": "gefuehrt",
+     "g": "ankauf",
+     "b": "Angaben zum Objekt",
+     "kosten": "kostenlos",
+     "t": "Objekt geführt erfassen",
+     "k": "Ich frage dich Block für Block nach den Angaben, wie die geführte Eingabe der App.",
      "werkzeuge": [
-      "objekte_liste",
-      "jahresabgleich_gefuehrt"
+      "objekt_neu",
+      "objekt_gefuehrt",
+      "objekt_anlegen",
+      "felder_aendern",
+      "objekt_kennzahlen"
      ],
      "zeilen": [
-      "{jahrzeile}",
-      "Geh mit mir jedes Objekt im Bestand Schritt für Schritt durch: Miete, Wert, Haus und Belege, Steuer und Festschreiben.",
-      "Sag mir, welche Belege fehlen, und speichere erst nach meinem Ja."
+      "Leg mit mir ein Objekt Schritt für Schritt an, wie die geführte Eingabe der App.",
+      "Frag mich Block für Block nach den Angaben, zuerst Anschrift, Kaufpreis, Fläche und Miete, und schätze nichts selbst.",
+      "Wenn ich etwas nicht weiß, lass es offen und sag mir, wo ich es finde.",
+      "Leg das Objekt erst nach meinem Ja an und zeig mir danach Score und Kennzahlen."
      ]
     },
     {
-     "id": "sollist",
-     "t": "Soll-Ist-Abgleich",
-     "k": "Je Objekt im Bestand die Ankaufsplanung gegen heute, mit Differenz.",
+     "id": "marktbericht",
+     "g": "ankauf",
+     "b": "Objekt oder Adresse",
+     "kosten": "Kontingent nur nach deinem Ja",
+     "t": "Welcher Marktbericht passt zu mir?",
+     "k": "Die drei Stufen in einfachen Worten, mit Preis. Du entscheidest.",
      "werkzeuge": [
       "objekte_liste",
-      "soll_ist_lesen"
+      "wohnung_bewerten",
+      "marktbericht_preis",
+      "marktbericht_abrufen",
+      "marktpreis_ohne_objekt",
+      "marktpreis_ohne_objekt_abrufen"
      ],
      "zeilen": [
-      "Mach mir einen Soll-Ist-Abgleich für meine Objekte im Bestand. Stell je Objekt die Planung beim Ankauf neben heute: Miete, Leerstand, Rendite, DSCR, Cashflow und Score.",
-      "Wo liege ich hinter dem Plan, und woran liegt es?",
-      "Ändere nichts, ich will es erst nur sehen."
+      "Ich will einen Marktbericht für [mein Objekt oder eine Adresse]. Erklär mir die drei Stufen in einfachen Worten: was bekomme ich, wofür brauche ich sie und was kostet sie an Kontingent.",
+      "Empfiehl mir eine Stufe für meinen Zweck und sag mir, welche Angaben dafür noch fehlen.",
+      "Ruf den Bericht erst ab, wenn du mir den Preis genannt hast und ich Ja sage."
      ]
     },
     {
-     "id": "steuer",
-     "t": "Steuer je Jahr",
-     "k": "Je Objekt Einnahmen, Werbungskosten, AfA und Ergebnis, dazu fehlende Belege.",
+     "id": "immometrica",
+     "g": "ankauf",
+     "b": "ImmoMetrica verbunden",
+     "kosten": "nutzt dein ImmoMetrica-Kontingent",
+     "t": "Neue Angebote aus ImmoMetrica",
+     "k": "Neue Angebote und Preissenkungen aus deinen Suchaufträgen, mit Rendite. Übernehmen nur nach deinem Ja.",
      "werkzeuge": [
-      "objekte_liste",
-      "steuer_je_jahr",
-      "objekt_steuer",
-      "steuer_checkliste"
+      "immometrica_treffer",
+      "immometrica_angebote",
+      "immometrica_uebernehmen"
      ],
      "zeilen": [
-      "Wie sieht die Steuer für meine Objekte aus? Zeig mir je Objekt und Jahr Einnahmen, Werbungskosten mit Schuldzinsen und Erhaltung, AfA und das Ergebnis aus Vermietung und Verpachtung, zuerst das letzte abgeschlossene Jahr.",
-      "Was fehlt mir noch an Belegen oder Angaben?",
-      "Keine Steuerberatung, ich will nur die Zahlen sehen."
+      "Was gibt es Neues in meinen ImmoMetrica-Suchaufträgen? Zeig mir die neuen Angebote und die Preissenkungen mit Kaufpreis, Fläche und Bruttorendite.",
+      "Welche drei passen am besten zu meiner Zielrendite von {ziel} Prozent brutto?",
+      "Übernimm ein Angebot erst nach meinem Ja als neues Objekt."
      ]
     },
     {
      "id": "markt",
+     "g": "ankauf",
+     "b": "eine Adresse",
+     "kosten": "kostenlos",
      "t": "Markt und Lage",
      "k": "Kauf- und Mietpreise je m², Vergleichsmiete und Lage für eine Adresse, kostenlos.",
      "werkzeuge": [
@@ -16169,6 +16193,9 @@
     },
     {
      "id": "portfolio",
+     "g": "bestand",
+     "b": "Objekte im Bestand",
+     "kosten": "kostenlos",
      "t": "Wie steht mein Portfolio?",
      "k": "Vermögen, Cashflow und Projektion auf einen Blick, dazu was als Nächstes ansteht.",
      "werkzeuge": [
@@ -16184,6 +16211,9 @@
     },
     {
      "id": "mietpotenzial",
+     "g": "bestand",
+     "b": "Wohnungen mit Miete",
+     "kosten": "kostenlos",
      "t": "Wo steckt Mietpotenzial im Bestand?",
      "k": "Alle Wohnungen mit heutiger und zulässiger Miete, sortiert nach Potenzial.",
      "werkzeuge": [
@@ -16198,6 +16228,9 @@
     },
     {
      "id": "cashflow",
+     "g": "bestand",
+     "b": "Objekte im Bestand",
+     "kosten": "kostenlos",
      "t": "Cashflow-Hebel im Portfolio",
      "k": "Die stärksten Stellschrauben über alle Objekte, mit Betrag im Monat.",
      "werkzeuge": [
@@ -16208,10 +16241,66 @@
       "Wie kann ich den Cashflow in meinem Portfolio steigern? Zeig mir die stärksten Hebel über alle Objekte, mit Betrag im Monat, und sag mir, wo ich anfangen soll.",
       "Ändere nichts, ich will es erst nur sehen."
      ]
+    },
+    {
+     "id": "sollist",
+     "g": "bestand",
+     "b": "Objekte mit Ankaufsplanung",
+     "kosten": "kostenlos",
+     "t": "Soll-Ist-Abgleich",
+     "k": "Je Objekt im Bestand die Ankaufsplanung gegen heute, mit Differenz.",
+     "werkzeuge": [
+      "objekte_liste",
+      "soll_ist_lesen"
+     ],
+     "zeilen": [
+      "Mach mir einen Soll-Ist-Abgleich für meine Objekte im Bestand. Stell je Objekt die Planung beim Ankauf neben heute: Miete, Leerstand, Rendite, DSCR, Cashflow und Score.",
+      "Wo liege ich hinter dem Plan, und woran liegt es?",
+      "Ändere nichts, ich will es erst nur sehen."
+     ]
+    },
+    {
+     "id": "jahresabgleich",
+     "g": "jahr",
+     "b": "Objekte im Bestand",
+     "kosten": "kostenlos",
+     "t": "Jahresabgleich",
+     "k": "Ein Jahr je Objekt durchgehen: Miete, Wert, Belege, Steuer und Festschreiben.",
+     "jahr": true,
+     "werkzeuge": [
+      "objekte_liste",
+      "jahresabgleich_gefuehrt"
+     ],
+     "zeilen": [
+      "{jahrzeile}",
+      "Geh mit mir jedes Objekt im Bestand Schritt für Schritt durch: Miete, Wert, Haus und Belege, Steuer und Festschreiben.",
+      "Sag mir, welche Belege fehlen, und speichere erst nach meinem Ja."
+     ]
+    },
+    {
+     "id": "steuer",
+     "g": "jahr",
+     "b": "Objekte im Bestand",
+     "kosten": "kostenlos",
+     "t": "Steuer je Jahr",
+     "k": "Je Objekt Einnahmen, Werbungskosten, AfA und Ergebnis, dazu fehlende Belege.",
+     "werkzeuge": [
+      "objekte_liste",
+      "steuer_je_jahr",
+      "objekt_steuer",
+      "steuer_checkliste"
+     ],
+     "zeilen": [
+      "Wie sieht die Steuer für meine Objekte aus? Zeig mir je Objekt und Jahr Einnahmen, Werbungskosten mit Schuldzinsen und Erhaltung, AfA und das Ergebnis aus Vermietung und Verpachtung, zuerst das letzte abgeschlossene Jahr.",
+      "Was fehlt mir noch an Belegen oder Angaben?",
+      "Keine Steuerberatung, ich will nur die Zahlen sehen."
+     ]
     }
    ],
    "objekt": {
     "id": "objekt",
+    "b": "dieses Objekt",
+    "kosten": "Marktbericht nur nach deinem Ja",
     "t": "Dieses Objekt prüfen",
     "k": "Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus den Unterlagen des Objekts.",
     "werkzeuge": [
@@ -16235,11 +16324,30 @@
      "Zeig mir die Wertreserven und den Ertragswert nach ImmoWertV. Sag mir vorher, was das an Kontingent kostet, und ruf ihn erst nach meinem Ja ab.",
      "Sag mir den Zielkaufpreis für {ziel} Prozent brutto und gib mir die Argumente für die Besichtigung, die Verhandlung und die Bank."
     ]
-   }
+   },
+   "gruppen": [
+    {
+     "id": "ankauf",
+     "t": "Ankauf prüfen",
+     "u": "Ein Angebot auf dem Tisch"
+    },
+    {
+     "id": "bestand",
+     "t": "Bestand im Blick",
+     "u": "Deine Objekte nach dem Kauf"
+    },
+    {
+     "id": "jahr",
+     "t": "Jahr und Steuer",
+     "u": "Einmal im Jahr"
+    }
+   ],
+   "start_karte": "quickcheck",
+   "sprache": "Lieber sprechen? Tipp im Chat auf das Mikrofon und diktier deine Frage einfach. Das geht in Claude und in ChatGPT."
   }
  },
  "inhalt": {
-  "prompt_fragen": "8fac6c4facaca003",
+  "prompt_fragen": "e13b1a8960525385",
   "hilfe_gesamt": "6d0433cdb056f6a6",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",

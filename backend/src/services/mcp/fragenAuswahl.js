@@ -100,6 +100,8 @@ async function _marke(uid) {
   try { const b = await require('../resellerBrandLookup').brandForUser(uid); return b && b.name ? { name: String(b.name).slice(0, 60), akzent: /^#[0-9a-fA-F]{6}$/.test(b.accent || '') ? b.accent : null } : null; } catch (e) { return null; }
 }
 
+/* v7670 · Marcel 12.12.2026: Gruppen, Startkarte, was du brauchst, Kosten, dazu geführte Eingabe, welcher Marktbericht, ImmoMetrica
+   und der Hinweis, dass man direkt in den Chat diktieren kann (sprache). */
 const HINWEIS = 'Zeig dem Nutzer die Fragen als Auswahl (in der Ansicht sind es Knöpfe, ohne Ansicht die nummerierte Liste) und warte auf seine Wahl. '
   + 'Wählt er eine (Knopf oder Nummer), behandle ihren text wie seine eigene Nachricht und folge ihm Schritt für Schritt mit den genannten werkzeuge. '
   + 'Beim Jahresabgleich zuerst nach dem Jahr fragen. Schreiben nur nach seinem Ja, Marktbericht und Marktpreisindikation nur nach Preisansage und Ja. '
@@ -118,13 +120,14 @@ async function fragen_auswahl(ctx, a) {
   }
   const c = { ziel: ziel.pct, objekt: obj ? { adresse: obj.adresse, nr: obj.nr } : null, heute: heute };
   const liste = (obj ? [D.objekt] : []).concat(D.fragen);
-  const fragen = liste.map((f, i) => ({ nr: i + 1, id: f.id, titel: f.t, kurz: f.k, text: fuellen(D, f, c), werkzeuge: f.werkzeuge.slice(),
-    jahr_fragen: f.jahr ? true : undefined }));
+  const fragen = liste.map((f, i) => ({ nr: i + 1, id: f.id, titel: f.t, kurz: f.k, gruppe: f.g || null, brauchst: f.b || null, kosten: f.kosten || null,
+    text: fuellen(D, f, c), werkzeuge: f.werkzeuge.slice(), jahr_fragen: f.jahr ? true : undefined }));
   const j = jahre(D, heute);
   return { ok: true, art: 'fragen', version: D.version, marke: await _marke(ctx.userId),
-    titel: 'Was willst du fragen?', satz: 'Wähl eine Frage. Ich führe sie mit dir aus, Schritt für Schritt.',
-    fragen: fragen, objekt: obj ? { id: obj.id, adresse: obj.adresse, objektnummer: obj.nr || null } : null,
-    zielrendite: { prozent: ziel.pct, herkunft: ziel.quelle === 'rueckfall' ? 'Rückfall 6 Prozent (in den Einstellungen keine Zielrendite)' : 'Einstellungen, Lageklasse ' + ziel.klasse },
+    titel: 'Was willst du heute klären?', satz: 'Tipp auf eine Frage, ich führe sie mit dir aus. Gespeichert wird erst nach deinem Ja.',
+    fragen: fragen, gruppen: (D.gruppen || []).map((g) => ({ id: g.id, titel: g.t, untertitel: g.u })), start_karte: D.start_karte || null,
+    sprache: D.sprache || null, objekt: obj ? { id: obj.id, adresse: obj.adresse, objektnummer: obj.nr || null } : null,
+    zielrendite: { prozent: ziel.pct, herkunft: ziel.quelle === 'rueckfall' ? 'Vorgabe, deine eigene stellst du in DealPilot unter Einstellungen ein' : 'aus deinen Einstellungen, Lageklasse ' + ziel.klasse },
     jahresabgleich: { vorschlag: j[0], jahre: j },
     hinweis: (objHinweis ? objHinweis + ' ' : '') + HINWEIS };
 }
@@ -137,8 +140,12 @@ function art(e) {
 function markdown(e) {
   if (!e || e.ok === false) return '## Fragen\n\n' + ((e && e.hinweis) || '');
   const t = [(e.marke && e.marke.name ? e.marke.name + ' · Plattform DealPilot\n\n' : '') + '## ' + e.titel];
-  t.push(e.fragen.map((f) => f.nr + '. **' + f.titel + '**: ' + f.kurz).join('\n'));
-  t.push('Antworte mit der Nummer.');
+  const zeile = (f) => f.nr + '. **' + f.titel + '**: ' + f.kurz;
+  const gr = Array.isArray(e.gruppen) ? e.gruppen : [];
+  const ohne = e.fragen.filter((f) => !f.gruppe || !gr.some((g) => g.id === f.gruppe));
+  if (ohne.length) t.push(ohne.map(zeile).join('\n'));
+  gr.forEach((g) => { const l = e.fragen.filter((f) => f.gruppe === g.id); if (l.length) t.push('**' + g.titel + '**\n' + l.map(zeile).join('\n')); });
+  t.push('Antworte mit der Nummer.' + (e.sprache ? ' ' + e.sprache : ''));
   return t.join('\n\n');
 }
 
