@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- MCP-Claude-ChatGPT v3 · 12.12.2026 · helle, freundliche Fassung: Tag-Szene (Higgsfield) mit Mehrfamilienhaus,
+     auf dem Handy echte Ausschnitte aus dem Lauf in Claude vom 12.12.2026 (compose.py).
+     Logos Claude und ChatGPT (OpenAI-Blossom) unveraendert, nur proportional skaliert, nur in der Plakette
+     "Funktioniert mit", kleiner als das DealPilot-Logo (Marcels Entscheidung 12.12.2026).
+     Aufruf: wb.html?i=<motiv> -->
+<link rel="stylesheet" href="file:///E:/DealPilot/repo/frontend/fonts/dp-fonts.css">
+<style>
+:root{--ob:#050505;--g:#C9A84C;--gh:#E8CC7A;--gd:#b8932f;--cr:#FDFCFA;--ka:#FBF6E9;--rot:#D8564C;
+--rw:linear-gradient(110deg,#C9A84C,#b8932f 60%,#9c7a22);
+--disp:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--body:'Inter',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cr);overflow:hidden}
+#c{position:relative;overflow:hidden;background:var(--cr) center/cover no-repeat;color:var(--ob);font-family:var(--body)}
+.ov{position:absolute;inset:0;pointer-events:none}
+.logo{position:absolute;display:block;filter:drop-shadow(0 6px 16px rgba(5,5,5,.18))}
+h1{position:absolute;font-family:var(--disp);font-weight:700;line-height:1.03;letter-spacing:-.028em;color:var(--ob)}
+h1 em{font-style:normal;background:var(--rw);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:absolute;font-size:25px;line-height:1.4;color:rgba(5,5,5,.74)}
+.kopf{position:absolute}.kopf h1,.kopf .sub{position:static}.kopf .sub{margin-top:16px}
+.co{position:absolute}
+.co .lab{display:inline-block;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ob);margin-bottom:10px;background:var(--ka);border:1.5px solid var(--g);border-radius:999px;padding:6px 13px;box-shadow:0 6px 18px rgba(5,5,5,.12)}
+.co img{display:block;width:100%;border-radius:14px;background:#fff;box-shadow:0 26px 60px rgba(5,5,5,.28),0 0 0 1.5px rgba(201,168,76,.8)}
+.co.fade img{-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
+.stamp{position:absolute;font-family:var(--mono);font-weight:700;font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:var(--rot);
+ border:3px solid var(--rot);border-radius:8px;padding:8px 16px;background:rgba(255,255,255,.94);transform:rotate(-6deg);box-shadow:0 12px 30px rgba(5,5,5,.22)}
+.steps{position:absolute;background:var(--ka);border:1.5px solid var(--g);border-radius:18px;padding:22px 26px;box-shadow:0 26px 60px rgba(5,5,5,.25)}
+.steps div{display:flex;gap:14px;align-items:baseline;font-size:21px;line-height:1.35;color:var(--ob);padding:7px 0}
+.steps b{font-family:var(--mono);color:var(--gd);font-size:18px}
+.fuss{position:absolute;left:0;right:0;bottom:0;background:var(--cr);border-top:3px solid var(--g)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+/* Plakette "Funktioniert mit": ruhiger dunkler Grund, weil beide Original-Logos fuer dunklen Grund sind */
+.mit{display:inline-flex;align-items:center;gap:0;background:var(--ob);border-radius:14px;padding:12px 20px}
+.mit .t{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(253,252,250,.62);margin-right:22px}
+.mit .mk{display:flex;align-items:center;padding:0 14px}
+.mit .mk+.mk{border-left:1px solid rgba(253,252,250,.18)}
+.mit .mk img{display:block}
+.mit .gpt{font-family:var(--body);font-weight:600;font-size:19px;color:#fff;letter-spacing:-.01em;margin-left:6px}
+.cta{font-family:var(--disp);font-weight:700;font-size:22px;color:var(--ob);background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);border-radius:999px;padding:15px 26px;white-space:nowrap;box-shadow:0 10px 26px rgba(201,168,76,.35)}
+.klein{font-size:13px;line-height:1.4;color:rgba(5,5,5,.58)}
+</style></head><body>
+<div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search), I=P.get('i')||'1';
+const MASS={feed:[1080,1350],story:[1080,1920],li:[1200,627]};
+const KLEIN='Beispielobjekt, erfunden. Echter Chat in Claude mit DealPilot. Indikative Werte, kein Gutachten. Claude und ChatGPT sind Marken ihrer Anbieter. Keine Partnerschaft.';
+const M={
+ 1:{f:'feed',bg:'1-score',h:'Frag Claude, ob sich das Haus <em>lohnt.</em>',sub:'In Claude und ChatGPT. DealPilot rechnet Score, Risiken und Wert.',
+    co:{img:'urteil',lab:'Score 18 · Kritisch',x:56,y:600,w:420},stamp:{x:210,y:950,t:'Keine Freigabe'}},
+ 2:{f:'feed',bg:'2-unterlagen',h:'15 Unterlagen rein. Jedes Risiko <em>raus.</em>',sub:'DealPilot liest alles und nennt jeden Punkt mit Datei.',
+    co:{img:'kacheln',lab:'Unterlagen geprüft · 15 Dateien',x:56,y:980,w:640}},
+ 3:{f:'feed',bg:'3-wert',h:'Was ist das Haus wirklich <em>wert?</em>',sub:'Ertragswert nach ImmoWertV. Gerechnet wie beim Sachverständigen.',
+    co:{img:'wert',lab:'Wertermittlung nach ImmoWertV',x:56,y:950,w:720}},
+ 4:{f:'feed',bg:'4-miete',h:'Was gibt die Miete wirklich <em>her?</em>',sub:'Ist, Soll und Zielbild. Mit Kappungsgrenze, direkt im Chat.',
+    co:{img:'miete',lab:'Miete im Monat · Ist, Soll, Zielbild',x:56,y:930,w:690}},
+ 5:{f:'feed',bg:'5-besichtigung',h:'Vor der Besichtigung wissen, was du <em>fragst.</em>',sub:'Argumente für Besichtigung und Verhandlung, aus deinen Unterlagen.',
+    co:{img:'argumente',lab:'Argumente aus den Unterlagen',x:420,y:860,w:610}},
+ 6:{f:'feed',bg:'6-einsatz',h:'Ein Satz. Die ganze <em>Prüfung.</em>',sub:'Unterlagen hochladen, fragen. DealPilot liest, rechnet und bewertet.',
+    co:{img:'bubble',lab:'Du, in Claude',x:500,y:720,w:540}},
+ 7:{f:'feed',bg:'7-verbinden',h:'DealPilot. Jetzt in Claude und <em>ChatGPT.</em>',sub:'Deine Objekte, Kennzahlen und Wertermittlung im Chat.',
+    steps:{x:570,y:690,w:460,t:[['1','Connector hinzufügen'],['2','Zugriff erlauben'],['3','Einfach fragen. Speichern und Kosten nur nach deinem Ja.']]}},
+ 8:{f:'story',bg:'8-score-story',h:'Frag Claude, ob sich das Haus <em>lohnt.</em>',
+    co:{img:'urteil',lab:'Score 18 · Kritisch',x:60,y:860,w:430},stamp:{x:230,y:1200,t:'Keine Freigabe'}},
+ 9:{f:'story',bg:'9-wert-story',h:'Was ist das Haus wirklich <em>wert?</em>',
+    co:{img:'wert',lab:'Wertermittlung nach ImmoWertV',x:60,y:1110,w:820}},
+ 10:{f:'li',bg:'10-score-li',h:'Frag deinen KI&#8209;Assistenten, ob sich das Haus <em>lohnt.</em>',sub:'DealPilot in Claude und ChatGPT. Score, Risiken und Wert im Chat.',
+    co:{img:'urteil',lab:'Score 18 · Kritisch',x:560,y:120,w:240},stamp:{x:575,y:352,t:'Keine Freigabe'}},
+};
+const m=M[I], [W,H]=MASS[m.f], c=document.getElementById('c');
+document.body.style.width=W+'px';document.body.style.height=H+'px';
+c.style.width=W+'px';c.style.height=H+'px';
+const bg=`url(szenen/${m.bg}.png)`;
+if(m.f==='li') c.style.background=`${bg} right center/auto 100% no-repeat, #FDFCFA`;
+else if(m.f==='story') c.style.background=`${bg} center 0/1080px auto no-repeat, #FDFCFA`;
+else c.style.backgroundImage=bg;
+const CR='253,252,250';
+let h='';
+if(m.f==='feed') h+=`<div class="ov" style="background:linear-gradient(180deg,rgba(${CR},.97) 0%,rgba(${CR},.93) 21%,rgba(${CR},.55) 29%,rgba(${CR},0) 37%)"></div>`;
+if(m.f==='story') h+=`<div class="ov" style="background:linear-gradient(180deg,rgba(${CR},.55) 0%,rgba(${CR},.94) 13%,rgba(${CR},.94) 24%,rgba(${CR},.5) 29%,rgba(${CR},0) 35%)"></div>`;
+if(m.f==='li') h+=`<div class="ov" style="background:linear-gradient(90deg,rgba(${CR},1) 0%,rgba(${CR},.97) 42%,rgba(${CR},.6) 52%,rgba(${CR},0) 64%)"></div>`;
+const LOGO='file:///E:/DealPilot/repo/design/logo/neu/dealpilot-logo-rahmen.svg';
+const L=(x,y,hh)=>`<img class="logo" src="${LOGO}" style="left:${x}px;top:${y}px;height:${hh}px">`;
+// Claude-Logo h, Blossom-Box b (sichtbares Zeichen ca. halbe Box). Beide kleiner als das DealPilot-Logo.
+const mit=(hc,bb,fs)=>`<div class="mit"><span class="t">Funktioniert mit</span>`+
+  `<span class="mk"><img src="marken/Claude logo - Ivory.svg" style="height:${hc}px"></span>`+
+  `<span class="mk"><img src="marken/OAI_OpenAI-Blossom_White.svg" style="height:${bb}px;margin:-${Math.round(bb*.22)}px -${Math.round(bb*.22)}px"><span class="gpt" style="font-size:${fs}px">ChatGPT</span></span></div>`;
+if(m.f==='feed'){
+  h+=L(64,46,62)+`<div class="kopf" style="left:64px;top:132px;width:950px"><h1 style="font-size:68px">${m.h}</h1><div class="sub">${m.sub}</div></div>`;
+  h+=`<div class="fuss" style="padding:18px 64px 22px"><div class="row">${mit(25,46,19)}<div class="cta">Jetzt verbinden auf dealpilot.immo</div></div><div class="klein" style="margin-top:14px">${KLEIN}</div></div>`;
+}
+if(m.f==='story'){
+  h+=L(64,262,60)+`<h1 style="left:64px;top:346px;width:960px;font-size:68px">${m.h}</h1>`;
+  h+=`<div class="fuss" style="top:1430px;padding:26px 64px 0"><div class="row">${mit(25,46,19)}<div class="cta">Jetzt verbinden auf dealpilot.immo</div></div><div class="klein" style="margin-top:14px">${KLEIN}</div></div>`;
+}
+if(m.f==='li'){
+  h+=L(48,36,46)+`<div class="kopf" style="left:48px;top:104px;width:500px"><h1 style="font-size:42px;hyphens:manual">${m.h}</h1><div class="sub" style="font-size:19px;margin-top:12px">${m.sub}</div></div>`;
+  h+=`<div style="position:absolute;left:48px;top:388px;width:540px">${mit(20,38,16)}<br><div class="cta" style="display:inline-block;margin-top:16px;font-size:18px;padding:11px 20px">Jetzt verbinden auf dealpilot.immo</div></div>`;
+  h+=`<div class="klein" style="position:absolute;left:48px;bottom:12px;width:500px;font-size:11px">${KLEIN}</div>`;
+}
+if(m.co) h+=`<div class="co${m.co.img==='urteil'?' fade':''}" style="left:${m.co.x}px;top:${m.co.y}px;width:${m.co.w}px"><div class="lab">${m.co.lab}</div><img src="callouts/${m.co.img}.png"></div>`;
+if(m.stamp) h+=`<div class="stamp" style="left:${m.stamp.x}px;top:${m.stamp.y}px">${m.stamp.t}</div>`;
+if(m.steps) h+=`<div class="steps" style="left:${m.steps.x}px;top:${m.steps.y}px;width:${m.steps.w}px">${m.steps.t.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>`;
+c.innerHTML=h;
+</script>
+</body></html>
