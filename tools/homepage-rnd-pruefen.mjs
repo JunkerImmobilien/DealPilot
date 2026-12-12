@@ -163,5 +163,21 @@ console.log('\nD · Gegenproben');
     neu.methods.bauteilanalyse.restnutzungsdauer + ' > ' + neu.methods.punktraster.restnutzungsdauer);
 }
 
+/* v7520 · Kernsanierung beim Mittelwert (Marcel 12.12.2026 „kannst du übernehmen“): die Regel „Anlage 2 fuehrt,
+   wenn hoeher“ (rnd-spanne.js leitwertAn) gilt nicht mehr fuer den Mittelwert der Bauteilmethode. Fall wie
+   Testanfrage 26R0050 (ETW 1962, kernsaniert 2012, Partner-Ersteinschaetzung 42–46). */
+console.log('\nE · Kernsanierung beim Mittelwert (v7520)');
+{
+  const BT8 = BT7.concat(['grundriss']);
+  const ein = { baujahr: 1962, stichtag: '2026-12-11', objektart: 'etw', kernsanierung: { ja: true, jahr: 2012 },
+    bauteile: Object.fromEntries(BT8.map((k) => [k, { zeitraum: 'kern', umfang: 'ganz' }])) };
+  const r = S.rechnen(ein), e = r.body && r.body.ergebnis;
+  pruef('Kernsanierung rechnet (200)', r.status === 200, r.status);
+  pruef('Mittelwert bleibt Leitwert, Anlage 2 hebt nicht an', e && e.verfahren === 'mittelwert', e && e.verfahren);
+  pruef('Leitwert in der Partner-Spanne 42–46', e && e.final_rnd >= 42 && e.final_rnd <= 46, e && e.final_rnd);
+  const g = S.rechnen(Object.assign({}, ein, { technik_verfahren: 'gewerke' })), ge = g.body && g.body.ergebnis;
+  pruef('Gegenprobe: ohne Mittelwert fuehrt bei Kernsanierung weiter Anlage 2', ge && ge.verfahren === 'punktraster' && ge.final_rnd > 50, ge && (ge.verfahren + ' ' + ge.final_rnd));
+}
+
 console.log('\n' + (rot ? 'ROT: ' + rot + ' von ' + (rot + gruen) : 'RC=0 · ' + gruen + ' Punkte gruen'));
 process.exit(rot ? 1 : 0);

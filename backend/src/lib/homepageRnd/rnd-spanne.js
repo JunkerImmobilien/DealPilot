@@ -682,7 +682,11 @@
     var alter = Number(r.input && r.input.alter);
 
     // 4. Kernsanierung: Anlage 2 fuehrt, wenn sie mehr hergibt.
-    if (kern && a2 !== null && a2 > r.final_rnd) {
+    //    NICHT beim Mittelwert der Bauteilmethode (DealPilot v7520, Marcel 12.12.2026
+    //    „kannst du übernehmen“): der Mittelwert aus Technik und Anlage 2 IST dort das
+    //    Ergebnis. Gemessen an 26R0050 (ETW 1962, kernsaniert 2012): Mittel 42,7 Jahre,
+    //    Partner-Ersteinschätzung 42–46; mit dieser Regel 57,4.
+    if (kern && a2 !== null && a2 > r.final_rnd && r.verfahren !== 'mittelwert') {
       r = mitLeitwert(r, a2, 'punktraster');
     }
 
