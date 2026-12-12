@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Plakat RND-Gutachten</title>
+<link rel="stylesheet" href="../../../../frontend/fonts/dp-fonts.css">
+<script src="dp-qr.js"></script>
+<style>
+  :root { --obs:#050505; --gold:#C9A84C; --gold-hi:#E8CC7A; --gold-lo:#b8932f; --creme:#FDFCFA; --karte:#FBF6E9; --tx:#1d1b18; --tx2:#55504a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { background:var(--creme); }
+  body { font-family:'Inter',sans-serif; color:var(--tx); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .c { position:relative; overflow:hidden; background:var(--creme); }
+  .foto { position:absolute; left:0; top:0; right:0; background:url(bild/mfh-ki.png) center 58%/cover no-repeat; }
+  .foto::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(253,252,250,0) 70%, rgba(253,252,250,.85) 96%, var(--creme)); }
+  .siegel { position:absolute; z-index:3; }
+  .app { position:absolute; z-index:4; border-radius:14px; overflow:hidden; box-shadow:0 18px 50px rgba(5,5,5,.28), 0 0 0 1px rgba(5,5,5,.08); background:#fff; }
+  .app img { display:block; width:100%; }
+  .txt { position:absolute; z-index:5; }
+  .kick { font-family:'JetBrains Mono',monospace; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--gold-lo); }
+  h1 { font-family:'Space Grotesk',sans-serif; font-weight:700; letter-spacing:-.02em; line-height:1.04; color:var(--obs); }
+  h1 em { font-style:normal; background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { color:var(--tx2); line-height:1.45; }
+  .schritte { display:grid; grid-template-columns:repeat(3,1fr); }
+  .s .n { font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--gold-lo); }
+  .s b { display:block; font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--obs); }
+  .s span { display:block; color:var(--tx2); line-height:1.38; }
+  .code { background:var(--obs); color:var(--creme); display:flex; align-items:center; }
+  .code .cw { font-family:'JetBrains Mono',monospace; font-weight:700; letter-spacing:.06em; background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f); -webkit-background-clip:text; background-clip:text; color:transparent; white-space:nowrap; }
+  .code .ct { line-height:1.3; }
+  .code .ct small { display:block; color:rgba(253,252,250,.62); }
+  .logos { display:flex; align-items:center; }
+  .logos .mit { font-family:'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:.14em; color:var(--tx2); white-space:nowrap; }
+  .klein { color:#7a746c; line-height:1.4; }
+  .cta { display:flex; align-items:center; }
+  .cta .url { font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--obs); }
+  .cta .url small { display:block; font-family:'Inter',sans-serif; font-weight:400; color:var(--tx2); }
+  .qr svg { display:block; width:100%; height:100%; }
+  .linie { height:1px; background:rgba(5,5,5,.12); }
+</style></head>
+<body>
+<div class="c" id="c">
+  <div class="foto" id="foto"></div>
+  <img class="siegel" id="siegel" src="partner-offiziell/siegel-wabe-gruen-dunkel.png" alt="">
+  <div class="app" id="app"><img src="bild/app-gutachten-beauftragen.png" alt=""></div>
+  <div class="txt" id="txt">
+    <div class="kick" id="kick">Für Investoren · Restnutzungsdauer und AfA</div>
+    <h1 id="h1">Dein Restnutzungsdauer-Gutachten. <em>Direkt aus DealPilot.</em></h1>
+    <p class="lead" id="lead">Ist die tatsächliche Nutzungsdauer deines Gebäudes kürzer als die gesetzliche, kann eine höhere Abschreibung (AfA) möglich sein. Den Nachweis führst du mit einem Gutachten.</p>
+    <div class="schritte" id="schritte">
+      <div class="s"><div class="n">01</div><b>Kostenlose Ersteinschätzung</b><span>Ergebnis in wenigen Sekunden, direkt im Reiter Steuer.</span></div>
+      <div class="s"><div class="n">02</div><b>Gutachten beauftragen</b><span>Die Objektdaten kommen aus deiner Kalkulation.</span></div>
+      <div class="s"><div class="n">03</div><b>Stand in der App</b><span>Du siehst jederzeit, wo dein Auftrag steht.</span></div>
+    </div>
+    <div class="code" id="code"><div class="cw">DEALPILOT5</div><div class="ct">Mit dem Code DEALPILOT5 sparst du 5 % auf das Gutachten.<small>Auf das Honorar einschließlich Zubuchungen. Nicht mit dem Mengenrabatt kombinierbar, es gilt der höhere.</small></div></div>
+    <div class="cta" id="cta"><div class="qr" id="qr"></div><div class="url" id="url">dealpilot.immo<small>Anmelden, Objekt anlegen, im Reiter Steuer starten.</small></div></div>
+    <div class="linie" id="linie"></div>
+    <div class="logos" id="logos"><img id="lg-dp" src="bild/dealpilot-logo-rahmen.svg" alt="DealPilot"><span class="mit" id="mit">in Zusammenarbeit mit</span><img id="lg-go" src="partner-offiziell/band-gruen-weiss.png" alt="Gutachten.org Fachpartner"></div>
+    <p class="klein" id="klein">Die Ersteinschätzung ist kein Gutachten. Ob eine kürzere Nutzungsdauer anerkannt wird, entscheidet das Finanzamt im Einzelfall. Das Gutachten erstellt gutachten.org, beauftragt über Junker Immobilien. Allgemeine Information, keine Steuerberatung. <span style="white-space:nowrap">Bild KI-erzeugt.</span></p>
+  </div>
+</div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search), f = q.get('f') || 'a3', src = q.get('src') || 'plakat';
+  var link = 'https://dealpilot.immo/restnutzungsdauer-berechnen.html?utm_source=' + src + '&utm_campaign=rnd-gutachten&utm_content=' + f;
+  var $ = function(i){ return document.getElementById(i); };
+  function css(el, o){ for (var k in o) el.style[k] = o[k]; }
+  /* Masse je Format. a3 = 303 x 426 mm mit 3 mm Beschnitt bei 96 dpi (1145 x 1610 px) */
+  var F = {
+    a3:    { w:1145, h:1610, pad:72, unten:64, foto:700, sieg:[180, 830, 60], app:[72, 390, 580], top:880, kick:15, h1:62, lead:22, sT:22, sS:17, n:15, code:[30, 19, 13], qr:112, url:30, lg:56, mit:13, kl:12.5, gap:26, qrOn:true },
+    feed:  { w:1080, h:1350, pad:64, unten:48, ohneCta:true, foto:580, sieg:[132, 880, 40], app:[64, 340, 620], top:640, kick:16, h1:56, lead:21, sT:20, sS:16, n:14, code:[30, 18, 12.5], qr:0, url:26, lg:50, mit:12, kl:12, gap:20, qrOn:false, ohneSchritte:false },
+    story: { w:1080, h:1920, pad:70, unten:340, ohneCta:true, foto:720, sieg:[150, 870, 270], app:[70, 330, 600], top:1010, kick:18, h1:64, lead:23, sT:21, sS:17, n:15, code:[32, 20, 13.5], qr:0, url:28, lg:54, mit:13, kl:13, gap:22, qrOn:false },
+    li:    { w:1200, h:627, pad:44, li:true }
+  };
+  var m = F[f]; var c = $('c');
+  css(c, { width:m.w+'px', height:m.h+'px' });
+  if (m.li) {
+    /* LinkedIn quer: Foto links, Text rechts */
+    css($('foto'), { right:'auto', width:'470px', height:'627px', backgroundPosition:'42% center' });
+    $('foto').style.setProperty('--x','1');
+    var st = document.createElement('style'); st.textContent = '#foto::after{background:linear-gradient(90deg,rgba(253,252,250,0) 78%,var(--creme))}'; document.head.appendChild(st);
+    css($('siegel'), { width:'112px', left:'28px', top:'24px' });
+    $('app').style.display = 'none';
+    css($('txt'), { left:'500px', top:'46px', width:'660px' });
+    css($('kick'), { fontSize:'13px', marginBottom:'14px' });
+    css($('h1'), { fontSize:'46px', marginBottom:'16px' });
+    css($('lead'), { fontSize:'17px', marginBottom:'22px' });
+    $('schritte').style.display = 'none';
+    css($('code'), { padding:'18px 20px', gap:'18px', borderRadius:'10px', marginBottom:'26px' });
+    css(document.querySelector('.code .cw'), { fontSize:'26px' }); css(document.querySelector('.code .ct'), { fontSize:'15px' }); css(document.querySelector('.code .ct small'), { fontSize:'11px', marginTop:'3px' });
+    $('cta').style.display = 'none'; $('linie').style.display = 'none';
+    css($('logos'), { gap:'16px', marginBottom:'18px' });
+    css($('lg-dp'), { height:'46px' }); css($('lg-go'), { height:'46px' }); css($('mit'), { fontSize:'10.5px' });
+    css($('klein'), { fontSize:'10.5px' });
+    return;
+  }
+  var P = m.pad;
+  css($('foto'), { height:m.foto+'px' });
+  css($('siegel'), { width:m.sieg[0]+'px', left:(m.w - P - m.sieg[0])+'px', top:(f==='story'? m.sieg[2] : m.sieg[2])+'px' });
+  if (f !== 'story') $('siegel').style.top = m.sieg[2] + 'px';
+  css($('app'), { left:m.app[0]+'px', top:m.app[1]+'px', width:m.app[2]+'px' });
+  css($('txt'), { left:P+'px', right:P+'px', bottom:(m.unten||P)+'px' });
+  css($('kick'), { fontSize:m.kick+'px', marginBottom:(m.gap*.6)+'px' });
+  css($('h1'), { fontSize:m.h1+'px', marginBottom:(m.gap*.8)+'px' });
+  css($('lead'), { fontSize:m.lead+'px', marginBottom:m.gap+'px', maxWidth:'92%' });
+  css($('schritte'), { gap:(m.gap)+'px', marginBottom:(m.gap*1.1)+'px' });
+  document.querySelectorAll('.s .n').forEach(function(e){ css(e, { fontSize:m.n+'px', marginBottom:'6px' }); });
+  document.querySelectorAll('.s b').forEach(function(e){ css(e, { fontSize:m.sT+'px', marginBottom:'5px', lineHeight:'1.15' }); });
+  document.querySelectorAll('.s span').forEach(function(e){ css(e, { fontSize:m.sS+'px' }); });
+  css($('code'), { padding:(m.code[0]*.6)+'px '+(m.code[0]*.8)+'px', gap:(m.code[0]*.7)+'px', borderRadius:'12px', marginBottom:m.gap+'px' });
+  css(document.querySelector('.code .cw'), { fontSize:m.code[0]+'px' }); css(document.querySelector('.code .ct'), { fontSize:m.code[1]+'px' }); css(document.querySelector('.code .ct small'), { fontSize:m.code[2]+'px', marginTop:'4px' });
+  if (m.qrOn) {
+    $('qr').innerHTML = DpQr.svg(link, { ecc:'M', border:2, dark:'#050505', light:'#FDFCFA' });
+    css($('qr'), { width:m.qr+'px', height:m.qr+'px', flex:'0 0 auto' });
+    css($('cta'), { gap:'24px', marginBottom:m.gap+'px' });
+    css($('url'), { fontSize:m.url+'px' }); css(document.querySelector('.url small'), { fontSize:(m.url*.55)+'px', marginTop:'4px' });
+  } else {
+    $('qr').style.display = 'none';
+    css($('cta'), { marginBottom:(m.gap*.8)+'px' }); css($('url'), { fontSize:m.url+'px' }); css(document.querySelector('.url small'), { fontSize:(m.url*.6)+'px', marginTop:'3px' });
+  }
+  if (m.ohneCta) $('cta').style.display = 'none';
+  css($('linie'), { marginBottom:m.gap+'px' });
+  css($('logos'), { gap:(m.gap*.9)+'px', marginBottom:(m.gap*.8)+'px' });
+  css($('lg-dp'), { height:m.lg+'px' }); css($('lg-go'), { height:m.lg+'px' }); css($('mit'), { fontSize:m.mit+'px' });
+  css($('klein'), { fontSize:m.kl+'px' });
+  if (f === 'a3') { var st2 = document.createElement('style'); st2.textContent = '@page{size:303mm 426mm;margin:0} html,body{width:303mm;height:426mm} .c{width:303mm!important;height:426mm!important}'; document.head.appendChild(st2); }
+})();
+</script>
+</body></html>
