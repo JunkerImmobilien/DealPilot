@@ -131,7 +131,10 @@ const INHALT_QUELLEN = {
   'pilot-wissen': path.join(FE, 'js', 'pilot-wissen.js'),
   'prozess-atlas': path.join(FE, 'js', 'prozess-atlas.js'),
   'landing-glossar': path.join(FE, 'landing', 'glossar.html'),
-  'videothek': path.join(FE, 'landing', 'assets', 'videothek', 'videos.json')
+  'videothek': path.join(FE, 'landing', 'assets', 'videothek', 'videos.json'),
+  /* v7600 · die fertigen Fragen für Claude und ChatGPT (Start › „Mit Claude oder ChatGPT prüfen“), EINE Quelle für App und Connector
+     (services/mcp/fragenAuswahl.js, Werkzeug fragen_auswahl). Geerntet werden nur die Daten, die Füllfunktion hat das Backend selbst. */
+  'prompt-fragen': path.join(FE, 'js', 'prompt-fragen.js')
 };
 
 function inhaltSumme(wert) {
@@ -414,7 +417,18 @@ function ernte() {
     };
   }
 
+  /* ── 10 · v7600 · Fragen für Claude und ChatGPT (prompt-fragen.js) ── */
+  {
+    const pf = { console: { log() {}, warn() {} } }; pf.window = pf;
+    ladeModul(INHALT_QUELLEN['prompt-fragen'], vm.createContext(pf));
+    const PF = pf.DpPromptFragen;
+    if (!PF || !Array.isArray(PF.FRAGEN) || PF.FRAGEN.length < 6 || !PF.OBJEKT) throw new Error('DpPromptFragen nicht erreichbar oder zu dünn');
+    ergebnis.daten.prompt_fragen = JSON.parse(JSON.stringify({ version: PF.VERSION, ziel_rueckfall: PF.ZIEL_RUECKFALL, start: PF.START, aufteilung: PF.AUFTEILUNG,
+      jahre: PF.JAHRE, jahrzeile: PF.JAHRZEILE, wer: PF.WER, fragen: PF.FRAGEN, objekt: PF.OBJEKT }));
+  }
+
   ergebnis.inhalt = {
+    prompt_fragen: inhaltSumme(ergebnis.daten.prompt_fragen),
     hilfe_gesamt: inhaltSumme(ergebnis.daten.hilfe_gesamt),
     anlegerprofile: inhaltSumme(ergebnis.daten.anlegerprofile),
     profil_grenzen: inhaltSumme(ergebnis.daten.profil_grenzen),

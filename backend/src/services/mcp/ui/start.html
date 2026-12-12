@@ -15,7 +15,9 @@
      · hauscheck     haus_check: Haus-Score-Dial, Teile, Leistbarkeit als Ampel, Finanzierung, Kurzurteil
      Keine externen Skripte, Schriften oder Bilder. Texte nur maskiert (esc), EINE innerHTML-Stelle (setzen).
      v6550 · Einrichtung: Schritt Detailgrad mit drei Karten (am Konto, über der Partner-Stufe gesperrt), Schritt Daten mit den
-     Stammdaten für PDFs, Aussehen und Hilfe als Link in die App. -->
+     Stammdaten für PDFs, Aussehen und Hilfe als Link in die App.
+     v7600 · fragen        fragen_auswahl (services/mcp/fragenAuswahl.js): die fertigen Fragen der App als Auswahlliste (keine Karten).
+                     Ein Knopf schickt den Wortlaut der Frage als Bitte in den Chat (ui/message), wie der Nutzer ihn geschrieben hätte. -->
 <style>
 :root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--rot2:#D8564C;--creme:#FDFCFA;--karte:#FBF6E9;
   --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
@@ -106,6 +108,14 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
 .meldung.ok{border-left-color:var(--gruen)}
 .urteil li{margin:3px 0}
 .leer{color:var(--tx2);font-size:13px}
+/* v7600 · Auswahlliste der Fragen */
+.fliste{display:grid;gap:6px}
+.fw{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;background:var(--fl);border:1.5px solid var(--rand);border-radius:12px;padding:9px 12px;font-weight:400;min-height:52px}
+.fw:hover{border-color:var(--gold)}
+.fw .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--obs);color:var(--gold-hi);font:700 12px "JetBrains Mono",ui-monospace,monospace}
+.fw b{display:block;font:700 14.5px "Space Grotesk",Inter,sans-serif;overflow-wrap:anywhere}
+.fw .s{display:block;color:var(--tx2);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.fw .pf{color:var(--tx2);font:600 16px Inter,sans-serif}
 </style>
 </head>
 <body>
@@ -169,7 +179,19 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     }).join('') + '</div>';
     if (e.unterlagen) h += '<div class="karte" style="margin-top:12px"><div class="lab">Unterlagen</div><p class="klein" style="margin:4px 0 0">' + esc(e.unterlagen.satz) + '</p><div class="knoepfe"><button data-sag="Ich will Unterlagen zu einem Objekt hochladen.">Unterlagen hochladen</button></div></div>';
     if (e.konto) h += '<p class="klein">' + (e.konto.objekte != null ? esc(e.konto.objekte) + ' Objekte · ' : '') + 'Anlegerprofil ' + esc(e.konto.anlegerprofil) + ' · Bewertung ' + esc(e.konto.bewertungsprofil) + (e.konto.detailgrad ? ' · Detailgrad ' + esc(e.konto.detailgrad) : '') + '</p>';
+    if (e.fragen && e.fragen.werkzeug) h += '<div class="knoepfe"><button data-sag="Zeig mir, was ich mit DealPilot fragen kann.">Fertige Fragen ansehen</button></div>';   /* v7600 */
     if (e.link) h += '<div class="knoepfe"><button class="l" data-link="' + esc(e.link) + '">DealPilot öffnen</button></div>';
+    setzen(h);
+  }
+
+  /* ══ v7600 · Fragen zur Auswahl (fragen_auswahl): eine Liste, ein Knopf schickt den Wortlaut in den Chat ══ */
+  function zeigeFragen(e) {
+    if (e.ok === false) return setzen(kopf(e, 'Fragen', e.hinweis));
+    var h = kopf(e, e.titel || 'Was willst du fragen?', e.satz || '');
+    h += '<div class="fliste" role="list">' + (e.fragen || []).map(function (f) {
+      return '<button type="button" class="fw" role="listitem" data-sag="' + esc(f.text) + '"><span class="n">' + esc(f.nr) + '</span><span><b>' + esc(f.titel) + '</b><span class="s">' + esc(f.kurz) + '</span></span><span class="pf">›</span></button>';
+    }).join('') + '</div>';
+    if (e.zielrendite) h += '<p class="klein">Zielrendite für den Zielkaufpreis: ' + esc(zahl(e.zielrendite.prozent)) + ' Prozent brutto (' + esc(e.zielrendite.herkunft) + ').</p>';
     setzen(h);
   }
 
@@ -338,6 +360,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     if (a === 'neu') return zeigeNeu(e);
     if (a === 'qc_gefuehrt') return zeigeQc(e);
     if (a === 'hauscheck') return zeigeHaus(e);
+    if (a === 'fragen') return zeigeFragen(e);
     if (e.bestaetigung_noetig && e.naechster_aufruf) { st.naechster = e.naechster_aufruf; return setzen(kopf(e, 'Rückfrage', e.frage) + '<div class="karte"><div class="knoepfe"><button class="p" data-ja="1">Ja</button></div><div id="aktion"></div></div>'); }
     setzen(kopf(e, 'DealPilot', '') + '<div class="karte"><p>' + esc(e.hinweis || e.frage || 'Nichts zu zeigen.') + '</p></div>');
   }

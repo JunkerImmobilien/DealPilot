@@ -88,6 +88,7 @@ const ARGS = {
   immometrica_angebote: [{ suche_id: '110695' }, { suche_id: '110695', seite: 2 }],   /* v6240 */
   immometrica_abruf_automatik: [{ an: true }, { an: false }],   /* v6240 */
   mieterhoehung_eintragen: [{ id: ID1, auf: 650 }, { id: ID1, auf: 660 }],   /* v6240 */
+  mietvertrag_staffel_setzen: [{ id: ID1, art: 'index' }, { id: ID1, art: 'index', vpi_letzte_anpassung: 118 }],   /* v7620 */
   mieterhoehung_schreiben: [{ id: ID1, einheit: '1' }, { id: ID1, einheit: '2' }],   /* v6510 */
   zielbild_festlegen: [{ id: ID1 }, { id: ID1, wohnungen: [{ nr: '1', ziel_qm: 11 }] }],   /* v7370 */
   einrichtung_speichern: [{ antworten: { anlegerprofil: 'vor' } }, { antworten: { anlegerprofil: 'ren' } }],   /* v6370 */

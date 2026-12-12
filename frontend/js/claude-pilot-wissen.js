@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 156,
- "eintraege": 101,
+ "werkzeuge": 160,
+ "eintraege": 104,
  "rubriken": [
   {
    "id": "ansichten",
@@ -343,6 +343,27 @@ window.DpClaudePilotWissen = {
    "worte": "mietpotenzial potenzial mieterhoehung erhoehen mehr miete zielmiete kappungsgrenze"
   },
   {
+   "id": "mietsteigerung",
+   "rubriken": [
+    "lesen",
+    "aendern"
+   ],
+   "frage": "Mit welcher Mietsteigerung rechnet mein Objekt?",
+   "antwort": "Claude nennt die Mietsteigerung pro Jahr am Objekt und wie die Projektion sie nutzt. Auf Wunsch rechnet Claude vor, was ein anderer Wert am Deal-Score ändert, und setzt ihn nach deinem Ja. Staffel- und Indexmieten trägt Claude je Wohnung ein, mit Datum, Erhöhung und Abstand, ebenfalls erst nach deinem Ja.",
+   "sagen": "Mit wie viel Mietsteigerung rechnet die Lindenallee, und was ändert sich bei 2 Prozent?",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "mietsteigerung_lesen",
+    "mietvertrag_staffel_setzen"
+   ],
+   "worte": "mietsteigerung steigerung pro jahr projektion staffelmiete staffel indexmiete index verbraucherpreisindex mietentwicklung"
+  },
+  {
    "id": "mietspiegel",
    "rubriken": [
     "lesen"
@@ -595,6 +616,26 @@ window.DpClaudePilotWissen = {
    "worte": "quick check quickcheck abfragen fragen schritt fuer schritt gefuehrt zahlen eingeben"
   },
   {
+   "id": "fragen_auswahl",
+   "rubriken": [
+    "ansichten",
+    "verbinden"
+   ],
+   "frage": "Welche fertigen Fragen kann ich Claude stellen?",
+   "antwort": "Sag einfach: Zeig mir, was ich mit DealPilot fragen kann. Claude zeigt dir dann die fertigen Fragen aus dem Start als Auswahl, vom Quick-Check über Jahresabgleich und Steuer bis zum Portfolio. Du tippst eine an, Claude führt sie mit dir aus. Gespeichert wird nur nach deinem Ja.",
+   "sagen": "Zeig mir, was ich mit DealPilot fragen kann.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "fragen_auswahl"
+   ],
+   "worte": "fragen auswahl beispielfragen was kann ich fragen liste vorlagen prompts starttext"
+  },
+  {
    "id": "objekt_neu",
    "rubriken": [
     "aendern"
@@ -787,6 +828,25 @@ window.DpClaudePilotWissen = {
     "feld_vorschlag"
    ],
    "worte": "fehlt fehlend luecken vollstaendig unvollstaendig vorschlag bruttogrundflaeche"
+  },
+  {
+   "id": "ankauf_sparring",
+   "rubriken": [
+    "rechnen"
+   ],
+   "frage": "Kann Claude mein Sparringspartner beim Ankauf sein?",
+   "antwort": "Ja. Claude sagt dir, was für eine sichere Entscheidung noch fehlt, sortiert nach der Wirkung, die DealPilot am Rechenkern misst. Je Lücke nennt Claude die Unterlage, wer sie hat, den Weg zum Amt und einen Vorschlag. Dazu Fragen wie von einem erfahrenen Investor zu Verhandlung, Risiken, Besichtigung und Bank. Übernommen wird nur nach deinem Ja.",
+   "sagen": "Sei mein Sparringspartner für die Wohnung in der Lindenallee. Was fehlt mir noch?",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "ankauf_sparring"
+   ],
+   "worte": "sparring sparringspartner ankauf kaufen entscheidung fehlt besichtigung verhandlung bank unterlagen risiken"
   },
   {
    "id": "vorgaben",
@@ -1044,7 +1104,7 @@ window.DpClaudePilotWissen = {
    "hub": false,
    "fragtVorher": true,
    "kostet": false,
-   "ansicht": false,
+   "ansicht": true,
    "pdf": false,
    "werkzeuge": [
     "akquise_expose",

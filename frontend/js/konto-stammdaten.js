@@ -154,8 +154,48 @@
     setTimeout(ende, 5000);
   }
 
+  /* ══ v7610 · NACHZIEHEN OHNE NEULADEN ═══════════════════════════════════════
+     Ersteinrichtung ueber Claude oder ChatGPT: einrichtung_speichern schreibt Name, Anschrift und den Merker
+     „Ersteinrichtung erledigt“ ans Konto, waehrend das Einrichtungsfenster offen ist. start() laeuft je Konto nur einmal.
+     nachziehen() holt den Stand neu und wendet ihn an wie start() („Server gewinnt, aber nie gegen leer“): das eigene
+     Geheimnis, ein zu grosses Logo oder Foto bleiben lokal, bei der Marke mcp_angelegt bleiben die uebrigen lokalen Felder
+     dieses Kontos und alles geht einmal hoch. Gibt { geaendert, wert } zurueck, wert = der Stand vom Server. */
+  function nachziehen() {
+    var u = sitzungsUid(), s = ls();
+    if (!u || !s) return Promise.resolve({ geaendert: false, wert: null });
+    if (u !== uid) { try { start(); } catch (e) {} }
+    return Auth.apiCall('/user-settings/' + SCHLUESSEL).then(function (r) {
+      var server = (r && r.wert && typeof r.wert === 'object') ? r.wert : null;
+      if (uid !== u || !server) return { geaendert: false, wert: server };
+      var besitzer = s.getItem(LS_NUTZER);
+      if (besitzer && besitzer !== uid) return { geaendert: false, wert: server };   /* fremder Browserstand: nichts anfassen */
+      var lokal = settingsLokal(), geaendert = false;
+      if (server.settings && gefuellt(server.settings)) {
+        var neu = {};
+        Object.keys(server.settings).forEach(function (k) { neu[k] = server.settings[k]; });
+        if (server.mcp_angelegt && lokal) Object.keys(lokal).forEach(function (k) { if ((neu[k] == null || neu[k] === '') && GEHEIM.indexOf(k) < 0) neu[k] = lokal[k]; });
+        if (lokal) {
+          GEHEIM.forEach(function (k) { if (lokal[k]) neu[k] = lokal[k]; });
+          if (server.logo_zu_gross && lokal.pdf_logo_b64) neu.pdf_logo_b64 = lokal.pdf_logo_b64;
+          if (server.foto_zu_gross && lokal.user_foto_b64) neu.user_foto_b64 = lokal.user_foto_b64;
+        }
+        if (!gleich(neu, lokal)) { _set.call(s, LS_SETTINGS, JSON.stringify(neu)); geaendert = true; }
+      }
+      if (server.onboarding_fertig && !s.getItem(fertigKey())) { _set.call(s, fertigKey(), String(server.onboarding_fertig)); geaendert = true; }
+      _set.call(s, LS_NUTZER, uid);
+      clearTimeout(timer);
+      bereit = true;
+      geladenFuer = uid;
+      zuletzt = stand();
+      if (server.mcp_angelegt) { zuletzt = null; hoch(); }
+      if (geaendert) { try { window.dispatchEvent(new CustomEvent('dp:stammdaten-nachgezogen', { detail: { quelle: 'konto' } })); } catch (e) {} }
+      return { geaendert: geaendert, wert: server };
+    }, function () { return { geaendert: false, wert: null }; });
+  }
+
   window.DpKontoStammdaten = {
     start: start,
+    nachziehen: nachziehen,   /* v7610 */
     /* true, sobald der Abgleich für das angemeldete Konto durch ist (oder nichts abzugleichen ist) */
     fertig: function () { var u = sitzungsUid(); return !u || geladenFuer === u; }
   };

@@ -50,13 +50,16 @@ const fs = require('fs');
 const path = require('path');
 
 const VERSION = 'v6550';
-const UI_URI = 'ui://dealpilot/start-v6550.html';
+/* v7600 · neue Art 'fragen' (fragen_auswahl, services/mcp/fragenAuswahl.js) in derselben Ansicht: neue Adresse, damit kein Host die alte
+   Ansicht aus dem Zwischenspeicher zeigt */
+const UI_URI = 'ui://dealpilot/start-v7600.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'start.html');
-const ARTEN = { start: true, einrichtung: true, neu: true, qc_gefuehrt: true, hauscheck: true };
-const WERKZEUGE_MIT_ANSICHT = ['dealpilot_start', 'einrichtung_gefuehrt', 'einrichtung_speichern', 'objekt_neu', 'quickcheck_gefuehrt', 'haus_check'];
+const ARTEN = { start: true, einrichtung: true, neu: true, qc_gefuehrt: true, hauscheck: true, fragen: true };
+const WERKZEUGE_MIT_ANSICHT = ['dealpilot_start', 'einrichtung_gefuehrt', 'einrichtung_speichern', 'objekt_neu', 'quickcheck_gefuehrt', 'haus_check', 'fragen_auswahl'];
+const FA = require('./fragenAuswahl');   /* v7600 · Fragen zur Auswahl, Ansicht hier (ui/start.html Art 'fragen') */
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-start', title: 'DealPilot Start und Einrichtung', mimeType: UI_MIME,
-  description: 'Start mit drei Wegen, geführte Einrichtung, Neues Objekt (Vermieten oder Selbst nutzen), Quick-Check und Haus-Check geführt mit Ergebnis (MCP App).' };
+  description: 'Start mit drei Wegen, Fragen zur Auswahl, geführte Einrichtung, Neues Objekt (Vermieten oder Selbst nutzen), Quick-Check und Haus-Check geführt mit Ergebnis (MCP App).' };
 let _html = null;
 function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 
@@ -543,11 +546,14 @@ async function dealpilot_start(ctx) {
       { id: 'neu', titel: 'Neues Objekt', satz: 'Zum Vermieten oder selbst nutzen, dann Daten aufnehmen.', werkzeug: 'objekt_neu', arguments: {} },
       { id: 'quickcheck', titel: 'Quick-Check', satz: 'Sechs Zahlen, Urteil in 30 Sekunden.', werkzeug: 'quickcheck_gefuehrt', arguments: {} }],
     unterlagen: hoch ? { werkzeug: 'unterlagen_hochladen', satz: 'Unterlagen hast du schon? Lade sie hoch, DealPilot liest sie aus.' } : null,
+    /* v7600 · die fertigen Fragen der App als Auswahl (fragen_auswahl) */
+    fragen: { werkzeug: 'fragen_auswahl', satz: 'Du willst lieber gleich fragen? Hier sind fertige Fragen zum Antippen.' },
     konto: { objekte: objekte, eingerichtet: eingerichtet, anlegerprofil: _setName(st.keys.dp_std_set), bewertungsprofil: _presetName(st.keys.dp_dealscore2_preset || 'balanced'),
       detailgrad: dgName(st.keys[DG_SCHLUESSEL]) || undefined },
     link: appLink(ctx, { zu: 'start' }),
     hinweis: 'Zeig dem Nutzer die drei Wege (wege) und frag, womit er starten will. Dann das werkzeug des Wegs aufrufen. '
-      + (eingerichtet ? '' : 'Das Konto ist noch nicht eingerichtet, schlag „DealPilot einrichten“ zuerst vor. ') + 'Nichts wird hier gespeichert.' };
+      + (eingerichtet ? '' : 'Das Konto ist noch nicht eingerichtet, schlag „DealPilot einrichten“ zuerst vor. ')
+      + 'Will er lieber gleich etwas fragen, zeig ihm die fertigen Fragen mit fragen_auswahl. Nichts wird hier gespeichert.' };
 }
 
 /* ═══ Neues Objekt: Nutzung und Ziel wie das Fenster „Was hast du vor?“ der App ═══ */
@@ -747,6 +753,7 @@ function startMd(e) {
   const t = [_markeZeile(e) + '## ' + e.titel];
   t.push(tab(['Weg', 'Was', 'Werkzeug'], e.wege.map((w) => [w.titel + (w.stand ? ' (' + w.stand + ')' : ''), w.satz, w.werkzeug])));
   if (e.unterlagen) t.push(e.unterlagen.satz + ' (' + e.unterlagen.werkzeug + ')');
+  if (e.fragen && e.fragen.werkzeug) t.push(e.fragen.satz + ' (' + e.fragen.werkzeug + ')');   /* v7600 */
   if (e.konto) t.push('Konto: ' + (e.konto.objekte != null ? e.konto.objekte + ' Objekte, ' : '') + 'Anlegerprofil ' + e.konto.anlegerprofil + ', Bewertung ' + e.konto.bewertungsprofil + (e.konto.detailgrad ? ', Detailgrad ' + e.konto.detailgrad : '') + '.');
   if (e.link) t.push('[DealPilot öffnen](' + e.link + ')');
   return t.join('\n\n');
@@ -820,6 +827,7 @@ function markdown(e) {
   if (a === 'neu') return neuMd(e);
   if (a === 'qc_gefuehrt') return qcMd(e);
   if (a === 'hauscheck') return hausMd(e);
+  if (a === 'fragen') return FA.markdown(e);   /* v7600 */
   return (e && e.hinweis) || '';
 }
 
@@ -834,7 +842,7 @@ const WERKZEUGE = [
   { name: 'dealpilot_start', stufe: 'lesen', fn: dealpilot_start, titel: 'DealPilot starten',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     beschreibung: 'Der Einstieg wie der Start der App („Womit willst du starten?“): drei Wege als Wahlkarten, DealPilot einrichten, Neues Objekt '
-      + '(Vermieten oder Selbst nutzen) und Quick-Check, dazu der Stand des Kontos. Speichert nichts. Wann nehmen: „starte DealPilot“, „was kann ich machen“, '
+      + '(Vermieten oder Selbst nutzen) und Quick-Check, dazu der Stand des Kontos und der Weg zu den fertigen Fragen (fragen_auswahl). Speichert nichts. Wann nehmen: „starte DealPilot“, „was kann ich machen“, '
       + 'erster Kontakt, „hilf mir loszulegen“. Wann nicht: der Nutzer nennt schon ein Objekt oder Zahlen (dann gleich quickcheck_gefuehrt bzw. objekt_gefuehrt).',
     parameter: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'einrichtung_gefuehrt', stufe: 'lesen', fn: einrichtung_gefuehrt, titel: 'DealPilot einrichten (geführt)',
@@ -882,7 +890,8 @@ const WERKZEUGE = [
       zustand: { type: 'string', enum: HC_ZUSTAND, description: 'Modernisierung: unsaniert, teilweise, ueberwiegend, kernsaniert' },
       energieklasse: { type: 'string', maxLength: 3, description: 'Energieklasse A+ bis H' }, zinsbindung: { type: 'integer', enum: [5, 10, 15, 20], description: 'Zinsbindung in Jahren (Vorgabe 10)' },
       tilgung: { type: 'number', description: 'anfängliche Tilgung in Prozent (Vorgabe des Kerns 2)' }, zins: { type: 'number', description: 'eigener Zins in Prozent (sonst Marktzins)' },
-      schritt: { type: 'string', maxLength: 20, description: 'einen bestimmten Schritt zeigen' } }, additionalProperties: false } }
+      schritt: { type: 'string', maxLength: 20, description: 'einen bestimmten Schritt zeigen' } }, additionalProperties: false } },
+  FA.WERKZEUG   /* v7600 · Fragen zur Auswahl */
 ];
 
 /** EINE Zeile in mcpWerkzeuge.js */

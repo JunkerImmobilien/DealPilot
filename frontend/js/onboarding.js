@@ -899,6 +899,336 @@ window.DealPilotOnboarding = (function () {
     { titel: 'Möchtest du Hilfe beim Start?', kurz: 'Hilfe',      bau: s6 }
   ];
 
+  /* ══ v7610 · ERSTEINRICHTUNG MIT CLAUDE ODER CHATGPT ══════════════════════════════════════════════════════════
+     Marcel 12.12.2026: „und für die promts für den mcp wäre eine ersteinrichtung in dealpilot auch gut. direkt wenn man
+     sich angemeldet hat kommt ja ein modal wo man sachen eingibt. vlt dort auch direkt schon fragen einrichtung über MCP
+     oder so und dann die einrichtung und den absprung und dann wird man halt durchgeführt“, zur Demo
+     (Dateien/Demos/ersteinrichtung-mcp-2026-12-12): „die ist gut. so machen … ja vor aussehen, kunden ohne investor ganz
+     normales modal der einrichtung.“
+
+     WAS GEBAUT IST
+       · Ein Schritt „Wie willst du einrichten?“ VOR „Aussehen“, nur mit Plan-Merkmal mcp_lesen oder mcp_schreiben
+         (DealPilotPlanReady.features, wie mcp-apps.js paketHinweis). Unbekannter Plan = kein Schritt (Feature-Regel:
+         unbekannter Schluessel ist false). Ohne das Merkmal kommt das Fenster wie bisher, ohne diesen Schritt.
+       · Weg „Hier in DealPilot“: die sieben Schritte wie bisher. Weg „Mit Claude oder ChatGPT“: drei Ansichten
+         verbinden → verbunden (Absprung mit der Bitte) → zurueck (Stand mit Herkunft, dazu Aussehen und Rundgang),
+         bzw. leer (noch nichts angekommen).
+       · Verbindung: DpPromptAuswahl.standLesen() (GET /api/v1/mcp-zugaenge, v7590), kein zweiter Abruf. „Weiter“ erst
+         bei geprueft verbundenem Assistenten. „Doch hier einrichten“ geht immer.
+       · Stand: DpVorgabenSync.nachziehen() und DpKontoStammdaten.nachziehen() (v7610) holen, was einrichtung_speichern
+         geschrieben hat, und wenden es OHNE Neuladen an. Ausgeloest beim Zurueckkehren in den Tab (visibilitychange) und
+         ueber „Stand prüfen“, kein Takt.
+       · Die Bitte nennt keine Werte des Kunden, weder Name noch E-Mail (Entscheidung Koordinator 12.12.: sie gingen sonst
+         als Text an Anthropic bzw. OpenAI). Absprung https://claude.ai/new?q= bzw. https://chatgpt.com/?q= im neuen Tab,
+         gleiches Muster wie prompt-auswahl.js.
+       · Am Handy bleibt der Weg sichtbar, mit dem Hinweis, dass Verbinden am Rechner geht.
+     Pruefer: tools/ersteinrichtung-mcp-pruefen.mjs */
+  var KI_NAME = { claude: 'Claude', chatgpt: 'ChatGPT' };
+  /* Die Bitte folgt dem echten Ablauf von einrichtung_gefuehrt und einrichtung_speichern (services/mcp/einrichtung.js):
+     alle Antworten zurueckgeben, ueberspringen, eine Rueckfrage mit alt und neu, naechster_aufruf erst nach dem Ja. */
+  var KI_BITTE = [
+    'Richte bitte mein DealPilot ein. Ich habe mich gerade neu angemeldet.',
+    '',
+    'So gehst du vor:',
+    '1. Ruf das DealPilot-Werkzeug einrichtung_gefuehrt ohne Antworten auf und zeig mir kurz, welche Schritte es gibt und was schon steht.',
+    '2. Stell mir immer nur den aktuellen Schritt, mit den Karten bzw. Fragen, Einheiten und erlaubten Werten, die das Werkzeug liefert. Erklär kurz, wofür der Wert gut ist. Schätz nichts und nimm keinen Wert an.',
+    '3. Nach jeder Antwort rufst du einrichtung_gefuehrt wieder auf, immer mit ALLEN meinen bisherigen Antworten. Sage ich „weiß ich nicht“ oder „später“, kommt der Schritt in ueberspringen.',
+    '4. Sind alle Schritte durch, zeig mir die Zusammenfassung mit alt und neu und frag mich, ob du speichern sollst. Erst nach meinem ausdrücklichen Ja sendest du genau den naechster_aufruf.',
+    '5. Aussehen, Rundgang, Logo, Steuernummer und alle Zugangsdaten mache ich in der App. Nenn mir dafür nur den Link, frag nie nach Passwörtern.',
+    '6. Zum Schluss sag mir, dass ich zurück in DealPilot auf „Stand prüfen“ klicken soll.',
+    '',
+    'Findest du kein Werkzeug einrichtung_gefuehrt, sag mir, dass DealPilot in diesem Chat nicht verbunden ist, und hör dort auf.'
+  ].join('\n');
+  function _kiUrl(ki, bitte) {
+    var b = encodeURIComponent(bitte == null ? KI_BITTE : bitte);
+    return ki === 'chatgpt' ? 'https://chatgpt.com/?q=' + b : 'https://claude.ai/new?q=' + b;
+  }
+  /** Darf der Weg angeboten werden? Nur mit Plan-Merkmal. Ohne bekannte Merkmale: nein. */
+  function _kiFrei(features) {
+    var f = features;
+    if (f === undefined) {
+      try { f = (window.DealPilotPlanReady && window.DealPilotPlanReady.features) || (window.Sub && Sub.getCachedFeatures && Sub.getCachedFeatures()) || null; } catch (e) { f = null; }
+    }
+    return !!(f && (f.mcp_lesen === true || f.mcp_schreiben === true));
+  }
+  function _marke() {
+    try { if (window.DpPromptAuswahl && DpPromptAuswahl.marke) return DpPromptAuswahl.marke(); } catch (e) {}
+    return 'DealPilot';
+  }
+  /* Der Connector steht zusaetzlich unter der Vorschau-Freigabe 'mcp' (vorschau-funktionen.json, mcp-frei-1). Ist sie fuer
+     dieses Konto zu, gibt es den Weg nicht: ohne Freigabe liest auch DpPromptAuswahl.standLesen() nie „verbunden“. */
+  function _kiVorschau() {
+    var V = window.DpVorschau;
+    var frei = (V && typeof V.frei === 'function') ? window.DpVorschau.frei('mcp') : Promise.resolve(false);
+    Promise.resolve(frei).then(function (ok) { return ok === true; }, function () { return false; }).then(function (ok) {
+      if (ok || !_mitWeg) return;
+      _mitWeg = false;
+      if (_imWeg) { _imWeg = false; _schritt = 0; _ki.weg = 'app'; }
+      if (_ov && _ov.isConnected) _zeichne();
+    });
+  }
+  function _kiAdresse() { try { return location.origin + '/mcp'; } catch (e) { return '/mcp'; } }
+  function _kiLanding() { return (window.DpPromptAuswahl && DpPromptAuswahl.LANDING) || 'https://dealpilot.immo/claude-chatgpt.html'; }
+
+  var _mitWeg = false, _imWeg = false;
+  var _ki = { weg: 'app', wer: 'claude', ansicht: 'wahl', stand: null, seit: 0, abgesprungen: false, laeuft: false, zeilen: null, zeit: null };
+  function _kiZuruecksetzen() { _ki = { weg: 'app', wer: 'claude', ansicht: 'wahl', stand: null, seit: 0, abgesprungen: false, laeuft: false, zeilen: null, zeit: null }; }
+
+  function _uhr(t) {
+    var d = new Date(t); if (!isFinite(d.getTime())) return '';
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function _zeit(v) { var t = v ? Date.parse(v) : NaN; return isFinite(t) ? t : null; }
+
+  /** Stand nach der Rueckkehr: je Schritt Wert und Herkunft. Reine Funktion, der Pruefer ruft sie direkt.
+      bv = Blob browser_vorgaben, sd = Blob stammdaten, seit = ab wann etwas als „aus dem Chat“ gilt (ms). */
+  function _kiStandZeilen(bv, sd, seit, ki) {
+    bv = bv || {}; sd = sd || {};
+    var keys = bv.keys || {}, mcp = bv.mcp_gesetzt || {}, st = sd.settings || {};
+    var ip = {}; try { ip = JSON.parse(keys.dp_investment_profile || '{}') || {}; } catch (e) { ip = {}; }
+    var name = KI_NAME[ki] || 'Claude';
+    var spaet = [];
+    var frisch = function (t) { return t != null && t >= seit; };
+    var von = function (t) { if (frisch(t)) { spaet.push(t); return 'aus ' + name + ' · ' + _uhr(t); } return ''; };
+    var tFertig = _zeit(sd.onboarding_fertig), tStand = _zeit(bv.stand);
+    var tSd = sd.mcp_angelegt ? _zeit(sd.mcp_angelegt.am) : null;
+    var z = [];
+    /* Deine Daten */
+    var daten = [st.user_name, st.user_company, st.pdf_city].filter(function (x) { return x && String(x).trim(); }).join(' · ');
+    z.push({ id: 'daten', titel: 'Deine Daten', wert: daten || '', herkunft: daten ? von(frisch(tSd) ? tSd : (frisch(tFertig) ? tFertig : null)) : '' });
+    /* Anlegerprofil */
+    var setId = keys.dp_std_set, setName = '';
+    if (setId === 'eigen') setName = 'Eigene Werte';
+    else if (setId) {
+      try { var S = window.DpStandardKarten && DpStandardKarten.SETS; var f = S && S.filter(function (x) { return x.id === setId; })[0]; setName = f ? f.name : ''; } catch (e) { setName = ''; }
+      if (!setName) setName = ({ dp: 'Ausgewogen', vor: 'Vorsichtig', ren: 'Renditeorientiert' })[setId] || String(setId);
+    }
+    z.push({ id: 'anlegerprofil', titel: 'Anlegerprofil', wert: setName, herkunft: setName ? von(mcp.dp_std_set ? _zeit(mcp.dp_std_set.am) : null) : '' });
+    /* Steuer */
+    var steuer = [];
+    if (ip.splitting === true || ip.splitting === 'true') steuer.push('Zusammenveranlagung');
+    else if (ip.splitting === false || ip.splitting === 'false') steuer.push('Einzelveranlagung');
+    if (ip.kirchensteuer != null && ip.kirchensteuer !== '') steuer.push(Number(ip.kirchensteuer) > 0 ? 'Kirchensteuer ' + String(ip.kirchensteuer).replace('.', ',') + ' %' : 'ohne Kirchensteuer');
+    if (ip.grenzsteuersatz != null && ip.grenzsteuersatz !== '') steuer.push('Grenzsteuersatz ' + String(ip.grenzsteuersatz).replace('.', ',') + ' %');
+    z.push({ id: 'steuer', titel: 'Steuer', wert: steuer.join(' · '), herkunft: steuer.length && frisch(tStand) && Object.keys(mcp).length ? von(tStand) : '' });
+    /* Bewertung */
+    var pr = keys.dp_dealscore2_preset, prName = '';
+    if (pr) {
+      try { var P = window.DealScore2 && DealScore2.getPresets ? DealScore2.getPresets() : []; var g = P.filter(function (x) { return x.key === pr; })[0]; prName = g ? g.label : ''; } catch (e) { prName = ''; }
+      if (!prName) prName = ({ balanced: 'Ausgewogen', conservative: 'Vorsichtig', optimistic: 'Renditeorientiert', custom: 'Eigene Gewichte' })[pr] || String(pr);
+    }
+    z.push({ id: 'bewertung', titel: 'Bewertung', wert: prName, herkunft: prName ? von(mcp.dp_dealscore2_preset ? _zeit(mcp.dp_dealscore2_preset.am) : null) : '' });
+    /* Detailgrad */
+    var dg = parseInt(keys.dp_detailgrad_zuletzt, 10), dgName = (dg >= 1 && dg <= 3) ? DETAILGRAD[dg - 1].name : '';
+    z.push({ id: 'detailgrad', titel: 'Detailgrad', wert: dgName, herkunft: dgName ? von(mcp.dp_detailgrad_zuletzt ? _zeit(mcp.dp_detailgrad_zuletzt.am) : null) : '' });
+    if (frisch(tFertig)) spaet.push(tFertig);
+    var zeit = spaet.length ? Math.max.apply(null, spaet) : null;
+    return { angekommen: zeit != null, zeit: zeit, zeilen: z };
+  }
+
+  function sWeg() {
+    var m = esc(_marke());
+    return _handyHinweis()
+      + '<p class="dpo-vor">Bevor du loslegst, stellen wir einmal ein, womit ' + m + ' rechnet: Finanzierung, Steuer, Bewertung '
+      + 'und wie viele Felder du siehst. Beide Wege landen in <b>denselben Einstellungen</b>. Du kannst alles später unter '
+      + '<b>Einstellungen</b> ändern.</p>'
+      + '<div class="dpo-kacheln" data-gruppe="weg">'
+      +   '<button type="button" class="dpo-kachel' + (_ki.weg === 'app' ? ' an' : '') + '" data-weg="app">'
+      +     '<span class="dpo-k-name">Hier in ' + m + '</span>'
+      +     '<span class="dpo-k-unter">Sieben kurze Schritte in diesem Fenster, mit Kacheln und Vorschlagswerten.</span>'
+      +     '<span class="dpo-k-fuer">Aussehen, Deine Daten, Finanzierung, Steuer, Bewertung, Detailgrad, Hilfe und Rundgang</span>'
+      +     '<span class="dpo-k-zusatz">Rund 3 Minuten</span>'
+      +     '<span class="dpo-k-std">Standard</span>'
+      +   '</button>'
+      +   '<button type="button" class="dpo-kachel' + (_ki.weg === 'ki' ? ' an' : '') + '" data-weg="ki">'
+      +     '<span class="dpo-k-name">Mit Claude oder ChatGPT</span>'
+      +     '<span class="dpo-k-unter">Dein Assistent fragt dich im Chat Schritt für Schritt, du antwortest in eigenen Worten. '
+      +     'Gespeichert wird erst nach deinem Ja.</span>'
+      +     '<span class="dpo-k-fuer">Verbinden in drei Schritten, Einrichtung im Chat mit Erklärung zu jedem Wert, Aussehen und Rundgang danach hier</span>'
+      +     '<span class="dpo-k-zusatz">Rund 5 Minuten</span>'
+      +     '<span class="dpo-k-std">Neu</span>'
+      +   '</button>'
+      + '</div>'
+      + '<p class="dpo-fuss">Danach ist ' + m + ' auch gleich mit deinem Assistenten verbunden. Auf der Startseite warten dann '
+      + 'fertige Fragen, etwa zu Portfolio, Mietpotenzial und Steuer.</p>';
+  }
+
+  function _kiStatusHtml() {
+    var s = _ki.stand, n = KI_NAME[_ki.wer];
+    if (!s || s.stand === 'laedt' || _ki.laeuft) return '<div class="dpo-ki-status" data-ki-status="laedt"><i></i>Verbindung wird geprüft</div>';
+    if (s[_ki.wer] === true) {
+      var seit = s.seit ? ' seit ' + new Date(s.seit).toLocaleDateString('de-DE') : '';
+      return '<div class="dpo-ki-status ja" data-ki-status="ja"><i></i>Verbunden mit ' + n + seit + '</div>';
+    }
+    if (s.stand === 'unbekannt') return '<div class="dpo-ki-status" data-ki-status="unbekannt"><i></i>Der Stand ist gerade nicht lesbar. Versuch es gleich noch einmal.</div>';
+    return '<div class="dpo-ki-status nein" data-ki-status="nein"><i></i><span><b>Noch nicht verbunden.</b> Wir sehen noch keine Verbindung von ' + n + ' mit deinem Konto.</span></div>';
+  }
+  function _kiVerbunden() { return !!(_ki.stand && _ki.stand[_ki.wer] === true); }
+
+  function sKiVerbinden() {
+    var adr = '<span class="dpo-ki-adr"><code>' + esc(_kiAdresse()) + '</code><button type="button" class="dpo-r-btn" data-ki-adresse>Adresse kopieren</button></span>';
+    var schritte = _ki.wer === 'chatgpt'
+      ? ['Öffne <b>chatgpt.com</b> im Browser am Rechner. Geh links auf <b>Plugins</b>, klick auf das <b>Plus</b> und wähle <b>Add custom MCP server</b>.',
+         'Trag als Name <b>DealPilot</b> ein, als Anmeldung <b>OAuth</b> und diese Adresse: ' + adr,
+         'DealPilot öffnet sich. Lies die Details und klick auf <b>Zugriff erlauben</b>. Im Chat wählst du danach über das Plus im Eingabefeld <b>DealPilot</b> aus.']
+      : ['Öffne <b>claude.ai</b> am Rechner und geh auf <b>Einstellungen › Connectors</b>. Wähle <b>Eigenen Connector hinzufügen</b>.',
+         'Trag als Name <b>DealPilot</b> ein und diese Adresse: ' + adr,
+         'Klick auf <b>Verbinden</b>. DealPilot öffnet sich, du liest, was Claude darf, und bestätigst mit <b>Zugriff erlauben</b>. Danach bist du zurück in Claude.'];
+    return (_handy() ? '<div class="dpo-hinweis" data-ki-handy><b>Verbinden geht am Rechner.</b> Richte die Verbindung einmal am Rechner ein. '
+        + 'Danach steht ' + esc(_marke()) + ' auch in der App deines Assistenten auf dem Handy bereit, und du machst hier weiter.</div>' : '')
+      + '<p class="dpo-vor">Einmal am Rechner verbinden. Danach steht ' + esc(_marke()) + ' auch in der App des Assistenten auf dem Handy bereit.</p>'
+      + '<div class="dpo-ki-reiter" role="tablist">'
+      +   '<button type="button" role="tab" data-ki="claude" aria-selected="' + (_ki.wer === 'claude') + '" class="' + (_ki.wer === 'claude' ? 'an' : '') + '">Claude</button>'
+      +   '<button type="button" role="tab" data-ki="chatgpt" aria-selected="' + (_ki.wer === 'chatgpt') + '" class="' + (_ki.wer === 'chatgpt' ? 'an' : '') + '">ChatGPT</button>'
+      + '</div>'
+      + '<ol class="dpo-ki-schritte">' + schritte.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'
+      + (_ki.wer === 'chatgpt' ? '<div class="dpo-hinweis" data-ki-tarif>In ChatGPT Plus und Pro kann der Assistent durch die Einrichtung führen, speichern geht dort nicht. Dann übernimmst du die Werte hier.</div>' : '')
+      + _kiStatusHtml()
+      + '<div class="dpo-ki-zeile"><button type="button" class="dpo-r-btn" data-ki-pruefen>Ich bin verbunden, prüfen</button>'
+      + '<a class="dpo-ki-link" href="' + esc(_kiLanding()) + '" target="_blank" rel="noopener">Ausführlich mit Bildern</a></div>';
+  }
+
+  function sKiAbsprung() {
+    var n = KI_NAME[_ki.wer];
+    return _kiStatusHtml()
+      + '<div class="dpo-ki-start">'
+      +   '<b>Einrichtung in ' + n + ' starten</b>'
+      +   '<p>' + n + ' öffnet sich in einem neuen Tab, die Bitte steht schon im Eingabefeld. Du schickst sie selbst ab. '
+      +   (_ki.wer === 'chatgpt' ? 'Wähle vorher über das Plus im Eingabefeld DealPilot aus. ' : '')
+      +   'Dieses Fenster bleibt offen.</p>'
+      +   '<div class="dpo-ki-zeile">'
+      +     '<a class="dpo-b dpo-b-gold" data-ki-start href="' + esc(_kiUrl(_ki.wer)) + '" target="_blank" rel="noopener">In ' + n + ' starten ↗</a>'
+      +     '<button type="button" class="dpo-r-btn" data-ki-kopie>Bitte kopieren</button>'
+      +   '</div>'
+      +   '<details class="dpo-ki-bitte"><summary>Ganz lesen</summary><pre>' + esc(KI_BITTE) + '</pre></details>'
+      + '</div>'
+      + '<p class="dpo-fuss">Im Chat fragt ' + n + ' nacheinander: Deine Daten für die PDFs, Anlegerprofil, Steuer, Bewertung und Detailgrad. '
+      + 'Am Ende zeigt ' + n + ' dir alt und neu und speichert erst nach deinem Ja. Danach klickst du hier auf <b>Stand prüfen</b>.</p>';
+  }
+
+  function _kiZeilenHtml(zeilen, offen) {
+    return '<ul class="dpo-ki-stand">' + zeilen.map(function (r) {
+      var ok = !offen && r.wert;
+      return '<li class="' + (ok ? 'ok' : 'offen') + '"><i>' + (ok ? '✓' : '·') + '</i><b>' + esc(r.titel) + '</b>'
+        + '<span>' + esc(ok ? r.wert : 'noch offen') + '</span>'
+        + (ok && r.herkunft ? '<em>' + esc(r.herkunft) + '</em>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function sKiZurueck() {
+    var n = KI_NAME[_ki.wer];
+    return '<div class="dpo-ki-ok">' + n + ' hat deine Einrichtung um ' + esc(_uhr(_ki.zeit)) + ' gespeichert. Die Werte gelten ab sofort '
+      + 'für neue Objekte und Quick-Checks. Ändern kannst du alles unter <b>Einstellungen</b>.</div>'
+      + _kiZeilenHtml(_ki.zeilen || [], false)
+      + '<p class="dpo-vor" style="margin-top:16px"><b>Zwei Dinge noch hier, sie gehören zum Gerät.</b> Wie soll ' + esc(_marke()) + ' aussehen?</p>'
+      + '<div class="dpo-kacheln dpo-kacheln-3" data-gruppe="aussehen">'
+      + AUSSEHEN.map(function (a) {
+          return '<button type="button" class="dpo-kachel' + (_wahl.aussehen === a.id ? ' an' : '') + '" data-aussehen="' + esc(a.id) + '">'
+            + '<span class="dpo-k-name">' + esc(a.name) + '</span><span class="dpo-k-unter">' + esc(a.unter) + '</span>'
+            + (a.standard ? '<span class="dpo-k-std">Standard</span>' : '') + '</button>';
+        }).join('')
+      + '</div>'
+      + '<p class="dpo-vor" style="margin-top:16px"><b>Möchtest du einen kurzen Rundgang?</b> Zwei Minuten durch die wichtigsten Stellen der App.</p>'
+      + '<div class="dpo-kacheln" data-gruppe="tour">'
+      +   '<button type="button" class="dpo-kachel" data-tourwahl="ja"><span class="dpo-k-name">Ja, Rundgang starten</span>'
+      +     '<span class="dpo-k-unter">Startet direkt nach der Einrichtung.</span></button>'
+      +   '<button type="button" class="dpo-kachel an" data-tourwahl="nein"><span class="dpo-k-name">Nein, danke</span>'
+      +     '<span class="dpo-k-unter">Du kannst ihn jederzeit über das Hilfe-Symbol oben starten.</span></button>'
+      + '</div>'
+      + '<input type="checkbox" id="dpo_tour" hidden>'
+      + '<p class="dpo-fuss">Weiter geht es auf der Startseite. Dort warten fertige Fragen für ' + n + ', ein Klick, und ' + n
+      + ' rechnet mit deinen Objekten.</p>';
+  }
+
+  function sKiLeer() {
+    var n = KI_NAME[_ki.wer];
+    return '<div class="dpo-hinweis" data-ki-leer>' + n + ' hat bisher nichts in ' + esc(_marke()) + ' gespeichert. Gespeichert wird erst, '
+      + 'wenn du am Ende der Einrichtung im Chat Ja sagst. Ist der Chat noch offen, mach dort weiter und klick danach hier noch einmal auf <b>Stand prüfen</b>.'
+      + (_ki.wer === 'chatgpt' ? ' In ChatGPT Plus und Pro geht speichern nicht, dann übernimmst du die Werte hier.' : '') + '</div>'
+      + _kiZeilenHtml((_ki.zeilen || _kiStandZeilen(null, null, 0, _ki.wer).zeilen), true)
+      + '<p class="dpo-fuss">Klappt es im Chat nicht, richtest du alles einfach hier ein. Was ' + n + ' schon gespeichert hat, ist dann vorbelegt.</p>';
+  }
+
+  var KI_ANSICHT = {
+    wahl:      { titel: 'Wie willst du einrichten?', bau: sWeg, weiter: 'Weiter', links: 'Diesen Schritt überspringen' },
+    verbinden: { titel: 'Verbinde deinen Assistenten', bau: sKiVerbinden, weiter: 'Weiter', links: 'Doch hier einrichten' },
+    verbunden: { titel: 'Einrichtung im Chat starten', bau: sKiAbsprung, weiter: 'Stand prüfen', links: 'Doch hier einrichten' },
+    zurueck:   { titel: 'Willkommen zurück', bau: sKiZurueck, weiter: 'Fertig, zur Startseite', links: '' },
+    leer:      { titel: 'Noch nichts angekommen', bau: sKiLeer, weiter: 'Stand prüfen', links: 'Doch hier einrichten' }
+  };
+
+  /* Verbindung pruefen: derselbe Stand wie in der Fragen-Galerie (prompt-auswahl.js) */
+  function _kiVerbindungPruefen() {
+    var P = window.DpPromptAuswahl;
+    if (!P || typeof P.standLesen !== 'function') { _ki.stand = { stand: 'unbekannt' }; _zeichne(); return Promise.resolve(_ki.stand); }
+    _ki.laeuft = true; _zeichne();
+    return Promise.resolve(P.standLesen()).then(function (s) { _ki.stand = s; }, function () { _ki.stand = { stand: 'unbekannt' }; })
+      .then(function () { _ki.laeuft = false; if (_ov && _imWeg) _zeichne(); return _ki.stand; });
+  }
+  /* Stand am Konto lesen und anwenden. auto = beim Zurueckkehren in den Tab: nur weiter, wenn etwas angekommen ist. */
+  function _kiStandPruefen(auto) {
+    var V = window.DpVorgabenSync, K = window.DpKontoStammdaten;
+    var a = V && typeof V.nachziehen === 'function' ? V.nachziehen() : Promise.resolve(null);
+    var b = K && typeof K.nachziehen === 'function' ? K.nachziehen() : Promise.resolve(null);
+    _ki.laeuft = true;
+    return Promise.all([a, b]).then(function (r) {
+      _ki.laeuft = false;
+      var e = _kiStandZeilen(r[0] && r[0].wert, r[1] && r[1].wert, _ki.seit, _ki.wer);
+      _ki.zeilen = e.zeilen;
+      if (e.angekommen) { _ki.zeit = e.zeit; _ki.ansicht = 'zurueck'; }
+      else if (!auto) _ki.ansicht = 'leer';
+      if (_ov && _imWeg) _zeichne();
+      return e;
+    }, function () { _ki.laeuft = false; if (!auto) { _ki.ansicht = 'leer'; if (_ov && _imWeg) _zeichne(); } });
+  }
+  function _kiSichtbar() {
+    if (!_ov || !_imWeg || _ki.weg !== 'ki' || document.visibilityState !== 'visible' || _ki.laeuft) return;
+    if (_ki.ansicht === 'verbinden') _kiVerbindungPruefen();
+    else if ((_ki.ansicht === 'verbunden' || _ki.ansicht === 'leer') && _ki.abgesprungen) _kiStandPruefen(true);
+  }
+  function _kiKopieren(text, knopf) {
+    var fertig = function () { if (knopf) { var t = knopf.textContent; knopf.textContent = 'Kopiert'; setTimeout(function () { knopf.textContent = t; }, 1600); } };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(fertig, function () {}); return; }
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); fertig();
+    } catch (e) {}
+  }
+  /* „Doch hier einrichten“: weiter mit Schritt Aussehen. Was der Assistent schon gespeichert hat, ist vorbelegt. */
+  function _hierEinrichten() {
+    _ki.weg = 'app'; _imWeg = false; _schritt = 0;
+    var V = window.DpVorgabenSync, K = window.DpKontoStammdaten;
+    try { if (V && V.nachziehen) V.nachziehen(); } catch (e) {}
+    try { if (K && K.nachziehen) K.nachziehen(); } catch (e) {}
+    _zeichne();
+  }
+  /* Weiter im Weg-Zweig */
+  function _kiWeiter() {
+    if (_ki.ansicht === 'wahl') {
+      if (_ki.weg !== 'ki') { _imWeg = false; _schritt = 0; _zeichne(); return; }
+      _ki.ansicht = 'verbinden'; _zeichne(); _kiVerbindungPruefen(); return;
+    }
+    if (_ki.ansicht === 'verbinden') {
+      if (!_kiVerbunden()) return;   /* erst nach geprüfter Verbindung */
+      _ki.ansicht = 'verbunden'; if (!_ki.seit) _ki.seit = Date.now() - 10 * 60 * 1000; _zeichne(); return;
+    }
+    if (_ki.ansicht === 'verbunden' || _ki.ansicht === 'leer') { _kiStandPruefen(false); return; }
+    if (_ki.ansicht === 'zurueck') { _abschliessen(true); }
+  }
+  function _kiZurueck() {
+    if (_ki.ansicht === 'verbinden') _ki.ansicht = 'wahl';
+    else if (_ki.ansicht === 'verbunden') _ki.ansicht = 'verbinden';
+    else if (_ki.ansicht === 'leer' || _ki.ansicht === 'zurueck') _ki.ansicht = 'verbunden';
+    _zeichne();
+  }
+  /** Die Punkte oben: mit Weg-Schritt, wenn er angeboten wird. Reine Funktion fuer den Pruefer. */
+  function _liste(mitWeg) {
+    return (mitWeg ? [{ titel: KI_ANSICHT.wahl.titel, kurz: 'Weg', weg: true }] : []).concat(SCHRITTE);
+  }
+
+
   /* v1750 · ERKLAERUNGEN AN JEDES FELD.
      Marcel: „Es müssen Erklärungen, so Infofelder dran. Was ist zum Beispiel
      DSCR und wo setzen wir Standardwerte und erklären beim Tooltip warum."
@@ -989,6 +1319,11 @@ window.DealPilotOnboarding = (function () {
     var alt = document.getElementById('dp-onboarding');
     if (alt) alt.remove();
     _schritt = Math.max(0, Math.min(SCHRITTE.length - 1, ab || 0));
+    /* v7610 · Weg-Schritt nur mit Plan-Merkmal mcp_lesen oder mcp_schreiben, und nur am Anfang */
+    _mitWeg = _kiFrei();
+    _kiZuruecksetzen();
+    _imWeg = _mitWeg && !(ab > 0);
+    _kiVorschau();
     try { window.__dpOnboardingAktiv = true; } catch (e) {}
 
     _ov = document.createElement('div');
@@ -1060,6 +1395,21 @@ window.DealPilotOnboarding = (function () {
 
     _ov.addEventListener('click', function (ev) {
       if (ev.target === _ov) { ev.preventDefault(); ev.stopPropagation(); return; }
+      /* v7610 · Weg-Schritt und Einrichtung mit Claude oder ChatGPT */
+      var kz = ev.target.closest ? ev.target.closest('[data-weg],[data-ki],[data-ki-pruefen],[data-ki-adresse],[data-ki-kopie],[data-ki-start]') : null;
+      if (kz) {
+        if (kz.hasAttribute('data-weg')) {
+          _ki.weg = kz.getAttribute('data-weg') === 'ki' ? 'ki' : 'app';
+          Array.prototype.forEach.call(kz.parentNode.querySelectorAll('.dpo-kachel'), function (x) { x.classList.remove('an'); });
+          kz.classList.add('an');
+          return;
+        }
+        if (kz.hasAttribute('data-ki')) { _ki.wer = kz.getAttribute('data-ki') === 'chatgpt' ? 'chatgpt' : 'claude'; _zeichne(); return; }
+        if (kz.hasAttribute('data-ki-pruefen')) { _kiVerbindungPruefen(); return; }
+        if (kz.hasAttribute('data-ki-adresse')) { _kiKopieren(_kiAdresse(), kz); return; }
+        if (kz.hasAttribute('data-ki-kopie')) { _ki.abgesprungen = true; _kiKopieren(KI_BITTE, kz); return; }
+        if (kz.hasAttribute('data-ki-start')) { _ki.abgesprungen = true; return; }   /* der Link oeffnet selbst im neuen Tab */
+      }
       var k = ev.target.closest ? ev.target.closest('[data-aussehen],[data-typ],[data-pilotwahl],[data-tourwahl],[data-dgwahl]') : null;
       if (k) {
         if (k.hasAttribute('data-dgwahl')) {   /* v3073 · Detailgrad = Vorgabe für neue Objekte */
@@ -1111,9 +1461,16 @@ window.DealPilotOnboarding = (function () {
          nicht in den KLICK-Faenger - eine Eingabe ist kein Klick. Sie
          sitzt jetzt in einem eigenen 'change'-Listener weiter oben. */
       if (ev.target.id === 'dpo-rechnen') { _rechnen(); return; }
-      if (ev.target.id === 'dpo-weiter') { _sichern(); _vor(); return; }
-      if (ev.target.id === 'dpo-zurueck') { _sichern(); _zurueck(); return; }
-      if (ev.target.id === 'dpo-ueberspringen') { _vor(); return; }
+      if (ev.target.id === 'dpo-weiter') { if (_imWeg) { _kiWeiter(); return; } _sichern(); _vor(); return; }
+      if (ev.target.id === 'dpo-zurueck') {
+        if (_imWeg) { _kiZurueck(); return; }
+        if (_schritt === 0 && _mitWeg) { _sichern(); _imWeg = true; _ki.ansicht = 'wahl'; _zeichne(); return; }   /* v7610 */
+        _sichern(); _zurueck(); return;
+      }
+      if (ev.target.id === 'dpo-ueberspringen') {
+        if (_imWeg) { if (_ki.ansicht === 'wahl') { _ki.weg = 'app'; _imWeg = false; _schritt = 0; _zeichne(); } else _hierEinrichten(); return; }   /* v7610 */
+        _vor(); return;
+      }
       if (ev.target.closest && ev.target.closest('#dpo-zu')) { _schliessen(); return; }
     });
   }
@@ -1179,6 +1536,7 @@ window.DealPilotOnboarding = (function () {
   }
 
   function _sichern() {
+    if (_imWeg) return;   /* v7610 · der Weg-Schritt hat keine Felder */
     /* v2251: wer im ersten Schritt nur „Weiter" drückt, bekommt den
        Standard trotzdem gesetzt - bisher wirkte die Wahl nur per Klick. */
     if (_schritt === 0) { try { _aussehenAnwenden(_wahl.aussehen); } catch (e) {} }
@@ -1363,19 +1721,26 @@ window.DealPilotOnboarding = (function () {
   }
 
   function _zeichne() {
-    var s = SCHRITTE[_schritt];
+    /* v7610 · Weg-Schritt (Wie willst du einrichten?) vor Aussehen, nur mit Plan-Merkmal */
+    var liste = _liste(_mitWeg), idx = _imWeg ? 0 : _schritt + (_mitWeg ? 1 : 0);
+    var A = _imWeg ? KI_ANSICHT[_ki.ansicht] : null;
+    var s = A || SCHRITTE[_schritt];
     /* v2096: im Schritt „Aussehen" den Schleier wegnehmen und den Kasten
        zur Seite legen, damit die App dahinter WAHRHEITSGEMAESS zu sehen
        ist. Die Begruendung mit den gemessenen Zahlen steht am CSS. */
-    try { if (_ov) _ov.classList.toggle('dpo-ov-schau', _schritt === 0); } catch (e) {}
+    try { if (_ov) _ov.classList.toggle('dpo-ov-schau', !_imWeg && _schritt === 0); } catch (e) {}
     el('dpo-titel').textContent = _titelFuerMarke(s.titel);
     el('dpo-inhalt').innerHTML = s.bau();
-    el('dpo-schritte').innerHTML = SCHRITTE.map(function (x, i) {
-      return '<span class="dpo-pkt' + (i === _schritt ? ' an' : (i < _schritt ? ' fertig' : '')) + '">'
+    el('dpo-schritte').innerHTML = liste.map(function (x, i) {
+      return '<span class="dpo-pkt' + (i === idx ? ' an' : (i < idx ? ' fertig' : '')) + '">'
         + '<i></i>' + esc(x.kurz) + '</span>';
     }).join('');
-    el('dpo-zurueck').style.visibility = _schritt === 0 ? 'hidden' : '';
-    el('dpo-weiter').textContent = (_schritt === SCHRITTE.length - 1) ? 'Fertig, los geht’s' : 'Weiter';
+    el('dpo-zurueck').style.visibility = (A ? _ki.ansicht === 'wahl' : (_schritt === 0 && !_mitWeg)) ? 'hidden' : '';
+    el('dpo-weiter').textContent = A ? A.weiter : ((_schritt === SCHRITTE.length - 1) ? 'Fertig, los geht’s' : 'Weiter');
+    /* v7610 · Weiter beim Verbinden erst nach geprüfter Verbindung, „Doch hier einrichten“ geht immer */
+    el('dpo-weiter').disabled = !!(A && _ki.ansicht === 'verbinden' && !_kiVerbunden());
+    var ueb = el('dpo-ueberspringen');
+    if (ueb) { ueb.textContent = A ? (A.links || '') : 'Diesen Schritt überspringen'; ueb.style.display = (A && !A.links) ? 'none' : ''; }
     try { el('dpo-inhalt').scrollTop = 0; } catch (e) {}
 
     /* v1750 · Das Zinsfeld richtet sich nach dem Haken — beim Zeichnen UND
@@ -1437,7 +1802,8 @@ window.DealPilotOnboarding = (function () {
     if (_ov) { _ov.remove(); _ov = null; }
   }
 
-  function _abschliessen() {
+  function _abschliessen(zurStart) {   /* v7610 · zurStart: Einrichtung mit Claude oder ChatGPT endet auf der Startseite */
+    if (zurStart) { try { _aussehenAnwenden(_wahl.aussehen); } catch (e) {} }
     /* v2249: der Haken im letzten Schritt entscheidet ueber den Rundgang.
        Gelesen, BEVOR das Fenster verschwindet. Fehlt er (alter Stand),
        gilt das Bisherige: Rundgang. */
@@ -1454,7 +1820,8 @@ window.DealPilotOnboarding = (function () {
       if (mitTour && window.DpTour && typeof DpTour.start === 'function') {
         window.__dpNachSetup = true;   /* die Tour zeigt danach das leere Objekt */
         setTimeout(function () { DpTour.start(); }, 500);
-      } else leeresObjekt();
+      } else if (zurStart && window.DpStartbereich && typeof DpStartbereich.oeffnen === 'function') DpStartbereich.oeffnen();
+      else leeresObjekt();
     } catch (e) {}
   }
 
@@ -1626,6 +1993,34 @@ window.DealPilotOnboarding = (function () {
       '.dpo-b-still{background:transparent;color:#7A7370;border-color:#E7E2D6}',
       '.dpo-b-still:hover{color:#1b1815;border-color:#C9C3B6}',
       '.dpo-b-gold{background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f));color:#1a1508;border:none}',
+      /* v7610 · Einrichtung mit Claude oder ChatGPT */
+      '.dpo-b[disabled]{opacity:.45;cursor:not-allowed}',
+      'a.dpo-b{display:inline-flex;align-items:center;text-decoration:none}',
+      '.dpo-ki-reiter{display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:#F2EEE4;margin:0 0 12px}',
+      '.dpo-ki-reiter button{border:0;background:transparent;border-radius:7px;padding:7px 16px;font:inherit;font-size:13px;font-weight:600;color:#7A7370;cursor:pointer}',
+      '.dpo-ki-reiter button.an{background:#fff;color:#1b1815;box-shadow:0 1px 3px rgba(0,0,0,.12)}',
+      '.dpo-ki-schritte{margin:0 0 14px;padding-left:20px;font-size:13.5px;line-height:1.65;color:#3d3833}',
+      '.dpo-ki-schritte li{margin-bottom:7px}',
+      '.dpo-ki-adr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}',
+      '.dpo-ki-adr code{font-family:"JetBrains Mono",monospace;font-size:12px;background:#F6F2E6;border:1px solid #E8E1CE;border-radius:6px;padding:5px 8px;word-break:break-all}',
+      '.dpo-ki-status{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:9px;border:1px solid #E6E1D6;background:#FBF9F4;font-size:13px;line-height:1.5;margin:0 0 12px}',
+      '.dpo-ki-status i{flex:0 0 9px;height:9px;border-radius:50%;background:#B9B2A4;margin-top:5px}',
+      '.dpo-ki-status.ja{border-color:rgba(63,165,108,.45);background:rgba(63,165,108,.08)}.dpo-ki-status.ja i{background:#3FA56C}',
+      '.dpo-ki-status.nein{border-color:rgba(184,98,92,.4);background:rgba(184,98,92,.07)}.dpo-ki-status.nein i{background:#B8625C}',
+      '.dpo-ki-zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}',
+      '.dpo-ki-link{font-size:12.5px;color:#1b1815;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px}',
+      '.dpo-ki-start{border:1.5px solid color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 55%,transparent);border-radius:12px;padding:14px;background:#fff;margin:0 0 6px}',
+      '.dpo-ki-start>b{font-family:"Space Grotesk",Inter,sans-serif;font-size:15px}',
+      '.dpo-ki-start p{font-size:13px;line-height:1.6;color:#55504a;margin:6px 0 10px}',
+      '.dpo-ki-bitte{margin-top:10px;font-size:12.5px}.dpo-ki-bitte summary{cursor:pointer;color:#7A7370}',
+      '.dpo-ki-bitte pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:1.55;background:#F6F3EC;border:1px solid #E6E1D6;border-radius:8px;padding:10px;margin:8px 0 0;color:#4a453f}',
+      '.dpo-ki-ok{border:1px solid rgba(63,165,108,.45);background:rgba(63,165,108,.08);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.6;margin:0 0 12px}',
+      '.dpo-ki-stand{list-style:none;margin:0;padding:0;border:1px solid #E6E1D6;border-radius:10px;overflow:hidden}',
+      '.dpo-ki-stand li{display:grid;grid-template-columns:18px 130px 1fr auto;gap:8px;align-items:baseline;padding:9px 12px;font-size:13px;border-top:1px solid #EFEADF}',
+      '.dpo-ki-stand li:first-child{border-top:0}',
+      '.dpo-ki-stand li i{font-style:normal;font-weight:700;color:#3FA56C}.dpo-ki-stand li.offen i,.dpo-ki-stand li.offen span{color:#9a948a}',
+      '.dpo-ki-stand em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:10px;color:#8a837a;white-space:nowrap}',
+      '@media(max-width:680px){.dpo-ki-stand li{grid-template-columns:18px 1fr}.dpo-ki-stand li span,.dpo-ki-stand li em{grid-column:2}}',
       /* ══ v2096 · DER SCHLEIER HAT DIE VORSCHAU VERFAELSCHT ═══════════
          Marcel, 10.10.2026: „Da sind irgendwie so ganz komische Bilder
          drinne. Koennen wir da irgendwie vernuenftige Bilder nehmen? …
@@ -1765,6 +2160,23 @@ window.DealPilotOnboarding = (function () {
     return true;
   }
 
+  /* v7610 · Zurueck aus Claude oder ChatGPT: Stand lesen, sobald der Tab wieder vorn ist (kein Takt). Esc schliesst wie ×,
+     ein Klick daneben nie. Kommt der Plan erst nach dem Oeffnen, erscheint bzw. verschwindet der Weg-Schritt. */
+  document.addEventListener('visibilitychange', function () { try { _kiSichtbar(); } catch (e) {} });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && _ov && _ov.isConnected) { try { _schliessen(); } catch (e) {} }
+  });
+  window.addEventListener('dp:plan-ready', function () {
+    if (!_ov || !_ov.isConnected) return;
+    var f = _kiFrei();
+    if (f === _mitWeg) return;
+    _mitWeg = f;
+    if (f && !_imWeg && _schritt === 0) { _imWeg = true; _ki.ansicht = 'wahl'; }
+    if (!f && _imWeg) { _imWeg = false; _schritt = 0; _ki.weg = 'app'; }
+    _zeichne();
+    if (f) _kiVorschau();
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { setTimeout(_vielleichtZeigen, 300); });
   } else {
@@ -1814,6 +2226,12 @@ window.DealPilotOnboarding = (function () {
       return 'Setup neu gestartet' + (auchTour ? ' (Rundgang-Marker ebenfalls gelöscht)' : '');
     },
     _grenzsatz: _grenzsatz,
-    _blAusPlz: _blAusPlz
+    _blAusPlz: _blAusPlz,
+    /* v7610 · fuer tools/ersteinrichtung-mcp-pruefen.mjs */
+    _ki: { BITTE: KI_BITTE, url: _kiUrl, frei: _kiFrei, liste: _liste, standZeilen: _kiStandZeilen, ANSICHT: KI_ANSICHT,
+      ansichtHtml: function (ansicht, wer, stand, zeilen) {
+        var alt = _ki; _ki = { weg: 'ki', wer: wer || 'claude', ansicht: ansicht, stand: stand || null, seit: 0, abgesprungen: false, laeuft: false, zeilen: zeilen || null, zeit: Date.now() };
+        try { return KI_ANSICHT[ansicht].bau(); } finally { _ki = alt; }
+      } }
   };
 })();

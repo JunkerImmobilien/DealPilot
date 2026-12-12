@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-12T09:36:41.008Z",
+ "erzeugt_am": "2026-12-12T10:27:17.747Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "82e170a08ab5da6d",
-  "index-html": "e4c73d0b950144d1",
+  "index-html": "ab8e7f8abdb2d470",
   "grest": "81f3fb0a4de3a6cf",
   "config": "a0e1196408f8172a"
  },
@@ -6241,10 +6241,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 101,
+     "claude": 104,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 412,
+     "eintraege": 415,
      "rubriken": 20
     },
     "rubriken": [
@@ -6729,6 +6729,7 @@
          "c-marktbericht_ohne_objekt",
          "c-quickcheck",
          "c-quickcheck_gefuehrt",
+         "c-fragen_auswahl",
          "c-hochladen",
          "c-steuerverlauf",
          "c-jahresabschluss",
@@ -6766,6 +6767,7 @@
          "c-mieter",
          "c-bewirtschaftung",
          "c-potenzial",
+         "c-mietsteigerung",
          "c-mietspiegel",
          "c-soll_ist",
          "c-pilotanalyse",
@@ -6797,6 +6799,7 @@
          "c-was_waere_wenn",
          "c-hebel",
          "c-copilot",
+         "c-ankauf_sparring",
          "c-zielbild_festlegen",
          "c-wohnung_bewerten"
         ]
@@ -6806,6 +6809,7 @@
         "titel": "Anlegen und Ändern",
         "satz": "Objekte anlegen und Werte ändern, immer erst nach deinem Ja.",
         "e": [
+         "c-mietsteigerung",
          "c-objekt_neu",
          "c-anlegen",
          "c-gefuehrt",
@@ -6914,6 +6918,7 @@
          "c-vivi",
          "c-vivi_abrechnung",
          "c-buchhaltung_vivi",
+         "c-fragen_auswahl",
          "c-immometrica",
          "c-einrichtung_gefuehrt",
          "c-verbinden_wie",
@@ -8377,6 +8382,19 @@
       "sagen": "Wo kann ich nächstes Jahr die Miete erhöhen?"
      },
      {
+      "id": "c-mietsteigerung",
+      "r": "claude",
+      "frage": "Mit welcher Mietsteigerung rechnet mein Objekt?",
+      "a": "Claude nennt die Mietsteigerung pro Jahr am Objekt und wie die Projektion sie nutzt. Auf Wunsch rechnet Claude vor, was ein anderer Wert am Deal-Score ändert, und setzt ihn nach deinem Ja. Staffel- und Indexmieten trägt Claude je Wohnung ein, mit Datum, Erhöhung und Abstand, ebenfalls erst nach deinem Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "mietsteigerung steigerung pro jahr projektion staffelmiete staffel indexmiete index verbraucherpreisindex mietentwicklung",
+      "sagen": "Mit wie viel Mietsteigerung rechnet die Lindenallee, und was ändert sich bei 2 Prozent?",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
       "id": "c-mietspiegel",
       "r": "claude",
       "frage": "Kennt Claude den Mietspiegel?",
@@ -8515,6 +8533,19 @@
       ]
      },
      {
+      "id": "c-fragen_auswahl",
+      "r": "claude",
+      "frage": "Welche fertigen Fragen kann ich Claude stellen?",
+      "a": "Sag einfach: Zeig mir, was ich mit DealPilot fragen kann. Claude zeigt dir dann die fertigen Fragen aus dem Start als Auswahl, vom Quick-Check über Jahresabgleich und Steuer bis zum Portfolio. Du tippst eine an, Claude führt sie mit dir aus. Gespeichert wird nur nach deinem Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "fragen auswahl beispielfragen was kann ich fragen liste vorlagen prompts starttext",
+      "sagen": "Zeig mir, was ich mit DealPilot fragen kann.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
       "id": "c-objekt_neu",
       "r": "claude",
       "frage": "Wie lege ich mit Claude ein neues Objekt an?",
@@ -8632,6 +8663,16 @@
       "vorschau": "mcp",
       "worte": "fehlt fehlend luecken vollstaendig unvollstaendig vorschlag bruttogrundflaeche",
       "sagen": "Was fehlt der Lindenallee noch für den Marktbericht?"
+     },
+     {
+      "id": "c-ankauf_sparring",
+      "r": "claude",
+      "frage": "Kann Claude mein Sparringspartner beim Ankauf sein?",
+      "a": "Ja. Claude sagt dir, was für eine sichere Entscheidung noch fehlt, sortiert nach der Wirkung, die DealPilot am Rechenkern misst. Je Lücke nennt Claude die Unterlage, wer sie hat, den Weg zum Amt und einen Vorschlag. Dazu Fragen wie von einem erfahrenen Investor zu Verhandlung, Risiken, Besichtigung und Bank. Übernommen wird nur nach deinem Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "sparring sparringspartner ankauf kaufen entscheidung fehlt besichtigung verhandlung bank unterlagen risiken",
+      "sagen": "Sei mein Sparringspartner für die Wohnung in der Lindenallee. Was fehlt mir noch?"
      },
      {
       "id": "c-vorgaben",
@@ -8797,6 +8838,7 @@
       "sagen": "Prüf das Exposé aus meinem Postfach und sag mir, was ich bieten soll.",
       "kosten": "Eine Marktpreisindikation holt Claude nur, wenn du das eingestellt hast, sie kostet Kontingent.",
       "m": [
+       "ansicht",
        "fragt"
       ]
      },
@@ -16001,10 +16043,204 @@
      ]
     }
    ]
+  },
+  "prompt_fragen": {
+   "version": "v7600",
+   "ziel_rueckfall": 6,
+   "start": "Zeig mir, was ich mit {marke} fragen kann.",
+   "aufteilung": "Zeig mir auch, was eine Aufteilung in Eigentumswohnungen bringen würde. Den Haken dafür setzt du erst nach meinem Ja.",
+   "jahre": 5,
+   "jahrzeile": {
+    "fest": "Ich will den Jahresabgleich für {jahr} machen, für meine Objekte im Bestand.",
+    "offen": "Ich will den Jahresabgleich für meine Objekte im Bestand machen. Frag mich zuerst nach dem Jahr, Vorschlag {vorjahr}, möglich sind {von} bis {vorjahr}."
+   },
+   "wer": {
+    "adresse_nr": "mein Objekt {adresse} (Objektnummer {nr})",
+    "adresse": "mein Objekt {adresse}",
+    "nr": "mein Objekt mit der Objektnummer {nr}",
+    "leer": "mein Objekt"
+   },
+   "fragen": [
+    {
+     "id": "quickcheck",
+     "t": "Quick-Check: Exposé grob einschätzen",
+     "k": "Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé, in zwei Minuten.",
+     "werkzeuge": [
+      "expose_text_einlesen",
+      "quickcheck_gefuehrt",
+      "quickcheck_auswertung",
+      "schnellcheck"
+     ],
+     "zeilen": [
+      "Mach mit mir einen Quick-Check für ein Angebot. Ich füge dir den Text des Exposés ein oder nenne dir die Zahlen.",
+      "Frag mich nach den Angaben, die fehlen, statt sie zu schätzen.",
+      "Gib mir Score, Urteil, den Zielkaufpreis für {ziel} Prozent brutto und die Verhandlungsspanne.",
+      "Leg das Objekt erst nach meinem Ja an."
+     ]
+    },
+    {
+     "id": "unterlagen",
+     "t": "Genaue Prüfung mit allen Unterlagen",
+     "k": "Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus deinen Unterlagen.",
+     "werkzeuge": [
+      "unterlagen_hochladen",
+      "einlesen_stand",
+      "akquise_expose",
+      "quickcheck_auswertung",
+      "score_detail",
+      "einlesen_uebernehmen",
+      "mietspiegel",
+      "mietpotenzial_objekt",
+      "potenzial_lesen",
+      "marktbericht_preis",
+      "marktbericht_abrufen",
+      "dokument_lesen",
+      "bank_uebersicht"
+     ],
+     "zeilen": [
+      "Ich will ein Objekt mit allen Unterlagen prüfen. Gib mir den Link zum Hochladen, ich lade Exposé, Grundbuch, Baulasten, Energieausweis, Mietverträge und Angebote hoch. Lies danach alles komplett aus.",
+      "Gib mir eine Gesamtbewertung mit Score und sag mir, welche Risiken in den Unterlagen stecken.",
+      "Rechne mir die Mietpreisspanne, die Kappungsgrenze und das Mietpotenzial je Wohnung.",
+      "{aufteilung}",
+      "Zeig mir die Wertreserven und den Ertragswert nach ImmoWertV. Sag mir vorher, was das an Kontingent kostet, und leg das Objekt erst nach meinem Ja an.",
+      "Sag mir den Zielkaufpreis für {ziel} Prozent brutto und gib mir die Argumente für die Besichtigung, die Verhandlung und die Bank."
+     ]
+    },
+    {
+     "id": "jahresabgleich",
+     "t": "Jahresabgleich",
+     "k": "Ein Jahr je Objekt durchgehen: Miete, Wert, Belege, Steuer und Festschreiben.",
+     "jahr": true,
+     "werkzeuge": [
+      "objekte_liste",
+      "jahresabgleich_gefuehrt"
+     ],
+     "zeilen": [
+      "{jahrzeile}",
+      "Geh mit mir jedes Objekt im Bestand Schritt für Schritt durch: Miete, Wert, Haus und Belege, Steuer und Festschreiben.",
+      "Sag mir, welche Belege fehlen, und speichere erst nach meinem Ja."
+     ]
+    },
+    {
+     "id": "sollist",
+     "t": "Soll-Ist-Abgleich",
+     "k": "Je Objekt im Bestand die Ankaufsplanung gegen heute, mit Differenz.",
+     "werkzeuge": [
+      "objekte_liste",
+      "soll_ist_lesen"
+     ],
+     "zeilen": [
+      "Mach mir einen Soll-Ist-Abgleich für meine Objekte im Bestand. Stell je Objekt die Planung beim Ankauf neben heute: Miete, Leerstand, Rendite, DSCR, Cashflow und Score.",
+      "Wo liege ich hinter dem Plan, und woran liegt es?",
+      "Ändere nichts, ich will es erst nur sehen."
+     ]
+    },
+    {
+     "id": "steuer",
+     "t": "Steuer je Jahr",
+     "k": "Je Objekt Einnahmen, Werbungskosten, AfA und Ergebnis, dazu fehlende Belege.",
+     "werkzeuge": [
+      "objekte_liste",
+      "steuer_je_jahr",
+      "objekt_steuer",
+      "steuer_checkliste"
+     ],
+     "zeilen": [
+      "Wie sieht die Steuer für meine Objekte aus? Zeig mir je Objekt und Jahr Einnahmen, Werbungskosten mit Schuldzinsen und Erhaltung, AfA und das Ergebnis aus Vermietung und Verpachtung, zuerst das letzte abgeschlossene Jahr.",
+      "Was fehlt mir noch an Belegen oder Angaben?",
+      "Keine Steuerberatung, ich will nur die Zahlen sehen."
+     ]
+    },
+    {
+     "id": "markt",
+     "t": "Markt und Lage",
+     "k": "Kauf- und Mietpreise je m², Vergleichsmiete und Lage für eine Adresse, kostenlos.",
+     "werkzeuge": [
+      "wohnung_bewerten",
+      "mietspiegel",
+      "marktmiete",
+      "marktbericht_preis"
+     ],
+     "zeilen": [
+      "Wie ist der Markt an dieser Adresse: [Straße, PLZ und Ort]? Zeig mir Kauf- und Mietpreise je m², die ortsübliche Vergleichsmiete und die Lage.",
+      "Nimm dafür nur, was nichts kostet.",
+      "Einen Marktbericht ruf erst ab, wenn du mir den Preis genannt hast und ich Ja sage."
+     ]
+    },
+    {
+     "id": "portfolio",
+     "t": "Wie steht mein Portfolio?",
+     "k": "Vermögen, Cashflow und Projektion auf einen Blick, dazu was als Nächstes ansteht.",
+     "werkzeuge": [
+      "portfolio_lesen",
+      "objekte_rangliste",
+      "portfolio_todos"
+     ],
+     "zeilen": [
+      "Wie steht mein Portfolio? Zeig mir die Vermögensbilanz, den Cashflow und die Projektion auf 1, 5 und 10 Jahre.",
+      "Welche drei Objekte ziehen den Schnitt runter, und warum?",
+      "Und was steht bei mir als Nächstes an, mit Fälligkeit?"
+     ]
+    },
+    {
+     "id": "mietpotenzial",
+     "t": "Wo steckt Mietpotenzial im Bestand?",
+     "k": "Alle Wohnungen mit heutiger und zulässiger Miete, sortiert nach Potenzial.",
+     "werkzeuge": [
+      "mietpotenzial_portfolio",
+      "mietspiegel"
+     ],
+     "zeilen": [
+      "Wo steckt in meinem Bestand Mietpotenzial? Liste mir alle Wohnungen mit heutiger und zulässiger Miete nach § 558 BGB, sortiert nach Potenzial im Jahr.",
+      "Was geht jetzt sofort, und was erst ab wann?",
+      "Gib mir am Ende die Summe je Objekt."
+     ]
+    },
+    {
+     "id": "cashflow",
+     "t": "Cashflow-Hebel im Portfolio",
+     "k": "Die stärksten Stellschrauben über alle Objekte, mit Betrag im Monat.",
+     "werkzeuge": [
+      "cashflow_hebel_portfolio",
+      "cashflow_hebel"
+     ],
+     "zeilen": [
+      "Wie kann ich den Cashflow in meinem Portfolio steigern? Zeig mir die stärksten Hebel über alle Objekte, mit Betrag im Monat, und sag mir, wo ich anfangen soll.",
+      "Ändere nichts, ich will es erst nur sehen."
+     ]
+    }
+   ],
+   "objekt": {
+    "id": "objekt",
+    "t": "Dieses Objekt prüfen",
+    "k": "Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus den Unterlagen des Objekts.",
+    "werkzeuge": [
+     "objekte_liste",
+     "objekt_lesen",
+     "objekt_unterlagen",
+     "dokument_lesen",
+     "score_detail",
+     "mietspiegel",
+     "mietpotenzial_objekt",
+     "potenzial_lesen",
+     "marktbericht_preis",
+     "marktbericht_abrufen",
+     "bank_uebersicht"
+    ],
+    "zeilen": [
+     "Prüf {wer}. Such es in meinen Objekten und lies alle Unterlagen, die dort abgelegt sind.",
+     "Gib mir eine Gesamtbewertung mit Score und sag mir, welche Risiken in den Unterlagen stecken.",
+     "Rechne mir die Mietpreisspanne, die Kappungsgrenze und das Mietpotenzial je Wohnung.",
+     "{aufteilung}",
+     "Zeig mir die Wertreserven und den Ertragswert nach ImmoWertV. Sag mir vorher, was das an Kontingent kostet, und ruf ihn erst nach meinem Ja ab.",
+     "Sag mir den Zielkaufpreis für {ziel} Prozent brutto und gib mir die Argumente für die Besichtigung, die Verhandlung und die Bank."
+    ]
+   }
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "4861ab4dfa3a93ac",
+  "prompt_fragen": "8fac6c4facaca003",
+  "hilfe_gesamt": "6d0433cdb056f6a6",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "detailgrad": "d507c1c4e1aab346",

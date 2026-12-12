@@ -227,7 +227,43 @@
     }).catch(function () { /* kein Server - der Browser rechnet wie bisher */ });
   }
 
-  window.DpVorgabenSync = { start: start, KEYS: KEYS, NACHZUG: NACHZUG /* v6550 */, stand: stand, zusammenfuehren: zusammenfuehren /* v3292 */ };
+  /* ══ v7610 · NACHZIEHEN OHNE NEULADEN ═══════════════════════════════════════
+     Marcel 12.12.2026, Ersteinrichtung ueber Claude oder ChatGPT: der Assistent speichert am Konto (services/mcp/einrichtung.js
+     einrichtung_speichern), der Kunde kommt in das offene Einrichtungsfenster zurueck. start() laeuft je Konto nur einmal, bis
+     hier sagte der Connector deshalb „DealPilot einmal neu laden“. nachziehen() holt den Blob neu und wendet ihn an wie start()
+     im Zweig „Server gewinnt“: was der Connector gesetzt hat (mcp_gesetzt), gewinnt, ein vom Hub angelegter Blob wird
+     zusammengefuehrt. Nie ein Neuladen, nie eine Schleife. Gibt { geaendert, wert } zurueck, wert = der Blob vom Server
+     (onboarding.js liest daraus mcp_gesetzt und stand). Ohne Konto oder vor start() ruft es start() und liefert null. */
+  function nachziehen() {
+    var s = ls();
+    if (!s || !window.Auth || typeof Auth.apiCall !== 'function') return Promise.resolve({ geaendert: false, wert: null });
+    var sess = null;
+    try { sess = Auth.getSession && Auth.getSession(); } catch (e) { sess = null; }
+    if (!sess || !sess.userId) return Promise.resolve({ geaendert: false, wert: null });
+    if (!aktiv || String(sess.userId) !== uid) { try { start(); } catch (e) {} }
+    var fuer = String(sess.userId);
+    return Auth.apiCall('/user-settings/' + SCHLUESSEL).then(function (r) {
+      var wert = (r && r.wert && typeof r.wert === 'object') ? r.wert : null;
+      if (uid !== fuer || !wert || !wert.keys || typeof wert.keys !== 'object') return { geaendert: false, wert: wert };
+      var lokal = stand();
+      var ziel = wert.flow_angelegt ? zusammenfuehren(wert, lokal) : (function () {
+        var o = {};
+        KEYS.forEach(function (k) { if (wert.keys[k] != null) o[k] = wert.keys[k]; else if (NACHZUG.indexOf(k) >= 0 && lokal[k] != null) o[k] = lokal[k]; });
+        return o;
+      })();
+      clearTimeout(timer);   /* ein noch wartendes Hochladen des alten Browserstands darf den Server nicht zurueckdrehen */
+      zuletzt = ziel;
+      bereit = true;
+      _set.call(s, LS_NUTZER, uid);
+      if (gleich(ziel, lokal)) return { geaendert: false, wert: wert };
+      setzen(ziel);
+      detailgradAnwenden(lokal.dp_detailgrad_zuletzt, ziel.dp_detailgrad_zuletzt);
+      try { window.dispatchEvent(new CustomEvent('dp:vorgaben-nachgezogen', { detail: { quelle: 'konto' } })); } catch (e) {}
+      return { geaendert: true, wert: wert };
+    }, function () { return { geaendert: false, wert: null }; });
+  }
+
+  window.DpVorgabenSync = { start: start, nachziehen: nachziehen /* v7610 */, KEYS: KEYS, NACHZUG: NACHZUG /* v6550 */, stand: stand, zusammenfuehren: zusammenfuehren /* v3292 */ };
   try { start(); } catch (e) {}
   /* Nach einer Anmeldung ohne Neuladen (Login-Fenster) kommt der Plan nach. */
   window.addEventListener('dp:plan-ready', function () { try { start(); } catch (e) {} });
