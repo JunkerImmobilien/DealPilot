@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- v6 Werkbank: wb6.html?i=<1..6>&f=li|feed|story. Zahlen ausschliesslich aus daten/score-bestand.json
+     (score_detail, Staging 12.12.2026, Demo-Mehrfamilienhaus), hier als Konstante eingetragen. -->
+<link rel="stylesheet" href="file:///E:/DealPilot/repo/frontend/fonts/dp-fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ob:#050505;--gold:#C9A84C;--goldt:#a8862a;--gruen:#3FA56C;--creme:#FDFCFA;--tx:#1b1a18;--mu:#5f5a51;--li:#e6e0d2}
+html,body{background:#fff;color:var(--tx);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#c{position:relative;overflow:hidden;background:var(--creme)}
+.abs{position:absolute}
+.logo{display:block}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.02;color:var(--ob)}
+h1 em{font-style:normal;color:var(--goldt)}
+.foto{position:absolute;background-size:cover;background-position:center}
+/* Schritte */
+.st{display:flex;gap:0;background:#fff;border:1.5px solid var(--li);border-radius:18px;overflow:hidden}
+.st .s{flex:1;display:flex;gap:14px;align-items:flex-start;padding:var(--pad)}
+.st.h .s+.s{border-left:1.5px solid var(--li)}
+.st.v{flex-direction:column}
+.st.v .s+.s{border-top:1.5px solid var(--li)}
+.st .n{flex:0 0 var(--nd);width:var(--nd);height:var(--nd);border-radius:50%;background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#050505;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:calc(var(--nd)*.5)}
+.st b{display:block;font-family:'Space Grotesk';font-weight:700;color:var(--ob);font-size:var(--ts);line-height:1.1}
+.st i{display:block;font-style:normal;color:var(--mu);font-size:var(--tx2);line-height:1.3;margin-top:5px}
+/* Verbinden */
+.vb .t{font-family:'Space Grotesk';font-weight:700;color:var(--ob);letter-spacing:-.015em;line-height:1.12}
+.vb .lg{display:flex;align-items:center;gap:18px}
+.vb .oa{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk';font-weight:600;color:#000}
+.vb .sep{width:1.5px;background:#cfc8b8}
+.cta{font-family:'JetBrains Mono',monospace;color:var(--ob)}
+.cta b{border-bottom:3px solid var(--gold)}
+.klein{color:#8b867c;line-height:1.35}
+/* Score-Karte */
+.kar{background:#fff;border:1.5px solid var(--li);border-radius:20px;box-shadow:0 22px 48px rgba(20,18,12,.14);overflow:hidden}
+.kar .ges{display:flex;justify-content:space-between;align-items:center;background:var(--ob);color:#fff;padding:16px 24px}
+.kar .ges .l{font-family:'JetBrains Mono';font-size:13px;letter-spacing:.12em;color:#bdb6a3;text-transform:uppercase}
+.kar .ges .w{font-family:'Space Grotesk';font-weight:700;font-size:36px;line-height:1.05;margin-top:2px}
+.kar .ges .w span{font-family:'JetBrains Mono';font-weight:500;font-size:18px;color:#cfc8b8;margin-left:10px}
+.stempel{font-family:'JetBrains Mono';font-size:14px;letter-spacing:.06em;text-transform:uppercase;border:2px solid #3FA56C;color:#5cc489;background:#0f1a13;border-radius:8px;padding:7px 12px;white-space:nowrap}
+.kar .zw{display:grid;grid-template-columns:1fr 1fr}
+.kar .sp{padding:18px 24px 20px}
+.kar .sp+.sp{border-left:1.5px solid var(--li)}
+.kar .kopf{display:flex;gap:16px;align-items:center}
+.kar .nm{font-family:'Space Grotesk';font-weight:700;font-size:22px;color:var(--ob);line-height:1.1}
+.pill{display:inline-block;font-family:'JetBrains Mono';font-weight:600;font-size:14px;letter-spacing:.08em;border-radius:20px;padding:3px 12px;margin-top:7px}
+.gr{margin-top:14px}
+.gr .z{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:600}
+.gr .z .p{font-family:'JetBrains Mono';font-size:16px;font-weight:600;text-align:right}
+.bar{height:10px;border-radius:6px;background:#eee9dd;margin-top:6px;overflow:hidden}
+.bar>div{height:100%;border-radius:6px}
+.kz{margin-top:7px;display:grid;grid-template-columns:1fr auto auto;column-gap:14px;row-gap:3px;font-size:15px;color:#46423b}
+.kz .v,.kz .q{font-family:'JetBrains Mono';text-align:right}
+.kz .v{color:#2c2a26}.kz .q{color:#7c776d;min-width:58px}
+/* Telefon */
+.tel{position:absolute;border-radius:50px;background:#111;padding:12px;box-shadow:0 30px 60px rgba(10,10,10,.28)}
+.tel .scr{width:100%;height:100%;border-radius:39px;overflow:hidden;background:#fff}
+.tel .scr img{width:100%;display:block}
+.tel .kam{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:92px;height:24px;border-radius:12px;background:#111}
+</style></head><body><div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search),I=+P.get('i')||1,F=P.get('f')||'li';
+const W={li:1200,feed:1080,story:1080}[F],H={li:627,feed:1350,story:1920}[F];
+const c=document.getElementById('c');c.style.width=W+'px';c.style.height=H+'px';
+const LOGO='file:///E:/DealPilot/repo/design/logo/neu/dealpilot-logo-rahmen.svg';
+const FOTO=x=>`url(ki/foto-${x}.jpg)`;
+function stufe(p){return p>=85?['Sehr gut','#3FA56C']:p>=70?['Gut','#3FA56C']:p>=50?['Solide','#C9A84C']:p>=35?['Schwach','#B8625C']:['Kritisch','#B8625C']}
+const S={gesamt:77,
+ inv:{p:74,gr:[
+  ['Objektrendite',88,[['Bruttorendite','8,02 %',90],['Nettorendite','5,5 %',87]]],
+  ['Risiko & Zustand',82,[['Leerstand','2 %',100],['Instandhaltung','9,24 %',94],['Bausubstanz','gut',85],['Energieklasse','C',80],['Mietausfall-Risiko','niedrig',80],['Ausstattung','3,06 von 5',51]]],
+  ['Lage & Markt',72,[['Ist-/Marktmiete','100,29 %',69],['Mietwachstum p.a.','1,5 %',60],['Bevölkerung','wachsend',80],['Nachfrage','stark',80],['Mikrolage','gut',80]]],
+  ['Potenzial & Preis',55,[['Mietsteigerung','−0,29 %',31],['Faktor zum Markt','0,99',66],['Wertsteigerung','mittel',60],['Entwicklung','eine starke',80]]]]},
+ fin:{p:85,gr:[
+  ['Kapitaldienst & Beleihung',91,[['DSCR','1,41',100],['Beleihungsauslauf','77,84 %',95],['Zinssatz','3,65 %',81],['Tilgung','2 %',100],['Eigenkapitalbedarf','32,31 %',53]]],
+  ['Cashflow & EK-Rendite',76,[['Cashflow im Monat','1.553 €',100],['EK-Rendite nach Steuer','6,66 %',45]]]]}};
+function ring(p,d){const sw=d*.1,r=d/2-sw/2-1,u=2*Math.PI*r,col=stufe(p)[1];
+ return `<svg width="${d}" height="${d}" style="flex:0 0 ${d}px"><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="#eee9dd" stroke-width="${sw}"/><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${u*p/100} ${u}" transform="rotate(-90 ${d/2} ${d/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Space Grotesk" font-weight="700" font-size="${d*.36}" fill="#050505">${p}</text></svg>`}
+function spalte(name,o,mode,rd){const s=stufe(o.p);
+ let h=`<div class="sp"><div class="kopf">${ring(o.p,rd)}<div><div class="nm">${name}</div><span class="pill" style="color:${s[1]==='#3FA56C'?'#2f8a57':s[1]};background:${s[1]}22">${s[0].toUpperCase()}</span></div></div>`;
+ if(mode!=='ringe')for(const g of o.gr){const t=stufe(g[1]);
+  h+=`<div class="gr"><div class="z"><span>${g[0]}</span><span class="p" style="color:${t[1]==='#3FA56C'?'#2f8a57':'#a8862a'}">${g[1]} · ${t[0]}</span></div><div class="bar"><div style="width:${g[1]}%;background:${t[1]}"></div></div>`;
+  if(mode==='voll')h+=`<div class="kz">${g[2].map(k=>`<span>${k[0]}</span><span class="v">${k[1]}</span><span class="q">${k[2]} P.</span>`).join('')}</div>`;
+  h+='</div>'}
+ return h+'</div>'}
+function karte(mode,w,zoom,rd){const g=stufe(S.gesamt);
+ return `<div class="kar" style="width:${w}px;zoom:${zoom}"><div class="ges"><div><div class="l">Gesamturteil · Mehrfamilienhaus</div><div class="w">${g[0]}<span>${S.gesamt} / 100</span></div></div><div class="stempel">Freigabe mit Hinweisen</div></div><div class="zw">${spalte('Investment-Score',S.inv,mode,rd)}${spalte('Finanzierungs-Score',S.fin,mode,rd)}</div></div>`}
+const SCHR=[['Registrieren','Konto anlegen auf dealpilot.immo und vier Wochen testen'],['Verbinden','mit ChatGPT oder Claude, ab Paket Investor und im Test'],['Weiter wie gewohnt','Unterlagen hochladen, du bekommst beide Scores']];
+function schritte(dir,ts,tx,nd,pad){return `<div class="st ${dir}" style="--ts:${ts}px;--tx2:${tx}px;--nd:${nd}px;--pad:${pad}">${SCHR.map((s,i)=>`<div class="s"><span class="n">${i+1}</span><div><b>${s[0]}</b><i>${s[1]}</i></div></div>`).join('')}</div>`}
+function verb(fs,lh,stack){const lg=`<div class="lg" style="${stack?'margin-top:14px':''}"><span class="oa" style="font-size:${lh*.85}px"><img src="marken/openai-schwarz.svg" style="height:${lh}px">ChatGPT</span><span class="sep" style="height:${lh}px"></span><img src="marken/claude-dunkel.svg" style="height:${lh*.92}px"></div>`;
+ return `<div class="vb" style="${stack?'':'display:flex;align-items:center;justify-content:space-between;gap:20px'}"><div class="t" style="font-size:${fs}px">DealPilot jetzt mit ChatGPT und Claude verbinden.</div>${lg}</div>`}
+const KLEIN=fs=>`<div class="klein" style="font-size:${fs}px">Beispielobjekt. Indikative Werte, kein Gutachten. Claude und ChatGPT sind Marken ihrer Anbieter. Keine Partnerschaft.</div>`;
+const CTA=fs=>`<div class="cta" style="font-size:${fs}px">Jetzt testen auf <b>dealpilot.immo</b></div>`;
+const A=(x,y,w,inner)=>`<div class="abs" style="left:${x}px;top:${y}px;${w?`width:${w}px`:''}">${inner}</div>`;
+const LG=(x,y,hh)=>A(x,y,null,`<img class="logo" src="${LOGO}" style="height:${hh}px">`);
+let h='';
+const T={1:['Unterlagen hochladen.','Zwei Scores zurück.','DealPilot wertet die Unterlagen deines Mehrfamilienhauses aus und bewertet es zweimal: als Investment und als Finanzierung.','b'],
+ 3:['Deine Unterlagen. Dein Chat.','Zwei Scores.','Lade Exposé und Mietverträge im Chat hoch. DealPilot liefert Investment-Score und Finanzierungs-Score direkt dorthin.','c']};
+if(F==='li'){
+ if(I!==2){const t=T[I];
+  h+=`<div class="foto" style="left:640px;top:0;width:560px;height:${H}px;background-image:${FOTO(t[3])}"></div>`;
+  h+=LG(48,26,60);
+  h+=A(48,104,580,`<h1 style="font-size:44px">${t[0]}<br><em>${t[1]}</em></h1>`);
+  h+=A(48,222,560,schritte('v',18,13.5,34,'8px 14px'));
+  h+=A(48,428,580,verb(24,24,false));
+  h+=A(48,505,580,CTA(15))+A(48,578,580,KLEIN(10.5));
+  h+=A(664,236,720,karte('kat',720,.72,84));
+ } else {
+  h+=`<div class="foto" style="left:0;top:0;width:140px;height:${H}px;background-image:${FOTO('d')}"></div>`;
+  h+=LG(166,26,56);
+  h+=A(166,98,430,`<h1 style="font-size:34px">Investment und Finanzierung.<br><em>Jede Bewertung offen.</em></h1>`);
+  h+=A(166,214,430,schritte('v',17,12.5,32,'8px 12px'));
+  h+=A(166,440,430,verb(20,20,true));
+  h+=A(166,546,430,CTA(14))+A(166,580,430,KLEIN(10));
+  h+=A(620,14,800,karte('voll',800,.7,80));
+ }
+} else {
+ const st=F==='story';
+ if(I===4){
+  const o=st?260:0;
+  h+=`<div class="foto" style="left:0;top:0;width:${W}px;height:${420+o}px;background-image:${FOTO('a')};background-position:center 62%"></div>`;
+  h+=LG(48,st?150:40,72);
+  h+=A(90,250+o,1125,karte('kat',1125,.8,110));
+  h+=A(60,(st?680:620)+o,960,`<h1 style="font-size:${st?76:64}px">Vor dem Kauf.<br><em>Zwei klare Scores.</em></h1>`);
+  if(st){h+=A(60,1110,960,schritte('v',36,25,64,'22px 26px'));h+=A(60,1520,960,verb(44,40,true));h+=A(60,1700,960,CTA(24))+A(60,1750,960,KLEIN(15));}
+  else{h+=A(60,790,960,schritte('v',30,22,52,'14px 20px'));h+=A(60,1104,960,verb(32,30,false));h+=A(60,1236,960,CTA(22))+A(60,1300,960,KLEIN(14));}
+ } else if(I===5){
+  h+=`<div class="foto" style="left:0;top:0;width:${W}px;height:170px;background-image:${FOTO('e')};background-position:center 55%"></div>`;
+  h+=LG(48,24,64);
+  h+=A(60,196,960,`<h1 style="font-size:56px">Zwei Scores.<br><em>Jede Teilbewertung sichtbar.</em></h1>`);
+  h+=A(40,345,1050,karte('voll',1050,.95,96));
+  h+=A(60,1172,960,verb(30,28,false));
+  h+=A(60,1250,960,CTA(20))+A(60,1300,960,KLEIN(14));
+ } else {
+  h+=`<div class="foto" style="left:0;top:0;width:${W}px;height:520px;background-image:${FOTO('f')};background-position:center 65%"></div>`;
+  h+=LG(48,40,72);
+  h+=`<div class="tel" style="left:612px;top:250px;width:420px;height:880px"><div class="kam"></div><div class="scr"><img src="ansichten/score-bestand.png"></div></div>`;
+  h+=A(60,552,520,`<h1 style="font-size:58px">Die ganze Auswertung<br><em>auf deinem Handy.</em></h1>`);
+  h+=A(60,770,520,schritte('v',30,22,52,'16px 18px'));
+  h+=A(60,1168,960,verb(30,28,false));
+  h+=A(60,1250,960,CTA(20))+A(60,1300,960,KLEIN(14));
+ }
+}
+c.innerHTML=h;
+</script></body></html>
