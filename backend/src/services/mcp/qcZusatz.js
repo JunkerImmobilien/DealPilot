@@ -33,9 +33,11 @@ async function kuechenZuschlag(ctx, a) {
     baujahr: zahl(a.baujahr) || undefined, wohnflaeche: zahl(a.wohnflaeche) || undefined, objektart: a.objektart || undefined };
   let s0 = null;
   try { s0 = await MS.mietspiegel(ctx, basis); } catch (e) { s0 = null; }
-  const zu = s0 && s0.auswahl && (s0.auswahl.zu_abschlaege || []).find((x) => /k(ü|ue)che/i.test(x.merkmal + ' ' + (x.label || '')));
+  /* Regressions-Mietspiegel (z. B. Oldenburg) führen die Küche nicht in auswahl.zu_abschlaege, rechnen das Merkmal aber mit:
+     gemessen 12.12.2026 auf Staging 487,50 → 514,15 €. Maßstab ist deshalb der Unterschied beider Rechnungen, nicht die Liste. */
+  const zu = (s0 && s0.auswahl && (s0.auswahl.zu_abschlaege || []).find((x) => /k(ü|ue)che/i.test(x.merkmal + ' ' + (x.label || '')))) || { merkmal: 'einbaukueche', label: 'Einbauküche' };
   const w0 = s0 && s0.wohnungen && s0.wohnungen[0] && s0.wohnungen[0].ortsuebliche_vergleichsmiete;
-  if (!zu || !w0 || w0.eur_monat == null) return null;
+  if (!w0 || w0.eur_monat == null) return null;
   let s1 = null;
   try { s1 = await MS.mietspiegel(ctx, Object.assign({}, basis, { merkmale: [zu.merkmal] })); } catch (e) { s1 = null; }
   const w1 = s1 && s1.wohnungen && s1.wohnungen[0] && s1.wohnungen[0].ortsuebliche_vergleichsmiete;

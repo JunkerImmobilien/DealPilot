@@ -49,8 +49,8 @@ const Z_ = require(B('services/mcp/qcZusatz.js'));
 /* Mietspiegel nachgebaut: Basis 7,00 €/m², mit Einbauküche +5 % (frei nutzbarer Mietspiegel) */
 let msMitKueche = true;
 Z_._setzeMietspiegel(async (ctx, q) => {
-  const qm = 7 * ((q.merkmale || []).includes('einbaukueche') ? 1.05 : 1), wfl = q.wohnflaeche || 65;
-  return { ok: true, auswahl: { zu_abschlaege: msMitKueche ? [{ merkmal: 'einbaukueche', label: 'komplette Einbauküche', art: '%', wert: 5 }] : [] },
+  const qm = 7 * (msMitKueche && (q.merkmale || []).includes('einbaukueche') ? 1.05 : 1), wfl = q.wohnflaeche || 65;
+  return { ok: true, auswahl: { zu_abschlaege: [] },   /* wie ein Regressions-Mietspiegel: Küche nicht in der Liste, aber gerechnet */
     wohnungen: [{ ortsuebliche_vergleichsmiete: { eur_qm: qm, eur_monat: Math.round(qm * wfl * 100) / 100 } }] };
 });
 const F = REF.faelle[0].inputs;
@@ -107,7 +107,7 @@ let gp = 0, gpRot = 0;
 const gegen = async (name, fn, rueck) => { gp++; fn(); const g = await pruefen(true); rueck(); if (g.some((b) => !b)) gpRot++; else console.log('  ROT Gegenprobe blieb grün: ' + name); };
 const orig = Z_.zusatz;
 await gegen('Mietspiegel ohne Küche, trotzdem Betrag', () => { Z_._setzeMietspiegel(async () => ({ auswahl: { zu_abschlaege: [] }, wohnungen: [{ ortsuebliche_vergleichsmiete: { eur_monat: 500 } }] })); }, () => {});
-Z_._setzeMietspiegel(async (ctx, q) => { const qm = 7 * ((q.merkmale || []).includes('einbaukueche') ? 1.05 : 1), wfl = q.wohnflaeche || 65;
+Z_._setzeMietspiegel(async (ctx, q) => { const qm = 7 * (msMitKueche && (q.merkmale || []).includes('einbaukueche') ? 1.05 : 1), wfl = q.wohnflaeche || 65;
   return { ok: true, auswahl: { zu_abschlaege: msMitKueche ? [{ merkmal: 'einbaukueche', label: 'komplette Einbauküche' }] : [] }, wohnungen: [{ ortsuebliche_vergleichsmiete: { eur_qm: qm, eur_monat: Math.round(qm * wfl * 100) / 100 } }] }; });
 await gegen('Küchenzuschlag 10 % statt 5 %', () => { Z_._setzeMietspiegel(async (ctx, q) => ({ auswahl: { zu_abschlaege: [{ merkmal: 'einbaukueche', label: 'x' }] },
   wohnungen: [{ ortsuebliche_vergleichsmiete: { eur_monat: 7 * ((q.merkmale || []).length ? 1.1 : 1) * 65 } }] })); }, () => {});
