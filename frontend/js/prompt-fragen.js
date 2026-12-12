@@ -33,7 +33,7 @@
   var W = typeof window !== 'undefined' ? window : this;
 
   var D = {
-    VERSION: 'v7670',
+    VERSION: 'v7720',
     ZIEL_RUECKFALL: 6,   /* Prozent brutto, wie ZIEL_BMR_RUECKFALL in qc-heuristik.js */
     START: 'Zeig mir, was ich mit {marke} fragen kann.',
     GRUPPEN: [
@@ -87,6 +87,14 @@
           'Was gibt es Neues in meinen ImmoMetrica-Suchaufträgen? Zeig mir die neuen Angebote und die Preissenkungen mit Kaufpreis, Fläche und Bruttorendite.',
           'Welche drei passen am besten zu meiner Zielrendite von {ziel} Prozent brutto?',
           'Übernimm ein Angebot erst nach meinem Ja als neues Objekt.'] },
+      /* v7720 · Marcel 12.12.2026: „relativ viele Objekte im Ankauf schnell bewerten … Links reingeben … im Chrome offen … in einer Tabelle,
+         ankreuzen, welche angefragt werden … ohne Straße den Ortsteil oder Ortskern“ (akquise_grobeinschaetzung, akquise_anfragen, akquise_pipeline) */
+      { id: 'akquise', g: 'ankauf', b: 'Links, Anzeigentexte oder offene Tabs', kosten: 'kostenlos', t: 'Viele Anzeigen auf einmal einschätzen', k: 'Bis zu 10 Anzeigen in einer Tabelle mit Score, Zielkaufpreis und Cashflow. Ankreuzen, anfragen, alles landet in deiner Akquise-Liste.',
+        werkzeuge: ['akquise_grobeinschaetzung', 'akquise_anfragen', 'akquise_vormerken', 'akquise_pipeline'],
+        zeilen: [
+          'Schätz mir diese Anzeigen grob ein: [Links einfügen oder Anzeigentexte]. Mit der Chrome-Erweiterung kannst du auch meine offenen Tabs lesen.',
+          'Fehlt die Straße, nimm den Ortsteil bzw. den Ortskern und sag mir das dazu.',
+          'Zeig mir alles in einer Tabelle mit Score, Zielkaufpreis und Cashflow. Welche ich anfrage, kreuze ich an. Anfragen gehen erst nach meinem Ja raus.'] },
       { id: 'markt', g: 'ankauf', b: 'eine Adresse', kosten: 'kostenlos', t: 'Markt und Lage', k: 'Kauf- und Mietpreise je m², Vergleichsmiete und Lage für eine Adresse, kostenlos.',
         werkzeuge: ['wohnung_bewerten', 'mietspiegel', 'marktmiete', 'marktbericht_preis'],
         zeilen: [

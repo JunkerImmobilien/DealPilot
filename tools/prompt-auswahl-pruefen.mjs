@@ -31,7 +31,7 @@ const lesen = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const DATEI = { pa: 'frontend/js/prompt-auswahl.js', pf: 'frontend/js/prompt-fragen.js', fa: 'backend/src/services/mcp/fragenAuswahl.js',
   ui: 'backend/src/services/mcp/ui/start.html', er: 'backend/src/services/mcp/einrichtung.js' };
 /* v7670 · nach Gruppen, mit geführter Eingabe, Marktbericht-Stufe und ImmoMetrica (Marcel 12.12.2026) */
-const REIHE = ['quickcheck', 'unterlagen', 'gefuehrt', 'marktbericht', 'immometrica', 'markt', 'portfolio', 'mietpotenzial', 'cashflow', 'sollist', 'jahresabgleich', 'steuer'];
+const REIHE = ['quickcheck', 'unterlagen', 'gefuehrt', 'marktbericht', 'immometrica', 'akquise', 'markt', 'portfolio', 'mietpotenzial', 'cashflow', 'sollist', 'jahresabgleich', 'steuer'];
 const PFLICHT = { quickcheck: ['quickcheck_gefuehrt', 'quickcheck_auswertung', 'schnellcheck'], jahresabgleich: ['jahresabgleich_gefuehrt'], sollist: ['soll_ist_lesen'],
   steuer: ['objekt_steuer', 'steuer_je_jahr', 'steuer_checkliste'], markt: ['wohnung_bewerten', 'mietspiegel', 'marktmiete'] };
 
