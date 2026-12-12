@@ -149,12 +149,19 @@ function uebersetzen(d) {
 
   const G = module_();
   const MM = G.JunkerRND_Massnahmen;
-  const roh = MM.roh(mod, anteil, K.MOD_ELEMENTS);
-  const punkte = MM.punkte(mod, anteil, K.MOD_ELEMENTS);
+  /* v7550 · Marcel 12.12.2026 („ja machen wir so“): mit der Bauteilanalyse zaehlt der Umfang
+     („teilweise“ usw.) nur noch EINMAL, bei den Bauteilen. Die Punkte nach Anlage 2 richten sich
+     dann nur nach dem Zeitraum (Umfang „ganz“), ausser beim Grundriss, der in der Bauteilanalyse
+     nicht vorkommt. Gemessen an Testanfrage 26R0052 (EFH 1968, alles „teilweise“): doppelt
+     abgezogen 19,1 J., einmal 23,5 J., Partner-Ersteinschaetzung 22–26. Mit 'gewerke' wie bisher. */
+  const anteilPunkte = {};
+  Object.keys(anteil).forEach((id) => { anteilPunkte[id] = (tv === 'bauteilanalyse' && id !== 'grundriss') ? 'ganz' : anteil[id]; });
+  const roh = MM.roh(mod, anteilPunkte, K.MOD_ELEMENTS);
+  const punkte = MM.punkte(mod, anteilPunkte, K.MOD_ELEMENTS);
   const teil = {};
   K.MOD_ELEMENTS.forEach((m) => {
-    teil[m.id] = { zeitraum: mod[m.id], umfang: anteil[m.id], hoechst: m.max,
-      punkte: Math.round(m.max * MM.zeitFaktor(mod[m.id]) * MM.anteilFaktor(anteil[m.id]) * 100) / 100 };
+    teil[m.id] = { zeitraum: mod[m.id], umfang: anteil[m.id], umfang_in_punkten: anteilPunkte[m.id], hoechst: m.max,
+      punkte: Math.round(m.max * MM.zeitFaktor(mod[m.id]) * MM.anteilFaktor(anteilPunkte[m.id]) * 100) / 100 };
   });
 
   /* Zustand ableiten, wenn nicht mitgeschickt. Die Homepage-Ableitung kennt drei Stufen; uebersetzt in

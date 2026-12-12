@@ -53,7 +53,7 @@ console.log('\nA · Rechnung');
     Object.values(ohne.eingabe_verwendet.gewerkeBewertung).every((v) => ['veraltet', 'standard', 'erneuert'].includes(v)));
 
   const p1 = S.rechnen({ baujahr: 1980, stichtag: '2026-10-15', objektart: 'mfh', bauteile: { dach: { zeitraum: 'unter5', umfang: 'ganz' } } }).body.modernisierungspunkte;
-  const p2 = S.rechnen({ baujahr: 1980, stichtag: '2026-10-15', objektart: 'mfh', bauteile: { dach: { zeitraum: 'unter5', umfang: 'teilweise' } } }).body.modernisierungspunkte;
+  const p2 = S.rechnen({ baujahr: 1980, stichtag: '2026-10-15', objektart: 'mfh', bauteile: { dach: { zeitraum: 'unter5', umfang: 'teilweise' } }, technik_verfahren: 'gewerke' }).body.modernisierungspunkte; /* v7550: Umfang in den Punkten nur noch mit Gewerke-Stufen (Marcel 12.12.2026), Teil F */
   pruef('Dach ganz unter 5 J. = 4 Punkte', p1.gesamt === 4, p1.gesamt);
   pruef('Umfang teilweise halbiert (2)', p2.gesamt === 2 && p2.je_bauteil.dach.punkte === 2, p2.gesamt);
   const pu = S.rechnen({ baujahr: 1980, stichtag: '2026-10-15', objektart: 'mfh', bauteile: { dach: { zeitraum: 'unbekannt' }, aussenwand: { zeitraum: 'unbekannt' } } }).body.modernisierungspunkte;
@@ -177,6 +177,25 @@ console.log('\nE · Kernsanierung beim Mittelwert (v7520)');
   pruef('Leitwert in der Partner-Spanne 42–46', e && e.final_rnd >= 42 && e.final_rnd <= 46, e && e.final_rnd);
   const g = S.rechnen(Object.assign({}, ein, { technik_verfahren: 'gewerke' })), ge = g.body && g.body.ergebnis;
   pruef('Gegenprobe: ohne Mittelwert fuehrt bei Kernsanierung weiter Anlage 2', ge && ge.verfahren === 'punktraster' && ge.final_rnd > 50, ge && (ge.verfahren + ' ' + ge.final_rnd));
+}
+
+/* v7550 · Umfang zaehlt mit der Bauteilanalyse nur einmal, bei den Bauteilen (Marcel 12.12.2026 „ja machen wir so“).
+   Fall wie Testanfrage 26R0052 (EFH 1968, alles „teilweise“, Partner 22–26). */
+console.log('\nF · Umfang nur bei den Bauteilen (v7550)');
+{
+  const z = { dach: '10bis15', aussenwand: 'keine', fenster: '5bis10', heizung: '5bis10', innenausbau: 'ueber20', baeder: '15bis20', leitungen: 'ueber20', grundriss: 'keine' };
+  const bt = (u) => Object.fromEntries(Object.entries(z).map(([k, v]) => [k, { zeitraum: v, umfang: u }]));
+  const ein = (u, extra) => Object.assign({ baujahr: 1968, stichtag: '2026-12-11', objektart: 'efh', bauteile: bt(u) }, extra || {});
+  const T = S.uebersetzen(ein('teilweise')), G = S.uebersetzen(ein('ganz'));
+  pruef('Punkte bei „teilweise“ = Punkte bei „ganz“ (Umfang nicht in Anlage 2)', T.punkte.gesamt === G.punkte.gesamt, T.punkte.gesamt + ' = ' + G.punkte.gesamt);
+  const rt = S.rechnen(ein('teilweise')).body, rg = S.rechnen(ein('ganz')).body;
+  pruef('Bauteile ziehen den Umfang weiter ab (Technik teilweise < ganz)', rt.ergebnis.verfahren_einzeln.technisch < rg.ergebnis.verfahren_einzeln.technisch, rt.ergebnis.verfahren_einzeln.technisch + ' < ' + rg.ergebnis.verfahren_einzeln.technisch);
+  pruef('Leitwert in der Partner-Spanne 22–26', rt.ergebnis.final_rnd >= 22 && rt.ergebnis.final_rnd <= 26, rt.ergebnis.final_rnd);
+  const tw = S.uebersetzen(ein('teilweise', { technik_verfahren: 'gewerke' })), gw = S.uebersetzen(ein('ganz', { technik_verfahren: 'gewerke' }));
+  pruef('Gegenprobe: mit Gewerke-Stufen zaehlt der Umfang in den Punkten wie bisher', tw.punkte.gesamt < gw.punkte.gesamt, tw.punkte.gesamt + ' < ' + gw.punkte.gesamt);
+  const gr = S.uebersetzen(Object.assign(ein('ganz'), { bauteile: Object.assign(bt('ganz'), { grundriss: { zeitraum: '5bis10', umfang: 'teilweise' } }) }));
+  const gg = S.uebersetzen(Object.assign(ein('ganz'), { bauteile: Object.assign(bt('ganz'), { grundriss: { zeitraum: '5bis10', umfang: 'ganz' } }) }));
+  pruef('Grundriss behaelt seinen Umfang in den Punkten', gr.punkte.gesamt < gg.punkte.gesamt, gr.punkte.gesamt + ' < ' + gg.punkte.gesamt);
 }
 
 console.log('\n' + (rot ? 'ROT: ' + rot + ' von ' + (rot + gruen) : 'RC=0 · ' + gruen + ' Punkte gruen'));
