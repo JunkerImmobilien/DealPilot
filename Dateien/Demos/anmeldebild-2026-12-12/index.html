@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anmeldebild · Demo 12.12.2026</title>
+<link rel="stylesheet" href="../../../frontend/fonts/dp-fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050505;color:#FDFCFA;font-family:Inter,sans-serif;padding:28px 32px 60px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:28px;letter-spacing:-.02em}
+h1 span{color:#C9A84C}
+.lead{color:rgba(253,252,250,.7);margin:8px 0 22px;max-width:980px;line-height:1.5;font-size:15px}
+.knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.knoepfe button{font:600 14px Inter,sans-serif;padding:10px 18px;border-radius:999px;border:1.5px solid rgba(201,168,76,.5);background:transparent;color:#FDFCFA;cursor:pointer}
+.knoepfe button.an{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#050505;border-color:transparent}
+.text{background:#121110;border:1px solid rgba(201,168,76,.25);border-radius:12px;padding:14px 18px;margin:8px 0 18px;line-height:1.5;font-size:14.5px;max-width:1440px;color:rgba(253,252,250,.85)}
+.text b{color:#E8CC7A}
+.reihe{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+figure{margin:0}
+figcaption{font:12px 'JetBrains Mono',monospace;letter-spacing:.08em;color:rgba(253,252,250,.55);margin-bottom:6px;text-transform:uppercase}
+figure img{display:block;border-radius:8px;border:1px solid rgba(255,255,255,.12);max-width:100%}
+.d img{width:1000px}.l img{width:720px}.h img{width:300px}
+.roh{margin-top:26px}
+.roh img{width:640px}
+.fuss{margin-top:30px;color:rgba(253,252,250,.5);font-size:12.5px;line-height:1.5;max-width:1100px}
+</style></head><body>
+<h1>Anmeldebild <span>neu</span> · drei Varianten</h1>
+<p class="lead">Jede Vorschau ist die echte Anmeldeseite von Staging (eigener Headless-Chrome, ausgeloggt), nur das Hintergrundbild und der Schleier sind ausgetauscht.
+Ab 1367 px Breite liegt die Karte rechts der Mitte, darunter mittig. Auf dem Handy deckt die Karte fast alles ab, dort zählen nur die Streifen oben und unten.</p>
+
+<div class="knoepfe" id="k">
+  <button data-v="vorher">Heute (v865)</button>
+  <button data-v="a" class="an">A · Hell, Haus bei Tag mit App</button>
+  <button data-v="b">B · Obsidian und Gold mit Satz</button>
+  <button data-v="c">C · Blaue Stunde, ohne Text</button>
+</div>
+<div class="text" id="t"></div>
+<div class="reihe">
+  <figure class="d"><figcaption>1440 × 900 (Karte rechts)</figcaption><img id="i1440"></figure>
+  <figure class="h"><figcaption>390 × 844 (Handy)</figcaption><img id="i390"></figure>
+  <figure class="l"><figcaption>1280 × 800 (Karte mittig)</figcaption><img id="i1280"></figure>
+</div>
+<div class="roh" id="roh"><figcaption>Das Bild selbst (1920 × 1080 und Handy 720 × 1560)</figcaption>
+  <div class="reihe"><figure><img id="rd"></figure><figure class="h"><img id="rh" style="width:200px"></figure></div></div>
+
+<p class="fuss">Hintergründe: KI-Bilder (Higgsfield), keine echten Gebäude. App-Ansicht in A: echte DealPilot-Ansicht aus Werbung v4 (Beispielobjekt, Investor Deal Score 72, Gut).
+Claude und ChatGPT sind Marken ihrer Anbieter. Keine Partnerschaft. Nichts davon ist in frontend/ eingebaut.</p>
+
+<script>
+const T={
+  vorher:'<b>Heute:</b> login-hero-v865.jpg aus August 2026 unter einem Schleier von 78 bis 86 % Schwarz. Zu sehen sind die alte Oberfläche „Junker Immobilien Kalkulation V6.0“, die alte Domain, „Jetzt vormerken“ und ein Gedankenstrich. Gemessen: Karte bei 1440 px auf x 725 bis 1065 und y 159 bis 741, bei 390 px auf 25 bis 365 und 111 bis 734.',
+  a:'<b>A · Hell und freundlich.</b> Ein helles Mehrfamilienhaus bei Tag, davor eine echte DealPilot-Ansicht (Bewertung mit Investor Deal Score 72, Gut, Investment-Score 68). Schleier fast weg (5 bis 22 %). Zeigt sofort, was die App macht, wirkt aber am stärksten wie Werbung, und die Ansicht altert mit der Oberfläche.',
+  b:'<b>B · Obsidian und Gold.</b> Gründerzeithaus im warmen Abendlicht, links tiefes Schwarz mit Wortmarke, „Immobilien mit Zahlen entscheiden.“, „Ankauf, Bestand und Steuer an einem Ort.“ und der Plakette „Funktioniert mit Claude | ChatGPT“. Passt am engsten zur dunklen Karte. Der Text steht im Bild, darum nur im sicheren Streifen links, damit er bei 1024 bis 1920 px nie unter der Karte liegt.',
+  c:'<b>C · Mein Vorschlag: zeitlos.</b> Ein ruhiges Mehrfamilienhaus zur blauen Stunde mit warm beleuchteten Fenstern, kein Text, keine Oberfläche. Altert nicht, wenn sich die App ändert, kein Markenzeichen im Bild (gut für Partnerkunden), und die warmen Fenster greifen das Gold der Karte auf. Schleier 15 bis 35 %.'
+};
+const B={vorher:['vorher-1440.png','vorher-390.png','vorher-1280.png','../../../frontend/assets/login-hero-v865.jpg',null],
+  a:['nachher-a-1440.png','nachher-a-390.png','nachher-a-1280.png','bilder/anmeldebild-a-desktop.jpg','bilder/anmeldebild-a-handy.jpg'],
+  b:['nachher-b-1440.png','nachher-b-390.png','nachher-b-1280.png','bilder/anmeldebild-b-desktop.jpg','bilder/anmeldebild-b-handy.jpg'],
+  c:['nachher-c-1440.png','nachher-c-390.png','nachher-c-1280.png','bilder/anmeldebild-c-desktop.jpg','bilder/anmeldebild-c-handy.jpg']};
+function zeig(v){
+  document.querySelectorAll('#k button').forEach(b=>b.classList.toggle('an',b.dataset.v===v));
+  document.getElementById('t').innerHTML=T[v];
+  const [d,h,l,rd,rh]=B[v];
+  document.getElementById('i1440').src='vorschau/'+d;
+  document.getElementById('i390').src='vorschau/'+h;
+  const il=document.getElementById('i1280'); il.parentNode.style.display=l?'':'none'; if(l) il.src='vorschau/'+l;
+  document.getElementById('rd').src=rd;
+  const r=document.getElementById('rh'); r.style.display=rh?'':'none'; if(rh) r.src=rh;
+}
+document.getElementById('k').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) zeig(b.dataset.v);});
+zeig('a');
+</script>
+</body></html>
