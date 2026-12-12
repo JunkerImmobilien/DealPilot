@@ -13,6 +13,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lies = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -190,7 +191,10 @@ console.log('D · gleiche Regel');
   ok(a.schl === b.schl && b.schl === c.schl && U.SCHLUESSEL.length === 5, 'D3 dieselben fuenf Schluessel');
   const dp2 = lies('frontend/landing/dp2.js');
   ok(/utm-weitergeben\.js\?v=v7630/.test(dp2), 'D4 dp2.js laedt utm-weitergeben.js (jede Seite mit dp2.js)');
-  const seiten = fs.readdirSync(path.join(ROOT, 'frontend/landing')).filter((f) => f.endsWith('.html'));
+  /* nur Seiten unter Versionskontrolle: auf dem Server liegen ungetrackte Demo-Seiten (demo-startseite-2.html …) */
+  let seiten;
+  try { seiten = execSync('git ls-files frontend/landing', { cwd: ROOT, encoding: 'utf8' }).split(/\r?\n/).filter((f) => /^frontend\/landing\/[^/]+\.html$/.test(f)).map((f) => f.slice(17)); }
+  catch (e) { seiten = fs.readdirSync(path.join(ROOT, 'frontend/landing')).filter((f) => f.endsWith('.html')); }
   const alt = seiten.filter((f) => /dp2\.js\?v=(?!v7630)/.test(lies('frontend/landing/' + f)));
   ok(alt.length === 0, 'D5 alle Landingpages laden dp2.js mit neuem Buster' + (alt.length ? ' (alt: ' + alt.join(', ') + ')' : ''));
 }
