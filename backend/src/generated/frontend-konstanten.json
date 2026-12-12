@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-12-12T12:17:28.323Z",
+ "erzeugt_am": "2026-12-12T12:53:49.019Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
@@ -16069,13 +16069,17 @@
      "t": "Quick-Check: Exposé grob einschätzen",
      "k": "Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé, in zwei Minuten.",
      "werkzeuge": [
-      "expose_text_einlesen",
       "quickcheck_gefuehrt",
+      "unterlagen_hochladen",
+      "expose_text_einlesen",
+      "immometrica_angebote",
       "quickcheck_auswertung",
-      "schnellcheck"
+      "schnellcheck",
+      "marktbericht_preis"
      ],
      "zeilen": [
-      "Mach mit mir einen Quick-Check für ein Angebot. Ich füge dir den Text des Exposés ein oder nenne dir die Zahlen.",
+      "Mach mit mir einen Quick-Check für ein Angebot. Frag mich zuerst, woher die Zahlen kommen: Exposé oder Unterlagen hochladen, Exposé-Text einfügen, ein Angebot aus ImmoMetrica oder ich gebe sie selbst ein.",
+      "Frag mich auch, ob ich danach einen Marktbericht will und welche Stufe.",
       "Frag mich nach den Angaben, die fehlen, statt sie zu schätzen.",
       "Gib mir Score, Urteil, den Zielkaufpreis für {ziel} Prozent brutto und die Verhandlungsspanne.",
       "Leg das Objekt erst nach meinem Ja an."
@@ -16347,7 +16351,7 @@
   }
  },
  "inhalt": {
-  "prompt_fragen": "e13b1a8960525385",
+  "prompt_fragen": "8effb7ccfdde607f",
   "hilfe_gesamt": "6d0433cdb056f6a6",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",

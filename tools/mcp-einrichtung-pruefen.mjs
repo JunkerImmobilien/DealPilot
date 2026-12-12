@@ -355,7 +355,12 @@ const FIX = {};   /* gestellte Daten für G, aus den echten Werkzeugen */
 
   /* ══ D · Quick-Check geführt == quickcheck_auswertung == App ══ */
   console.log('D · Quick-Check geführt');
-  const q1 = SC(await ruf(UA, 'quickcheck_gefuehrt', {}));
+  const q0 = SC(await ruf(UA, 'quickcheck_gefuehrt', {}));
+  ok(q0.art === 'qc_gefuehrt' && q0.wahl === 'weg' && q0.wege.map((w) => w.id).join() === 'hochladen,text,immometrica,formular'
+    && q0.marktbericht.stufen.map((m) => m.id).join() === 'ohne,1,2,3,spaeter' && !/\d\s*€|Euro/.test(JSON.stringify(q0.marktbericht)) && !q0.schritt,
+    'v7680 ohne Angaben: erst die Wahl (hochladen, Exposé-Text, ImmoMetrica, selbst) und die Stufe des Marktberichts, kein Formular, kein Preis');
+  ok(q0.marktbericht.stufen.filter((m) => /Stufe/.test(m.titel)).every((m) => /erst nach meinem Ja/.test(m.zusatz)), 'v7680 jede Stufe: Preis vorher, Abruf erst nach Ja');
+  const q1 = SC(await ruf(UA, 'quickcheck_gefuehrt', { weg: 'formular' }));
   ok(q1.art === 'qc_gefuehrt' && q1.schritte.length === 6 && q1.schritt.id === 'kaufpreis' && q1.fortschritt.fertig === 0, 'ohne Angaben: sechs Schritte, erster Kaufpreis, nichts gerechnet');
   FIX.qc_schritt = q1;
   const reihe = QC.pflichtPruefen({}).map((f) => f.feld);

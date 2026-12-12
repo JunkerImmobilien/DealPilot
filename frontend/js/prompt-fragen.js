@@ -52,9 +52,10 @@
        Steuer (Jahresabgleich, Steuer). Mieterhöhung und Rangliste fallen weg. */
     FRAGEN: [
       { id: 'quickcheck', g: 'ankauf', b: 'Exposé-Text oder die Zahlen', kosten: 'kostenlos', t: 'Quick-Check: Exposé grob einschätzen', k: 'Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé, in zwei Minuten.',
-        werkzeuge: ['expose_text_einlesen', 'quickcheck_gefuehrt', 'quickcheck_auswertung', 'schnellcheck'],
+        werkzeuge: ['quickcheck_gefuehrt', 'unterlagen_hochladen', 'expose_text_einlesen', 'immometrica_angebote', 'quickcheck_auswertung', 'schnellcheck', 'marktbericht_preis'],
         zeilen: [
-          'Mach mit mir einen Quick-Check für ein Angebot. Ich füge dir den Text des Exposés ein oder nenne dir die Zahlen.',
+          'Mach mit mir einen Quick-Check für ein Angebot. Frag mich zuerst, woher die Zahlen kommen: Exposé oder Unterlagen hochladen, Exposé-Text einfügen, ein Angebot aus ImmoMetrica oder ich gebe sie selbst ein.',
+          'Frag mich auch, ob ich danach einen Marktbericht will und welche Stufe.',
           'Frag mich nach den Angaben, die fehlen, statt sie zu schätzen.',
           'Gib mir Score, Urteil, den Zielkaufpreis für {ziel} Prozent brutto und die Verhandlungsspanne.',
           'Leg das Objekt erst nach meinem Ja an.'] },

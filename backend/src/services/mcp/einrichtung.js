@@ -605,11 +605,44 @@ function _qcEingaben(a) {
   Object.keys(QC.PARAMETER.properties).forEach((k) => { if (a[k] != null && a[k] !== '') x[k] = a[k]; });
   return x;
 }
+/* v7680 · Marcel 12.12.2026: „im Quick-Check öffnet er immer das Formular. er sollte auch fragen wie: Dokumente hochladen, aus
+   ImmoMetrica und auch welche Stufe des Marktberichtes“. Ohne jede Angabe und ohne weg kommt zuerst die Wahl: vier Wege (hochladen,
+   Exposé-Text, ImmoMetrica, Zahlen selbst) und die Frage nach dem Marktbericht danach (ohne, Stufe 1 bis 3, später). Der Knopf
+   schickt den Weg mit der gewählten Stufe als Bitte in den Chat. Preise nennt erst marktbericht_preis, nie diese Wahl. */
+const QC_WEGE = [
+  { id: 'hochladen', titel: 'Exposé oder Unterlagen hochladen', kurz: 'PDF oder Fotos, ich lese die Zahlen aus.',
+    sag: 'Ich will ein Exposé oder Unterlagen für den Quick-Check hochladen. Gib mir den Link zum Hochladen und mach danach den Quick-Check daraus. Frag nach, was fehlt.' },
+  { id: 'text', titel: 'Exposé-Text einfügen', kurz: 'Text aus dem Inserat in den Chat kopieren.',
+    sag: 'Ich füge dir den Text des Exposés ein. Lies die Zahlen aus und mach den Quick-Check daraus. Frag nach, was fehlt, statt zu schätzen.' },
+  { id: 'immometrica', titel: 'Angebot aus ImmoMetrica', kurz: 'Aus deinen Suchaufträgen ein Angebot wählen.',
+    sag: 'Zeig mir die neuen Angebote aus meinen ImmoMetrica-Suchaufträgen. Ich wähle eins aus, dann mach den Quick-Check damit.' },
+  { id: 'formular', titel: 'Zahlen selbst eingeben', kurz: 'Sechs Angaben, Schritt für Schritt.',
+    sag: 'Frag mich die Zahlen für den Quick-Check Schritt für Schritt ab.' }];
+const QC_MB = [
+  { id: 'ohne', titel: 'Ohne Marktbericht', kurz: 'kostenlos', zusatz: '' },
+  { id: '1', titel: 'Stufe 1', kurz: 'Marktpreisindikation: Lage und Preisspanne',
+    zusatz: ' Danach will ich einen Marktbericht in Stufe 1 (Marktpreisindikation). Nenn mir vorher den Preis, abgerufen wird erst nach meinem Ja.' },
+  { id: '2', titel: 'Stufe 2', kurz: 'Erweiterte Marktpreisindikation: dazu Zustand und Qualität, engere Spanne',
+    zusatz: ' Danach will ich einen Marktbericht in Stufe 2 (Erweiterte Marktpreisindikation). Nenn mir vorher den Preis, abgerufen wird erst nach meinem Ja.' },
+  { id: '3', titel: 'Stufe 3', kurz: 'Wertermittlung nach ImmoWertV: Boden-, Ertrags- und Sachwert',
+    zusatz: ' Danach will ich einen Marktbericht in Stufe 3 (Wertermittlung nach ImmoWertV). Nenn mir vorher den Preis, abgerufen wird erst nach meinem Ja.' },
+  { id: 'spaeter', titel: 'Entscheide ich später', kurz: 'nach dem Ergebnis',
+    zusatz: ' Frag mich nach dem Ergebnis, ob ich einen Marktbericht will und welche Stufe.' }];
+
 async function quickcheck_gefuehrt(ctx, a) {
   a = a || {};
   const QC = deps().qc();
   const ein = _qcEingaben(a);
   const fehlt = QC.pflichtPruefen(ein);
+  if (!a.weg && fehlt.length >= QC.pflichtPruefen({}).length && a.bestand !== true && !a.schritt) {
+    return { ok: true, art: 'qc_gefuehrt', version: VERSION, marke: await _marke(ctx.userId), fertig: false, wahl: 'weg',
+      titel: 'Quick-Check: wie willst du starten?', satz: 'Wähl, woher die Zahlen kommen. Und ob du danach einen Marktbericht willst.',
+      wege: QC_WEGE.map((w) => Object.assign({}, w)), marktbericht: { frage: 'Marktbericht danach?', vorgabe: 'spaeter', stufen: QC_MB.map((m) => Object.assign({}, m)) },
+      hinweis: 'Noch nichts gerechnet. Zeig die vier Wege und die Frage zum Marktbericht und warte auf die Wahl des Nutzers (ohne Ansicht: Wege nummeriert, '
+        + 'dann die Stufen). Hochladen: unterlagen_hochladen. Exposé-Text: expose_text_einlesen. ImmoMetrica: immometrica_treffer und immometrica_angebote. '
+        + 'Zahlen selbst: quickcheck_gefuehrt mit weg formular. Eine Stufe des Marktberichts erst nach dem Quick-Check mit marktbericht_preis bzw. '
+        + 'marktpreis_ohne_objekt ansagen, abrufen nur nach dem Ja des Nutzers.' };
+  }
   const fehltFeld = new Set(fehlt.map((f) => f.feld));
   const frage = {}; QC.pflichtPruefen({}).forEach((f) => { frage[f.feld] = f.frage; });
   frage.nicht_umlagefaehig_prozent = frage.nicht_umlagefaehig_prozent || 'Welcher Anteil davon ist nicht umlagefähig?';
@@ -797,6 +830,10 @@ function qcMd(e) {
     const kopf = e.bestand ? '**Bestand:** ' + ((e.kurz && e.kurz.urteil && e.kurz.urteil.wort) || 'Halten und optimieren') + '\n\n' : '';
     return _markeZeile(e) + kopf + QC.markdown(Object.assign({}, e, { art: 'quickcheck' }));
   }
+  if (e.wahl === 'weg') {   /* v7680 · ohne Ansicht: Wege nummeriert, dann die Stufen */
+    return _markeZeile(e) + '## ' + e.titel + '\n\n' + e.wege.map((w, i) => (i + 1) + '. **' + w.titel + '**: ' + w.kurz).join('\n')
+      + '\n\n**' + e.marktbericht.frage + '** ' + e.marktbericht.stufen.map((m) => m.titel + ' (' + m.kurz + ')').join(', ') + '.\n\nAntworte mit der Nummer und der Stufe.';
+  }
   if (e.ok === false) return '## Quick-Check\n\n' + (e.fragen ? e.fragen.map((f) => '- ' + f).join('\n') + '\n\n' : '') + (e.hinweis || '');
   const s = e.schritt;
   return _markeZeile(e) + '## Quick-Check geführt (' + e.fortschritt.fertig + ' von ' + e.fortschritt.schritte + ')\n\n' + _schritteZeile(e.schritte)
@@ -833,7 +870,8 @@ function markdown(e) {
 
 /* ═══ Werkzeuge ═══ */
 const QC_PARAM = () => { const p = JSON.parse(JSON.stringify(require('./quickcheck').PARAMETER)); p.properties.bestand = { type: 'boolean', description: 'true: das Objekt ist schon im Bestand (Urteil Halten und optimieren, kein Zielkaufpreis)' };
-  p.properties.schritt = { type: 'string', maxLength: 20, description: 'einen bestimmten Schritt zeigen (kaufpreis, miete, flaeche, lage, hausgeld, umlage)' }; return p; };
+  p.properties.schritt = { type: 'string', maxLength: 20, description: 'einen bestimmten Schritt zeigen (kaufpreis, miete, flaeche, lage, hausgeld, umlage)' };
+  p.properties.weg = { type: 'string', enum: ['formular'], description: 'formular: gleich die Zahlen abfragen. Ohne weg und ohne Angaben fragt der Quick-Check zuerst, woher die Zahlen kommen (hochladen, Exposé-Text, ImmoMetrica, selbst) und ob danach ein Marktbericht gewünscht ist (v7680)' }; return p; };
 const ANTWORTEN = { type: 'object', description: 'Feld zu Antwort, ALLE bisherigen: name, firma, rolle, anschrift_strasse, anschrift_plz, anschrift_ort, telefon, email, webseite (Stammdaten für PDFs, freiwillig), '
   + 'detailgrad (1 Einsteiger, 2 Fortgeschritten, 3 Experte), anlegerprofil (dp, vor, ren, eigen), plz_wohnort, zins_modus (markt, eigen), zins_override, '
   + 'zinsbindung_default (5, 10, 15, 20), zins_margin (premium, standard, schwach, voll), tilgung_default, ek_quote_default, max_ltv, mietausfall_pct, min_dscr, '
@@ -873,7 +911,7 @@ const WERKZEUGE = [
       ziel: { type: 'string', enum: ['quickcheck', 'hauscheck', 'objekt'], description: 'quickcheck (Vermieten), hauscheck (Selbst nutzen) oder objekt (komplett anlegen)' } }, additionalProperties: false } },
   { name: 'quickcheck_gefuehrt', stufe: 'lesen', fn: quickcheck_gefuehrt, titel: 'Quick-Check geführt',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    beschreibung: 'Quick-Check Schritt für Schritt: fragt die sechs Pflichtangaben des Quick-Checks nacheinander (Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ und Ort, '
+    beschreibung: 'Quick-Check Schritt für Schritt: ohne Angaben fragt er zuerst, woher die Zahlen kommen (Exposé oder Unterlagen hochladen, Exposé-Text, Angebot aus ImmoMetrica, selbst eingeben) und welche Stufe des Marktberichts danach gewünscht ist. Dann fragt er die sechs Pflichtangaben des Quick-Checks nacheinander (Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ und Ort, '
       + 'Hausgeld, nicht umlagefähiger Anteil) oder nimmt alle auf einmal, rechnet dann mit demselben Kern wie quickcheck_auswertung und zeigt Score-Dial mit Stufe, '
       + 'Ampeln, Zielkaufpreis bzw. im Bestand Halten und optimieren. Speichert nichts, anlegen über quickcheck_uebernehmen (Rückfrage). Wann nehmen: „mach einen '
       + 'Quick-Check mit mir“, „frag mich die Zahlen ab“. Wann nicht: alle Angaben und Annahmen liegen schon vor und der Nutzer will die ganze Auswertung (quickcheck_auswertung).',

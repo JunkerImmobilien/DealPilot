@@ -123,6 +123,10 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
 .fw .c{font-size:11px;line-height:1.3;padding:2px 8px;border-radius:99px;background:var(--fl2);color:var(--tx2);border:1px solid var(--rand)}
 .fw .c.frei{color:var(--gruen);border-color:var(--gruen)}
 .fw .pf{color:var(--gold-lo);font:600 12px Inter,sans-serif;white-space:nowrap;align-self:center}
+.qcmb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.qcmb-c{display:block;text-align:left;width:100%;background:var(--fl);border:1.5px solid var(--rand);border-radius:10px;padding:8px 10px;font-weight:400}
+.qcmb-c b{display:block;font:700 13px "Space Grotesk",Inter,sans-serif}.qcmb-c span{display:block;color:var(--tx2);font-size:11.5px;line-height:1.35;margin-top:2px}
+.qcmb-c.an{border-color:var(--gold);background:var(--fl2);box-shadow:inset 0 0 0 1px var(--gold)}
 .fsprache{display:flex;gap:10px;align-items:center;margin-top:16px;border:1.5px dashed var(--rand);border-radius:12px;padding:11px 14px;font-size:13px;color:var(--tx2)}
 .fsprache svg{width:20px;height:20px;flex:0 0 20px;color:var(--gold)}
 </style>
@@ -210,6 +214,10 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
       jahresabgleich: o + '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>' + z,
       steuer: o + '<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/>' + z,
       objekt: o + '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>' + z,
+      qc_hochladen: o + '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>' + z,
+      qc_text: o + '<rect x="8" y="3" width="12" height="14" rx="2"/><path d="M4 7v13h12"/>' + z,
+      qc_immometrica: o + '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' + z,
+      qc_formular: o + '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>' + z,
       mikro: o + '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>' + z
     };
   })();
@@ -333,7 +341,22 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
   }
 
   /* ══ Quick-Check geführt ══ */
+  /* v7680 · erst die Wahl: woher die Zahlen kommen, und welcher Marktbericht danach */
+  function zeigeQcWahl(e) {
+    var mb = e.marktbericht || { stufen: [] }, stufe = st.qcmb || mb.vorgabe || 'spaeter';
+    var z = (mb.stufen.filter(function (m) { return m.id === stufe; })[0] || {}).zusatz || '';
+    var h = kopf(e, e.titel || 'Quick-Check', e.satz || '');
+    h += '<div class="feye">' + esc(mb.frage || 'Marktbericht danach?') + '</div><div class="qcmb" role="radiogroup">' + mb.stufen.map(function (m) {
+      return '<button type="button" class="qcmb-c' + (m.id === stufe ? ' an' : '') + '" role="radio" aria-checked="' + (m.id === stufe) + '" data-qcmb="' + esc(m.id) + '"><b>' + esc(m.titel) + '</b><span>' + esc(m.kurz) + '</span></button>';
+    }).join('') + '</div>';
+    h += '<div class="feye">Woher kommen die Zahlen?</div><div class="fliste" role="list">' + (e.wege || []).map(function (w) {
+      return '<button type="button" class="fw" role="listitem" data-sag="' + esc(w.sag + z) + '"><span class="ic">' + (FSYM['qc_' + w.id] || FSYM.quickcheck) + '</span><span><b>' + esc(w.titel) + '</b><span class="s">' + esc(w.kurz) + '</span></span><span class="pf">Los ›</span></button>';
+    }).join('') + '</div>';
+    if (stufe !== 'ohne' && stufe !== 'spaeter') h += '<p class="klein">Den Preis des Marktberichts nenne ich dir vor dem Abruf. Abgerufen wird erst nach deinem Ja.</p>';
+    setzen(h);
+  }
   function zeigeQc(e) {
+    if (e && e.wahl === 'weg') { st.e = e; return zeigeQcWahl(e); }
     st.e = e; if (e.eingaben && !e.fertig) st.qc = Object.assign({}, e.eingaben); if (e.bestand) st.bestand = true;
     if (e.ok !== false && !e.fertig) {
       var s = e.schritt, h = kopf(e, 'Quick-Check', 'Sechs Zahlen, Urteil in 30 Sekunden. Nichts wird gespeichert.');
@@ -459,6 +482,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     var b = ev.target.closest && ev.target.closest('button'); if (!b || b.disabled) return;
     var link = b.getAttribute('data-link');
     if (link) return (window.DPB ? window.DPB.link(link) : anfrage('ui/open-link', { url: link })).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (x) {} });
+    var qcmb = b.getAttribute('data-qcmb'); if (qcmb) { st.qcmb = qcmb; return zeigeQcWahl(st.e); }   /* v7680 */
     var sag = b.getAttribute('data-sag'); if (sag) { b.disabled = true; return nachricht(sag).catch(function () { b.disabled = false; }); }
     var weg = b.getAttribute('data-weg');
     if (weg) { st.ant = {}; st.ueber = []; st.vg = false; st.qc = {}; st.hc = {}; st.neu = {}; st.bestand = false; return rufen(weg, {}, 'Lass uns mit ' + b.textContent.trim() + ' starten.'); }
