@@ -19,3 +19,15 @@ GELB begründet:
 Braucht deine Entscheidung:
 - Outro-Fußzeile im Video sagt „Stimme und Musik KI-erzeugt“, das Video hat keine Musik. So lassen oder neu rendern mit „Stimme KI-erzeugt“.
 - In der Plattform als KI-Inhalt markieren (Bild und Stimme).
+
+## Nachtrag 12.12. · fünf Varianten (varianten.md), Prüfskript 0 ROT
+
+| Nr | Aufhänger | Hook | Marcel |
+|----|-----------|------|--------|
+| A | Zahlen | „Angebot 1,09 Millionen. Mein Preis: 852.000.“ | [ ] ja  [ ] ändern: |
+| B | Story / Co-Pilot | „Ich war nicht vorbereitet. Mein Co-Pilot schon.“ | [ ] ja  [ ] ändern: |
+| C | Risiko | „Zwei schwere Baulasten. Standen in den Unterlagen.“ | [ ] ja  [ ] ändern: |
+| D | Prompt zum Speichern | „Diesen Prompt schick ich vor jeder Besichtigung.“ | [ ] ja  [ ] ändern: |
+| E | Frage / Kommentare | „Würdest du 1,09 Millionen zahlen?“ | [ ] ja  [ ] ändern: |
+
+Vorschlag Reihenfolge: A zuerst (Reel), D zwei Tage später (Feed 4:5, zum Speichern), E als Story-Umfrage.
