@@ -363,7 +363,98 @@ function _kpaInSpeicher(schluessel, wert) {
   }
 }
 
+/* ── v7560 · GRUNDSTUECKSART: NUR DER WORTLAUT DER AUSWAHLLISTE RECHNET ───────────────────────────────
+   Zelle KPA E7 ist eine Auswahlliste (Gueltigkeit KPA!$D$131:$D$189 = SW-NHK D8:D18 und D23:D70, Vorlage Maerz
+   2026). Das Fenster schickte fuer Ein-/Zweifamilien-, Doppel- und Reihenhaeuser „Ein- und Zweifamilienhäuser
+   [EFH/ZFH]“ und fuer gemischt genutzte Grundstuecke eine Kurzform - beides steht NICHT in der Liste. Gemessen
+   12.12.2026 im Staging-Container (tools/bmf-rechner-pruefen.mjs --live): Gebaeudeanteil, Sach- und Ertragswert
+   „#N/A“, Anleitung Anhang III mit „[EFH] freistehend, KG, EG, DG voll ausgebaut“ dagegen 75,51 %.
+   - gemischt genutzt: Kurzform -> Wortlaut der Liste (gleiche Bedeutung).
+   - Ein-/Zweifamilienhaus: die Liste verlangt die Gebaeudeart nach NHK 2010 (Anleitung III, Anlage 4 ImmoWertV).
+     Sie kommt aus den drei Feldern des Reiters Objekt (nhk_haus, nhk_geschosse, nhk_dach, dieselben wie
+     gutachterpartner-abbildung.js), ZFH aus der Objektart. Fehlt eine Angabe, bleibt der Wert, wie er ist
+     (die Arbeitshilfe liefert dann keinen Wert), und eine Warnung sagt, was fehlt - nie geraten. */
+const NHK_ARTEN_EFH_ZFH = [   /* SW-NHK D23:D70, Wortlaut mit allen Leerzeichen der Vorlage */
+  "[EFH] freistehend, KG, EG, DG voll ausgebaut",
+  "[EFH] freistehend, KG, EG, DG nicht ausgebaut",
+  "[EFH] freistehend, KG, EG, Flachdach oder flach geneigtes Dach",
+  "[EFH] freistehend, KG, EG, OG, DG voll ausgebaut",
+  "[EFH] freistehend, KG, EG, OG, DG nicht ausgebaut",
+  "[EFH] freistehend, KG, EG, OG, Flachdach oder flach geneigtes Dach",
+  "[EFH] freistehend, EG, nicht unterkellert, DG voll ausgebaut",
+  "[EFH] freistehend, EG, nicht unterkellert, DG nicht ausgebaut",
+  "[EFH] freistehend, EG, nicht unterkellert, Flachdach oder flach geneigtes Dach",
+  "[EFH] freistehend, EG, OG, nicht unterkellert, DG voll ausgebaut",
+  "[EFH] freistehend, EG, OG, nicht unterkellert, DG nicht ausgebaut",
+  "[EFH] freistehend, EG, OG, nicht unterkellert, Flachdach oder flach geneigtes Dach",
+  "[ZFH] freistehend, KG, EG, DG voll ausgebaut",
+  "[ZFH] freistehend, KG, EG, DG nicht ausgebaut",
+  "[ZFH] freistehend, KG, EG, Flachdach oder flach geneigtes Dach",
+  "[ZFH] freistehend, KG, EG, OG, DG voll ausgebaut",
+  "[ZFH] freistehend, KG, EG, OG, DG nicht ausgebaut",
+  "[ZFH] freistehend, KG, EG, OG, Flachdach oder flach geneigtes Dach",
+  "[ZFH] freistehend, EG, nicht unterkellert, DG voll ausgebaut",
+  "[ZFH] freistehend, EG, nicht unterkellert, DG nicht ausgebaut",
+  "[ZFH] freistehend, EG, nicht unterkellert, Flachdach oder flach geneigtes Dach",
+  "[ZFH] freistehend, EG, OG, nicht unterkellert, DG voll ausgebaut",
+  "[ZFH] freistehend, EG, OG, nicht unterkellert, DG nicht ausgebaut",
+  "[ZFH] freistehend, EG, OG, nicht unterkellert, Flachdach oder flach geneigtes Dach",
+  "[EFH/ZFH] Doppel- und Reihenendh., KG, EG, DG voll ausgebaut",
+  "[EFH/ZFH]Doppel- und Reihenendh., KG, EG, DG nicht ausgebaut",
+  "[EFH/ZFH] Doppel- und Reihenendh., KG, EG, Flachdach oder flach geneigtes Dach",
+  "[EFH/ZFH] Doppel- und Reihenendh., KG, EG, OG, DG voll ausgebaut",
+  "[EFH/ZFH] Doppel- und Reihenendh., KG, EG, OG, DG nicht ausgebaut",
+  "[EFH/ZFH] Doppel- und Reihenendh., KG, EG, OG, Flachdach oder flach geneigtes Dach",
+  "[EFH/ZFH] Doppel- und Reihenendh., EG, nicht unterkellert, DG voll ausgebaut",
+  "[EFH/ZFH] Doppel- und Reihenendh., EG, nicht unterkellert, DG nicht ausgebaut",
+  "[EFH/ZFH] Doppel- und Reihenendh., EG, nicht unterkellert, Flachdach oder flach geneigtes Dach",
+  "[EFH/ZFH] Doppel- und Reihenendh., EG, OG, nicht unterkellert, DG voll ausgebaut",
+  "[EFH/ZFH] Doppel- und Reihenendh., EG, OG, nicht unterkellert, DG nicht ausgebaut",
+  "[EFH/ZFH] Doppel- und Reihenendh., EG, OG, nicht unterkellert, Flachdach oder flach geneigtes Dach",
+  "[EFH/ZFH] Reihenmittelh., KG, EG, DG voll ausgebaut",
+  "[EFH/ZFH] Reihenmittelh., KG, EG, DG nicht ausgebaut",
+  "[EFH/ZFH] Reihenmittelh.,  KG, EG, Flachdach oder flach geneigtes Dach",
+  "[EFH/ZFH] Reihenmittelh., KG, EG, OG, DG voll ausgebaut",
+  "[EFH/ZFH] Reihenmittelh.,  KG, EG, OG, DG nicht ausgebaut",
+  "[EFH/ZFH] Reihenmittelh., KG, EG, OG, Flachdach oder flach geneigtes Dach",
+  "[EFH/ZFH] Reihenmittelh., EG, nicht unterkellert, DG voll ausgebaut",
+  "[EFH/ZFH] Reihenmittelh., EG, nicht unterkellert, DG nicht ausgebaut",
+  "[EFH/ZFH] Reihenmittelh., EG, nicht unterkellert, Flachdach oder flach geneigtes Dach",
+  "[EFH/ZFH] Reihenmittelh., EG, OG, nicht unterkellert, DG voll ausgebaut",
+  "[EFH/ZFH] Reihenmittelh.,  EG, OG, nicht unterkellert, DG nicht ausgebaut",
+  "[EFH/ZFH] Reihenmittelh., EG, OG, nicht unterkellert, Flachdach oder flach geneigtes Dach"
+];
+const ART_KURZFORM = {
+  'gemischt genutzte Grundstücke (gewerbl. Anteil < 50%)': 'gemischt genutzte Grundstücke, Wohnhäuser mit Mischnutzung (gewerbl. Anteil < 50%)',
+  'gemischt genutzte Grundstücke (gewerbl. Anteil > 50%)': 'gemischt genutzte Grundstücke, Wohnhäuser mit Mischnutzung (gewerbl. Anteil > 50%)',
+};
+const ART_EFH_ZFH = 'Ein- und Zweifamilienhäuser [EFH/ZFH]';
+/* nhk_haus 1 freistehend, 2 Doppel-/Reihenendhaus, 3 Reihenmittelhaus; nhk_geschosse 0 KG+EG, 1 KG+EG+OG,
+   2 EG ohne Keller, 3 EG+OG ohne Keller; nhk_dach 1 DG voll ausgebaut, 2 DG nicht ausgebaut, 3 Flachdach.
+   Bloecke der Liste: EFH freistehend, ZFH freistehend, Doppel-/Reihenendhaus, Reihenmittelhaus je 4 x 3. */
+function grundstuecksartVorlage(inputs) {
+  const aus = Object.assign({}, inputs);
+  const haus = String(aus.nhk_haus == null ? '' : aus.nhk_haus).trim();
+  const gesch = String(aus.nhk_geschosse == null ? '' : aus.nhk_geschosse).trim();
+  const dach = String(aus.nhk_dach == null ? '' : aus.nhk_dach).trim();
+  const zfh = aus.zfh === true || aus.zfh === 'ja';
+  delete aus.nhk_haus; delete aus.nhk_geschosse; delete aus.nhk_dach; delete aus.zfh;
+  const art = String(aus.grundstuecksart || '');
+  if (ART_KURZFORM[art]) return { inputs: Object.assign(aus, { grundstuecksart: ART_KURZFORM[art] }), warnung: null };
+  if (art.trim() !== ART_EFH_ZFH) return { inputs: aus, warnung: null };
+  if (!/^[123]$/.test(haus) || !/^[0-3]$/.test(gesch) || !/^[123]$/.test(dach)) {
+    return { inputs: aus, warnung: 'Gebäudeart fehlt: für Ein- und Zweifamilienhäuser verlangt die Arbeitshilfe die Gebäudeart '
+      + 'nach NHK 2010 (Hausform, Geschosse und Unterkellerung, Dachausbildung im Reiter Objekt). Ohne sie rechnet sie nicht.' };
+  }
+  const block = haus === '1' ? (zfh ? 1 : 0) : (haus === '2' ? 2 : 3);
+  const wert = NHK_ARTEN_EFH_ZFH[block * 12 + Number(gesch) * 3 + (Number(dach) - 1)];
+  return { inputs: Object.assign(aus, { grundstuecksart: wert }), warnung: null };
+}
+
 async function calculateKpa(inputs, opts = {}) {
+  /* v7560 · Grundstuecksart auf den Wortlaut der Auswahlliste (siehe grundstuecksartVorlage) */
+  const _art = grundstuecksartVorlage(inputs || {});
+  inputs = _art.inputs;
   const _schluessel = _kpaSchluessel(inputs, opts);
   const _gespeichert = _kpaAusSpeicher(_schluessel);
   if (_gespeichert) {
@@ -410,6 +501,7 @@ async function calculateKpa(inputs, opts = {}) {
     (k) => !(k in INPUT_CELLS) && inputs[k] !== '' && inputs[k] !== null && typeof inputs[k] !== 'undefined'
   );
   const _warnungen = [];
+  if (_art.warnung) _warnungen.push(_art.warnung);   /* v7560 */
   if (unbekannt.length) {
     _warnungen.push(
       'Unbekannte Eingabefelder wurden NICHT in die Vorlage geschrieben und haben '
@@ -579,6 +671,8 @@ async function selfTest() {
 
 module.exports = {
   calculateKpa,
+  grundstuecksartVorlage,   /* v7560 */
+  NHK_ARTEN_EFH_ZFH,
   selfTest,
   TEMPLATE_VERSION,
   TEMPLATE_PATH,

@@ -617,7 +617,10 @@ function runBmf(){
      noch nicht da war): runBmf rechnete trotzdem - Grundstuecksart fiel auf „Wohnungseigentum [WE]",
      Miete 0, Ertragswert -42.676 EUR, Gebaeudeanteil 64,53 % statt 58,45 %, und das PDF druckte es.
      Grundstuecksart und Miete stehen NUR im Fenster; fehlt es, rechnet das Verfahren halb. */
-  if (!$('bmf_art')) { try { console.warn('[bmf] runBmf ohne Fenster - kein Lauf'); } catch (e) {} return; }
+  /* v7560 · document.getElementById statt $: der $-Ersatz aus V292.6.2 (Ende dieser Datei) liefert fuer jede
+     fehlende ID ein Ersatzobjekt, `!$('bmf_art')` war damit nie wahr und die Sperre wirkungslos. Gemessen
+     12.12.2026 mit tools/bmf-rechner-pruefen.mjs (F): ohne Fenster ging ein MFH weiter als ETW an die Arbeitshilfe. */
+  if (!document.getElementById('bmf_art')) { try { console.warn('[bmf] runBmf ohne Fenster - kein Lauf'); } catch (e) {} return; }
   // V289.2: Echter Backend-Call statt Mock
   // V289.2.5 Issue #5/6: Lage aus echten DealPilot-Feldern (plz/ort/str/hnr) statt ak_plz/etc.
   //                       + _lastBmfInputs persistieren für XLSX-Download
@@ -647,6 +650,10 @@ function runBmf(){
   var inputs = {
     lage: (_v('str') + ' ' + _v('hnr')).trim() + ', ' + (_v('plz') + ' ' + _v('ort')).trim(),
     grundstuecksart: ($('bmf_art') || {}).value || 'Wohnungseigentum [WE]',
+    /* v7560 · Gebäudeart nach NHK 2010 für Ein-/Zweifamilienhäuser (bmfService grundstuecksartVorlage: die
+       Auswahlliste der Arbeitshilfe kennt „Ein- und Zweifamilienhäuser [EFH/ZFH]“ nicht, nur die Gebäudearten) */
+    nhk_haus: _v('nhk_haus'), nhk_geschosse: _v('nhk_geschosse'), nhk_dach: _v('nhk_dach'),
+    zfh: String(_v('objart')).toUpperCase() === 'ZFH',
     kaufdatum: ($('bmf_datum') || {}).value || _v('kaufdat') || '',
     /* V293-A-prognose-ak: BMF-Eingabe = PROGNOSE-AK (nicht Brutto-KP), gemaess Doku Phase 3->4.
      * Identische Formel wie Backend-Pipeline (phase2+phase3):
@@ -998,6 +1005,11 @@ function downloadXlsx(){
       /* V292.6.4-backend-keys: korrekte Backend-Keys aus bmfService.js INPUT_CELLS */
       lage: ((obj.plz || '') + ' ' + (obj.ort || '') + ', ' + (obj.str || '') + ' ' + (obj.hnr || '')).trim(),
       grundstuecksart: _v292_5_pane2('bmf_art') || obj.objart_bmf || 'Wohnungseigentum [WE]',
+      /* v7560 · Gebäudeart nach NHK 2010 wie runBmf (bmfService grundstuecksartVorlage) */
+      nhk_haus: ((document.getElementById('nhk_haus') || {}).value || ''),
+      nhk_geschosse: ((document.getElementById('nhk_geschosse') || {}).value || ''),
+      nhk_dach: ((document.getElementById('nhk_dach') || {}).value || ''),
+      zfh: String((document.getElementById('objart') || {}).value || '').toUpperCase() === 'ZFH',
       kaufdatum: _v292_5_pane2('bmf_datum') || inv.kaufdat || '',
       /* V292.6.3-xlsx-kp-prognose: BMF Z.4 'Kaufpreis incl. Nebenkosten'
        * = Prognose-AK aus Pipeline = Brutto-KP + NK − Inventar */

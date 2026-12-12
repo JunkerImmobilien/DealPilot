@@ -519,7 +519,9 @@ if (process.argv.includes('--live')) {
   ok(/id="kpa_kosten"/.test(idxN) && /id="kpa_kosten_art"[\s\S]{0,80}<option value="ank" selected>/.test(idxN) && /'kpa_kosten','kpa_kosten_art'/.test(sto.slice(sto.indexOf('var FIELDS'), sto.indexOf('var FIELDS') + 20000)), 'N Felder kpa_kosten und kpa_kosten_art (Vorgabe Anschaffungsnebenkosten) im Formular und in FIELDS');
   ok(/DpKpaKosten\.TEXT_ANK/.test(dokN) && /DpKpaKosten\.TEXT_ANK/.test(kpaN) && /KPA\.sofort > 0\.005/.test(kpaN) && /kpaO\.sofort > 0/.test(dokN), 'N beide KPA-PDFs: Zeile unter den Anschaffungsnebenkosten, „gesondert" nur bei sofort abziehbar');
   ok(!/Kosten, die erst die Abschreibung ermitteln, stehen gesondert und sind sofort abziehbar\.'\);/.test(kpaN), 'N PDF-Satz zur Einordnung ohne Widerspruch (gesondert nur, wenn sofort abziehbar)');
-  ok(/if \(!\$\('bmf_art'\)\) \{ try \{ console\.warn\('\[bmf\] runBmf ohne Fenster/.test(bm) && bm.indexOf("if (!$('bmf_art'))") < bm.indexOf('var _fehlt = '), 'N runBmf rechnet nicht ohne Fenster (Grundstuecksart und Miete stehen nur dort)');
+  /* v7560 · document.getElementById statt $: der $-Ersatz aus V292.6.2 machte `!$('bmf_art')` nie wahr (echter Lauf in
+     tools/bmf-rechner-pruefen.mjs F, mit Gegenprobe) */
+  ok(/if \(!document\.getElementById\('bmf_art'\)\) \{ try \{ console\.warn\('\[bmf\] runBmf ohne Fenster/.test(bm) && bm.indexOf("if (!document.getElementById('bmf_art'))") < bm.indexOf('var _fehlt = '), 'N runBmf rechnet nicht ohne Fenster (Grundstuecksart und Miete stehen nur dort)');
   const calcN = js('calc.js'), taxN = js('tax.js'), orN = fs.readFileSync(path.join(ROOT, 'backend/src/services/objektRechnung.js'), 'utf8');
   ok(/return immoKp \+ nk \+ nkWeitere \+ kpaAnk;/.test(bm) && /total \+= DpKpaKosten\(\)\.ank/.test(bm), 'N runBmf und Summe Anschaffungskosten (calcAk) nehmen die KPA-Kosten als Nebenkosten');
   ok(/nk \+= DpKpaKosten\(\)\.ank/.test(js('bmf-bodenabschlag.js')) && /const nk_gesamt = grest \+ notar \+ gba \+ makler \+ ji_sonst \+ kpa;/.test(pip), 'N Reiter 5 und Pipeline (Phase 3) ebenso');

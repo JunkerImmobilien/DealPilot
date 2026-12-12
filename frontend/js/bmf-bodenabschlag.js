@@ -168,10 +168,15 @@
           '<option value="0">Amtlich · kein Abschlag</option><option value="15">Konservativ · 15 %</option>' +
           '<option value="20" selected>Optimiert · 20 %</option><option value="25">25 %</option></select></label>' +
       '</div>' +
+      /* v7560 · Marcel 12.12.2026: „unter punkt 5 übersicht und ausgaben muss noch der button Restnutzungsdauer
+         berechnen raus.“ Die Zeile stand nur hier (Schritt 5, Blatt p-boden). Raus sind der Knopf
+         #bmf-boden-rnd-rechnen UND die Gutachten.org-Knoepfe zur Restnutzungsdauer daneben (#bmf-boden-gp, v7530):
+         sie gehoeren zum selben Thema, und seit v7540 traegt Schritt 5 die Gutachten.org-Knoepfe der
+         Kaufpreisaufteilung (Karte „Gutachten anfragen“, #bmf-boden-gp-kpa) mit denselben Beschriftungen - zweimal
+         „Ersteinschätzung anfragen“ in einem Schritt waere nicht zu unterscheiden. Die RND-Knoepfe bleiben im
+         Reiter Steuer (#afa-eigen-box). Die Felder von/bis bleiben: das PDF der Kaufpreisaufteilung liest sie
+         (pdf-kaufpreisaufteilung.js), der Hinweis darunter erklaert sie. */
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">' +
-        '<button type="button" class="btn btn-outline btn-sm" id="bmf-boden-rnd-rechnen">Restnutzungsdauer berechnen</button>' +
-        /* v7530 · Gutachten.org-Knoepfe (js/gutachterpartner.js knoepfeIn), nur mit Freigabe 'gutachten_org' */
-        '<span id="bmf-boden-gp" style="display:inline-flex;gap:8px;flex-wrap:wrap"></span>' +
         '<div id="bmf-boden-rnd-info" style="font-size:11.5px;color:#8A8272;line-height:1.45;flex:1 1 320px">Steht eine Spanne, rechnet das PDF jedes Jahr darin einzeln durch.</div>' +
       '</div>' +
       '<div style="' + zwi + '">Ausgabe</div>' +
@@ -179,7 +184,7 @@
       '<div id="bmf-boden-klausel" style="margin-top:14px"></div>' +
       '<div id="bmf-boden-zusatz"></div>';
     vorlage.parentNode.appendChild(p);
-    try { if (window.DpGutachterpartner && window.DpGutachterpartner.knoepfeIn) window.DpGutachterpartner.knoepfeIn(el('bmf-boden-gp'), '-bmf'); } catch (e) {}
+    /* v7560 · kein knoepfeIn(#bmf-boden-gp) mehr - der Behaelter ist mit dem RND-Knopf entfallen (siehe oben) */
 
     /* v1495-reste: das Feld fuer sofort abzugsfaehige Kosten ist weg. */
     var f = el('bmf-boden-pct'), gr = el('bmf-boden-grund');
@@ -263,6 +268,21 @@
     /* Nebenkosten teilen sich im jeweiligen Verhaeltnis mit auf. */
     var nkGebAlt = B.nk * B.gebPct / 100, nkGebNeu = B.nk * gebPctNeu / 100;
     var basisAlt = B.gebAmtlich + nkGebAlt, basisNeu = gebNeu + nkGebNeu;
+    /* v7560 · AfA-Bemessungsgrundlage aus dem Kern (DealKpis.gebaeudeAhk über bmf-modal.js _bmfAhk), wie
+       Schritt 3/4, die Pipeline (phase8) und das PDF (pdf-kaufpreisaufteilung.js kpaZahlen). Hier stand
+       „alle Nebenkosten × Gebäudeanteil“: mit Inventar trug das Gebäude so auch den Nebenkostenanteil der
+       Küche (die Grunderwerbsteuer fällt auf sie gar nicht an), ohne Grundschuld-Abzug. Gemessen 12.12.2026
+       (tools/bmf-rechner-pruefen.mjs, EFH 450.000 € mit Küche 8.000 €): 265.712,88 € hier gegen 265.666,27 €
+       in Schritt 4 und im PDF. Ohne Inventar und Grundschuld sind beide Wege gleich. */
+    try {
+      if (typeof window._dpBmfAhk === 'function') {
+        var kA = window._dpBmfAhk(B.gebPct), kN = window._dpBmfAhk(gebPctNeu);
+        if (kA && kN && isFinite(kA.gebAhk) && isFinite(kN.gebAhk)) {
+          nkGebAlt = kA.gebAhk - B.gebAmtlich; nkGebNeu = kN.gebAhk - gebNeu;
+          basisAlt = kA.gebAhk; basisNeu = kN.gebAhk;
+        }
+      }
+    } catch (e) {}
     var satz = afaSatz();
     var afaAlt = basisAlt * satz / 100, afaNeu = basisNeu * satz / 100;
 
@@ -410,6 +430,18 @@
     var rVon = zahl(v('bmf-boden-rnd-von')), rBis = zahl(v('bmf-boden-rnd-bis'));
     var verfahren = null;
     try { verfahren = window._lastBmfResults && window._lastBmfResults.ertragswert && window._lastBmfResults.ertragswert.value ? 'Ertragswertverfahren' : 'Sachwertverfahren'; } catch (e) {}
+    /* v7560 · Das maßgebende Verfahren ist das, dessen Wert die Arbeitshilfe als maßgebenden Verkehrswert
+       (KPA K114) nimmt - wie die Pipeline. Hier hieß es bisher „Ertragswert, wenn einer da ist“: mit
+       Vergleichsfaktor (Anleitung Anhang I, Vergleichswertverfahren) stand im Berater-Text das falsche Verfahren. */
+    try {
+      var R0 = window._lastBmfResults, mv = R0 && Number(wert(R0.massgebender_verkehrswert));
+      if (mv > 0) {
+        var kand = [['Vergleichswertverfahren', R0.vergleichswert], ['Ertragswertverfahren', R0.ertragswert], ['Sachwertverfahren', R0.sachwert_marktangepasst]]
+          .map(function (k) { return [k[0], Number(wert(k[1]))]; }).filter(function (k) { return k[1] > 0; })
+          .sort(function (x, y) { return Math.abs(x[1] - mv) - Math.abs(y[1] - mv); });
+        if (kand.length && Math.abs(kand[0][1] - mv) < 1) verfahren = kand[0][0];
+      }
+    } catch (e) {}
     var brw = zahl(el('bmf_brw') && el('bmf_brw').value) || zahl(el('brw') && el('brw').value);
     var gsfl = zahl(el('bmf_gsfl') && el('bmf_gsfl').value) || zahl(el('gsfl') && el('gsfl').value);
     var txt =
@@ -446,7 +478,7 @@
         'Restnutzungsdauer' + (j.rnd_jahre ? ' von ' + j.rnd_jahre + ' Jahren' : '') + ' mit dem Liegenschaftszinssatz' +
         (j.lzs_pct != null ? ' von ' + String(j.lzs_pct).replace('.', ',') + ' %' : '') + ' auf den jährlichen Reinertrag ' +
         'zurückgerechnet und der Bodenrestwert nach Ablauf der Restnutzungsdauer dem Boden zugeschlagen. Der Gebäudeanteil ' +
-        'beträgt danach ' + pct(W.gebPctNeu, 2) + (grund ? '; ergänzend begründet mit ' + grund : '') + '. Die Methode ist für ' +
+        'beträgt danach ' + pct(W.gebPctNeu, 2) + (grund ? ', ergänzend begründet mit ' + grund : '') + '. Die Methode ist für ' +
         'vermietete Objekte zulässig (BFH, Urteil vom 20.09.2022, IX R 12/21).');
     } else if (W.ab > 0) {
       P.push('Bodenwertabschlag. Auf den so ermittelten Bodenwert wurde ein Abschlag von ' + pct(W.ab, 0) + ' angesetzt' +
@@ -480,8 +512,8 @@
       'Kaufpreisaufteilung ' + (adr || '[Objektadresse]') + '\n\n' +
       'Gewählt: ' + W.name + '. Gebäudeanteil ' + pct(W.gebPctNeu, 2) + (W.id === 'amtlich' ? '' : ' (amtliche Arbeitshilfe: ' + pct(B.gebPct, 2) + ')') + '.\n' +
       'Kaufpreis ' + eur(B.immoKp, 2) + ' ohne Inventar: Grund und Boden ' + eur(bodenNeu, 2) + ', Gebäude ' + eur(gebNeu, 2) +
-      (B.inv > 0 ? '; Inventar ' + eur(B.inv, 2) + ' mit eigener AfA' : '') + '.\n' +
-      'AfA-Bemessungsgrundlage Gebäude einschließlich anteiliger Nebenkosten: ' + eur(X.basisNeu, 2) + '; AfA ' + pct(X.satz, 2) + ' = ' + eur(X.afaNeu, 2) + ' je Jahr.\n' +
+      (B.inv > 0 ? ', Inventar ' + eur(B.inv, 2) + ' mit eigener AfA' : '') + '.\n' +   /* v7560 · Komma statt Semikolon (Kundentext) */
+      'AfA-Bemessungsgrundlage Gebäude einschließlich anteiliger Nebenkosten: ' + eur(X.basisNeu, 2) + ', AfA ' + pct(X.satz, 2) + ' = ' + eur(X.afaNeu, 2) + ' je Jahr.\n' +
       (grund ? 'Begründung: ' + grund + '.\n' : (W.id === 'amtlich' ? '' : 'Begründung: noch einzutragen.\n')) +
       (rVon ? 'Restnutzungsdauer: ' + rVon + (rBis && rBis !== rVon ? ' bis ' + rBis : '') + ' Jahre.\n' : '') +
       '\nAnlagen: Kaufpreisaufteilung (PDF) mit Herleitung und Vertragstext, ausgefüllte BMF-Arbeitshilfe. ' +
@@ -834,6 +866,8 @@
     } catch (e) { console.warn('[v1502] Wizard:', e.message); return false; }
   }
 
+  /* v7560 · der Knopf ist aus Schritt 5 entfernt, der Horcher greift damit nicht mehr. rndRechnen/wizardOeffnen
+     bleiben stehen (kein Umbau), falls der Knopf an anderer Stelle zurueckkommt. */
   document.addEventListener('click', function (ev) {
     if (ev.target && ev.target.id === 'bmf-boden-rnd-rechnen') { ev.preventDefault(); rndRechnen(); }
   });
@@ -1082,7 +1116,7 @@
         '</div>' +
       '</div>' +
       '<div style="margin-top:10px;font-size:11.5px;line-height:1.55;color:#6B6356">AfA auf die Gebäude-Anschaffungskosten einschließlich anteiliger Nebenkosten, volles Jahr' +
-        (mitSteuer ? '; Steuer bei ' + pct(D.grenz, 2) + ' Grenzsteuersatz' : '') +
+        (mitSteuer ? ', Steuer bei ' + pct(D.grenz, 2) + ' Grenzsteuersatz' : '') +
         '. Jede Abweichung von der Arbeitshilfe braucht eine Begründung (BFH IX R 26/19; Jacoby: BFH IX R 12/21), sie wird in Schritt 5 eingetragen, dort stehen auch alle Ausgaben.</div>';
 
     /* Alles Übrige im Reiter (Varianten-Karten, 15-%-Grenze, Verteilung, alte Klausel, XLSX-Karte) aus:

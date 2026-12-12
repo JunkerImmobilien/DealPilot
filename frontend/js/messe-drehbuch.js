@@ -3251,8 +3251,9 @@
         await b2oZeile(s, 'Die Notarklausel', 'Der <b>Text für den Kaufvertrag</b> steht fertig da' + (kb && kg ? ': Boden ' + kb[1] + ', Gebäude ' + kg[1] : '') + ', zum Kopieren für den Notar. Die Begründung gehört hinein.');
       },
       async function (s) {   /* 8 · Absprünge */
-        await zeige(function () { return r6Knopf('#bmfOverlay .bmfmo-pane.active', /Restnutzungsdauer berechnen/) || r6BmfPane(); }, 8);
-        await b2oZeile(s, 'Die Absprünge', '<b>Restnutzungsdauer berechnen</b> öffnet den Rechner aus Modul 10c. Dazu PDF der Aufteilung, die ausgefüllte BMF-Arbeitshilfe und das Original als Excel.');
+        /* v7560 · der Knopf „Restnutzungsdauer berechnen“ ist aus Schritt 5 entfernt (Marcel 12.12.2026) */
+        await zeige(function () { return q('#bmf-boden-ausgabe') || r6BmfPane(); }, 8);
+        await b2oZeile(s, 'Die Ausgaben', 'PDF der Aufteilung, die ausgefüllte BMF-Arbeitshilfe und das Original als Excel.');
       },
       async function (s) {   /* 9 · Übernehmen -> Reiter Steuer */
         /* v3276 · übernommen wird in Schritt 5 (v3188) - kein Rücksprung auf Schritt 4 mehr */

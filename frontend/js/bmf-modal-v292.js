@@ -150,6 +150,9 @@
          selben Fenster. Die Art kommt jetzt aus der Auswahl; der alte Wert
          bleibt nur noch Rueckfall, wenn das Feld fehlt. */
       objart_bmf: (_v('bmf_art') || 'Wohnungseigentum [WE]'),
+      /* v7560 · Gebäudeart nach NHK 2010 wie runBmf (bmfService grundstuecksartVorlage) */
+      nhk_haus: _v('nhk_haus'), nhk_geschosse: _v('nhk_geschosse'), nhk_dach: _v('nhk_dach'),
+      zfh: String(_v('objart')).toUpperCase() === 'ZFH',
       /* V293d-pane2-bevorzugt: Pane-2-Felder (bmf_*) BEVORZUGT vor Tab-Quellen.
        * Grund: Listener haengen auf bmf_* — Aenderung dort muss in die Berechnung.
        * Fallback auf Tab-Quelle, falls Pane-2-Feld leer. */
@@ -202,6 +205,9 @@
     var gaa = {
       brw_user:           _parseDe(_v('bmf_brw')),
       vergleichsmiete_low: _parseDe(_v('bmf_vm_low')),
+      /* v7560 · Vergleichsfaktor (KPA G28) wie runBmf - ohne ihn rechnete die Pipeline (Schritt 3/4/5) Ertrags-
+         oder Sachwert, Schritt 2 das Vergleichswertverfahren (Anleitung Anhang I). bmfPipelineService _phase4_bmf. */
+      vergleichsfaktor:   _parseDe(_v('bmf_vergl')) || 0,
       vergleichsmiete_high: _parseDe(_v('bmf_vm_high')),
       /* ── v1846 · DER ZINSSATZ GING ALS SACHWERTFAKTOR RAUS ──────────────
        *
@@ -224,6 +230,7 @@
     // Renovierung
     var renovierung = {
       san_geplant_3j:         _parseDe(_v('san')),
+      san_ust:                _v('san_ust') || 'brutto',   /* v7560 · 15-%-Grenze netto auch in Phase 9/11 */
       moebl_verteilung_jahre: 10  // Default — könnte aus moebl_tax_years gelesen werden
     };
     var moeblYearsEl = document.getElementById('moebl_tax_years');

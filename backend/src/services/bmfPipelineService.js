@@ -227,6 +227,9 @@ async function _phase4_bmf(inputs, phase3) {
   const bmfInputs = {
     lage,
     grundstuecksart: objekt.objart_bmf || 'Wohnungseigentum [WE]',
+    /* v7560 · Gebäudeart nach NHK 2010 (bmfService grundstuecksartVorlage, wie runBmf) */
+    nhk_haus: objekt.nhk_haus || '', nhk_geschosse: objekt.nhk_geschosse || '', nhk_dach: objekt.nhk_dach || '',
+    zfh: objekt.zfh === true,
     kaufdatum: inputs.investition?.kaufdat || new Date().toISOString().slice(0, 10),
     kaufpreis: phase3.prognose_ak,   // ← KRITISCH: Prognose-AK statt KP-brutto
     baujahr: Number(objekt.baujahr) || 0,
@@ -249,7 +252,15 @@ async function _phase4_bmf(inputs, phase3) {
     })(),
     miete_bekannt: miete_monatlich > 0 ? 'Ja' : 'Nein',
     miete_monatlich,
-    vergleichsfaktor_vorhanden: gaa.vergleichsmiete_low ? 'Ja' : 'Nein',
+    /* v7560 · DER VERGLEICHSFAKTOR KAM IN DER PIPELINE NIE AN. Hier stand
+       `gaa.vergleichsmiete_low ? 'Ja' : 'Nein'` - ein Feld bmf_vm_low gibt es im Fenster nicht,
+       und der Faktor selbst (KPA G28) fehlte. runBmf (Schritt 2) schickt bmf_vergl als
+       Vergleichsfaktor mit Bezugsmassstab Wohnflaeche: dann rechnet die Arbeitshilfe das
+       Vergleichswertverfahren (Anleitung Anhang I), Schritt 3/4/5 rechneten Ertrags-/Sachwert.
+       Gemessen 12.12.2026 mit tools/bmf-rechner-pruefen.mjs (Anleitung I). Jetzt wie runBmf. */
+    ...(Number(gaa.vergleichsfaktor) > 0
+        ? { vergleichsfaktor_vorhanden: 'Ja', vergleichsfaktor: Number(gaa.vergleichsfaktor), bezugsmassstab: 'Wohn- bzw. Nutzfläche' }
+        : { vergleichsfaktor_vorhanden: 'Nein' }),
     regionalfaktor: 1,
     sachwertfaktor: Number(gaa.sachwertfaktor) || 1,
     /* v1846 · Der Zins kam bis hierher NIE an — das Modal schickte ihn als
@@ -451,15 +462,22 @@ function _phase8_finaleAk(phase2, phase5, phase7) {
 // ─────────────────────────────────────────────────────────────────
 function _phase9_15pct(phase8, inputs) {
   const geplant = Number(inputs.renovierung?.san_geplant_3j) || 0;
+  /* v7560 · § 6 Abs. 1 Nr. 1a EStG zaehlt die Aufwendungen OHNE Umsatzsteuer. Hier stand der
+     Bruttobetrag gegen die Grenze - die Anzeige (bmf-modal.js _bmfG15, Schritt 3 sanAn) rechnete
+     schon netto, nur Status und Risikoampel (Phase 11) nicht: 120.000 € brutto (100.840 netto)
+     gegen 103.114 € Grenze hiess hier „ueberschritten“, im Fenster „unter der Grenze“.
+     `geplant` bleibt der Bruttobetrag (Anzeige-Rueckfall in bmf-modal-v292.js). */
+  const ust = String(inputs.renovierung?.san_ust || 'brutto');
+  const geplant_netto = ust === 'netto' ? geplant : geplant / 1.19;
   const result = {};
   for (const name of Object.keys(phase8)) {
     const ak = phase8[name];
     const max = Math.round(ak.gebaeude_ak * 0.15);
-    const puffer = max - geplant;
+    const puffer = max - geplant_netto;
     let status = 'puffer';
     if (puffer < 0) status = 'ueberschritten';
     else if (puffer < max * 0.10) status = 'eng';
-    result[name] = { max, geplant, puffer, status };
+    result[name] = { max, geplant, geplant_netto: Math.round(geplant_netto), puffer: Math.round(puffer), status };
   }
   return result;
 }
@@ -545,8 +563,11 @@ function _phase11_risiko(phase2, phase4, phase5, phase8, phase9, inputs) {
 
     // Faktor 4: Abweichung von BMF
     const v = phase5[name];
-    const abweichung = Math.abs(v.boden_pct - bmfBodenPct);
-    const abwPct = bmfBodenPct > 0 ? (abweichung / bmfBodenPct * 100) : 0;
+    /* v7560 · Abweichung aus dem Faktor der Variante, nicht aus dem auf zwei Stellen gerundeten boden_pct:
+       sonst zaehlte der Abschlag von genau 20 % (Optimiert) je nach Bodenanteil mal als „> 20 %“ und mal nicht
+       (MFH-Prueffall 30,43 % -> 24,34 %: 20,01 %). Gemessen mit tools/bmf-rechner-pruefen.mjs. */
+    const faktor = (BODEN_FAKTOREN[name] != null) ? BODEN_FAKTOREN[name] : (bmfBodenPct > 0 ? v.boden_pct / bmfBodenPct : 1);
+    const abwPct = Math.round(Math.abs(1 - faktor) * 10000) / 100;
     if (abwPct > 30) {
       score += 2;
       begruendungen.push(`Bodenabweichung > 30 % von BMF`);
