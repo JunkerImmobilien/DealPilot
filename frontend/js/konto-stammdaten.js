@@ -40,6 +40,8 @@
 
   var _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem;
   var uid = null, geladenFuer = null, bereit = false, timer = null, zuletzt = null;
+  /* v7690 · hat der Server fuer dieses Konto WIRKLICH geantwortet? Ein Zeitablauf oder Fehler (429, Netz) ist keine Antwort */
+  var antwortFuer = null;
 
   function ls() { try { return window.localStorage; } catch (e) { return null; } }
   function fertigKey() { return LS_FERTIG + ':' + uid; }
@@ -107,6 +109,7 @@
     var ende = function () { if (uid === fertigFuer) geladenFuer = fertigFuer; };
     Auth.apiCall('/user-settings/' + SCHLUESSEL).then(function (r) {
       if (uid !== fertigFuer) return;
+      antwortFuer = fertigFuer;
       var server = (r && r.wert && typeof r.wert === 'object') ? r.wert : null;
       var besitzer = s.getItem(LS_NUTZER);
       var lokal = settingsLokal();
@@ -186,6 +189,7 @@
       clearTimeout(timer);
       bereit = true;
       geladenFuer = uid;
+      antwortFuer = uid;
       zuletzt = stand();
       if (server.mcp_angelegt) { zuletzt = null; hoch(); }
       if (geaendert) { try { window.dispatchEvent(new CustomEvent('dp:stammdaten-nachgezogen', { detail: { quelle: 'konto' } })); } catch (e) {} }
@@ -197,7 +201,9 @@
     start: start,
     nachziehen: nachziehen,   /* v7610 */
     /* true, sobald der Abgleich für das angemeldete Konto durch ist (oder nichts abzugleichen ist) */
-    fertig: function () { var u = sitzungsUid(); return !u || geladenFuer === u; }
+    fertig: function () { var u = sitzungsUid(); return !u || geladenFuer === u; },
+    /* v7690 · true nur, wenn der Server fuer das angemeldete Konto geantwortet hat (nicht nach Zeitablauf oder Fehler) */
+    serverGeantwortet: function () { var u = sitzungsUid(); return !!u && antwortFuer === u; }
   };
   try { start(); } catch (e) {}
   window.addEventListener('dp:plan-ready', function () { try { start(); } catch (e) {} });

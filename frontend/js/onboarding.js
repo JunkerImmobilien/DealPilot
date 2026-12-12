@@ -2133,6 +2133,15 @@ window.DealPilotOnboarding = (function () {
         if (!K.fertig() && (Date.now() - seit) < 6000) { setTimeout(function () { warten(seit); }, 150); return; }
       }
       if (!_faellig()) return;
+      /* v7690 · Marcel 12.12.2026: „mein Kollege sagte mir, dass er die Einrichtung wieder machen musste.“
+         Ursache: ob die Einrichtung erledigt ist, weiss der Server. Kam seine Antwort nicht rechtzeitig (langsamer Start,
+         429, Netz) oder ist der Browser neu (anderes Geraet, geleerter Speicher), galt der leere Browserstand und das
+         Fenster kam erneut. Jetzt: ohne echte Antwort des Servers nie, und von selbst nur fuer neue Konten (unter 30 Tagen).
+         Bestandskonten arbeiten laengst mit der App; sie erreichen die Einrichtung ueber ?setup= bzw. die Einstellungen. */
+      if (!_erzwungen()) {
+        if (K && K.serverGeantwortet && !K.serverGeantwortet()) return;
+        if (!_neuesKonto()) return;
+      }
       var modus = _erzwungen();
       if (modus) {
         /* Erzwungen heisst: von vorn. Ein gemerkter Zwischenschritt waere

@@ -30,7 +30,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lies = (p) => fs.readFileSync(path.join(WURZEL, p), 'utf8');
+const lies = (p) => fs.readFileSync(path.join(WURZEL, p), 'utf8').replace(/\r\n/g, '\n');   /* Windows-Arbeitskopie mit CRLF */
 const Q = {
   onb: lies('frontend/js/onboarding.js'),
   vs: lies('frontend/js/vorgaben-sync.js'),
@@ -189,8 +189,13 @@ function pruefen(q) {
   /* K · nachziehen ohne Neuladen: asynchron, in vollerLauf() */
 
   /* L · Buster und Gold */
-  ok(/js\/onboarding\.js\?v=v7610"/.test(q.html) && /js\/vorgaben-sync\.js\?v=v7610"/.test(q.html) && /js\/konto-stammdaten\.js\?v=v7610"/.test(q.html) && /js\/prompt-auswahl\.js\?v=v7610"/.test(q.html),
-    'L Buster v7610 für onboarding, vorgaben-sync, konto-stammdaten, prompt-auswahl');
+  /* Buster mindestens v7610 (spätere Fassungen ziehen ihn hoch, v7670/v7690) */
+  const busterAb = (f) => { const m = new RegExp('js/' + f.replace('.', '\\.') + '\\?v=v(\\d+)[a-z]?"').exec(q.html); return !!m && Number(m[1]) >= 7610; };
+  ok(['onboarding.js', 'vorgaben-sync.js', 'konto-stammdaten.js', 'prompt-auswahl.js'].every(busterAb),
+    'L Buster ab v7610 für onboarding, vorgaben-sync, konto-stammdaten, prompt-auswahl');
+  /* M · v7690 · Einrichtung nicht erneut: ohne echte Antwort des Servers nie, von selbst nur neue Konten */
+  ok(/K\.serverGeantwortet && !K\.serverGeantwortet\(\)\) return;/.test(q.onb) && /if \(!_neuesKonto\(\)\) return;/.test(q.onb)
+    && /serverGeantwortet: function/.test(q.ks || '') , 'M v7690 Einrichtung nur nach Serverantwort und nur für neue Konten (Kollege musste sie erneut machen)');
   const block = (q.onb.split('v7610 · ERSTEINRICHTUNG MIT CLAUDE ODER CHATGPT')[1] || '').split('function _liste(')[0]
     + (q.onb.split("/* v7610 · Einrichtung mit Claude oder ChatGPT */")[1] || '').split('/* ══ v2096')[0];
   const roh = block.replace(/var\(--wl-[0-9a-f]{6},\s*#[0-9a-f]{6}\)/gi, '').match(/#(c9a84c|e8cc7a|b8932f)\b/gi) || [];
@@ -266,6 +271,7 @@ haupt.fehler.forEach((t) => console.log('  ROT ' + t));
 const ersetze = (s, a, b) => { if (s.indexOf(a) < 0) throw new Error('Anker fehlt: ' + a.slice(0, 50)); return s.replace(a, b); };
 const GEGEN = [
   ['Weg-Schritt ohne Plan-Merkmal (zeige setzt immer)', (q) => ({ ...q, onb: ersetze(q.onb, '_mitWeg = _kiFrei();', '_mitWeg = true;') }), /^A zeige/],
+  ['v7690 Einrichtung ohne Serverantwort', (q) => ({ ...q, onb: ersetze(q.onb, 'if (K && K.serverGeantwortet && !K.serverGeantwortet()) return;', '') }), /^M v7690/],
   ['_kiFrei lässt jeden Plan durch', (q) => ({ ...q, onb: ersetze(q.onb, 'f.mcp_lesen === true || f.mcp_schreiben === true', 'true') }), /^A Plan ohne Merkmal/],
   ['Vorschau-Freigabe nicht gefragt', (q) => ({ ...q, onb: ersetze(q.onb, '      if (ok || !_mitWeg) return;\n      _mitWeg = false;', '      if (ok || !_mitWeg) return;') }), /^A zusätzlich Vorschau/],
   ['Weg nach den Schritten', (q) => ({ ...q, onb: ersetze(q.onb, "return (mitWeg ? [{ titel: KI_ANSICHT.wahl.titel, kurz: 'Weg', weg: true }] : []).concat(SCHRITTE);", "return SCHRITTE.concat(mitWeg ? [{ titel: KI_ANSICHT.wahl.titel, kurz: 'Weg', weg: true }] : []);") }), /^B mit Merkmal/],

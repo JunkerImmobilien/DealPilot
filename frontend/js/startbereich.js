@@ -785,6 +785,7 @@
   }
 
   var offen = false;
+  var kopfAlt = null;   /* v7690 · Text der Kopfzeile vor dem Start */
   function zeigen(an) {
     css();
     var box = behaelter(); if (!box) return;
@@ -802,10 +803,14 @@
       if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) { if (!f || !window.DpMcpApps) return; ['claude', 'chatgpt'].forEach(function (k) { var c = box.querySelector('[data-dps="' + k + '"]'); if (c) c.hidden = false; }); });   /* v6250 · ChatGPT dazu */
       box.classList.add('an'); offen = true;
       document.documentElement.setAttribute('data-dp-start', '1');
+      /* v7690 · Marcel 12.12.2026 („ja änder das“): die Kopfzeile sagte auf dem Start „Neues Objekt“. Auf dem Start heißt sie
+         „Start“, beim Verlassen kommt der alte Text zurück, sofern ihn niemand inzwischen neu gesetzt hat. */
+      try { var ho = document.getElementById('hdr-obj'); if (ho && ho.textContent !== 'Start') { kopfAlt = ho.textContent; ho.textContent = 'Start'; } } catch (e) {}
       try { window.scrollTo(0, 0); } catch (e) {}
     } else {
       box.classList.remove('an'); offen = false;
       document.documentElement.removeAttribute('data-dp-start');
+      try { var hz = document.getElementById('hdr-obj'); if (hz && hz.textContent === 'Start' && kopfAlt != null) hz.textContent = kopfAlt; kopfAlt = null; } catch (e) {}
     }
   }
 
