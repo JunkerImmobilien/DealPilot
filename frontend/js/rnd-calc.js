@@ -548,6 +548,593 @@
   }
 
   // ============================================================
+  // v7500 · TECHNISCHE BAUTEILANALYSE (Verfahren der Partner-Gutachten)
+  // ============================================================
+  /* Marcel 12.12.2026: der Kern soll „genau wie Evalion“ rechnen koennen. Abgebildet ist das
+     Verfahren der Restnutzungsdauergutachten 26HOE05072 (Loehne, ETW) und 26HOE03330 (Minden,
+     MFH), Kap. 3.4.1, 4.2.1 bis 4.2.3 und Anlage 3:
+
+       Tragwerks-Obergrenze (4.2.1)  je tragendem Bauteil der OBERE Wert der Katalogspanne,
+                                     degressiv nach Ross mit Restwert-Untergrenze 20 %:
+                                       RLD = max(0,20 x R ; R x (1 - 1/2 (A/R + (A/R)^2)))
+                                     massgeblich das schwaechste Glied aus Gruendung,
+                                     tragenden Waenden und Geschossdecken (Dach nur nachrichtlich)
+       Bauteil (4.2.2)               R = Mittelwert (MW) der Katalogspanne, bei zusammengesetzten
+                                     Gewerken Mittelwert der praegenden Einzelbauteile
+                                       RLD = min(RLD_Tragwerk ; max(0,10 x R ; R - A))
+                                     A = Jahre seit Errichtung bzw. letzter durchgreifender
+                                     Erneuerung; abgaengig = 0, fehlendes Standardbauteil = 0
+       Gruppe                        gewichtete Bauteile (Anteile G je Gruppe)
+       gewichtete RND (4.2.3)        Summe RLD_Gruppe x G_Gruppe, im Gutachten mit den auf
+                                     ganze Jahre gerundeten Gruppenwerten, Ergebnis ganze Jahre
+       RND_tech                      min(gewichtete RND ; Tragwerks-Obergrenze)
+
+     Gewichte der sieben Gruppen in BEIDEN Gutachten gleich (Kap. 4.2.3, Fussnote 78:
+     „sachverstaendige Festlegung … orientiert an DIN 276 und den Waegungsanteilen der NHK 2010“).
+     Ein Kern liest nie Einstellungen: alles kommt als Parameter. Der Kern waehlt dieses Verfahren
+     nur, wenn calcAll ausdruecklich technikVerfahren: 'bauteilanalyse' bekommt. */
+
+  /* Anlage 3 „Referenz-Nutzungsdauern von Bauteilen und Anlagentechnik“, in beiden Gutachten
+     wortgleich (252 Zeilen, Abgleich 12.12.2026 ohne Abweichung).
+     Spalten: Nr., Bauteil, von, MW, bis, Seite in 26HOE05072, Seite in 26HOE03330.
+     Die Seitenzahlen stammen aus dem Textauszug der PDFs (Seitenfuss). */
+  var BAUTEIL_KATALOG_ZEILEN = [
+    /* A1 GRÜNDUNG / ERDBERÜHRTE BAUTEILE */
+    ['A1.1', 'Einzelfundament', 80, 100, 150, 55, 54],
+    ['A1.2', 'Streifenfundament', 80, 100, 150, 55, 54],
+    ['A1.3', 'Plattenfundament / Bodenplatte', 80, 100, 150, 55, 54],
+    ['A1.4', 'Fertigteilfundament', 80, 100, 150, 55, 54],
+    ['A1.5', 'Pfahlgründung (Bohr-, Ramm-, Presspfähle)', 80, 100, 150, 55, 54],
+    ['A1.6', 'Bauwerksabdichtung erdberührter Bauteile', 25, 40, 60, 55, 54],
+    ['A1.7', 'Dränanlagen', 25, 40, 50, 55, 54],
+    ['A1.8', 'Perimeterdämmung erdberührter Bauteile', 30, 45, 60, 55, 54],
+    /* A2 TRAGENDE WÄNDE UND STÜTZEN */
+    ['A2.1', 'Mauerwerk (Ziegel, Kalksandstein)', 70, 100, 140, 55, 54],
+    ['A2.2', 'Natursteinmauerwerk', 70, 100, 140, 55, 54],
+    ['A2.3', 'Leicht- / Porenbeton', 50, 70, 100, 55, 54],
+    ['A2.4', 'Stahlbeton / Beton (Ortbeton)', 80, 100, 150, 55, 54],
+    ['A2.5', 'Stahlbeton-Skelett (Stützen/Unterzüge)', 80, 100, 150, 55, 54],
+    ['A2.6', 'Betonfertigteil / Großtafelbau (Plattenbau)', 50, 75, 100, 55, 54],
+    ['A2.7', 'Holzmassiv- / Blockbau (bekleidet)', 60, 90, 150, 55, 54],
+    ['A2.8', 'Holzrahmen- / Holztafel- / Ständerbau', 30, 50, 60, 55, 54],
+    ['A2.9', 'Fachwerk (Traggerüst, gepflegt)', 40, 60, 100, 55, 54],
+    ['A2.10', 'Stahlskelett / Stahlbauweise', 50, 75, 100, 55, 54],
+    /* A3 GESCHOSSDECKEN */
+    ['A3.1', 'Stahlbetondecke (Vollbeton, Hohlraum-, Fertigteil-Rippendecke)', 80, 100, 150, 55, 54],
+    ['A3.2', 'Gewölbe- / Kappendecke (Ziegel, Klinker)', 80, 100, 150, 55, 54],
+    ['A3.3', 'Stahlstein- / Gitterträger- / Ziegeldecke', 80, 100, 130, 55, 54],
+    ['A3.4', 'Holzbalkendecke', 70, 100, 120, 55, 54],
+    ['A3.5', 'Massivholz- / Holz-Fertigteildecke', 80, 90, 120, 55, 54],
+    ['A3.6', 'Stahlträger- / Stahlverbunddecke', 60, 80, 100, 55, 54],
+    ['A3.7', 'Porenbetondecke', 50, 70, 80, 56, 55],
+    /* A4 DACHTRAGWERK */
+    ['A4.1', 'Holzdachstuhl, zimmermannsmäßig', 60, 80, 100, 56, 55],
+    ['A4.2', 'Ingenieurmäßige Holzkonstruktion / Brettschichtholz', 60, 80, 90, 56, 55],
+    ['A4.3', 'Nagelbinder (Fertig-Dachbinder)', 35, 45, 60, 56, 55],
+    ['A4.4', 'Massivholz- / Schichtholzkonstruktion', 50, 60, 80, 56, 55],
+    ['A4.5', 'Stahl-Dachkonstruktion', 60, 75, 100, 56, 55],
+    ['A4.6', 'Porenbeton- / Ziegel-Fertigelemente', 60, 80, 90, 56, 55],
+    ['A4.7', 'Stahlbeton-Dachdecke (Flachdach massiv)', 80, 100, 150, 56, 55],
+    ['A4.8', 'Stahlstein- / Ziegel-Gewölbedecke als Dachdecke', 80, 100, 150, 56, 55],
+    /* A5 BALKONE */
+    ['A5.1', 'Balkonkonstruktion Stahlbeton', 60, 80, 95, 56, 55],
+    ['A5.2', 'Balkonkonstruktion Stahl', 50, 70, 80, 56, 55],
+    ['A5.3', 'Balkonkonstruktion Holz', 35, 45, 55, 56, 55],
+    /* B1 FASSADE / AUSSENWANDBEKLEIDUNG */
+    ['B1.1', 'Außenputz (mineralisch / pastös)', 35, 50, 65, 56, 55],
+    ['B1.2', 'Sichtmauerwerk', 40, 60, 80, 56, 55],
+    ['B1.3', 'Klinker / Verblendmauerwerk (Vorsatzschale)', 80, 90, 130, 56, 55],
+    ['B1.4', 'Klinkerriemchen', 30, 40, 50, 56, 55],
+    ['B1.5', 'Sichtbeton', 30, 55, 80, 56, 55],
+    ['B1.6', 'Sichtfachwerk (Holz, unbekleidet)', 20, 30, 40, 56, 55],
+    ['B1.7', 'Holzfassade / -bekleidung', 20, 30, 45, 56, 55],
+    ['B1.8', 'Vorgehängte hinterlüftete Fassade (Naturstein, Schiefer, Platten)', 40, 60, 90, 56, 55],
+    ['B1.9', 'Faserzement (Wellplatten, Tafeln)', 30, 40, 60, 56, 55],
+    ['B1.10', 'Metallfassade / Trapez-und Profilblech', 30, 40, 50, 56, 55],
+    ['B1.11', 'Pfosten-Riegel- / Elementfassade (Aluminium-Glas)', 30, 45, 60, 56, 55],
+    ['B1.12', 'Sandwichelement (Metalldeckschalen mit PU-/MW-Kern)', 35, 45, 60, 56, 55],
+    ['B1.13', 'Porenbeton-Wandplatten', 50, 60, 80, 56, 55],
+    ['B1.14', 'Fassadenanstrich', 8, 15, 20, 56, 55],
+    /* B2 FASSADENDÄMMUNG */
+    ['B2.1', 'Wärmedämmverbundsystem (WDVS)', 30, 40, 60, 56, 55],
+    ['B2.2', 'Kerndämmung', 20, 40, 60, 56, 55],
+    ['B2.3', 'Dämmung hinter vorgehängter Fassade / Vorsatzschale', 30, 45, 70, 56, 55],
+    ['B2.4', 'Konstruktions- / Gefachdämmung (Holzbau)', 25, 40, 60, 56, 55],
+    ['B2.5', 'Wärmedämmputz', 25, 30, 45, 56, 55],
+    ['B2.6', 'Sandwichelement (Dämmkern)', 35, 45, 60, 56, 55],
+    ['B2.7', 'Innendämmung (raumseitig)', 25, 40, 50, 56, 55],
+    /* C1 STEILDACH – DECKUNGEN */
+    ['C1.1', 'Tondachziegel', 40, 60, 80, 57, 56],
+    ['C1.2', 'Betondachstein', 40, 50, 60, 57, 56],
+    ['C1.3', 'Naturschiefer', 50, 65, 85, 57, 56],
+    ['C1.4', 'Kunstschiefer / Schiefergranulat', 30, 40, 50, 57, 56],
+    ['C1.5', 'Faserzementplatten', 30, 40, 50, 57, 56],
+    ['C1.6', 'Titanzink', 25, 40, 50, 57, 56],
+    ['C1.7', 'Aluminium', 30, 40, 50, 57, 56],
+    ['C1.8', 'Stahlblech verzinkt (inkl. Trapezblech)', 30, 40, 55, 57, 56],
+    ['C1.9', 'Kupferblech', 55, 70, 90, 57, 56],
+    ['C1.10', 'Sandwichelement Dach', 30, 40, 55, 57, 56],
+    ['C1.11', 'Bitumenschindeln / -wellplatten', 20, 25, 30, 57, 56],
+    ['C1.12', 'Reet (Weichdach)', 20, 30, 40, 57, 56],
+    ['C1.13', 'Holzschindeln', 20, 40, 50, 57, 56],
+    ['C1.14', 'Dachbegrünung / Grasdach', 20, 35, 50, 57, 56],
+    /* C2 FLACHDACH – ABDICHTUNGEN */
+    ['C2.1', 'Bitumen- / Polymerbitumenbahn', 20, 25, 35, 57, 56],
+    ['C2.2', 'Kunststoffbahn (FPO/TPO, PVC)', 20, 30, 40, 57, 56],
+    ['C2.3', 'Elastomerbahn (EPDM)', 20, 30, 40, 57, 56],
+    ['C2.4', 'Flüssigkunststoff', 15, 20, 30, 57, 56],
+    ['C2.5', 'Gussasphalt / Asphaltmastix', 25, 40, 50, 57, 56],
+    /* C3 DÄMMUNG DACH UND DECKEN */
+    ['C3.1', 'Zwischen- / Untersparrendämmung', 25, 40, 50, 57, 56],
+    ['C3.2', 'Aufsparrendämmung', 25, 40, 50, 57, 56],
+    ['C3.3', 'Flachdachdämmung', 25, 40, 50, 57, 56],
+    ['C3.4', 'Dämmung oberste Geschossdecke', 25, 40, 50, 57, 56],
+    ['C3.5', 'Kellerdeckendämmung', 25, 40, 50, 57, 56],
+    /* C4 DACHÖFFNUNGEN, DACHENTWÄSSERUNG UND ZUBEHÖR */
+    ['C4.1', 'Dachflächenfenster', 25, 32, 50, 57, 56],
+    ['C4.2', 'Lichtkuppeln / Lichtbänder', 15, 25, 30, 57, 56],
+    ['C4.3', 'Dachrinnen / Fallrohre Zinkblech', 20, 30, 40, 57, 56],
+    ['C4.4', 'Dachrinnen / Fallrohre Kunststoff', 15, 20, 30, 57, 56],
+    ['C4.5', 'Dachrinnen / Fallrohre Kupferblech', 30, 50, 60, 57, 56],
+    ['C4.6', 'Unterspannbahn / Unterdeckung', 20, 30, 40, 57, 56],
+    ['C4.7', 'Schornstein massiv / Formsteine', 50, 65, 80, 57, 56],
+    ['C4.8', 'Schornstein Edelstahl', 30, 45, 60, 57, 56],
+    /* D1 FENSTER (RAHMEN UND FLÜGEL) */
+    ['D1.1', 'Kunststoff (PVC)', 25, 40, 50, 57, 56],
+    ['D1.2', 'Weichholz', 20, 40, 50, 57, 56],
+    ['D1.3', 'Hartholz', 25, 45, 60, 57, 56],
+    ['D1.4', 'Aluminium', 30, 50, 60, 57, 56],
+    ['D1.5', 'Holz-Aluminium-Komposit', 30, 50, 60, 57, 56],
+    ['D1.6', 'Kunststoff-Aluminium-Komposit', 30, 50, 60, 57, 56],
+    ['D1.7', 'Stahl', 25, 40, 55, 57, 56],
+    /* D2 VERGLASUNG */
+    ['D2.1', 'Isolierverglasung (2-/3-fach)', 20, 30, 40, 57, 56],
+    /* D3 AUSSENTÜREN / HAUSTÜREN */
+    ['D3.1', 'Kunststoff', 25, 40, 50, 58, 57],
+    ['D3.2', 'Weichholz', 20, 40, 50, 58, 57],
+    ['D3.3', 'Hartholz', 30, 45, 70, 58, 57],
+    ['D3.4', 'Holzwerkstoff', 25, 40, 50, 58, 57],
+    ['D3.5', 'Aluminium', 40, 50, 60, 58, 57],
+    ['D3.6', 'Holz-Aluminium-Komposit', 40, 50, 60, 58, 57],
+    ['D3.7', 'Kunststoff-Aluminium-Komposit', 40, 50, 60, 58, 57],
+    ['D3.8', 'Stahl', 40, 50, 60, 58, 57],
+    ['D3.9', 'Automatiktür', 15, 20, 25, 58, 57],
+    ['D3.10', 'Brandschutztür (außen)', 30, 50, 70, 58, 57],
+    /* D4 TORE */
+    ['D4.1', 'Tore allgemein (Roll-, Sektional-, Schiebetore)', 20, 30, 40, 58, 57],
+    ['D4.2', 'Roll- / Sektionaltor Stahl verzinkt', 25, 35, 40, 58, 57],
+    ['D4.3', 'Roll- / Sektionaltor Aluminium', 30, 35, 40, 58, 57],
+    ['D4.4', 'Tor Kupfer', 40, 45, 50, 58, 57],
+    ['D4.5', 'Tor Holz', 20, 25, 30, 58, 57],
+    ['D4.6', 'Brandschutztor', 20, 30, 40, 58, 57],
+    /* D5 ROLLLÄDEN UND SONNENSCHUTZ */
+    ['D5.1', 'Rollläden Kunststoff', 20, 28, 40, 58, 57],
+    ['D5.2', 'Rollläden Aluminium', 25, 35, 45, 58, 57],
+    ['D5.3', 'Rollläden Holz', 20, 38, 50, 58, 57],
+    ['D5.4', 'Raffstore / Außenjalousie (Aluminium)', 15, 25, 30, 58, 57],
+    ['D5.5', 'Markise', 10, 15, 20, 58, 57],
+    ['D5.6', 'Sonnenschutz feststehend (Lamellen, Aluminium)', 50, 60, 80, 58, 57],
+    /* E1 INNENWÄNDE (NICHT TRAGEND) */
+    ['E1.1', 'Massiv (Ziegel, Kalksandstein, Porenbeton)', 50, 70, 90, 58, 57],
+    ['E1.2', 'Trockenbau (GK-Ständerwand)', 35, 50, 60, 58, 57],
+    ['E1.3', 'Systemtrennwand / Montagewand', 30, 40, 60, 58, 57],
+    /* E2 WAND- UND DECKENOBERFLÄCHEN */
+    ['E2.1', 'Innenputz', 50, 70, 85, 58, 57],
+    ['E2.2', 'Wandfliesen', 30, 40, 60, 58, 57],
+    ['E2.3', 'Deckenbekleidung (GK, Putz, Holz)', 40, 55, 70, 58, 57],
+    ['E2.4', 'Innenanstrich', 5, 8, 10, 58, 57],
+    ['E2.5', 'Tapeten', 7, 10, 15, 58, 57],
+    /* E3 UNTERDECKEN (ABGEHÄNGTE DECKEN) */
+    ['E3.1', 'Unterkonstruktion Metall (Abhänger, Profile)', 30, 45, 60, 58, 57],
+    ['E3.2', 'Unterkonstruktion Holz', 30, 50, 70, 58, 57],
+    ['E3.3', 'Gipskarton-Unterdecke', 30, 50, 60, 58, 57],
+    ['E3.4', 'Mineralfaser-Rasterdecke', 30, 40, 60, 58, 57],
+    ['E3.5', 'Metall-Kassetten- / Paneeldecke', 40, 50, 70, 58, 57],
+    ['E3.6', 'Holz- / Holzwerkstoff-Paneeldecke', 40, 55, 70, 58, 57],
+    ['E3.7', 'Kunststoff-Paneeldecke', 25, 35, 50, 58, 57],
+    ['E3.8', 'Akustikdecke / Akustikelemente', 30, 40, 50, 58, 57],
+    ['E3.9', 'Lichtdecke', 15, 25, 30, 58, 57],
+    /* E4 INNENTÜREN */
+    ['E4.1', 'Holz (massiv)', 50, 60, 70, 59, 58],
+    ['E4.2', 'Holzwerkstoff / Sperrholz', 35, 50, 70, 59, 58],
+    ['E4.3', 'Glas', 30, 50, 70, 59, 58],
+    ['E4.4', 'Stahl', 40, 60, 80, 59, 58],
+    ['E4.5', 'Brandschutz- / Rauchschutztür', 30, 50, 80, 59, 58],
+    ['E4.6', 'Automatiktür (innen)', 15, 20, 25, 59, 58],
+    /* E5 BODENAUFBAU */
+    ['E5.1', 'Estrich (Fließestrich, alle Bindemittel)', 50, 80, 100, 59, 58],
+    ['E5.2', 'Trockenestrich (Gipsfaser-, Gipskarton-, Holzwerkstoffplatten)', 60, 70, 80, 59, 58],
+    ['E5.3', 'Estrich als Verschleißboden (Verbund-/Nutzestrich)', 40, 50, 60, 59, 58],
+    ['E5.4', 'Doppel- / Hohlraumboden', 60, 70, 80, 59, 58],
+    ['E5.5', 'Schwingboden', 40, 45, 50, 59, 58],
+    /* E6 BODENBELÄGE */
+    ['E6.1', 'Parkett / Holzdielen (Hartholz)', 30, 55, 80, 59, 58],
+    ['E6.2', 'Parkett / Holzdielen (Weichholz)', 30, 50, 70, 59, 58],
+    ['E6.3', 'Fertigparkett / Mehrschichtparkett', 25, 40, 60, 59, 58],
+    ['E6.4', 'Laminat', 10, 20, 25, 59, 58],
+    ['E6.5', 'Fliesen / Feinsteinzeug', 30, 50, 60, 59, 58],
+    ['E6.6', 'Naturstein', 60, 80, 100, 59, 58],
+    ['E6.7', 'Betonwerkstein / Kunststein', 50, 70, 80, 59, 58],
+    ['E6.8', 'Beton- / Industrieboden (beschichtet oder fugenlos)', 50, 70, 80, 59, 58],
+    ['E6.9', 'PVC / Vinyl / Designbelag', 10, 25, 35, 59, 58],
+    ['E6.10', 'Linoleum', 15, 30, 40, 59, 58],
+    ['E6.11', 'Kautschuk / Elastomerbelag', 15, 25, 40, 59, 58],
+    ['E6.12', 'Kork', 10, 20, 30, 59, 58],
+    ['E6.13', 'Teppich (alle Materialien)', 5, 12, 18, 59, 58],
+    /* E7 TREPPEN (INNEN) */
+    ['E7.1', 'Stahlbeton', 50, 80, 110, 59, 58],
+    ['E7.2', 'Holz', 40, 65, 95, 59, 58],
+    ['E7.3', 'Stahl', 50, 75, 100, 59, 58],
+    /* F SANITÄR */
+    ['F1', 'Sanitärobjekte Keramik (WC, Waschtisch, Urinal)', 12, 25, 40, 59, 58],
+    ['F2', 'Bade- / Duschwanne (Stahl, Acryl)', 15, 25, 40, 59, 58],
+    ['F3', 'Sanitärarmaturen', 10, 14, 20, 59, 58],
+    ['F4', 'Duschabtrennung Glas', 15, 18, 25, 59, 58],
+    ['F5', 'Vorwandinstallation / Traggerüste', 30, 50, 80, 59, 58],
+    ['F6', 'Spülkasten / Druckspüler', 10, 12, 15, 59, 58],
+    ['F7', 'Sanitärtrennwände (WC-/Urinal-/Duschtrennwände)', 20, 30, 35, 59, 58],
+    ['F8', 'Bad-Oberflächen (Wand-/Bodenfliesen inkl. Abdichtung)', 30, 40, 60, 59, 58],
+    /* G1 WÄRMEERZEUGER */
+    ['G1.1', 'Gas-Brennwerttherme, wandhängend', 15, 18, 22, 59, 58],
+    ['G1.2', 'Gas-Brennwertkessel, bodenstehend', 18, 20, 25, 59, 58],
+    ['G1.3', 'Gas-Etagenheizung (Umlauf-/Vorratswasserheizer)', 15, 18, 22, 60, 59],
+    ['G1.4', 'Öl-/Gas-Spezialkessel (Niedertemperatur)', 15, 20, 25, 60, 59],
+    ['G1.5', 'Festbrennstoffkessel (Scheitholz, Kohle)', 15, 20, 25, 60, 59],
+    ['G1.6', 'Holzpellet-Heizkessel', 15, 18, 22, 60, 59],
+    ['G1.7', 'Hackschnitzel-Heizkessel', 15, 18, 22, 60, 59],
+    ['G1.8', 'Wärmepumpe Luft/Wasser', 15, 18, 22, 60, 59],
+    ['G1.9', 'Wärmepumpe Sole/Wasser, Wasser/Wasser', 18, 20, 25, 60, 59],
+    ['G1.10', 'Wärmepumpe Abluft', 15, 18, 22, 60, 59],
+    ['G1.11', 'Wärmepumpe Gas', 13, 15, 18, 60, 59],
+    ['G1.12', 'Blockheizkraftwerk (BHKW)', 12, 15, 20, 60, 59],
+    ['G1.13', 'Brennstoffzellen-Heizgerät', 10, 15, 20, 60, 59],
+    ['G1.14', 'Fern-/Nahwärme-Übergabestation, direkt', 20, 27, 32, 60, 59],
+    ['G1.15', 'Fern-/Nahwärme-Übergabestation, indirekt', 15, 20, 25, 60, 59],
+    ['G1.16', 'Elektro-Speicherheizung / Nachtspeicher', 20, 25, 30, 60, 59],
+    ['G1.17', 'Elektro-Direktheizung', 12, 22, 25, 60, 59],
+    ['G1.18', 'Elektrische Fußbodenheizung', 20, 40, 50, 60, 59],
+    ['G1.19', 'Einzelöfen (Kamin-/Kachelofen)', 15, 25, 40, 60, 59],
+    ['G1.20', 'Dunkel- / Hellstrahler', 10, 12, 15, 60, 59],
+    ['G1.21', 'Warmlufterzeuger, gas-/ölbefeuert', 12, 15, 20, 60, 59],
+    /* G2 WÄRMEVERTEILUNG */
+    ['G2.1', 'Heizungsrohre Stahl', 30, 40, 50, 60, 59],
+    ['G2.2', 'Heizungsrohre Kupfer', 30, 38, 45, 60, 59],
+    ['G2.3', 'Heizungsrohre Kunststoff / Verbund', 25, 30, 40, 60, 59],
+    ['G2.4', 'Umwälzpumpe', 8, 12, 18, 60, 59],
+    ['G2.5', 'Thermostatventile / Armaturen', 12, 16, 25, 60, 59],
+    ['G2.6', 'Ausdehnungsgefäß (Membran)', 10, 13, 15, 60, 59],
+    /* G3 HEIZFLÄCHEN */
+    ['G3.1', 'Gussradiatoren', 40, 55, 70, 60, 59],
+    ['G3.2', 'Stahlradiatoren (Röhren-/Gliederheizkörper)', 30, 40, 50, 60, 59],
+    ['G3.3', 'Plattenheizkörper Stahl', 20, 30, 40, 60, 59],
+    ['G3.4', 'Aluminium-Heizkörper', 20, 30, 40, 60, 59],
+    ['G3.5', 'Konvektoren', 20, 30, 40, 60, 59],
+    ['G3.6', 'Warmwasser-Fußbodenheizung', 20, 40, 50, 60, 59],
+    ['G3.7', 'Wand- / Deckenheizung (thermisch aktive Bauteile)', 40, 50, 60, 60, 59],
+    ['G3.8', 'Deckenstrahlplatten', 20, 25, 30, 60, 59],
+    ['G3.9', 'Warmwasser-Lufterhitzer', 10, 20, 25, 60, 59],
+    /* G4 TRINKWASSERERWÄRMUNG UND SPEICHER */
+    ['G4.1', 'Trinkwarmwasser-Speicher', 15, 20, 25, 60, 59],
+    ['G4.2', 'Durchlauferhitzer (Gas / Elektro)', 12, 18, 25, 60, 59],
+    ['G4.3', 'Pufferspeicher', 15, 20, 25, 60, 59],
+    ['G4.4', 'Öltank (im Gebäude)', 25, 35, 50, 60, 59],
+    /* H1 TRINKWASSERLEITUNGEN */
+    ['H1.1', 'Stahl verzinkt', 25, 35, 45, 60, 59],
+    ['H1.2', 'Kupfer', 35, 45, 55, 60, 59],
+    ['H1.3', 'Edelstahl', 35, 50, 55, 60, 59],
+    ['H1.4', 'Kunststoff / Verbund', 25, 40, 50, 60, 59],
+    /* H2 ABWASSERLEITUNGEN */
+    ['H2.1', 'Gussrohr (SML)', 40, 60, 80, 61, 60],
+    ['H2.2', 'Steinzeug / Keramik', 50, 70, 90, 61, 60],
+    ['H2.3', 'Kunststoff (PVC/PP/PE, HT/KG)', 30, 50, 70, 61, 60],
+    ['H2.4', 'Hebeanlage', 15, 20, 30, 61, 60],
+    /* H3 GASLEITUNGEN */
+    ['H3.1', 'Gasleitung (im Gebäude)', 40, 50, 60, 61, 60],
+    /* H4 ELEKTROINSTALLATION */
+    ['H4.1', 'Leitungen / Kabel (Installation)', 20, 30, 40, 61, 60],
+    ['H4.2', 'Verteiler- / Zählerschränke', 20, 27, 35, 61, 60],
+    ['H4.3', 'Schalter / Steckdosen', 10, 15, 20, 61, 60],
+    ['H4.4', 'Daten- / Schwachstromleitungen', 25, 35, 50, 61, 60],
+    /* I1 RAUMLUFTTECHNIK */
+    ['I1.1', 'Zentrales Lüftungsgerät mit Wärmerückgewinnung', 15, 20, 30, 61, 60],
+    ['I1.2', 'Zentrales Lüftungsgerät ohne Wärmerückgewinnung', 10, 20, 30, 61, 60],
+    ['I1.3', 'Dezentrales Lüftungsgerät mit Wärmerückgewinnung', 15, 20, 25, 61, 60],
+    ['I1.4', 'Dezentrales Lüftungsgerät / Einzelraumlüfter ohne WRG', 10, 12, 20, 61, 60],
+    ['I1.5', 'Abluftanlage (Ventilatoren)', 15, 25, 35, 61, 60],
+    ['I1.6', 'Luftkanäle / Lüftungsleitungen', 25, 30, 40, 61, 60],
+    ['I1.7', 'Heiz-/Kühlregister, Luftdurchlässe', 15, 20, 25, 61, 60],
+    /* I2 KÄLTE- UND KLIMATECHNIK */
+    ['I2.1', 'Klimagerät / Split-Klimaanlage (Direktverdampfer)', 12, 15, 20, 61, 60],
+    ['I2.2', 'Kältemaschine (Kompression / Absorption)', 15, 18, 25, 61, 60],
+    ['I2.3', 'Rückkühlwerk', 15, 20, 25, 61, 60],
+    ['I2.4', 'Kühldecke / Kühlsegel', 15, 20, 25, 61, 60],
+    /* I3 FÖRDERANLAGEN */
+    ['I3.1', 'Personenaufzug (Seil)', 25, 35, 50, 61, 60],
+    ['I3.2', 'Hydraulikaufzug', 20, 30, 40, 61, 60],
+    ['I3.3', 'Lastenaufzug', 25, 35, 50, 61, 60],
+    ['I3.4', 'Fahrtreppe / Fahrsteig', 20, 25, 35, 61, 60],
+    ['I3.5', 'Hebebühne / Hebeeinrichtung', 20, 25, 35, 61, 60],
+    /* I4 ELEKTRO-, SICHERHEITS- UND BRANDSCHUTZTECHNIK */
+    ['I4.1', 'Beleuchtungsanlage (Leuchten)', 15, 20, 30, 61, 60],
+    ['I4.2', 'Sicherheitsbeleuchtung / Fluchtwegkennzeichnung', 15, 20, 30, 61, 60],
+    ['I4.3', 'Blitzschutz-und Erdungsanlage', 25, 35, 50, 61, 60],
+    ['I4.4', 'Notstrom- / Ersatzstromanlage', 20, 25, 35, 61, 60],
+    ['I4.5', 'Brandmeldeanlage', 15, 20, 25, 61, 60],
+    ['I4.6', 'Sprinkleranlage', 15, 25, 40, 61, 60],
+    ['I4.7', 'Rauch-und Wärmeabzugsanlage (RWA)', 20, 30, 40, 61, 60],
+    ['I4.8', 'Einbruchmeldeanlage', 15, 20, 25, 61, 60],
+    ['I4.9', 'Sprech- / Klingelanlage', 10, 15, 25, 61, 60],
+    ['I4.10', 'Gebäudeautomation / MSR-Technik', 10, 15, 20, 61, 60],
+    ['I4.11', 'Tor-und Türantriebe (elektrisch)', 10, 15, 20, 61, 60],
+    ['I4.12', 'Druckluftanlage (Kompressor, Behälter)', 15, 20, 30, 61, 60]
+  ];
+  var BAUTEIL_KATALOG = (function () {
+    var k = {};
+    BAUTEIL_KATALOG_ZEILEN.forEach(function (z) {
+      k[z[0]] = { id: z[0], name: z[1], von: z[2], mw: z[3], bis: z[4],
+        quelle: 'Anlage 3, 26HOE05072 S. ' + z[5] + ' / 26HOE03330 S. ' + z[6] };
+    });
+    return k;
+  })();
+
+  /* Die sieben Bauteilgruppen mit ihren Gewichten (Kap. 4.2.3, beide Gutachten). */
+  var BAUTEILGRUPPEN = [
+    { id: 'B1', label: 'Außenwände, Fassade inkl. Wärmedämmung', gewicht: 20 },
+    { id: 'B2', label: 'Dachkonstruktion inkl. Wärmedämmung',    gewicht: 20 },
+    { id: 'B3', label: 'Fenster und Außentüren',                  gewicht: 15 },
+    { id: 'B4', label: 'Innenausbau',                             gewicht: 10 },
+    { id: 'B5', label: 'Sanitäreinrichtungen',                    gewicht: 5 },
+    { id: 'B6', label: 'Heizungsanlage',                          gewicht: 15 },
+    { id: 'B7', label: 'Leitungssysteme',                         gewicht: 15 }
+  ];
+
+  /* Grobe Eingabe (Homepage): je Gruppe nur der Zeitraum der letzten Erneuerung. Bauteile und
+     Anteile wie in BEIDEN Gutachten (B1 70/30, B2 70/30, B3 90/10, B4 50/50, B5 60/40, B6 100,
+     B7 35/35/30), die Bauart ist eine DealPilot-Vorgabe (Fachwert, von Marcel zu bestaetigen).
+     Leitungen bauzeittypisch: vor 1970 verbaut Stahl verzinkt und Gussrohr, sonst Kupfer und
+     Kunststoff HT/KG (Minden 1980: Kupfer, Kunststoff „bauzeittypisch“). */
+  var BAUTEIL_VORGABE = {
+    B1: [{ katalog: 'B1.1', anteil: 70 }, { katalog: 'B2.1', anteil: 30 }],
+    B2: [{ katalog: 'C1.1', anteil: 70 }, { katalog: 'C3.1', anteil: 30 }],
+    B3: [{ katalog: 'D1.1', anteil: 90 }, { katalog: 'D3.1', anteil: 10 }],
+    B4: [{ katalog: ['E1.1', 'E1.2'], anteil: 50 }, { katalog: ['E6.5', 'E6.4'], anteil: 50 }],
+    B5: [{ katalog: 'F1', anteil: 60 }, { katalog: 'F8', anteil: 40 }],
+    B6: [{ katalog: 'G1.4', anteil: 100 }],
+    B7: function (verbautJahr) {
+      var alt = Number.isFinite(verbautJahr) && verbautJahr < 1970;
+      return [{ katalog: alt ? 'H1.1' : 'H1.2', anteil: 35 }, { katalog: alt ? 'H2.1' : 'H2.3', anteil: 35 },
+              { katalog: 'H4.1', anteil: 30 }];
+    }
+  };
+  /* Homepage-Bauteile (backend/src/lib/homepageRnd/rnd-massnahmen.js) -> Gruppe. „grundriss“
+     hat keine Gruppe in der Bauteilanalyse. */
+  var GRUPPE_AUS_HOMEPAGE = { aussenwand: 'B1', dach: 'B2', fenster: 'B3', innenausbau: 'B4',
+    baeder: 'B5', heizung: 'B6', leitungen: 'B7' };
+  /* Zeitraeume wie SEITHER in rnd-massnahmen.js: das OBERE Ende des Bandes; „keine“ = nie
+     erneuert, dann zaehlt das Gebaeudealter. „kern“ ohne Jahr der Kernsanierung = 5 Jahre. */
+  var ZEITRAUM_JAHRE = { unter5: 5, kern: 5, '5bis10': 10, '10bis15': 15, '15bis20': 20,
+    ueber20: 28, unbekannt: 28, keine: null };
+  var UMFANG_ANTEIL = { ganz: 1, ueberwiegend: 0.8, teilweise: 0.5, einzeln: 0.25 };
+
+  function _rund(x) { return Math.round(x + 1e-9); }
+
+  /* Referenz-Lebensdauer eines Bauteils aus dem Katalog: eine Nummer oder eine Liste
+     (zusammengesetztes Gewerk = Mittelwert). feld 'mw' oder 'bis'. Unbekannte Nummer = Fehler. */
+  function _refAusKatalog(katalog, feld, fehler, wo) {
+    var ids = Array.isArray(katalog) ? katalog : [katalog];
+    if (!ids.length) { fehler.push(wo + ': keine Katalognummer'); return null; }
+    var summe = 0, namen = [], quellen = [];
+    for (var i = 0; i < ids.length; i++) {
+      var e = BAUTEIL_KATALOG[String(ids[i])];
+      if (!e) { fehler.push(wo + ': Katalognummer ' + ids[i] + ' steht nicht in Anlage 3'); return null; }
+      summe += e[feld]; namen.push(e.name); quellen.push(e.id);
+    }
+    return { wert: summe / ids.length, name: namen.join(' / '), ids: quellen };
+  }
+
+  /* Anteile immer in Prozent (70 = 70 %), keine Umdeutung kleiner Zahlen als Bruch. */
+  function _anteil(v) { if (v == null || v === '') return NaN; var n = Number(v); return Number.isFinite(n) ? n : NaN; }
+
+  /* Tragwerks-Obergrenze nach Kap. 4.2.1. */
+  function rossTragwerk(refBis, alter) {
+    var q = alter / refBis;
+    return Math.max(0.2 * refBis, refBis * (1 - 0.5 * (q + q * q)));
+  }
+
+  /* calcBauteilanalyse(input)
+       input.stichtag   Jahr oder Datum (Pflicht)
+       input.baujahr    Jahr fuer nie erneuerte Bauteile und das Tragwerk (Pflicht)
+       input.gnd        nur fuer die Alterswertminderung (optional)
+       input.tragwerk   { alter | baujahr, bauteile: [{ katalog, alter?, jahr? }], dach?: { katalog, jahr? } }
+                        ohne Angabe: Streifenfundament, Mauerwerk, Decke nach Baujahr (vor 1950
+                        Holzbalken, sonst Stahlbeton), Holzdachstuhl - DealPilot-Vorgabe
+       input.gruppen    { B1: [ { katalog | refld, anteil, jahr? | alter?, abgaengig?, fehlt? } ], ... }
+                        alle sieben Gruppen sind Pflicht, Anteile je Gruppe 100
+       input.gewichte   optional { B1: 20, ... } statt der Gewichte der Gutachten (Summe 100)
+     Rueckgabe: { valid, fehler[], restnutzungsdauer (ganze Jahre wie im Gutachten), … } */
+  function calcBauteilanalyse(input) {
+    var fehler = [];
+    input = input || {};
+    var stichtagJahr = parseStichtagYear(input.stichtag);
+    var baujahr = Number(input.baujahr);
+    if (!(Number.isFinite(baujahr) && baujahr > 1000)) fehler.push('baujahr fehlt');
+    if (!(Number.isFinite(stichtagJahr) && stichtagJahr > 1000)) fehler.push('stichtag fehlt');
+    var alterGebaeude = Math.max(0, stichtagJahr - baujahr);
+
+    function alterAus(b, wo) {
+      if (b.alter != null) {
+        var a = Number(b.alter);
+        if (!(Number.isFinite(a) && a >= 0)) { fehler.push(wo + ': alter ungültig'); return { a: 0, h: 'fehler' }; }
+        return { a: a, h: 'alter' };
+      }
+      if (b.jahr != null) {
+        var j = Number(b.jahr);
+        if (!(Number.isFinite(j) && j > 1000 && j <= stichtagJahr)) { fehler.push(wo + ': jahr ungültig'); return { a: 0, h: 'fehler' }; }
+        return { a: stichtagJahr - j, h: 'jahr' };
+      }
+      return { a: alterGebaeude, h: 'baujahr' };   /* „Keine / Nie“ im Gutachten */
+    }
+
+    /* ---- Tragwerk ---------------------------------------------------- */
+    var tw = input.tragwerk || {};
+    var twAlter = tw.alter != null ? Number(tw.alter)
+      : (tw.baujahr != null ? stichtagJahr - Number(tw.baujahr) : alterGebaeude);
+    if (!(Number.isFinite(twAlter) && twAlter >= 0)) { fehler.push('tragwerk: alter ungültig'); twAlter = 0; }
+    var twTeile = Array.isArray(tw.bauteile) && tw.bauteile.length ? tw.bauteile : [
+      { katalog: 'A1.2' }, { katalog: 'A2.1' }, { katalog: baujahr < 1950 ? 'A3.4' : 'A3.1' }];
+    var twVorgabe = !(Array.isArray(tw.bauteile) && tw.bauteile.length);
+    var twZeilen = [];
+    twTeile.forEach(function (b, i) {
+      var ref = _refAusKatalog(b.katalog, 'bis', fehler, 'tragwerk[' + i + ']');
+      if (!ref) return;
+      var a = b.alter != null || b.jahr != null ? alterAus(b, 'tragwerk[' + i + ']').a : twAlter;
+      twZeilen.push({ katalog: ref.ids, name: ref.name, refld_bis: round2(ref.wert), alter: a,
+        rld: round2(rossTragwerk(ref.wert, a)), _rld: rossTragwerk(ref.wert, a) });
+    });
+    var obergrenze = twZeilen.length ? Math.min.apply(null, twZeilen.map(function (z) { return z._rld; })) : Infinity;
+    var dachTw = null;
+    var dachEin = tw.dach === undefined ? { katalog: 'A4.1' } : tw.dach;
+    if (dachEin) {
+      var refD = _refAusKatalog(dachEin.katalog, 'bis', fehler, 'tragwerk.dach');
+      if (refD) {
+        var aD = dachEin.alter != null || dachEin.jahr != null ? alterAus(dachEin, 'tragwerk.dach').a : twAlter;
+        dachTw = { katalog: refD.ids, name: refD.name, refld_bis: round2(refD.wert), alter: aD,
+          rld: round2(rossTragwerk(refD.wert, aD)), nachrichtlich: true };
+      }
+    }
+
+    /* ---- Gruppen ----------------------------------------------------- */
+    var gewEin = input.gewichte || null;
+    var gruppenEin = input.gruppen || {};
+    Object.keys(gruppenEin).forEach(function (id) {
+      if (!BAUTEILGRUPPEN.some(function (g) { return g.id === id; })) fehler.push('Gruppe ' + id + ' unbekannt (B1 bis B7)');
+    });
+    var summeG = 0;
+    var gruppen = BAUTEILGRUPPEN.map(function (g) {
+      var gewicht = gewEin && gewEin[g.id] != null ? Number(gewEin[g.id]) : g.gewicht;
+      if (!(Number.isFinite(gewicht) && gewicht >= 0)) { fehler.push(g.id + ': Gewicht ungültig'); gewicht = 0; }
+      summeG += gewicht;
+      var liste = gruppenEin[g.id];
+      if (!Array.isArray(liste) || !liste.length) { fehler.push(g.id + ' (' + g.label + '): keine Bauteile'); liste = []; }
+      var summeA = 0, rld = 0;
+      var zeilen = liste.map(function (b, i) {
+        var wo = g.id + '[' + i + ']';
+        var anteil = _anteil(b.anteil);
+        if (!(anteil >= 0)) { fehler.push(wo + ': anteil fehlt'); anteil = 0; }
+        summeA += anteil;
+        var ref;
+        if (b.refld != null && b.katalog == null) {
+          var r = Number(b.refld);
+          if (!(Number.isFinite(r) && r > 0)) { fehler.push(wo + ': refld ungültig'); return null; }
+          ref = { wert: r, name: b.name || 'eigene Angabe', ids: ['eigene Angabe'] };
+        } else {
+          ref = _refAusKatalog(b.katalog, 'mw', fehler, wo);
+          if (!ref) return null;
+        }
+        var al = alterAus(b, wo);
+        var art, wert;
+        if (b.fehlt === true) { art = 'fehlt'; wert = 0; }
+        else if (b.abgaengig === true) { art = 'abgaengig'; wert = 0; }
+        else {
+          var roh = ref.wert - al.a, boden = 0.1 * ref.wert;
+          art = roh < boden ? 'restansatz_10_prozent' : 'rechnerisch';
+          wert = Math.max(boden, roh);
+          if (wert > obergrenze) { wert = obergrenze; art = 'tragwerk'; }
+        }
+        rld += wert * anteil / 100;
+        return { katalog: ref.ids, name: ref.name, refld: round2(ref.wert), alter: al.a, alter_herkunft: al.h,
+          anteil_pct: round2(anteil), rld: round2(wert), ansatz: art };
+      }).filter(Boolean);
+      if (liste.length && Math.abs(summeA - 100) > 0.5) fehler.push(g.id + ': Anteile ergeben ' + round2(summeA) + ' statt 100 %');
+      return { id: g.id, label: g.label, gewicht_pct: gewicht, bauteile: zeilen,
+        rld: round2(rld), rld_gerundet: _rund(rld), _rld: rld };
+    });
+    if (Math.abs(summeG - 100) > 0.5) fehler.push('Gewichte der Gruppen ergeben ' + round2(summeG) + ' statt 100 %');
+
+    if (fehler.length) {
+      return { valid: false, method: 'bauteilanalyse', fehler: fehler, restnutzungsdauer: null };
+    }
+
+    /* Gutachten 4.2.3: Summe der GERUNDETEN Gruppenwerte, Ergebnis auf ganze Jahre. */
+    var gewGutachten = gruppen.reduce(function (s, g) { return s + g.rld_gerundet * g.gewicht_pct / 100; }, 0);
+    var gewGenau = gruppen.reduce(function (s, g) { return s + g._rld * g.gewicht_pct / 100; }, 0);
+    var rndTech = _rund(Math.min(gewGutachten, obergrenze));
+    var gnd = Number(input.gnd);
+    var awm = Number.isFinite(gnd) && gnd > 0 ? round2((gnd - rndTech) / gnd * 100) : null;
+    gruppen.forEach(function (g) { delete g._rld; });
+    twZeilen.forEach(function (z) { delete z._rld; });
+
+    var formel = 'RND = ' + gruppen.map(function (g) { return g.rld_gerundet + ' x ' + g.gewicht_pct + ' %'; }).join(' + ')
+      + ' = ' + fmtNum2(gewGutachten) + ' Jahre; min(' + fmtNum2(gewGutachten) + ' ; Tragwerk '
+      + fmtNum2(obergrenze) + ') = ' + rndTech + ' Jahre';
+    return {
+      valid: true,
+      method: 'bauteilanalyse',
+      label: 'Technische Bauteilanalyse (Referenz-Lebensdauern)',
+      stichtag_jahr: stichtagJahr,
+      alter_gebaeude: alterGebaeude,
+      tragwerk: { alter: twAlter, bauteile: twZeilen, dach: dachTw, obergrenze: round2(obergrenze),
+        obergrenze_gerundet: _rund(obergrenze), vorgabe: twVorgabe },
+      gruppen: gruppen,
+      rnd_gewichtet: round2(gewGutachten),
+      rnd_gewichtet_genau: round2(gewGenau),
+      begrenzt_durch_tragwerk: gewGutachten > obergrenze,
+      restnutzungsdauer: rndTech,
+      alterswertminderung_pct: awm,
+      formula: formel,
+      quelle: 'Verfahren und Anlage 3 der Gutachten 26HOE05072 / 26HOE03330 (Kap. 4.2.1 bis 4.2.3)'
+    };
+  }
+
+  /* Grobe Eingabe -> Eingabe der Bauteilanalyse. grob.bauteile wie die Homepage:
+     { dach: 'ueber20' | { zeitraum, umfang }, … }; grob.kernJahr optional; grob.bauarten optional
+     { B1: [{ katalog, anteil }], … } ersetzt die Vorgabe-Bauarten einer Gruppe (z. B. Klinkerfassade).
+     Teilweise Erneuerung
+     teilt jedes Bauteil der Gruppe in einen erneuerten und einen alten Teil (Anteil nach Umfang). */
+  function bauteileAusZeitraeumen(grob, baujahr, stichtag) {
+    grob = grob || {};
+    var fehler = [];
+    var stichtagJahr = parseStichtagYear(stichtag);
+    var bj = Number(baujahr);
+    var alter = Math.max(0, stichtagJahr - bj);
+    var bt = grob.bauteile || {};
+    Object.keys(bt).forEach(function (k) {
+      if (!GRUPPE_AUS_HOMEPAGE[k] && k !== 'grundriss') fehler.push('Bauteil ' + k + ' unbekannt');
+    });
+    var kernJahr = grob.kernJahr != null ? Number(grob.kernJahr) : null;
+    var bauarten = grob.bauarten || {};
+    Object.keys(bauarten).forEach(function (gid) {
+      if (!BAUTEIL_VORGABE[gid]) fehler.push('bauarten: Gruppe ' + gid + ' unbekannt (B1 bis B7)');
+      else if (!Array.isArray(bauarten[gid]) || !bauarten[gid].length) fehler.push('bauarten.' + gid + ': Liste der Bauteile fehlt');
+    });
+    var gruppen = {}, herkunft = {};
+    Object.keys(GRUPPE_AUS_HOMEPAGE).forEach(function (hid) {
+      var gid = GRUPPE_AUS_HOMEPAGE[hid];
+      var e = bt[hid];
+      var zeit = e == null ? 'keine' : (typeof e === 'string' ? e : (e.zeitraum == null ? 'keine' : String(e.zeitraum)));
+      var umf = e && typeof e === 'object' && e.umfang != null ? String(e.umfang) : 'ganz';
+      if (!(zeit in ZEITRAUM_JAHRE)) { fehler.push(hid + ': Zeitraum ' + zeit + ' unbekannt'); zeit = 'keine'; }
+      if (!(umf in UMFANG_ANTEIL)) { fehler.push(hid + ': Umfang ' + umf + ' unbekannt'); umf = 'ganz'; }
+      var jahre = ZEITRAUM_JAHRE[zeit];
+      if (zeit === 'kern' && Number.isFinite(kernJahr)) jahre = Math.max(0, stichtagJahr - kernJahr);
+      var erneuert = jahre != null;
+      var aNeu = erneuert ? Math.min(jahre, alter) : alter;
+      var f = erneuert ? UMFANG_ANTEIL[umf] : 1;
+      var vorgabe = Array.isArray(bauarten[gid]) && bauarten[gid].length ? bauarten[gid] : BAUTEIL_VORGABE[gid];
+      function teile(a) {
+        var liste = typeof vorgabe === 'function' ? vorgabe(stichtagJahr - a) : vorgabe;
+        return liste.map(function (b) { return { katalog: b.katalog, anteil: b.anteil, alter: a }; });
+      }
+      var liste = teile(aNeu).map(function (b) { b.anteil = b.anteil * f; return b; });
+      if (f < 1) liste = liste.concat(teile(alter).map(function (b) { b.anteil = b.anteil * (1 - f); return b; }));
+      gruppen[gid] = liste;
+      herkunft[gid] = { bauteil: hid, zeitraum: zeit, umfang: erneuert ? umf : null, alter_jahre: aNeu,
+        bauart: vorgabe === BAUTEIL_VORGABE[gid] ? 'vorgabe' : 'angegeben' };
+    });
+    return { fehler: fehler, gruppen: gruppen, herkunft: herkunft, vorgabe: 'DealPilot-Vorgabe der Bauarten (grob)' };
+  }
+
+  // ============================================================
   // SCHADENS-VERARBEITUNG
   // ============================================================
   function processSchaeden(schaeden) {
@@ -623,9 +1210,15 @@
     const technisch = calcTechnisch(Math.max(0, gnd - basisModell), gnd, gewerke, weights, gewerkeRLD);
     technisch.basis_herkunft = 'RND nach Anlage 2 ImmoWertV mit ' + modPoints + ' Modernisierungspunkten (' + round2(basisModell) + ' Jahre)';
 
+    /* v7500 · Opt-in: technikVerfahren 'bauteilanalyse' ersetzt den technischen Wert durch die
+       Bauteilanalyse der Partner-Gutachten (calcBauteilanalyse). Ohne die Option rechnet alles
+       wie bisher; die Regel fuer den Leitwert (v7490, Mittelwert wenn die Technik kuerzt) bleibt. */
+    const technikVerfahren = input && input.technikVerfahren === 'bauteilanalyse' ? 'bauteilanalyse' : null;
+    const bauteilanalyse = technikVerfahren ? _bauteilanalyseFuerCalcAll(input, baujahr, gnd) : null;
+
     const schadensInfo = processSchaeden(schaeden);
 
-    let recommended = technisch.restnutzungsdauer;
+    let recommended = bauteilanalyse && bauteilanalyse.valid ? bauteilanalyse.restnutzungsdauer : technisch.restnutzungsdauer;
     let recommendedNachSchaden = recommended;
     if (applySchadensAbschlag && schadensInfo.gesamtAbschlag_pct > 0) {
       recommendedNachSchaden = recommended * (1 - schadensInfo.gesamtAbschlag_pct / 100);
@@ -871,6 +1464,19 @@
         text: 'Ohne Baujahr lässt sich keine Restnutzungsdauer ermitteln.', quelle: 'Eingabe' });
     }
 
+    /* v7500 · Bauteilanalyse verlangt, aber nicht rechenbar: keine Zahl statt stillem Rueckfall. */
+    if (bauteilanalyse && !bauteilanalyse.valid) {
+      final = 0;
+      verfahren = 'keines';
+      finalSource = 'Bauteilanalyse nicht rechenbar - keine Restnutzungsdauer';
+      grenzen.unshift({ greift: true, art: 'bauteilanalyse_ungueltig',
+        text: 'Die technische Bauteilanalyse ist nicht rechenbar: ' + bauteilanalyse.fehler.join('; ') + '.',
+        quelle: 'Eingabe' });
+    } else if (bauteilanalyse && (verfahren === 'mittelwert' || verfahren === 'technisch')) {
+      finalSource = finalSource.replace('technischer Alterswertminderung', 'technischer Bauteilanalyse')
+        .replace('technische Alterswertminderung', 'technische Bauteilanalyse');
+    }
+
     let reell = null;
     if (input.reelleRND != null && input.reelleRND > 0) {
       reell = round2(Number(input.reelleRND));
@@ -879,7 +1485,7 @@
       finalSource = 'reelle Restnutzungsdauer - sachverständige Korrektur';
     }
 
-    return {
+    const ergebnis = {
       input: {
         baujahr: baujahr,
         stichtag_jahr: stichtagJahr,
@@ -938,6 +1544,31 @@
           : null
       }
     };
+    /* v7500 · nur mit der Option - ohne sie bleibt das Ergebnis Byte fuer Byte wie vorher. */
+    if (technikVerfahren) {
+      ergebnis.methods.bauteilanalyse = bauteilanalyse;
+      ergebnis.technik_verfahren = technikVerfahren;
+    }
+    return ergebnis;
+  }
+
+  /* v7500 · Eingabe der Bauteilanalyse aus calcAll: ausfuehrlich (input.bauteilanalyse) oder
+     grob je Gruppe nur der Zeitraum (input.bauteilanalyseGrob, wie die Homepage). */
+  function _bauteilanalyseFuerCalcAll(input, baujahr, gnd) {
+    var ein = input.bauteilanalyse || null;
+    var grob = null;
+    if (!ein && input.bauteilanalyseGrob) {
+      grob = bauteileAusZeitraeumen(input.bauteilanalyseGrob, baujahr, input.stichtag);
+      if (grob.fehler.length) return { valid: false, method: 'bauteilanalyse', fehler: grob.fehler, restnutzungsdauer: null };
+      ein = { gruppen: grob.gruppen, tragwerk: input.bauteilanalyseGrob.tragwerk };
+    }
+    if (!ein) {
+      return { valid: false, method: 'bauteilanalyse', restnutzungsdauer: null,
+        fehler: ['keine Eingabe der Bauteilanalyse (bauteilanalyse oder bauteilanalyseGrob)'] };
+    }
+    var r = calcBauteilanalyse(Object.assign({ stichtag: input.stichtag, baujahr: baujahr, gnd: gnd }, ein));
+    if (grob && r.valid) r.grob = { herkunft: grob.herkunft, hinweis: grob.vorgabe };
+    return r;
   }
 
   // ============================================================
@@ -1638,7 +2269,7 @@
 
   // EXPORT
   global.DealPilotRND = {
-    VERSION: '3.2.0',   /* v3.1.0-GRENZ · 3.2.0 = v7490 Mittelwert-Regel */
+    VERSION: '3.3.0',   /* v3.1.0-GRENZ · 3.2.0 = v7490 Mittelwert-Regel · 3.3.0 = v7500 Bauteilanalyse (opt-in) */
     MOD_ELEMENTS: MOD_ELEMENTS,
     GEWERKE: GEWERKE,
     GEWERKE_VORLAGE: GEWERKE_VORLAGE,   /* v2995 */
@@ -1652,6 +2283,13 @@
     calcParabel: calcParabel,
     calcPunktraster: calcPunktraster,
     calcTechnisch: calcTechnisch,
+    /* v7500 · Bauteilanalyse der Partner-Gutachten (opt-in) */
+    BAUTEIL_KATALOG: BAUTEIL_KATALOG,
+    BAUTEILGRUPPEN: BAUTEILGRUPPEN,
+    BAUTEIL_VORGABE: BAUTEIL_VORGABE,
+    calcBauteilanalyse: calcBauteilanalyse,
+    bauteileAusZeitraeumen: bauteileAusZeitraeumen,
+    rossTragwerk: rossTragwerk,
     processSchaeden: processSchaeden,
     calcAll: calcAll,
     calcAfaVergleich: calcAfaVergleich,
