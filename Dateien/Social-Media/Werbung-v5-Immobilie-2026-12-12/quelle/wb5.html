@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- v5 Werkbank: wb5.html?i=<1..6>&f=li|feed|story. Zahlen ausschliesslich aus daten/score-bestand.json
+     (score_detail, Staging 12.12.2026, Demo-Mehrfamilienhaus), hier als Konstante eingetragen. -->
+<link rel="stylesheet" href="file:///E:/DealPilot/repo/frontend/fonts/dp-fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ob:#050505;--gold:#C9A84C;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--tx:#1b1a18;--mu:#6d685f;--li:#e9e4d8}
+html,body{background:#fff;color:var(--tx);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',monospace}
+.disp{font-family:'Space Grotesk',sans-serif}
+#c{position:relative;overflow:hidden;background:var(--creme)}
+.logo{height:30px;display:block}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.04;color:var(--ob)}
+.sub{color:#45413a;line-height:1.4}
+/* Ablauf-Leiste */
+.ablauf{display:flex;align-items:stretch;border:1px solid var(--li);border-radius:12px;background:#fff;overflow:hidden}
+.ablauf .s{flex:1;padding:10px 14px;display:flex;gap:10px;align-items:center;border-right:1px solid var(--li)}
+.ablauf .s:last-child{border-right:0}
+.ablauf[style*="column"] .s{border-right:0;border-bottom:1px solid var(--li)}
+.ablauf[style*="column"] .s:last-child{border-bottom:0}
+.ablauf .n{font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a7a45;border:1px solid #dccfa6;border-radius:50%;width:22px;height:22px;flex:0 0 22px;display:flex;align-items:center;justify-content:center}
+.ablauf b{display:block;font-family:'Space Grotesk';font-weight:600;font-size:15px;color:var(--ob)}
+.ablauf i{display:block;font-style:normal;font-size:11.5px;color:var(--mu);margin-top:1px}
+/* Verbinden */
+.verb{display:flex;align-items:center;gap:16px}
+.verb .t{font-family:'Space Grotesk';font-weight:600;color:var(--ob);letter-spacing:-.01em;line-height:1.15}
+.verb .lg{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.verb .lg img.cl{height:22px}
+.verb .lg .oa{display:flex;align-items:center;gap:6px;font-family:'Space Grotesk';font-weight:600;font-size:19px;color:#000}
+.verb .lg .oa img{height:24px}
+.verb .lg .sep{width:1px;height:22px;background:#d8d2c4}
+.klein{font-size:10.5px;color:#8b867c;line-height:1.35}
+.cta{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ob);letter-spacing:.02em}
+.cta b{border-bottom:2px solid var(--gold)}
+/* Score-Panel */
+.panel{background:#fff;border:1px solid var(--li);border-radius:16px;box-shadow:0 18px 40px rgba(20,18,12,.10)}
+.ges{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ob);color:#fff;border-radius:15px 15px 0 0;padding:12px 18px}
+.ges .l{font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.12em;color:#bdb6a3;text-transform:uppercase}
+.ges .w{font-family:'Space Grotesk';font-weight:600;font-size:22px}
+.ges .w span{font-family:'JetBrains Mono';font-size:13px;color:#bdb6a3;font-weight:400;margin-left:6px}
+.stempel{font-family:'JetBrains Mono';font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid currentColor;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.zwei{display:grid;grid-template-columns:1fr 1fr}
+.zwei>.sp{padding:14px 18px 16px}
+.zwei>.sp+.sp{border-left:1px solid var(--li)}
+.kopf{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.kopf .nm{font-family:'Space Grotesk';font-weight:600;font-size:16px;color:var(--ob)}
+.pill{display:inline-block;font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.08em;border-radius:20px;padding:2px 9px;margin-top:4px}
+.kopf .fr{font-size:11px;color:var(--mu);margin-top:3px;line-height:1.3}
+.gr{margin-top:9px}
+.gr .z{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;color:var(--tx)}
+.gr .z .p{font-family:'JetBrains Mono';font-size:11.5px;font-weight:500}
+.bar{height:6px;border-radius:4px;background:#efebe1;margin-top:4px;overflow:hidden}
+.bar>div{height:100%;border-radius:4px}
+.kz{margin-top:5px;display:grid;grid-template-columns:1fr auto auto;column-gap:10px;row-gap:2px;font-size:11px;color:#57534b}
+.kz .v{font-family:'JetBrains Mono';text-align:right;color:#3c3934}
+.kz .q{font-family:'JetBrains Mono';text-align:right;color:#8b867c;min-width:44px}
+/* Foto */
+.foto{position:absolute;background-size:cover;background-position:center}
+/* Telefon */
+.tel{position:absolute;border-radius:46px;background:#111;padding:11px;box-shadow:0 30px 60px rgba(10,10,10,.25)}
+.tel .scr{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#fff;position:relative}
+.tel .scr img{width:100%;display:block}
+.tel .kam{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#111;z-index:2}
+</style></head><body><div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search),I=+P.get('i')||1,F=P.get('f')||'li';
+const W={li:1200,feed:1080,story:1080}[F],H={li:627,feed:1350,story:1920}[F];
+const c=document.getElementById('c');c.style.width=W+'px';c.style.height=H+'px';
+const LOGO='file:///E:/DealPilot/repo/design/logo/neu/dealpilot-logo-rahmen.svg';
+const FOTO=x=>`url(ki/foto-${x}.jpg)`;
+function stufe(p){return p>=85?['Sehr gut','#3FA56C','Freigabe erteilt']:p>=70?['Gut','#3FA56C','Freigabe mit Hinweisen']:p>=50?['Solide','#C9A84C','Prüfen und verhandeln']:p>=35?['Schwach','#B8625C','Nur mit Nachbesserung']:['Kritisch','#B8625C','Keine Freigabe']}
+// echte Werte, score_detail (zwei-Struktur)
+const S={gesamt:77,
+ inv:{p:74,frage:'Wie gut ist die Immobilie, egal wie sie finanziert wird?',gr:[
+  ['Objektrendite',88,[['Bruttorendite','8,02 %',90],['Nettorendite','5,5 %',87]]],
+  ['Risiko & Zustand',82,[['Leerstand','2 %',100],['Instandhaltung','9,24 %',94],['Bausubstanz','gut',85],['Energieklasse','C',80],['Mietausfall-Risiko','niedrig',80],['Ausstattung','3,06 von 5',51]]],
+  ['Lage & Markt',72,[['Ist-/Marktmiete','100,29 %',69],['Mietwachstum p.a.','1,5 %',60],['Bevölkerung','wachsend',80],['Nachfrage','stark',80],['Mikrolage','gut',80]]],
+  ['Potenzial & Preis',55,[['Mietsteigerung','−0,29 %',31],['Faktor zum Markt','0,99',66],['Wertsteigerung','mittel',60],['Entwicklung','eine starke',80]]]]},
+ fin:{p:85,frage:'Trägt die geplante Finanzierung dieses Objekt?',gr:[
+  ['Kapitaldienst & Beleihung',91,[['DSCR','1,41',100],['Beleihungsauslauf','77,84 %',95],['Zinssatz','3,65 %',81],['Tilgung','2 %',100],['Eigenkapitalbedarf','32,31 %',53]]],
+  ['Cashflow & EK-Rendite',76,[['Cashflow im Monat','1.553 €',100],['EK-Rendite nach Steuer','6,66 %',45]]]]}};
+function ring(p,d){const r=d/2-6,u=2*Math.PI*r,col=stufe(p)[1];
+ return `<svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}" style="flex:0 0 ${d}px"><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="#efebe1" stroke-width="8"/><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${u*p/100} ${u}" transform="rotate(-90 ${d/2} ${d/2})"/><text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle" font-family="Space Grotesk" font-weight="600" font-size="${d*.34}" fill="#050505">${p}</text></svg>`}
+function spalte(name,o,mode){const s=stufe(o.p);const d=mode==='mini'?54:64;
+ let h=`<div class="sp"><div class="kopf">${ring(o.p,d)}<div><div class="nm">${name}</div><span class="pill" style="color:${s[1]};background:${s[1]}1f">${s[0].toUpperCase()}</span>${mode==='voll'?`<div class="fr">${o.frage}</div>`:''}</div></div>`;
+ for(const g of o.gr){const t=stufe(g[1]);
+  h+=`<div class="gr"><div class="z"><span>${g[0]}</span><span class="p" style="color:${t[1]}">${g[1]} · ${t[0]}</span></div><div class="bar"><div style="width:${g[1]}%;background:${t[1]}"></div></div>`;
+  if(mode==='voll')h+=`<div class="kz">${g[2].map(k=>`<span>${k[0]}</span><span class="v">${k[1]}</span><span class="q">${k[2]} P.</span>`).join('')}</div>`;
+  h+='</div>'}
+ return h+'</div>'}
+function panel(mode,w){const g=stufe(S.gesamt);
+ return `<div class="panel" style="width:${w}px"><div class="ges"><div><div class="l">Gesamturteil · Mehrfamilienhaus</div><div class="w">${g[0]}<span>${S.gesamt} / 100</span></div></div><div class="stempel" style="color:${g[1]};background:#0f1a13">${g[2]}</div></div><div class="zwei">${spalte('Investment-Score',S.inv,mode)}${spalte('Finanzierungs-Score',S.fin,mode)}</div></div>`}
+const ABL=`<div class="ablauf"><div class="s"><span class="n">1</span><div><b>Hochladen</b><i>Exposé, Mietverträge, Energieausweis</i></div></div><div class="s"><span class="n">2</span><div><b>Auswerten</b><i>DealPilot liest und rechnet</i></div></div><div class="s"><span class="n">3</span><div><b>Beide Scores</b><i>mit jeder Teilbewertung</i></div></div></div>`;
+const VERB=(fs)=>`<div class="verb"><div class="t" style="font-size:${fs}px">DealPilot jetzt mit ChatGPT und Claude verbinden.</div><div class="lg"><span class="oa"><img src="marken/openai-schwarz.svg">ChatGPT</span><span class="sep"></span><img class="cl" src="marken/claude-dunkel.svg"></div></div>`;
+const KLEIN=`<div class="klein">Beispielobjekt. Indikative Werte, kein Gutachten. Claude und ChatGPT sind Marken ihrer Anbieter. Keine Partnerschaft.</div>`;
+const KETTE=`<div class="mono" style="font-size:13px;color:#3c3934;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="border:1px solid #dccfa6;border-radius:20px;padding:5px 12px">1 Hochladen</span>→<span style="border:1px solid #dccfa6;border-radius:20px;padding:5px 12px">2 Auswerten</span>→<span style="border:1px solid #dccfa6;border-radius:20px;padding:5px 12px">3 Beide Scores</span></div>`;
+const VERB2=(fs)=>`<div class="t disp" style="font-size:${fs}px;font-weight:600;color:#050505;line-height:1.15;letter-spacing:-.01em">DealPilot jetzt mit ChatGPT und Claude verbinden.</div><div class="verb" style="margin-top:12px"><div class="lg"><span class="oa"><img src="marken/openai-schwarz.svg">ChatGPT</span><span class="sep"></span><img class="cl" src="marken/claude-dunkel.svg"></div></div>`;
+const CTA=`<div class="cta">Jetzt testen auf <b>dealpilot.immo</b></div>`;
+const A=(x,y,w,inner,st='')=>`<div style="position:absolute;left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${st}">${inner}</div>`;
+const T={
+ 1:{h:'Unterlagen hochladen.<br>Zwei Scores zurück.',s:'DealPilot wertet die Unterlagen deines Mehrfamilienhauses aus und bewertet es zweimal: als Investment und als Finanzierung.',foto:'b',m:'mini'},
+ 2:{h:'Investment und Finanzierung.<br>Jede Bewertung offen.',s:'Zwei Scores, sechs Kategorien, vierundzwanzig Teilbewertungen. Du siehst, woher jede Zahl kommt.',foto:'d',m:'voll'},
+ 3:{h:'Deine Unterlagen.<br>Dein Chat. Zwei Scores.',s:'Lade Exposé und Mietverträge im Chat hoch. DealPilot liefert Investment-Score und Finanzierungs-Score direkt dorthin.',foto:'c',m:'mini'},
+ 4:{h:'Vor dem Kauf.<br>Zwei klare Scores.',s:'Unterlagen hochladen, DealPilot wertet aus. Du bekommst den Investment-Score und den Finanzierungs-Score mit allen Teilbewertungen.',foto:'a',m:'mini'},
+ 5:{h:'Zwei Scores.<br>Jede Teilbewertung sichtbar.',s:'Rendite, Risiko, Lage und Potenzial für die Immobilie. Kapitaldienst, Beleihung und Cashflow für die Finanzierung.',foto:'e',m:'voll'},
+ 6:{h:'Die ganze Auswertung<br>auf deinem Handy.',s:'Unterlagen hochladen, auswerten lassen, beide Scores lesen. In DealPilot oder direkt in ChatGPT und Claude.',foto:'f',m:'tel'}};
+const t=T[I];let h='';
+if(F==='li'){
+ if(t.m==='voll'){
+  h+=`<div class="foto" style="left:0;top:0;width:200px;height:${H}px;background-image:${FOTO(t.foto)}"></div>`;
+  h+=A(232,32,null,`<img class="logo" src="${LOGO}">`);
+  h+=A(232,82,440,`<h1 style="font-size:32px">${t.h}</h1><p class="sub" style="font-size:14px;margin-top:12px">${t.s}</p>`);
+  h+=A(232,262,440,KETTE);
+  h+=A(232,330,440,VERB2(24));
+  h+=A(232,470,440,CTA)+A(232,560,440,KLEIN);
+  h+=A(700,20,600,panel('voll',600).replace('class="panel"','class="panel" style="transform:scale(.78);transform-origin:top left"'));
+ } else {
+  h+=`<div class="foto" style="left:640px;top:0;width:560px;height:${H}px;background-image:${FOTO(t.foto)}"></div>`;
+  h+=A(48,38,null,`<img class="logo" src="${LOGO}">`);
+  h+=A(48,92,560,`<h1 style="font-size:40px">${t.h}</h1><p class="sub" style="font-size:15px;margin-top:14px">${t.s}</p>`);
+  h+=A(48,288,560,ABL);
+  h+=A(48,398,580,VERB(23));
+  h+=A(48,470,560,CTA)+A(48,568,560,KLEIN);
+  h+=A(676,250,600,panel('mini',600).replace('class="panel"','class="panel" style="transform:scale(.80);transform-origin:top left"'));
+ }
+} else {
+ const st=F==='story', o=st?230:0;
+ if(t.m==='voll'){
+  h+=`<div class="foto" style="left:0;top:0;width:${W}px;height:${250+o}px;background-image:${FOTO(t.foto)};background-position:center 60%"></div>`;
+  h+=A(48,40,null,`<img class="logo" src="${LOGO}" style="height:34px">`);
+  h+=A(60,286+o,960,`<h1 style="font-size:50px">${t.h}</h1><p class="sub" style="font-size:18px;margin-top:12px;max-width:920px">${t.s}</p>`);
+  h+=A(60,520+o,960,panel('voll',960));
+ } else if(t.m==='tel'){
+  h+=`<div class="foto" style="left:0;top:0;width:${W}px;height:${560+o}px;background-image:${FOTO(t.foto)};background-position:center 65%"></div>`;
+  h+=`<div class="tel" style="left:600px;top:${300+o}px;width:400px;height:820px"><div class="kam"></div><div class="scr"><img src="ansichten/score-bestand.png"></div></div>`;
+  h+=A(48,40,null,`<img class="logo" src="${LOGO}" style="height:34px">`);
+  h+=A(60,592+o,500,`<h1 style="font-size:52px">${t.h}</h1><p class="sub" style="font-size:19px;margin-top:16px">${t.s}</p>`);
+  h+=A(60,880+o,500,`<div class="ablauf" style="flex-direction:column">${ABL.replace('<div class="ablauf">','').replace(/<\/div>$/,'')}</div>`);
+ } else {
+  h+=`<div class="foto" style="left:0;top:0;width:${W}px;height:${520+o}px;background-image:${FOTO(t.foto)};background-position:center 62%"></div>`;
+  h+=A(48,st?150:40,null,`<img class="logo" src="${LOGO}" style="height:34px">`);
+  h+=A(120,330+o,840,panel('mini',840));
+  h+=A(60,670+o,960,`<h1 style="font-size:58px">${t.h}</h1><p class="sub" style="font-size:19px;margin-top:14px;max-width:920px">${t.s}</p>`);
+  h+=st?A(60,1180,600,`<div class="ablauf" style="flex-direction:column">${ABL.replace('<div class="ablauf">','').replace(/<\/div>$/,'')}</div>`):A(60,950+o,960,ABL);
+ }
+ if(st){h+=A(60,1480,960,VERB2(44).replace('margin-top:12px','margin-top:18px;transform:scale(1.3);transform-origin:left top'));h+=A(60,1690,960,CTA)+A(60,1740,960,KLEIN);}
+ else{h+=A(60,1166,960,VERB(30));h+=A(60,1256,960,CTA);h+=A(60,H-50,960,KLEIN);}
+}
+c.innerHTML=h;
+</script></body></html>
