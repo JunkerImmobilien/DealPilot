@@ -5,9 +5,9 @@
 <head>
 <!-- v7660 · Marcel 12.12.2026: „beim Laden zeigt die App oft das alte UI und auch Tab Objekt oder Quickcheck“. Angemeldet und ohne
      Sonderaufruf kommt gleich der Start (startbereich.js). Bis er entschieden hat, bleiben Reiter und Arbeitsfläche unsichtbar,
-     das Layout bleibt stehen. startbereich.js hebt den Merker auf, spätestens nach 6 s dieser Kopf selbst. -->
+     das Layout bleibt stehen. startbereich.js hebt den Merker auf, spätestens nach 12 s dieser Kopf selbst (gemessen: Laden 4,7 s + 1,8 s bis zum Start). -->
 <style>html[data-dp-start-wartet] .main-col>nav.tabs,html[data-dp-start-wartet] .main-col>.tabs-workflow-bar,html[data-dp-start-wartet] .main-col>.body,html[data-dp-start-wartet] #dashboard-main,html[data-dp-start-wartet] #all-objects-main{visibility:hidden!important}</style>
-<script>(function(){try{if(window.top!==window.self)return;if(!localStorage.getItem('ji_session'))return;var q=location.search+location.hash;if(/[?&#](obj|objekt|key|qc|quickcheck|demo|drehbuch|messe|tour|uebergabe|kunde|einladung|token|partner|register|import|dealcheck)\b/i.test(q))return;var h=document.documentElement;h.setAttribute('data-dp-start-wartet','1');setTimeout(function(){h.removeAttribute('data-dp-start-wartet')},6000)}catch(e){}})();</script>
+<script>(function(){try{if(window.top!==window.self)return;if(!localStorage.getItem('ji_session'))return;var q=location.search+location.hash;if(/[?&#](obj|objekt|key|qc|quickcheck|demo|drehbuch|messe|tour|uebergabe|kunde|einladung|token|partner|register|import|dealcheck)\b/i.test(q))return;var h=document.documentElement;h.setAttribute('data-dp-start-wartet','1');setTimeout(function(){h.removeAttribute('data-dp-start-wartet')},12000)}catch(e){}})();</script>
     <!-- V250-02: Emoji-Icons durch Heroicons ersetzt -->
 <meta charset="UTF-8">
 <script>/* v3190 · Makler-Hub: /hub/anmelden liegt unter der App-Wurzel, damit die relativen Skriptpfade stimmen (Vertrag Dateien/Makler-Hub/Anmeldung-Schnittstelle.md) */(function(){var p=location.pathname.replace(/\/+$/,"");if(p==="/hub/anmelden"){location.replace("/?hub_anmelden=1"+(location.search?"&"+location.search.slice(1):""));}})();</script>

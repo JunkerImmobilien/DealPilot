@@ -845,7 +845,7 @@
   /* v7660 · Marcel 12.12.2026: „beim Laden zeigt die App oft das alte UI und auch Tab Objekt oder Quickcheck“. Gemessen:
      bis zum Start (load + 1,8 s) stand der Reiter „Objekt & Fotos“ sichtbar da. Der Kopf von index.html setzt deshalb
      html[data-dp-start-wartet] und blendet Reiter und Arbeitsfläche aus (visibility, Layout bleibt). Aufgehoben wird er
-     hier, sobald entschieden ist, ob der Start kommt, spätestens nach 6 s im Kopf selbst. */
+     hier, sobald entschieden ist, ob der Start kommt, spätestens nach 12 s im Kopf selbst. */
   function wartenAus() { try { document.documentElement.removeAttribute('data-dp-start-wartet'); } catch (e) {} }
   function beimStart() {
     if (geprueft) return;
