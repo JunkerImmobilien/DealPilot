@@ -55,3 +55,41 @@ In vier Schritten zur vollen Bewertung deiner Immobilie: registrieren, mit ChatG
 
 - Registrieren mit vier Wochen Test: `frontend/landing/preise.html` Z. 115 und 180 (vier Wochen voller Pro-Umfang, danach Free).
 - Verbindung ab Paket Investor, auch in der Testphase: `frontend/landing/claude-chatgpt.html` und `preise.html` Z. 138 und 153. Steht im Kleingedruckten, nicht im Schritt (Marcels Entscheidung).
+
+## Posten 06 (Marcel 12.12.2026: „am besten 06 erstmal“), Baujahr im Handy ausgeblendet (passte nicht zum Foto)
+
+```kunde instagram
+Was ist sie wert? Klar gerechnet.
+⠀
+Ertragswert und Sachwert nach ImmoWertV, dazu der Bodenrichtwert, jeweils mit Herleitung. Den Marktbericht siehst du direkt im Chat mit ChatGPT oder Claude, mit Foto, Kennzahlen und PDF.
+⠀
+So startest du:
+1. Registrieren und vier Wochen testen
+2. Mit ChatGPT oder Claude verbinden
+3. Unterlagen hochladen
+4. Volle Bewertung mit beiden Scores bekommen
+⠀
+Jetzt testen auf www.dealpilot.immo, Link in der Bio.
+⠀
+Verbindung mit ChatGPT und Claude ab Paket Investor, auch in der Testphase. Beispielobjekt, indikative Werte, kein Gutachten. Bild KI-erzeugt.
+⠀
+#immobilienbewertung #marktbericht #kapitalanlage #mehrfamilienhaus #immobilieninvestment #chatgpt #claude #dealpilot
+```
+
+```kunde linkedin
+Was ist sie wert? Klar gerechnet.
+
+Ertragswert und Sachwert nach ImmoWertV, dazu der Bodenrichtwert, jeweils mit Herleitung. Den Marktbericht siehst du direkt im Chat mit ChatGPT oder Claude, mit Foto, Kennzahlen und PDF.
+
+So startest du:
+1. Registrieren und vier Wochen testen
+2. Mit ChatGPT oder Claude verbinden
+3. Unterlagen hochladen
+4. Volle Bewertung mit beiden Scores bekommen
+
+Jetzt testen: https://dealpilot.immo/?utm_source=linkedin&utm_medium=social&utm_campaign=v7-marktbericht-handy
+
+Verbindung mit ChatGPT und Claude ab Paket Investor, auch in der Testphase. Beispielobjekt, indikative Werte, kein Gutachten. Bild KI-erzeugt.
+
+#Immobilienbewertung #Kapitalanlage #Immobilieninvestment #DealPilot
+```
