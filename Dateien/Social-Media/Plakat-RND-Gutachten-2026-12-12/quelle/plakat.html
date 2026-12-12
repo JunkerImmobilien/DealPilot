@@ -11,7 +11,7 @@
   .c { position:relative; overflow:hidden; background:var(--creme); }
   .foto { position:absolute; left:0; top:0; right:0; background:url(bild/mfh-ki.png) center 58%/cover no-repeat; }
   .foto::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(253,252,250,0) 70%, rgba(253,252,250,.85) 96%, var(--creme)); }
-  .siegel { position:absolute; z-index:3; }
+  .siegel { position:absolute; z-index:3; filter:drop-shadow(0 6px 18px rgba(5,5,5,.35)); }
   .app { position:absolute; z-index:4; border-radius:14px; overflow:hidden; box-shadow:0 18px 50px rgba(5,5,5,.28), 0 0 0 1px rgba(5,5,5,.08); background:#fff; }
   .app img { display:block; width:100%; }
   .txt { position:absolute; z-index:5; }
@@ -39,7 +39,7 @@
 <body>
 <div class="c" id="c">
   <div class="foto" id="foto"></div>
-  <img class="siegel" id="siegel" src="partner-offiziell/siegel-wabe-gruen-dunkel.png" alt="">
+  <img class="siegel" id="siegel" src="bild/dealpilot-logo-rahmen.svg" alt="DealPilot">
   <div class="app" id="app"><img src="bild/app-gutachten-beauftragen.png" alt=""></div>
   <div class="txt" id="txt">
     <div class="kick" id="kick">Für Investoren · Restnutzungsdauer und AfA</div>
@@ -65,9 +65,9 @@
   function css(el, o){ for (var k in o) el.style[k] = o[k]; }
   /* Masse je Format. a3 = 303 x 426 mm mit 3 mm Beschnitt bei 96 dpi (1145 x 1610 px) */
   var F = {
-    a3:    { w:1145, h:1610, pad:72, unten:64, foto:700, sieg:[180, 830, 60], app:[72, 390, 580], top:880, kick:15, h1:62, lead:22, sT:22, sS:17, n:15, code:[30, 19, 13], qr:112, url:30, lg:56, mit:13, kl:12.5, gap:26, qrOn:true },
-    feed:  { w:1080, h:1350, pad:64, unten:48, ohneCta:true, foto:580, sieg:[132, 880, 40], app:[64, 340, 620], top:640, kick:16, h1:56, lead:21, sT:20, sS:16, n:14, code:[30, 18, 12.5], qr:0, url:26, lg:50, mit:12, kl:12, gap:20, qrOn:false, ohneSchritte:false },
-    story: { w:1080, h:1920, pad:70, unten:340, ohneCta:true, foto:720, sieg:[150, 870, 270], app:[70, 330, 600], top:1010, kick:18, h1:64, lead:23, sT:21, sS:17, n:15, code:[32, 20, 13.5], qr:0, url:28, lg:54, mit:13, kl:13, gap:22, qrOn:false },
+    a3:    { w:1145, h:1610, pad:72, unten:64, foto:700, sieg:[320, 0, 60], app:[72, 390, 580], top:880, kick:15, h1:62, lead:22, sT:26, sS:20, n:17, code:[30, 19, 13], qr:112, url:30, lg:56, mit:13, kl:12.5, gap:26, qrOn:true },
+    feed:  { w:1080, h:1350, pad:64, unten:48, ohneCta:true, foto:580, sieg:[270, 0, 48], app:[64, 340, 620], top:640, kick:16, h1:56, lead:21, sT:23, sS:18, n:16, code:[30, 18, 12.5], qr:0, url:26, lg:50, mit:12, kl:12, gap:20, qrOn:false, ohneSchritte:false },
+    story: { w:1080, h:1920, pad:70, unten:340, ohneCta:true, foto:720, sieg:[300, 0, 262], app:[70, 380, 600], top:1010, kick:18, h1:64, lead:23, sT:24, sS:19, n:16, code:[32, 20, 13.5], qr:0, url:28, lg:54, mit:13, kl:13, gap:22, qrOn:false },
     li:    { w:1200, h:627, pad:44, li:true }
   };
   var m = F[f]; var c = $('c');
@@ -77,7 +77,7 @@
     css($('foto'), { right:'auto', width:'470px', height:'627px', backgroundPosition:'42% center' });
     $('foto').style.setProperty('--x','1');
     var st = document.createElement('style'); st.textContent = '#foto::after{background:linear-gradient(90deg,rgba(253,252,250,0) 78%,var(--creme))}'; document.head.appendChild(st);
-    css($('siegel'), { width:'112px', left:'28px', top:'24px' });
+    css($('siegel'), { width:'200px', left:'28px', top:'28px' });
     $('app').style.display = 'none';
     css($('txt'), { left:'500px', top:'46px', width:'660px' });
     css($('kick'), { fontSize:'13px', marginBottom:'14px' });
@@ -94,7 +94,7 @@
   }
   var P = m.pad;
   css($('foto'), { height:m.foto+'px' });
-  css($('siegel'), { width:m.sieg[0]+'px', left:(m.w - P - m.sieg[0])+'px', top:(f==='story'? m.sieg[2] : m.sieg[2])+'px' });
+  css($('siegel'), { width:m.sieg[0]+'px', left:P+'px', top:m.sieg[2]+'px' });
   if (f !== 'story') $('siegel').style.top = m.sieg[2] + 'px';
   css($('app'), { left:m.app[0]+'px', top:m.app[1]+'px', width:m.app[2]+'px' });
   css($('txt'), { left:P+'px', right:P+'px', bottom:(m.unten||P)+'px' });

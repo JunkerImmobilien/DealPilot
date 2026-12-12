@@ -137,7 +137,7 @@ QR-Code auf dem Plakat führt auf
 ## Alt-Texte
 
 ```kunde alt
-Gewöhnliches Mehrfamilienhaus mit Putzfassade, Satteldach, Balkonen und Stellplätzen bei Tageslicht. Davor das DealPilot-Fenster „Restnutzungsdauer-Gutachten beauftragen“. Text: Dein Restnutzungsdauer-Gutachten. Direkt aus DealPilot. Mit dem Code DEALPILOT5 sparst du 5 % auf das Gutachten. Logos DealPilot und Gutachten.org Fachpartner. Bild KI-erzeugt.
+Gewöhnliches Mehrfamilienhaus mit Putzfassade, Satteldach, Balkonen und Stellplätzen bei Tageslicht. Oben links das DealPilot-Logo, davor das DealPilot-Fenster „Restnutzungsdauer-Gutachten beauftragen“. Text: Dein Restnutzungsdauer-Gutachten. Direkt aus DealPilot. Mit dem Code DEALPILOT5 sparst du 5 % auf das Gutachten. Logos DealPilot und Gutachten.org Fachpartner. Bild KI-erzeugt.
 ```
 
 ```kunde alt

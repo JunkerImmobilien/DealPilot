@@ -1,8 +1,9 @@
 # Freigabe · 12.12.2026 · Plakat Restnutzungsdauer-Gutachten mit gutachten.org
 
-Prüfskript: 0 ROT. paket.md 48 GELB, dazu 25 GELB aus dieser FREIGABE.md selbst (interne Notiz ohne kunde-Blöcke). Alle GELB von zwei Mustern, begründet unten.
+Prüfskript: 0 ROT, 74 GELB (paket.md 48, der Rest aus dieser FREIGABE.md selbst, interne Notiz ohne kunde-Blöcke). Alle GELB von zwei Mustern, begründet unten.
 Kosten: keine. Kein Higgsfield-Credit verbraucht, das Hausfoto ist eine vorhandene KI-Probe aus Werbung v5 (nur gelesen und kopiert).
-Partner: Partnervertrag mit gutachten.org vorhanden (Marcel 12.12.2026). Logos unverändert aus `quelle/partner-offiziell/` (Band grün-weiß, Wabe grün dunkel).
+Partner: Partnervertrag mit gutachten.org vorhanden (Marcel 12.12.2026). gutachten.org nur noch unten in der Logozeile (Band grün-weiß, unverändert aus `quelle/partner-offiziell/`, „in Zusammenarbeit mit“).
+Änderung 12.12. (Marcel): oben auf dem Foto steht jetzt das DealPilot-Rahmenlogo als Absender, die gutachten.org-Wabe ist raus. Schritte 01 02 03 größer gesetzt (A3 26/20 px statt 22/17, Feed 23/18 statt 20/16, Story 24/19 statt 21/17). Alle Formate neu gerendert, auch in 50 % angesehen.
 
 | Nr | Plattform | Format | Datei | Überschrift | Marcel |
 |----|-----------|--------|-------|-------------|--------|
