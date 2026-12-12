@@ -187,7 +187,6 @@
       + '<div class="dps-eye">Pre-Flight · Start</div>'
       + '<h2>Womit willst du starten?</h2>'
       + '<p class="dps-unter">Zieh deine Unterlagen hinein oder wähl einen Weg. Alles andere findest du links im Menü.</p>'
-      + '<section class="dps-vt" id="dps-vt" hidden aria-label="Einstiegsvideos"></section>'   /* v6260 · gefüllt von vtFuellen() */
       + '<div class="dps-drop" id="dps-drop" role="button" tabindex="0" aria-label="Unterlagen auswählen oder hineinziehen">'
       + '<div class="dps-pfeil">' + IC.hoch + '</div>'
       + '<b>Unterlagen hier hineinziehen</b>'
@@ -196,13 +195,17 @@
       + '<button type="button" class="dps-knopf" id="dps-waehlen">Dateien auswählen</button>'
       + '<input type="file" id="dps-input" multiple accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="display:none">'
       + '<div class="dps-status" id="dps-status" aria-live="polite"></div></div>'
-      + '<div class="dps-titel2">Oder direkt</div><div class="dps-raster">' + k + '</div>'
+      /* v7650 · Marcel 12.12.2026: „als erstes oben immer Unterlagen und auch was ich machen möchte. Und darunter erst mal
+         reinschauen, die Videothek … dann die Objekte, neues Objekt, Quickboarding, Partnercockpit. Danach kommen Verbindungen
+         und Einstellungen. Und ganz unten kommt dann Lernen und Videos.“ Vorher: Videothek ganz oben, Prompts nach den Objekten. */
       + '<section id="dps-prompts" aria-label="Mit Claude oder ChatGPT prüfen"></section>'   /* v7590 · gefüllt von DpPromptAuswahl.einsetzen() (prompt-auswahl.js) */
+      + '<section class="dps-vt" id="dps-vt" hidden aria-label="Einstiegsvideos"></section>'   /* v6260 · gefüllt von vtFuellen() */
+      + '<div class="dps-titel2">Objekte</div><div class="dps-raster">' + k + '</div>'
       + '<div class="dps-titel2">Verbindungen und Einstellungen</div><div class="dps-raster2">' + k2 + '</div>'
-      + '<div class="dps-titel2">Lernen</div><div class="dps-raster2 dps-lernen">' + k3 + '</div>'
       + (z.length ? '<div class="dps-titel2">Zuletzt bearbeitet</div><div class="dps-zuletzt">' + z.map(function (o) {
           return '<button type="button" class="dps-z" data-dps-key="' + esc(o.key) + '"><span>' + esc(o.text) + '</span>' + (o.seq ? '<i>' + esc(o.seq) + '</i>' : '') + '</button>';
         }).join('') + '</div>' : '')
+      + '<div class="dps-titel2">Lernen und Videos</div><div class="dps-raster2 dps-lernen">' + k3 + '</div>'
       + '<p class="dps-fuss">Unterlagen für ein Objekt, das es schon gibt? Öffne das Objekt und nutze <b>Belege, Unterlagen und Rechnungen</b>. '
       + '<button type="button" data-dps="leer">Ohne Auswahl weiter</button></p>'
       + '</div>';
