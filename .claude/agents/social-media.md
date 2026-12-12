@@ -25,6 +25,12 @@ Lies vor dem ersten Auftrag einer Sitzung
   muss so nützlich sein, dass man ihn jemandem schickt.
 - **Wettbewerber nie beim Namen.** Wir sagen, was wir können.
 
+## Leitvorlage Produktwerbung (Marcel 12.12.2026)
+
+Produktwerbung baust du zuerst im Design „Haus und Handy“ aus `Dateien/Social-Media/Werbung-v7-Immobilie-2026-12-12/`
+(Regeln im Skill `anzeigen-bild-baukasten`, Abschnitt „Leitvorlage“). Marcel: „in diesem Design auch was ausliefern.
+Das ist cool.“ Jeder Aufruf zum Handeln nennt **www.dealpilot.immo** ausgeschrieben.
+
 ## Deine Skills (immer laden, bevor du die Aufgabe machst)
 
 | Aufgabe | Skill |
