@@ -1,0 +1,11 @@
+{"ok":true,"art":"marktbericht","report_id":371,"stufe":3,"stufe_name":"Wertermittlung nach ImmoWertV","erstellt":"2026-10-27","stichtag":"2026-10-27",
+"kopf":{"adresse":"Mehrfamilienhaus, 5 Wohnungen","objektart":"Mehrfamilienhaus","wohnflaeche_m2":427,"grundstueck_m2":720,"baujahr":"1905","kaufpreis":395000},
+"ergebnis":{"name":"Vorläufiger Ertragswert","wert":499000,"je_m2":1169,"volleigentum":null,"kaufpreis_abweichung_pct":-20.8},
+"verfahren":[{"id":"ertragswert","name":"Ertragswert","wert":499000,"je_m2":1169,"recht":"§§ 27 bis 34 ImmoWertV","tag":"Zins Stufe A","fuehrend":true,"stuetzend":false},{"id":"sachwert","name":"Sachwert (vorläufig, ohne Sachwertfaktor)","wert":535172,"je_m2":1253,"recht":"§§ 35 bis 39 ImmoWertV","tag":"ohne Marktanpassung","fuehrend":false,"stuetzend":true,"abweichung_zum_fuehrenden_pct":7.2}],
+"verfahrenswahl":{"verfahren":"Ertragswert","grund":"Renditeobjekt, der Erwerb erfolgt unter Renditegesichtspunkten.","quelle":"§ 6 Abs. 1 ImmoWertV","stuetzend":"Sachwert (vorläufig, ohne Sachwertfaktor)","abweichung_pct":7.2},
+"spanne_verfahren":{"von":499000,"bis":535172,"anzahl":2},
+"marktpreisindikation":{"wert":453000,"von":387000,"bis":535000,"je_m2_median":1455,"abschlag_pct":10.3,"vor_abschlag":500000,"aussagekraft_pct":69,"aussagekraft":"Mittel","angebote":25},
+"belastbarkeit":{"art":"Belastbarkeit des Ertragswerts","pct":92,"label":"Hoch","abzuege":[]},
+"liegenschaftszins":{"pct":3.1,"stufe":"A","herkunft":"amtlich"},
+"markt":{"kauf":{"q25":1225.8,"median":1454.24,"q75":1722.44,"angebote":25},"miete":{"q25":7.86,"median":9,"q75":10.36,"angebote":51},"umkreis_km":5,"preisentwicklung_pct":7.4,"mietentwicklung_pct":4.7,"vermarktungsdauer_tage":42},
+"link":""}

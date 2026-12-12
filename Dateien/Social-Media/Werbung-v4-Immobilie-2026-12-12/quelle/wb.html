@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- Werbung v4 · Immobilie · 12.12.2026. Gerüst aus MCP-Claude-ChatGPT v3 (wb.html).
+     Hintergrund: Higgsfield-Tagszene mit Mehrfamilienhaus, im Handy eine echte DealPilot-Ansicht (compose.py).
+     Karten: echte Zahlen aus den lesenden Staging-Werkzeugen vom 12.12.2026, Herkunft je Zahl in paket.md.
+     Score-Kette: >=85 Sehr gut, >=70 Gut (gruen, Stempel "Freigabe mit Hinweisen"), >=50 Solide (gold).
+     Aufruf: wb.html?i=<nr>&f=li|feed -->
+<link rel="stylesheet" href="file:///E:/DealPilot/repo/frontend/fonts/dp-fonts.css">
+<style>
+:root{--ob:#050505;--g:#C9A84C;--gh:#E8CC7A;--gd:#b8932f;--cr:#FDFCFA;--ka:#FBF6E9;--gr:#3FA56C;
+--rw:linear-gradient(110deg,#C9A84C,#b8932f 60%,#9c7a22);
+--disp:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--body:'Inter',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cr);overflow:hidden}
+#c{position:relative;overflow:hidden;background:var(--cr) center/cover no-repeat;color:var(--ob);font-family:var(--body)}
+.ov{position:absolute;inset:0;pointer-events:none}
+.logo{position:absolute;display:block;filter:drop-shadow(0 6px 16px rgba(5,5,5,.18))}
+h1{font-family:var(--disp);font-weight:700;line-height:1.04;letter-spacing:-.028em;color:var(--ob)}
+h1 em{font-style:normal;background:var(--rw);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{line-height:1.4;color:rgba(5,5,5,.74)}
+.kopf{position:absolute}
+.co{position:absolute}
+.lab{display:inline-block;font-family:var(--mono);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ob);background:var(--ka);border:1.5px solid var(--g);border-radius:999px;box-shadow:0 6px 18px rgba(5,5,5,.12)}
+.lab.gut{background:#EAF6EF;border-color:var(--gr);color:#1f6b42}
+.karte{background:#fff;border-radius:16px;box-shadow:0 26px 60px rgba(5,5,5,.26),0 0 0 1.5px rgba(201,168,76,.8)}
+.eb{font-family:var(--mono);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gd)}
+.zeile{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid rgba(5,5,5,.08)}
+.zeile:first-child{border-top:0}
+.zeile span{color:rgba(5,5,5,.66)}
+.zeile b{font-family:var(--mono);font-weight:700;color:var(--ob);white-space:nowrap}
+.zeile b.gr{color:#2c8a56}
+.ring{display:flex;align-items:center}
+.ring .w{font-family:var(--disp);font-weight:700}
+.ring .st{font-family:var(--mono);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--gr);margin-right:.5em;vertical-align:.05em}
+.chk{display:flex;gap:.6em;align-items:baseline}
+.chk i{font-style:normal;color:var(--gr);font-weight:700}
+.zitat{font-family:var(--disp);font-weight:600;color:var(--ob);background:var(--ka);border-left:4px solid var(--g);border-radius:8px}
+.kn{display:flex;gap:8px;flex-wrap:wrap}
+.kn span{font-family:var(--body);font-weight:600;border-radius:999px;border:1.5px solid rgba(5,5,5,.18);color:var(--ob)}
+.kn span.a{background:var(--ob);color:#fff;border-color:var(--ob)}
+.stamp{position:absolute;font-family:var(--mono);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gr);
+ border:3px solid var(--gr);border-radius:8px;background:rgba(255,255,255,.95);transform:rotate(-6deg);box-shadow:0 12px 30px rgba(5,5,5,.22);white-space:nowrap}
+.fuss{position:absolute;left:0;right:0;bottom:0;background:var(--cr);border-top:3px solid var(--g)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.mit{display:inline-flex;align-items:center;gap:0;background:var(--ob);border-radius:14px;padding:12px 20px}
+.mit .t{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(253,252,250,.62);margin-right:22px}
+.mit .mk{display:flex;align-items:center;padding:0 14px}
+.mit .mk+.mk{border-left:1px solid rgba(253,252,250,.18)}
+.mit .mk img{display:block}
+.mit .gpt{font-family:var(--body);font-weight:600;font-size:19px;color:#fff;letter-spacing:-.01em;margin-left:6px}
+.cta{font-family:var(--disp);font-weight:700;font-size:22px;color:var(--ob);background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);border-radius:999px;padding:15px 26px;white-space:nowrap;box-shadow:0 10px 26px rgba(201,168,76,.35)}
+.klein{font-size:13px;line-height:1.4;color:rgba(5,5,5,.58)}
+</style></head><body>
+<div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search), I=+(P.get('i')||1), F=P.get('f')||'li';
+const MASS={feed:[1080,1350],li:[1200,627]};
+const KLEIN='Beispielobjekt. Indikative Werte, kein Gutachten. Claude und ChatGPT sind Marken ihrer Anbieter. Keine Partnerschaft.';
+const STEUER=' Allgemeine Information, keine Steuerberatung.';
+const RECHT=' Orientierung, keine Rechtsberatung.';
+// Score-Kette (wie js/score-tiers.js): >=85 Sehr gut, >=70 Gut, >=50 Solide, >=35 Schwach, sonst Kritisch
+const stufe=s=>s>=85?['Sehr gut','#3FA56C','Freigabe erteilt']:s>=70?['Gut','#3FA56C','Freigabe mit Hinweisen']:s>=50?['Solide','#C9A84C','']:s>=35?['Schwach','#B8625C','']:['Kritisch','#D8564C',''];
+// Karten. Alle Zahlen: siehe paket.md, Abschnitt Zahlenherkunft.
+const M={
+ 1:{h:'Frag deinen KI&#8209;Assistenten, ob sich die Immobilie <em>lohnt.</em>',sub:'DealPilot in Claude und ChatGPT. Score, Kennzahlen und Wert direkt im Chat.',
+    score:72,k:{ring:72,titel:'Investor Deal Score',rows:[['Bruttomietrendite','7,79 %'],['Cashflow vor Steuer','+840 € im Monat'],['DSCR','1,30']]}},
+ 2:{h:'Alle Unterlagen hoch&shy;laden. Die komplette <em>Auswertung</em> zurück.',sub:'Exposé, Grundbuch, Mietverträge, Energieausweis. DealPilot liest alles und bewertet.',
+    lab:'Komplette Auswertung',k:{checks:['Score mit Begründung','Risiken aus den Unterlagen','Wert nach ImmoWertV','Miete je Wohnung']}},
+ 3:{h:'Passt der Kaufpreis zu deiner <em>Zielrendite?</em>',sub:'DealPilot rechnet den Zielkaufpreis aus deinen eigenen Grenzen.',
+    lab:'Zielkaufpreis',k:{eb:'Mehrfamilienhaus, 8 Wohnungen',rows:[['Kaufpreis','690.000 €'],['Zielkaufpreis','690.000 €']],fuss:'Kaufpreis erfüllt alle Grenzen.'}},
+ 4:{h:'Argumente für die Verhandlung und die <em>Bank.</em>',sub:'Aus deinen Zahlen und Unterlagen, klar formuliert für das Gespräch.',
+    score:72,k:{eb:'Für die Bank',rows:[['DSCR','1,30 (Schwelle 1,20)'],['LTV','80 %'],['Vermietet','8 von 8 Wohnungen'],['Cashflow vor Steuer','+840 € im Monat']]}},
+ 5:{h:'Jede Kennzahl mit <em>Ampel.</em>',sub:'Rendite, Cashflow, DSCR und LTV, gemessen an deinen eigenen Schwellen.',
+    lab:'Kennzahlen-Ampel',k:{ampel:[['Bruttomietrendite','7,79 %'],['Nettomietrendite','5,76 %'],['Cashflow im Monat','+840 €'],['DSCR','1,30'],['LTV','80 %']]}},
+ 6:{h:'Wie viel Miete steckt noch in deiner <em>Immobilie?</em>',sub:'Mietpotenzial je Wohnung. Heute, zulässig und bei Neuvermietung.',
+    lab:'Mietpotenzial · 5 Wohnungen',k:{rows:[['Heute','3.195 € im Monat'],['Zulässig nach § 558 BGB','3.238 € im Monat'],['Bei Neuvermietung','3.794 € im Monat']],fuss:'+599 € im Monat Potenzial bei Neuvermietung.'}},
+ 7:{h:'Mieterhöhung mit <em>Kappungsgrenze</em> gerechnet.',sub:'Was du heute verlangen kannst, ab wann und warum.',recht:1,
+    lab:'Wohnung 5 · 71 m²',k:{rows:[['Miete heute','455 €'],['Zulässig','497,71 €'],['Kappungsgrenze','20 % in 3 Jahren']],fuss:'Verlangbar ab sofort, wirksam ab 03/2027.'}},
+ 8:{h:'Wo steckt mehr <em>Cashflow?</em>',sub:'DealPilot zeigt die Hebel deiner Immobilie, mit Betrag je Jahr.',
+    lab:'Cashflow-Hebel',k:{rows:[['Zins 0,5 Punkte niedriger','+1.620 € im Jahr'],['Nicht umlagefähige Kosten','8.478 € im Jahr'],['Zinsbindung bis','01/2035']]}},
+ 9:{h:'Dein ganzes Portfolio mit <em>Score.</em>',sub:'Jede Immobilie bewertet und sortiert. Du siehst sofort, wo du ansetzt.',
+    lab:'Rangliste · Bestand',k:{ringe:[[81,'Eigentumswohnung'],[77,'Mehrfamilienhaus'],[75,'Mehrfamilienhaus']]}},
+ 10:{h:'Die AfA deiner Immobilie auf einen <em>Blick.</em>',sub:'Gebäudeanteil, Satz und Betrag. Jahr für Jahr gerechnet.',steuer:1,
+    lab:'AfA · Steuerjahr 2025',k:{rows:[['AfA-Satz','2 %'],['Gebäudeanteil','54,31 %'],['AfA im Jahr','4.794,79 €']]}},
+ 11:{h:'Anlage V <em>vorbereitet.</em>',sub:'Einnahmen und Werbungskosten je Immobilie, fertig für deine Steuerberatung.',steuer:1,
+    lab:'Anlage V · 2025 · geplant',k:{rows:[['Einnahmen','41.074,31 €'],['Werbungskosten','73.840,85 €'],['Ergebnis','−32.766,54 €']]}},
+ 12:{h:'Deine Steuer je <em>Jahr.</em>',sub:'15 Jahre Verlauf, mit Wendepunkt und den Fristen deiner Immobilie.',steuer:1,
+    lab:'Steuerverlauf · 15 Jahre',k:{rows:[['Wendepunkt','2029'],['15&#8209;%&#8209;Grenze bis','23.12.2027'],['Spekulationsfrist endet','23.12.2034']]}},
+ 13:{h:'Jahresabgleich: Soll und Ist seit dem <em>Kauf.</em>',sub:'Miete, Cashflow und Score, verglichen mit dem Ankauf.',
+    score:75,k:{eb:'Seit dem Ankauf',rows:[['Nettokaltmiete im Monat','2.321 → 3.195 €'],['Cashflow nach Steuer im Jahr','3.626 → 9.732 €'],['Investor Deal Score','65 → 75']],fuss:'10 Kennzahlen besser, 1 schlechter.'}},
+ 14:{h:'Ertragswert nach <em>ImmoWertV.</em>',sub:'Gerechnet nach Verordnung, mit amtlichem Liegenschaftszins.',
+    lab:'Wertermittlung · Stufe 3',k:{rows:[['Vorläufiger Ertragswert','499.000 €'],['Kaufpreis','395.000 €'],['Liegenschaftszins','3,10 % amtlich']]}},
+ 15:{h:'Was ist deine Immobilie am Markt <em>wert?</em>',sub:'Marktpreisindikation mit Spanne, aus vergleichbaren Angeboten.',
+    lab:'Marktpreisindikation',k:{gross:'453.000 €',rows:[['Spanne','387.000 bis 535.000 €'],['Kaufpreis','12,8 % darunter']]}},
+ 16:{h:'Deine Unterlagen bleiben <em>geschützt.</em>',sub:'Du lädst hoch, DealPilot wertet aus. Sicher abgelegt.',
+    lab:'Sicherheit',k:{text:'Unterlagen gesichert auf dem DealPilot-Server. Persönliche Daten wie Namen, Geburtsdaten und Bankdaten werden automatisch geschwärzt, bevor die KI den Text liest.'}},
+ 17:{h:'Der Prompt steht schon in <em>DealPilot.</em>',sub:'Auf der Startseite unter „Mit Claude oder ChatGPT prüfen“.',
+    lab:'Start',k:{prompt:1}},
+ 18:{h:'Exposé rein. Einschätzung in zwei <em>Minuten.</em>',sub:'Score, Urteil, Zielkaufpreis und Verhandlungsspanne direkt im Chat.',
+    lab:'Quick-Check',k:{zitat:'Mach mit mir einen Quick-Check für ein Angebot. Ich füge dir den Text des Exposés ein oder nenne dir die Zahlen.'}},
+ 19:{h:'Halten und <em>optimieren.</em>',sub:'DealPilot bewertet deine Immobilie im Bestand und zeigt den nächsten Schritt.',
+    score:75,k:{ring:75,titel:'Investor Deal Score',rows:[['Empfehlung','Halten und optimieren'],['Cashflow nach Steuer','+811 € im Monat'],['DSCR','1,96']]}},
+ 20:{h:'Der Score, <em>erklärt.</em>',sub:'Jeder Punkt nachvollziehbar, aus Investment und Finanzierung.',
+    score:72,k:{ringe:[[72,'Gesamt'],[68,'Investment · 76 %'],[83,'Finanzierung · 24 %']]}},
+};
+const m=M[I], [W,H]=MASS[F], c=document.getElementById('c'), L_=F==='li';
+document.body.style.width=W+'px';document.body.style.height=H+'px';c.style.width=W+'px';c.style.height=H+'px';
+const nn=String(I).padStart(2,'0'), bg=`url(szenen/${F}-${nn}.png)`;
+if(L_) c.style.background=`${bg} right center/auto 100% no-repeat, #FDFCFA`; else c.style.backgroundImage=bg;
+const CR='253,252,250';
+// Masse je Format
+const S=L_?{fs:14,lab:12,pad:'16px 18px',big:26,ring:58,rw:6,ringFs:21,zp:'7px 0',st:17}:{fs:21,lab:15,pad:'24px 28px',big:40,ring:92,rw:9,ringFs:33,zp:'11px 0',st:24};
+function ringSvg(s,d){const [w,col]=stufe(s),r=d/2-S.rw,u=2*Math.PI*r;
+  return `<div style="position:relative;width:${d}px;height:${d}px;flex:0 0 auto"><svg width="${d}" height="${d}"><circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="rgba(5,5,5,.09)" stroke-width="${S.rw}"/>`+
+  `<circle cx="${d/2}" cy="${d/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${S.rw}" stroke-linecap="round" stroke-dasharray="${u*s/100} ${u}" transform="rotate(-90 ${d/2} ${d/2})"/></svg>`+
+  `<div class="w" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:${S.ringFs}px">${s}</div></div>`;}
+const st=(s)=>{const [w,col]=stufe(s);return `<span class="st" style="color:${col};font-family:var(--mono);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:${S.lab}px">${w}</span>`};
+function karte(k){
+  let x='';
+  if(k.eb) x+=`<div class="eb" style="font-size:${S.lab}px;margin-bottom:8px">${k.eb}</div>`;
+  if(k.ring!=null) x+=`<div class="ring" style="gap:14px;margin-bottom:8px">${ringSvg(k.ring,S.ring)}<div><div style="font-size:${S.fs}px;color:rgba(5,5,5,.66)">${k.titel}</div>${st(k.ring)}</div></div>`;
+  if(k.gross) x+=`<div style="font-family:var(--disp);font-weight:700;font-size:${S.big}px;margin-bottom:6px">${k.gross}</div>`;
+  if(k.rows) x+=k.rows.map(r=>`<div class="zeile" style="font-size:${S.fs}px;padding:${S.zp}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  if(k.ampel) x+=k.ampel.map(r=>`<div class="zeile" style="font-size:${S.fs}px;padding:${S.zp}"><span><i class="dot"></i>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  if(k.checks) x+=k.checks.map(r=>`<div class="chk" style="font-size:${S.fs+2}px;padding:${S.zp}"><i>✓</i><span>${r}</span></div>`).join('');
+  if(k.ringe) x+=k.ringe.map((r,i)=>`<div class="ring" style="gap:12px;padding:${S.zp};border-top:${i?1:0}px solid rgba(5,5,5,.08)">${ringSvg(r[0],Math.round(S.ring*.8))}<div><div style="font-size:${S.fs}px">${r[1]}</div>${st(r[0])}</div></div>`).join('');
+  if(k.text) x+=`<div style="font-size:${S.fs+1}px;line-height:1.5">${k.text}</div>`;
+  if(k.zitat) x+=`<div class="zitat" style="font-size:${S.fs+1}px;line-height:1.45;padding:${L_?'10px 12px':'16px 18px'}">„${k.zitat}“</div>`;
+  if(k.prompt) x+=`<div style="font-family:var(--disp);font-weight:700;font-size:${S.fs+5}px;margin-bottom:8px">Mit Claude oder ChatGPT prüfen</div>`+
+    `<div class="zitat" style="font-size:${S.fs+1}px;padding:${L_?'10px 12px':'16px 18px'};margin-bottom:10px">„Zeig mir, was ich mit DealPilot fragen kann.“</div>`+
+    `<div class="kn">${['Claude','ChatGPT','Kopieren'].map((t,i)=>`<span class="${i<2?'a':''}" style="font-size:${S.fs-1}px;padding:${L_?'5px 12px':'8px 16px'}">${t}</span>`).join('')}</div>`;
+  if(k.fuss) x+=`<div style="font-size:${S.fs}px;margin-top:8px;color:#2c8a56;font-weight:600">${k.fuss}</div>`;
+  return `<div class="karte" style="padding:${S.pad}">${x}</div>`;
+}
+let h='';
+if(L_) h+=`<div class="ov" style="background:linear-gradient(90deg,rgba(${CR},1) 0%,rgba(${CR},.97) 42%,rgba(${CR},.6) 52%,rgba(${CR},0) 64%)"></div>`;
+else h+=`<div class="ov" style="background:linear-gradient(180deg,rgba(${CR},.97) 0%,rgba(${CR},.93) 21%,rgba(${CR},.55) 29%,rgba(${CR},0) 37%)"></div>`;
+const LOGO='file:///E:/DealPilot/repo/design/logo/neu/dealpilot-logo-rahmen.svg';
+const Lg=(x,y,hh)=>`<img class="logo" src="${LOGO}" style="left:${x}px;top:${y}px;height:${hh}px">`;
+const mit=(hc,bb,fs)=>`<div class="mit"><span class="t">Funktioniert mit</span>`+
+  `<span class="mk"><img src="marken/Claude logo - Ivory.svg" style="height:${hc}px"></span>`+
+  `<span class="mk"><img src="marken/OAI_OpenAI-Blossom_White.svg" style="height:${bb}px;margin:-${Math.round(bb*.22)}px -${Math.round(bb*.22)}px"><span class="gpt" style="font-size:${fs}px">ChatGPT</span></span></div>`;
+const klein=KLEIN+(m.steuer?STEUER:'')+(m.recht?RECHT:'');
+const pill=m.score!=null?`<div class="lab gut" style="font-size:${S.lab}px;padding:${L_?'5px 11px':'7px 14px'};margin-bottom:10px">Score ${m.score} · ${stufe(m.score)[0]}</div>`
+  :`<div class="lab" style="font-size:${S.lab}px;padding:${L_?'5px 11px':'7px 14px'};margin-bottom:10px">${m.lab}</div>`;
+if(L_){
+  h+=Lg(48,36,46)+`<div class="kopf" style="left:48px;top:104px;width:500px"><h1 style="font-size:41px;hyphens:manual">${m.h}</h1><div class="sub" style="font-size:19px;margin-top:12px">${m.sub}</div></div>`;
+  h+=`<div style="position:absolute;left:48px;top:400px;width:540px">${mit(20,38,16)}<br><div class="cta" style="display:inline-block;margin-top:14px;font-size:18px;padding:11px 20px">Jetzt verbinden auf dealpilot.immo</div></div>`;
+  h+=`<div class="klein" style="position:absolute;left:48px;bottom:12px;width:520px;font-size:11px">${klein}</div>`;
+  h+=`<div class="co" id="co" style="left:572px;top:${m.k.text||m.k.zitat?150:120}px;width:${m.k.ringe||m.k.text?300:290}px">${pill}${karte(m.k)}</div>`;
+}else{
+  h+=Lg(64,46,62)+`<div class="kopf" style="left:64px;top:132px;width:950px"><h1 style="font-size:66px">${m.h}</h1><div class="sub" style="font-size:25px;margin-top:16px">${m.sub}</div></div>`;
+  h+=`<div class="fuss" style="padding:18px 64px 22px"><div class="row">${mit(25,46,19)}<div class="cta">Jetzt verbinden auf dealpilot.immo</div></div><div class="klein" style="margin-top:14px">${klein}</div></div>`;
+  h+=`<div class="co" id="co" style="left:56px;top:560px;width:470px">${pill}${karte(m.k)}</div>`;
+}
+c.innerHTML=h;
+// Stempel bei Score-Motiven (Gut = "Freigabe mit Hinweisen"), unter die Karte gesetzt
+if(m.score!=null){const t=stufe(m.score)[2]; if(t){const co=document.getElementById('co').getBoundingClientRect();
+  const d=document.createElement('div');d.className='stamp';d.textContent=t;d.style.fontSize=S.st+'px';d.style.padding=L_?'6px 12px':'9px 18px';
+  d.style.left=(co.left+(L_?14:40))+'px';d.style.top=(co.bottom+(L_?20:44))+'px';c.appendChild(d);}}
+</script>
+</body></html>
