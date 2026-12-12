@@ -349,7 +349,10 @@
 (function () {
   try {
     if (window.__dpZaehlen) return; window.__dpZaehlen = true;
-    var s = document.createElement('script'); s.src = 'besucher-zaehlen.js?v=landing-seo-7'; s.defer = true;
+    var s = document.createElement('script'); s.src = 'besucher-zaehlen.js?v=v7630'; s.defer = true;
     (document.body || document.documentElement).appendChild(s);
+    /* v7630 · utm-Werte einer Anzeige ueber die Adresse an Registrieren-Links und interne Links weitergeben (nichts gespeichert) */
+    var u = document.createElement('script'); u.src = 'utm-weitergeben.js?v=v7630'; u.defer = true;
+    (document.body || document.documentElement).appendChild(u);
   } catch (e) {}
 })();

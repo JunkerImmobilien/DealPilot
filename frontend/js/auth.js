@@ -216,7 +216,9 @@ var Auth = (function() {
     async register(email, password, name) {
       var resp = await apiCall('/auth/register', {
         method: 'POST', noAuth: true,
-        body: { email: email, password: password, name: name }
+        /* v7630 · utm-Werte der Anzeige (js/utm-herkunft.js), undefined faellt bei JSON.stringify weg */
+        body: { email: email, password: password, name: name,
+          utm: (function () { try { return window.DpUtmHerkunft ? window.DpUtmHerkunft.werte() : undefined; } catch (x) { return undefined; } })() }
       });
       this._storeSession(resp);
       return this.getSession();

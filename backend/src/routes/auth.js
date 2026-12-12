@@ -16,7 +16,8 @@ const registerSchema = z.object({
   email: z.string().email('Invalid email address').max(255),
   password: z.string().min(10, 'Password must be at least 10 characters').max(128),
   name: z.string().min(1, 'Name is required').max(255).trim(),
-  newsletter: z.boolean().optional()   /* v5630 */
+  newsletter: z.boolean().optional(),   /* v5630 */
+  utm: z.any().optional()               /* v7630 · services/utmHerkunft.js */
 });
 
 const loginSchema = z.object({
@@ -58,6 +59,9 @@ router.post('/register', validate({ body: registerSchema }), async (req, res, ne
       plainPassword: password,
       name
     });
+    /* v7630 · Kampagne der Anmeldung (gesaeubert, wirft nie) */
+    await require('../services/utmHerkunft').speichern((sql, p) => require('../db/pool').query(sql, p), user.id, req.body.utm);
+
     /* v5630 · Einwilligung über dieselbe Stelle wie register-with-verify (mit Protokoll). */
     if (req.body.newsletter === true) {
       try {

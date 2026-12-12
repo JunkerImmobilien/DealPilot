@@ -309,7 +309,9 @@
         body: JSON.stringify({ name: name, email: email, password: pass, hp: hp,
           newsletter: !!(document.getElementById('dp-reg-newsletter') && document.getElementById('dp-reg-newsletter').checked),
           /* landing-link-2 · Herkunft aus ?quelle= des Registrieren-Links (Landing hängt sie an), Weißliste im Backend */
-          quelle: (function () { try { var q = new URLSearchParams(location.search).get('quelle') || sessionStorage.getItem('dp_quelle'); return q && /^[a-z0-9-]{1,20}$/.test(q) ? q : undefined; } catch (x) { return undefined; } })() })
+          quelle: (function () { try { var q = new URLSearchParams(location.search).get('quelle') || sessionStorage.getItem('dp_quelle'); return q && /^[a-z0-9-]{1,20}$/.test(q) ? q : undefined; } catch (x) { return undefined; } })(),
+          /* v7630 · utm-Werte der Anzeige (js/utm-herkunft.js, nur im Speicher), Backend saeubert ein zweites Mal */
+          utm: (function () { try { return window.DpUtmHerkunft ? window.DpUtmHerkunft.werte() : undefined; } catch (x) { return undefined; } })() })
       });
       var data = await resp.json().catch(function () { return {}; });
 

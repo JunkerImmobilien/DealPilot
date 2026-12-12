@@ -19,9 +19,11 @@ router.post('/', async (req, res) => {
     let val = null;
     if (b.value != null && isFinite(+b.value)) val = Math.max(0, Math.min(1000000, Math.round(+b.value)));
     await db.query(
-      `INSERT INTO landing_events (session_id, event_type, path, section, value, referrer, device, utm_source, utm_campaign)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [sess, type, cap(b.path, 200), cap(b.section, 60), val, cap(b.referrer, 300), dev, cap(b.utm_source, 80), cap(b.utm_campaign, 80)]
+      `INSERT INTO landing_events (session_id, event_type, path, section, value, referrer, device, utm_source, utm_campaign, utm_medium, utm_content)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      /* v7630 · utm_medium und utm_content dazu (Besuche je Motiv), Migration 155 */
+      [sess, type, cap(b.path, 200), cap(b.section, 60), val, cap(b.referrer, 300), dev, cap(b.utm_source, 80), cap(b.utm_campaign, 80),
+       cap(b.utm_medium, 80), cap(b.utm_content, 80)]
     );
     return res.status(204).end();
   } catch (e) { return res.status(204).end(); } // nie den Landing-Client stoeren

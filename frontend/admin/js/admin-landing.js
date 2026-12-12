@@ -103,6 +103,23 @@
       kpi('Einzelberichte bezahlt', zahl(u.kauf_bezahlt), Object.keys(jp).map(function (p) { return p + ' ' + jp[p].bezahlt; }).join(' · ')) + '</div>',
       'Nebeneinander gezählt. Eine Sitzung wird keinem Konto und keinem Kauf zugeordnet.');
 
+    /* v7630 · Anmeldungen je Kampagne (Marcel 12.12.2026): utm-Werte reisen über die Adresse bis zur Registrierung und
+       stehen am Konto (registrierung_utm). Feste Fenster 30 und 90 Tage, unabhängig vom Zeitraum oben. */
+    var ka = d.kampagnen_anmeldungen;
+    if (ka) {
+      var kz = ka.zeilen || [], s30 = (ka.summe || {}).t30 || {}, s90 = (ka.summe || {}).t90 || {}, oh = ka.ohne_kampagne || {};
+      var wert = function (x) { return x ? esc(x) : '<span style="opacity:.5">(ohne)</span>'; };
+      html += karte('Anmeldungen je Kampagne (letzte 30 und 90 Tage)', kz.length ? tabelle(
+        ['Quelle', 'Kampagne', 'Motiv', 'Besuche 30 T', 'Registrieren-Klicks 30 T', 'Anmeldungen 30 T', 'Besuche 90 T', 'Registrieren-Klicks 90 T', 'Anmeldungen 90 T'],
+        kz.map(function (x) { return [wert(x.source), wert(x.campaign), wert(x.content), zahl(x.t30.besuche), zahl(x.t30.klicks), '<b>' + zahl(x.t30.anmeldungen) + '</b>',
+          zahl(x.t90.besuche), zahl(x.t90.klicks), '<b>' + zahl(x.t90.anmeldungen) + '</b>']; }).concat([[ '<b>Summe</b>', '', '', zahl(s30.besuche), zahl(s30.klicks), '<b>' + zahl(s30.anmeldungen) + '</b>',
+          zahl(s90.besuche), zahl(s90.klicks), '<b>' + zahl(s90.anmeldungen) + '</b>']]))
+        + (ka.weitere ? '<div class="lp-klein">' + zahl(ka.weitere) + ' weitere Kampagnen nicht gezeigt.</div>' : '')
+        : '<div class="lp-empty">Noch keine Besuche oder Anmeldungen mit Kampagnenangabe.</div>',
+        'Anmeldungen ohne Kampagne: ' + zahl(oh.t30) + ' in 30 Tagen, ' + zahl(oh.t90) + ' in 90 Tagen. Erfasst ab 12.12.2026 (v7630), ohne Testkonten. ' +
+        'Besuche zählen Einstiege mit utm-Angabe (Folgeseiten nicht), Klicks die Knöpfe „Registrieren“. Motiv = utm_content, vor dem 12.12. nicht gezählt.');
+    }
+
     var w = d.wochen || [];
     html += karte('Wochenstand (gespeichert je abgeschlossene Woche)', w.length ? tabelle(['Woche ab', 'Besucher', 'angesehen', 'im Startbild weg', 'Dauer', 'klickt', 'Instagram-Anzeige weg', 'neue Konten', 'bezahlt'],
       w.map(function (x) { return [datum(x.woche), zahl(x.besucher), zahl(x.aktiv), pz(x.startbild_pct), sek(x.dauer_median), pz(x.klick_pct),

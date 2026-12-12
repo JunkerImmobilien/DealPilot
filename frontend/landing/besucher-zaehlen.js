@@ -34,7 +34,9 @@
     var t0 = Date.now(), maxScroll = 0, lastSection = 'hero', sent = {};
     function send(type, extra) { try {
       var body = Object.assign({ session_id: sid, event_type: type, path: location.pathname, referrer: ref, device: dev,
-        utm_source: q.get('utm_source'), utm_campaign: q.get('utm_campaign') }, extra || {});
+        utm_source: q.get('utm_source'), utm_campaign: q.get('utm_campaign'),
+        /* v7630 · Medium und Motiv dazu (Admin: Anmeldungen je Kampagne), Backend kappt auf 80 Zeichen */
+        utm_medium: q.get('utm_medium'), utm_content: q.get('utm_content') }, extra || {});
       var s = JSON.stringify(body);
       if (navigator.sendBeacon) navigator.sendBeacon(EP, new Blob([s], { type: 'application/json' }));
       else fetch(EP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: s, keepalive: true }).catch(function () {});
