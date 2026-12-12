@@ -1,0 +1,160 @@
+<!DOCTYPE html><!-- Demo landing-claude-animiert · 12.12.2026 · Vorlage für claude-chatgpt.html, nicht ausgeliefert -->
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo · Connector-Seite animiert · DealPilot</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="demo.css">
+</head><body data-var="a">
+
+<div class="demo-leiste" role="region" aria-label="Demo-Steuerung">
+  <span class="dl-t">DEMO · CONNECTOR-SEITE ANIMIERT</span>
+  <div class="dl-knoepfe">
+    <button type="button" data-variante="a" aria-pressed="true">Variante A · Cockpit</button>
+    <button type="button" data-variante="b" aria-pressed="false">Variante B · Boarding</button>
+    <button type="button" data-ruhig aria-pressed="false">Ohne Bewegung</button>
+  </div>
+  <span class="dl-hinweis">Texte und Bilder unverändert aus claude-chatgpt.html. Diese Leiste gehört nicht zur Seite.</span>
+</div>
+
+<!-- ============ KOPF (nur Variante A) ============ -->
+<header class="kopf nur-a" id="kopf" data-kopf>
+  <div class="w kopf-g">
+    <div>
+      <div class="kick">Connector · ab Paket Investor</div>
+      <h1>DealPilot in <em>Claude und ChatGPT.</em></h1>
+      <p class="lead">Frag deinen KI-Assistenten nach deinen Objekten, so wie du einen Kollegen fragst. Er liest aus deinem DealPilot,
+         rechnet mit denselben Rechenkernen wie die App und zeigt die Antwort als Ansicht im DealPilot-Design.
+         Was etwas speichert oder kostet, passiert erst nach deinem Ja.</p>
+      <div class="chips"><span class="chip">Über 100 Funktionen</span><span class="chip">Ansichten im Chat</span><span class="chip">Nie ohne dein Ja</span><span class="chip">Löschen ausgeschlossen</span></div>
+    </div>
+    <div class="kopf-buehne" aria-label="Beispiel: Frage im Chat, Antwort als Ansicht von DealPilot">
+      <div class="kopf-chat" data-kopf-chat></div>
+      <div class="kopf-ansicht" data-kopf-ansicht><span class="kopf-marke">ANSICHT · BEISPIELDATEN</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ EINRICHTUNG A ============ -->
+<section class="ea nur-a" id="einrichtung-a" data-ablauf="ea">
+  <div class="w">
+    <div class="kz dunkel"><div class="kick">Einrichtung</div>
+      <h2>In drei Schritten <em>verbunden.</em></h2>
+      <p>Einmal am Rechner einrichten. Danach steht DealPilot auch in der App des Assistenten auf dem Handy bereit.</p></div>
+    <div class="ea-g">
+      <div>
+        <ol class="ea-schritte" data-schritte>
+          <li class="ea-s" data-s="1"><span class="nr">01</span><div><h3>Adresse eintragen</h3>
+            <p>In Claude unter Einstellungen › Connectors einen eigenen Connector hinzufügen. In ChatGPT unter Apps bzw. Plugins einen eigenen MCP-Server anlegen, Anmeldung über OAuth. Die Adresse ist <code>https://app.dealpilot.immo/mcp</code>.</p></div></li>
+          <li class="ea-s" data-s="2"><span class="nr">02</span><div><h3>Zugriff erlauben</h3>
+            <p>DealPilot öffnet sich. Du meldest dich an, liest, was der Assistent darf, und bestätigst mit „Zugriff erlauben“. Ob er auch die Inhalte deiner Unterlagen lesen darf, entscheidest du mit einem eigenen Häkchen.</p></div></li>
+          <li class="ea-s" data-s="3"><span class="nr">03</span><div><h3>Einfach fragen</h3>
+            <p>„Zeig mir meine Objekte.“ „Mach einen Quick-Check für die Wohnung im Anhang.“ „Was fehlt mir noch für die Steuer 2025?“ Getrennt wird jederzeit in DealPilot unter Einstellungen › Konto.</p></div></li>
+        </ol>
+      </div>
+      <div>
+        <div class="fenster" aria-label="Ablauf der Einrichtung als Beispiel">
+          <div class="f-kopf"><i></i><i></i><i></i><span class="f-titel" data-ftitel>Einstellungen › Connectors</span></div>
+          <div class="f-fort" data-fort><span data-fs="1">01 ADRESSE</span><b data-fl="1"></b><span data-fs="2">02 ZUGRIFF</span><b data-fl="2"></b><span data-fs="3">03 FRAGEN</span></div>
+          <div class="f-leib">
+            <div class="szene" data-szene="1">
+              <div class="sz-tag">01 · ADRESSE EINTRAGEN</div>
+              <div class="f-h">Eigenen Connector hinzufügen</div>
+              <div class="feld"><span>Name</span><div class="eingabe">DealPilot</div></div>
+              <div class="feld"><span>Adresse</span><div class="eingabe" data-url-feld><span data-tipp-url>https://app.dealpilot.immo/mcp</span></div></div>
+              <div class="f-knopfreihe"><span class="kn">Abbrechen</span><span class="kn kn-p" data-hinzu>Hinzufügen</span></div>
+              <p class="f-wo"><b>Claude:</b> Einstellungen › Connectors<br><b>ChatGPT:</b> Apps bzw. Plugins, eigener MCP-Server</p>
+            </div>
+            <div class="szene" data-szene="2">
+              <div class="sz-tag">02 · ZUGRIFF ERLAUBEN</div>
+              <div class="dp-kopf"><span class="dp-logo">Deal<b>Pilot</b></span><span class="dp-tag">ANMELDUNG ÜBER OAUTH</span></div>
+              <div class="f-h">Was der Assistent darf</div>
+              <ul class="darf">
+                <li>Er liest aus deinem DealPilot</li>
+                <li>Er rechnet mit denselben Rechenkernen wie die App</li>
+                <li>Was etwas speichert oder kostet, erst nach deinem Ja</li>
+                <li>Löschen ausgeschlossen</li>
+              </ul>
+              <div class="haken" data-haken><span class="box"></span>Inhalte der Unterlagen</div>
+              <span class="kn kn-gold" data-erlauben>Zugriff erlauben</span><span class="ok" data-ok>✓ VERBUNDEN</span>
+            </div>
+            <div class="szene" data-szene="3">
+              <div class="sz-tag">03 · EINFACH FRAGEN</div>
+              <div class="chat">
+                <div class="blase"><span class="tx" data-tipp-frage>Zeig mir meine Objekte.</span></div>
+                <div class="erscheint" data-antwort>
+                  <div class="a-kopf"><span class="dp-mini">DP</span>DealPilot · Ansicht im Chat</div>
+                  <div class="zuschnitt"><img src="bilder/portfolio.webp" width="720" height="1000" alt="Ausschnitt einer Ansicht des Connectors: Objekte im Bestand mit Investor Deal Score, Beispieldaten"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="nochmal" data-nochmal="ea">↻ Nochmal abspielen</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EINRICHTUNG B ============ -->
+<section class="eb nur-b" id="einrichtung-b" data-ablauf="eb">
+  <div class="w">
+    <div class="kz"><div class="kick">Einrichtung</div>
+      <h2>In drei Schritten <em>verbunden.</em></h2>
+      <p>Einmal am Rechner einrichten. Danach steht DealPilot auch in der App des Assistenten auf dem Handy bereit.</p></div>
+    <div class="eb-reihe">
+      <div class="eb-linie" data-eb-linie aria-hidden="true"><span class="flieger"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span></div>
+      <div class="eb-k" data-s="1"><span class="nr">01</span>
+        <div class="eb-karte">
+          <div class="eb-mini">
+            <div class="f-h">Eigenen Connector hinzufügen</div>
+            <div class="feld"><span>Adresse</span><div class="eingabe" data-url-feld><span data-tipp-url>https://app.dealpilot.immo/mcp</span></div></div>
+            <div class="f-knopfreihe"><span class="kn kn-p" data-hinzu>Hinzufügen</span></div>
+          </div>
+          <div class="eb-text"><h3>Adresse eintragen</h3>
+            <p>In Claude unter Einstellungen › Connectors einen eigenen Connector hinzufügen. In ChatGPT unter Apps bzw. Plugins einen eigenen MCP-Server anlegen, Anmeldung über OAuth. Die Adresse ist <code>https://app.dealpilot.immo/mcp</code>.</p></div>
+        </div></div>
+      <div class="eb-k" data-s="2"><span class="nr">02</span>
+        <div class="eb-karte">
+          <div class="eb-mini">
+            <div class="dp-kopf"><span class="dp-logo">Deal<b>Pilot</b></span><span class="dp-tag">OAUTH</span></div>
+            <div class="haken" data-haken><span class="box"></span>Inhalte der Unterlagen</div>
+            <span class="kn kn-gold" data-erlauben>Zugriff erlauben</span><span class="ok" data-ok>✓</span>
+          </div>
+          <div class="eb-text"><h3>Zugriff erlauben</h3>
+            <p>DealPilot öffnet sich. Du meldest dich an, liest, was der Assistent darf, und bestätigst mit „Zugriff erlauben“. Ob er auch die Inhalte deiner Unterlagen lesen darf, entscheidest du mit einem eigenen Häkchen.</p></div>
+        </div></div>
+      <div class="eb-k" data-s="3"><span class="nr">03</span>
+        <div class="eb-karte">
+          <div class="eb-mini">
+            <div class="blase"><span class="tx" data-tipp-frage>Zeig mir meine Objekte.</span></div>
+            <div class="erscheint" data-antwort>
+              <div class="a-kopf"><span class="dp-mini">DP</span>DealPilot · Ansicht</div>
+              <div class="zuschnitt"><img src="bilder/portfolio.webp" width="720" height="1000" alt="Ausschnitt einer Ansicht des Connectors: Objekte im Bestand, Beispieldaten"></div>
+            </div>
+          </div>
+          <div class="eb-text"><h3>Einfach fragen</h3>
+            <p>„Zeig mir meine Objekte.“ „Mach einen Quick-Check für die Wohnung im Anhang.“ „Was fehlt mir noch für die Steuer 2025?“ Getrennt wird jederzeit in DealPilot unter Einstellungen › Konto.</p></div>
+        </div></div>
+    </div>
+    <button type="button" class="nochmal hell" data-nochmal="eb">↻ Nochmal abspielen</button>
+  </div>
+</section>
+
+<!-- ============ FUNKTIONEN ============ -->
+<section class="sec-creme" id="funktionen"><div class="w">
+  <div class="kz"><div class="kick">Alle Funktionen</div>
+    <h2>Was der Connector <em>kann.</em></h2>
+    <p>Nach Themen geordnet. Jede Zahl kommt aus deinem DealPilot und aus denselben Rechenkernen wie in der App, nichts wird im Chat neu erfunden. Die Bilder sind echte Ansichten des Connectors mit Beispieldaten.</p></div>
+
+  <div class="fa nur-a" data-fa></div>
+  <div class="fb nur-b" data-fb></div>
+
+  <div class="paket">
+    <div><b>Ab Paket Investor.</b> Auch in Pro und in den vier Wochen Testphase. Marktberichte und Bewertungen laufen über das Kontingent deines Pakets.</div>
+    <a class="btn-p" href="https://dealpilot.immo/preise.html">Pakete ansehen →</a>
+  </div>
+</div></section>
+
+<script src="demo.js"></script>
+</body></html>
