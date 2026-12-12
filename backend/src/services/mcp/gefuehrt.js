@@ -39,6 +39,12 @@ function _erklaerung(id) {
   } catch (e) { return null; }
 }
 function _norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/ß/g, 'ss').replace(/str\.?(\s|$)/g, 'strasse$1').replace(/[^a-z0-9äöü]/g, ''); }
+function _aehnlich(a, b) {   /* 1 − Levenshtein / längere Länge */
+  if (!a || !b) return 0; if (a === b) return 1;
+  let v = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const w = [i]; for (let j = 1; j <= b.length; j++) w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); v = w; }
+  return 1 - v[b.length] / Math.max(a.length, b.length);
+}
 async function adressePruefen(d) {
   const str = String(d.str || '').trim(), hnr = String(d.hnr || '').trim(), plz = String(d.plz || '').trim(), ort = String(d.ort || '').trim();
   if (!str || !(plz || ort)) return null;
@@ -48,15 +54,21 @@ async function adressePruefen(d) {
   if (!g || !g.components) return { status: 'nicht_gefunden', eingabe: eing, hinweis: 'Die Anschrift wurde nicht gefunden. Bitte Straße, Hausnummer, PLZ und Ort prüfen. Ohne gefundene Anschrift fehlen später Bodenrichtwert und Lage.' };
   const c = g.components || {};
   const gef = { str: c.street || undefined, hnr: c.house_number || undefined, plz: c.postcode || undefined, ort: c.city || undefined };
+  /* Gemessen auf Staging 12.12.2026: der Geocoder nennt als Ort oft den Ortsteil (Hüllhorst → Ahlsen-Reineberg), der Zwischenspeicher
+     führt keine Hausnummer, und bei einer unbekannten Straße liefert er irgendeine Straße der PLZ (Hermanstr. → Heckenweg).
+     Deshalb: Ort nur bei anderer PLZ, Hausnummer nie, eine andere Straße nur als Vorschlag, wenn sie der Eingabe ähnlich ist. */
   const abw = [];
   if (gef.plz && plz && String(gef.plz) !== plz) abw.push('plz');
-  if (gef.ort && ort && _norm(gef.ort) !== _norm(ort) && !_norm(gef.ort).includes(_norm(ort)) && !_norm(ort).includes(_norm(gef.ort))) abw.push('ort');
-  if (gef.str && _norm(gef.str) !== _norm(str)) abw.push('str');
-  if (!gef.str) abw.push('str');
-  if (hnr && !gef.hnr) abw.push('hnr');
+  if (abw.indexOf('plz') >= 0 && gef.ort && ort && _norm(gef.ort) !== _norm(ort)) abw.push('ort');
+  const strGleich = gef.str && _norm(gef.str) === _norm(str);
+  const strAehnlich = gef.str && _aehnlich(_norm(gef.str), _norm(str)) >= 0.75;
+  if (!strGleich && !strAehnlich) return { status: 'nicht_gefunden', eingabe: eing,
+    hinweis: 'Die Straße „' + str + '“ wurde in ' + [plz, ort].filter(Boolean).join(' ') + ' nicht gefunden. Bitte die Schreibweise prüfen. Ohne gefundene Anschrift fehlen später Bodenrichtwert und Lage.' };
+  if (!strGleich) abw.push('str');
+  gef.ort = ort || gef.ort; if (!gef.hnr) gef.hnr = hnr || undefined;
   if (!abw.length) return { status: 'gefunden', eingabe: eing, gefunden: gef, hinweis: 'Anschrift gefunden.' };
   return { status: 'abweichend', eingabe: eing, gefunden: gef, abweichend: abw,
-    vorschlag: gef.str ? { str: gef.str, hnr: gef.hnr || hnr || undefined, plz: gef.plz || plz || undefined, ort: gef.ort || ort || undefined } : undefined,
+    vorschlag: { str: gef.str, hnr: hnr || gef.hnr || undefined, plz: gef.plz || plz || undefined, ort: ort || gef.ort || undefined },
     hinweis: 'Die gefundene Anschrift weicht ab (' + abw.map((x) => ({ str: 'Straße', hnr: 'Hausnummer', plz: 'PLZ', ort: 'Ort' })[x]).join(', ') + '). Frag den Nutzer, ob der Vorschlag stimmt. Übernehmen nur nach seinem Ja, als Antworten in objekt_gefuehrt.' };
 }
 
