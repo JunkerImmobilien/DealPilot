@@ -485,6 +485,7 @@ async function felder_aendern(ctx, a) {
     bereits_belegt: probe.bereits_belegt.length ? probe.bereits_belegt.map((x) => herkunft && herkunft[x.feld] ? Object.assign({}, x, { herkunft: herkunft[x.feld] }) : x) : undefined,
     herkunft: herkunft || undefined,
     unbekannte_felder: probe.unbekannte_felder,
+    aufteilung_hinweis: probe.aufteilung_hinweis,   /* v7570 */
     hinweis: 'NICHTS gespeichert. Nenne dem Nutzer die Felder, die gesetzt werden (neu_gesetzt), und bei belegten je Feld den ALTEN (steht_auf) '
       + 'und den NEUEN Wert (soll_werden), und frage, ob gespeichert werden soll. Erst nach seinem ausdrücklichen Ja speichern (gilt 30 Minuten).' };
 }
@@ -593,7 +594,9 @@ function _felderAendernEintrag() {
   return { name: 'felder_aendern', stufe: 'schreiben', fn: felder_aendern, titel: 'Felder ändern', annotations: SCHREIBT,
     beschreibung: 'Ändert Felder an EINEM Objekt (Feld-Ids aus feld_katalog oder der Satz des Nutzers in beschreibung). Prüft Auswahlwerte. Leere Felder '
       + 'werden gesetzt, BELEGTE nie still überschrieben: dann kommt eine Rückfrage mit altem und neuem Wert, und erst nach dem Ja des Nutzers wirkt '
-      + 'derselbe Aufruf mit bestaetigt:true. Wann nehmen: der Nutzer will Daten am Objekt speichern. Wann nicht: nur durchrechnen (was_waere_wenn), '
+      + 'derselbe Aufruf mit bestaetigt:true. Auch den Haken „In Wohnungseigentum aufgeteilt“ beim Mehrfamilienhaus mit erfassten Einheiten '
+      + '(mfh_aufgeteilt true/false) und die Kosten der Aufteilung (mfh_aufteilungskosten in Euro, leer = Vorbelegung 1.800 € je Wohnung), '
+      + 'danach den Wert nach Aufteilung mit potenzial_lesen. Wann nehmen: der Nutzer will Daten am Objekt speichern. Wann nicht: nur durchrechnen (was_waere_wenn), '
       + 'Darlehen (finanzierung_aendern), Status (objekt_status_aendern).',
     parameter: (function () {
       const p = JSON.parse(JSON.stringify(b.parameter));

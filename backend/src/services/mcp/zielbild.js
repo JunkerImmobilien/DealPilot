@@ -221,7 +221,11 @@ async function zielbild_festlegen(ctx, a) {
   return { ok: true, art: 'zielbild_festlegen', id: r.o.id, festgelegt: festgelegtAus(daten), summe: summe,
     link: D.appLink(ctx, { zu: '1', obj: r.o.id, reiter: 'miete' }),
     hinweis: 'Soll und Zielbild sind im Objekt festgelegt (Reiter Miete). Ertragswert je Stufe und Pilot-Analyse rechnet DealPilot mit diesen Feldern, '
-      + 'den Ertragswert erst mit Marktbericht Stufe 3. objekt_zielbild zeigt den Stand. Das Ist ist unverändert.' };
+      + 'den Ertragswert erst mit Marktbericht Stufe 3. objekt_zielbild zeigt den Stand. Das Ist ist unverändert.',
+    /* v7570 · Marcel 12.12.2026: „ja den haken soll claude auch setzen können.“ Beim MFH der Weg zur Aufteilung */
+    aufteilung: r.mfh ? (require('../mfhAufteilung').lesen(daten, 'mfh_aufgeteilt') === true
+      ? 'Haken „In Wohnungseigentum aufgeteilt“ ist gesetzt. Den Wert nach Aufteilung liefert potenzial_lesen, sobald die App das Objekt neu gerechnet hat.'
+      : 'Will der Nutzer die Aufteilung in Eigentumswohnungen sehen: felder_aendern mit felder { mfh_aufgeteilt: true } (Rückfrage, nach dem Ja speichern), danach potenzial_lesen.') : undefined };
 }
 
 const WERKZEUGE = [

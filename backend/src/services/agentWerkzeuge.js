@@ -48,6 +48,7 @@
 const { query } = require('../db/pool');
 const dialog = require('./telegramDialogService');
 const fuehrung = require('./fuehrungService');
+const MFH_AUF = require('./mfhAufteilung');   /* v7570 · Haken „In Wohnungseigentum aufgeteilt“ und Kosten der Aufteilung (in _mfh) */
 const markt = require('./telegramMarktService');
 const objectService = require('./objectService');
 const { NUR_EIGENE } = require('./eigeneObjekte');   /* v6530 · eigene Objekte ohne Kundenstaende */
@@ -444,6 +445,10 @@ function _potenzialKurz(d, frei) {
     Object.keys(z.stufen || {}).forEach((k) => { st[k] = Object.assign({}, z.stufen[k], { ertragswert: null, rnd: null, rohertrag_ertragswert: null, anhebung_ertragswert: null }); });
     z = Object.assign({}, z, { stufen: st, aufteilung: null, ertragswert_basis: null });
   }
+  /* v7570 · Ist der Haken „aufgeteilt“ inzwischen weg (z. B. über felder_aendern), gilt ein älterer Wert nach Aufteilung nicht mehr:
+     die App zeigt ihn ohne Haken nicht (potenzial.js body.aufteilung.aktiv). Bis sie neu rechnet, bleibt er hier weg. */
+  if (z && z.aufteilung && MFH_AUF.einheitenZahl(d) && MFH_AUF.lesen(d, 'mfh_aufgeteilt') !== true) z = Object.assign({}, z, { aufteilung: null });
+  const auftStatus = MFH_AUF.status(d || {}, z, gesperrt);
   const roh = [];
   const e = d && d._mfh && Array.isArray(d._mfh.einheiten) ? d._mfh.einheiten : [];
   e.forEach((w) => {
@@ -460,12 +465,13 @@ function _potenzialKurz(d, frei) {
     ? { soll_qm: d.zb_soll_qm || null, soll_ab: d.zb_soll_ab || null, ziel_qm: d.zb_ziel_qm || null, ziel_wann: d.zb_ziel_wann || null,
         massnahmen: (() => { try { return JSON.parse(d.zb_massnahmen || '[]').map((m) => (m.t || '') + (m.k ? ' ' + m.k + ' EUR' : '')).join(', ') || null; } catch (x) { return null; } })() }
     : null;
-  if (!z && !roh.length && !obj) return null;
+  if (!z && !roh.length && !obj && !auftStatus) return null;
   return {
     stand: z ? z.stand : null,
     kennzeichnung: 'Ausblick: die Ertragswerte nach Mieterhoehung und im Zielbild unterstellen, dass die hoehere Miete erzielt bzw. die Massnahmen umgesetzt sind; kein Verkehrswert zum heutigen Stichtag. Massgeblich fuer den heutigen Wert und den Score ist der Bestand.',   /* v2870 */
     stufen: z ? z.stufen : null,
     aufteilung: z ? (z.aufteilung || null) : null,
+    aufteilung_status: auftStatus || undefined,   /* v7570 · Haken, Kosten, gerechnet ja/nein, nächster Schritt */
     kappung: z && z.kappung ? z.kappung.text : null,
     ertragswert_basis: z && !gesperrt ? (z.ertragswert_basis || null) : null,   /* v2488 */
     wohnungen: z ? z.wohnungen : (roh.length ? roh : null),
@@ -1357,6 +1363,19 @@ async function objekt_felder_liste(ctx, args) {
     if (!gruppen[g]) gruppen[g] = [];
     gruppen[g].push({ feld: f.id, bezeichnung: f.label, wert: wert });
   });
+
+  /* v7570 · Haken „In Wohnungseigentum aufgeteilt“ und Kosten der Aufteilung (in _mfh), nur mit erfassten Einheiten */
+  if (MFH_AUF.einheitenZahl(d)) {
+    MFH_AUF.katalog().forEach((f) => {
+      if (suche && _flach(f.id).indexOf(suche) < 0 && _flach(f.label).indexOf(suche) < 0) return;
+      const wert = MFH_AUF.anzeige(d, f.id);
+      if (wert == null) { leer++; if (leere_namen.length < 40) leere_namen.push(f.label); return; }
+      gefuellt++;
+      const g = 'Einheiten und Aufteilung';
+      if (!gruppen[g]) gruppen[g] = [];
+      gruppen[g].push({ feld: f.id, bezeichnung: f.label, wert: wert });
+    });
+  }
 
   /* Was im Datensatz steht, aber in keinem Katalog — Notizen, Importfelder.
      Es weglassen hieße behaupten, der Datensatz sei leerer als er ist. */
@@ -3021,7 +3040,16 @@ async function feld_katalog(ctx, args) {
   /* Ohne Suche nur die Auswahlfelder und die wichtigsten — der ganze
      Katalog waere ein Dump, und ein Dump macht den Agenten beliebiger. */
   if (!suche) felder = felder.filter((f) => f.kind === 'select').slice(0, 60);
-  return { anzahl: felder.length, felder: felder.slice(0, 60) };
+  /* v7570 · Marcel 12.12.2026: „ja den haken soll claude auch setzen können.“ Die zwei Angaben der Aufteilung stehen nicht im
+     Formular (index.html), sondern in den Einheiten (_mfh). Gefunden über „aufgeteilt“, „aufteilung“, „wohnungseigentum“, „weg“,
+     „teilung“ und ihre Feld-Ids; ohne Suche immer dabei (die Liste ohne Suche zeigt sonst nur Auswahlfelder). */
+  const mfhTreffer = MFH_AUF.katalog().filter((f) => !suche || _flach(f.id).indexOf(suche) >= 0 || _flach(f.label).indexOf(suche) >= 0
+    || /aufgeteilt|aufteil|wohnungseigentum|teilung|^weg$|eigentumswohnung/.test(suche));
+  if (mfhTreffer.length) felder = mfhTreffer.concat(felder.filter((f) => !MFH_AUF.ist(f.id))).slice(0, 60);
+  return { anzahl: felder.length, felder: felder.slice(0, 60),
+    hinweis: mfhTreffer.length ? 'mfh_aufgeteilt (true/false) und mfh_aufteilungskosten (Euro, leer = Vorbelegung '
+      + MFH_AUF.AUFTEILUNG_JE_WE.toLocaleString('de-DE') + ' € je Wohnung) gelten nur beim Mehrfamilienhaus mit erfassten Einheiten. '
+      + 'Setzen mit felder_aendern (Rückfrage, nach dem Ja speichern). Den Wert nach Aufteilung liefert danach potenzial_lesen (aufteilung, aufteilung_status).' : undefined };
 }
 
 /* ═══ SCHREIBEN (brauchen Bestaetigung) ═══════════════════════════════ */
@@ -3083,6 +3111,13 @@ async function felder_aendern(ctx, args) {
    * den Moeglichkeiten. */
   const geprueft = {}, nachfragen = [], unbekannt = [];
   for (const [fid, wert] of Object.entries(felder)) {
+    /* v7570 · Aufteilung (in _mfh, mfhAufteilung.js): eigene Prüfung, Wert in der Form der App */
+    if (MFH_AUF.ist(fid)) {
+      const nf = MFH_AUF.normalisieren(fid, wert);
+      if (nf.ok) geprueft[fid] = nf.wert;
+      else nachfragen.push({ feld: fid, label: MFH_AUF.feld(fid).label, gesagt: wert, moeglich: [nf.grund] });
+      continue;
+    }
     const f = fuehrung.feld(fid);
     if (!f) { unbekannt.push(fid); continue; }
     if (f.kind === 'select' && f.optionen && f.optionen.length) {
@@ -3108,15 +3143,29 @@ async function felder_aendern(ctx, args) {
   }
 
   const o = await dialog.objektKontext(ctx.userId, id);
+  /* v7570 · Aufteilung nur mit erfassten Einheiten (wie die App), sonst nichts schreiben und den Weg nennen */
+  const mfhIds = Object.keys(geprueft).filter((fid) => MFH_AUF.ist(fid));
+  if (mfhIds.length) {
+    const grund = MFH_AUF.voraussetzung((o && o.daten) || {});
+    if (grund) return { ok: false, nicht_ausgefuehrt: true, felder: mfhIds, hinweis: grund + ' NICHTS gespeichert.' };
+  }
+  const _alt = (fid) => (MFH_AUF.ist(fid) ? MFH_AUF.lesen(o.daten, fid) : o.daten[fid]);
+  const _belegt = (fid) => (MFH_AUF.ist(fid) ? MFH_AUF.gefuellt(o.daten, fid) : fuehrung.gefuellt(o.daten, fid));
+  const _label = (fid) => (MFH_AUF.ist(fid) ? MFH_AUF.feld(fid).label : ((fuehrung.feld(fid) || {}).label || fid));
+  const _steht = (fid) => (MFH_AUF.ist(fid) ? MFH_AUF.anzeige(o.daten, fid) : o.daten[fid]);
   const belegt = Object.keys(geprueft).filter((fid) =>
-    fuehrung.gefuellt(o.daten, fid) && String(o.daten[fid]) !== String(geprueft[fid]));
+    _belegt(fid) && String(_alt(fid)) !== String(geprueft[fid]));
+  const _aufteilungHinweis = 'Haken „In Wohnungseigentum aufgeteilt“ bzw. Kosten der Aufteilung: wirkt nur auf den Wert nach Aufteilung '
+    + '(Ausblick, kein Verkehrswert), nicht auf Score, Cashflow oder Miteigentumsanteil. Gerechnet wird sie in der App beim nächsten Öffnen '
+    + 'des Objekts (Reiter Miete, Mieterhöhung und Zielbild), danach liefert potenzial_lesen sie unter aufteilung. Gehört zu Stufe 3.';
 
   /* v6020 · Nur pruefen (Kanal Claude/Hub/Alexa, services/mcp/weitere.js): nichts schreiben, Ergebnis der Pruefung zurueck */
   if (ctx.nurPruefen) {
     return { ok: false, nur_geprueft: true, objekt_id: id, setzen: geprueft,
-      bereits_belegt: belegt.map((fid) => ({ feld: fid, label: (fuehrung.feld(fid) || {}).label || fid,
-        steht_auf: o.daten[fid], soll_werden: geprueft[fid] })),
-      unbekannte_felder: unbekannt.length ? unbekannt : undefined };
+      bereits_belegt: belegt.map((fid) => ({ feld: fid, label: _label(fid),
+        steht_auf: _steht(fid), soll_werden: geprueft[fid] })),
+      unbekannte_felder: unbekannt.length ? unbekannt : undefined,
+      aufteilung_hinweis: mfhIds.length ? _aufteilungHinweis : undefined };
   }
 
   /* Ein belegtes Feld wird nie still ueberschrieben — und die Rueckfrage
@@ -3124,14 +3173,17 @@ async function felder_aendern(ctx, args) {
   if (belegt.length && !(args && args.bestaetigt)) {
     return { ok: false, rueckfrage: true,
       bereits_belegt: belegt.map((fid) => ({
-        feld: fid, label: (fuehrung.feld(fid) || {}).label || fid,
-        steht_auf: o.daten[fid], soll_werden: geprueft[fid] })),
+        feld: fid, label: _label(fid),
+        steht_auf: _steht(fid), soll_werden: geprueft[fid] })),
       hinweis: 'Diese Felder sind belegt. Nenne dem Nutzer ALTEN und NEUEN Wert '
              + 'und frage, ob geaendert werden soll. Erst nach einem Ja erneut '
              + 'aufrufen, dann mit bestaetigt: true.' };
   }
 
-  const neu = Object.assign({}, o.daten, geprueft);
+  /* v7570 · die Aufteilung geht in _mfh (wie „Übernehmen“ im Fenster Einheiten), alles andere wie bisher auf die oberste Ebene */
+  const oben = {}, inMfh = {};
+  Object.keys(geprueft).forEach((fid) => { if (MFH_AUF.ist(fid)) inMfh[fid] = geprueft[fid]; else oben[fid] = geprueft[fid]; });
+  const neu = MFH_AUF.anwenden(Object.assign({}, o.daten, oben), inMfh);
   /* v3275 · Version hochzaehlen: ein offener Tab soll die Aenderung des Agenten nicht still ueberschreiben (409 statt Verlust) */
   await query(`UPDATE objects SET data = $3::jsonb, updated_at = now(), version = version + 1
                 WHERE id = $1 AND user_id = $2`,
@@ -3139,6 +3191,7 @@ async function felder_aendern(ctx, args) {
   ctx.merkeObjekt(id);
   return { ok: true, geaendert: geprueft,
     unbekannte_felder: unbekannt.length ? unbekannt : undefined,
+    aufteilung_hinweis: mfhIds.length ? _aufteilungHinweis : undefined,
     hinweis: 'Gespeichert. Die Kennzahlen rechnet DealPilot beim naechsten Oeffnen neu.' };
 }
 
@@ -4367,7 +4420,9 @@ const WERKZEUGE = [
       + '(nach Umbau/Neuvermietung), Massnahmen mit Kosten, Kappungsgrenze und der Ertragswert je Stufe '
       + '(Bestand, Mieterhoehung, Zielbild) samt Aufteilung in Eigentumswohnungen. Mit alle=true eine Rangliste '
       + 'ueber das ganze Portfolio nach Wertzuwachs. Nutze es bei "wo steckt das meiste Potenzial?", '
-      + '"was bringt die Sanierung?", "lohnt sich die Aufteilung?". Kostet nichts; rechnet nichts neu. '
+      + '"was bringt die Sanierung?", "lohnt sich die Aufteilung?". Kostet nichts. Rechnet nichts neu. '
+      + 'Die Aufteilung gibt es nur mit dem Haken "In Wohnungseigentum aufgeteilt" (Feld mfh_aufgeteilt, setzen mit felder_aendern), '
+      + 'aufteilung_status sagt, ob er gesetzt ist, die Kosten und den naechsten Schritt. '
       + 'Immer als Ausblick kennzeichnen, kein Verkehrswert zum heutigen Stichtag.',
     parameter: { type: 'object', properties: Object.assign({}, OBJEKT_ARGS, {
       alle: { type: 'boolean', description: 'true = alle Objekte mit Soll-Miete oder Zielbild, nach Potenzial sortiert' } }),
@@ -4635,7 +4690,8 @@ const WERKZEUGE = [
     beschreibung: 'Welche Felder es gibt und welche Werte bei Auswahlfeldern erlaubt '
       + 'sind. Mit "suche" nach einem Begriff fragen ("keller", "heizung", "zins") — '
       + 'das liefert die internen Feld-Ids, die objekte_felder und felder_aendern '
-      + 'brauchen. Vor dem Aendern eines Auswahlfeldes aufrufen.',
+      + 'brauchen. Vor dem Aendern eines Auswahlfeldes aufrufen. Auch die Aufteilung beim '
+      + 'Mehrfamilienhaus: mfh_aufgeteilt und mfh_aufteilungskosten (Suche "aufgeteilt").',
     parameter: { type: 'object',
       properties: { suche: { type: 'string', description: 'Feldname oder Teil davon' } },
       additionalProperties: false } },

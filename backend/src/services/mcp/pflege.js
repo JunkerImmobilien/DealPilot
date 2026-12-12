@@ -22,7 +22,8 @@ const WANN = {
     'für die Darlehen eines einzelnen Objekts im Detail (finanzierung_lesen) oder Darlehen laut ViVi (vivi_darlehen)'],
   pilot_analyse_lesen: ['bei Einschätzung, Empfehlung, Stärken, Risiken, Verhandlung eines Objekts',
     'für reine Zahlen (objekt_kennzahlen) oder die Analyse des ganzen Bestands (portfolio_analyse_lesen). Keine eigene Analyse erfinden'],
-  potenzial_lesen: ['bei Soll-Miete, Zielbild, Wertzuwachs durch Maßnahmen, Aufteilung',
+  potenzial_lesen: ['bei Soll-Miete, Zielbild, Wertzuwachs durch Maßnahmen, Aufteilung in Eigentumswohnungen (unter aufteilung, '
+    + 'aufteilung_status nennt Haken, Kosten und den nächsten Schritt. v7570: fehlt der Haken, erst felder_aendern mit mfh_aufgeteilt: true und dem Ja)',
     'für die Mieterhöhungen im laufenden Jahr über alle Objekte (portfolio_potenzial)'],
   soll_ist_lesen: ['bei „wie steht das Objekt gegen den Plan?“ für Bestandsobjekte',
     'für Objekte im Ankauf (dort gibt es keinen Plan) oder für die heutigen Kennzahlen allein (objekt_kennzahlen)'],
