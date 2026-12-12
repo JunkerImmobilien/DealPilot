@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO · Start › Mit Claude oder ChatGPT prüfen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --obs:#050505; --gold:#C9A84C; --gold-hi:#E8CC7A; --gold-lo:#b8932f;
+    --gruen:#3FA56C; --rot:#B8625C; --creme:#FDFCFA; --karte:#FBF6E9;
+    --text:#1b1a18; --leise:#6b665c; --linie:#E9E1CC;
+    --runway:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--creme);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+  .app{display:flex;min-height:100vh}
+  /* Sidebar wie in der App (nur angedeutet) */
+  aside{width:232px;flex:0 0 232px;background:var(--obs);color:#e9e4d8;padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+  .logo{font:700 20px 'Space Grotesk',sans-serif;letter-spacing:.2px;margin:0 8px 22px}
+  .logo b{background:var(--runway);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#bdb6a6;font-size:14px}
+  .nav i{width:8px;height:8px;border-radius:50%;background:#3a3732}
+  .nav.akt{background:#15130f;color:#fff;box-shadow:inset 2px 0 0 var(--gold)}
+  .nav.akt i{background:var(--gold)}
+  main{flex:1;min-width:0;padding:28px 40px 60px}
+  .kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .kicker{font:600 11px 'JetBrains Mono',monospace;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-lo)}
+  h1{font:700 28px/1.15 'Space Grotesk',sans-serif;margin:4px 0 0}
+  .unter{color:var(--leise);margin:6px 0 0;max-width:720px}
+  .demoband{font:600 11px 'JetBrains Mono',monospace;letter-spacing:1px;color:#fff;background:#8a6d1f;padding:5px 10px;border-radius:6px;white-space:nowrap}
+  /* Statuszeile Connector */
+  .status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--linie);background:#fff;border-radius:14px;padding:14px 18px;margin:0 0 20px}
+  .punkt{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+  .status.ja .punkt{background:var(--gruen);box-shadow:0 0 0 4px rgba(63,165,108,.15)}
+  .status.nein .punkt{background:var(--rot);box-shadow:0 0 0 4px rgba(184,98,92,.15)}
+  .status .was{font-weight:600}
+  .status .wo{color:var(--leise);font-size:13.5px}
+  .status .rechts{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .pille{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.6px;padding:4px 9px;border-radius:999px;border:1px solid var(--linie);color:var(--leise);background:var(--karte)}
+  .weg{width:100%;display:none;border-top:1px dashed var(--linie);margin-top:6px;padding-top:14px}
+  .status.nein .weg{display:block}
+  .weg h3{font:600 15px 'Space Grotesk',sans-serif;margin:0 0 10px}
+  .schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
+  .schritte li{background:var(--karte);border-radius:10px;padding:12px 14px;font-size:13.5px}
+  .schritte b{display:block;font:600 11px 'JetBrains Mono',monospace;color:var(--gold-lo);letter-spacing:1px;margin-bottom:3px}
+  code{overflow-wrap:anywhere}
+  .schritte code{font:12px 'JetBrains Mono',monospace;background:#fff;border:1px solid var(--linie);padding:1px 5px;border-radius:5px}
+  .weg .link{display:inline-block;margin-top:10px;color:var(--gold-lo);font-weight:600;text-decoration:none}
+  /* Galerie */
+  .raster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .karte{background:#fff;border:1px solid var(--linie);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;position:relative;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+  .karte:hover{border-color:var(--gold);box-shadow:0 6px 20px rgba(201,168,76,.12)}
+  .nr{font:600 11px 'JetBrains Mono',monospace;color:var(--gold-lo);letter-spacing:1px}
+  .karte h4{font:600 16px/1.25 'Space Grotesk',sans-serif;margin:0}
+  .karte p{margin:0;color:var(--leise);font-size:13.5px}
+  details{font-size:13px}
+  summary{cursor:pointer;color:var(--gold-lo);font-weight:600;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:'▸ '}
+  details[open] summary::before{content:'▾ '}
+  .prompt{white-space:pre-wrap;background:var(--karte);border-radius:9px;padding:10px 12px;margin-top:8px;font:12.5px/1.5 'JetBrains Mono',monospace;color:#3b372f}
+  .knoepfe{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+  .kn{font:600 12.5px Inter,sans-serif;border-radius:9px;padding:8px 11px;border:1px solid var(--linie);background:#fff;color:var(--text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .kn.gold{background:var(--runway);border-color:transparent;color:#1a1408}
+  .kn.dunkel{background:var(--obs);border-color:var(--obs);color:#fff}
+  .kn:hover{filter:brightness(1.04)}
+  .fuss{margin-top:18px;color:var(--leise);font-size:12.5px}
+  /* Interne Notiz (kein Kundentext) */
+  .intern{margin-top:26px;border:2px dashed #b9a46a;background:#fffbea;border-radius:12px;padding:14px 18px;font-size:13.5px;color:#4a4130}
+  .intern b.t{font:600 11px 'JetBrains Mono',monospace;letter-spacing:1.4px;color:#8a6d1f;display:block;margin-bottom:4px}
+  .intern ul{margin:6px 0 0 18px;padding:0}
+  /* Auswahlfenster */
+  .huelle{position:fixed;inset:0;background:rgba(5,5,5,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .huelle.offen{display:flex}
+  .fenster{background:var(--creme);border-radius:16px;max-width:560px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative}
+  .fenster h5{font:700 19px 'Space Grotesk',sans-serif;margin:2px 0 4px}
+  .zu{position:absolute;top:12px;right:14px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--leise)}
+  .wahl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  .wahl .kn{justify-content:center;padding:12px 10px;font-size:13.5px}
+  .hinweis{font-size:12.5px;color:var(--leise);margin-top:12px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--obs);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;z-index:20}
+  .toast.an{opacity:1}
+  .demoschalter{display:flex;gap:6px}
+  .demoschalter button{font:600 11px 'JetBrains Mono',monospace;border:1px solid var(--linie);background:#fff;border-radius:7px;padding:5px 8px;cursor:pointer}
+  .demoschalter button.akt{background:var(--obs);color:#fff;border-color:var(--obs)}
+
+  @media (max-width:1180px){.raster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:700px){
+    aside{display:none}
+    main{padding:16px 14px 40px}
+    .kopf{flex-direction:column;align-items:flex-start}
+    h1{font-size:22px}
+    .raster{grid-template-columns:1fr;gap:12px}
+    .schritte{grid-template-columns:minmax(0,1fr)}
+    .raster,.status{min-width:0}
+    .status .rechts{margin-left:0;width:100%}
+    .wahl{grid-template-columns:1fr}
+    .mobilkopf{display:flex!important}
+  }
+  .mobilkopf{display:none;align-items:center;justify-content:space-between;background:var(--obs);color:#fff;margin:-16px -14px 16px;padding:12px 14px}
+  .mobilkopf .logo{margin:0;font-size:17px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">Deal<b>Pilot</b></div>
+    <div class="nav akt"><i></i>Start</div>
+    <div class="nav"><i></i>Objekte</div>
+    <div class="nav"><i></i>Quick-Check</div>
+    <div class="nav"><i></i>Portfolio</div>
+    <div class="nav"><i></i>Steuer</div>
+    <div class="nav"><i></i>Einstellungen</div>
+  </aside>
+  <main>
+    <div class="mobilkopf"><div class="logo">Deal<b style="background:var(--runway);-webkit-background-clip:text;background-clip:text;color:transparent">Pilot</b></div><span style="font-size:13px;color:#bdb6a6">Start</span></div>
+
+    <div class="kopf">
+      <div>
+        <div class="kicker">Start · Co-Pilot außer Haus</div>
+        <h1>Mit Claude oder ChatGPT prüfen</h1>
+        <p class="unter">Fertige Fragen für deinen Assistenten. Antippen, in Claude oder ChatGPT öffnen, absenden. Die Zahlen kommen aus deinem DealPilot.</p>
+      </div>
+      <div class="demoschalter" aria-label="Demo-Schalter">
+        <span class="demoband">DEMO</span>
+        <button data-s="ja">verbunden</button>
+        <button data-s="nein">nicht verbunden</button>
+      </div>
+    </div>
+
+    <section class="status" id="status">
+      <span class="punkt"></span>
+      <span class="was" id="stWas"></span>
+      <span class="wo" id="stWo"></span>
+      <span class="rechts" id="stRechts"></span>
+      <div class="weg">
+        <h3>So verbindest du DealPilot</h3>
+        <ol class="schritte">
+          <li><b>01 · ADRESSE EINTRAGEN</b>In Claude unter Einstellungen › Connectors einen eigenen Connector hinzufügen, in ChatGPT unter Apps einen eigenen MCP-Server. Adresse: <code>https://app.dealpilot.immo/mcp</code></li>
+          <li><b>02 · ZUGRIFF ERLAUBEN</b>DealPilot öffnet sich. Du meldest dich an, liest, was der Assistent darf, und bestätigst mit „Zugriff erlauben“.</li>
+          <li><b>03 · EINFACH FRAGEN</b>Danach funktionieren die Fragen unten. Getrennt wird jederzeit unter Einstellungen › Konto.</li>
+        </ol>
+        <a class="link" href="https://dealpilot.immo/claude-chatgpt.html" target="_blank" rel="noopener">Ausführliche Anleitung ansehen ›</a>
+      </div>
+    </section>
+
+    <div class="raster" id="raster"></div>
+
+    <p class="fuss">Die Frage wird im Assistenten nur vorausgefüllt. Abgeschickt wird sie erst von dir. Was etwas ändert oder Kontingent kostet, fragt der Assistent vorher nach.</p>
+
+    <div class="intern">
+      <b class="t">INTERNE NOTIZ · KEIN KUNDENTEXT</b>
+      Ein eingebettetes Claude- oder ChatGPT-Fenster in der App geht nicht: claude.ai und chatgpt.com lassen sich nicht in einen iframe laden (Einbettung von der Gegenseite gesperrt). Deshalb öffnen die Knöpfe einen neuen Tab mit vorausgefüllter Frage.
+      <ul>
+        <li>Claude: <code>https://claude.ai/new?q=&lt;Frage, URL-kodiert&gt;</code> · ChatGPT: <code>https://chatgpt.com/?q=&lt;Frage, URL-kodiert&gt;</code></li>
+        <li>Der Status „verbunden“ müsste aus der Liste der OAuth-Zugänge (Einstellungen › Konto, „Mit Claude verbunden“) kommen. Ob Claude oder ChatGPT, und ob die Unterlagen-Freigabe an ist, ist dort bekannt.</li>
+        <li>Sehr lange Fragen in der Adresse: Frage 1 hat unter 1.000 Zeichen, das passt in jede Adresse.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+
+<div class="huelle" id="huelle" role="dialog" aria-modal="true">
+  <div class="fenster">
+    <button class="zu" id="zu" aria-label="Schließen">×</button>
+    <div class="kicker" id="fNr"></div>
+    <h5 id="fTitel"></h5>
+    <div class="prompt" id="fPrompt" style="max-height:220px;overflow:auto"></div>
+    <div class="wahl">
+      <a class="kn dunkel" id="fClaude" target="_blank" rel="noopener">In Claude öffnen</a>
+      <a class="kn gold" id="fGpt" target="_blank" rel="noopener">In ChatGPT öffnen</a>
+      <button class="kn" id="fKopie">Kopieren</button>
+    </div>
+    <p class="hinweis" id="fHinweis"></p>
+  </div>
+</div>
+<div class="toast" id="toast">Frage kopiert</div>
+
+<script>
+const FRAGEN = [
+  { t:'Objekt mit allen Unterlagen prüfen', k:'Score, Risiken, Miete je Wohnung, Ertragswert und Zielkaufpreis aus deinen Unterlagen.',
+    p:'Ich will ein Objekt mit allen Unterlagen prüfen. Gib mir den Link zum Hochladen, ich lade Exposé, Grundbuch, Baulasten, Energieausweis, Mietverträge und Angebote hoch. Lies danach alles komplett aus.\nGib mir eine Gesamtbewertung mit Score und sag mir, welche Risiken in den Unterlagen stecken.\nRechne mir die Mietpreisspanne, die Kappungsgrenze und das Mietpotenzial je Wohnung.\nZeig mir die Wertreserven und den Ertragswert nach ImmoWertV. Sag mir vorher, was das an Kontingent kostet, und leg das Objekt erst nach meinem Ja an.\nSag mir den Zielkaufpreis für 6 Prozent brutto und gib mir die Argumente für die Besichtigung, die Verhandlung und die Bank.' },
+  { t:'Wie steht mein Portfolio?', k:'Vermögen, Cashflow und Projektion auf einen Blick, dazu was als Nächstes ansteht.',
+    p:'Wie steht mein Portfolio? Zeig mir die Vermögensbilanz, den Cashflow und die Projektion auf 1, 5 und 10 Jahre.\nWelche drei Objekte ziehen den Schnitt runter, und warum?\nUnd was steht bei mir als Nächstes an, mit Fälligkeit?' },
+  { t:'Wo steckt Mietpotenzial im Bestand?', k:'Alle Wohnungen mit heutiger und zulässiger Miete, sortiert nach Potenzial.',
+    p:'Wo steckt in meinem Bestand Mietpotenzial? Liste mir alle Wohnungen mit heutiger und zulässiger Miete nach § 558 BGB, sortiert nach Potenzial im Jahr.\nWas geht jetzt sofort, und was erst ab wann?\nGib mir am Ende die Summe je Objekt.' },
+  { t:'Mieterhöhung für eine Wohnung vorbereiten', k:'Mietleiter mit Vergleichsmiete, Kappungsgrenze und Termin, auf Wunsch das Schreiben.',
+    p:'Ich will für eine Wohnung die Miete erhöhen. Such das Objekt [Adresse oder Objektnummer] und rechne mir je Wohnung die Mietleiter: heutige Miete, ortsübliche Vergleichsmiete, Kappungsgrenze, Sperrfrist und ab wann ich wie viel verlangen kann.\nWenn ich Ja sage, setz mir das Schreiben an den Mieter auf.' },
+  { t:'Cashflow-Hebel im Portfolio', k:'Die stärksten Stellschrauben über alle Objekte, mit Betrag im Monat.',
+    p:'Wie kann ich den Cashflow in meinem Portfolio steigern? Zeig mir die stärksten Hebel über alle Objekte, mit Betrag im Monat, und sag mir, wo ich anfangen soll.\nÄndere nichts, ich will es erst nur sehen.' },
+  { t:'Exposé in 2 Minuten grob einschätzen', k:'Score, Urteil, Zielkaufpreis und Verhandlungsspanne aus einem Exposé.',
+    p:'Ich hab hier ein Exposé. Gib mir den Link zum Hochladen, oder ich füge dir den Text ein.\nMach daraus eine Grobeinschätzung: Score, Urteil, Zielkaufpreis und Verhandlungsspanne.\nSag mir, welche Angaben fehlen, statt sie zu schätzen.' },
+  { t:'Steuer im laufenden Jahr', k:'Je Objekt Einnahmen, Zinsen, AfA, Erhaltung und Ergebnis, dazu fehlende Belege.',
+    p:'Wie sieht die Steuer in diesem Jahr für meine Objekte aus? Zeig mir je Objekt Einnahmen, Schuldzinsen, AfA, Bewirtschaftung, Erhaltung und das Ergebnis aus Vermietung und Verpachtung.\nWas fehlt mir noch an Belegen oder Angaben?\nKeine Steuerberatung, ich will nur die Zahlen sehen.' },
+  { t:'Rangliste meiner Objekte', k:'Bestes und schwächstes Objekt nach Cashflow, Rendite und Score, mit Begründung.',
+    p:'Mach mir eine Rangliste meiner Objekte nach Score, Cashflow und Rendite.\nWelches ist mein bestes, welches mein schwächstes, und warum?\nStell mir die zwei schwächsten nebeneinander und zeig mir beim schwächsten den Score im Detail.' }
+];
+const q = new URLSearchParams(location.search);
+const urlClaude = p => 'https://claude.ai/new?q=' + encodeURIComponent(p);
+const urlGpt = p => 'https://chatgpt.com/?q=' + encodeURIComponent(p);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+const raster = document.getElementById('raster');
+FRAGEN.forEach((f, i) => {
+  const d = document.createElement('article');
+  d.className = 'karte';
+  d.innerHTML = `<div class="nr">FRAGE ${String(i+1).padStart(2,'0')}</div><h4>${esc(f.t)}</h4><p>${esc(f.k)}</p>
+    <details${q.get('auf')==String(i+1)?' open':''}><summary>Frage ansehen</summary><div class="prompt">${esc(f.p)}</div></details>
+    <div class="knoepfe">
+      <a class="kn dunkel" href="${urlClaude(f.p)}" target="_blank" rel="noopener">Claude</a>
+      <a class="kn gold" href="${urlGpt(f.p)}" target="_blank" rel="noopener">ChatGPT</a>
+      <button class="kn" data-kopie="${i}">Kopieren</button>
+    </div>`;
+  d.addEventListener('click', e => {
+    if (e.target.closest('a,button,summary,.prompt')) return;
+    oeffne(i);
+  });
+  raster.appendChild(d);
+});
+
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('an'); setTimeout(()=>el.classList.remove('an'), 1600); }
+async function kopiere(i){
+  try { await navigator.clipboard.writeText(FRAGEN[i].p); toast('Frage kopiert'); }
+  catch(_) { toast('Kopieren nicht möglich, bitte markieren'); }
+}
+raster.addEventListener('click', e => { const b = e.target.closest('[data-kopie]'); if (b) kopiere(+b.dataset.kopie); });
+
+let aktuell = 0;
+function oeffne(i){
+  aktuell = i; const f = FRAGEN[i];
+  document.getElementById('fNr').textContent = 'FRAGE ' + String(i+1).padStart(2,'0');
+  document.getElementById('fTitel').textContent = f.t;
+  document.getElementById('fPrompt').textContent = f.p;
+  document.getElementById('fClaude').href = urlClaude(f.p);
+  document.getElementById('fGpt').href = urlGpt(f.p);
+  document.getElementById('fHinweis').textContent = verbunden
+    ? 'Öffnet einen neuen Tab mit der Frage im Eingabefeld. Du schickst sie selbst ab.'
+    : 'DealPilot ist noch nicht verbunden. Ohne Verbindung kann der Assistent deine Zahlen nicht lesen. Die Anleitung steht oben.';
+  document.getElementById('huelle').classList.add('offen');
+}
+function schliesse(){ document.getElementById('huelle').classList.remove('offen'); }
+document.getElementById('zu').onclick = schliesse;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') schliesse(); });
+document.getElementById('fKopie').onclick = () => kopiere(aktuell);
+
+let verbunden = q.get('s') !== 'nein';
+function setzeStatus(){
+  const st = document.getElementById('status');
+  st.className = 'status ' + (verbunden ? 'ja' : 'nein');
+  document.getElementById('stWas').textContent = verbunden ? 'DealPilot ist verbunden' : 'DealPilot ist noch nicht verbunden';
+  document.getElementById('stWo').textContent = verbunden ? 'seit 03.12.2026 · Unterlagen lesen erlaubt' : 'Ohne Verbindung kennt der Assistent deine Objekte nicht.';
+  document.getElementById('stRechts').innerHTML = verbunden
+    ? '<span class="pille">CLAUDE ✓</span><span class="pille">CHATGPT ✓</span>'
+    : '<a class="kn gold" href="https://dealpilot.immo/claude-chatgpt.html" target="_blank" rel="noopener">Jetzt verbinden</a>';
+  document.querySelectorAll('.demoschalter button').forEach(b => b.classList.toggle('akt', (b.dataset.s === 'ja') === verbunden));
+}
+document.querySelectorAll('.demoschalter button').forEach(b => b.onclick = () => { verbunden = b.dataset.s === 'ja'; setzeStatus(); });
+setzeStatus();
+if (q.get('fenster')) oeffne(+q.get('fenster') - 1);
+</script>
+</body>
+</html>
