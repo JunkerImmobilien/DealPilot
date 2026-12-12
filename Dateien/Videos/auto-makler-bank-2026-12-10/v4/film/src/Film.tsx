@@ -108,7 +108,7 @@ const teil = (x: Eintrag, d: number): React.ReactNode => {
   throw new Error('Szene fehlt: ' + x.id);
 };
 
-export const liste = (fassung: 'lang' | 'anzeige') => (PLAN as unknown as Record<string, Eintrag[]>)[fassung];
+export const liste = (fassung: 'lang' | 'anzeige' | 'preisband') => (PLAN as unknown as Record<string, Eintrag[]>)[fassung];
 export const dauerF = (l: Eintrag[]) => l.reduce((s, x) => s + Math.round(x.s * FPS), 0);
 
 const Blende: React.FC<{ d: number; children: React.ReactNode }> = ({ d, children }) => {
@@ -120,7 +120,7 @@ const Geraeusch: React.FC<{ src: string; d: number }> = ({ src, d }) => (
   <Audio src={staticFile('sfx-' + src + '.mp3')} volume={(f) => 0.55 * interpolate(f, [0, 10, d - 12, d], [0, 1, 1, 0], CL)} />
 );
 
-export const Film: React.FC<{ fassung: 'lang' | 'anzeige' }> = ({ fassung }) => {
+export const Film: React.FC<{ fassung: 'lang' | 'anzeige' | 'preisband' }> = ({ fassung }) => {
   ladeSchriften();
   const l = liste(fassung);
   let ab = 0;

@@ -1,466 +1,571 @@
 {
- "_": "Zeitplan „Vom Auto bis zur Bank“ v4 (10.12.2026): Szene, Dauer s, Sprechtakes [take, Einsatz s, Untertitel im Bild, Sprecher, stumm], Geräusch, Platz. stumm = Ton steckt im Clip (c-dialog-v4, c-hand-v4, c-bank-v4 per ffmpeg fertig geschnitten), der Take liefert nur die Wortzeiten. Marcel: Stimmklon (Nahaufnahmen per Lippensync auf seine Takes), Maklerin und Berater: Stimme des Gesprächsclips. Keine Musik.",
- "texte": {
-  "mist": "Ach Mist, gar nicht vorbereitet. Und gleich schon der Besichtigungstermin. Mal schnell im DealPilot die Unterlagen prüfen.",
-  "sprach": "Mach mir mal schnell einen Quick-Check von dem Objekt und sag mir, welches Potenzial es hat, welchen Zielkaufpreis ich anstreben sollte und welche Argumente ich bei der Besichtigung bringen kann.",
-  "m1": "Gut begründet. Dann bekommen Sie den Zuschlag.",
-  "b1": "Möglich. Wenn der Wert dann steht, bewerten wir neu.",
-  "v11": "Vom Auto bis zur Bank. Mit DealPilot.",
-  "t8": "Erst prüfen, dann boarden. Mehr auf www.dealpilot.immo.",
-  "tr": "Fassade und Fenster stehen 2027 an, das Angebot liegt bei 63.400 Euro. Dazu zwei schwere Baulasten und eine leere Wohnung. Mit dem Bestand gerechnet: 864.000 Euro.",
-  "bk": "Im Zielbild liegt der Ertragswert bei 1.035.000 Euro. Wäre dann eine Nachbeleihung möglich?",
-  "unt": "Okay, für Fassade und Fenster liegt ein Angebot über 63.400 Euro vor, Ausführung 2027. Und es gibt zwei schwere Baulasten.",
-  "qc": "Beim Angebotspreis von 1,09 Millionen ist der Deal kritisch. 30 Punkte, nur vier Prozent brutto.",
-  "mpi": "Dazu die Marktpreisindikation: 765.000 Euro, Spanne 685.000 bis 915.000.",
-  "mie": "Im Bestand kann ich bei zwei Wohnungen sofort erhöhen, und die leere Wohnung bringt bei Neuvermietung mehr.",
-  "mb3": "Und der Marktbericht Stufe 3: vorläufiger Ertragswert 940.000 Euro, nach ImmoWertV.",
-  "pb": "Marktpreisindikation 765.000, Ertragswert 940.000. Ich rechne mit dem Bestand, B-Lage, sechs Prozent. Mein Zielkaufpreis: 864.000.",
-  "uk": "Fassade und Fenster stehen an, Angebot 63.400 Euro. Und zwei schwere Baulasten.",
-  "pk": "Mein Zielkaufpreis: 864.000 Euro.",
-  "mb3b": "Und der Marktbericht Stufe 3: Ertragswert 910.000 Euro, nach ImmoWertV.",
-  "pbb": "Marktpreisindikation 765.000, Ertragswert 910.000. Mit Wohnung fünf neu vermietet, B-Lage, sechs Prozent. Mein Zielkaufpreis: 852.000.",
-  "pkb": "Mein Zielkaufpreis: 852.000 Euro.",
-  "trb": "Fassade und Fenster stehen 2027 an, das Angebot liegt bei 63.400 Euro. Dazu zwei schwere Baulasten und eine leere Wohnung. Neu vermietet gerechnet: 852.000 Euro.",
-  "bkb": "Der Ertragswert liegt mit 910.000 Euro über dem Kaufpreis. Passt das für die Finanzierung?",
-  "b1b": "Sauber gerechnet. Den Wert prüfen wir mit unserer eigenen Bewertung.",
-  "d1": "Ich habe die Unterlagen gelesen. 2027 müssen Fassade und Fenster gemacht werden, das Angebot liegt bei 63.400 Euro.",
-  "d2c": "Das stimmt. Das Angebot hat der Eigentümer schon eingeholt.",
-  "d3s": "Dazu zwei schwere Baulasten. Aufstocken geht nicht, und Stellplätze können wegfallen. Und Wohnung fünf steht seit September leer.",
-  "d4c": "Verstehe. Und was bieten Sie?",
-  "d5s": "Neu vermietet gerechnet: 852.000 Euro.",
-  "m2c": "Das haben Sie gut begründet. Ich habe das mit dem Verkäufer abgestimmt. Sie bekommen den Zuschlag.",
-  "m2k": "Ich habe das mit dem Verkäufer abgestimmt. Sie bekommen den Zuschlag.",
-  "ng": "Kurz neu gerechnet, mit dem Mietpotenzial. Wohnung fünf vermietet, 4.260 Euro Miete, mein Ziel sechs Prozent. Zielkaufpreis: 852.000 Euro.",
-  "k1": "Gekauft für 852.000 Euro. Der Ertragswert liegt bei 910.000. Und nach Aufteilung, im Vergleichswertverfahren, sind es 1.050.000 Euro.",
-  "k2c": "Sauber gerechnet. Den Wert prüfen wir mit unserer eigenen Bewertung.",
-  "k3s": "Das ist eine Wertreserve aus der Aufteilung von 198.000 Euro. Und dann kommt das nächste Haus.",
-  "s1": "So skaliere ich. So baue ich auf.",
-  "s2": "Bist du auch ein kluger Immobilieninvestor und willst Entscheidungen datenbasiert treffen? DealPilot.",
-  "pb4": "Verhandelt wird also zwischen 852.000 und 910.000 Euro. Nicht bei 1,09 Millionen."
- },
- "vorschlaege": {
-  "treppe": null,
-  "bank": null
- },
- "plaetze": {
-  "auto": {
-   "clip": "m-auto.mp4",
-   "titel": "Marcel im Auto vor dem Haus",
-   "bild": "Fahrersitz, Blick durch die Seitenscheibe auf das MFH (Baujahr 1996, Staffelgeschoss, Flachdach), die Maklerin geht hinein. Kennzeichen nicht lesbar."
+  "_": "Zeitplan „Vom Auto bis zur Bank“ v4 (10.12.2026): Szene, Dauer s, Sprechtakes [take, Einsatz s, Untertitel im Bild, Sprecher, stumm], Geräusch, Platz. stumm = Ton steckt im Clip (c-dialog-v4, c-hand-v4, c-bank-v4 per ffmpeg fertig geschnitten), der Take liefert nur die Wortzeiten. Marcel: Stimmklon (Nahaufnahmen per Lippensync auf seine Takes), Maklerin und Berater: Stimme des Gesprächsclips. Keine Musik.",
+  "texte": {
+    "mist": "Ach Mist, gar nicht vorbereitet. Und gleich schon der Besichtigungstermin. Mal schnell im DealPilot die Unterlagen prüfen.",
+    "sprach": "Mach mir mal schnell einen Quick-Check von dem Objekt und sag mir, welches Potenzial es hat, welchen Zielkaufpreis ich anstreben sollte und welche Argumente ich bei der Besichtigung bringen kann.",
+    "m1": "Gut begründet. Dann bekommen Sie den Zuschlag.",
+    "b1": "Möglich. Wenn der Wert dann steht, bewerten wir neu.",
+    "v11": "Vom Auto bis zur Bank. Mit DealPilot.",
+    "t8": "Erst prüfen, dann boarden. Mehr auf www.dealpilot.immo.",
+    "tr": "Fassade und Fenster stehen 2027 an, das Angebot liegt bei 63.400 Euro. Dazu zwei schwere Baulasten und eine leere Wohnung. Mit dem Bestand gerechnet: 864.000 Euro.",
+    "bk": "Im Zielbild liegt der Ertragswert bei 1.035.000 Euro. Wäre dann eine Nachbeleihung möglich?",
+    "unt": "Okay, für Fassade und Fenster liegt ein Angebot über 63.400 Euro vor, Ausführung 2027. Und es gibt zwei schwere Baulasten.",
+    "qc": "Beim Angebotspreis von 1,09 Millionen ist der Deal kritisch. 30 Punkte, nur vier Prozent brutto.",
+    "mpi": "Dazu die Marktpreisindikation: 765.000 Euro, Spanne 685.000 bis 915.000.",
+    "mie": "Im Bestand kann ich bei zwei Wohnungen sofort erhöhen, und die leere Wohnung bringt bei Neuvermietung mehr.",
+    "mb3": "Und der Marktbericht Stufe 3: vorläufiger Ertragswert 940.000 Euro, nach ImmoWertV.",
+    "pb": "Marktpreisindikation 765.000, Ertragswert 940.000. Ich rechne mit dem Bestand, B-Lage, sechs Prozent. Mein Zielkaufpreis: 864.000.",
+    "uk": "Fassade und Fenster stehen an, Angebot 63.400 Euro. Und zwei schwere Baulasten.",
+    "pk": "Mein Zielkaufpreis: 864.000 Euro.",
+    "mb3b": "Und der Marktbericht Stufe 3: Ertragswert 910.000 Euro, nach ImmoWertV.",
+    "pbb": "Marktpreisindikation 765.000, Ertragswert 910.000. Mit Wohnung fünf neu vermietet, B-Lage, sechs Prozent. Mein Zielkaufpreis: 852.000.",
+    "pkb": "Mein Zielkaufpreis: 852.000 Euro.",
+    "trb": "Fassade und Fenster stehen 2027 an, das Angebot liegt bei 63.400 Euro. Dazu zwei schwere Baulasten und eine leere Wohnung. Neu vermietet gerechnet: 852.000 Euro.",
+    "bkb": "Der Ertragswert liegt mit 910.000 Euro über dem Kaufpreis. Passt das für die Finanzierung?",
+    "b1b": "Sauber gerechnet. Den Wert prüfen wir mit unserer eigenen Bewertung.",
+    "d1": "Ich habe die Unterlagen gelesen. 2027 müssen Fassade und Fenster gemacht werden, das Angebot liegt bei 63.400 Euro.",
+    "d2c": "Das stimmt. Das Angebot hat der Eigentümer schon eingeholt.",
+    "d3s": "Dazu zwei schwere Baulasten. Aufstocken geht nicht, und Stellplätze können wegfallen. Und Wohnung fünf steht seit September leer.",
+    "d4c": "Verstehe. Und was bieten Sie?",
+    "d5s": "Neu vermietet gerechnet: 852.000 Euro.",
+    "m2c": "Das haben Sie gut begründet. Ich habe das mit dem Verkäufer abgestimmt. Sie bekommen den Zuschlag.",
+    "m2k": "Ich habe das mit dem Verkäufer abgestimmt. Sie bekommen den Zuschlag.",
+    "ng": "Kurz neu gerechnet, mit dem Mietpotenzial. Wohnung fünf vermietet, 4.260 Euro Miete, mein Ziel sechs Prozent. Zielkaufpreis: 852.000 Euro.",
+    "k1": "Gekauft für 852.000 Euro. Der Ertragswert liegt bei 910.000. Und nach Aufteilung, im Vergleichswertverfahren, sind es 1.050.000 Euro.",
+    "k2c": "Sauber gerechnet. Den Wert prüfen wir mit unserer eigenen Bewertung.",
+    "k3s": "Das ist eine Wertreserve aus der Aufteilung von 198.000 Euro. Und dann kommt das nächste Haus.",
+    "s1": "So skaliere ich. So baue ich auf.",
+    "s2": "Bist du auch ein kluger Immobilieninvestor und willst Entscheidungen datenbasiert treffen? DealPilot.",
+    "pb4": "Verhandelt wird also zwischen 852.000 und 910.000 Euro. Nicht bei 1,09 Millionen."
   },
-  "tippen": {
-   "clip": "c-tippen-v3b.mp4",
-   "titel": "Marcel tippt aufs Handy",
-   "bild": "v3b: im GEPARKTEN Auto vor dem Haus, tippt, Display abgewandt (v2-Clip m-tippen ersetzt).",
-   "ab": 1.5
+  "vorschlaege": {
+    "treppe": null,
+    "bank": null
   },
-  "mund": {
-   "clip": "c-mund-v3b.mp4",
-   "titel": "Handy vor dem Mund",
-   "bild": "v3b: im GEPARKTEN Auto, Motor aus, Handy am Mund (v2-Clip m-mund ersetzt: dort fuhr das Auto)."
+  "plaetze": {
+    "auto": {
+      "clip": "m-auto.mp4",
+      "titel": "Marcel im Auto vor dem Haus",
+      "bild": "Fahrersitz, Blick durch die Seitenscheibe auf das MFH (Baujahr 1996, Staffelgeschoss, Flachdach), die Maklerin geht hinein. Kennzeichen nicht lesbar."
+    },
+    "tippen": {
+      "clip": "c-tippen-v3b.mp4",
+      "titel": "Marcel tippt aufs Handy",
+      "bild": "v3b: im GEPARKTEN Auto vor dem Haus, tippt, Display abgewandt (v2-Clip m-tippen ersetzt).",
+      "ab": 1.5
+    },
+    "mund": {
+      "clip": "c-mund-v3b.mp4",
+      "titel": "Handy vor dem Mund",
+      "bild": "v3b: im GEPARKTEN Auto, Motor aus, Handy am Mund (v2-Clip m-mund ersetzt: dort fuhr das Auto)."
+    },
+    "treppe": {
+      "clip": "m-treppe.mp4",
+      "rate": 0.87,
+      "titel": "Treppenhaus mit der Maklerin",
+      "bild": "Marcel und die Maklerin auf dem Treppenabsatz, er zeigt aufs Handy."
+    },
+    "zuschlag": {
+      "clip": "m-zuschlag.mp4",
+      "ab": 0.6,
+      "rate": 1,
+      "titel": "Zuschlag",
+      "bild": "Handschlag mit der Maklerin in der leeren Wohnung."
+    },
+    "bank": {
+      "clip": "m-bank.mp4",
+      "titel": "Bei der Bank",
+      "bild": "Marcel am Tisch mit dem Bankberater, Investment Case aufgeschlagen."
+    },
+    "aussteigen": {
+      "clip": "c-aussteigen-1.mp4",
+      "titel": "Marcel steigt aus",
+      "bild": "Steigt aus, schließt die Tür, Blick zum Haus."
+    },
+    "rUnterlagen": {
+      "clip": "c-reaktion1-2.mp4",
+      "rate": 0.8,
+      "titel": "Marcel liest",
+      "bild": "Im Auto, liest auf dem Handy, Display abgewandt."
+    },
+    "rQuick": {
+      "clip": "c-reaktion2-2.mp4",
+      "rate": 0.85,
+      "titel": "Marcel runzelt die Stirn",
+      "bild": "Durch die Frontscheibe, liest, schaut auf, nickt."
+    },
+    "rMpi": {
+      "clip": "c-tippen-v3b.mp4",
+      "titel": "Marcel tippt",
+      "bild": "Daumen auf dem Display, Display abgewandt.",
+      "ab": 1.5,
+      "rate": 0.75
+    },
+    "rMiete": {
+      "clip": "c-reaktion1-1.mp4",
+      "ab": 5,
+      "rate": 0.75,
+      "titel": "Marcel lächelt",
+      "bild": "Im Auto, nickt, lächelt."
+    },
+    "rStufe3": {
+      "clip": "c-reaktion2-2.mp4",
+      "ab": 4.5,
+      "titel": "Marcel nickt",
+      "bild": "Schaut zum Haus, nickt."
+    },
+    "treppeNah": {
+      "clip": "c-treppenah-1.mp4",
+      "titel": "Marcel spricht im Treppenhaus",
+      "bild": "Nahaufnahme, spricht zur Maklerin."
+    },
+    "bankNah": {
+      "clip": "c-banknah-1.mp4",
+      "titel": "Marcel spricht in der Bank",
+      "bild": "Nahaufnahme, erklärt mit offener Hand."
+    },
+    "bankHoert": {
+      "clip": "c-bankhoert-1.mp4",
+      "titel": "Marcel hört dem Berater zu",
+      "bild": "Hört zu, nickt, lächelt, Schulter des Beraters im Vordergrund."
+    },
+    "dialog": {
+      "clip": "c-dialog-v5u-zuhoeren.mp4",
+      "ton": true,
+      "oben": 30,
+      "titel": "Besichtigung",
+      "bild": "Marcel und die Maklerin in der leeren Wohnung, Weitwinkel, dann Nahaufnahmen im Wechsel."
+    },
+    "handschlag": {
+      "clip": "c-hand-v4.mp4",
+      "ton": true,
+      "oben": 30,
+      "titel": "Zuschlag",
+      "bild": "Händedruck in der leeren Wohnung, die Maklerin sagt den Zuschlag."
+    },
+    "handschlagKurz": {
+      "clip": "c-hand-v4.mp4",
+      "ton": true,
+      "ab": 3.9,
+      "oben": 30,
+      "titel": "Zuschlag",
+      "bild": "Händedruck, ab „Ich habe das mit dem Verkäufer abgestimmt“."
+    },
+    "bankV4": {
+      "clip": "c-bank-v4.mp4",
+      "ton": true,
+      "oben": 35,
+      "titel": "Bei der Bank",
+      "bild": "Marcel am runden Tisch mit dem Berater, Weitwinkel, Gegenschnitt, Nahaufnahme."
+    },
+    "bankV4Kurz": {
+      "clip": "c-bank-v4.mp4",
+      "ton": true,
+      "ab": 17.083,
+      "oben": 35,
+      "titel": "Bei der Bank",
+      "bild": "Nahaufnahme Marcel: Wertreserve."
+    },
+    "raus": {
+      "clip": "c-raus.mp4",
+      "oben": 30,
+      "titel": "Marcel geht hinaus",
+      "bild": "Tritt aus einer Glastür auf den Gehweg, Mappe unter dem Arm."
+    }
   },
-  "treppe": {
-   "clip": "m-treppe.mp4",
-   "rate": 0.87,
-   "titel": "Treppenhaus mit der Maklerin",
-   "bild": "Marcel und die Maklerin auf dem Treppenabsatz, er zeigt aufs Handy."
-  },
-  "zuschlag": {
-   "clip": "m-zuschlag.mp4",
-   "ab": 0.6,
-   "rate": 1,
-   "titel": "Zuschlag",
-   "bild": "Handschlag mit der Maklerin in der leeren Wohnung."
-  },
-  "bank": {
-   "clip": "m-bank.mp4",
-   "titel": "Bei der Bank",
-   "bild": "Marcel am Tisch mit dem Bankberater, Investment Case aufgeschlagen."
-  },
-  "aussteigen": {
-   "clip": "c-aussteigen-1.mp4",
-   "titel": "Marcel steigt aus",
-   "bild": "Steigt aus, schließt die Tür, Blick zum Haus."
-  },
-  "rUnterlagen": {
-   "clip": "c-reaktion1-2.mp4",
-   "rate": 0.8,
-   "titel": "Marcel liest",
-   "bild": "Im Auto, liest auf dem Handy, Display abgewandt."
-  },
-  "rQuick": {
-   "clip": "c-reaktion2-2.mp4",
-   "rate": 0.85,
-   "titel": "Marcel runzelt die Stirn",
-   "bild": "Durch die Frontscheibe, liest, schaut auf, nickt."
-  },
-  "rMpi": {
-   "clip": "c-tippen-v3b.mp4",
-   "titel": "Marcel tippt",
-   "bild": "Daumen auf dem Display, Display abgewandt.",
-   "ab": 1.5,
-   "rate": 0.75
-  },
-  "rMiete": {
-   "clip": "c-reaktion1-1.mp4",
-   "ab": 5,
-   "rate": 0.75,
-   "titel": "Marcel lächelt",
-   "bild": "Im Auto, nickt, lächelt."
-  },
-  "rStufe3": {
-   "clip": "c-reaktion2-2.mp4",
-   "ab": 4.5,
-   "titel": "Marcel nickt",
-   "bild": "Schaut zum Haus, nickt."
-  },
-  "treppeNah": {
-   "clip": "c-treppenah-1.mp4",
-   "titel": "Marcel spricht im Treppenhaus",
-   "bild": "Nahaufnahme, spricht zur Maklerin."
-  },
-  "bankNah": {
-   "clip": "c-banknah-1.mp4",
-   "titel": "Marcel spricht in der Bank",
-   "bild": "Nahaufnahme, erklärt mit offener Hand."
-  },
-  "bankHoert": {
-   "clip": "c-bankhoert-1.mp4",
-   "titel": "Marcel hört dem Berater zu",
-   "bild": "Hört zu, nickt, lächelt, Schulter des Beraters im Vordergrund."
-  },
-  "dialog": {
-   "clip": "c-dialog-v5u-zuhoeren.mp4",
-   "ton": true,
-   "oben": 30,
-   "titel": "Besichtigung",
-   "bild": "Marcel und die Maklerin in der leeren Wohnung, Weitwinkel, dann Nahaufnahmen im Wechsel."
-  },
-  "handschlag": {
-   "clip": "c-hand-v4.mp4",
-   "ton": true,
-   "oben": 30,
-   "titel": "Zuschlag",
-   "bild": "Händedruck in der leeren Wohnung, die Maklerin sagt den Zuschlag."
-  },
-  "handschlagKurz": {
-   "clip": "c-hand-v4.mp4",
-   "ton": true,
-   "ab": 3.9,
-   "oben": 30,
-   "titel": "Zuschlag",
-   "bild": "Händedruck, ab „Ich habe das mit dem Verkäufer abgestimmt“."
-  },
-  "bankV4": {
-   "clip": "c-bank-v4.mp4",
-   "ton": true,
-   "oben": 35,
-   "titel": "Bei der Bank",
-   "bild": "Marcel am runden Tisch mit dem Berater, Weitwinkel, Gegenschnitt, Nahaufnahme."
-  },
-  "bankV4Kurz": {
-   "clip": "c-bank-v4.mp4",
-   "ton": true,
-   "ab": 17.083,
-   "oben": 35,
-   "titel": "Bei der Bank",
-   "bild": "Nahaufnahme Marcel: Wertreserve."
-  },
-  "raus": {
-   "clip": "c-raus.mp4",
-   "oben": 30,
-   "titel": "Marcel geht hinaus",
-   "bild": "Tritt aus einer Glastür auf den Gehweg, Mappe unter dem Arm."
-  }
- },
- "lang": [
-  {
-   "id": "start",
-   "s": 1.8
-  },
-  {
-   "id": "auto",
-   "s": 7.6,
-   "toene": [
-    [
-     "mist",
-     0.4,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "hochladen",
-   "s": 3.4,
-   "sfx": "auto"
-  },
-  {
-   "id": "sprach",
-   "s": 11.4,
-   "toene": [
-    [
-     "sprach",
-     0.9,
-     false
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "unterlagenKurz",
-   "s": 7.4,
-   "toene": [
-    [
-     "uk",
-     0.4,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "quick",
-   "s": 7.4,
-   "toene": [
-    [
-     "qc",
-     0.5,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "neu",
-   "s": 11.2,
-   "toene": [
-    [
-     "ng",
-     0.4,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "stufe3",
-   "s": 7.4,
-   "toene": [
-    [
-     "mb3b",
-     0.5,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "preisband",
-   "s": 9.2,
-   "toene": [
-    [
-     "pb4",
-     0.5,
-     true
-    ]
-   ]
-  },
-  {
-   "id": "dialog",
-   "s": 30,
-   "toene": [
-    [
-     "d1",
-     0.4,
-     true,
-     null,
-     true
-    ],
-    [
-     "d2c",
-     10.85,
-     true,
-     "MAKLERIN",
-     true
-    ],
-    [
-     "d3s",
-     15,
-     true,
-     null,
-     true
-    ],
-    [
-     "d4c",
-     22.708,
-     true,
-     "MAKLERIN",
-     true
-    ],
-    [
-     "d5s",
-     25.833,
-     true,
-     null,
-     true
-    ]
-   ],
-   "sfx": "wohnung"
-  },
-  {
-   "id": "handschlag",
-   "s": 9,
-   "toene": [
-    [
-     "m2c",
-     0,
-     true,
-     "MAKLERIN",
-     true
-    ]
-   ],
-   "sfx": "wohnung"
-  },
-  {
-   "id": "bankV4",
-   "s": 23.6,
-   "toene": [
-    [
-     "k1",
-     0.15,
-     true,
-     null,
-     true
-    ],
-    [
-     "k2c",
-     12,
-     true,
-     "BANK",
-     true
-    ],
-    [
-     "k3s",
-     17.083,
-     true,
-     null,
-     true
-    ]
-   ],
-   "sfx": "buero"
-  },
-  {
-   "id": "raus",
-   "s": 5,
-   "toene": [
-    [
-     "s1",
-     0.9,
-     true
-    ]
-   ],
-   "sfx": "strasse"
-  },
-  {
-   "id": "outro",
-   "s": 7,
-   "toene": [
-    [
-     "s2",
-     0.5,
-     false
-    ]
-   ]
-  }
- ],
- "anzeige": [
-  {
-   "id": "autoHook",
-   "s": 2.6,
-   "toene": [
-    [
-     "mist",
-     0.3,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "unterlagenKurz",
-   "s": 7.4,
-   "toene": [
-    [
-     "uk",
-     0.4,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "quickKurz",
-   "s": 7.2,
-   "toene": [
-    [
-     "qc",
-     0.4,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "neuKurz",
-   "s": 4.2,
-   "toene": [
-    [
-     "pkb",
-     0.4,
-     true
-    ]
-   ],
-   "sfx": "auto"
-  },
-  {
-   "id": "handschlagKurz",
-   "s": 5.1,
-   "toene": [
-    [
-     "m2k",
-     0,
-     true,
-     "MAKLERIN",
-     true
-    ]
-   ],
-   "sfx": "wohnung"
-  },
-  {
-   "id": "bankV4Kurz",
-   "s": 6.6,
-   "toene": [
-    [
-     "k3s",
-     0,
-     true,
-     null,
-     true
-    ]
-   ],
-   "sfx": "buero"
-  },
-  {
-   "id": "outro",
-   "s": 6.6,
-   "toene": [
-    [
-     "s2",
-     0.3,
-     false
-    ]
-   ]
-  }
- ]
+  "lang": [
+    {
+      "id": "start",
+      "s": 1.8
+    },
+    {
+      "id": "auto",
+      "s": 7.6,
+      "toene": [
+        [
+          "mist",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "hochladen",
+      "s": 3.4,
+      "sfx": "auto"
+    },
+    {
+      "id": "sprach",
+      "s": 11.4,
+      "toene": [
+        [
+          "sprach",
+          0.9,
+          false
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "unterlagenKurz",
+      "s": 7.4,
+      "toene": [
+        [
+          "uk",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "quick",
+      "s": 7.4,
+      "toene": [
+        [
+          "qc",
+          0.5,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "neu",
+      "s": 11.2,
+      "toene": [
+        [
+          "ng",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "stufe3",
+      "s": 7.4,
+      "toene": [
+        [
+          "mb3b",
+          0.5,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "preisband",
+      "s": 9.2,
+      "toene": [
+        [
+          "pb4",
+          0.5,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "dialog",
+      "s": 30,
+      "toene": [
+        [
+          "d1",
+          0.4,
+          true,
+          null,
+          true
+        ],
+        [
+          "d2c",
+          10.85,
+          true,
+          "MAKLERIN",
+          true
+        ],
+        [
+          "d3s",
+          15,
+          true,
+          null,
+          true
+        ],
+        [
+          "d4c",
+          22.708,
+          true,
+          "MAKLERIN",
+          true
+        ],
+        [
+          "d5s",
+          25.833,
+          true,
+          null,
+          true
+        ]
+      ],
+      "sfx": "wohnung"
+    },
+    {
+      "id": "handschlag",
+      "s": 9,
+      "toene": [
+        [
+          "m2c",
+          0,
+          true,
+          "MAKLERIN",
+          true
+        ]
+      ],
+      "sfx": "wohnung"
+    },
+    {
+      "id": "bankV4",
+      "s": 23.6,
+      "toene": [
+        [
+          "k1",
+          0.15,
+          true,
+          null,
+          true
+        ],
+        [
+          "k2c",
+          12,
+          true,
+          "BANK",
+          true
+        ],
+        [
+          "k3s",
+          17.083,
+          true,
+          null,
+          true
+        ]
+      ],
+      "sfx": "buero"
+    },
+    {
+      "id": "raus",
+      "s": 5,
+      "toene": [
+        [
+          "s1",
+          0.9,
+          true
+        ]
+      ],
+      "sfx": "strasse"
+    },
+    {
+      "id": "outro",
+      "s": 7,
+      "toene": [
+        [
+          "s2",
+          0.5,
+          false
+        ]
+      ]
+    }
+  ],
+  "anzeige": [
+    {
+      "id": "autoHook",
+      "s": 2.6,
+      "toene": [
+        [
+          "mist",
+          0.3,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "unterlagenKurz",
+      "s": 7.4,
+      "toene": [
+        [
+          "uk",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "quickKurz",
+      "s": 7.2,
+      "toene": [
+        [
+          "qc",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "neuKurz",
+      "s": 4.2,
+      "toene": [
+        [
+          "pkb",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "handschlagKurz",
+      "s": 5.1,
+      "toene": [
+        [
+          "m2k",
+          0,
+          true,
+          "MAKLERIN",
+          true
+        ]
+      ],
+      "sfx": "wohnung"
+    },
+    {
+      "id": "bankV4Kurz",
+      "s": 6.6,
+      "toene": [
+        [
+          "k3s",
+          0,
+          true,
+          null,
+          true
+        ]
+      ],
+      "sfx": "buero"
+    },
+    {
+      "id": "outro",
+      "s": 6.6,
+      "toene": [
+        [
+          "s2",
+          0.3,
+          false
+        ]
+      ]
+    }
+  ],
+  "preisband": [
+    {
+      "id": "start",
+      "s": 1.8
+    },
+    {
+      "id": "auto",
+      "s": 7.6,
+      "toene": [
+        [
+          "mist",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "hochladen",
+      "s": 3.4,
+      "sfx": "auto"
+    },
+    {
+      "id": "sprach",
+      "s": 11.4,
+      "toene": [
+        [
+          "sprach",
+          0.9,
+          false
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "unterlagenKurz",
+      "s": 7.4,
+      "toene": [
+        [
+          "uk",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "quick",
+      "s": 7.4,
+      "toene": [
+        [
+          "qc",
+          0.5,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "neu",
+      "s": 11.2,
+      "toene": [
+        [
+          "ng",
+          0.4,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "stufe3",
+      "s": 7.4,
+      "toene": [
+        [
+          "mb3b",
+          0.5,
+          true
+        ]
+      ],
+      "sfx": "auto"
+    },
+    {
+      "id": "preisband",
+      "s": 9.8,
+      "toene": [
+        [
+          "pb4",
+          0.5,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "outro",
+      "s": 7,
+      "toene": [
+        [
+          "s2",
+          0.5,
+          false
+        ]
+      ]
+    }
+  ]
 }
