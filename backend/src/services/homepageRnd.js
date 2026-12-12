@@ -22,6 +22,12 @@
      Zustand   die neun Gewerke, wenn mitgeschickt (vier Stufen v2943), sonst abgeleitet aus den
                Bauteilen (rnd-spanne.js zustandAus) und in die vier Stufen uebersetzt
      Kern      frontend/js/rnd-calc.js (gespiegelt), DERSELBE wie in der App
+     Technik   v7510 (Kern 3.4.0): die Bauteilanalyse (Verfahren der Partner-Gutachten) aus den Zeitraeumen
+               je Bauteil, Marcel 12.12.2026 („ich finde schon, dass wir unseren Kern auf diese Methode
+               umstellen sollten“). Daemmung: optional daemmung { aussenwand, dach } (true/false); ohne
+               Angabe ist sie nur im erneuerten Teil des Bauteils vorhanden, sonst fehlt sie (0 Jahre, Marcel:
+               „Ansonsten gehen wir davon aus, dass keine Dämmung vorhanden ist“). Die Gewerke-Stufen rechnen
+               nur noch mit technik_verfahren: 'gewerke' (Vergleich, alte Aufrufe).
      Spanne    leitwertAn + spanneAus (lib/homepageRnd/rnd-spanne.js)
      AfA       auf Wunsch je Kante der Spanne, Abzinsung Vorgabe 3 %
    ═════════════════════════════════════════════════════════════════════ */
@@ -113,6 +119,23 @@ function uebersetzen(d) {
     mod[id] = z; anteil[id] = u;
   });
 
+  /* v7510 · Technik-Verfahren und Daemmung */
+  const tv = d.technik_verfahren == null ? 'bauteilanalyse' : String(d.technik_verfahren);
+  if (['bauteilanalyse', 'gewerke'].indexOf(tv) < 0) errs.push({ feld: 'technik_verfahren', meldung: 'Erlaubt: bauteilanalyse, gewerke.' });
+  let daemmung = null;
+  if (d.daemmung != null) {
+    if (typeof d.daemmung !== 'object' || Array.isArray(d.daemmung)) errs.push({ feld: 'daemmung', meldung: 'Objekt { aussenwand, dach } mit true oder false.' });
+    else {
+      daemmung = {};
+      Object.keys(d.daemmung).forEach((k) => {
+        const v = d.daemmung[k];
+        if (k !== 'aussenwand' && k !== 'dach') errs.push({ feld: 'daemmung.' + k, meldung: 'Erlaubt: aussenwand, dach.' });
+        else if (v !== true && v !== false && v != null) errs.push({ feld: 'daemmung.' + k, meldung: 'true oder false.' });
+        else if (v === true || v === false) daemmung[k] = v;
+      });
+    }
+  }
+
   let gewerke = null;
   if (d.gewerke != null) {
     gewerke = {};
@@ -149,9 +172,19 @@ function uebersetzen(d) {
     });
   }
 
+  /* v7510 · grobe Eingabe der Bauteilanalyse: dieselben Zeitraeume und Umfaenge wie die Punkte */
+  const eingabe = { baujahr, stichtag, gnd, modPoints: punkte, gewerkeBewertung: gewerke, schaeden: [],
+    applySchadensAbschlag: false, kernsaniert: kern, technikVerfahren: tv };
+  if (tv === 'bauteilanalyse') {
+    const grobBt = {};
+    ids.forEach((id) => { if (id !== 'grundriss') grobBt[id] = { zeitraum: mod[id], umfang: anteil[id] }; });
+    eingabe.bauteilanalyseGrob = { bauteile: grobBt };
+    if (kern && kernJahr != null) eingabe.bauteilanalyseGrob.kernJahr = kernJahr;
+    if (daemmung && Object.keys(daemmung).length) eingabe.bauteilanalyseGrob.daemmung = daemmung;
+  }
+
   return {
-    eingabe: { baujahr, stichtag, gnd, modPoints: punkte, gewerkeBewertung: gewerke, schaeden: [],
-      applySchadensAbschlag: false, kernsaniert: kern },
+    eingabe,
     punkte: { gesamt: punkte, roh: Math.round(roh * 100) / 100, je_bauteil: teil },
     objektart: { schluessel: art, bezeichnung: eintrag.label, gnd },
     kernsanierung: kern ? { ja: true, jahr: kernJahr } : { ja: false },
@@ -185,8 +218,21 @@ function rechnen(d) {
       verfahren_einzeln: {
         linear: roh.methods.linear && roh.methods.linear.restnutzungsdauer,
         anlage2: roh.methods.punktraster && roh.methods.punktraster.restnutzungsdauer,
-        technisch: roh.methods.technisch && roh.methods.technisch.restnutzungsdauer
+        technisch: roh.technik_verfahren === 'bauteilanalyse'
+          ? (roh.methods.bauteilanalyse && roh.methods.bauteilanalyse.restnutzungsdauer)
+          : (roh.methods.technisch && roh.methods.technisch.restnutzungsdauer),
+        /* v7510 · welches technische Verfahren rechnete, und die Gewerke-Stufen zum Vergleich */
+        technik_verfahren: roh.technik_verfahren || 'gewerke',
+        technisch_gewerke: roh.methods.technisch && roh.methods.technisch.restnutzungsdauer
       },
+      bauteilanalyse: roh.methods.bauteilanalyse ? {
+        valid: roh.methods.bauteilanalyse.valid, restnutzungsdauer: roh.methods.bauteilanalyse.restnutzungsdauer,
+        fehler: roh.methods.bauteilanalyse.fehler || null,
+        gruppen: (roh.methods.bauteilanalyse.gruppen || []).map((x) => ({ id: x.id, label: x.label, gewicht_pct: x.gewicht_pct, rld: x.rld_gerundet })),
+        tragwerk_obergrenze: roh.methods.bauteilanalyse.tragwerk ? roh.methods.bauteilanalyse.tragwerk.obergrenze_gerundet : null,
+        herkunft: roh.methods.bauteilanalyse.grob ? roh.methods.bauteilanalyse.grob.herkunft : null,
+        hinweis: roh.methods.bauteilanalyse.grob ? roh.methods.bauteilanalyse.grob.hinweis : null
+      } : null,
       grenzen: r.grenzen, plausibilitaet: r.plausibilitaet, pruefung: r.pruefung || null
     },
     gutachtendaten: null,

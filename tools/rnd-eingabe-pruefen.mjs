@@ -96,6 +96,12 @@ console.log('  final_rnd    = ' + r.final_rnd + '   (' + r.final_source + ')');
 console.log('  verfahren    = ' + r.verfahren);
 console.log('  Punktraster  = ' + (r.methods.punktraster ? r.methods.punktraster.restnutzungsdauer : '-'));
 console.log('  pruefung     = ' + JSON.stringify(r.pruefung));
+/* v7510 · Marcel 12.12.2026 („ich finde schon, dass wir unseren Kern auf diese Methode umstellen sollten“): mit
+   mod_*-Angaben rechnet die Technik die Bauteilanalyse, ohne sie die Gewerke-Stufen wie vorher. */
+const hatMod = ['dach', 'fenster', 'leitungen', 'heizung', 'aussenwand', 'baeder', 'innenausbau']
+  .some((k) => String(o.daten['mod_' + k] || '').trim() !== '');
+pruef('v7510 Technik-Verfahren folgt den mod_*-Angaben', r.technik_verfahren || 'gewerke', hatMod ? 'bauteilanalyse' : 'gewerke');
+pruef('v7510 Abbildung traegt die grobe Eingabe nur mit mod_*-Angaben', 'bauteilanalyseGrob' in m, hatMod);
 
 /* Gegenprobe: mit den ALTEN Defaults */
 const rAlt = RND.calcAll(Object.assign({}, m, { gnd: 70, modPoints: 0, stichtag: o.daten.kaufdat }));

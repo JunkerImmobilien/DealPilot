@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ═══════════════════════════════════════════════════════════════════════
-   tools/rnd-strecke-pruefen.mjs · v2974 (27.10.2026)
+   tools/rnd-strecke-pruefen.mjs · v2974 (27.10.2026), Teil C v7510 (12.12.2026)
 
    Marcel: „prüf die rnd strecke überall genau und sag mir mit testdaten und
    objekten ob wir immer valide anzeigen" — Anlass: Auftrag 26B0025 der
@@ -141,5 +141,60 @@ for (const k of Object.keys(T)) {
   BEISP[k].forEach((t) => console.log('           z. B. ' + t));
 }
 console.log('\n  Deckung: ' + N.faelle + ' Fälle; größter Sprung je Baujahr ' + r1(maxSprung) + ' J. (' + maxSprungWo + ')');
+/* ── Teil C · Standardweg seit v7510: Bauteilanalyse ueber mapDealPilotObject ─────────────────
+   Marcel 12.12.2026: „ich finde schon, dass wir unseren Kern auf diese Methode umstellen sollten“ - sobald
+   mod_*-Angaben da sind, rechnet die Technik die Bauteilanalyse (Daemmung ohne Angabe = keine). Teil B
+   prueft die Gewerke-Stufen (Aufrufer ohne Bauteildaten), dieser Teil den neuen Weg mit denselben
+   Invarianten: Baujahr 1850 bis heute x fuenf Stufen (alle acht Felder gleich, oder je ein Feld) x
+   Aussenwand ohne Angabe / gedaemmt / nicht gedaemmt, MFH (GND 80). C3 ist B3 mit Stufen statt Punkten:
+   juenger erneuert nie weniger. */
+console.log('\nTEIL C · Standardweg v7510 (Bauteilanalyse aus mod_*), Baujahr 1850–' + JAHR + ' × 5 Stufen × 9 Varianten × 3 Daemmungsangaben\n');
+{
+  const STU = ['Keine/Nie', '> 20 Jahre', '10 - 20 Jahre', '5 - 10 Jahre', '< 5 Jahre'];
+  const FEL = ['dach', 'fenster', 'leitungen', 'heizung', 'aussenwand', 'baeder', 'innenausbau', 'grundriss'];
+  const objC = (bj, mod, eq) => Object.assign({ baujahr: bj, objart: 'MFH' }, Object.fromEntries(FEL.map((f) => ['mod_' + f, mod[f] || 'Keine/Nie'])), eq ? { eq_walls: eq } : {});
+  const NC = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0, c0: 0 }, BC = { c1: [], c2: [], c3: [], c4: [], c5: [], c6: [], c0: [] };
+  const TABS = {};
+  const merkC = (k, t) => { NC[k]++; if (BC[k].length < 4) BC[k].push(t); };
+  let fC = 0, maxC = 0, maxCWo = '';
+  const VAR = [['alle', (b) => Object.fromEntries(FEL.map((f) => [f, b]))]].concat(FEL.map((f) => [f, (b) => ({ [f]: b })]));
+  for (const eq of ['', 'AUSSENWAENDE_GEDAEMMT', 'AUSSENWAENDE_NICHT_GEDAEMMT']) for (const [vn, vf] of VAR) {
+    const tab = {};
+    TABS[eq + '|' + vn] = tab;
+    STU.forEach((st, si) => { for (let bj = 1850; bj <= JAHR; bj++) {
+      const e = APP.mapDealPilotObject(objC(bj, vf(st), eq), { stichtag: STICHTAG });
+      const a = APP.calcAll(e); fC++;
+      tab[si + '|' + bj] = a.final_rnd;
+      const wo = vn + ' ' + st + ', ' + (eq || 'Daemmung ohne Angabe') + ', Bj ' + bj;
+      if (a.technik_verfahren !== 'bauteilanalyse') merkC('c0', wo + ': ' + a.technik_verfahren);
+      if (!(a.final_rnd > 0) || a.verfahren === 'keines') merkC('c1', wo + ': ' + a.verfahren);
+      if (a.final_rnd > Math.max(0.70 * 80, 80 - (JAHR - bj)) + 0.01) merkC('c5', wo + ': ' + r1(a.final_rnd));
+    } });
+    STU.forEach((st, si) => { for (let bj = 1851; bj <= JAHR; bj++) {
+      const alt = tab[si + '|' + (bj - 1)], neu = tab[si + '|' + bj];
+      const wo = vn + ' ' + st + ', ' + (eq || 'ohne Angabe') + ', Bj ' + (bj - 1) + '→' + bj;
+      if (alt > neu + TOL) merkC('c2', wo + ': älter mehr ' + r1(alt) + ' > ' + r1(neu));
+      const sp = Math.abs(neu - alt);
+      if (sp > maxC) { maxC = sp; maxCWo = wo + ': ' + r1(alt) + ' → ' + r1(neu); }
+      if (sp > 2) merkC('c4', wo + ': Sprung ' + r1(alt) + ' → ' + r1(neu));
+    } });
+    for (let bj = 1850; bj <= JAHR; bj++) for (let si = 1; si < STU.length; si++)
+      if (tab[(si - 1) + '|' + bj] > tab[si + '|' + bj] + TOL)
+        merkC('c3', vn + ', ' + (eq || 'ohne Angabe') + ', Bj ' + bj + ': ' + STU[si - 1] + ' ' + r1(tab[(si - 1) + '|' + bj]) + ' > ' + STU[si] + ' ' + r1(tab[si + '|' + bj]));
+  }
+  /* C6 · Daemmung: gedaemmt nie weniger als ohne Angabe, ohne Angabe nie weniger als nicht gedaemmt */
+  for (const [vn] of VAR) for (const key of Object.keys(TABS['|' + vn])) {
+    const o = TABS['|' + vn][key], ja = TABS['AUSSENWAENDE_GEDAEMMT|' + vn][key], nein = TABS['AUSSENWAENDE_NICHT_GEDAEMMT|' + vn][key];
+    if (ja < o - 1e-9 || o < nein - 1e-9) merkC('c6', vn + ' ' + STU[Number(key.split('|')[0])] + ', Bj ' + key.split('|')[1] + ': gedämmt ' + r1(ja) + ' / ohne ' + r1(o) + ' / nicht ' + r1(nein));
+  }
+  const TC = { c6: 'C6 gedämmt ≥ ohne Angabe ≥ nicht gedämmt', c0: 'C0 mod_*-Angaben rechnen die Bauteilanalyse', c1: 'C1 immer eine Zahl > 0', c2: 'C2 älter nie mehr RND (Stufe fest, Tol. 0,15 J.)',
+    c3: 'C3 jünger erneuert nie weniger (Baujahr fest, Tol. 0,15 J.)', c4: 'C4 kein Sprung > 2 J. je Baujahr', c5: 'C5 Deckel 70 % GND oder GND − Alter' };
+  for (const k of Object.keys(TC)) {
+    zeile(NC[k] === 0, TC[k] + ' — ' + NC[k] + ' Verstöße');
+    BC[k].forEach((t) => console.log('           z. B. ' + t));
+  }
+  console.log('\n  Deckung: ' + fC + ' Fälle; größter Sprung je Baujahr ' + r1(maxC) + ' J. (' + maxCWo + ')');
+}
+
 console.log('\n' + (fehler ? 'ERGEBNIS: ' + fehler + ' Befund(e)' : 'ERGEBNIS: sauber'));
 process.exit(fehler ? 1 : 0);

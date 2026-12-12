@@ -59,6 +59,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { LOEHNE, MINDEN, L_EIN, M_EIN } from './gutachten-bauteile.mjs';
 /* Pfade gegen DIESE Datei aufloesen, nicht gegen das
    Arbeitsverzeichnis - sonst laeuft die Pruefung nur, wenn man
    zufaellig im richtigen Ordner steht. */
@@ -76,7 +77,19 @@ const K0 = g.DealPilotRND, S = g.JunkerRND_Spanne, Z = g.JunkerRND_Zustand;
 /* v2995 · Die App gewichtet seit v2995 nach den NHK-2010-Anteilen. Die Gutachten rechnen mit
    ihrer Hausvorlage (Kap. 5.3.2) - geprueft wird, dass UNSER Rechenweg mit IHREN Eingaben
    IHRE Zahl liefert. Deshalb bekommt jeder Fall die Vorlage ausdruecklich mit. */
-const K = Object.assign({}, K0, { calcAll: (x) => K0.calcAll(Object.assign({ gewerkeWeights: K0.GEWERKE_VORLAGE }, x)) });
+/* v7510 · Seit Kern 3.4.0 ist die Bauteilanalyse (Verfahren Minden/Loehne) das Standardverfahren der Technik, sobald
+   Zeitangaben je Bauteil da sind (Marcel 12.12.2026: „ich finde schon, dass wir unseren Kern auf diese Methode umstellen
+   sollten“). Am Markt 18/9, Alexanderstr. und Westerfeldstr. sind ANDERE Gutachter mit dem Stufen-Verfahren: sie
+   rechnen hier ausdruecklich mit technikVerfahren 'gewerke' und muessen ihre Zahlen weiter treffen. Was der neue
+   Standardweg fuer sie ergaebe, steht je Fall als INFO daneben. Minden und Loehne (Abschnitt 5/6) laufen zusaetzlich
+   ueber den Standardweg mit ihren Bauteilen und muessen dort das Gutachten treffen. */
+const K = Object.assign({}, K0, { calcAll: (x) => K0.calcAll(Object.assign({ gewerkeWeights: K0.GEWERKE_VORLAGE, technikVerfahren: 'gewerke' }, x)) });
+const KS = K0;   /* Standardweg ohne Vorgaben */
+const grobInfo = (name, ein, grob, ga) => {
+  const r = KS.calcAll(Object.assign({}, ein, { bauteilanalyseGrob: grob }));
+  console.log('  INFO    Standardweg v7510 (Bauteilanalyse grob, ' + name + '): Technik ' + r.methods.bauteilanalyse.restnutzungsdauer
+    + ', Leitwert ' + n2(r.final_rnd) + ' (' + r.verfahren + '), Gutachten ' + ga);
+};
 
 let fehler = 0;
 function pruef(name, bed, ist) {
@@ -185,6 +198,7 @@ console.log('    ETW, Baujahr 1994, Stichtag 06.05.2024, GND 70\n');
     baujahr: 1994, stichtag: '2024-05-06', gnd: 70, modPoints: 0,
     gewerkeBewertung: gew('veraltet', { technik: 'standard' })
   });
+  grobInfo('alle Gruppen nie erneuert, Technik 5-10 J. ohne Gruppe', { baujahr: 1994, stichtag: '2024-05-06', gnd: 70, modPoints: 0 }, { bauteile: {} }, '26');
   pruef('Technik nur zeitgemäß (nie erneuert) → neutral, 23',
         n2(r2.methods.technisch.restnutzungsdauer) === 23,
         r2.methods.technisch.restnutzungsdauer);
@@ -214,6 +228,7 @@ console.log('    ETW, Baujahr 1998, Stichtag 31.07.2024, GND 70, nie modernisier
         n2(K.calcAll({ baujahr: 1998, stichtag: '2024-07-31', gnd: 70, modPoints: 0,
           gewerkeBewertung: gew('veraltet'), leitwertRegel: 'niedriger' }).final_rnd) === 22, '');
   console.log('  INFO    unser Leitwert nach Marcels Regel (Mittelwert)       ' + r.final_rnd);
+  grobInfo('Heizung 10-15 J., sonst nie', { baujahr: 1998, stichtag: '2024-07-31', gnd: 70, modPoints: 0 }, { bauteile: { heizung: '10bis15' } }, '22 (reell 26)');
   /* v2976 · Laut Gutachten ist die Heizung vor 10-15 Jahren erneuert. Wer dafür 1 Punkt
      gibt, darf keinen Sprung bekommen: v2975 gab 44 statt 22. Kein Gutachtenwert -
      das Gutachten vergibt den Punkt nicht -, deshalb nur die Grenze geprüft. */
@@ -258,6 +273,7 @@ console.log('    ETW, Baujahr 1976, Stichtag 14.08.2024, GND 80, 2 Punkte\n');
   pruef('Anlage 2 ergibt gerundet die 33 Jahre des Gutachtens',
         Math.round(r.methods.punktraster.restnutzungsdauer) === 33,
         r.methods.punktraster.restnutzungsdauer);
+  grobInfo('alle Gruppen nie erneuert', { baujahr: 1976, stichtag: '2024-08-14', gnd: 80, modPoints: 2 }, { bauteile: {} }, '33 (nur Anlage 2)');
   pruef('und weicht um weniger als ein halbes Jahr ab',
         Math.abs(r.methods.punktraster.restnutzungsdauer - 33) < 0.5,
         'Abweichung ' + n2(Math.abs(r.methods.punktraster.restnutzungsdauer - 33))
@@ -289,6 +305,7 @@ console.log('    MFH, Baujahr 1967, Stichtag 01.04.2025, GND 67, 2,2 Punkte\n');
   pruef('Anlage 2 liegt innerhalb eines Jahres an den 16 des Gutachtens',
         Math.abs(r.methods.punktraster.restnutzungsdauer - 16) <= 1.0,
         r.methods.punktraster.restnutzungsdauer + ' gegen 16');
+  grobInfo('alle Gruppen nie erneuert', { baujahr: 1967, stichtag: '2025-04-01', gnd: 67, modPoints: 2 }, { bauteile: {} }, '16 (nur Anlage 2)');
   pruef('Anlage 2 hebt gegenüber linear an (9 → über 14)',
         r.methods.punktraster.restnutzungsdauer > 14,
         n2(r.methods.linear.restnutzungsdauer) + ' → '
@@ -358,6 +375,11 @@ console.log('    MFH, Baujahr 1980, Stichtag 16.10.2026, GND 80, 4 Punkte\n');
   pruef('Mittel aus technisch und Anlage 2 = 29 wie im Gutachten',
         Math.round((Math.round(r.methods.technisch.restnutzungsdauer) + Math.round(r.methods.punktraster.restnutzungsdauer)) / 2) === 29,
         'unser Leitwert: ' + S.leitwertAn(r, false).verfahren + ' ' + n2(S.leitwertAn(r, false).final_rnd));
+  /* v7510 · Standardweg: die Bauteile des Gutachtens, keine Option */
+  const s = KS.calcAll(Object.assign({}, M_EIN, { bauteilanalyse: MINDEN }));
+  pruef('v7510 Standardweg: Bauteilanalyse 22 wie im Gutachten', s.technik_verfahren === 'bauteilanalyse'
+        && s.methods.bauteilanalyse.restnutzungsdauer === 22, s.methods.bauteilanalyse.restnutzungsdauer);
+  pruef('v7510 Standardweg: Leitwert gerundet 29 wie im Gutachten (Mittelwert)', s.verfahren === 'mittelwert' && Math.round(s.final_rnd) === 29, n2(s.final_rnd));
 }
 
 /* =====================================================================
@@ -395,6 +417,11 @@ console.log('    Bj 1920, fiktiv 1978, Stichtag 15.10.2026, GND 80, 0 Punkte\n')
   pruef('Mittel aus Bauteilanalyse 14 und Anlage 2 = 23 wie im Gutachten',
         Math.round((14 + Math.round(r.methods.punktraster.restnutzungsdauer)) / 2) === 23,
         'unser Leitwert: ' + S.leitwertAn(r, false).verfahren + ' ' + n2(S.leitwertAn(r, false).final_rnd));
+  /* v7510 · Standardweg: die Bauteile des Gutachtens, keine Option -> genau die Zahlen des Gutachtens */
+  const s = KS.calcAll(Object.assign({}, L_EIN, { bauteilanalyse: LOEHNE }));
+  pruef('v7510 Standardweg: Bauteilanalyse 14 wie im Gutachten', s.technik_verfahren === 'bauteilanalyse'
+        && s.methods.bauteilanalyse.restnutzungsdauer === 14, s.methods.bauteilanalyse.restnutzungsdauer);
+  pruef('v7510 Standardweg: Leitwert 23 wie im Gutachten (Mittelwert)', s.verfahren === 'mittelwert' && s.final_rnd === 23, n2(s.final_rnd));
 }
 
 console.log('\n' + (fehler

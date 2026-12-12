@@ -1,4 +1,4 @@
-// tools/rnd-bauteilanalyse-pruefen.mjs · v7500 (12.12.2026)
+// tools/rnd-bauteilanalyse-pruefen.mjs · v7500 (12.12.2026), v7510: Standardverfahren, Daemmung
 // Prueft die technische Bauteilanalyse im RND-Kern (frontend/js/rnd-calc.js, calcBauteilanalyse,
 // calcAll mit technikVerfahren: 'bauteilanalyse') gegen die beiden Partner-Gutachten:
 //   26HOE05072 Weihestrasse, Loehne (ETW, Bj 1920, kernsaniert 1994, fiktiv 1978, Stichtag 15.10.2026)
@@ -6,7 +6,8 @@
 // Sollwerte NUR aus den PDFs (Kap. 4.2.1 bis 4.2.3, Kap. 5, Anlage 3). Eingaben je Bauteil wie im
 // Gutachten (Bauart -> Katalognummer, Jahr der letzten Erneuerung, Anteil G).
 //   A Katalog (Anlage 3) gegen die RefLD-Spalten der Gutachten
-//   B Loehne   C Minden   D Gegenproben   E grobe Eingabe (Homepage)   F ohne Option unveraendert
+//   B Loehne   C Minden   D Gegenproben   E grobe Eingabe (Homepage)   F Wahl des Verfahrens (v7510: Standard)
+//   H Daemmung (v7510)   I Abbildung des Objekts (mapDealPilotObject, v7510)
 //   G Vergleichstabelle (nur INFO): Gutachten, Kern heute, Bauteilanalyse
 // RC 0 = sauber.
 import fs from 'fs';
@@ -28,35 +29,8 @@ const pruef = (name, ok, ist) => {
 };
 const info = (t) => console.log('  INFO  ' + t);
 
-/* ---- Eingaben aus den Gutachten ------------------------------------------------------------
-   Loehne Kap. 4.2.1 (S. 34) und 4.2.2 (S. 36/37): alle Gewerke „ca. 1996“, Tragwerk 48 Jahre. */
-const LOEHNE = {
-  tragwerk: { bauteile: [{ katalog: 'A1.2' }, { katalog: 'A2.1' }, { katalog: ['A3.1', 'A3.4'] }], dach: { katalog: 'A4.1' } },
-  gruppen: {
-    B1: [{ katalog: 'B1.1', anteil: 70, jahr: 1996 }, { katalog: 'B2.1', anteil: 30, jahr: 1996 }],
-    B2: [{ katalog: 'C1.1', anteil: 70, jahr: 1996 }, { katalog: 'C3.1', anteil: 30, jahr: 1996 }],
-    B3: [{ katalog: 'D1.1', anteil: 90, jahr: 1996 }, { katalog: 'D3.5', anteil: 10, jahr: 1996 }],
-    B4: [{ katalog: ['E1.1', 'E1.2'], anteil: 50, jahr: 1996 }, { katalog: ['E6.5', 'E6.9'], anteil: 50, jahr: 1996 }],
-    B5: [{ katalog: ['F1', 'F2'], anteil: 60, jahr: 1996 }, { katalog: 'F8', anteil: 40, jahr: 1996 }],
-    B6: [{ katalog: 'G1.4', anteil: 100, jahr: 1996 }],
-    B7: [{ katalog: 'H1.1', anteil: 35, jahr: 1996 }, { katalog: 'H2.1', anteil: 35, jahr: 1996 }, { katalog: 'H4.1', anteil: 30, jahr: 1996 }]
-  }
-};
-/* Minden Kap. 4.2.1 (S. 34) und 4.2.2 (S. 36/37): „Keine / Nie“ = Baujahr 1980 (kein jahr). */
-const MINDEN = {
-  tragwerk: { bauteile: [{ katalog: 'A1.2' }, { katalog: 'A2.1' }, { katalog: 'A3.4' }], dach: { katalog: 'A4.1' } },
-  gruppen: {
-    B1: [{ katalog: 'B1.3', anteil: 70 }, { katalog: 'B2.2', anteil: 30 }],
-    B2: [{ katalog: 'C1.1', anteil: 70, jahr: 2006 }, { katalog: 'C3.1', anteil: 30, jahr: 2006 }],
-    B3: [{ katalog: 'D1.2', anteil: 90 }, { katalog: 'D3.2', anteil: 10 }],
-    B4: [{ katalog: ['E1.1', 'E1.2'], anteil: 50, jahr: 2011 }, { katalog: ['E6.4', 'E6.5'], anteil: 50, jahr: 2011 }],
-    B5: [{ katalog: ['F1', 'F2'], anteil: 60, jahr: 2011 }, { katalog: 'F8', anteil: 40, jahr: 2011 }],
-    B6: [{ katalog: 'G1.4', anteil: 100, jahr: 1996 }],
-    B7: [{ katalog: 'H1.2', anteil: 35, jahr: 2011 }, { katalog: 'H2.3', anteil: 35, jahr: 2011 }, { katalog: 'H4.1', anteil: 30, jahr: 2011 }]
-  }
-};
-const L_EIN = { baujahr: 1978, stichtag: '2026-10-15', gnd: 80, modPoints: 0 };
-const M_EIN = { baujahr: 1980, stichtag: '2026-10-16', gnd: 80, modPoints: 4 };
+/* ---- Eingaben aus den Gutachten: seit v7510 in rnd-pruefung/gutachten-bauteile.mjs (auch fuer rnd-gutachten-test.mjs) */
+import { LOEHNE, MINDEN, L_EIN, M_EIN } from './rnd-pruefung/gutachten-bauteile.mjs';
 const mit = (basis, ba, extra) => Object.assign({}, basis, { technikVerfahren: 'bauteilanalyse', bauteilanalyse: ba }, extra || {});
 const rd = (x) => Math.round(x);
 
@@ -109,6 +83,10 @@ console.log('\nB · Loehne 26HOE05072');
   pruef('technik_verfahren steht im Ergebnis', r.technik_verfahren === 'bauteilanalyse');
   const n = K.calcAll(mit(L_EIN, LOEHNE, { leitwertRegel: 'niedriger' }));
   pruef('mit leitwertRegel niedriger: 14 (technisch)', n.verfahren === 'technisch' && n.final_rnd === 14, n.verfahren + ' ' + n.final_rnd);
+  /* v7510 · Standardweg: ohne technikVerfahren, nur mit den Bauteildaten */
+  const s = K.calcAll(Object.assign({}, L_EIN, { bauteilanalyse: LOEHNE }));
+  pruef('v7510 Standardweg (ohne Option): 23, technik_verfahren bauteilanalyse', s.final_rnd === 23 && s.technik_verfahren === 'bauteilanalyse'
+    && JSON.stringify(s) === JSON.stringify(r), s.final_rnd);
 }
 
 console.log('\nC · Minden 26HOE03330');
@@ -135,6 +113,9 @@ console.log('\nC · Minden 26HOE03330');
     r.methods.punktraster.restnutzungsdauer);
   pruef('Ergebnis gerundet 29 = Mittel aus 22 und 36 (Kap. 5)', r.verfahren === 'mittelwert' && rd(r.final_rnd) === 29, r.final_rnd);
   pruef('mit Rundung des Gutachtens: (22 + 36) / 2 = 29', rd((b.restnutzungsdauer + rd(r.methods.punktraster.restnutzungsdauer)) / 2) === 29);
+  const s = K.calcAll(Object.assign({}, M_EIN, { bauteilanalyse: MINDEN }));
+  pruef('v7510 Standardweg (ohne Option): gerundet 29, Technik 22', rd(s.final_rnd) === 29 && s.methods.bauteilanalyse.restnutzungsdauer === 22
+    && JSON.stringify(s) === JSON.stringify(r), s.final_rnd);
 }
 
 console.log('\nD · Gegenproben');
@@ -250,13 +231,101 @@ const grobMBauart = Object.assign({}, grobM, { bauarten: {
   pruef('Kernsanierung mit Jahr: Alter = Stichtag - Jahr', K.bauteileAusZeitraeumen({ bauteile: { dach: 'kern' }, kernJahr: 2012 }, 1960, '2026-12-12').herkunft.B2.alter_jahre === 14);
 }
 
-console.log('\nF · Ohne Option unveraendert');
+/* v7510 · Hier stand bis v7500 „F · Ohne Option unveraendert“ mit der Pruefung „Daten ohne Option aendern nichts“.
+   Marcel 12.12.2026 („ich finde schon, dass wir unseren Kern auf diese Methode umstellen sollten“): Bauteildaten
+   OHNE Option waehlen jetzt die Bauteilanalyse. Unveraendert bleibt, wer KEINE Bauteildaten schickt, und wer
+   ausdruecklich 'gewerke' verlangt - das pruefen die Punkte unten, Byte fuer Byte. */
+console.log('\nF · Wahl des Verfahrens (v7510: Bauteilanalyse Standard, sobald Bauteildaten da sind)');
 {
   const ohne = K.calcAll(Object.assign({}, L_EIN));
   const mitDaten = K.calcAll(Object.assign({}, L_EIN, { bauteilanalyse: LOEHNE, bauteilanalyseGrob: grobL }));
-  pruef('ohne technikVerfahren: kein Feld bauteilanalyse, kein technik_verfahren', !('bauteilanalyse' in ohne.methods) && !('technik_verfahren' in ohne));
-  pruef('Daten ohne Option aendern nichts (JSON gleich)', JSON.stringify(ohne) === JSON.stringify(mitDaten));
-  pruef('anderer Wert der Option wird ignoriert', JSON.stringify(K.calcAll(Object.assign({}, L_EIN, { technikVerfahren: 'gewerke' }))) === JSON.stringify(ohne));
+  pruef('ohne Bauteildaten: kein Feld bauteilanalyse, kein technik_verfahren (alte Aufrufer unveraendert)', !('bauteilanalyse' in ohne.methods) && !('technik_verfahren' in ohne));
+  pruef('Bauteildaten ohne Option -> Bauteilanalyse (ausfuehrlich vor grob)', mitDaten.technik_verfahren === 'bauteilanalyse'
+    && JSON.stringify(mitDaten) === JSON.stringify(K.calcAll(mit(L_EIN, LOEHNE))), mitDaten.final_rnd);
+  const gw = K.calcAll(Object.assign({}, L_EIN, { technikVerfahren: 'gewerke', bauteilanalyse: LOEHNE, bauteilanalyseGrob: grobL }));
+  pruef('technikVerfahren gewerke mit Bauteildaten = ohne Bauteildaten (JSON gleich)', JSON.stringify(gw) === JSON.stringify(ohne));
+  pruef('technikVerfahren gewerke ohne Daten = ohne Option (JSON gleich)', JSON.stringify(K.calcAll(Object.assign({}, L_EIN, { technikVerfahren: 'gewerke' }))) === JSON.stringify(ohne));
+  pruef('unbekannter Wert der Option ohne Daten wird ignoriert', JSON.stringify(K.calcAll(Object.assign({}, L_EIN, { technikVerfahren: 'evalion' }))) === JSON.stringify(ohne));
+  pruef('unbekannter Wert der Option mit Daten -> Standard (Bauteilanalyse)', K.calcAll(Object.assign({}, L_EIN, { technikVerfahren: 'evalion', bauteilanalyse: LOEHNE })).technik_verfahren === 'bauteilanalyse');
+  pruef('Kern-Version 3.4.0', K.VERSION === '3.4.0', K.VERSION);
+}
+
+console.log('\nH · Daemmung in der groben Eingabe (v7510, Marcel 12.12.2026: „fehlt eine Dämmung, wir sollten das schon angeben. Ansonsten gehen wir davon aus, dass keine Dämmung vorhanden ist“)');
+{
+  const ZA = (grob, bj = 1970) => K.bauteileAusZeitraeumen(grob, bj, '2026-12-12');
+  const BA = (grob, bj = 1970) => K.calcBauteilanalyse({ stichtag: '2026-12-12', baujahr: bj, gnd: 80, gruppen: ZA(grob, bj).gruppen });
+  const daem = (z, gid) => z.gruppen[gid].filter((b) => /^(B2|C3)\./.test(String(b.katalog)));
+  const nie = ZA({});
+  pruef('nie erneuert, ohne Angabe: WDVS und Dachdaemmung fehlen (0 J.)', daem(nie, 'B1').every((b) => b.fehlt === true) && daem(nie, 'B2').every((b) => b.fehlt === true));
+  pruef('… Herkunft nennt es', nie.herkunft.B1.daemmung.vorhanden === 'nein' && /keine Dämmung angenommen/.test(nie.herkunft.B1.daemmung.grund), nie.herkunft.B1.daemmung.grund);
+  const rNie = BA({}), rJa = BA({ daemmung: { aussenwand: true, dach: true } });
+  const wdvs = rNie.gruppen[0].bauteile[1], dd = rNie.gruppen[1].bauteile[1];
+  pruef('fehlende Daemmung rechnet mit 0 J. (Ansatz fehlt)', wdvs.rld === 0 && wdvs.ansatz === 'fehlt' && dd.rld === 0 && dd.ansatz === 'fehlt', wdvs.rld + '/' + dd.rld);
+  pruef('angegebene alte Daemmung zaehlt mit 10-%-Restansatz (WDVS 4, Dach 4)', rJa.gruppen[0].bauteile[1].rld === 4 && rJa.gruppen[1].bauteile[1].rld === 4,
+    rJa.gruppen[0].bauteile[1].rld + '/' + rJa.gruppen[1].bauteile[1].rld);
+  pruef('Gegenprobe: angegeben -> Gruppen B1/B2 hoeher als ohne Angabe', rJa.gruppen[0].rld > rNie.gruppen[0].rld && rJa.gruppen[1].rld > rNie.gruppen[1].rld,
+    rJa.gruppen.slice(0, 2).map((g) => g.rld).join('/') + ' > ' + rNie.gruppen.slice(0, 2).map((g) => g.rld).join('/'));
+  pruef('ausdruecklich false = ohne Angabe (nie erneuert)', JSON.stringify(BA({ daemmung: { aussenwand: false, dach: false } }).gruppen) === JSON.stringify(rNie.gruppen));
+  const er = ZA({ bauteile: { aussenwand: '5bis10', dach: '5bis10' } });
+  pruef('Bauteil erneuert ohne Angabe: Daemmung vorhanden mit dem Alter der Erneuerung (Anlage 2: eine Massnahme)',
+    daem(er, 'B1').every((b) => !b.fehlt && b.alter === 10) && daem(er, 'B2').every((b) => !b.fehlt && b.alter === 10) && er.herkunft.B2.daemmung.vorhanden === 'ja');
+  const erNein = ZA({ bauteile: { dach: '5bis10' }, daemmung: { dach: false } });
+  pruef('Dach neu gedeckt, daemmung.dach false: Daemmung fehlt, Deckung zaehlt', daem(erNein, 'B2').every((b) => b.fehlt === true)
+    && erNein.gruppen.B2.some((b) => b.katalog === 'C1.1' && !b.fehlt && b.alter === 10));
+  const teil = ZA({ bauteile: { aussenwand: { zeitraum: 'unter5', umfang: 'teilweise' } } });
+  const tD = daem(teil, 'B1');
+  pruef('teilweise erneuert: Daemmung im erneuerten Teil (15 %), im alten Teil fehlt sie (15 %)', tD.length === 2 && !tD[0].fehlt && tD[0].anteil === 15 && tD[1].fehlt === true && tD[1].anteil === 15
+    && teil.herkunft.B1.daemmung.vorhanden === 'teilweise', JSON.stringify(tD));
+  const teilJa = ZA({ bauteile: { aussenwand: { zeitraum: 'unter5', umfang: 'teilweise' } }, daemmung: { aussenwand: true } });
+  pruef('… mit daemmung.aussenwand true zaehlt auch der alte Teil', daem(teilJa, 'B1').every((b) => !b.fehlt));
+  const eig = ZA({ bauarten: { B1: [{ katalog: 'B1.3', anteil: 70 }, { katalog: 'B2.2', anteil: 30 }] } });
+  pruef('eigene Bauarten: Regel greift nicht (Kerndaemmung wie angegeben, alt)', daem(eig, 'B1').every((b) => !b.fehlt) && !eig.herkunft.B1.daemmung);
+  const eigF = ZA({ bauarten: { B1: [{ katalog: 'B1.3', anteil: 70 }, { katalog: 'B2.2', anteil: 30, fehlt: true }] } });
+  pruef('eigene Bauarten reichen fehlt: true durch', daem(eigF, 'B1').every((b) => b.fehlt === true));
+  pruef('nur Fassade und Dach kennen die Regel (Fenster ohne fehlt)', nie.gruppen.B3.every((b) => !b.fehlt));
+  pruef('daemmung mit unbekanntem Bauteil -> Fehler', ZA({ daemmung: { fenster: true } }).fehler.length === 1);
+  pruef('daemmung mit Text statt true/false -> Fehler', ZA({ daemmung: { dach: 'ja' } }).fehler.length === 1);
+  pruef('daemmung kein Objekt -> Fehler', ZA({ daemmung: 'ja' }).fehler.length === 1);
+  /* Monotonie mit Daemmung: juenger erneuert nie weniger, auch von „keine“ (Daemmung 0) zu „ueber20“ */
+  const stufen = ['keine', 'ueber20', '15bis20', '10bis15', '5bis10', 'unter5'];
+  let mono = true, wo = '';
+  for (const dm of [undefined, { aussenwand: true, dach: true }, { aussenwand: false, dach: false }]) {
+    ['aussenwand', 'dach'].forEach((bt) => {
+      let vor = -1;
+      stufen.forEach((st) => {
+        const x = BA({ bauteile: { [bt]: st }, daemmung: dm }, 1960);
+        if (x.rnd_gewichtet_genau < vor - 1e-9) { mono = false; wo = bt + ' ' + st + ' ' + JSON.stringify(dm); }
+        vor = x.rnd_gewichtet_genau;
+      });
+    });
+  }
+  pruef('Monotonie: juenger erneuert nie weniger, mit und ohne Daemmungsangabe', mono, wo);
+  const wirkung = rJa.restnutzungsdauer - rNie.restnutzungsdauer;
+  info('Wirkung der Daemmungsregel allein, EFH Bj 1970 nie erneuert: Technik ' + rJa.restnutzungsdauer + ' (Daemmung alt vorhanden) -> ' + rNie.restnutzungsdauer + ' (fehlt), ' + wirkung + ' J.; ungerundet '
+    + rJa.rnd_gewichtet_genau + ' -> ' + rNie.rnd_gewichtet_genau + ' (Gruppen B1/B2 je 1 J. weniger x 20 %)');
+}
+
+console.log('\nI · Abbildung des Objekts (mapDealPilotObject, v7510)');
+{
+  const leer = K.mapDealPilotObject({ baujahr: 1970, objart: 'EFH' }, { stichtag: '2026-12-12' });
+  pruef('ohne mod_*-Angaben: keine Bauteildaten, kein technikVerfahren', !('bauteilanalyseGrob' in leer) && !('technikVerfahren' in leer));
+  const nurGr = K.mapDealPilotObject({ baujahr: 1970, objart: 'EFH', mod_grundriss: '< 5 Jahre' }, { stichtag: '2026-12-12' });
+  pruef('nur Grundriss (keine Gruppe): keine Bauteildaten', !('bauteilanalyseGrob' in nurGr));
+  const m = K.mapDealPilotObject({ baujahr: 1970, objart: 'EFH', mod_dach: '10 - 20 Jahre', mod_fenster: '< 5 Jahre', mod_heizung: '5 - 10 Jahre',
+    mod_aussenwand: 'Keine/Nie', mod_baeder: '> 20 Jahre', mod_innenausbau: 'Kernsanierung', eq_walls: 'AUSSENWAENDE_GEDAEMMT' }, { stichtag: '2026-12-12' });
+  const bt = m.bauteilanalyseGrob && m.bauteilanalyseGrob.bauteile;
+  pruef('Stufen -> Zeitraeume (oberes Bandende; leer = keine)', bt && bt.dach === '15bis20' && bt.fenster === 'unter5' && bt.heizung === '5bis10' && bt.aussenwand === 'keine'
+    && bt.baeder === 'ueber20' && bt.innenausbau === 'kern' && bt.leitungen === 'keine', JSON.stringify(bt));
+  pruef('eq_walls Gedaemmt -> daemmung.aussenwand true, technikVerfahren bauteilanalyse', m.bauteilanalyseGrob.daemmung && m.bauteilanalyseGrob.daemmung.aussenwand === true
+    && m.technikVerfahren === 'bauteilanalyse');
+  const mn = K.mapDealPilotObject({ baujahr: 1970, objart: 'EFH', mod_aussenwand: '< 5 Jahre', eq_walls: 'AUSSENWAENDE_NICHT_GEDAEMMT' }, { stichtag: '2026-12-12' });
+  pruef('eq_walls Nicht gedaemmt -> daemmung.aussenwand false', mn.bauteilanalyseGrob.daemmung.aussenwand === false);
+  const r = K.calcAll(m);
+  pruef('calcAll(mapDealPilotObject(…)) rechnet die Bauteilanalyse', r.technik_verfahren === 'bauteilanalyse' && r.methods.bauteilanalyse.valid === true
+    && r.methods.bauteilanalyse.grob.herkunft.B1.daemmung.vorhanden === 'ja', r.final_rnd);
+  pruef('acht Mal Keine/Nie ist eine Zeitangabe (Bauteilanalyse, alles Baujahr)', K.mapDealPilotObject({ baujahr: 1970, objart: 'EFH',
+    mod_dach: 'Keine/Nie', mod_fenster: 'Keine/Nie', mod_leitungen: 'Keine/Nie', mod_heizung: 'Keine/Nie', mod_aussenwand: 'Keine/Nie',
+    mod_baeder: 'Keine/Nie', mod_innenausbau: 'Keine/Nie', mod_grundriss: 'Keine/Nie', mod_punkte: '0' }).technikVerfahren === 'bauteilanalyse');
 }
 
 console.log('\nG · Vergleich (nur INFO): Gutachten, Kern heute (Mittelwert-Regel v7490), Bauteilanalyse');

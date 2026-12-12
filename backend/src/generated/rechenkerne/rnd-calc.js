@@ -571,8 +571,15 @@
 
      Gewichte der sieben Gruppen in BEIDEN Gutachten gleich (Kap. 4.2.3, Fussnote 78:
      „sachverstaendige Festlegung … orientiert an DIN 276 und den Waegungsanteilen der NHK 2010“).
-     Ein Kern liest nie Einstellungen: alles kommt als Parameter. Der Kern waehlt dieses Verfahren
-     nur, wenn calcAll ausdruecklich technikVerfahren: 'bauteilanalyse' bekommt. */
+     Ein Kern liest nie Einstellungen: alles kommt als Parameter.
+
+     v7510 · STANDARDVERFAHREN DER TECHNIK (Kern 3.4.0). Marcel 12.12.2026: „ich finde schon, dass
+     wir unseren Kern auf diese Methode umstellen sollten“. Seitdem waehlt calcAll die Bauteilanalyse
+     VON SELBST, sobald Zeitangaben je Bauteil vorliegen (input.bauteilanalyse oder
+     input.bauteilanalyseGrob). Die Gewerke-Stufen (calcTechnisch, v2943) bleiben als
+     technikVerfahren: 'gewerke' erhalten und sind der Weg fuer Aufrufer, die NUR gewerkeBewertung
+     schicken - sie bekommen ohne Bauteildaten kein anderes Verfahren untergeschoben.
+     technikVerfahren: 'bauteilanalyse' erzwingt die Analyse (ohne Eingabe: keine Zahl). */
 
   /* Anlage 3 „Referenz-Nutzungsdauern von Bauteilen und Anlagentechnik“, in beiden Gutachten
      wortgleich (252 Zeilen, Abgleich 12.12.2026 ohne Abweichung).
@@ -916,6 +923,26 @@
     ueber20: 28, unbekannt: 28, keine: null };
   var UMFANG_ANTEIL = { ganz: 1, ueberwiegend: 0.8, teilweise: 0.5, einzeln: 0.25 };
 
+  /* v7510 · DAEMMUNG IN DER GROBEN EINGABE. Marcel 12.12.2026: „Und fehlt eine Dämmung, wir sollten
+     das schon angeben. Ansonsten gehen wir davon aus, dass keine Dämmung vorhanden ist.“ Die
+     Gutachten fuehren fehlende, nach heutigem Standard zu erwartende Bauteile mit 0 Jahren
+     (Minden/Loehne Kap. 4.2.2). Bis v7500 rechnete die grobe Eingabe eine nie erneuerte Daemmung
+     als ALT vorhanden (10-%-Restansatz).
+     Eingabe grob.daemmung = { aussenwand: true | false, dach: true | false } (beides optional):
+       true   Daemmung vorhanden; Alter = Zeitraum des Bauteils, nie erneuert = Gebaeudealter
+       false  keine Daemmung -> 0 Jahre, auch wenn das Bauteil erneuert wurde (z. B. nur neu gedeckt)
+       fehlt  vorhanden NUR im erneuerten Teil des Bauteils, denn Anlage 2 ImmoWertV zaehlt
+              „Waermedaemmung der Aussenwaende“ und „Dacherneuerung inklusive Verbesserung der
+              Waermedaemmung“ als EINE Massnahme (und das Feld der Partner heisst outsideInsulation);
+              nie erneuert bzw. der nicht erneuerte Teil -> 0 Jahre
+     Daemmungsbauteile sind die Katalog-Gruppen B2.* (Fassade) und C3.* (Dach). Wer fuer eine Gruppe
+     eigene bauarten angibt, beschreibt die Bauteile selbst (auch fehlt: true) - dort greift die Regel nicht. */
+  var DAEMMUNG_BAUTEIL = { aussenwand: 'B1', dach: 'B2' };
+  function _istDaemmung(katalog) {
+    var ids = Array.isArray(katalog) ? katalog : [katalog];
+    return ids.some(function (id) { return /^(B2|C3)\./.test(String(id)); });
+  }
+
   function _rund(x) { return Math.round(x + 1e-9); }
 
   /* Referenz-Lebensdauer eines Bauteils aus dem Katalog: eine Nummer oder eine Liste
@@ -1088,7 +1115,8 @@
 
   /* Grobe Eingabe -> Eingabe der Bauteilanalyse. grob.bauteile wie die Homepage:
      { dach: 'ueber20' | { zeitraum, umfang }, … }; grob.kernJahr optional; grob.bauarten optional
-     { B1: [{ katalog, anteil }], … } ersetzt die Vorgabe-Bauarten einer Gruppe (z. B. Klinkerfassade).
+     { B1: [{ katalog, anteil, fehlt? }], … } ersetzt die Vorgabe-Bauarten einer Gruppe (z. B. Klinkerfassade);
+     grob.daemmung optional { aussenwand: true|false, dach: true|false } (v7510, Regel oben bei DAEMMUNG_BAUTEIL).
      Teilweise Erneuerung
      teilt jedes Bauteil der Gruppe in einen erneuerten und einen alten Teil (Anteil nach Umfang). */
   function bauteileAusZeitraeumen(grob, baujahr, stichtag) {
@@ -1107,6 +1135,13 @@
       if (!BAUTEIL_VORGABE[gid]) fehler.push('bauarten: Gruppe ' + gid + ' unbekannt (B1 bis B7)');
       else if (!Array.isArray(bauarten[gid]) || !bauarten[gid].length) fehler.push('bauarten.' + gid + ': Liste der Bauteile fehlt');
     });
+    /* v7510 · Daemmung: nur aussenwand/dach, nur true/false (null = nicht angegeben) */
+    var daemmung = grob.daemmung == null ? {} : grob.daemmung;
+    if (typeof daemmung !== 'object' || Array.isArray(daemmung)) { fehler.push('daemmung: Objekt { aussenwand, dach } erwartet'); daemmung = {}; }
+    Object.keys(daemmung).forEach(function (k) {
+      if (!DAEMMUNG_BAUTEIL[k]) fehler.push('daemmung.' + k + ' unbekannt (aussenwand, dach)');
+      else if (daemmung[k] != null && daemmung[k] !== true && daemmung[k] !== false) fehler.push('daemmung.' + k + ': true oder false');
+    });
     var gruppen = {}, herkunft = {};
     Object.keys(GRUPPE_AUS_HOMEPAGE).forEach(function (hid) {
       var gid = GRUPPE_AUS_HOMEPAGE[hid];
@@ -1120,16 +1155,42 @@
       var erneuert = jahre != null;
       var aNeu = erneuert ? Math.min(jahre, alter) : alter;
       var f = erneuert ? UMFANG_ANTEIL[umf] : 1;
-      var vorgabe = Array.isArray(bauarten[gid]) && bauarten[gid].length ? bauarten[gid] : BAUTEIL_VORGABE[gid];
-      function teile(a) {
-        var liste = typeof vorgabe === 'function' ? vorgabe(stichtagJahr - a) : vorgabe;
-        return liste.map(function (b) { return { katalog: b.katalog, anteil: b.anteil, alter: a }; });
+      var eigeneBauart = Array.isArray(bauarten[gid]) && bauarten[gid].length;
+      var vorgabe = eigeneBauart ? bauarten[gid] : BAUTEIL_VORGABE[gid];
+      /* v7510 · Daemmung je Teil: im erneuerten Teil vorhanden, sonst nur mit Angabe true */
+      var dAngabe = DAEMMUNG_BAUTEIL[hid] && !eigeneBauart ? daemmung[hid] : undefined;
+      var dRegel = !!DAEMMUNG_BAUTEIL[hid] && !eigeneBauart;
+      function daemmungDa(erneuerterTeil) {
+        if (dAngabe === true) return true;
+        if (dAngabe === false) return false;
+        return erneuerterTeil;
       }
-      var liste = teile(aNeu).map(function (b) { b.anteil = b.anteil * f; return b; });
-      if (f < 1) liste = liste.concat(teile(alter).map(function (b) { b.anteil = b.anteil * (1 - f); return b; }));
+      function teile(a, erneuerterTeil) {
+        var liste = typeof vorgabe === 'function' ? vorgabe(stichtagJahr - a) : vorgabe;
+        return liste.map(function (b) {
+          var z = { katalog: b.katalog, anteil: b.anteil, alter: a };
+          if (eigeneBauart) { if (b.fehlt === true) z.fehlt = true; if (b.abgaengig === true) z.abgaengig = true; }
+          else if (dRegel && _istDaemmung(b.katalog) && !daemmungDa(erneuerterTeil)) z.fehlt = true;
+          return z;
+        });
+      }
+      var liste = teile(aNeu, erneuert).map(function (b) { b.anteil = b.anteil * f; return b; });
+      if (f < 1) liste = liste.concat(teile(alter, false).map(function (b) { b.anteil = b.anteil * (1 - f); return b; }));
       gruppen[gid] = liste;
       herkunft[gid] = { bauteil: hid, zeitraum: zeit, umfang: erneuert ? umf : null, alter_jahre: aNeu,
-        bauart: vorgabe === BAUTEIL_VORGABE[gid] ? 'vorgabe' : 'angegeben' };
+        bauart: eigeneBauart ? 'angegeben' : 'vorgabe' };
+      if (dRegel) {
+        var fehltTeil = liste.some(function (b) { return b.fehlt === true; });
+        herkunft[gid].daemmung = {
+          angabe: dAngabe === true || dAngabe === false ? dAngabe : null,
+          vorhanden: dAngabe === true ? 'ja' : (dAngabe === false || !erneuert ? 'nein' : (f < 1 ? 'teilweise' : 'ja')),
+          grund: dAngabe === true ? 'angegeben: vorhanden'
+            : (dAngabe === false ? 'angegeben: keine Dämmung, 0 Jahre'
+            : (erneuert ? 'mit der Erneuerung des Bauteils (Anlage 2 ImmoWertV: eine Maßnahme)'
+              + (fehltTeil ? ', nicht erneuerter Teil ohne Dämmung (0 Jahre)' : '')
+            : 'nicht angegeben, Bauteil nie erneuert: keine Dämmung angenommen (0 Jahre)'))
+        };
+      }
     });
     return { fehler: fehler, gruppen: gruppen, herkunft: herkunft, vorgabe: 'DealPilot-Vorgabe der Bauarten (grob)' };
   }
@@ -1210,10 +1271,19 @@
     const technisch = calcTechnisch(Math.max(0, gnd - basisModell), gnd, gewerke, weights, gewerkeRLD);
     technisch.basis_herkunft = 'RND nach Anlage 2 ImmoWertV mit ' + modPoints + ' Modernisierungspunkten (' + round2(basisModell) + ' Jahre)';
 
-    /* v7500 · Opt-in: technikVerfahren 'bauteilanalyse' ersetzt den technischen Wert durch die
-       Bauteilanalyse der Partner-Gutachten (calcBauteilanalyse). Ohne die Option rechnet alles
-       wie bisher; die Regel fuer den Leitwert (v7490, Mittelwert wenn die Technik kuerzt) bleibt. */
-    const technikVerfahren = input && input.technikVerfahren === 'bauteilanalyse' ? 'bauteilanalyse' : null;
+    /* v7500 · Bauteilanalyse der Partner-Gutachten (calcBauteilanalyse) ersetzt den technischen Wert.
+       v7510 · SIE IST DER STANDARD, sobald Zeitangaben je Bauteil da sind. Marcel 12.12.2026: „ich finde
+       schon, dass wir unseren Kern auf diese Methode umstellen sollten“. Die Wahl:
+         technikVerfahren 'gewerke'          Gewerke-Stufen (calcTechnisch), auch wenn Bauteildaten da sind
+         technikVerfahren 'bauteilanalyse'   Bauteilanalyse erzwungen (ohne Eingabe: keine Zahl)
+         nicht gesetzt (oder unbekannt)      Bauteilanalyse, wenn input.bauteilanalyse oder
+                                             input.bauteilanalyseGrob vorliegt; sonst Gewerke-Stufen
+       Wer nur gewerkeBewertung schickt (alte Aufrufer, Wizard), rechnet also unveraendert, Byte fuer Byte.
+       Die Regel fuer den Leitwert (v7490, Mittelwert wenn die Technik kuerzt) gilt fuer beide Verfahren. */
+    const _tvEin = input ? input.technikVerfahren : null;
+    const _hatBauteile = !!(input && (input.bauteilanalyse || input.bauteilanalyseGrob));
+    const technikVerfahren = _tvEin === 'gewerke' ? null
+      : ((_tvEin === 'bauteilanalyse' || _hatBauteile) ? 'bauteilanalyse' : null);
     const bauteilanalyse = technikVerfahren ? _bauteilanalyseFuerCalcAll(input, baujahr, gnd) : null;
 
     const schadensInfo = processSchaeden(schaeden);
@@ -1544,7 +1614,7 @@
           : null
       }
     };
-    /* v7500 · nur mit der Option - ohne sie bleibt das Ergebnis Byte fuer Byte wie vorher. */
+    /* v7500 · nur mit der Bauteilanalyse - mit den Gewerke-Stufen bleibt das Ergebnis Byte fuer Byte wie vorher. */
     if (technikVerfahren) {
       ergebnis.methods.bauteilanalyse = bauteilanalyse;
       ergebnis.technik_verfahren = technikVerfahren;
@@ -1842,6 +1912,44 @@
     return Object.keys(mod).some(function (k) { return /kernsanier/i.test(String(mod[k] || '')); });
   }
 
+  /* v7510 · Stufen des Reiters Objekt (mod_*) -> Zeitraum der groben Bauteilanalyse. Das OBERE Ende
+     des Bandes wie bei der Homepage: „10 - 20 Jahre“ = 15bis20 (20 J.). Leer = nie erneuert, wie in
+     punkteAusMod (leer zaehlt dort 0 Punkte). Die Homepage-Schluessel selbst werden durchgereicht. */
+  var MOD_ZEITRAUM = { 'Keine/Nie': 'keine', '> 20 Jahre': 'ueber20', '10 - 20 Jahre': '15bis20',
+    '5 - 10 Jahre': '5bis10', '< 5 Jahre': 'unter5', 'Kernsanierung': 'kern' };
+  function _zeitraumAusMod(v) {
+    var z = String(v == null ? '' : v).trim();
+    if (z === '') return 'keine';
+    if (MOD_ZEITRAUM[z]) return MOD_ZEITRAUM[z];
+    if (Object.prototype.hasOwnProperty.call(ZEITRAUM_JAHRE, z)) return z;
+    if (/kernsanier/i.test(z)) return 'kern';
+    if (z.indexOf('< 5') >= 0) return 'unter5';
+    if (z.indexOf('5 - 10') >= 0 || z.indexOf('5-10') >= 0) return '5bis10';
+    if (z.indexOf('10 - 20') >= 0 || z.indexOf('10-20') >= 0) return '15bis20';
+    if (z.indexOf('> 20') >= 0) return 'ueber20';
+    return 'keine';
+  }
+  /* Grobe Eingabe der Bauteilanalyse aus den mod_*-Angaben. null, wenn keines der sieben Bauteile
+     mit Gruppe (ohne Grundriss) eine Angabe traegt - dann gibt es keine Zeitangabe je Bauteil, und
+     calcAll bleibt bei den Gewerke-Stufen. opt.daemmung wie bauteileAusZeitraeumen. */
+  function bauteilanalyseGrobAusMod(mod, opt) {
+    if (!mod) return null;
+    var hat = Object.keys(GRUPPE_AUS_HOMEPAGE).some(function (k) {
+      return mod[k] != null && String(mod[k]).trim() !== '';
+    });
+    if (!hat) return null;
+    var bauteile = {};
+    Object.keys(GRUPPE_AUS_HOMEPAGE).forEach(function (k) { bauteile[k] = _zeitraumAusMod(mod[k]); });
+    var grob = { bauteile: bauteile };
+    if (opt && opt.kernJahr != null) grob.kernJahr = opt.kernJahr;
+    if (opt && opt.daemmung) {
+      var dm = {};
+      Object.keys(opt.daemmung).forEach(function (k) { if (opt.daemmung[k] === true || opt.daemmung[k] === false) dm[k] = opt.daemmung[k]; });
+      if (Object.keys(dm).length) grob.daemmung = dm;
+    }
+    return grob;
+  }
+
   /**
    * Gesamtnutzungsdauer aus der Objektart, Anlage 1 ImmoWertV 2021.
    *
@@ -2125,6 +2233,19 @@
       stichtagHerkunft = 'heute (Verkehrswert-Stichtag)';
     }
 
+    /* v7510 · Bauteilanalyse als Standard der Technik (Marcel 12.12.2026: „ich finde schon, dass wir
+       unseren Kern auf diese Methode umstellen sollten“). Aus den sieben mod_*-Angaben mit Gruppe
+       entsteht die grobe Eingabe; ohne jede Angabe bleibt es bei den Gewerke-Stufen.
+       Daemmung (Marcel: „fehlt eine Dämmung, wir sollten das schon angeben. Ansonsten gehen wir davon
+       aus, dass keine Dämmung vorhanden ist“): die Aussenwand sagt es im Feld eq_walls
+       (Gedämmt / Nicht gedämmt), sonst gilt die Regel bei DAEMMUNG_BAUTEIL. Fuer das Dach gibt es im
+       Reiter Objekt kein eigenes Feld - die Dachdaemmung folgt mod_dach. */
+    var daemmungObj = {};
+    var eqW = String(d.eq_walls || '').toUpperCase();
+    if (eqW === 'AUSSENWAENDE_GEDAEMMT') daemmungObj.aussenwand = true;
+    else if (eqW === 'AUSSENWAENDE_NICHT_GEDAEMMT') daemmungObj.aussenwand = false;
+    var bauteilGrob = bauteilanalyseGrobAusMod(mod, { daemmung: daemmungObj });
+
     var gndGesetzt = opt && opt.gnd != null && Number(opt.gnd) > 0;
     var gnd = gndGesetzt ? Number(opt.gnd) : gndAusObjektTyp(d.objart);
 
@@ -2150,7 +2271,7 @@
       modPoints = modHerkunft ? modHerkunft.punkte : 0;
     }
 
-    return {
+    var _erg = {
       baujahr: parseInt(d.baujahr, 10) || null,
       stichtag: stichtag,
       stichtag_herkunft: stichtagHerkunft,
@@ -2207,6 +2328,9 @@
       _imported_from: 'DealPilot',
       _import_kuerzel: d.kuerzel || d._name
     };
+    /* v7510 · Felder nur mit Zeitangaben je Bauteil - ohne sie bleibt die Abbildung Feld fuer Feld wie vorher. */
+    if (bauteilGrob) { _erg.bauteilanalyseGrob = bauteilGrob; _erg.technikVerfahren = 'bauteilanalyse'; }
+    return _erg;
   }
 
   function mapObjektTyp(objart) {
@@ -2269,7 +2393,7 @@
 
   // EXPORT
   global.DealPilotRND = {
-    VERSION: '3.3.0',   /* v3.1.0-GRENZ · 3.2.0 = v7490 Mittelwert-Regel · 3.3.0 = v7500 Bauteilanalyse (opt-in) */
+    VERSION: '3.4.0',   /* v3.1.0-GRENZ · 3.2.0 = v7490 Mittelwert-Regel · 3.3.0 = v7500 Bauteilanalyse (opt-in) · 3.4.0 = v7510 Bauteilanalyse Standard, Daemmung fehlt = 0 */
     MOD_ELEMENTS: MOD_ELEMENTS,
     GEWERKE: GEWERKE,
     GEWERKE_VORLAGE: GEWERKE_VORLAGE,   /* v2995 */
@@ -2289,6 +2413,8 @@
     BAUTEIL_VORGABE: BAUTEIL_VORGABE,
     calcBauteilanalyse: calcBauteilanalyse,
     bauteileAusZeitraeumen: bauteileAusZeitraeumen,
+    bauteilanalyseGrobAusMod: bauteilanalyseGrobAusMod,   /* v7510 */
+    MOD_ZEITRAUM: MOD_ZEITRAUM,                           /* v7510 */
     rossTragwerk: rossTragwerk,
     processSchaeden: processSchaeden,
     calcAll: calcAll,
