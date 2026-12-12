@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- MCP-Claude-ChatGPT 12.12.2026 · Werkbank fuer die Anzeigenbilder zum Connector.
+     Material: echte Connector-Ansichten (Beispielobjekt Lindenallee 14, erfunden) aus dem Film v4/v5,
+     ausgeschnitten nach quelle/material/. Kein Logo eines Assistenten, keine nachgebaute Oberflaeche. -->
+<link rel="stylesheet" href="file:///E:/DealPilot/repo/frontend/fonts/dp-fonts.css">
+<style>
+:root{--ob:#050505;--g:#C9A84C;--gh:#E8CC7A;--gd:#b8932f;--cr:#FDFCFA;--gr:#3FA56C;--rot:#B8625C;
+--rw:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);
+--disp:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--body:'Inter',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden}
+#c{position:relative;overflow:hidden;background:var(--ob);color:var(--cr);font-family:var(--body);display:flex;flex-direction:column;padding:64px 72px 50px}
+#c::before{content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 70% 45% at 85% 6%,rgba(201,168,76,.18),transparent 70%),
+ radial-gradient(ellipse 60% 40% at 0% 100%,rgba(201,168,76,.09),transparent 70%)}
+#c::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+ background-image:linear-gradient(rgba(201,168,76,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.05) 1px,transparent 1px);background-size:54px 54px;
+ -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%)}
+#c>*{position:relative;z-index:1}
+.kick{font-family:var(--mono);font-size:19px;letter-spacing:.2em;text-transform:uppercase;color:var(--g);display:flex;align-items:center;gap:14px}
+.kick::before{content:"";width:34px;height:2px;background:var(--rw)}
+h1{font-family:var(--disp);font-weight:700;font-size:70px;line-height:1.03;letter-spacing:-.025em;margin-top:20px}
+h1 em{font-style:normal;background:var(--rw);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:25px;line-height:1.42;color:rgba(253,252,250,.76);margin-top:18px;max-width:900px}
+.sub b{color:var(--cr);font-weight:600}
+.slot{flex:1 1 auto;min-height:0;position:relative;margin:30px 0 26px;overflow:hidden;padding:0}
+.fuss{display:flex;align-items:center;justify-content:space-between;gap:30px;border-top:1px solid rgba(201,168,76,.28);padding-top:20px}
+.fuss img{height:36px;display:block}
+.fuss .klein{font-size:13.5px;line-height:1.4;color:rgba(253,252,250,.5);margin-top:8px;max-width:600px}
+.cta{font-family:var(--disp);font-weight:700;font-size:21px;color:#050505;background:var(--rw);border-radius:999px;padding:14px 26px;white-space:nowrap;box-shadow:0 10px 30px rgba(201,168,76,.25)}
+/* Chat im DealPilot-Design */
+.chat{display:flex;flex-direction:column;gap:14px}
+.wer{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#9a9385;margin-bottom:6px}
+.du{align-self:flex-end;max-width:84%;background:#1d1a14;border:1.5px solid rgba(201,168,76,.55);border-radius:26px 26px 6px 26px;padding:20px 26px;font-size:25px;line-height:1.38;color:var(--cr)}
+.dp{align-self:flex-start;max-width:88%;background:var(--cr);color:#1a1814;border-radius:26px 26px 26px 6px;padding:18px 24px;font-size:23px;line-height:1.38}
+.dp .wer{color:var(--gd)}
+.dp b{font-weight:700}
+.du .wer{color:var(--g)}
+/* Ansicht im Rahmen */
+.shot{position:absolute;border-radius:22px;overflow:hidden;border:1.5px solid rgba(201,168,76,.45);box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 0 8px rgba(201,168,76,.06);background:#111}
+.shot img{display:block;width:100%}
+.shot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#050505)}
+.shot.offen::after{display:none}
+.stempel{position:absolute;font-family:var(--disp);font-weight:700;font-size:34px;letter-spacing:.08em;text-transform:uppercase;color:var(--rot);border:5px solid var(--rot);border-radius:12px;padding:10px 22px;transform:rotate(-9deg);background:#0d0b08;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.hinweis{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#8d8778}
+/* Preisband */
+.band{position:relative;height:16px;border-radius:9px;background:linear-gradient(90deg,#3FA56C 0%,#C9A84C 55%,#B8625C 100%);opacity:.9}
+.mark{position:absolute;transform:translateX(-50%);text-align:center}
+.mark .v{font-family:var(--disp);font-weight:700;font-size:40px;letter-spacing:-.02em;white-space:nowrap}
+.mark .l{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#a49d8c;margin-top:6px;white-space:nowrap}
+.mark .s{width:3px;height:46px;margin:10px auto;background:currentColor}
+/* Liste */
+.liste{display:flex;flex-direction:column;gap:18px}
+.punkt{display:grid;grid-template-columns:58px 1fr;gap:18px;align-items:start}
+.punkt .n{width:58px;height:58px;border-radius:14px;background:var(--rw);color:#050505;font-family:var(--disp);font-weight:700;font-size:26px;display:grid;place-items:center}
+.punkt .t{font-family:var(--disp);font-weight:700;font-size:31px;line-height:1.15}
+.punkt .u{font-size:21px;line-height:1.4;color:rgba(253,252,250,.7);margin-top:5px}
+.prompt{background:var(--cr);color:#1a1814;border-radius:24px;padding:34px 38px;font-size:29px;line-height:1.46;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.prompt .wer{color:var(--gd)}
+.prompt p+p{margin-top:16px}.prompt .wer{font-size:15px;margin-bottom:14px}
+/* Formate */
+#c.f-story{padding:260px 76px 350px}#c.f-story .liste{gap:34px}#c.f-story .punkt .t{font-size:40px}#c.f-story .punkt .u{font-size:26px}#c.f-story .punkt{grid-template-columns:70px 1fr}#c.f-story .punkt .n{width:70px;height:70px;font-size:32px}#c.f-story h1{font-size:80px}#c.f-story .sub{font-size:28px}
+#c.f-li{padding:44px 54px 30px}
+</style></head><body><div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search),IDEE=P.get('i')||'1',FMT=P.get('f')||'feed';
+const MASS={feed:[1080,1350],story:[1080,1920],li:[1200,627]};const [W,H]=MASS[FMT];
+const C=document.getElementById('c');C.style.width=W+'px';C.style.height=H+'px';C.className='f-'+FMT;
+const MAT='material/';const LOGO='file:///E:/DealPilot/repo/design/logo/neu/dealpilot-wortmarke-1600.png';
+const BSP='Beispielobjekt Lindenallee 14 (erfunden), Zahlen aus einer Beispielrechnung. Indikative Wertermittlung, kein Gutachten.';
+const ECHT='Echte Ansicht aus DealPilot mit Beispieldaten. Claude und ChatGPT sind Marken ihrer Anbieter.';
+const fuss=(kl,cta='Jetzt verbinden auf dealpilot.immo')=>`<div class="fuss"><div><img src="${LOGO}" alt=""><div class="klein">${kl}</div></div><div class="cta">${cta}</div></div>`;
+const kopf=(k,h,s)=>`<div class="kopf"><div class="kick">${k}</div><h1>${h}</h1>${s?`<div class="sub">${s}</div>`:''}</div>`;
+const shot=(img,st)=>`<div class="shot" style="${st}"><img src="${MAT}${img}"></div>`;
+const du=(t,wer='Du, in Claude oder ChatGPT')=>`<div class="du"><div class="wer">${wer}</div>${t}</div>`;
+const dp=(t)=>`<div class="dp"><div class="wer">DealPilot</div>${t}</div>`;
+const K='DealPilot in Claude und ChatGPT';
+const IDEEN={
+ // 01 · Lohnt sich das? Chat plus echte Quick-Check-Ansicht, Score 30 Kritisch, Keine Freigabe
+ '1':()=>{C.innerHTML=kopf(K,'Frag deinen KI-Assistenten, <em>ob sich das Haus lohnt.</em>')+
+  `<div class="slot">
+   <div class="chat" style="position:absolute;left:0;top:0;width:560px;z-index:3">${du('Lohnt sich die Lindenallee 14 für 1,09 Millionen?')}${dp('<b>30 von 100. Kritisch.</b> Mit der leeren Wohnung neu vermietet liegt der Zielkaufpreis bei 852.000 €.')}</div>
+   ${shot('qc30.png','right:0;top:10px;width:430px;transform:rotate(2deg)')}
+   <div class="stempel" style="right:40px;bottom:40px;z-index:4">Keine Freigabe</div>
+  </div>`+fuss(BSP+' '+ECHT)},
+ // 02 · Preisband
+ '2':()=>{C.innerHTML=kopf('Beispiel · Lindenallee 14','Angebot 1,09 Mio. <em>Dein Rahmen liegt woanders.</em>','Eine Frage im Chat. DealPilot rechnet den <b>Zielkaufpreis</b> und den <b>Ertragswert nach ImmoWertV</b>. Du verhandelst mit Begründung.')+
+  `<div class="slot"><div class="chat" style="position:absolute;right:0;top:0;width:620px">${du('Was soll ich für die Lindenallee 14 bieten?')}</div><div style="position:absolute;left:0;right:0;top:300px">
+   <div class="mark" style="left:86%;top:-150px;color:var(--rot)"><div class="v">1,09 Mio. €</div><div class="l">Angebot</div><div class="s"></div></div>
+   <div class="band"></div>
+   <div class="mark" style="left:22%;top:26px;color:var(--gh)"><div class="s"></div><div class="v">852.000 €</div><div class="l">Zielkaufpreis · 6 % brutto</div></div>
+   <div class="mark" style="left:56%;top:26px;color:var(--gr)"><div class="s"></div><div class="v">910.000 €</div><div class="l">Ertragswert · ImmoWertV</div></div>
+   <div style="position:absolute;left:22%;width:34%;top:-62px;text-align:center;font-family:var(--mono);font-size:15px;letter-spacing:.16em;color:var(--g)">VERHANDLUNGSRAHMEN</div>
+   <div style="position:absolute;left:22%;width:34%;top:-30px;height:12px;border:2px solid var(--g);border-bottom:none;border-radius:8px 8px 0 0"></div>
+   <div style="position:absolute;left:0;right:0;top:250px;display:flex;gap:18px">
+    <div style="flex:1;border:1.5px solid rgba(184,98,92,.7);border-radius:18px;padding:18px 22px"><div class="hinweis">Score beim Angebot</div><div style="font-family:var(--disp);font-weight:700;font-size:36px;color:var(--rot);margin-top:6px">30 · Kritisch</div><div style="font-size:18px;color:#a49d8c;margin-top:4px">Keine Freigabe</div></div>
+    <div style="flex:1;border:1.5px solid rgba(201,168,76,.5);border-radius:18px;padding:18px 22px"><div class="hinweis">Mit Mietpotenzial</div><div style="font-family:var(--disp);font-weight:700;font-size:36px;color:var(--gh);margin-top:6px">852.000 €</div><div style="font-size:18px;color:#a49d8c;margin-top:4px">Wohnung 5 neu vermietet</div></div>
+   </div></div></div>`+fuss(BSP+' Zielkaufpreis ist ein Verhandlungsrahmen, kein Wert.')},
+ // 03 · Unterlagen
+ '3':()=>{C.innerHTML=kopf(K,'15 Unterlagen rein. <em>Jedes Risiko raus.</em>','Exposé, Grundbuch, Baulasten, Mietverträge, Angebote. DealPilot liest alles und nennt <b>jedes Risiko mit Datei</b>.')+
+  `<div class="slot">${shot('unterlagen.png','left:50%;top:0;width:640px;margin-left:-320px')}
+   <div class="chat" style="position:absolute;left:0;bottom:30px;width:470px;z-index:3">${du('Gib mir einen Link zum Hochladen und lies alles aus.')}</div></div>`+fuss(BSP+' '+ECHT)},
+ // 04 · Miete
+ '4':()=>{C.innerHTML=kopf(K,'Was gibt die Miete her? <em>Eine Frage.</em>','Mietpreisspanne, Kappungsgrenze und Mietpotenzial je Wohnung. Gerechnet, <b>nicht geschätzt</b>.')+
+  `<div class="slot">${shot('miete.png','right:0;top:0;width:560px')}
+   <div class="chat" style="position:absolute;left:0;top:150px;width:400px;z-index:3">${du('Was ist bei der Miete drin, und wo liegt die Kappungsgrenze?')}</div>
+   <div class="chat" style="position:absolute;left:0;bottom:60px;width:400px;z-index:3">${dp('Heute 4.260 €. Bei Neuvermietung bis <b>5.221 € im Monat</b>.')}</div></div>`+fuss(BSP+' '+ECHT)},
+ // 05 · Ertragswert
+ '5':()=>{C.innerHTML=kopf(K,'Was ist das Haus wert? <em>Nach ImmoWertV.</em>','Der Marktbericht mit Wertermittlung und Rechenweg, direkt im Chat. Wie ein Sachverständiger rechnet.')+
+  `<div class="slot">${shot('ertragswert.png','left:50%;top:0;width:600px;margin-left:-300px')}
+   <div class="chat" style="position:absolute;right:0;bottom:40px;width:420px;z-index:3">${dp('Vorläufiger Ertragswert <b>910.000 €</b>. Das Angebot liegt 19,8 % darüber.')}</div></div>`+fuss(BSP+' Die Wertermittlung nutzt dein Kontingent, DealPilot fragt vorher. '+ECHT)},
+ // 06 · Portfolio
+ '6':()=>{C.innerHTML=kopf(K,'„Wie steht <em>mein Portfolio?</em>“','Alle Objekte, Cashflow, Restschuld und Score. Als Ansicht im Chat, aus deinem DealPilot.')+
+  `<div class="slot">${shot('portfolio.png','left:50%;top:0;width:640px;margin-left:-320px')}
+   <div class="chat" style="position:absolute;left:0;bottom:30px;width:420px;z-index:3">${du('Wie steht mein Portfolio?')}</div></div>`+fuss('Echte Ansicht aus DealPilot mit Beispieldaten. Claude und ChatGPT sind Marken ihrer Anbieter.')},
+ // 07 · Prompt zum Speichern
+ '7':()=>{C.innerHTML=kopf('Prompt zum Speichern','Dieser Prompt <em>prüft dein nächstes Objekt.</em>')+
+  `<div class="slot" style="display:flex;align-items:center"><div class="prompt"><div class="wer">In Claude oder ChatGPT, mit DealPilot verbunden</div>
+   <p>Ich will dieses Objekt prüfen. Gib mir einen Link, damit ich alle Unterlagen hochladen kann, und lies sie komplett aus: Exposé, Grundbuch, Baulasten, Energieausweis, Mietverträge, Angebote.</p>
+   <p>Gib mir eine Gesamtbewertung mit Score und nenn mir die Risiken.</p>
+   <p>Rechne mir Mietpreisspanne, Kappungsgrenze und Mietpotenzial je Wohnung.</p>
+   <p>Sag mir den Zielkaufpreis für 6 Prozent brutto, den Ertragswert nach ImmoWertV und die Argumente für Verhandlung und Bank.</p></div></div>`+fuss('Speichern und beim nächsten Exposé einfügen. Die Wertermittlung nutzt dein Kontingent, DealPilot fragt vorher.','Speichern')},
+ // 08 · Story: vor der Besichtigung
+ '8':()=>{C.innerHTML=kopf(K,'Vor der Besichtigung. <em>Ein Chat. Ein Preis.</em>')+
+  `<div class="slot">
+   <div class="chat" style="position:absolute;left:0;right:0;top:0;z-index:3">${du('Mach mir einen Quick-Check und sag mir den Zielkaufpreis.')}</div>
+   ${shot('qc30.png','left:30px;top:200px;width:470px;transform:rotate(-2deg)')}
+   ${shot('zielkaufpreis.png','right:0;top:520px;width:500px;transform:rotate(2deg)')}
+   <div class="stempel" style="left:60px;top:560px;z-index:4">Keine Freigabe</div>
+  </div>`+fuss(BSP,'dealpilot.immo')},
+ // 09 · Story: verbinden
+ '9':()=>{C.innerHTML=kopf('In drei Schritten','DealPilot in deinen <em style="white-space:nowrap">KI-Assistenten</em> <em>holen.</em>')+
+  `<div class="slot" style="display:flex;flex-direction:column;justify-content:center"><div class="liste">
+   <div class="punkt"><div class="n">1</div><div><div class="t">Connector hinzufügen</div><div class="u">In Claude unter Connectors, in ChatGPT unter Apps. Die Adresse steht auf dealpilot.immo.</div></div></div>
+   <div class="punkt"><div class="n">2</div><div><div class="t">Zugriff erlauben</div><div class="u">Anmelden, lesen, was der Assistent darf, bestätigen. Trennen jederzeit.</div></div></div>
+   <div class="punkt"><div class="n">3</div><div><div class="t">Einfach fragen</div><div class="u">„Lohnt sich das Objekt?“ Speichern oder Kosten nur nach deinem Ja.</div></div></div>
+  </div><div class="chat" style="margin-top:56px">${du('Lohnt sich das Objekt im Anhang?')}${dp('Score, Risiken, Zielkaufpreis. <b>Aus deinem DealPilot.</b>')}</div></div>`+fuss('Ab Paket Investor. Vier Wochen Pro kostenlos testen.','dealpilot.immo')},
+ // 10 · LinkedIn quer
+ '10':()=>{C.style.display='grid';C.style.gridTemplateColumns='1fr 470px';C.style.columnGap='40px';
+  C.innerHTML=`<div style="display:flex;flex-direction:column"><div class="kick" style="font-size:15px">${K}</div><h1 style="font-size:52px;margin-top:16px">Frag deinen Assistenten, <em>ob sich das Haus lohnt.</em></h1><div class="sub" style="font-size:19px">Score, Risiken, Mietpotenzial, Zielkaufpreis und Ertragswert nach ImmoWertV. Aus deinem DealPilot.</div><div style="flex:1"></div>
+  <div class="fuss" style="padding-top:14px"><div><img src="${LOGO}" style="height:28px"><div class="klein" style="font-size:11.5px">${BSP}</div></div><div class="cta" style="font-size:17px;padding:11px 20px">dealpilot.immo</div></div></div>
+  <div style="position:relative">${shot('qc30.png','left:0;top:0;width:470px')}<div class="stempel" style="right:16px;bottom:24px;font-size:26px;z-index:4">Keine Freigabe</div></div>`},
+};
+IDEEN[IDEE]();
+</script></body></html>
