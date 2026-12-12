@@ -11,7 +11,7 @@ Sechs Fassungen im Feed 1080×1350, Fassung 01 zusätzlich als Story 1080×1920.
 | 03 | 03-steckbrief-handy-feed.png | Jedes Objekt. Ein Steckbrief. | rechts | Objektsteckbrief (`objekt_steckbrief`, `daten/steckbrief-ankauf.json`) | foto-c |
 | 04 | 04-bestand-handy-feed.png | Dein Bestand. Immer im Blick. | links | Objekt-Cockpit (`objekt_cockpit`, `daten/cockpit-bestand.json`) | foto-d |
 | 05 | 05-steuer-handy-feed.png | Deine Steuer. Jahr für Jahr. | rechts | Steuerverlauf (`steuer_verlauf`, `daten/steuerverlauf-bestand.json`) | foto-e |
-| 06 | 06-wert-handy-feed.png | Was ist sie wert? Klar gerechnet. | links | Marktbericht Stufe 3 (`marktbericht_anzeigen`, `daten/wert-bestand.json`) | foto-a |
+| 06 | 06-wert-handy-feed.png | Was ist sie wert? Klar gerechnet. | links | Marktbericht Stufe 3 (`marktbericht_anzeigen`, `daten/marktbericht-anzeigen.json`, Ansicht ui/marktbericht.html mit Foto a im Deckblatt) | foto-a |
 
 Ansichten sind die MCP-App-Dateien aus `backend/src/services/mcp/ui/` mit diesen Ausgaben, gerendert mit `quelle/ansicht.py`
 (übernommen aus v4 bzw. v5, alle Daten von Staging, gelesen am 12.12.2026, Anschriften neutralisiert, Zahlenherkunft je Feld
